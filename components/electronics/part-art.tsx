@@ -46,11 +46,46 @@ interface ArtProps {
   rgb?: [number, number, number]
   /** What a display shows (null: no power or not wired). */
   lcd?: { lines: [string, string]; backlight: boolean } | null
-  /** A motion sensor that sees motion. */
+  /** A motion sensor that sees motion; an IR sensor that sees something; a relay that is on. */
   active?: boolean
+  /** Turn of a motor's wheel, degrees. */
+  spin?: number
+  /** Colours of a NeoPixel stick (0xRRGGBB), null without power. */
+  pixels?: number[] | null
+  /** What a four-digit display shows, null without power. */
+  seg7?: { digits: (number | string | null)[]; colon: boolean; brightness: number } | null
 }
 
-function ArtImpl({ part, brightness = 0, burned = false, angle = 90, sounding = false, cm = 'cm', rgb, lcd, active = false }: ArtProps) {
+/** Segments a…g lit for each digit and the minus. */
+const SEGMENTS: Record<string, string> = { '0': 'abcdef', '1': 'bc', '2': 'abdeg', '3': 'abcdg', '4': 'bcfg', '5': 'acdfg', '6': 'acdefg', '7': 'abc', '8': 'abcdefg', '9': 'abcdfg', '-': 'g' }
+
+/** One 7-segment digit, 14 × 24, top-left at (x, y). */
+function Digit({ x, y, value, on }: { x: number; y: number; value: number | string | null; on: string }) {
+  const lit = value === null ? '' : (SEGMENTS[String(value)] ?? '')
+  const seg = (id: string, d: string) => <path key={id} d={d} fill={lit.includes(id) ? on : 'rgba(255,255,255,0.07)'} />
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      {seg('a', 'M3 0h8l-1.5 2.4h-5z')}
+      {seg('b', 'M12 1l1.6 2v7.5l-1.6 1.4l-1.4-1.6v-7z')}
+      {seg('c', 'M12 12.6l1.6 1.4v7.5l-1.6 2l-1.4-2.3v-7z')}
+      {seg('d', 'M3 24h8l-1.5-2.4h-5z')}
+      {seg('e', 'M2 12.6l1.4 1.6v7l-1.4 2.3l-1.6-2v-7.5z')}
+      {seg('f', 'M2 1l1.4 2.3v7l-1.4 1.6l-1.6-1.4v-7.5z')}
+      {seg('g', 'M3.2 11h7.6l1.2 1.2l-1.2 1.2h-7.6l-1.2-1.2z')}
+    </g>
+  )
+}
+
+const hex = (c: number) => `#${(c & 0xffffff).toString(16).padStart(6, '0')}`
+const legsAt = (n: number) => Array.from({ length: n }, (_, i) => <Leg key={i} x1={i * P} y1={-8} x2={i * P} y2={0} />)
+const pinLabels = (labels: string[], color: string, size = 4.2) =>
+  labels.map((label, i) => (
+    <text key={label} x={i * P} y={-11} fontSize={size} fill={color} textAnchor="middle" fontWeight={700}>
+      {label}
+    </text>
+  ))
+
+function ArtImpl({ part, brightness = 0, burned = false, angle = 90, sounding = false, cm = 'cm', rgb, lcd, active = false, spin = 0, pixels, seg7 }: ArtProps) {
   const { props } = part
   switch (part.type) {
     case 'led': {
@@ -280,6 +315,132 @@ function ArtImpl({ part, brightness = 0, burned = false, angle = 90, sounding = 
         </g>
       )
     }
+    case 'motor':
+      return (
+        <g>
+          {legsAt(4)}
+          <rect x={-10} y={-56} width={50} height={48} rx={3} fill="#c62828" stroke="#7f1414" strokeWidth={1} />
+          <rect x={3} y={-46} width={18} height={12} rx={1} fill="#1d1d1f" />
+          <text x={15} y={-22} fontSize={6} fill="#ffd9d9" textAnchor="middle" fontWeight={800}>
+            L9110S
+          </text>
+          {pinLabels(['GND', 'VCC', 'IA', 'IB'], '#ffe1e1', 3.8)}
+          <rect x={44} y={-50} width={50} height={30} rx={4} fill="#f9c80e" stroke="#a07c00" strokeWidth={1} />
+          <rect x={50} y={-44} width={26} height={18} rx={2} fill="#e0b000" />
+          <g transform={`translate(104 -35) rotate(${spin})`}>
+            <circle r={21} fill="#202124" stroke="#000" strokeWidth={1} />
+            <circle r={13} fill="#f9c80e" />
+            {[0, 60, 120].map((a) => (
+              <rect key={a} x={-1.5} y={-13} width={3} height={26} fill="#a07c00" transform={`rotate(${a})`} />
+            ))}
+            <circle r={3} fill="#fff" />
+          </g>
+        </g>
+      )
+    case 'neopixel': {
+      const list = pixels ?? []
+      return (
+        <g>
+          {legsAt(3)}
+          {pinLabels(['GND', '5V', 'DIN'], '#e8eaed', 3.8)}
+          <rect x={-12} y={-34} width={152} height={22} rx={3} fill="#1d1d1f" stroke="#000" strokeWidth={1} />
+          {Array.from({ length: 8 }, (_, i) => {
+            const c = list[i] ?? 0
+            const lit = Math.max((c >> 16) & 255, (c >> 8) & 255, c & 255) / 255
+            return (
+              <g key={i}>
+                {lit > 0.03 && <circle cx={i * 18 + 1} cy={-23} r={9 + 6 * lit} fill={hex(c)} opacity={0.25 + 0.35 * lit} />}
+                <rect x={i * 18 - 5} y={-29} width={12} height={12} rx={1.5} fill={lit > 0.03 ? hex(c) : '#f1f3f4'} stroke="#888" strokeWidth={0.6} />
+              </g>
+            )
+          })}
+        </g>
+      )
+    }
+    case 'seg7': {
+      const state = seg7
+      const on = state && state.brightness >= 0 ? `rgba(255,59,47,${0.55 + 0.45 * (state.brightness / 7)})` : 'transparent'
+      return (
+        <g>
+          {legsAt(4)}
+          {pinLabels(['CLK', 'DIO', 'VCC', 'GND'], '#cfe0ff', 3.8)}
+          <rect x={-32} y={-62} width={124} height={54} rx={3} fill="#1f5fae" stroke="#0d3366" strokeWidth={1} />
+          <rect x={-24} y={-56} width={108} height={36} rx={2} fill="#141414" />
+          {[0, 1, 2, 3].map((i) => (
+            <Digit key={i} x={-16 + i * 24 + (i > 1 ? 4 : 0)} y={-50} value={state?.digits[i] ?? null} on={on} />
+          ))}
+          <circle cx={32} cy={-42} r={1.6} fill={state?.colon ? on : 'rgba(255,255,255,0.07)'} />
+          <circle cx={32} cy={-32} r={1.6} fill={state?.colon ? on : 'rgba(255,255,255,0.07)'} />
+        </g>
+      )
+    }
+    case 'relay':
+      return (
+        <g>
+          {legsAt(3)}
+          {pinLabels(['IN', 'VCC', 'GND'], '#cfe0ff', 4)}
+          <rect x={-14} y={-64} width={70} height={56} rx={3} fill="#1f5fae" stroke="#0d3366" strokeWidth={1} />
+          <rect x={-6} y={-58} width={30} height={30} rx={2} fill="#2d6fd2" stroke="#123" strokeWidth={0.8} />
+          <text x={9} y={-40} fontSize={5} fill="#fff" textAnchor="middle" fontWeight={800}>
+            5V
+          </text>
+          <circle cx={-6} cy={-20} r={2.5} fill={active ? '#ff3b30' : '#5f1a16'} />
+          <rect x={30} y={-58} width={20} height={14} rx={1} fill="#188038" />
+          <path d="M40 -58 C40 -70 46 -72 46 -80" stroke="#555" strokeWidth={1.4} fill="none" />
+          {active && <circle cx={46} cy={-90} r={20} fill="#ffe14d" opacity={0.35} />}
+          <circle cx={46} cy={-90} r={10} fill={active ? '#ffe14d' : '#f1f3f4'} stroke="#888" strokeWidth={1} />
+          <rect x={42} y={-81} width={8} height={5} fill="#9aa0a6" />
+        </g>
+      )
+    case 'soil': {
+      const m = props.moisture ?? 0.5
+      return (
+        <g>
+          {legsAt(3)}
+          {pinLabels(['VCC', 'GND', 'AO'], '#e8eaed', 3.6)}
+          <rect x={-10} y={-26} width={40} height={18} rx={2} fill="#202124" />
+          <rect x={-4} y={-98} width={8} height={74} rx={1} fill="#c9a227" />
+          <rect x={16} y={-98} width={8} height={74} rx={1} fill="#c9a227" />
+          <rect x={-14} y={-62} width={48} height={40} rx={4} fill={`rgba(110,72,40,${0.35 + 0.5 * m})`} />
+          <text x={10} y={-104} fontSize={8} fill="currentColor" textAnchor="middle" fontWeight={800}>
+            {`${Math.round(m * 100)}%`}
+          </text>
+        </g>
+      )
+    }
+    case 'gas': {
+      const g = props.gas ?? 0.05
+      return (
+        <g>
+          {legsAt(3)}
+          {pinLabels(['VCC', 'GND', 'AO'], '#cfe0ff', 3.6)}
+          <rect x={-12} y={-48} width={44} height={40} rx={3} fill="#1f5fae" stroke="#0d3366" strokeWidth={1} />
+          <circle cx={10} cy={-30} r={15} fill="#b0b4ba" stroke="#6b7076" strokeWidth={1.2} />
+          <circle cx={10} cy={-30} r={11} fill="#8a8f96" />
+          {[-6, -2, 2, 6].map((d) => (
+            <line key={d} x1={10 + d} y1={-40} x2={10 + d} y2={-20} stroke="#5f6368" strokeWidth={0.8} />
+          ))}
+          {g > 0.15 && <ellipse cx={10} cy={-62} rx={10 + 14 * g} ry={6 + 8 * g} fill="#9aa0a6" opacity={0.2 + 0.4 * g} />}
+          <text x={10} y={-54} fontSize={7} fill="currentColor" textAnchor="middle" fontWeight={800}>
+            MQ-2
+          </text>
+        </g>
+      )
+    }
+    case 'ir':
+      return (
+        <g>
+          {legsAt(3)}
+          {pinLabels(['VCC', 'GND', 'OUT'], '#e8eaed', 3.6)}
+          <rect x={-10} y={-56} width={40} height={48} rx={3} fill="#202124" stroke="#000" strokeWidth={1} />
+          <rect x={-4} y={-74} width={10} height={18} rx={2} fill="#f1f3f4" stroke="#888" strokeWidth={0.6} />
+          <rect x={14} y={-74} width={10} height={18} rx={2} fill="#1d1d1f" stroke="#555" strokeWidth={0.6} />
+          <rect x={0} y={-44} width={12} height={10} rx={1} fill="#1f5fae" />
+          <circle cx={22} cy={-20} r={2.5} fill={active ? '#37d67a' : '#1e4d2b'} />
+          {active && <circle cx={22} cy={-20} r={6} fill="#37d67a" opacity={0.35} />}
+          {props.near && <rect x={-14} y={-90} width={48} height={8} rx={2} fill="#1d1d1f" />}
+        </g>
+      )
     case 'ultrasonic':
       return (
         <g>

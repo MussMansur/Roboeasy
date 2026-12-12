@@ -2,7 +2,7 @@
 
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
-import { AlertTriangle, ArrowLeft, Box, Check, Circle, Code2, Eraser, FilePenLine, Grid3x3, Lightbulb, Maximize2, Minimize2, Play, Plus, Redo2, RotateCcw, RotateCw, ShieldAlert, ShieldCheck, SlidersHorizontal, Square, Terminal, Trash2, Undo2, Unplug, Volume2, VolumeX, Wand2, X } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, Box, Check, Circle, Code2, Download, Eraser, FilePenLine, FolderOpen, Grid3x3, Lightbulb, Share2, Maximize2, Minimize2, Play, Plus, Redo2, RotateCcw, RotateCw, ShieldAlert, ShieldCheck, SlidersHorizontal, Square, Terminal, Trash2, Undo2, Unplug, Volume2, VolumeX, Wand2, X } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { Bench, type Selection, removeSelection } from '@/components/electronics/bench'
@@ -11,6 +11,7 @@ import { CodeEditor } from '@/components/electronics/code-editor'
 import { LessonProgress, LessonRail } from '@/components/electronics/lesson-rail'
 import { ShortcutsButton, ShortcutsDialog } from '@/components/electronics/shortcuts-dialog'
 import { PartArt, formatOhms } from '@/components/electronics/part-art'
+import { ProjectsDialog } from '@/components/electronics/projects-dialog'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -24,6 +25,9 @@ import { MISSION_IDS, type MissionId, createChecker, getMission } from '@/lib/el
 import { type Fault, type FrameState, Simulation } from '@/lib/electronics/sim'
 import { CodeError } from '@/lib/electronics/lang'
 import { loadProgress, saveProgress } from '@/lib/electronics/progress'
+import { decodeShare, encodeShare, sketchFileName } from '@/lib/electronics/my-projects'
+import { type ProjectId, getProject } from '@/lib/electronics/projects'
+import { getProjectsText } from '@/lib/i18n/electronics-projects'
 import type { Locale } from '@/lib/i18n/config'
 import type { ElectronicsText } from '@/lib/i18n/electronics'
 import { cn } from '@/lib/utils'
@@ -90,6 +94,13 @@ const FOOTPRINT: Record<PartType, [number, number, number, number]> = {
   dht: [-16, -80, 36, 4],
   lcd: [-34, -104, 184, 4],
   joystick: [-18, -146, 58, 4],
+  motor: [-12, -60, 128, 4],
+  neopixel: [-14, -38, 142, 4],
+  seg7: [-34, -64, 94, 4],
+  relay: [-16, -102, 60, 4],
+  soil: [-16, -110, 36, 4],
+  gas: [-14, -76, 34, 4],
+  ir: [-16, -92, 36, 4],
 }
 
 /** The footprint of a placed part, turned with it. */
@@ -158,6 +169,11 @@ export function Lab({ lang, t }: LabProps) {
   const [keysOpen, setKeysOpen] = useState(false)
   const [missionTab, setMissionTab] = useState<'overview' | 'pins' | 'example' | 'params'>('overview')
   const [touch, setTouch] = useState(false)
+  const [projectsOpen, setProjectsOpen] = useState(false)
+  /** The name of the project on the bench (for sharing and the .ino file). */
+  const [projectName, setProjectName] = useState('')
+  const pt = useMemo(() => getProjectsText(lang), [lang])
+  const boot = useRef<{ shared: ReturnType<typeof decodeShare>; ready: ReturnType<typeof getProject>; toasted: boolean } | null>(null)
   /** Undo / redo of the bench (parts and wires); live controls like a pressed button are not steps. */
   const history = useRef(createHistory<CircuitDoc>(FREE_START.uno.doc))
   const [steps, setSteps] = useState({ undo: false, redo: false })
@@ -195,10 +211,34 @@ export function Lab({ lang, t }: LabProps) {
     const b = id === 'free' && isBoard(query.get('board')) ? (query.get('board') as BoardId) : 'uno'
     const saved = loadProgress()
     setDone(new Set(saved.done))
-    setMission(id)
-    const first = saved.work[workKey(id, b)] ?? start(id, b)
+    // A shared link (#p=…) or a ready project (?project=…) opens in the free build.
+    // Read once: the URL is cleaned below, and in development React runs this effect twice.
+    if (!boot.current) {
+      const shared = decodeShare(window.location.hash)
+      const ready = getProject(query.get('project') ?? '')
+      if (window.location.hash.includes('p=') && !shared) toast.error(getProjectsText(lang).sharedBroken)
+      boot.current = { shared, ready, toasted: false }
+    }
+    const { shared, ready } = boot.current
+    const incoming = shared?.work ?? (ready ? { code: ready.code, doc: ready.doc } : null)
+    const first = incoming ? structuredClone(incoming) : (saved.work[workKey(id, b)] ?? start(id, b))
+    setMission(incoming ? 'free' : id)
     setWork(first)
     resetHistory(first.doc)
+    if (incoming) {
+      const name = shared ? shared.name : getProjectsText(lang).projects[ready!.id].title
+      setProjectName(name)
+      if (shared && !boot.current.toasted) toast.success(getProjectsText(lang).sharedOpened, { description: name || undefined })
+      boot.current.toasted = true
+      const url = new URL(window.location.href)
+      url.hash = ''
+      url.searchParams.delete('project')
+      url.searchParams.delete('mission')
+      const board = first.doc.board ?? 'uno'
+      if (board === 'uno') url.searchParams.delete('board')
+      else url.searchParams.set('board', board)
+      window.history.replaceState(null, '', url)
+    }
     setLoaded(true)
     setTouch(window.matchMedia('(pointer: coarse)').matches)
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -388,6 +428,7 @@ export function Lab({ lang, t }: LabProps) {
     setMission(id)
     setMissionTab('overview')
     setCheck(null)
+    setProjectName('')
     const next = loadProgress().work[workKey(id, 'uno')] ?? start(id)
     setWork(next)
     resetHistory(next.doc)
@@ -414,6 +455,57 @@ export function Lab({ lang, t }: LabProps) {
     if (b === 'uno') url.searchParams.delete('board')
     else url.searchParams.set('board', b)
     window.history.replaceState(null, '', url)
+  }
+
+  /** Puts a whole project (circuit and code) on the free bench. */
+  const openProject = (next: Workspace, name: string, _ready?: ProjectId): boolean => {
+    const cur = docRef.current
+    if ((cur.parts.length || cur.wires.length) && !window.confirm(pt.confirmOpen)) return false
+    stop()
+    setStatus('stopped')
+    setError(null)
+    setSelection(null)
+    setGoals([])
+    setCheck(null)
+    setMission('free')
+    setMissionTab('overview')
+    const copy = structuredClone(next)
+    setWork(copy)
+    resetHistory(copy.doc)
+    setProjectName(name)
+    const url = new URL(window.location.href)
+    url.searchParams.delete('mission')
+    url.searchParams.delete('project')
+    const b = copy.doc.board ?? 'uno'
+    if (b === 'uno') url.searchParams.delete('board')
+    else url.searchParams.set('board', b)
+    window.history.replaceState(null, '', url)
+    toast.success(pt.opened, { description: name })
+    return true
+  }
+
+  const share = async () => {
+    const url = new URL(window.location.href)
+    url.searchParams.delete('mission')
+    url.hash = encodeShare(work, projectName)
+    try {
+      await navigator.clipboard.writeText(url.toString())
+      toast.success(pt.shareDone)
+    } catch {
+      window.history.replaceState(null, '', url)
+      toast(pt.shareFail)
+    }
+  }
+
+  const download = () => {
+    const blob = new Blob([work.code], { type: 'text/plain;charset=utf-8' })
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(blob)
+    a.download = sketchFileName(projectName || (mission === 'free' ? 'sketch' : mission))
+    document.body.append(a)
+    a.click()
+    a.remove()
+    window.setTimeout(() => URL.revokeObjectURL(a.href), 1000)
   }
 
   const replaceWith = (next: Partial<Workspace>) => {
@@ -487,7 +579,11 @@ export function Lab({ lang, t }: LabProps) {
             </Link>
             <h1 className="m-0 text-3xl md:text-4xl">{t.lab.title}</h1>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <Button size="sm" onClick={() => setProjectsOpen(true)} data-testid="projects-button">
+              <FolderOpen aria-hidden="true" />
+              {pt.open}
+            </Button>
             <LessonProgress t={t} done={MISSION_IDS.filter((id) => done.has(id)).length} />
             <ShortcutsButton t={t} onClick={() => setKeysOpen(true)} />
           </div>
@@ -513,6 +609,7 @@ export function Lab({ lang, t }: LabProps) {
         </nav>
       </header>
       <ShortcutsDialog t={t} open={keysOpen} onOpenChange={setKeysOpen} groups={['scene', 'bench', 'edit', 'other']} />
+      <ProjectsDialog open={projectsOpen} onOpenChange={setProjectsOpen} lang={lang} t={t} pt={pt} current={work} onOpen={openProject} />
 
       {missionText && mission !== 'free' && missionInfo && (
         <Card flat className="gap-3 p-4" data-testid="mission-card">
@@ -881,6 +978,16 @@ export function Lab({ lang, t }: LabProps) {
           </div>
 
           <div className={cn('min-h-0 flex-1 flex-col gap-2', tab === 'code' ? 'flex' : 'hidden')} role="tabpanel">
+            <div className="flex flex-wrap items-center justify-end gap-1">
+              <button type="button" className={toolBtn} onClick={() => void share()} data-testid="share-project">
+                <Share2 className="size-4" aria-hidden="true" />
+                {pt.share}
+              </button>
+              <button type="button" className={toolBtn} onClick={download} title={pt.downloadHint} data-testid="download-ino">
+                <Download className="size-4" aria-hidden="true" />
+                {pt.download}
+              </button>
+            </div>
             <div className="h-[420px] min-h-0 xl:h-auto xl:flex-1">
               <CodeEditor value={work.code} onChange={editCode} errorLine={error?.line ?? null} label={t.lab.code} loading={t.lab.loadingEditor} />
             </div>
@@ -1044,6 +1151,13 @@ export const PartPreview = memo(function PartPreview({ type }: { type: PartType 
     dht: '-16 -80 52 84',
     lcd: '-34 -104 218 108',
     joystick: '-18 -96 76 100',
+    motor: '-12 -60 140 64',
+    neopixel: '-14 -38 156 42',
+    seg7: '-34 -64 128 68',
+    relay: '-16 -102 76 106',
+    soil: '-16 -100 52 104',
+    gas: '-14 -50 48 54',
+    ir: '-12 -78 44 82',
   }
   return (
     <svg viewBox={box[type]} className="h-9 w-12" aria-hidden="true">
@@ -1145,6 +1259,20 @@ export function PartInspector({ part, frame, t, setProps, running }: { part: Par
       )}
       {part.type === 'ultrasonic' &&
         range(t.lab.distance, part.props.distance ?? 30, 2, 450, 1, (v) => setProps(part.id, { distance: v }), `${part.props.distance ?? 30} ${t.lab.cm}`)}
+      {part.type === 'soil' && range(t.lab.moisture, part.props.moisture ?? 0.5, 0, 1, 0.01, (v) => setProps(part.id, { moisture: v }), `${Math.round((part.props.moisture ?? 0.5) * 100)}%`)}
+      {part.type === 'gas' && range(t.lab.gas, part.props.gas ?? 0.05, 0, 1, 0.01, (v) => setProps(part.id, { gas: v }), `${Math.round((part.props.gas ?? 0.05) * 100)}%`)}
+      {part.type === 'ir' && (
+        <label className="flex items-center gap-2 text-sm font-bold">
+          <input type="checkbox" checked={Boolean(part.props.near)} onChange={(e) => setProps(part.id, { near: e.target.checked })} className="size-4 accent-(--color-primary)" data-testid="ir-near" />
+          {t.lab.near}
+        </label>
+      )}
+      {part.type === 'motor' && running && frame && (
+        <p className="m-0 text-sm">
+          {t.lab.speed}: <span className="font-mono">{Math.round((frame.motors?.[part.id] ?? 0) * 100)}%</span>
+        </p>
+      )}
+      {part.type === 'relay' && running && frame && <p className="m-0 text-sm font-bold">{frame.relays?.[part.id] ? t.lab.relayOn : t.lab.relayOff}</p>}
     </>
   )
 }

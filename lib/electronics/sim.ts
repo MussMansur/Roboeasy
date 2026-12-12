@@ -8,7 +8,7 @@
  * several phases, so a dimmed LED looks dimmer, as it does to the eye.
  */
 
-import { type BoardProfile, type CircuitDoc, type LedColor, type Part, boardOf, buildNets, legPoints } from './board'
+import { type BoardProfile, type CircuitDoc, type LedColor, NEOPIXEL_COUNT, type Part, boardOf, buildNets, legPoints } from './board'
 import { type Element, type Solution, diodeFor, solve } from './circuit'
 import { type Hardware, Interpreter, type PinMode } from './interpreter'
 import { CodeError } from './lang'
@@ -35,6 +35,9 @@ export type FaultCode =
   | 'no_ground'
   | 'i2c_missing'
   | 'dht_missing'
+  | 'strip_missing'
+  | 'seg7_missing'
+  | 'motor_unpowered'
 
 export interface Fault {
   code: FaultCode
@@ -67,7 +70,22 @@ export interface FrameState {
   lcd: Record<string, { lines: [string, string]; backlight: boolean } | null>
   /** Motion sensors that see motion and have power (their red indicator). */
   pir: Record<string, boolean>
+  /** Motors: speed −1 (full back) … 1 (full forward). */
+  motors: Record<string, number>
+  /** How far each motor's wheel has turned, degrees. */
+  wheels: Record<string, number>
+  /** NeoPixel sticks: colour of each LED (0xRRGGBB), or null without power. */
+  pixels: Record<string, number[] | null>
+  /** Four-digit displays: the digits ('-' or null for blank) and the colon, or null without power. */
+  seg7: Record<string, { digits: (number | string | null)[]; colon: boolean; brightness: number } | null>
+  /** Relays that are switched on (their lamp is lit). */
+  relays: Record<string, boolean>
 }
+
+/** A motor takes about this long to spin up or stop, ms. */
+const MOTOR_TAU_MS = 140
+/** A TT gear motor at full speed: about 200 rpm. */
+const WHEEL_DEG_PER_MS = 1.2
 
 /** Forward voltages of the three colours of an RGB LED. */
 const RGB_VF: Record<'r' | 'g' | 'b', number> = { r: 2.0, g: 3.0, b: 3.0 }
@@ -256,6 +274,41 @@ export class Board implements Hardware {
           els.push({ t: 'r', a: this.legNet(part, 'sda'), b: this.legNet(part, 'vcc'), ohms: 4700 })
           els.push({ t: 'r', a: this.legNet(part, 'scl'), b: this.legNet(part, 'vcc'), ohms: 4700 })
           break
+        case 'motor':
+          // The driver's logic and the motor itself run from VCC; its inputs are pulled low on the board.
+          els.push({ t: 'r', a: this.legNet(part, 'vcc'), b: this.legNet(part, 'gnd'), ohms: 120, id: `${id}.p` })
+          els.push({ t: 'r', a: this.legNet(part, 'ia'), b: this.legNet(part, 'gnd'), ohms: 10_000 })
+          els.push({ t: 'r', a: this.legNet(part, 'ib'), b: this.legNet(part, 'gnd'), ohms: 10_000 })
+          break
+        case 'neopixel':
+          els.push({ t: 'r', a: this.legNet(part, 'vcc'), b: this.legNet(part, 'gnd'), ohms: 1000, id: `${id}.p` })
+          break
+        case 'seg7':
+          els.push({ t: 'r', a: this.legNet(part, 'vcc'), b: this.legNet(part, 'gnd'), ohms: 1000, id: `${id}.p` })
+          break
+        case 'relay':
+          // The coil, and the input LED of the optocoupler.
+          els.push({ t: 'r', a: this.legNet(part, 'vcc'), b: this.legNet(part, 'gnd'), ohms: 70, id: `${id}.p` })
+          els.push({ t: 'r', a: this.legNet(part, 'in'), b: this.legNet(part, 'gnd'), ohms: 2200 })
+          break
+        case 'soil':
+        case 'gas': {
+          const heater = part.type === 'gas' ? 33 : 2000
+          els.push({ t: 'r', a: this.legNet(part, 'vcc'), b: this.legNet(part, 'gnd'), ohms: heater, id: `${id}.p` })
+          const v = this.moduleVolts(part)
+          if (v > 0) {
+            // A wet probe conducts: its output goes down. Gas makes the MQ-2's output go up.
+            const k = part.type === 'soil' ? 0.98 - 0.72 * Math.max(0, Math.min(1, part.props.moisture ?? 0.5)) : 0.08 + 0.82 * Math.max(0, Math.min(1, part.props.gas ?? 0.05))
+            els.push({ t: 'src', n: this.legNet(part, 'ao'), volts: v * k, ohms: 1000, id: `${id}.ao` })
+          }
+          break
+        }
+        case 'ir': {
+          els.push({ t: 'r', a: this.legNet(part, 'vcc'), b: this.legNet(part, 'gnd'), ohms: 1500, id: `${id}.p` })
+          const v = this.moduleVolts(part)
+          if (v > 0) els.push({ t: 'src', n: this.legNet(part, 'out'), volts: part.props.near ? 0 : v, ohms: 100, id: `${id}.out` })
+          break
+        }
         case 'joystick': {
           const x = Math.max(0, Math.min(1, part.props.jx ?? 0.5))
           const y = Math.max(0, Math.min(1, part.props.jy ?? 0.5))
@@ -279,6 +332,39 @@ export class Board implements Hardware {
   private modulePowered(part: Part) {
     const vcc = this.legNet(part, 'vcc')
     return this.legNet(part, 'gnd') === this.ground && this.profile.supplies.some((s) => this.net(this.term(s.name)) === vcc)
+  }
+
+  /** The supply a module's VCC is on (with GND on ground), volts; 0 without power. */
+  private moduleVolts(part: Part) {
+    if (this.legNet(part, 'gnd') !== this.ground) return 0
+    const vcc = this.legNet(part, 'vcc')
+    return this.profile.supplies.find((s) => this.net(this.term(s.name)) === vcc)?.volts ?? 0
+  }
+
+  private pixelState = new Map<string, number[]>()
+  private seg7State = new Map<string, { digits: (number | string | null)[]; colon: boolean; brightness: number }>()
+  private motorSpeed = new Map<string, number>()
+  private wheelAngle = new Map<string, number>()
+
+  pixelsShow(_id: number, pin: number, colors: number[]) {
+    const n = this.net(this.pinTerminal(pin))
+    const strips = this.doc.parts.filter((p) => p.type === 'neopixel' && this.legNet(p, 'din') === n && this.modulePowered(p))
+    if (!strips.length) {
+      this.fault({ code: 'strip_missing', pin: this.pinLabel(pin) })
+      return
+    }
+    for (const p of strips) this.pixelState.set(p.id, colors.slice(0, NEOPIXEL_COUNT))
+  }
+
+  seg7Show(_id: number, clk: number, dio: number, digits: (number | string | null)[], colon: boolean, brightness: number) {
+    const c = this.net(this.pinTerminal(clk))
+    const d = this.net(this.pinTerminal(dio))
+    const shown = this.doc.parts.filter((p) => p.type === 'seg7' && this.legNet(p, 'clk') === c && this.legNet(p, 'dio') === d && this.modulePowered(p))
+    if (!shown.length) {
+      this.fault({ code: 'seg7_missing', pin: `${this.pinLabel(clk)}, ${this.pinLabel(dio)}` })
+      return
+    }
+    for (const p of shown) this.seg7State.set(p.id, { digits: [...digits], colon, brightness })
   }
 
   /** Displays that answer on the I²C bus: powered, SDA and SCL on the board's I²C pins. */
@@ -671,6 +757,34 @@ export class Board implements Hardware {
     const pir: FrameState['pir'] = {}
     for (const part of this.doc.parts.filter((p) => p.type === 'pir')) pir[part.id] = Boolean(part.props.motion) && this.modulePowered(part)
 
+    // A motor input follows the pin wired to it (its duty for PWM); the two inputs pull against each other.
+    const inputDuty = (part: Part, leg: string) => {
+      const n = this.legNet(part, leg)
+      for (let p = 0; p < this.n; p++) if (b.pinNames[p] !== null && this.mode[p] === 1 && this.net(this.pinTerminal(p)) === n) return duty[p]
+      return 0
+    }
+    const motors: FrameState['motors'] = {}
+    for (const part of this.doc.parts.filter((p) => p.type === 'motor')) {
+      const powered = this.modulePowered(part)
+      const target = powered ? inputDuty(part, 'ia') - inputDuty(part, 'ib') : 0
+      if (!powered && (inputDuty(part, 'ia') > 0 || inputDuty(part, 'ib') > 0)) this.fault({ code: 'motor_unpowered', part: part.id })
+      const was = this.motorSpeed.get(part.id) ?? 0
+      const speed = was + (target - was) * Math.min(1, dtMs / MOTOR_TAU_MS)
+      const settled = Math.abs(speed - target) < 0.005 ? target : speed
+      this.motorSpeed.set(part.id, settled)
+      motors[part.id] = settled
+      this.wheelAngle.set(part.id, ((this.wheelAngle.get(part.id) ?? 0) + settled * WHEEL_DEG_PER_MS * dtMs) % 360)
+    }
+    const wheels: FrameState['wheels'] = Object.fromEntries(this.wheelAngle)
+    const pixels: FrameState['pixels'] = {}
+    for (const part of this.doc.parts.filter((p) => p.type === 'neopixel')) pixels[part.id] = this.modulePowered(part) ? (this.pixelState.get(part.id) ?? Array(NEOPIXEL_COUNT).fill(0)) : null
+    const seg7: FrameState['seg7'] = {}
+    for (const part of this.doc.parts.filter((p) => p.type === 'seg7'))
+      seg7[part.id] = this.modulePowered(part) ? (this.seg7State.get(part.id) ?? { digits: [null, null, null, null], colon: false, brightness: 7 }) : null
+    const relays: FrameState['relays'] = {}
+    for (const part of this.doc.parts.filter((p) => p.type === 'relay'))
+      relays[part.id] = this.modulePowered(part) && (solution!.v.get(this.legNet(part, 'in')) ?? 0) > 2
+
     const state: FrameState = {
       t: this.now / 1000,
       leds: ledState,
@@ -686,6 +800,11 @@ export class Board implements Hardware {
       rgb,
       lcd,
       pir,
+      motors,
+      wheels,
+      pixels,
+      seg7,
+      relays,
     }
     this.pendingFaults = []
     this.txFrame = false

@@ -53,6 +53,10 @@ export interface Hardware {
   lcd(id: number, op: string, args: (number | string)[]): void
   /** A DHT reading from the sensor on `pin`, or NaN when nothing answers. */
   dhtRead(id: number, pin: number, what: 'temp' | 'humidity', type: number): number
+  /** Adafruit_NeoPixel.show(): the colours (0xRRGGBB, brightness applied) go out on `pin`. */
+  pixelsShow?(id: number, pin: number, colors: number[]): void
+  /** TM1637Display: what the four digits show (null = blank) and the colon, sent on `clk`/`dio`. */
+  seg7Show?(id: number, clk: number, dio: number, digits: (number | string | null)[], colon: boolean, brightness: number): void
   random(): number
 }
 
@@ -62,8 +66,8 @@ interface Var {
   arr?: Value[]
   isConst: boolean
   servo?: { id: number; angle: number; pin: number | null }
-  /** A display or a temperature sensor object. */
-  obj?: { id: number; pin: number; type: number }
+  /** A display, a temperature sensor or an LED strip object. */
+  obj?: { id: number; pin: number; type: number; pin2?: number; count?: number; colors?: number[]; brightness?: number }
 }
 
 type Scope = Map<string, Var>
@@ -163,6 +167,58 @@ const DHT_METHODS: Record<string, [number, number, T | 'int' | 'void']> = {
   readHumidity: [0, 0, 'f'],
 }
 
+const PIXEL_METHODS: Record<string, [number, number, T | 'int' | 'void']> = {
+  begin: [0, 0, 'void'],
+  show: [0, 0, 'void'],
+  clear: [0, 0, 'void'],
+  setBrightness: [1, 1, 'void'],
+  getBrightness: [0, 0, 'int'],
+  setPixelColor: [2, 5, 'void'],
+  getPixelColor: [1, 1, 'u32'],
+  fill: [0, 3, 'void'],
+  numPixels: [0, 0, 'int'],
+  Color: [3, 4, 'u32'],
+  ColorHSV: [1, 3, 'u32'],
+  gamma32: [1, 1, 'u32'],
+}
+
+const SEG7_METHODS: Record<string, [number, number, T | 'int' | 'void']> = {
+  setBrightness: [1, 2, 'void'],
+  showNumberDec: [1, 4, 'void'],
+  showNumberDecEx: [2, 5, 'void'],
+  clear: [0, 0, 'void'],
+}
+
+/** Method tables of the library objects, by variable kind. */
+const OBJECT_METHODS: Partial<Record<Kind, Record<string, [number, number, T | 'int' | 'void']>>> = {
+  servo: SERVO_METHODS,
+  lcd: LCD_METHODS,
+  dht: DHT_METHODS,
+  pixels: PIXEL_METHODS,
+  seg7: SEG7_METHODS,
+}
+
+/** HSV → 0xRRGGBB the way Adafruit_NeoPixel::ColorHSV does it (hue 0…65535). */
+export function colorHSV(hue: number, sat = 255, val = 255): number {
+  const h = (((hue % 65536) + 65536) % 65536) / 65536
+  const s = Math.max(0, Math.min(255, sat)) / 255
+  const v = Math.max(0, Math.min(255, val)) / 255
+  const i = Math.floor(h * 6)
+  const f = h * 6 - i
+  const p = v * (1 - s)
+  const q = v * (1 - f * s)
+  const t = v * (1 - (1 - f) * s)
+  const [r, g, b] = [
+    [v, t, p],
+    [q, v, p],
+    [p, v, t],
+    [p, q, v],
+    [t, p, v],
+    [v, p, q],
+  ][i % 6]
+  return (Math.round(r * 255) << 16) | (Math.round(g * 255) << 8) | Math.round(b * 255)
+}
+
 const STRING_METHODS: Record<string, [number, number, T | 'int']> = {
   length: [0, 0, 'int'],
   toInt: [0, 0, 'i32'],
@@ -260,6 +316,7 @@ export class Interpreter {
       HIGH: this.intT, LOW: this.intT, INPUT: this.intT, OUTPUT: this.intT, INPUT_PULLUP: this.intT, INPUT_PULLDOWN: this.intT,
       DEC: this.intT, HEX: this.intT, BIN: this.intT, OCT: this.intT, PI: 'f', HALF_PI: 'f', TWO_PI: 'f', true: this.intT, false: this.intT,
       DHT11: this.intT, DHT22: this.intT, DHT21: this.intT,
+      NEO_GRB: this.intT, NEO_RGB: this.intT, NEO_GRBW: this.intT, NEO_KHZ800: this.intT, NEO_KHZ400: this.intT,
     }
     for (const name of Object.keys(this.hw.constants)) names[name] = this.intT
     return names
@@ -293,6 +350,16 @@ export class Interpreter {
         return 22
       case 'DHT21':
         return 21
+      case 'NEO_GRB':
+        return 0x52
+      case 'NEO_RGB':
+        return 0x06
+      case 'NEO_GRBW':
+        return 0x1a8
+      case 'NEO_KHZ800':
+        return 0
+      case 'NEO_KHZ400':
+        return 0x100
       case 'PI':
         return Math.PI
       case 'HALF_PI':
@@ -373,7 +440,7 @@ export class Interpreter {
           e.args.forEach(expr)
           const kind = e.object === 'Serial' ? 'serial' : find(e.object)
           if (!kind) throw new CodeError('unknown_name', e.line, { name: e.object })
-          const table = kind === 'serial' ? SERIAL_METHODS : kind === 'servo' ? SERVO_METHODS : kind === 'lcd' ? LCD_METHODS : kind === 'dht' ? DHT_METHODS : kind === 'str' ? STRING_METHODS : null
+          const table = kind === 'serial' ? SERIAL_METHODS : kind === 'str' ? STRING_METHODS : (OBJECT_METHODS[kind] ?? null)
           const m = table?.[e.method]
           if (!m) throw new CodeError('unknown_method', e.line, { name: `${e.object}.${e.method}` })
           if (e.args.length < m[0] || e.args.length > m[1]) throw new CodeError('wrong_args', e.line, { name: `${e.object}.${e.method}`, n: m[0] === m[1] ? m[0] : `${m[0]}–${m[1]}` })
@@ -577,7 +644,7 @@ export class Interpreter {
       }
       case 'method': {
         const v = e.object === 'Serial' ? null : this.findVar(e.object)
-        const table = e.object === 'Serial' ? SERIAL_METHODS : v?.kind === 'servo' ? SERVO_METHODS : v?.kind === 'lcd' ? LCD_METHODS : v?.kind === 'dht' ? DHT_METHODS : STRING_METHODS
+        const table = e.object === 'Serial' ? SERIAL_METHODS : ((v && OBJECT_METHODS[v.kind]) ?? STRING_METHODS)
         const r = table[e.method]?.[2]
         if (r === 'int' || r === 'void' || !r) return this.intT
         return r
@@ -665,11 +732,17 @@ export class Interpreter {
         for (const d of s.items) {
           const v: Var = { kind: s.kind, value: s.kind === 'str' ? '' : 0, isConst: s.isConst }
           if (s.kind === 'servo') v.servo = { id: this.servoCount++, angle: 90, pin: null }
-          if (s.kind === 'lcd' || s.kind === 'dht') {
-            // DHT dht(pin, DHT11); LiquidCrystal_I2C lcd(0x27, 16, 2);
+          if (s.kind === 'lcd' || s.kind === 'dht' || s.kind === 'pixels' || s.kind === 'seg7') {
+            // DHT dht(pin, DHT11); LiquidCrystal_I2C lcd(0x27, 16, 2); Adafruit_NeoPixel strip(8, 6, NEO_GRB + NEO_KHZ800); TM1637Display display(CLK, DIO);
             const args: number[] = []
             for (const a of d.args ?? []) args.push(Number(yield* this.ev(a)))
-            v.obj = { id: this.objCount++, pin: s.kind === 'dht' ? (args[0] ?? -1) : -1, type: s.kind === 'dht' ? (args[1] ?? 11) : 0 }
+            const id = this.objCount++
+            if (s.kind === 'dht') v.obj = { id, pin: args[0] ?? -1, type: args[1] ?? 11 }
+            else if (s.kind === 'pixels') {
+              const n = Math.max(0, Math.min(300, args[0] ?? 0))
+              v.obj = { id, pin: args[1] ?? -1, type: args[2] ?? 0x52, count: n, colors: new Array(n).fill(0), brightness: 255 }
+            } else if (s.kind === 'seg7') v.obj = { id, pin: args[0] ?? -1, pin2: args[1] ?? -1, type: 0, brightness: 7 }
+            else v.obj = { id, pin: -1, type: 0 }
           }
           if (d.size !== undefined || d.list) {
             const size = d.size ? Number(yield* this.ev(d.size)) : (d.list?.length ?? 0)
@@ -1290,6 +1363,8 @@ export class Interpreter {
       const pin = this.pin(v.obj.pin, line)
       return this.hw.dhtRead(v.obj.id, pin, e.method === 'readHumidity' ? 'humidity' : 'temp', v.obj.type)
     }
+    if (v.kind === 'pixels' && v.obj) return this.pixels(v.obj, e.method, raw, line)
+    if (v.kind === 'seg7' && v.obj) return this.seg7(v.obj, e.method, raw, line)
     if (v.kind === 'servo' && v.servo) {
       const s = v.servo
       switch (e.method) {
@@ -1354,6 +1429,105 @@ export class Interpreter {
       }
     }
     throw new CodeError('unknown_method', line, { name: `${e.object}.${e.method}` })
+  }
+
+  /** Adafruit_NeoPixel: the colours are kept in the object and go to the strip on show(). */
+  private pixels(o: NonNullable<Var['obj']>, method: string, raw: Value[], line: number): Value {
+    const colors = o.colors!
+    const n = colors.length
+    const rgb = (r: number, g: number, b: number) => ((r & 255) << 16) | ((g & 255) << 8) | (b & 255)
+    switch (method) {
+      case 'begin':
+        this.pin(o.pin, line)
+        return 0
+      case 'show': {
+        // 30 µs per LED on the wire.
+        this.spend(30 * n + 50)
+        const k = (o.brightness ?? 255) / 255
+        const out = colors.map((c) => rgb(Math.round(((c >> 16) & 255) * k), Math.round(((c >> 8) & 255) * k), Math.round((c & 255) * k)))
+        this.hw.pixelsShow?.(o.id, this.pin(o.pin, line), out)
+        return 0
+      }
+      case 'clear':
+        colors.fill(0)
+        return 0
+      case 'setBrightness':
+        o.brightness = Math.max(0, Math.min(255, Math.trunc(Number(raw[0]))))
+        return 0
+      case 'getBrightness':
+        return o.brightness ?? 255
+      case 'setPixelColor': {
+        const i = Math.trunc(Number(raw[0]))
+        if (i < 0 || i >= n) return 0
+        colors[i] = raw.length >= 4 ? rgb(Number(raw[1]), Number(raw[2]), Number(raw[3])) : Number(raw[1]) & 0xffffff
+        return 0
+      }
+      case 'getPixelColor': {
+        const i = Math.trunc(Number(raw[0]))
+        return i >= 0 && i < n ? colors[i] : 0
+      }
+      case 'fill': {
+        const c = raw.length ? Number(raw[0]) & 0xffffff : 0
+        const first = raw.length > 1 ? Math.max(0, Math.trunc(Number(raw[1]))) : 0
+        const count = raw.length > 2 && Number(raw[2]) > 0 ? Math.trunc(Number(raw[2])) : n - first
+        for (let i = first; i < Math.min(n, first + count); i++) colors[i] = c
+        return 0
+      }
+      case 'numPixels':
+        return n
+      case 'Color':
+        return rgb(Number(raw[0]), Number(raw[1]), Number(raw[2]))
+      case 'ColorHSV':
+        return colorHSV(Number(raw[0]), raw.length > 1 ? Number(raw[1]) : 255, raw.length > 2 ? Number(raw[2]) : 255)
+      case 'gamma32':
+        return Number(raw[0]) >>> 0
+    }
+    throw new CodeError('unknown_method', line, { name: method })
+  }
+
+  /** TM1637Display: four digits and the colon, sent over CLK/DIO. */
+  private seg7(o: NonNullable<Var['obj']>, method: string, raw: Value[], line: number): Value {
+    const clk = this.pin(o.pin, line)
+    const dio = this.pin(o.pin2 ?? -1, line)
+    const send = (digits: (number | string | null)[], colon: boolean) => {
+      this.spend(400)
+      this.hw.seg7Show?.(o.id, clk, dio, digits, colon, o.brightness ?? 7)
+    }
+    switch (method) {
+      case 'setBrightness':
+        o.brightness = raw.length > 1 && !Number(raw[1]) ? -1 : Math.max(0, Math.min(7, Math.trunc(Number(raw[0]))))
+        return 0
+      case 'clear':
+        send([null, null, null, null], false)
+        return 0
+      case 'showNumberDec':
+      case 'showNumberDecEx': {
+        const ex = method === 'showNumberDecEx'
+        const num = Math.trunc(Number(raw[0]))
+        const dots = ex ? Number(raw[1]) : 0
+        const at = ex ? 2 : 1
+        const leading = raw.length > at ? Boolean(Number(raw[at])) : false
+        const length = Math.max(1, Math.min(4, raw.length > at + 1 ? Math.trunc(Number(raw[at + 1])) : 4))
+        const pos = Math.max(0, Math.min(3, raw.length > at + 2 ? Math.trunc(Number(raw[at + 2])) : 0))
+        const text = String(Math.abs(num))
+        const neg = num < 0
+        const slots: (number | string | null)[] = []
+        for (let i = 0; i < length; i++) {
+          const k = text.length - length + i
+          if (k >= 0) slots.push(Number(text[k]))
+          else if (neg && k === -1) slots.push('-')
+          else slots.push(leading ? 0 : null)
+        }
+        // A number too long for the window shows its last digits, as the library does with its own rules; close enough.
+        const digits: (number | string | null)[] = [null, null, null, null]
+        slots.forEach((d, i) => {
+          if (pos + i < 4) digits[pos + i] = d
+        })
+        send(digits, Boolean(dots & 0x40))
+        return 0
+      }
+    }
+    throw new CodeError('unknown_method', line, { name: method })
   }
 
   /** Serial.parseInt and friends wait for input up to the timeout, like the real library. */

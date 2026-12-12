@@ -181,13 +181,13 @@ export function lex(source: string): Token[] {
 // ── Types ───────────────────────────────────────────────────────────────
 
 /** How a variable stores its value. */
-export type Kind = 'i8' | 'u8' | 'char' | 'bool' | 'i16' | 'u16' | 'i32' | 'u32' | 'f' | 'str' | 'servo' | 'lcd' | 'dht' | 'void'
-/** Kinds that are library objects (Servo, LiquidCrystal_I2C, DHT). */
-export const OBJECT_KINDS: Kind[] = ['servo', 'lcd', 'dht']
+export type Kind = 'i8' | 'u8' | 'char' | 'bool' | 'i16' | 'u16' | 'i32' | 'u32' | 'f' | 'str' | 'servo' | 'lcd' | 'dht' | 'pixels' | 'seg7' | 'void'
+/** Kinds that are library objects (Servo, LiquidCrystal_I2C, DHT, Adafruit_NeoPixel, TM1637Display). */
+export const OBJECT_KINDS: Kind[] = ['servo', 'lcd', 'dht', 'pixels', 'seg7']
 
 /** Words of a type name and the kind they make (int is 16 bits on the Uno; the board may widen it). */
 const TYPE_WORDS = new Set([
-  'int', 'long', 'short', 'unsigned', 'signed', 'char', 'byte', 'bool', 'boolean', 'float', 'double', 'void', 'String', 'Servo', 'LiquidCrystal_I2C', 'DHT', 'word',
+  'int', 'long', 'short', 'unsigned', 'signed', 'char', 'byte', 'bool', 'boolean', 'float', 'double', 'void', 'String', 'Servo', 'LiquidCrystal_I2C', 'DHT', 'Adafruit_NeoPixel', 'TM1637Display', 'word',
   'uint8_t', 'int8_t', 'uint16_t', 'int16_t', 'uint32_t', 'int32_t', 'size_t',
 ])
 
@@ -230,6 +230,10 @@ export function kindOf(words: string[], intBits: 16 | 32): Kind | null {
       return 'lcd'
     case 'DHT':
       return 'dht'
+    case 'Adafruit_NeoPixel':
+      return 'pixels'
+    case 'TM1637Display':
+      return 'seg7'
     case 'word':
     case 'uint16_t':
       return 'u16'

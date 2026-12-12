@@ -6,8 +6,49 @@
 
 export const P = 10
 
-export type PartType = 'led' | 'resistor' | 'button' | 'pot' | 'ldr' | 'buzzer' | 'servo' | 'ultrasonic' | 'rgb' | 'pir' | 'dht' | 'lcd' | 'joystick'
-export const PART_TYPES: PartType[] = ['led', 'resistor', 'button', 'pot', 'ldr', 'buzzer', 'rgb', 'joystick', 'servo', 'ultrasonic', 'pir', 'dht', 'lcd']
+export type PartType =
+  | 'led'
+  | 'resistor'
+  | 'button'
+  | 'pot'
+  | 'ldr'
+  | 'buzzer'
+  | 'servo'
+  | 'ultrasonic'
+  | 'rgb'
+  | 'pir'
+  | 'dht'
+  | 'lcd'
+  | 'joystick'
+  | 'motor'
+  | 'neopixel'
+  | 'seg7'
+  | 'relay'
+  | 'soil'
+  | 'gas'
+  | 'ir'
+export const PART_TYPES: PartType[] = [
+  'led',
+  'resistor',
+  'button',
+  'pot',
+  'ldr',
+  'buzzer',
+  'rgb',
+  'joystick',
+  'servo',
+  'motor',
+  'relay',
+  'ultrasonic',
+  'ir',
+  'pir',
+  'dht',
+  'soil',
+  'gas',
+  'neopixel',
+  'seg7',
+  'lcd',
+]
 export type LedColor = 'red' | 'yellow' | 'green' | 'blue' | 'white'
 export const LED_COLORS: LedColor[] = ['red', 'yellow', 'green', 'blue', 'white']
 export const RESISTOR_VALUES = [100, 220, 330, 1000, 4700, 10000] as const
@@ -31,6 +72,12 @@ export interface PartProps {
   /** Joystick stick position, 0…1 on each axis (0.5 is the middle). */
   jx?: number
   jy?: number
+  /** Water in the soil around the moisture probe, 0 (dry) … 1 (in water). */
+  moisture?: number
+  /** Smoke or gas in the air around the MQ-2, 0 (clean) … 1 (a lot). */
+  gas?: number
+  /** Something (an obstacle or a black line) in front of the IR sensor. */
+  near?: boolean
 }
 
 export interface Part {
@@ -137,6 +184,48 @@ export const LEGS: Record<PartType, { id: string; dx: number; dy: number }[]> = 
     { id: 'vry', dx: 3, dy: 0 },
     { id: 'sw', dx: 4, dy: 0 },
   ],
+  // A TT gear motor on an L9110S driver board: two inputs set the direction, PWM sets the speed.
+  motor: [
+    { id: 'gnd', dx: 0, dy: 0 },
+    { id: 'vcc', dx: 1, dy: 0 },
+    { id: 'ia', dx: 2, dy: 0 },
+    { id: 'ib', dx: 3, dy: 0 },
+  ],
+  // A stick of 8 WS2812B («NeoPixel») LEDs, driven by one data wire.
+  neopixel: [
+    { id: 'gnd', dx: 0, dy: 0 },
+    { id: 'vcc', dx: 1, dy: 0 },
+    { id: 'din', dx: 2, dy: 0 },
+  ],
+  // A TM1637 four-digit display.
+  seg7: [
+    { id: 'clk', dx: 0, dy: 0 },
+    { id: 'dio', dx: 1, dy: 0 },
+    { id: 'vcc', dx: 2, dy: 0 },
+    { id: 'gnd', dx: 3, dy: 0 },
+  ],
+  // A one-channel relay module (switches on with HIGH) with a lamp on its contacts.
+  relay: [
+    { id: 'in', dx: 0, dy: 0 },
+    { id: 'vcc', dx: 1, dy: 0 },
+    { id: 'gnd', dx: 2, dy: 0 },
+  ],
+  soil: [
+    { id: 'vcc', dx: 0, dy: 0 },
+    { id: 'gnd', dx: 1, dy: 0 },
+    { id: 'ao', dx: 2, dy: 0 },
+  ],
+  gas: [
+    { id: 'vcc', dx: 0, dy: 0 },
+    { id: 'gnd', dx: 1, dy: 0 },
+    { id: 'ao', dx: 2, dy: 0 },
+  ],
+  // An IR obstacle / line sensor (TCRT5000): OUT goes LOW when something is close.
+  ir: [
+    { id: 'vcc', dx: 0, dy: 0 },
+    { id: 'gnd', dx: 1, dy: 0 },
+    { id: 'out', dx: 2, dy: 0 },
+  ],
 }
 
 export const DEFAULT_PROPS: Record<PartType, PartProps> = {
@@ -153,10 +242,20 @@ export const DEFAULT_PROPS: Record<PartType, PartProps> = {
   dht: { temp: 24, humidity: 45 },
   lcd: {},
   joystick: { jx: 0.5, jy: 0.5, pressed: false },
+  motor: {},
+  neopixel: {},
+  seg7: {},
+  relay: {},
+  soil: { moisture: 0.5 },
+  gas: { gas: 0.05 },
+  ir: { near: false },
 }
 
+/** LEDs on the NeoPixel stick. */
+export const NEOPIXEL_COUNT = 8
+
 /** Parts that are modules on their own little board (they sit beside the breadboard and take wires). */
-export const MODULES = new Set<PartType>(['servo', 'ultrasonic', 'pir', 'dht', 'lcd', 'joystick'])
+export const MODULES = new Set<PartType>(['servo', 'ultrasonic', 'pir', 'dht', 'lcd', 'joystick', 'motor', 'neopixel', 'seg7', 'relay', 'soil', 'gas', 'ir'])
 
 export function rotate(dx: number, dy: number, rot: number): [number, number] {
   switch (rot & 3) {

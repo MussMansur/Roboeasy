@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { getElectronicsText } from '@/lib/i18n/electronics'
+import { getProjectsText } from '@/lib/i18n/electronics-projects'
 
 /** Every key path of a dictionary (arrays count by their length, not their contents). */
 function shape(x: unknown, path = ''): string[] {
@@ -26,5 +27,10 @@ describe('dictionaries: kk and en have the same keys as ru', () => {
       'lab.undo',
     ])
       expect(ru).toContain(key)
+  })
+
+  it('lab projects', () => {
+    const ru = shape(getProjectsText('ru'))
+    for (const lang of ['kk', 'en'] as const) expect([lang, shape(getProjectsText(lang))]).toEqual([lang, ru])
   })
 })

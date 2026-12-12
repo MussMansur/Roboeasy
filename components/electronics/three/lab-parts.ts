@@ -257,7 +257,7 @@ export function createLabKit(T: Three) {
       pivot.position.y = 2
     }
     const props = p.props
-    const n = { servo: 3, ultrasonic: 4, pir: 3, dht: 3, lcd: 4, joystick: 5 }[p.type as 'servo'] ?? 3
+    const n = { servo: 3, ultrasonic: 4, pir: 3, dht: 3, lcd: 4, joystick: 5, motor: 4, neopixel: 3, seg7: 4, relay: 3, soil: 3, gas: 3, ir: 3 }[p.type as 'servo'] ?? 3
     if (p.type === 'servo') {
       // A female 3-pin connector at the legs, a cable to the SG90 body standing behind.
       g.add(box(7.6, 2.6, 5, std(0x1d1d1f, 0.6), 2.54, 0, 0))
@@ -336,9 +336,143 @@ export function createLabKit(T: Three) {
         pivot.add(stick)
         break
       }
+      // Sizes follow the 2D drawings (10 px = 2.54 mm), so both views share one layout.
+      case 'motor': {
+        plate(13, 12, 0xc62828, 3.81)
+        pivot.add(box(4.6, 1, 3, std(0x1d1d1f, 0.5), 3.81, 2.4, -6.5))
+        // A yellow TT gear motor beside the driver, its wheel on the far side.
+        pivot.add(box(12.5, 7.5, 7.5, std(0xf9c80e, 0.5), 17.5, 0, -8.6))
+        pivot.add(cyl(1.4, 1.6, std(0xf2f2f2, 0.4), 17.5, 7.5, -8.6))
+        const wheel = new T.Group()
+        wheel.position.set(26.6, 5.6, -8.6)
+        const spin = new T.Group()
+        spin.rotation.z = Math.PI / 2
+        spin.add(cyl(5.4, 3, std(0x202124, 0.7), 0, -1.5, 0, 32))
+        spin.add(cyl(3.4, 3.3, std(0xf9c80e, 0.5), 0, -1.65, 0, 24))
+        for (const a of [0, Math.PI / 3, (2 * Math.PI) / 3]) {
+          const spoke = box(0.8, 3.5, 6.4, std(0xa07c00, 0.5), 0, -1.75, 0)
+          spoke.rotation.y = a
+          spin.add(spoke)
+        }
+        wheel.add(spin)
+        live.wheel = wheel
+        pivot.add(wheel)
+        break
+      }
+      case 'neopixel': {
+        plate(39.5, 6, 0x1d1d1f, 16.2)
+        for (let i = 0; i < 8; i++) {
+          const x = (i * 18 + 1) * MM
+          const mat = new T.MeshStandardMaterial({ color: 0xf1f3f4, roughness: 0.35, emissive: 0x000000, emissiveIntensity: 1.8 })
+          live[`px${i}`] = mat
+          pivot.add(box(3, 1.2, 3, mat, x, 2.4, -5.6))
+          const h = halo(0xffffff, x, 5)
+          h.position.z = -5.6
+          h.scale.setScalar(7)
+          live[`pxh${i}`] = h
+          pivot.add(h)
+        }
+        break
+      }
+      case 'seg7': {
+        plate(31.5, 13.8, 0x1f5fae, 7.6)
+        pivot.add(box(27.4, 3, 9.2, std(0x141414, 0.4), 7.6, 2.4, -9.5))
+        const screen = canvasTex(26, 8.6, (c, W, H) => {
+          c.fillStyle = '#141414'
+          c.fillRect(0, 0, W, H)
+        }, 20)
+        live.digits = screen
+        const face = mesh(new T.PlaneGeometry(26, 8.6), new T.MeshStandardMaterial({ map: screen, roughness: 0.4, emissive: 0xffffff, emissiveMap: screen, emissiveIntensity: 0.9 }), 7.6, 5.45, -9.5)
+        face.rotation.x = -Math.PI / 2
+        face.userData.noOutline = true
+        live.digitFace = face
+        pivot.add(face)
+        break
+      }
+      case 'relay': {
+        plate(17.8, 14.2, 0x1f5fae, 5.6)
+        pivot.add(box(7.6, 7.6, 7.6, std(0x2d6fd2, 0.4), 2.3, 2.4, -8.8))
+        pivot.add(box(5, 4, 3.6, std(0x188038, 0.5), 10.2, 2.4, -12.2))
+        // A lamp on the relay's contacts.
+        pivot.add(cyl(1.4, 4, std(0x9aa0a6, 0.3, 0.8), 11.7, 2.4, -19))
+        const bulb = new T.MeshStandardMaterial({ color: 0xf4f1e6, roughness: 0.25, emissive: 0xffd43b, emissiveIntensity: 0 })
+        live.bulb = bulb
+        pivot.add(mesh(new T.SphereGeometry(2.8, 20, 14), bulb, 11.7, 8.8, -22.8))
+        const h = halo(0xffd43b, 11.7, 9)
+        h.position.z = -22.8
+        live.bulbHalo = h
+        pivot.add(h)
+        const lamp = new T.MeshStandardMaterial({ color: 0x5f1a16, emissive: 0xff3b30, emissiveIntensity: 0 })
+        live.relayLed = lamp
+        pivot.add(box(1.2, 0.5, 1.2, lamp, -1.5, 2.4, -4.8))
+        break
+      }
+      case 'soil': {
+        plate(10.2, 4.6, 0x202124, 2.54)
+        for (const x of [0, 5.08]) pivot.add(box(2, 1, 19, gold(), x, 0.6, -16.6))
+        break
+      }
+      case 'gas': {
+        plate(11.2, 10.2, 0x1f5fae, 2.54)
+        pivot.add(cyl(3.8, 4.6, std(0xb0b4ba, 0.3, 0.8), 2.54, 2.4, -7.7, 32))
+        pivot.add(cyl(2.8, 0.3, std(0x5f6368, 0.6), 2.54, 7, -7.7, 32))
+        break
+      }
+      case 'ir': {
+        plate(10.2, 12.2, 0x202124, 2.54)
+        for (const [x, color] of [
+          [0.3, 0xf1f3f4],
+          [4.8, 0x1d1d1f],
+        ] as const) {
+          const led = mesh(new T.CylinderGeometry(1.2, 1.2, 4.6, 16), std(color, 0.3), x, 3.2, -16.6)
+          led.rotation.x = Math.PI / 2
+          pivot.add(led)
+        }
+        pivot.add(box(3, 2, 2.6, std(0x1f5fae, 0.5), 1.5, 2.4, -9.8))
+        const lamp = new T.MeshStandardMaterial({ color: 0x1e4d2b, emissive: 0x37d67a, emissiveIntensity: 0 })
+        live.irLamp = lamp
+        pivot.add(box(1.2, 0.5, 1.2, lamp, 5.6, 2.4, -4.6))
+        break
+      }
       default:
         plate(20, 14, 0x1e7a3c, 2.54)
     }
+  }
+
+  /** Draws a four-digit display's digits on its canvas. */
+  function paintDigits(tex: THREE_NS.Texture, state: { digits: (number | string | null)[]; colon: boolean; brightness: number } | null) {
+    const c = tex.image as HTMLCanvasElement
+    const g = c.getContext('2d')!
+    const W = c.width
+    const H = c.height
+    g.fillStyle = '#141414'
+    g.fillRect(0, 0, W, H)
+    const SEG: Record<string, string> = { '0': 'abcdef', '1': 'bc', '2': 'abdeg', '3': 'abcdg', '4': 'bcfg', '5': 'acdfg', '6': 'acdefg', '7': 'abc', '8': 'abcdefg', '9': 'abcdfg', '-': 'g' }
+    const on = state && state.brightness >= 0 ? `rgba(255,59,47,${0.55 + 0.45 * (state.brightness / 7)})` : null
+    const dw = W * 0.16
+    const dh = H * 0.72
+    const t = dh * 0.11
+    for (let i = 0; i < 4; i++) {
+      const x0 = W * 0.08 + i * W * 0.215 + (i > 1 ? W * 0.03 : 0)
+      const y0 = (H - dh) / 2
+      const lit = state && state.digits[i] !== null && state.digits[i] !== undefined ? (SEG[String(state.digits[i])] ?? '') : ''
+      const segs: Record<string, [number, number, number, number]> = {
+        a: [x0 + t, y0, dw - 2 * t, t],
+        b: [x0 + dw - t, y0 + t, t, dh / 2 - 1.5 * t],
+        c: [x0 + dw - t, y0 + dh / 2 + t / 2, t, dh / 2 - 1.5 * t],
+        d: [x0 + t, y0 + dh - t, dw - 2 * t, t],
+        e: [x0, y0 + dh / 2 + t / 2, t, dh / 2 - 1.5 * t],
+        f: [x0, y0 + t, t, dh / 2 - 1.5 * t],
+        g: [x0 + t, y0 + dh / 2 - t / 2, dw - 2 * t, t],
+      }
+      for (const [id, [x, y, w, h]] of Object.entries(segs)) {
+        g.fillStyle = on && lit.includes(id) ? on : 'rgba(255,255,255,0.06)'
+        g.fillRect(x, y, w, h)
+      }
+    }
+    g.fillStyle = on && state?.colon ? on : 'rgba(255,255,255,0.06)'
+    for (const y of [0.35, 0.65]) g.fillRect(W * 0.5 - t / 2 + W * 0.005, H * y - t / 2, t, t)
+    tex.needsUpdate = true
   }
 
   /** Draws a display's two lines on its canvas. */
@@ -378,7 +512,7 @@ export function createLabKit(T: Three) {
     return g
   }
 
-  return { breadboard, part, wire, paintScreen }
+  return { breadboard, part, wire, paintScreen, paintDigits }
 }
 
 export type LabKit = ReturnType<typeof createLabKit>

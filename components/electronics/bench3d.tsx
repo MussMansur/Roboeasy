@@ -269,6 +269,12 @@ export function Bench3D({ doc, onChange, frame, running, selection, onSelect, t,
           }
           const cap = b.live.cap as InstanceType<typeof THREE.Object3D> | undefined
           if (cap) cap.position.y = b.part.props.pressed ? 4.3 : 4.7
+          // The IR sensor's green LED shows what it sees (the sensor works without code).
+          const irLamp = b.live.irLamp as InstanceType<typeof THREE.MeshStandardMaterial> | undefined
+          if (irLamp) {
+            irLamp.emissiveIntensity = b.part.props.near ? 2.5 : 0
+            irLamp.userData.glowing = true
+          }
         }
         // Wires are rebuilt only when they or what they plug into change.
         const wireKey = (w: Wire) => {
@@ -633,6 +639,16 @@ export function Bench3D({ doc, onChange, frame, running, selection, onSelect, t,
           if (ring) out.push((ring.material as InstanceType<typeof THREE.MeshBasicMaterial>).opacity)
           const lamp = b.live.lamp as InstanceType<typeof THREE.MeshStandardMaterial> | undefined
           if (lamp) out.push(lamp.emissiveIntensity)
+          const wheel = b.live.wheel as InstanceType<typeof THREE.Object3D> | undefined
+          if (wheel) out.push(wheel.rotation.x)
+          for (let i = 0; i < 8; i++) {
+            const px = b.live[`px${i}`] as InstanceType<typeof THREE.MeshStandardMaterial> | undefined
+            if (px) out.push(px.emissive.r, px.emissive.g, px.emissive.b)
+          }
+          for (const key of ['bulb', 'relayLed'] as const) {
+            const m = b.live[key] as InstanceType<typeof THREE.MeshStandardMaterial> | undefined
+            if (m) out.push(m.emissiveIntensity)
+          }
         }
         for (const l of boardLeds) out.push(l.mat.emissive.r, l.mat.emissive.g, l.mat.emissive.b, l.mat.emissiveIntensity)
         return out
@@ -670,6 +686,48 @@ export function Bench3D({ doc, onChange, frame, running, selection, onSelect, t,
           if (lamp) {
             lamp.emissiveIntensity = frame?.pir[id] ? 2.5 : 0
             lamp.userData.glowing = true
+          }
+          const wheel = b.live.wheel as InstanceType<typeof THREE.Object3D> | undefined
+          if (wheel) wheel.rotation.x = -(((frame?.wheels?.[id] ?? 0) * Math.PI) / 180)
+          const colors = frame?.pixels?.[id] ?? null
+          for (let i = 0; i < 8; i++) {
+            const px = b.live[`px${i}`] as InstanceType<typeof THREE.MeshStandardMaterial> | undefined
+            if (!px) break
+            const c = colors?.[i] ?? 0
+            px.emissive.setRGB(((c >> 16) & 255) / 255, ((c >> 8) & 255) / 255, (c & 255) / 255)
+            px.userData.glowing = true
+            const h = b.live[`pxh${i}`] as InstanceType<typeof THREE.Sprite> | undefined
+            if (h) {
+              const lit = Math.max(px.emissive.r, px.emissive.g, px.emissive.b)
+              h.material.color.setRGB(px.emissive.r / (lit || 1), px.emissive.g / (lit || 1), px.emissive.b / (lit || 1))
+              h.material.opacity = Math.min(1, lit * 1.1)
+            }
+          }
+          const relayOn = Boolean(frame?.relays?.[id])
+          const bulb = b.live.bulb as InstanceType<typeof THREE.MeshStandardMaterial> | undefined
+          if (bulb) {
+            bulb.emissiveIntensity = relayOn ? 2.2 : 0
+            bulb.userData.glowing = true
+            const h = b.live.bulbHalo as InstanceType<typeof THREE.Sprite> | undefined
+            if (h) {
+              h.material.opacity = relayOn ? 0.9 : 0
+              h.scale.setScalar(relayOn ? 34 : 10)
+            }
+          }
+          const relayLed = b.live.relayLed as InstanceType<typeof THREE.MeshStandardMaterial> | undefined
+          if (relayLed) {
+            relayLed.emissiveIntensity = relayOn ? 2.5 : 0
+            relayLed.userData.glowing = true
+          }
+          const digits = b.live.digits as InstanceType<typeof THREE.CanvasTexture> | undefined
+          if (digits) {
+            const state = frame ? (frame.seg7?.[id] ?? null) : null
+            const key = `seg7:${JSON.stringify(state)}`
+            if (lastLcd.get(id) !== key) {
+              labKit.paintDigits(digits, state)
+              lastLcd.set(id, key)
+              lcdPainted = true
+            }
           }
           const screen = b.live.screen as InstanceType<typeof THREE.CanvasTexture> | undefined
           if (screen) {

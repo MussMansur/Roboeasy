@@ -573,7 +573,10 @@ export function Bench({ doc, onChange, frame, running, selection, onSelect, t, h
                   sounding={frame?.tones.some((x) => x.part === part.id)}
                   rgb={frame?.rgb[part.id]}
                   lcd={frame ? frame.lcd[part.id] : undefined}
-                  active={frame?.pir[part.id]}
+                  active={frame?.pir[part.id] ?? frame?.relays?.[part.id] ?? (part.type === 'ir' && Boolean(part.props.near))}
+                  spin={frame?.wheels?.[part.id]}
+                  pixels={frame ? frame.pixels?.[part.id] : undefined}
+                  seg7={frame ? frame.seg7?.[part.id] : undefined}
                   cm={t.lab.cm}
                 />
               </g>
