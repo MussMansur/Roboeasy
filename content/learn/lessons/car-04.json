@@ -1,0 +1,256 @@
+{
+  "id": "car-04",
+  "track": "robocar",
+  "unit": "car-sense",
+  "minutes": 10,
+  "skills": [
+    "microcontrollers",
+    "sensor-distance",
+    "conditions"
+  ],
+  "title": {
+    "ru": "Стоп перед стеной",
+    "kk": "Қабырға алдында тоқта",
+    "en": "Stop before the wall"
+  },
+  "goal": {
+    "ru": "Сегодня робот перестанет врезаться: он будет мерить расстояние и тормозить сам.",
+    "kk": "Бүгін робот соқтығысуды қояды: ол қашықтықты өлшеп, өзі тежейді.",
+    "en": "Today the robot stops crashing: it measures the distance and brakes by itself."
+  },
+  "summary": {
+    "ru": "Датчик в цикле: измерил → сравнил с порогом → решил, ехать или стоять. Время больше не нужно.",
+    "kk": "Циклдегі датчик: өлшеді → шекпен салыстырды → жүру не тұруды шешті. Уақыт енді керек емес.",
+    "en": "A sensor in a loop: measure, compare with a threshold, decide to drive or stop. No more timing."
+  },
+  "kit": false,
+  "steps": [
+    {
+      "id": "loop",
+      "type": "theory",
+      "title": {
+        "ru": "Робот, который смотрит",
+        "kk": "Қарайтын робот",
+        "en": "A robot that looks"
+      },
+      "body": {
+        "ru": "В уровне «Стоп у стены» стена каждый раз стоит в новом месте — программа «ехать 3 секунды» не сработает. Нужно **смотреть**: в loop() каждый раз мерить расстояние ультразвуком и решать.\n\n**if (cm > 20)** — едем, **иначе** — стоим. А ещё лучше — **сбавлять скорость** по мере приближения: далеко — 220, ближе 25 см — 110, ближе 9 см — стоп. Так робот тормозит мягко и не врезается.",
+        "kk": "«Қабырға алдында тоқта» деңгейінде қабырға әр жолы жаңа жерде тұрады — «3 секунд жүру» бағдарламасы жұмыс істемейді. **Қарау** керек: loop() ішінде әр жолы қашықтықты ультрадыбыспен өлшеп, шешу.\n\n**if (cm > 20)** — жүреміз, **әйтпесе** — тұрамыз. Одан да жақсысы — жақындаған сайын **жылдамдықты азайту**: алыс — 220, 25 см-ден жақын — 110, 9 см-ден жақын — тоқта. Осылай робот жұмсақ тежеп, соқтығыспайды.",
+        "en": "In the «Stop at the wall» level the wall moves every run: a «drive 3 seconds» program will not work. The robot has to **look**: in loop(), measure the distance with ultrasound every time and decide.\n\n**if (cm > 20)** drive, **else** stop. Even better, **slow down** as it gets closer: far 220, closer than 25 cm 110, closer than 9 cm stop. That way the robot brakes gently and never hits."
+      },
+      "illustration": "e-sonar"
+    },
+    {
+      "id": "why",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему в уровне со стеной нельзя просто ехать по времени?",
+        "kk": "Неге қабырға деңгейінде жай ғана уақыт бойынша жүруге болмайды?",
+        "en": "Why can you not just drive by time in the wall level?"
+      },
+      "options": [
+        {
+          "ru": "Стена каждый раз в новом месте",
+          "kk": "Қабырға әр жолы жаңа жерде",
+          "en": "The wall is in a new place every time"
+        },
+        {
+          "ru": "delay() там не работает",
+          "kk": "Онда delay() жұмыс істемейді",
+          "en": "delay() does not work there"
+        },
+        {
+          "ru": "Робот едет без моторов",
+          "kk": "Робот моторсыз жүреді",
+          "en": "The robot has no motors"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Расстояние до стены заранее неизвестно — его можно только измерить.",
+        "kk": "Қабырғаға дейінгі қашықтық алдын ала белгісіз — оны тек өлшеуге болады.",
+        "en": "The distance to the wall is unknown in advance: it can only be measured."
+      },
+      "skill": "sensor-distance"
+    },
+    {
+      "id": "brake",
+      "type": "circuit",
+      "title": {
+        "ru": "Тормоз по датчику",
+        "kk": "Датчик бойынша тежегіш",
+        "en": "A sensor brake"
+      },
+      "task": {
+        "ru": "Питание — на нижние шины. Дальномер: VCC, GND — к шинам, TRIG → **7**, ECHO → **8**. Мотор: VCC, GND — к шинам, IA → **5**, IB → **6**. Печатай расстояние; если дальше 20 см — мотор крутится, ближе — стоит. Подвинь препятствие ближе.",
+        "kk": "Қорек — төменгі шиналарға. Қашықтық өлшегіш: VCC, GND — шиналарға, TRIG → **7**, ECHO → **8**. Мотор: VCC, GND — шиналарға, IA → **5**, IB → **6**. Қашықтықты басып шығар; 20 см-ден алыс болса — мотор айналады, жақын болса — тұрады. Кедергіні жақындат.",
+        "en": "Power on the lower rails. The distance sensor: VCC, GND to the rails, TRIG → **7**, ECHO → **8**. The motor: VCC, GND to the rails, IA → **5**, IB → **6**. Print the distance; farther than 20 cm the motor turns, closer it stops. Move the obstacle closer."
+      },
+      "start": {
+        "doc": {
+          "board": "uno",
+          "parts": [
+            {
+              "id": "u1",
+              "type": "ultrasonic",
+              "x": 690,
+              "y": 230,
+              "rot": 0,
+              "props": {
+                "distance": 60
+              }
+            },
+            {
+              "id": "m1",
+              "type": "motor",
+              "x": 60,
+              "y": 400,
+              "rot": 0,
+              "props": {}
+            }
+          ],
+          "wires": []
+        },
+        "code": "void setup() {\n  // runs once\n}\n\nvoid loop() {\n  // runs again and again\n}\n"
+      },
+      "tray": [],
+      "code": "edit",
+      "checks": [
+        {
+          "type": "motorSpins",
+          "both": false
+        },
+        {
+          "type": "serialNumbers",
+          "min": 2
+        }
+      ],
+      "hints": [
+        {
+          "ru": "if (distanceCm() > 20) analogWrite(5, 200); else analogWrite(5, 0);",
+          "kk": "if (distanceCm() > 20) analogWrite(5, 200); else analogWrite(5, 0);",
+          "en": "if (distanceCm() > 20) analogWrite(5, 200); else analogWrite(5, 0);"
+        },
+        {
+          "ru": "Функция distanceCm() — как в уроке про парктроник.",
+          "kk": "distanceCm() функциясы — парктроник сабағындағыдай.",
+          "en": "The distanceCm() function is the same as in the parking sensor lesson."
+        }
+      ],
+      "reference": {
+        "actions": [
+          {
+            "t": 1500,
+            "part": "u1",
+            "props": {
+              "distance": 10
+            }
+          }
+        ],
+        "doc": {
+          "board": "uno",
+          "parts": [
+            {
+              "id": "u1",
+              "type": "ultrasonic",
+              "x": 690,
+              "y": 230,
+              "rot": 0,
+              "props": {
+                "distance": 60
+              }
+            },
+            {
+              "id": "m1",
+              "type": "motor",
+              "x": 60,
+              "y": 400,
+              "rot": 0,
+              "props": {}
+            }
+          ],
+          "wires": [
+            {
+              "id": "w-uno.5V-bb.bp1",
+              "a": "uno.5V",
+              "b": "bb.bp1",
+              "color": "#d93025"
+            },
+            {
+              "id": "w-uno.GND.2-bb.bn1",
+              "a": "uno.GND.2",
+              "b": "bb.bn1",
+              "color": "#202124"
+            },
+            {
+              "id": "w-u1.vcc-bb.bp20",
+              "a": "u1.vcc",
+              "b": "bb.bp20",
+              "color": "#d93025"
+            },
+            {
+              "id": "w-u1.gnd-bb.bn20",
+              "a": "u1.gnd",
+              "b": "bb.bn20",
+              "color": "#202124"
+            },
+            {
+              "id": "w-u1.trig-uno.D7",
+              "a": "u1.trig",
+              "b": "uno.D7",
+              "color": "#f9ab00"
+            },
+            {
+              "id": "w-u1.echo-uno.D8",
+              "a": "u1.echo",
+              "b": "uno.D8",
+              "color": "#188038"
+            },
+            {
+              "id": "w-m1.vcc-bb.bp5",
+              "a": "m1.vcc",
+              "b": "bb.bp5",
+              "color": "#d93025"
+            },
+            {
+              "id": "w-m1.gnd-bb.bn5",
+              "a": "m1.gnd",
+              "b": "bb.bn5",
+              "color": "#202124"
+            },
+            {
+              "id": "w-m1.ia-uno.D5",
+              "a": "m1.ia",
+              "b": "uno.D5",
+              "color": "#e8710a"
+            },
+            {
+              "id": "w-m1.ib-uno.D6",
+              "a": "m1.ib",
+              "b": "uno.D6",
+              "color": "#9334e6"
+            }
+          ]
+        },
+        "code": "const int TRIG = 7;\nconst int ECHO = 8;\n\nlong distanceCm() {\n  digitalWrite(TRIG, LOW);\n  delayMicroseconds(2);\n  digitalWrite(TRIG, HIGH);\n  delayMicroseconds(10);\n  digitalWrite(TRIG, LOW);\n  return pulseIn(ECHO, HIGH, 30000) / 58;\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(TRIG, OUTPUT);\n  pinMode(ECHO, INPUT);\n  pinMode(5, OUTPUT);\n  pinMode(6, OUTPUT);\n}\n\nvoid loop() {\n  long cm = distanceCm();\n  Serial.println(cm);\n  if (cm > 20) {\n    analogWrite(5, 200);   // far: drive\n  } else {\n    analogWrite(5, 0);     // close: stop\n  }\n  analogWrite(6, 0);\n  delay(100);\n}\n"
+      }
+    },
+    {
+      "id": "arena",
+      "type": "theory",
+      "title": {
+        "ru": "Проверь в Робо-арене",
+        "kk": "Робо-аренада тексер",
+        "en": "Try it in the Robo-arena"
+      },
+      "body": {
+        "ru": "Теперь проверь это на настоящем роботе в **Робо-арене** (меню «Ещё» → «Робо-арена»): уровень «Стоп у стены». Там тот же код Arduino ведёт машинку в 3D.",
+        "kk": "Енді мұны **Робо-аренада** нағыз роботта тексер («Тағы» мәзірі → «Робо-арена»): «Қабырға алдында тоқта» деңгейі. Онда дәл сол Arduino коды 3D машинаны жүргізеді.",
+        "en": "Now try it on a real robot in the **Robo-arena** (menu «More» → «Robo-arena»): level «Stop at the wall». The same Arduino code drives a car in 3D there."
+      }
+    }
+  ]
+}

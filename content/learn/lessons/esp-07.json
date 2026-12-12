@@ -1,0 +1,148 @@
+{
+  "id": "esp-07",
+  "track": "esp32",
+  "unit": "esp-modules",
+  "minutes": 8,
+  "skills": [
+    "microcontrollers",
+    "loops"
+  ],
+  "title": {
+    "ru": "Светодиодная лента на ESP32",
+    "kk": "ESP32-дегі жарықдиодты таспа",
+    "en": "An LED strip on the ESP32"
+  },
+  "goal": {
+    "ru": "Сегодня ты сделаешь бегущий огонёк — основу для умной подсветки.",
+    "kk": "Бүгін сен жүгірген от жасайсың — ақылды жарықтандырудың негізі.",
+    "en": "Today you will make a running light: the base of smart lighting."
+  },
+  "summary": {
+    "ru": "Лента питается от 5V (VIN), а данные идут с любого GPIO. Остаток от деления % зацикливает счёт.",
+    "kk": "Таспа 5V-тан (VIN) қоректенеді, ал деректер кез келген GPIO-дан барады. Бөлудің қалдығы % санауды тұйықтайды.",
+    "en": "The strip runs on 5V (VIN), and data comes from any GPIO. The remainder % makes the count wrap round."
+  },
+  "kit": false,
+  "steps": [
+    {
+      "id": "vin",
+      "type": "theory",
+      "title": {
+        "ru": "5 вольт для ленты",
+        "kk": "Таспаға 5 вольт",
+        "en": "5 volts for the strip"
+      },
+      "body": {
+        "ru": "Светодиодам ленты нужно **5 В** — на ESP32 их даёт вывод **VIN** (это напряжение с USB). А вот провод данных DIN можно подключить к любому GPIO, например **GPIO5**: сигнала 3,3 В ленте хватает.\n\nЧтобы огонёк бежал по кругу, номер увеличивают и берут **остаток от деления на 8**: **pos = (pos + 1) % 8;** — после 7 снова будет 0.",
+        "kk": "Таспа жарықдиодтарына **5 В** керек — ESP32-де оны **VIN** шықпасы береді (бұл USB-дегі кернеу). Ал DIN деректер сымын кез келген GPIO-ға қосуға болады, мысалы **GPIO5**: таспаға 3,3 В сигнал жетеді.\n\nОт шеңбер бойымен жүгіруі үшін нөмірді үлкейтіп, **8-ге бөлудің қалдығын** алады: **pos = (pos + 1) % 8;** — 7-ден кейін қайтадан 0 болады.",
+        "en": "The strip's LEDs need **5 V**: on the ESP32 the **VIN** pin gives it (the voltage from USB). The DIN data wire can go to any GPIO, for example **GPIO5**: a 3.3 V signal is enough for the strip.\n\nTo make the light run round, increase the number and take the **remainder of division by 8**: **pos = (pos + 1) % 8;** after 7 comes 0 again."
+      }
+    },
+    {
+      "id": "mod",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Чему равно (7 + 1) % 8?",
+        "kk": "(7 + 1) % 8 неге тең?",
+        "en": "What is (7 + 1) % 8?"
+      },
+      "answer": 0,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "8 делится на 8 без остатка — получается 0, огонёк возвращается в начало.",
+        "kk": "8 саны 8-ге қалдықсыз бөлінеді — 0 шығады, от басына қайтады.",
+        "en": "8 divides by 8 with no remainder: 0, so the light goes back to the start."
+      }
+    },
+    {
+      "id": "runner",
+      "type": "circuit",
+      "title": {
+        "ru": "Бегущий огонёк",
+        "kk": "Жүгірген от",
+        "en": "The running light"
+      },
+      "task": {
+        "ru": "Подключи ленту к ESP32: VCC → **VIN**, GND → **GND**, DIN → **GPIO5**. Все 8 светодиодов горят синим, а один оранжевый огонёк бежит по кругу.",
+        "kk": "Таспаны ESP32-ге қос: VCC → **VIN**, GND → **GND**, DIN → **GPIO5**. Барлық 8 жарықдиод көк жанады, ал бір қызғылт сары от шеңбер бойымен жүгіреді.",
+        "en": "Connect the strip to the ESP32: VCC → **VIN**, GND → **GND**, DIN → **GPIO5**. All 8 LEDs glow blue, and one orange light runs round."
+      },
+      "start": {
+        "doc": {
+          "board": "esp32",
+          "parts": [
+            {
+              "id": "n1",
+              "type": "neopixel",
+              "x": 380,
+              "y": 420,
+              "rot": 0,
+              "props": {}
+            }
+          ],
+          "wires": []
+        },
+        "code": "#include <Adafruit_NeoPixel.h>\n\nvoid setup() {\n  // runs once\n}\n\nvoid loop() {\n  // runs again and again\n}\n"
+      },
+      "tray": [],
+      "code": "edit",
+      "checks": [
+        {
+          "type": "pixelsLit",
+          "min": 8,
+          "colors": 2
+        }
+      ],
+      "hints": [
+        {
+          "ru": "if (i == pos) — оранжевый, иначе — синий.",
+          "kk": "if (i == pos) — қызғылт сары, әйтпесе — көк.",
+          "en": "if (i == pos) orange, else blue."
+        },
+        {
+          "ru": "Adafruit_NeoPixel strip(8, 5, NEO_GRB + NEO_KHZ800);",
+          "kk": "Adafruit_NeoPixel strip(8, 5, NEO_GRB + NEO_KHZ800);",
+          "en": "Adafruit_NeoPixel strip(8, 5, NEO_GRB + NEO_KHZ800);"
+        }
+      ],
+      "reference": {
+        "actions": [],
+        "doc": {
+          "board": "esp32",
+          "parts": [
+            {
+              "id": "n1",
+              "type": "neopixel",
+              "x": 380,
+              "y": 420,
+              "rot": 0,
+              "props": {}
+            }
+          ],
+          "wires": [
+            {
+              "id": "w-n1.vcc-esp.VIN",
+              "a": "n1.vcc",
+              "b": "esp.VIN",
+              "color": "#d93025"
+            },
+            {
+              "id": "w-n1.gnd-esp.GND.1",
+              "a": "n1.gnd",
+              "b": "esp.GND.1",
+              "color": "#202124"
+            },
+            {
+              "id": "w-n1.din-esp.G5",
+              "a": "n1.din",
+              "b": "esp.G5",
+              "color": "#188038"
+            }
+          ]
+        },
+        "code": "#include <Adafruit_NeoPixel.h>\n\nAdafruit_NeoPixel strip(8, 5, NEO_GRB + NEO_KHZ800);\nint pos = 0;\n\nvoid setup() {\n  strip.begin();\n  strip.setBrightness(80);\n}\n\nvoid loop() {\n  for (int i = 0; i < 8; i++) {\n    if (i == pos) {\n      strip.setPixelColor(i, strip.Color(255, 40, 0));\n    } else {\n      strip.setPixelColor(i, strip.Color(0, 0, 60));\n    }\n  }\n  strip.show();\n  pos = (pos + 1) % 8;\n  delay(120);\n}\n"
+      }
+    }
+  ]
+}

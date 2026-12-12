@@ -1,0 +1,195 @@
+{
+  "id": "mod-03",
+  "track": "modules",
+  "unit": "mod-sense",
+  "minutes": 7,
+  "skills": [
+    "microcontrollers"
+  ],
+  "title": {
+    "ru": "Датчик влажности почвы",
+    "kk": "Топырақ ылғалдылығы датчигі",
+    "en": "The soil moisture sensor"
+  },
+  "goal": {
+    "ru": "Сегодня цветок сам скажет, что его пора полить.",
+    "kk": "Бүгін гүл өзі суару керек екенін айтады.",
+    "en": "Today a plant will tell you itself that it needs water."
+  },
+  "summary": {
+    "ru": "Чем суше земля, тем больше число на A0. Сравни его с порогом — и узнаешь, пора ли поливать.",
+    "kk": "Жер неғұрлым құрғақ болса, A0-дегі сан соғұрлым үлкен. Оны шекпен салыстыр — суару керек пе, білесің.",
+    "en": "The drier the soil, the bigger the number on A0. Compare it with a threshold to know when to water."
+  },
+  "kit": false,
+  "steps": [
+    {
+      "id": "soil",
+      "type": "theory",
+      "title": {
+        "ru": "Вилка в горшке",
+        "kk": "Құмыраға қадалған айыр",
+        "en": "A fork in the pot"
+      },
+      "body": {
+        "ru": "Датчик влажности — это две ножки, которые втыкают в землю. **Мокрая** земля хорошо проводит ток, **сухая** — плохо. Модуль превращает это в напряжение на выходе **AO**.\n\nУ нашего модуля **сухо → большое число** на analogRead(A0) (около 1000), **мокро → маленькое** (около 270). Сравни с порогом: **if (wet > 600)** — пора поливать.",
+        "kk": "Ылғалдылық датчигі — жерге қадайтын екі аяқ. **Дымқыл** жер токты жақсы өткізеді, **құрғақ** — нашар. Модуль мұны **AO** шығысындағы кернеуге айналдырады.\n\nБіздің модульде **құрғақ → үлкен сан** analogRead(A0)-да (шамамен 1000), **дымқыл → кіші сан** (шамамен 270). Шекпен салыстыр: **if (wet > 600)** — суару уақыты.",
+        "en": "A moisture sensor is two prongs you push into the soil. **Wet** soil conducts well, **dry** soil poorly. The module turns that into a voltage on its **AO** output.\n\nOn our module **dry → a big number** from analogRead(A0) (about 1000), **wet → a small one** (about 270). Compare with a threshold: **if (wet > 600)** it is time to water."
+      }
+    },
+    {
+      "id": "dry",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "analogRead(A0) показывает 950. Что с землёй?",
+        "kk": "analogRead(A0) 950 көрсетіп тұр. Жер қандай?",
+        "en": "analogRead(A0) shows 950. How is the soil?"
+      },
+      "options": [
+        {
+          "ru": "Сухая — пора поливать",
+          "kk": "Құрғақ — суару керек",
+          "en": "Dry: time to water"
+        },
+        {
+          "ru": "Очень мокрая",
+          "kk": "Өте дымқыл",
+          "en": "Very wet"
+        },
+        {
+          "ru": "Датчик сломан",
+          "kk": "Датчик сынған",
+          "en": "The sensor is broken"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "У этого модуля большое число значит сухо.",
+        "kk": "Бұл модульде үлкен сан құрғақ дегенді білдіреді.",
+        "en": "On this module a big number means dry."
+      }
+    },
+    {
+      "id": "plant",
+      "type": "circuit",
+      "title": {
+        "ru": "Говорящий цветок",
+        "kk": "Сөйлейтін гүл",
+        "en": "A talking plant"
+      },
+      "task": {
+        "ru": "Подключи датчик: VCC → **5V**, GND → **GND**, AO → **A0**. Печатай число и зажигай светодиод L, когда земля сухая (больше 600). Подвигай ползунок влажности: сухо — горит, мокро — гаснет.",
+        "kk": "Датчикті қос: VCC → **5V**, GND → **GND**, AO → **A0**. Санды басып шығар және жер құрғақ болса (600-ден көп), L жарықдиодын жақ. Ылғалдылық жүгірткісін жылжыт: құрғақ — жанады, дымқыл — сөнеді.",
+        "en": "Connect the sensor: VCC → **5V**, GND → **GND**, AO → **A0**. Print the number and light LED L when the soil is dry (above 600). Move the moisture slider: dry turns it on, wet turns it off."
+      },
+      "start": {
+        "doc": {
+          "board": "uno",
+          "parts": [
+            {
+              "id": "s1",
+              "type": "soil",
+              "x": 690,
+              "y": 230,
+              "rot": 0,
+              "props": {
+                "moisture": 0.7
+              }
+            }
+          ],
+          "wires": []
+        },
+        "code": "void setup() {\n  // runs once\n}\n\nvoid loop() {\n  // runs again and again\n}\n"
+      },
+      "tray": [],
+      "code": "edit",
+      "checks": [
+        {
+          "type": "serialNumbers",
+          "min": 2
+        },
+        {
+          "type": "blinks",
+          "min": 2,
+          "builtin": true
+        }
+      ],
+      "hints": [
+        {
+          "ru": "int wet = analogRead(A0); if (wet > 600) { … }",
+          "kk": "int wet = analogRead(A0); if (wet > 600) { … }",
+          "en": "int wet = analogRead(A0); if (wet > 600) { … }"
+        },
+        {
+          "ru": "Не забудь pinMode(LED_BUILTIN, OUTPUT) в setup().",
+          "kk": "setup() ішінде pinMode(LED_BUILTIN, OUTPUT) ұмытпа.",
+          "en": "Do not forget pinMode(LED_BUILTIN, OUTPUT) in setup()."
+        }
+      ],
+      "reference": {
+        "actions": [
+          {
+            "t": 800,
+            "part": "s1",
+            "props": {
+              "moisture": 0.1
+            }
+          },
+          {
+            "t": 2000,
+            "part": "s1",
+            "props": {
+              "moisture": 0.9
+            }
+          },
+          {
+            "t": 3200,
+            "part": "s1",
+            "props": {
+              "moisture": 0.1
+            }
+          }
+        ],
+        "doc": {
+          "board": "uno",
+          "parts": [
+            {
+              "id": "s1",
+              "type": "soil",
+              "x": 690,
+              "y": 230,
+              "rot": 0,
+              "props": {
+                "moisture": 0.7
+              }
+            }
+          ],
+          "wires": [
+            {
+              "id": "w-s1.vcc-uno.5V",
+              "a": "s1.vcc",
+              "b": "uno.5V",
+              "color": "#d93025"
+            },
+            {
+              "id": "w-s1.gnd-uno.GND.2",
+              "a": "s1.gnd",
+              "b": "uno.GND.2",
+              "color": "#202124"
+            },
+            {
+              "id": "w-s1.ao-uno.A0",
+              "a": "s1.ao",
+              "b": "uno.A0",
+              "color": "#188038"
+            }
+          ]
+        },
+        "code": "void setup() {\n  Serial.begin(9600);\n  pinMode(LED_BUILTIN, OUTPUT);\n}\n\nvoid loop() {\n  int wet = analogRead(A0);   // dry soil: a big number\n  Serial.println(wet);\n  if (wet > 600) {\n    digitalWrite(LED_BUILTIN, HIGH);   // time to water!\n  } else {\n    digitalWrite(LED_BUILTIN, LOW);\n  }\n  delay(300);\n}\n"
+      }
+    }
+  ]
+}

@@ -1,0 +1,231 @@
+{
+  "id": "mod-01",
+  "track": "modules",
+  "unit": "mod-sense",
+  "minutes": 8,
+  "skills": [
+    "microcontrollers",
+    "sensor-motion"
+  ],
+  "title": {
+    "ru": "Датчик движения",
+    "kk": "Қозғалыс датчигі",
+    "en": "The motion sensor"
+  },
+  "goal": {
+    "ru": "Сегодня ты соберёшь сигнализацию, которая замечает человека.",
+    "kk": "Бүгін сен адамды байқайтын дабыл құрастырасың.",
+    "en": "Today you will build an alarm that notices a person."
+  },
+  "summary": {
+    "ru": "PIR видит тепло, которое движется, и выдаёт HIGH на свой выход.",
+    "kk": "PIR қозғалатын жылуды көріп, шығысына HIGH береді.",
+    "en": "A PIR sees moving warmth and puts HIGH on its output."
+  },
+  "kit": false,
+  "steps": [
+    {
+      "id": "pir",
+      "type": "theory",
+      "title": {
+        "ru": "Глаз, который видит тепло",
+        "kk": "Жылуды көретін көз",
+        "en": "An eye that sees warmth"
+      },
+      "body": {
+        "ru": "**PIR-датчик** (HC-SR501) замечает инфракрасное тепло тела, когда оно **движется**. Неподвижную тёплую батарею он не видит.\n\nУ датчика три вывода: **VCC** — 5V, **GND** — земля, **OUT** — сигнал. Когда кто-то прошёл, на OUT появляется **HIGH**, и его читают через **digitalRead()**.",
+        "kk": "**PIR датчигі** (HC-SR501) дененің инфрақызыл жылуын ол **қозғалғанда** байқайды. Қозғалмайтын жылы радиаторды көрмейді.\n\nДатчиктің үш шықпасы бар: **VCC** — 5V, **GND** — жер, **OUT** — сигнал. Біреу өтсе, OUT-та **HIGH** пайда болады, оны **digitalRead()** арқылы оқиды.",
+        "en": "A **PIR sensor** (HC-SR501) notices the infrared warmth of a body when it **moves**. It does not see a warm radiator that stands still.\n\nIt has three pins: **VCC** to 5V, **GND** to ground, **OUT** the signal. When someone walks by, OUT goes **HIGH**, and you read it with **digitalRead()**."
+      },
+      "code": "if (digitalRead(2) == HIGH) {\n  Serial.println(\"Motion!\");\n}",
+      "codeLang": "arduino"
+    },
+    {
+      "id": "sees",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Что из этого заметит PIR-датчик?",
+        "kk": "PIR датчигі мыналардың қайсысын байқайды?",
+        "en": "Which of these will the PIR sensor notice?"
+      },
+      "options": [
+        {
+          "ru": "Кошку, которая прошла мимо",
+          "kk": "Жанынан өткен мысықты",
+          "en": "A cat walking past"
+        },
+        {
+          "ru": "Горячую батарею",
+          "kk": "Ыстық радиаторды",
+          "en": "A hot radiator"
+        },
+        {
+          "ru": "Тёмную комнату",
+          "kk": "Қараңғы бөлмені",
+          "en": "A dark room"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "PIR видит именно движение тёплого тела. Батарея тёплая, но стоит на месте.",
+        "kk": "PIR жылы дененің қозғалысын көреді. Радиатор жылы, бірақ орнында тұр.",
+        "en": "A PIR sees a warm body that moves. The radiator is warm but stays put."
+      },
+      "skill": "sensor-motion"
+    },
+    {
+      "id": "alarm",
+      "type": "circuit",
+      "title": {
+        "ru": "Сигнализация",
+        "kk": "Дабыл",
+        "en": "The alarm"
+      },
+      "task": {
+        "ru": "Подключи PIR: VCC → **5V**, OUT → пин **2**, GND → **GND**. Пищалка уже стоит в макетке: пин **8** → столбик 24, столбик 27 → шина −. Когда есть движение — пищи, пиши «Motion!» и зажигай светодиод L. Включай движение галочкой в настройках датчика.",
+        "kk": "PIR-ды қос: VCC → **5V**, OUT → **2**-пин, GND → **GND**. Дыбыстағыш макетте тұр: **8**-пин → 24-баған, 27-баған → − шина. Қозғалыс болса — дыбыс шығар, «Motion!» деп жаз және L жарықдиодын жақ. Қозғалысты датчик баптауындағы белгімен қос.",
+        "en": "Connect the PIR: VCC → **5V**, OUT → pin **2**, GND → **GND**. The buzzer is already in the breadboard: pin **8** → column 24, column 27 → − rail. When there is motion, beep, print «Motion!» and light LED L. Turn motion on with the tick in the sensor settings."
+      },
+      "start": {
+        "doc": {
+          "board": "uno",
+          "parts": [
+            {
+              "id": "m1",
+              "type": "pir",
+              "x": 690,
+              "y": 230,
+              "rot": 0,
+              "props": {}
+            },
+            {
+              "id": "z1",
+              "type": "buzzer",
+              "x": 560,
+              "y": 130,
+              "rot": 0,
+              "props": {}
+            }
+          ],
+          "wires": [
+            {
+              "id": "w-uno.GND.3-bb.tn1",
+              "a": "uno.GND.3",
+              "b": "bb.tn1",
+              "color": "#202124"
+            }
+          ]
+        },
+        "code": "void setup() {\n  // runs once\n}\n\nvoid loop() {\n  // runs again and again\n}\n"
+      },
+      "tray": [],
+      "code": "edit",
+      "checks": [
+        {
+          "type": "mission",
+          "id": "alarm"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "if (digitalRead(2) == HIGH) { tone(8, 1200); } else { noTone(8); }",
+          "kk": "if (digitalRead(2) == HIGH) { tone(8, 1200); } else { noTone(8); }",
+          "en": "if (digitalRead(2) == HIGH) { tone(8, 1200); } else { noTone(8); }"
+        },
+        {
+          "ru": "Выдели датчик и поставь галочку «Движение», чтобы проверить.",
+          "kk": "Датчикті таңдап, тексеру үшін «Қозғалыс» белгісін қой.",
+          "en": "Select the sensor and tick «Motion» to test it."
+        }
+      ],
+      "reference": {
+        "actions": [
+          {
+            "t": 400,
+            "part": "m1",
+            "props": {
+              "motion": true
+            }
+          },
+          {
+            "t": 1800,
+            "part": "m1",
+            "props": {
+              "motion": false
+            }
+          },
+          {
+            "t": 3000,
+            "part": "m1",
+            "props": {
+              "motion": true
+            }
+          }
+        ],
+        "doc": {
+          "board": "uno",
+          "parts": [
+            {
+              "id": "m1",
+              "type": "pir",
+              "x": 690,
+              "y": 230,
+              "rot": 0,
+              "props": {}
+            },
+            {
+              "id": "z1",
+              "type": "buzzer",
+              "x": 560,
+              "y": 130,
+              "rot": 0,
+              "props": {}
+            }
+          ],
+          "wires": [
+            {
+              "id": "w-uno.GND.3-bb.tn1",
+              "a": "uno.GND.3",
+              "b": "bb.tn1",
+              "color": "#202124"
+            },
+            {
+              "id": "w-m1.vcc-uno.5V",
+              "a": "m1.vcc",
+              "b": "uno.5V",
+              "color": "#d93025"
+            },
+            {
+              "id": "w-m1.out-uno.D2",
+              "a": "m1.out",
+              "b": "uno.D2",
+              "color": "#f9ab00"
+            },
+            {
+              "id": "w-m1.gnd-uno.GND.2",
+              "a": "m1.gnd",
+              "b": "uno.GND.2",
+              "color": "#202124"
+            },
+            {
+              "id": "w-uno.D8-bb.a24",
+              "a": "uno.D8",
+              "b": "bb.a24",
+              "color": "#e8710a"
+            },
+            {
+              "id": "w-bb.a27-bb.tn27",
+              "a": "bb.a27",
+              "b": "bb.tn27",
+              "color": "#202124"
+            }
+          ]
+        },
+        "code": "const int PIR = 2;\nconst int BUZZER = 8;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(PIR, INPUT);\n}\n\nvoid loop() {\n  if (digitalRead(PIR) == HIGH) {\n    Serial.println(\"Motion!\");\n    tone(BUZZER, 1200);\n    digitalWrite(LED_BUILTIN, HIGH);\n  } else {\n    noTone(BUZZER);\n    digitalWrite(LED_BUILTIN, LOW);\n  }\n  delay(100);\n}\n"
+      }
+    }
+  ]
+}

@@ -1,0 +1,180 @@
+{
+  "id": "mod-02",
+  "track": "modules",
+  "unit": "mod-sense",
+  "minutes": 8,
+  "skills": [
+    "microcontrollers"
+  ],
+  "title": {
+    "ru": "Температура и влажность",
+    "kk": "Температура және ылғалдылық",
+    "en": "Temperature and humidity"
+  },
+  "goal": {
+    "ru": "Сегодня ты сделаешь домашнюю метеостанцию.",
+    "kk": "Бүгін сен үй ауа райы станциясын жасайсың.",
+    "en": "Today you will make a home weather station."
+  },
+  "summary": {
+    "ru": "DHT11 отдаёт температуру и влажность по одному проводу; библиотека DHT читает их за тебя.",
+    "kk": "DHT11 температура мен ылғалдылықты бір сым арқылы береді; DHT кітапханасы оларды сен үшін оқиды.",
+    "en": "The DHT11 sends temperature and humidity over one wire; the DHT library reads them for you."
+  },
+  "kit": false,
+  "steps": [
+    {
+      "id": "dht",
+      "type": "theory",
+      "title": {
+        "ru": "Два датчика в одном",
+        "kk": "Бір корпуста екі датчик",
+        "en": "Two sensors in one"
+      },
+      "body": {
+        "ru": "**DHT11** меряет **температуру** (0–50 °C) и **влажность воздуха** (20–90 %). Числа он передаёт по одному проводу **DATA** цифровым кодом.\n\nНе надо разбираться в коде — есть библиотека: **DHT dht(4, DHT11);** создаёт датчик на пине 4, **dht.begin()** запускает, **dht.readTemperature()** и **dht.readHumidity()** возвращают числа.",
+        "kk": "**DHT11** **температураны** (0–50 °C) және **ауа ылғалдылығын** (20–90 %) өлшейді. Сандарды бір **DATA** сымы арқылы цифрлық кодпен береді.\n\nКодты түсінудің қажеті жоқ — кітапхана бар: **DHT dht(4, DHT11);** 4-пинде датчик жасайды, **dht.begin()** іске қосады, **dht.readTemperature()** және **dht.readHumidity()** сандарды қайтарады.",
+        "en": "The **DHT11** measures **temperature** (0–50 °C) and **air humidity** (20–90 %). It sends the numbers as a digital code over one **DATA** wire.\n\nYou do not need to decode it, there is a library: **DHT dht(4, DHT11);** creates the sensor on pin 4, **dht.begin()** starts it, **dht.readTemperature()** and **dht.readHumidity()** return the numbers."
+      },
+      "code": "DHT dht(4, DHT11);\nint t = dht.readTemperature();",
+      "codeLang": "arduino"
+    },
+    {
+      "id": "code",
+      "type": "quiz",
+      "kind": "fill",
+      "question": {
+        "ru": "Дополни код: прочитай влажность",
+        "kk": "Кодты толықтыр: ылғалдылықты оқы",
+        "en": "Complete the code: read the humidity"
+      },
+      "code": "DHT dht(4, [[0]]);\nint h = dht.[[1]]();",
+      "blanks": [
+        {
+          "options": [
+            "DHT11",
+            "LED",
+            "A0"
+          ],
+          "correct": 0
+        },
+        {
+          "options": [
+            "readHumidity",
+            "readTemperature",
+            "analogRead"
+          ],
+          "correct": 0
+        }
+      ],
+      "explanation": {
+        "ru": "Тип датчика — DHT11, а влажность читает readHumidity().",
+        "kk": "Датчик түрі — DHT11, ал ылғалдылықты readHumidity() оқиды.",
+        "en": "The sensor type is DHT11, and readHumidity() reads the humidity."
+      }
+    },
+    {
+      "id": "station",
+      "type": "circuit",
+      "title": {
+        "ru": "Метеостанция",
+        "kk": "Ауа райы станциясы",
+        "en": "The weather station"
+      },
+      "task": {
+        "ru": "Подключи DHT11: VCC → **5V**, DATA → пин **4**, GND → **GND**. Каждую секунду печатай температуру и влажность. Потом подвинь ползунок температуры выше 30 °C — число в мониторе должно измениться.",
+        "kk": "DHT11-ді қос: VCC → **5V**, DATA → **4**-пин, GND → **GND**. Әр секунд сайын температура мен ылғалдылықты басып шығар. Содан кейін температура жүгірткісін 30 °C-тан жоғары жылжыт — мониторда сан өзгеруі керек.",
+        "en": "Connect the DHT11: VCC → **5V**, DATA → pin **4**, GND → **GND**. Print the temperature and humidity every second. Then move the temperature slider above 30 °C: the number in the monitor should change."
+      },
+      "start": {
+        "doc": {
+          "board": "uno",
+          "parts": [
+            {
+              "id": "t1",
+              "type": "dht",
+              "x": 690,
+              "y": 230,
+              "rot": 0,
+              "props": {
+                "temp": 24,
+                "humidity": 45
+              }
+            }
+          ],
+          "wires": []
+        },
+        "code": "#include <DHT.h>\n\nvoid setup() {\n  // runs once\n}\n\nvoid loop() {\n  // runs again and again\n}\n"
+      },
+      "tray": [],
+      "code": "edit",
+      "checks": [
+        {
+          "type": "serialNumbers",
+          "min": 2,
+          "atLeast": 30
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Serial.println(dht.readTemperature());",
+          "kk": "Serial.println(dht.readTemperature());",
+          "en": "Serial.println(dht.readTemperature());"
+        },
+        {
+          "ru": "Выдели датчик, чтобы появились ползунки температуры и влажности.",
+          "kk": "Температура мен ылғалдылық жүгірткілері шығуы үшін датчикті таңда.",
+          "en": "Select the sensor to see the temperature and humidity sliders."
+        }
+      ],
+      "reference": {
+        "actions": [
+          {
+            "t": 2500,
+            "part": "t1",
+            "props": {
+              "temp": 34
+            }
+          }
+        ],
+        "doc": {
+          "board": "uno",
+          "parts": [
+            {
+              "id": "t1",
+              "type": "dht",
+              "x": 690,
+              "y": 230,
+              "rot": 0,
+              "props": {
+                "temp": 24,
+                "humidity": 45
+              }
+            }
+          ],
+          "wires": [
+            {
+              "id": "w-t1.vcc-uno.5V",
+              "a": "t1.vcc",
+              "b": "uno.5V",
+              "color": "#d93025"
+            },
+            {
+              "id": "w-t1.data-uno.D4",
+              "a": "t1.data",
+              "b": "uno.D4",
+              "color": "#f9ab00"
+            },
+            {
+              "id": "w-t1.gnd-uno.GND.2",
+              "a": "t1.gnd",
+              "b": "uno.GND.2",
+              "color": "#202124"
+            }
+          ]
+        },
+        "code": "#include <DHT.h>\n\nDHT dht(4, DHT11);\n\nvoid setup() {\n  Serial.begin(9600);\n  dht.begin();\n}\n\nvoid loop() {\n  int t = dht.readTemperature();\n  int h = dht.readHumidity();\n  Serial.print(\"Temp: \");\n  Serial.print(t);\n  Serial.print(\" C, humidity: \");\n  Serial.print(h);\n  Serial.println(\" %\");\n  delay(1000);\n}\n"
+      }
+    }
+  ]
+}

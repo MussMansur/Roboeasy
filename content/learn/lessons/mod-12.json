@@ -1,0 +1,164 @@
+{
+  "id": "mod-12",
+  "track": "modules",
+  "unit": "mod-power",
+  "minutes": 7,
+  "skills": [
+    "microcontrollers"
+  ],
+  "title": {
+    "ru": "Реле: включаем лампу",
+    "kk": "Реле: шамды қосамыз",
+    "en": "A relay switches a lamp"
+  },
+  "goal": {
+    "ru": "Сегодня маленькая плата включит большую лампу.",
+    "kk": "Бүгін кішкентай тақта үлкен шамды қосады.",
+    "en": "Today a small board will switch a big lamp."
+  },
+  "summary": {
+    "ru": "Реле — выключатель, который нажимает электромагнит. Пин включает магнит, магнит — лампу.",
+    "kk": "Реле — электромагнит басатын ажыратқыш. Пин магнитті қосады, магнит — шамды.",
+    "en": "A relay is a switch pressed by an electromagnet. The pin powers the magnet, the magnet switches the lamp."
+  },
+  "kit": false,
+  "steps": [
+    {
+      "id": "relay",
+      "type": "theory",
+      "title": {
+        "ru": "Выключатель на магните",
+        "kk": "Магниттегі ажыратқыш",
+        "en": "A switch on a magnet"
+      },
+      "body": {
+        "ru": "Лампы, насосы и вентиляторы работают от большого напряжения — подключать их к плате **нельзя**. **Реле** решает это: внутри катушка-электромагнит и контакты. Пин подаёт HIGH на вход **IN** — магнит притягивает контакт, и он замыкает цепь лампы.\n\nЦепь платы и цепь лампы **не соединены** — это безопасно. Щелчок, который слышно, — это контакт реле.",
+        "kk": "Шамдар, сорғылар және желдеткіштер үлкен кернеумен жұмыс істейді — оларды тақтаға қосуға **болмайды**. **Реле** мұны шешеді: ішінде катушка-электромагнит және түйіспелер бар. Пин **IN** кірісіне HIGH береді — магнит түйіспені тартады да, ол шам тізбегін тұйықтайды.\n\nТақта тізбегі мен шам тізбегі **жалғанбаған** — бұл қауіпсіз. Естілетін шырт еткен дыбыс — реле түйіспесі.",
+        "en": "Lamps, pumps and fans run on high voltage: you **must not** connect them to the board. A **relay** solves this: inside are an electromagnet coil and contacts. The pin puts HIGH on **IN**, the magnet pulls the contact, and it closes the lamp's circuit.\n\nThe board's circuit and the lamp's circuit are **not connected**, so it is safe. The click you hear is the relay contact."
+      }
+    },
+    {
+      "id": "why",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Зачем нужно реле, если есть digitalWrite?",
+        "kk": "digitalWrite бар болса, реле не үшін керек?",
+        "en": "Why use a relay if there is digitalWrite?"
+      },
+      "options": [
+        {
+          "ru": "Пин не может включить мощную лампу напрямую",
+          "kk": "Пин қуатты шамды тікелей қоса алмайды",
+          "en": "A pin cannot switch a powerful lamp directly"
+        },
+        {
+          "ru": "Чтобы код был короче",
+          "kk": "Код қысқа болу үшін",
+          "en": "To make the code shorter"
+        },
+        {
+          "ru": "Реле мигает быстрее",
+          "kk": "Реле жылдамырақ жыпылықтайды",
+          "en": "A relay blinks faster"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Пин даёт 5 В и 20 мА. Лампе нужно намного больше — это делает реле.",
+        "kk": "Пин 5 В және 20 мА береді. Шамға әлдеқайда көп керек — мұны реле істейді.",
+        "en": "A pin gives 5 V and 20 mA. A lamp needs far more, and the relay handles it."
+      }
+    },
+    {
+      "id": "lamp",
+      "type": "circuit",
+      "title": {
+        "ru": "Мигающая лампа",
+        "kk": "Жыпылықтаған шам",
+        "en": "A blinking lamp"
+      },
+      "task": {
+        "ru": "Подключи реле: IN → пин **7**, VCC → **5V**, GND → **GND**. Включай и выключай лампу каждую секунду.",
+        "kk": "Релені қос: IN → **7**-пин, VCC → **5V**, GND → **GND**. Шамды әр секунд сайын қосып-сөндір.",
+        "en": "Connect the relay: IN → pin **7**, VCC → **5V**, GND → **GND**. Switch the lamp on and off every second."
+      },
+      "start": {
+        "doc": {
+          "board": "uno",
+          "parts": [
+            {
+              "id": "k1",
+              "type": "relay",
+              "x": 690,
+              "y": 230,
+              "rot": 0,
+              "props": {}
+            }
+          ],
+          "wires": []
+        },
+        "code": "void setup() {\n  // runs once\n}\n\nvoid loop() {\n  // runs again and again\n}\n"
+      },
+      "tray": [],
+      "code": "edit",
+      "checks": [
+        {
+          "type": "relayToggles",
+          "min": 3
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Это как Blink: digitalWrite(7, HIGH); delay(1000); digitalWrite(7, LOW); delay(1000);",
+          "kk": "Бұл Blink сияқты: digitalWrite(7, HIGH); delay(1000); digitalWrite(7, LOW); delay(1000);",
+          "en": "It is like Blink: digitalWrite(7, HIGH); delay(1000); digitalWrite(7, LOW); delay(1000);"
+        },
+        {
+          "ru": "Реле включается, только если у него есть питание VCC и GND.",
+          "kk": "Реле VCC және GND қорегі болса ғана қосылады.",
+          "en": "The relay switches only when it has power on VCC and GND."
+        }
+      ],
+      "reference": {
+        "actions": [],
+        "doc": {
+          "board": "uno",
+          "parts": [
+            {
+              "id": "k1",
+              "type": "relay",
+              "x": 690,
+              "y": 230,
+              "rot": 0,
+              "props": {}
+            }
+          ],
+          "wires": [
+            {
+              "id": "w-k1.in-uno.D7",
+              "a": "k1.in",
+              "b": "uno.D7",
+              "color": "#e8710a"
+            },
+            {
+              "id": "w-k1.vcc-uno.5V",
+              "a": "k1.vcc",
+              "b": "uno.5V",
+              "color": "#d93025"
+            },
+            {
+              "id": "w-k1.gnd-uno.GND.2",
+              "a": "k1.gnd",
+              "b": "uno.GND.2",
+              "color": "#202124"
+            }
+          ]
+        },
+        "code": "const int RELAY = 7;\n\nvoid setup() {\n  pinMode(RELAY, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(RELAY, HIGH);   // the lamp is on\n  delay(1000);\n  digitalWrite(RELAY, LOW);    // and off\n  delay(1000);\n}\n"
+      }
+    }
+  ]
+}

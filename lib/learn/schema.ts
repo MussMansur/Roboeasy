@@ -302,7 +302,7 @@ export type WidgetKind = z.infer<typeof widget>['widget']
 // ── Electronics: a breadboard task in the lesson (components/learn/steps/circuit-step.tsx) ──
 
 const ledColor = z.enum(['red', 'yellow', 'green', 'blue', 'white'])
-const partType = z.enum(['led', 'resistor', 'button', 'pot', 'ldr', 'buzzer', 'servo', 'ultrasonic'])
+const partType = z.enum(['led', 'resistor', 'button', 'pot', 'ldr', 'buzzer', 'servo', 'ultrasonic', 'rgb', 'pir', 'dht', 'lcd', 'joystick', 'motor', 'neopixel', 'seg7', 'relay', 'soil', 'gas', 'ir'])
 const benchPart = z.object({
   id: z.string().regex(/^[a-z][a-z0-9]*$/),
   type: partType,
@@ -317,6 +317,14 @@ const benchPart = z.object({
       pos: z.number().min(0).max(1).optional(),
       light: z.number().min(0).max(1).optional(),
       distance: z.number().positive().optional(),
+      motion: z.boolean().optional(),
+      temp: z.number().min(-40).max(80).optional(),
+      humidity: z.number().min(0).max(100).optional(),
+      jx: z.number().min(0).max(1).optional(),
+      jy: z.number().min(0).max(1).optional(),
+      moisture: z.number().min(0).max(1).optional(),
+      gas: z.number().min(0).max(1).optional(),
+      near: z.boolean().optional(),
     })
     .default({}),
 })
@@ -344,8 +352,20 @@ export const circuitCheckSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('serialNumbers'), min: z.number().int().positive(), atLeast: z.number().optional() }),
   /** A warning of this kind appeared (to show what goes wrong on purpose). */
   z.object({ type: z.literal('fault'), code: z.enum(['led_burned', 'led_reversed', 'pin_overcurrent', 'pin_overvoltage', 'input_only', 'short']) }),
+  /** A DC motor turns (both ways with `both`). */
+  z.object({ type: z.literal('motorSpins'), both: z.boolean().default(false) }),
+  /** At least `min` LEDs of a NeoPixel strip are lit at the same time, in at least `colors` different colours over the run. */
+  z.object({ type: z.literal('pixelsLit'), min: z.number().int().positive(), colors: z.number().int().positive().default(1) }),
+  /** The 7-segment display shows text matching `pattern` (a regular expression over its four characters). */
+  z.object({ type: z.literal('seg7Shows'), pattern: z.string() }),
+  /** The LCD shows text matching `pattern` (its two lines joined by a space). */
+  z.object({ type: z.literal('lcdShows'), pattern: z.string() }),
+  /** A relay switches on and off `min` times. */
+  z.object({ type: z.literal('relayToggles'), min: z.number().int().positive() }),
+  /** An RGB LED shows at least `min` different colours. */
+  z.object({ type: z.literal('rgbColors'), min: z.number().int().positive() }),
   /** A lab mission's own checker passes completely. */
-  z.object({ type: z.literal('mission'), id: z.enum(['blink', 'led', 'button', 'dimmer', 'traffic', 'melody', 'servo', 'radar', 'night']) }),
+  z.object({ type: z.literal('mission'), id: z.enum(['blink', 'led', 'button', 'dimmer', 'traffic', 'melody', 'servo', 'radar', 'night', 'rgb', 'alarm', 'thermo']) }),
 ])
 export type CircuitCheck = z.infer<typeof circuitCheckSchema>
 

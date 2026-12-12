@@ -55,8 +55,8 @@ const DIR = path.join(__dirname, '..', 'content', 'learn', 'lessons')
 const files = fs.readdirSync(DIR).filter((f) => f.endsWith('.json'))
 
 describe('course map', () => {
-  it('has 17 tracks (4 WeDo 2.0, 3 electronics + 10 more) with unique ids and known prerequisites', () => {
-    expect(COURSE.tracks).toHaveLength(17)
+  it('has 19 tracks (4 WeDo 2.0, 5 electronics + 10 more) with unique ids and known prerequisites', () => {
+    expect(COURSE.tracks).toHaveLength(19)
     const ids = COURSE.tracks.flatMap((t) => [t.id, ...t.units.map((u) => u.id), ...t.units.flatMap((u) => u.lessons.map((l) => l.id))])
     expect(new Set(ids).size).toBe(ids.length)
     const tracks = new Set(COURSE.tracks.map((t) => t.id))

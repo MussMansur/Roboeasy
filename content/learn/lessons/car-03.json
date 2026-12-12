@@ -1,0 +1,116 @@
+{
+  "id": "car-03",
+  "track": "robocar",
+  "unit": "car-drive",
+  "minutes": 9,
+  "skills": [
+    "microcontrollers",
+    "turns",
+    "loops"
+  ],
+  "title": {
+    "ru": "Повороты и квадрат",
+    "kk": "Бұрылыстар және шаршы",
+    "en": "Turns and a square"
+  },
+  "goal": {
+    "ru": "Сегодня робот проедет по квадрату — только по времени, без датчиков.",
+    "kk": "Бүгін робот шаршы бойымен жүреді — тек уақыт бойынша, датчиксіз.",
+    "en": "Today the robot will drive a square: by time only, no sensors."
+  },
+  "summary": {
+    "ru": "Путь = скорость × время. Поворот на месте на 90° — тоже вопрос времени; подбирают его опытом.",
+    "kk": "Жол = жылдамдық × уақыт. Орнында 90°-қа бұрылу да уақыт мәселесі; оны тәжірибемен таңдайды.",
+    "en": "Distance = speed × time. A 90° turn on the spot is also a matter of time, found by trying."
+  },
+  "kit": false,
+  "steps": [
+    {
+      "id": "time",
+      "type": "theory",
+      "title": {
+        "ru": "Езда по часам",
+        "kk": "Сағат бойынша жүру",
+        "en": "Driving by the clock"
+      },
+      "body": {
+        "ru": "Если робот едет **36 см в секунду**, то за 2 секунды он проедет 72 см: **путь = скорость × время**. Чтобы проехать 90 см, нужно 90 / 36 = 2,5 с — **delay(2500)**.\n\nПоворот на месте тоже по времени: колёса в разные стороны, ждём, стоп. Время для 90° подбирают: пробуют 400 мс, смотрят, поправляют. Минус такой езды — батарейка садится, и всё сбивается. Поэтому дальше будут датчики.",
+        "kk": "Робот **секундына 36 см** жүрсе, 2 секундта 72 см жүреді: **жол = жылдамдық × уақыт**. 90 см жүру үшін 90 / 36 = 2,5 с керек — **delay(2500)**.\n\nОрнында бұрылу да уақыт бойынша: дөңгелектер әртүрлі жаққа, күтеміз, тоқта. 90°-қа уақытты таңдайды: 400 мс байқап, қарап, түзетеді. Мұндай жүрудің кемшілігі — батарея отырады да, бәрі бұзылады. Сондықтан әрі қарай датчиктер болады.",
+        "en": "If the robot drives **36 cm per second**, in 2 seconds it covers 72 cm: **distance = speed × time**. To cover 90 cm you need 90 / 36 = 2.5 s, so **delay(2500)**.\n\nA turn on the spot is also by time: wheels in opposite directions, wait, stop. The time for 90° is found by trying: 400 ms, look, adjust. The downside: as the battery runs down, everything drifts. That is why sensors come next."
+      }
+    },
+    {
+      "id": "cm",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Робот едет 36 см/с. Сколько миллисекунд нужно, чтобы проехать 120 см?",
+        "kk": "Робот 36 см/с жүреді. 120 см жүру үшін неше миллисекунд керек?",
+        "en": "The robot drives 36 cm/s. How many milliseconds to cover 120 cm?"
+      },
+      "answer": 3333,
+      "tolerance": 40,
+      "explanation": {
+        "ru": "120 / 36 ≈ 3,33 с = 3333 мс.",
+        "kk": "120 / 36 ≈ 3,33 с = 3333 мс.",
+        "en": "120 / 36 ≈ 3.33 s = 3333 ms."
+      },
+      "unit": {
+        "ru": "мс",
+        "kk": "мс",
+        "en": "ms"
+      }
+    },
+    {
+      "id": "square",
+      "type": "quiz",
+      "kind": "order",
+      "question": {
+        "ru": "Расставь одну сторону квадрата по порядку",
+        "kk": "Шаршының бір қабырғасын ретімен қой",
+        "en": "Put one side of the square in order"
+      },
+      "items": [
+        {
+          "ru": "drive(255, 255); delay(3330);  // вперёд",
+          "kk": "drive(255, 255); delay(3330);  // алға",
+          "en": "drive(255, 255); delay(3330);  // forward"
+        },
+        {
+          "ru": "drive(0, 0); delay(200);  // стоп",
+          "kk": "drive(0, 0); delay(200);  // тоқта",
+          "en": "drive(0, 0); delay(200);  // stop"
+        },
+        {
+          "ru": "drive(200, -200); delay(375);  // поворот",
+          "kk": "drive(200, -200); delay(375);  // бұрылыс",
+          "en": "drive(200, -200); delay(375);  // turn"
+        },
+        {
+          "ru": "side++;  // следующая сторона",
+          "kk": "side++;  // келесі қабырға",
+          "en": "side++;  // next side"
+        }
+      ],
+      "explanation": {
+        "ru": "Едем, останавливаемся, поворачиваем и считаем сторону — и так четыре раза.",
+        "kk": "Жүреміз, тоқтаймыз, бұрыламыз және қабырғаны санаймыз — осылай төрт рет.",
+        "en": "Drive, stop, turn and count the side — four times."
+      }
+    },
+    {
+      "id": "arena",
+      "type": "theory",
+      "title": {
+        "ru": "Проверь в Робо-арене",
+        "kk": "Робо-аренада тексер",
+        "en": "Try it in the Robo-arena"
+      },
+      "body": {
+        "ru": "Теперь проверь это на настоящем роботе в **Робо-арене** (меню «Ещё» → «Робо-арена»): уровень «Квадрат». Там тот же код Arduino ведёт машинку в 3D.",
+        "kk": "Енді мұны **Робо-аренада** нағыз роботта тексер («Тағы» мәзірі → «Робо-арена»): «Шаршы» деңгейі. Онда дәл сол Arduino коды 3D машинаны жүргізеді.",
+        "en": "Now try it on a real robot in the **Robo-arena** (menu «More» → «Robo-arena»): level «Square». The same Arduino code drives a car in 3D there."
+      }
+    }
+  ]
+}

@@ -1,0 +1,160 @@
+{
+  "id": "mod-08",
+  "track": "modules",
+  "unit": "mod-show",
+  "minutes": 8,
+  "skills": [
+    "microcontrollers",
+    "variables"
+  ],
+  "title": {
+    "ru": "Цифровой индикатор",
+    "kk": "Цифрлық индикатор",
+    "en": "The digit display"
+  },
+  "goal": {
+    "ru": "Сегодня ты сделаешь секундомер с большими светящимися цифрами.",
+    "kk": "Бүгін сен үлкен жарқыраған сандары бар секундомер жасайсың.",
+    "en": "Today you will make a stopwatch with big glowing digits."
+  },
+  "summary": {
+    "ru": "TM1637 — четыре цифры по два провода; millis() считает время с момента запуска.",
+    "kk": "TM1637 — екі сыммен төрт сан; millis() іске қосылғаннан бергі уақытты санайды.",
+    "en": "The TM1637 is four digits on two wires; millis() counts the time since start."
+  },
+  "kit": false,
+  "steps": [
+    {
+      "id": "seg",
+      "type": "theory",
+      "title": {
+        "ru": "Восемь палочек",
+        "kk": "Сегіз таяқша",
+        "en": "Eight little bars"
+      },
+      "body": {
+        "ru": "Каждая цифра индикатора — это **7 светящихся палочек** (сегментов) и точка. Модуль **TM1637** сам зажигает нужные палочки: тебе остаётся сказать число.\n\n**TM1637Display display(2, 3);** — CLK на пин 2, DIO на пин 3. **display.showNumberDec(42)** покажет 42. А **millis()** — сколько миллисекунд прошло с запуска платы; millis() / 1000 — секунды.",
+        "kk": "Индикатордың әр саны — **7 жарқырайтын таяқша** (сегмент) және нүкте. **TM1637** модулі керекті таяқшаларды өзі жағады: саған тек санды айту қалады.\n\n**TM1637Display display(2, 3);** — CLK 2-пинге, DIO 3-пинге. **display.showNumberDec(42)** 42-ні көрсетеді. Ал **millis()** — тақта іске қосылғаннан бері неше миллисекунд өткені; millis() / 1000 — секундтар.",
+        "en": "Each digit of the display is **7 glowing bars** (segments) and a dot. The **TM1637** module lights the right bars itself: you just give it a number.\n\n**TM1637Display display(2, 3);** puts CLK on pin 2 and DIO on pin 3. **display.showNumberDec(42)** shows 42. And **millis()** is how many milliseconds have passed since the board started; millis() / 1000 is seconds."
+      },
+      "code": "display.showNumberDec(millis() / 1000);",
+      "codeLang": "arduino"
+    },
+    {
+      "id": "ms",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "millis() вернул 7350. Сколько целых секунд прошло?",
+        "kk": "millis() 7350 қайтарды. Неше толық секунд өтті?",
+        "en": "millis() returned 7350. How many whole seconds have passed?"
+      },
+      "answer": 7,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "7350 / 1000 = 7 (дробная часть у целых чисел отбрасывается).",
+        "kk": "7350 / 1000 = 7 (бүтін сандарда бөлшек бөлігі тасталады).",
+        "en": "7350 / 1000 = 7 (integer division drops the fraction)."
+      },
+      "unit": {
+        "ru": "с",
+        "kk": "с",
+        "en": "s"
+      }
+    },
+    {
+      "id": "stopwatch",
+      "type": "circuit",
+      "title": {
+        "ru": "Секундомер",
+        "kk": "Секундомер",
+        "en": "The stopwatch"
+      },
+      "task": {
+        "ru": "Подключи индикатор: CLK → пин **2**, DIO → пин **3**, VCC → **5V**, GND → **GND**. Показывай, сколько секунд прошло с запуска. Дождись, пока покажет 5.",
+        "kk": "Индикаторды қос: CLK → **2**-пин, DIO → **3**-пин, VCC → **5V**, GND → **GND**. Іске қосылғаннан бері неше секунд өткенін көрсет. 5 көрсеткенше күт.",
+        "en": "Connect the display: CLK → pin **2**, DIO → pin **3**, VCC → **5V**, GND → **GND**. Show how many seconds have passed since start. Wait until it shows 5."
+      },
+      "start": {
+        "doc": {
+          "board": "uno",
+          "parts": [
+            {
+              "id": "d1",
+              "type": "seg7",
+              "x": 690,
+              "y": 230,
+              "rot": 0,
+              "props": {}
+            }
+          ],
+          "wires": []
+        },
+        "code": "#include <TM1637Display.h>\n\nvoid setup() {\n  // runs once\n}\n\nvoid loop() {\n  // runs again and again\n}\n"
+      },
+      "tray": [],
+      "code": "edit",
+      "checks": [
+        {
+          "type": "seg7Shows",
+          "pattern": "^ *5$"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "display.showNumberDec(millis() / 1000);",
+          "kk": "display.showNumberDec(millis() / 1000);",
+          "en": "display.showNumberDec(millis() / 1000);"
+        },
+        {
+          "ru": "Не забудь #include <TM1637Display.h> и display.setBrightness(7).",
+          "kk": "#include <TM1637Display.h> және display.setBrightness(7) ұмытпа.",
+          "en": "Do not forget #include <TM1637Display.h> and display.setBrightness(7)."
+        }
+      ],
+      "reference": {
+        "actions": [],
+        "doc": {
+          "board": "uno",
+          "parts": [
+            {
+              "id": "d1",
+              "type": "seg7",
+              "x": 690,
+              "y": 230,
+              "rot": 0,
+              "props": {}
+            }
+          ],
+          "wires": [
+            {
+              "id": "w-d1.clk-uno.D2",
+              "a": "d1.clk",
+              "b": "uno.D2",
+              "color": "#9334e6"
+            },
+            {
+              "id": "w-d1.dio-uno.D3",
+              "a": "d1.dio",
+              "b": "uno.D3",
+              "color": "#1a73e8"
+            },
+            {
+              "id": "w-d1.vcc-uno.5V",
+              "a": "d1.vcc",
+              "b": "uno.5V",
+              "color": "#d93025"
+            },
+            {
+              "id": "w-d1.gnd-uno.GND.2",
+              "a": "d1.gnd",
+              "b": "uno.GND.2",
+              "color": "#202124"
+            }
+          ]
+        },
+        "code": "#include <TM1637Display.h>\n\nTM1637Display display(2, 3);   // CLK, DIO\n\nvoid setup() {\n  display.setBrightness(7);\n}\n\nvoid loop() {\n  long seconds = millis() / 1000;\n  display.showNumberDec(seconds);\n  delay(100);\n}\n"
+      }
+    }
+  ]
+}

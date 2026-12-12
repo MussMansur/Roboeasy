@@ -1,0 +1,108 @@
+{
+  "id": "car-02",
+  "track": "robocar",
+  "unit": "car-drive",
+  "minutes": 8,
+  "skills": [
+    "microcontrollers",
+    "motion"
+  ],
+  "title": {
+    "ru": "Скорость и ШИМ",
+    "kk": "Жылдамдық және ШИМ",
+    "en": "Speed and PWM"
+  },
+  "goal": {
+    "ru": "Сегодня ты научишь робота ехать быстро, медленно и плавно трогаться.",
+    "kk": "Бүгін сен роботты жылдам, баяу жүруге және бірқалыпты қозғалуға үйретесің.",
+    "en": "Today you will teach the robot to go fast, slow, and start smoothly."
+  },
+  "summary": {
+    "ru": "analogWrite 0–255 — это доля времени, когда мотор включён. Слишком слабый ШИМ мотор не сдвинет.",
+    "kk": "analogWrite 0–255 — мотор қосулы тұратын уақыт үлесі. Тым әлсіз ШИМ моторды қозғалта алмайды.",
+    "en": "analogWrite 0–255 is the share of time the motor is on. Too weak a PWM will not move the motor."
+  },
+  "kit": false,
+  "steps": [
+    {
+      "id": "pwm",
+      "type": "theory",
+      "title": {
+        "ru": "Газ для мотора",
+        "kk": "Моторға арналған газ",
+        "en": "A throttle for the motor"
+      },
+      "body": {
+        "ru": "**analogWrite(пин, 0…255)** очень быстро включает и выключает пин. 255 — всегда включён (полный газ), 128 — половину времени (полскорости), 0 — стоп.\n\nНастоящий мотор не начнёт крутиться при совсем маленьком ШИМ: его держит трение. У моторчиков TT это примерно **до 30 из 255**. Поэтому медленная скорость — это 80–120, а не 10.",
+        "kk": "**analogWrite(пин, 0…255)** пинді өте жылдам қосып-сөндіреді. 255 — әрқашан қосулы (толық газ), 128 — уақыттың жартысы (жарты жылдамдық), 0 — тоқта.\n\nНағыз мотор өте кішкентай ШИМ-де айналмайды: оны үйкеліс ұстайды. TT моторларында бұл шамамен **255-тен 30-ға дейін**. Сондықтан баяу жылдамдық — 80–120, 10 емес.",
+        "en": "**analogWrite(pin, 0…255)** switches a pin on and off very fast. 255 is always on (full throttle), 128 half the time (half speed), 0 is stop.\n\nA real motor will not start at a tiny PWM: friction holds it. For TT motors that is about **up to 30 of 255**. So a slow speed is 80–120, not 10."
+      },
+      "illustration": "e-pwm"
+    },
+    {
+      "id": "three-quarters",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Какое число дать в analogWrite, чтобы мотор ехал на 3/4 полной скорости?",
+        "kk": "Мотор толық жылдамдықтың 3/4-імен жүруі үшін analogWrite-қа қандай сан беру керек?",
+        "en": "What number goes into analogWrite for 3/4 of full speed?"
+      },
+      "answer": 191,
+      "tolerance": 2,
+      "explanation": {
+        "ru": "255 × 3/4 ≈ 191.",
+        "kk": "255 × 3/4 ≈ 191.",
+        "en": "255 × 3/4 ≈ 191."
+      }
+    },
+    {
+      "id": "drive",
+      "type": "quiz",
+      "kind": "fill",
+      "question": {
+        "ru": "Дополни функцию drive для двух колёс",
+        "kk": "Екі дөңгелекке арналған drive функциясын толықтыр",
+        "en": "Complete the drive function for two wheels"
+      },
+      "code": "void drive(int left, int right) {\n  analogWrite(5, left);\n  analogWrite([[0]], right);\n}\n\ndrive(200, [[1]]);   // straight ahead",
+      "blanks": [
+        {
+          "options": [
+            "9",
+            "5",
+            "A0"
+          ],
+          "correct": 0
+        },
+        {
+          "options": [
+            "200",
+            "0",
+            "-200"
+          ],
+          "correct": 0
+        }
+      ],
+      "explanation": {
+        "ru": "Правый мотор у нашего робота на пине 9, а «прямо» — это одинаковые скорости.",
+        "kk": "Біздің роботтың оң моторы 9-пинде, ал «тура» — бірдей жылдамдықтар.",
+        "en": "Our robot's right motor is on pin 9, and «straight» means equal speeds."
+      }
+    },
+    {
+      "id": "arena",
+      "type": "theory",
+      "title": {
+        "ru": "Проверь в Робо-арене",
+        "kk": "Робо-аренада тексер",
+        "en": "Try it in the Robo-arena"
+      },
+      "body": {
+        "ru": "Теперь проверь это на настоящем роботе в **Робо-арене** (меню «Ещё» → «Робо-арена»): уровень «Первый заезд». Там тот же код Arduino ведёт машинку в 3D.",
+        "kk": "Енді мұны **Робо-аренада** нағыз роботта тексер («Тағы» мәзірі → «Робо-арена»): «Алғашқы сапар» деңгейі. Онда дәл сол Arduino коды 3D машинаны жүргізеді.",
+        "en": "Now try it on a real robot in the **Robo-arena** (menu «More» → «Robo-arena»): level «First drive». The same Arduino code drives a car in 3D there."
+      }
+    }
+  ]
+}

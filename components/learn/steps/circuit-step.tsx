@@ -49,6 +49,18 @@ function goalText(label: GoalLabel, t: ElectronicsText): string {
       return p.atLeast !== '' ? fill(g.serialNumbersAtLeast, p) : g.serialNumbers
     case 'fault':
       return fill(g.fault, { fault: g.faultNames[String(p.code)] ?? String(p.code) })
+    case 'motorSpins':
+      return p.both ? g.motorBoth : g.motorSpins
+    case 'pixelsLit':
+      return fill(Number(p.colors) > 1 ? g.pixelsColors : g.pixelsLit, p)
+    case 'seg7Shows':
+      return g.seg7Shows
+    case 'lcdShows':
+      return g.lcdShows
+    case 'relayToggles':
+      return g.relayToggles
+    case 'rgbColors':
+      return fill(g.rgbColors, p)
     case 'missionGoal':
       return t.missions[String(p.id)]?.goals[Number(p.index)] ?? ''
     default:

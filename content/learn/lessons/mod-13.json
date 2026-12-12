@@ -1,0 +1,241 @@
+{
+  "id": "mod-13",
+  "track": "modules",
+  "unit": "mod-power",
+  "minutes": 12,
+  "skills": [
+    "microcontrollers",
+    "conditions"
+  ],
+  "title": {
+    "ru": "Проект: умная теплица",
+    "kk": "Жоба: ақылды жылыжай",
+    "en": "Project: a smart greenhouse"
+  },
+  "goal": {
+    "ru": "Сегодня ты соберёшь автополив: теплица сама польёт цветок.",
+    "kk": "Бүгін сен автосуаруды құрастырасың: жылыжай гүлді өзі суарады.",
+    "en": "Today you will build automatic watering: the greenhouse waters the plant by itself."
+  },
+  "summary": {
+    "ru": "Датчик + решение + исполнитель: так устроены все умные устройства. Два порога не дают насосу дёргаться.",
+    "kk": "Датчик + шешім + орындаушы: барлық ақылды құрылғылар осылай жасалған. Екі шек сорғыны дірілдетпейді.",
+    "en": "A sensor, a decision and an actuator: every smart device works this way. Two thresholds keep the pump from flickering."
+  },
+  "kit": false,
+  "steps": [
+    {
+      "id": "loop",
+      "type": "theory",
+      "title": {
+        "ru": "Как думает умная теплица",
+        "kk": "Ақылды жылыжай қалай ойлайды",
+        "en": "How a smart greenhouse thinks"
+      },
+      "body": {
+        "ru": "Любое умное устройство повторяет три шага: **измерить** (датчик влажности), **решить** (if), **сделать** (реле включает насос).\n\nЕсли включать насос при > 600 и выключать при < 600, у самого порога он будет щёлкать туда-сюда. Поэтому берут **два порога**: включить при **> 600**, выключить при **< 450**. Между ними насос ничего не меняет. Это называется **гистерезис**.",
+        "kk": "Кез келген ақылды құрылғы үш қадамды қайталайды: **өлшеу** (ылғалдылық датчигі), **шешу** (if), **істеу** (реле сорғыны қосады).\n\nСорғыны > 600-де қосып, < 600-де сөндірсе, шекте ол ары-бері шыртылдайды. Сондықтан **екі шек** алады: **> 600**-де қосу, **< 450**-де сөндіру. Олардың арасында сорғы ештеңені өзгертпейді. Бұл **гистерезис** деп аталады.",
+        "en": "Every smart device repeats three steps: **measure** (the moisture sensor), **decide** (if), **act** (the relay runs the pump).\n\nIf the pump goes on above 600 and off below 600, it clicks back and forth right at the line. So there are **two thresholds**: on above **600**, off below **450**. In between the pump changes nothing. This is called **hysteresis**."
+      }
+    },
+    {
+      "id": "hyst",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Насос включён, датчик показывает 520. Что сделает теплица с двумя порогами (600 и 450)?",
+        "kk": "Сорғы қосулы, датчик 520 көрсетіп тұр. Екі шегі бар (600 және 450) жылыжай не істейді?",
+        "en": "The pump is on and the sensor shows 520. What does the greenhouse with two thresholds (600 and 450) do?"
+      },
+      "options": [
+        {
+          "ru": "Продолжит поливать",
+          "kk": "Суаруды жалғастырады",
+          "en": "Keep watering"
+        },
+        {
+          "ru": "Выключит насос",
+          "kk": "Сорғыны сөндіреді",
+          "en": "Switch the pump off"
+        },
+        {
+          "ru": "Включит тревогу",
+          "kk": "Дабылды қосады",
+          "en": "Sound an alarm"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "520 — между порогами, значит, насос остаётся как был: включённым.",
+        "kk": "520 — шектердің арасында, яғни сорғы бұрынғыдай қалады: қосулы.",
+        "en": "520 is between the thresholds, so the pump stays as it was: on."
+      }
+    },
+    {
+      "id": "greenhouse",
+      "type": "circuit",
+      "title": {
+        "ru": "Автополив",
+        "kk": "Автосуару",
+        "en": "Automatic watering"
+      },
+      "task": {
+        "ru": "Питание раздай по нижним шинам: 5V → шина +, GND → шина −. Датчик влажности: VCC и GND — к шинам, AO → **A0**. Реле насоса: VCC и GND — к шинам, IN → пин **7**. Включай насос, когда земля сухая (> 600), и выключай, когда мокрая (< 450). Подвигай ползунок влажности.",
+        "kk": "Қоректі төменгі шиналарға тарат: 5V → + шина, GND → − шина. Ылғалдылық датчигі: VCC және GND — шиналарға, AO → **A0**. Сорғы релесі: VCC және GND — шиналарға, IN → **7**-пин. Жер құрғақ болса (> 600) сорғыны қос, дымқыл болса (< 450) сөндір. Ылғалдылық жүгірткісін жылжыт.",
+        "en": "Share the power on the lower rails: 5V → + rail, GND → − rail. The moisture sensor: VCC and GND to the rails, AO → **A0**. The pump relay: VCC and GND to the rails, IN → pin **7**. Turn the pump on when the soil is dry (> 600) and off when it is wet (< 450). Move the moisture slider."
+      },
+      "start": {
+        "doc": {
+          "board": "uno",
+          "parts": [
+            {
+              "id": "s1",
+              "type": "soil",
+              "x": 690,
+              "y": 230,
+              "rot": 0,
+              "props": {
+                "moisture": 0.6
+              }
+            },
+            {
+              "id": "k1",
+              "type": "relay",
+              "x": 60,
+              "y": 400,
+              "rot": 0,
+              "props": {}
+            }
+          ],
+          "wires": []
+        },
+        "code": "void setup() {\n  // runs once\n}\n\nvoid loop() {\n  // runs again and again\n}\n"
+      },
+      "tray": [],
+      "code": "edit",
+      "checks": [
+        {
+          "type": "relayToggles",
+          "min": 2
+        },
+        {
+          "type": "serialNumbers",
+          "min": 2
+        }
+      ],
+      "hints": [
+        {
+          "ru": "if (dry > 600) { digitalWrite(7, HIGH); } else if (dry < 450) { digitalWrite(7, LOW); }",
+          "kk": "if (dry > 600) { digitalWrite(7, HIGH); } else if (dry < 450) { digitalWrite(7, LOW); }",
+          "en": "if (dry > 600) { digitalWrite(7, HIGH); } else if (dry < 450) { digitalWrite(7, LOW); }"
+        },
+        {
+          "ru": "Шина + у нижнего края макетки — это bp, шина − — bn.",
+          "kk": "Макеттің төменгі шетіндегі + шина — bp, − шина — bn.",
+          "en": "The + rail at the bottom of the breadboard is bp, the − rail is bn."
+        }
+      ],
+      "reference": {
+        "actions": [
+          {
+            "t": 600,
+            "part": "s1",
+            "props": {
+              "moisture": 0.1
+            }
+          },
+          {
+            "t": 2000,
+            "part": "s1",
+            "props": {
+              "moisture": 0.95
+            }
+          },
+          {
+            "t": 3400,
+            "part": "s1",
+            "props": {
+              "moisture": 0.1
+            }
+          }
+        ],
+        "doc": {
+          "board": "uno",
+          "parts": [
+            {
+              "id": "s1",
+              "type": "soil",
+              "x": 690,
+              "y": 230,
+              "rot": 0,
+              "props": {
+                "moisture": 0.6
+              }
+            },
+            {
+              "id": "k1",
+              "type": "relay",
+              "x": 60,
+              "y": 400,
+              "rot": 0,
+              "props": {}
+            }
+          ],
+          "wires": [
+            {
+              "id": "w-uno.5V-bb.bp1",
+              "a": "uno.5V",
+              "b": "bb.bp1",
+              "color": "#d93025"
+            },
+            {
+              "id": "w-uno.GND.2-bb.bn1",
+              "a": "uno.GND.2",
+              "b": "bb.bn1",
+              "color": "#202124"
+            },
+            {
+              "id": "w-s1.vcc-bb.bp20",
+              "a": "s1.vcc",
+              "b": "bb.bp20",
+              "color": "#d93025"
+            },
+            {
+              "id": "w-s1.gnd-bb.bn20",
+              "a": "s1.gnd",
+              "b": "bb.bn20",
+              "color": "#202124"
+            },
+            {
+              "id": "w-s1.ao-uno.A0",
+              "a": "s1.ao",
+              "b": "uno.A0",
+              "color": "#188038"
+            },
+            {
+              "id": "w-k1.vcc-bb.bp5",
+              "a": "k1.vcc",
+              "b": "bb.bp5",
+              "color": "#d93025"
+            },
+            {
+              "id": "w-k1.gnd-bb.bn5",
+              "a": "k1.gnd",
+              "b": "bb.bn5",
+              "color": "#202124"
+            },
+            {
+              "id": "w-k1.in-uno.D7",
+              "a": "k1.in",
+              "b": "uno.D7",
+              "color": "#e8710a"
+            }
+          ]
+        },
+        "code": "const int PUMP = 7;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(PUMP, OUTPUT);\n}\n\nvoid loop() {\n  int dry = analogRead(A0);\n  Serial.print(\"Soil: \");\n  Serial.println(dry);\n  if (dry > 600) {\n    digitalWrite(PUMP, HIGH);   // dry: water the plant\n  } else if (dry < 450) {\n    digitalWrite(PUMP, LOW);    // wet enough: stop\n  }\n  delay(300);\n}\n"
+      }
+    }
+  ]
+}

@@ -1,0 +1,168 @@
+{
+  "id": "mod-09",
+  "track": "modules",
+  "unit": "mod-show",
+  "minutes": 9,
+  "skills": [
+    "microcontrollers",
+    "loops"
+  ],
+  "title": {
+    "ru": "Адресная лента NeoPixel",
+    "kk": "NeoPixel адрестік таспасы",
+    "en": "The NeoPixel strip"
+  },
+  "goal": {
+    "ru": "Сегодня ты запустишь бегущую радугу из восьми светодиодов.",
+    "kk": "Бүгін сен сегіз жарықдиодтан жүгірген кемпірқосақ жасайсың.",
+    "en": "Today you will run a rainbow along eight LEDs."
+  },
+  "summary": {
+    "ru": "У каждого светодиода ленты свой номер и свой цвет, а провод данных один.",
+    "kk": "Таспаның әр жарықдиодының өз нөмірі мен өз түсі бар, ал деректер сымы біреу.",
+    "en": "Each LED on the strip has its own number and colour, and there is one data wire."
+  },
+  "kit": false,
+  "steps": [
+    {
+      "id": "neo",
+      "type": "theory",
+      "title": {
+        "ru": "Светодиоды с адресом",
+        "kk": "Адресі бар жарықдиодтар",
+        "en": "LEDs with addresses"
+      },
+      "body": {
+        "ru": "В ленте **WS2812 (NeoPixel)** у каждого светодиода есть свой маленький чип. По одному проводу **DIN** плата передаёт цвета всем по очереди, и каждый берёт свой.\n\n**strip.setPixelColor(номер, цвет)** — задать цвет (номера с 0), **strip.show()** — показать всё сразу. Цвет можно взять из радуги: **strip.ColorHSV(оттенок)**, оттенок от 0 до 65535.",
+        "kk": "**WS2812 (NeoPixel)** таспасында әр жарықдиодтың өз кішкентай чипі бар. Тақта бір **DIN** сымы арқылы түстерді бәріне кезекпен береді, әрқайсысы өзінікін алады.\n\n**strip.setPixelColor(нөмір, түс)** — түсті беру (нөмірлер 0-ден), **strip.show()** — бәрін бірден көрсету. Түсті кемпірқосақтан алуға болады: **strip.ColorHSV(реңк)**, реңк 0-ден 65535-ке дейін.",
+        "en": "On a **WS2812 (NeoPixel)** strip every LED has its own tiny chip. Over one **DIN** wire the board passes the colours along, and each LED takes its own.\n\n**strip.setPixelColor(number, colour)** sets a colour (numbers start at 0), **strip.show()** shows them all at once. A colour can come from the rainbow: **strip.ColorHSV(hue)**, hue from 0 to 65535."
+      },
+      "code": "strip.setPixelColor(0, strip.Color(255, 0, 0));\nstrip.show();",
+      "codeLang": "arduino"
+    },
+    {
+      "id": "show",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Ты вызвал setPixelColor для всех восьми, но лента не горит. Что забыл?",
+        "kk": "Сегізіне де setPixelColor шақырдың, бірақ таспа жанбай тұр. Не ұмыттың?",
+        "en": "You called setPixelColor for all eight, but the strip is dark. What did you forget?"
+      },
+      "options": [
+        {
+          "ru": "strip.show()",
+          "kk": "strip.show()",
+          "en": "strip.show()"
+        },
+        {
+          "ru": "delay(1000)",
+          "kk": "delay(1000)",
+          "en": "delay(1000)"
+        },
+        {
+          "ru": "pinMode(6, INPUT)",
+          "kk": "pinMode(6, INPUT)",
+          "en": "pinMode(6, INPUT)"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "setPixelColor только запоминает цвет. Отправляет его на ленту strip.show().",
+        "kk": "setPixelColor тек түсті есте сақтайды. Оны таспаға strip.show() жібереді.",
+        "en": "setPixelColor only remembers the colour. strip.show() sends it to the strip."
+      }
+    },
+    {
+      "id": "rainbow",
+      "type": "circuit",
+      "title": {
+        "ru": "Бегущая радуга",
+        "kk": "Жүгірген кемпірқосақ",
+        "en": "A running rainbow"
+      },
+      "task": {
+        "ru": "Подключи ленту: VCC → **5V**, GND → **GND**, DIN → пин **6**. Зажги все 8 светодиодов разными цветами радуги, и пусть радуга бежит.",
+        "kk": "Таспаны қос: VCC → **5V**, GND → **GND**, DIN → **6**-пин. Барлық 8 жарықдиодты кемпірқосақтың әртүрлі түстерімен жақ, кемпірқосақ жүгірсін.",
+        "en": "Connect the strip: VCC → **5V**, GND → **GND**, DIN → pin **6**. Light all 8 LEDs in different rainbow colours, and let the rainbow run."
+      },
+      "start": {
+        "doc": {
+          "board": "uno",
+          "parts": [
+            {
+              "id": "n1",
+              "type": "neopixel",
+              "x": 380,
+              "y": 420,
+              "rot": 0,
+              "props": {}
+            }
+          ],
+          "wires": []
+        },
+        "code": "#include <Adafruit_NeoPixel.h>\n\nvoid setup() {\n  // runs once\n}\n\nvoid loop() {\n  // runs again and again\n}\n"
+      },
+      "tray": [],
+      "code": "edit",
+      "checks": [
+        {
+          "type": "pixelsLit",
+          "min": 8,
+          "colors": 3
+        }
+      ],
+      "hints": [
+        {
+          "ru": "for (int i = 0; i < 8; i++) strip.setPixelColor(i, strip.ColorHSV(i * 8192));",
+          "kk": "for (int i = 0; i < 8; i++) strip.setPixelColor(i, strip.ColorHSV(i * 8192));",
+          "en": "for (int i = 0; i < 8; i++) strip.setPixelColor(i, strip.ColorHSV(i * 8192));"
+        },
+        {
+          "ru": "Создай ленту: Adafruit_NeoPixel strip(8, 6, NEO_GRB + NEO_KHZ800); и вызови strip.begin().",
+          "kk": "Таспа жаса: Adafruit_NeoPixel strip(8, 6, NEO_GRB + NEO_KHZ800); және strip.begin() шақыр.",
+          "en": "Create the strip: Adafruit_NeoPixel strip(8, 6, NEO_GRB + NEO_KHZ800); and call strip.begin()."
+        }
+      ],
+      "reference": {
+        "actions": [],
+        "doc": {
+          "board": "uno",
+          "parts": [
+            {
+              "id": "n1",
+              "type": "neopixel",
+              "x": 380,
+              "y": 420,
+              "rot": 0,
+              "props": {}
+            }
+          ],
+          "wires": [
+            {
+              "id": "w-n1.vcc-uno.5V",
+              "a": "n1.vcc",
+              "b": "uno.5V",
+              "color": "#d93025"
+            },
+            {
+              "id": "w-n1.gnd-uno.GND.2",
+              "a": "n1.gnd",
+              "b": "uno.GND.2",
+              "color": "#202124"
+            },
+            {
+              "id": "w-n1.din-uno.D6",
+              "a": "n1.din",
+              "b": "uno.D6",
+              "color": "#188038"
+            }
+          ]
+        },
+        "code": "#include <Adafruit_NeoPixel.h>\n\nAdafruit_NeoPixel strip(8, 6, NEO_GRB + NEO_KHZ800);\nlong hue = 0;\n\nvoid setup() {\n  strip.begin();\n  strip.setBrightness(80);\n}\n\nvoid loop() {\n  for (int i = 0; i < 8; i++) {\n    strip.setPixelColor(i, strip.ColorHSV(hue + i * 8192));\n  }\n  strip.show();\n  hue += 1024;\n  delay(30);\n}\n"
+      }
+    }
+  ]
+}

@@ -1,0 +1,194 @@
+{
+  "id": "mod-05",
+  "track": "modules",
+  "unit": "mod-sense",
+  "minutes": 7,
+  "skills": [
+    "microcontrollers",
+    "sensor-distance"
+  ],
+  "title": {
+    "ru": "ИК-датчик препятствий",
+    "kk": "ИҚ кедергі датчигі",
+    "en": "The IR obstacle sensor"
+  },
+  "goal": {
+    "ru": "Сегодня ты научишь плату замечать то, что совсем рядом.",
+    "kk": "Бүгін сен тақтаны жақын тұрған нәрсені байқауға үйретесің.",
+    "en": "Today you will teach the board to notice something right next to it."
+  },
+  "summary": {
+    "ru": "ИК-датчик светит невидимым светом и ловит отражение. Есть отражение — на выходе LOW.",
+    "kk": "ИҚ датчик көрінбейтін жарық шашып, шағылысты ұстайды. Шағылыс бар — шығыста LOW.",
+    "en": "The IR sensor shines invisible light and catches the reflection. A reflection gives LOW on its output."
+  },
+  "kit": false,
+  "steps": [
+    {
+      "id": "ir",
+      "type": "theory",
+      "title": {
+        "ru": "Невидимый фонарик",
+        "kk": "Көрінбейтін шам",
+        "en": "An invisible torch"
+      },
+      "body": {
+        "ru": "ИК-модуль (FC-51) — это **светодиод**, который светит инфракрасным, и **фотоприёмник** рядом. Если перед датчиком что-то есть (2–30 см), свет отражается, и выход **OUT становится LOW**.\n\nВнимание: **LOW значит «есть препятствие»**, а не «ничего нет». Такие же датчики смотрят вниз у робота и видят **чёрную линию**: от чёрного свет не отражается.",
+        "kk": "ИҚ модуль (FC-51) — инфрақызыл жарық шашатын **жарықдиод** және жанындағы **фотоқабылдағыш**. Датчик алдында бірдеңе болса (2–30 см), жарық шағылысады да, **OUT шығысы LOW болады**.\n\nНазар аудар: **LOW «кедергі бар» дегенді білдіреді**, «ештеңе жоқ» емес. Дәл осындай датчиктер роботта төмен қарап, **қара сызықты** көреді: қарадан жарық шағылыспайды.",
+        "en": "An IR module (FC-51) is an **LED** shining infrared and a **light detector** next to it. If something is in front (2–30 cm), the light reflects and **OUT goes LOW**.\n\nCareful: **LOW means «something is there»**, not «nothing». The same sensors look down on a robot and see a **black line**: black does not reflect the light."
+      }
+    },
+    {
+      "id": "low",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "digitalRead(3) вернул LOW. Что это значит?",
+        "kk": "digitalRead(3) LOW қайтарды. Бұл нені білдіреді?",
+        "en": "digitalRead(3) returned LOW. What does it mean?"
+      },
+      "options": [
+        {
+          "ru": "Перед датчиком препятствие",
+          "kk": "Датчик алдында кедергі бар",
+          "en": "There is an obstacle in front"
+        },
+        {
+          "ru": "Впереди пусто",
+          "kk": "Алда бос",
+          "en": "Nothing in front"
+        },
+        {
+          "ru": "Датчик выключен",
+          "kk": "Датчик сөніп тұр",
+          "en": "The sensor is off"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "У этого модуля LOW — «вижу отражение», значит, что-то рядом.",
+        "kk": "Бұл модульде LOW — «шағылысты көремін», яғни жанында бірдеңе бар.",
+        "en": "On this module LOW means «I see a reflection», so something is close."
+      },
+      "skill": "sensor-distance"
+    },
+    {
+      "id": "guard",
+      "type": "circuit",
+      "title": {
+        "ru": "Сторож у двери",
+        "kk": "Есік күзетшісі",
+        "en": "A door guard"
+      },
+      "task": {
+        "ru": "Подключи ИК-датчик: VCC → **5V**, GND → **GND**, OUT → пин **3**. Когда перед ним препятствие (LOW) — печатай «Obstacle» и зажигай светодиод L. Ставь и снимай галочку «Рядом препятствие».",
+        "kk": "ИҚ датчикті қос: VCC → **5V**, GND → **GND**, OUT → **3**-пин. Алдында кедергі болса (LOW) — «Obstacle» деп жаз және L жарықдиодын жақ. «Жанында кедергі» белгісін қойып, алып таста.",
+        "en": "Connect the IR sensor: VCC → **5V**, GND → **GND**, OUT → pin **3**. When something is in front (LOW), print «Obstacle» and light LED L. Tick and untick «Obstacle close»."
+      },
+      "start": {
+        "doc": {
+          "board": "uno",
+          "parts": [
+            {
+              "id": "i1",
+              "type": "ir",
+              "x": 690,
+              "y": 230,
+              "rot": 0,
+              "props": {}
+            }
+          ],
+          "wires": []
+        },
+        "code": "void setup() {\n  // runs once\n}\n\nvoid loop() {\n  // runs again and again\n}\n"
+      },
+      "tray": [],
+      "code": "edit",
+      "checks": [
+        {
+          "type": "serialLines",
+          "min": 1,
+          "pattern": "Obstacle"
+        },
+        {
+          "type": "blinks",
+          "min": 2,
+          "builtin": true
+        }
+      ],
+      "hints": [
+        {
+          "ru": "if (digitalRead(3) == LOW) { … }",
+          "kk": "if (digitalRead(3) == LOW) { … }",
+          "en": "if (digitalRead(3) == LOW) { … }"
+        },
+        {
+          "ru": "LOW — препятствие есть. Перепутать легко!",
+          "kk": "LOW — кедергі бар. Шатастыру оңай!",
+          "en": "LOW means an obstacle. Easy to mix up!"
+        }
+      ],
+      "reference": {
+        "actions": [
+          {
+            "t": 600,
+            "part": "i1",
+            "props": {
+              "near": true
+            }
+          },
+          {
+            "t": 1600,
+            "part": "i1",
+            "props": {
+              "near": false
+            }
+          },
+          {
+            "t": 2600,
+            "part": "i1",
+            "props": {
+              "near": true
+            }
+          }
+        ],
+        "doc": {
+          "board": "uno",
+          "parts": [
+            {
+              "id": "i1",
+              "type": "ir",
+              "x": 690,
+              "y": 230,
+              "rot": 0,
+              "props": {}
+            }
+          ],
+          "wires": [
+            {
+              "id": "w-i1.vcc-uno.5V",
+              "a": "i1.vcc",
+              "b": "uno.5V",
+              "color": "#d93025"
+            },
+            {
+              "id": "w-i1.gnd-uno.GND.2",
+              "a": "i1.gnd",
+              "b": "uno.GND.2",
+              "color": "#202124"
+            },
+            {
+              "id": "w-i1.out-uno.D3",
+              "a": "i1.out",
+              "b": "uno.D3",
+              "color": "#f9ab00"
+            }
+          ]
+        },
+        "code": "const int IR = 3;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(IR, INPUT);\n  pinMode(LED_BUILTIN, OUTPUT);\n}\n\nvoid loop() {\n  if (digitalRead(IR) == LOW) {   // LOW: something is close\n    Serial.println(\"Obstacle\");\n    digitalWrite(LED_BUILTIN, HIGH);\n  } else {\n    digitalWrite(LED_BUILTIN, LOW);\n  }\n  delay(100);\n}\n"
+      }
+    }
+  ]
+}

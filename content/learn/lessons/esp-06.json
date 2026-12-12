@@ -1,0 +1,180 @@
+{
+  "id": "esp-06",
+  "track": "esp32",
+  "unit": "esp-modules",
+  "minutes": 8,
+  "skills": [
+    "microcontrollers"
+  ],
+  "title": {
+    "ru": "Метеостанция на ESP32",
+    "kk": "ESP32-дегі ауа райы станциясы",
+    "en": "A weather station on the ESP32"
+  },
+  "goal": {
+    "ru": "Сегодня ты соберёшь датчик погоды, который потом сможет отправлять данные по Wi-Fi.",
+    "kk": "Бүгін сен кейін деректерді Wi-Fi арқылы жібере алатын ауа райы датчигін құрастырасың.",
+    "en": "Today you will build a weather sensor that can later send its data over Wi-Fi."
+  },
+  "summary": {
+    "ru": "Датчики питаем от 3V3, Serial — на 115200, а код почти тот же, что на Arduino.",
+    "kk": "Датчиктерді 3V3-тен қоректендіреміз, Serial — 115200-де, ал код Arduino-дағыдай дерлік.",
+    "en": "Power sensors from 3V3, run Serial at 115200, and the code is almost the same as on the Arduino."
+  },
+  "kit": false,
+  "steps": [
+    {
+      "id": "same",
+      "type": "theory",
+      "title": {
+        "ru": "Та же библиотека, другая плата",
+        "kk": "Сол кітапхана, басқа тақта",
+        "en": "Same library, another board"
+      },
+      "body": {
+        "ru": "Библиотека **DHT** работает и на ESP32. Отличия три: датчик питаем от **3V3** (не от 5V — пины ESP32 боятся 5 В), скорость Serial обычно **115200**, а пины — по номерам GPIO: DATA на **GPIO4**.\n\nНа ESP32 удобно читать **float**: температура с десятыми, например 22.5.",
+        "kk": "**DHT** кітапханасы ESP32-де де жұмыс істейді. Үш айырмашылық бар: датчикті **3V3**-тен қоректендіреміз (5V-тан емес — ESP32 пиндері 5 В-тан қорқады), Serial жылдамдығы әдетте **115200**, ал пиндер — GPIO нөмірлері бойынша: DATA **GPIO4**-те.\n\nESP32-де **float** оқыған ыңғайлы: оннан бірі бар температура, мысалы 22.5.",
+        "en": "The **DHT** library works on the ESP32 too. Three differences: power the sensor from **3V3** (not 5V: ESP32 pins fear 5 V), Serial usually runs at **115200**, and pins go by GPIO number: DATA on **GPIO4**.\n\nOn the ESP32 it is handy to read a **float**: a temperature with tenths, like 22.5."
+      },
+      "illustration": "e-3v3"
+    },
+    {
+      "id": "power",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "К какому выводу ESP32 подключить VCC датчика DHT11?",
+        "kk": "DHT11 датчигінің VCC-ін ESP32-нің қай шықпасына қосу керек?",
+        "en": "Which ESP32 pin should the DHT11's VCC go to?"
+      },
+      "options": [
+        {
+          "ru": "3V3",
+          "kk": "3V3",
+          "en": "3V3"
+        },
+        {
+          "ru": "GPIO4",
+          "kk": "GPIO4",
+          "en": "GPIO4"
+        },
+        {
+          "ru": "GND",
+          "kk": "GND",
+          "en": "GND"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Питание — 3V3, данные — GPIO4, земля — GND.",
+        "kk": "Қорек — 3V3, деректер — GPIO4, жер — GND.",
+        "en": "Power is 3V3, data is GPIO4, ground is GND."
+      }
+    },
+    {
+      "id": "station",
+      "type": "circuit",
+      "title": {
+        "ru": "Погода в мониторе порта",
+        "kk": "Порт мониторындағы ауа райы",
+        "en": "Weather in the serial monitor"
+      },
+      "task": {
+        "ru": "Подключи DHT11 к ESP32: VCC → **3V3**, DATA → **GPIO4**, GND → **GND**. Каждую секунду печатай температуру и влажность на скорости 115200. Подними температуру выше 30 °C ползунком.",
+        "kk": "DHT11-ді ESP32-ге қос: VCC → **3V3**, DATA → **GPIO4**, GND → **GND**. Әр секунд сайын температура мен ылғалдылықты 115200 жылдамдықпен басып шығар. Жүгірткімен температураны 30 °C-тан жоғары көтер.",
+        "en": "Connect the DHT11 to the ESP32: VCC → **3V3**, DATA → **GPIO4**, GND → **GND**. Print the temperature and humidity every second at 115200. Raise the temperature above 30 °C with the slider."
+      },
+      "start": {
+        "doc": {
+          "board": "esp32",
+          "parts": [
+            {
+              "id": "t1",
+              "type": "dht",
+              "x": 690,
+              "y": 230,
+              "rot": 0,
+              "props": {
+                "temp": 22,
+                "humidity": 40
+              }
+            }
+          ],
+          "wires": []
+        },
+        "code": "#include <DHT.h>\n\nvoid setup() {\n  // runs once\n}\n\nvoid loop() {\n  // runs again and again\n}\n"
+      },
+      "tray": [],
+      "code": "edit",
+      "checks": [
+        {
+          "type": "serialNumbers",
+          "min": 2,
+          "atLeast": 30
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Serial.begin(115200); и DHT dht(4, DHT11);",
+          "kk": "Serial.begin(115200); және DHT dht(4, DHT11);",
+          "en": "Serial.begin(115200); and DHT dht(4, DHT11);"
+        },
+        {
+          "ru": "Выдели датчик, чтобы поменять температуру.",
+          "kk": "Температураны өзгерту үшін датчикті таңда.",
+          "en": "Select the sensor to change the temperature."
+        }
+      ],
+      "reference": {
+        "actions": [
+          {
+            "t": 2500,
+            "part": "t1",
+            "props": {
+              "temp": 33
+            }
+          }
+        ],
+        "doc": {
+          "board": "esp32",
+          "parts": [
+            {
+              "id": "t1",
+              "type": "dht",
+              "x": 690,
+              "y": 230,
+              "rot": 0,
+              "props": {
+                "temp": 22,
+                "humidity": 40
+              }
+            }
+          ],
+          "wires": [
+            {
+              "id": "w-t1.vcc-esp.3V3",
+              "a": "t1.vcc",
+              "b": "esp.3V3",
+              "color": "#d93025"
+            },
+            {
+              "id": "w-t1.data-esp.G4",
+              "a": "t1.data",
+              "b": "esp.G4",
+              "color": "#f9ab00"
+            },
+            {
+              "id": "w-t1.gnd-esp.GND.1",
+              "a": "t1.gnd",
+              "b": "esp.GND.1",
+              "color": "#202124"
+            }
+          ]
+        },
+        "code": "#include <DHT.h>\n\nDHT dht(4, DHT11);\n\nvoid setup() {\n  Serial.begin(115200);\n  dht.begin();\n}\n\nvoid loop() {\n  float t = dht.readTemperature();\n  float h = dht.readHumidity();\n  Serial.print(\"T = \");\n  Serial.print(t);\n  Serial.print(\" C, H = \");\n  Serial.print(h);\n  Serial.println(\" %\");\n  delay(1000);\n}\n"
+      }
+    }
+  ]
+}

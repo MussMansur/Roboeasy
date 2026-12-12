@@ -1,0 +1,127 @@
+{
+  "id": "car-06",
+  "track": "robocar",
+  "unit": "car-sense",
+  "minutes": 12,
+  "skills": [
+    "microcontrollers",
+    "strategy",
+    "conditions"
+  ],
+  "title": {
+    "ru": "Проект: робот-сумоист",
+    "kk": "Жоба: сумошы робот",
+    "en": "Project: a sumo robot"
+  },
+  "goal": {
+    "ru": "Сегодня ты придумаешь стратегию для робота, который выталкивает соперника с ринга.",
+    "kk": "Бүгін сен қарсыласын рингтен итеріп шығаратын роботқа стратегия ойлап табасың.",
+    "en": "Today you will plan a strategy for a robot that pushes its rival out of the ring."
+  },
+  "summary": {
+    "ru": "Сложное поведение — это простые правила с приоритетами: сначала спастись, потом атаковать, потом искать.",
+    "kk": "Күрделі мінез-құлық — басымдығы бар қарапайым ережелер: алдымен құтылу, сосын шабуыл, сосын іздеу.",
+    "en": "Complex behaviour is simple rules with priorities: first save yourself, then attack, then search."
+  },
+  "kit": false,
+  "steps": [
+    {
+      "id": "rules",
+      "type": "theory",
+      "title": {
+        "ru": "Три правила сумоиста",
+        "kk": "Сумошының үш ережесі",
+        "en": "The three rules of sumo"
+      },
+      "body": {
+        "ru": "Ринг — светлый круг с **чёрной границей**. Робот проигрывает, если выедет за неё. У него два датчика линии снизу и ультразвук спереди.\n\n1. **Спастись**: датчик линии видит чёрное — отъехать назад и развернуться.\n2. **Атаковать**: ультразвук видит соперника ближе 70 см — полный вперёд.\n3. **Искать**: никого не видно — крутиться на месте.\n\nПорядок важен: правило 1 проверяют **первым**. Иначе робот разгонится за соперником и сам вылетит с ринга.",
+        "kk": "Ринг — **қара шекарасы** бар ашық түсті шеңбер. Робот одан шығып кетсе, жеңіледі. Оның астында екі сызық датчигі және алдында ультрадыбыс бар.\n\n1. **Құтылу**: сызық датчигі қараны көрсе — артқа шегініп, бұрылу.\n2. **Шабуыл**: ультрадыбыс қарсыласты 70 см-ден жақын көрсе — толық алға.\n3. **Іздеу**: ешкім көрінбесе — орнында айналу.\n\nРет маңызды: 1-ереже **бірінші** тексеріледі. Әйтпесе робот қарсыласының артынан үдеп, өзі рингтен ұшып кетеді.",
+        "en": "The ring is a light circle with a **black border**. The robot loses if it drives over it. It has two line sensors underneath and an ultrasonic sensor in front.\n\n1. **Escape**: a line sensor sees black, back off and turn.\n2. **Attack**: the ultrasonic sensor sees the rival closer than 70 cm, full speed ahead.\n3. **Search**: nobody in sight, spin on the spot.\n\nThe order matters: rule 1 is checked **first**. Otherwise the robot chases its rival and flies out of the ring itself."
+      },
+      "code": "if (lineL == HIGH || lineR == HIGH) {\n  // 1. escape\n} else if (distanceCm() < 70) {\n  // 2. attack\n} else {\n  // 3. search\n}",
+      "codeLang": "arduino"
+    },
+    {
+      "id": "priority",
+      "type": "quiz",
+      "kind": "order",
+      "question": {
+        "ru": "Расставь правила по важности",
+        "kk": "Ережелерді маңыздылығы бойынша қой",
+        "en": "Order the rules by importance"
+      },
+      "items": [
+        {
+          "ru": "Увидел чёрную границу — назад",
+          "kk": "Қара шекараны көрсе — артқа",
+          "en": "Saw the black border: back off"
+        },
+        {
+          "ru": "Видишь соперника — в атаку",
+          "kk": "Қарсыласты көрсең — шабуылға",
+          "en": "See the rival: attack"
+        },
+        {
+          "ru": "Никого нет — ищи, крутясь",
+          "kk": "Ешкім жоқ — айналып ізде",
+          "en": "Nobody there: spin and search"
+        }
+      ],
+      "explanation": {
+        "ru": "Сначала не проиграть, потом выиграть, потом искать.",
+        "kk": "Алдымен жеңілмеу, сосын жеңу, сосын іздеу.",
+        "en": "First do not lose, then win, then search."
+      }
+    },
+    {
+      "id": "bug",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Робот всегда вылетает с ринга вместе с кубом. Что, скорее всего, не так?",
+        "kk": "Робот әрқашан текшемен бірге рингтен ұшып кетеді. Не дұрыс емес болуы мүмкін?",
+        "en": "The robot always flies out of the ring with the cube. What is most likely wrong?"
+      },
+      "options": [
+        {
+          "ru": "Проверка линии стоит после атаки",
+          "kk": "Сызықты тексеру шабуылдан кейін тұр",
+          "en": "The line check comes after the attack"
+        },
+        {
+          "ru": "Слишком маленький delay",
+          "kk": "delay тым кішкентай",
+          "en": "The delay is too small"
+        },
+        {
+          "ru": "Ультразвук смотрит назад",
+          "kk": "Ультрадыбыс артқа қарайды",
+          "en": "The ultrasonic sensor looks backwards"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Пока робот атакует, он не смотрит на линию. Проверку линии надо поставить первой.",
+        "kk": "Робот шабуылдап жатқанда сызыққа қарамайды. Сызықты тексеруді бірінші қою керек.",
+        "en": "While attacking, the robot never looks at the line. The line check must come first."
+      },
+      "skill": "strategy"
+    },
+    {
+      "id": "arena",
+      "type": "theory",
+      "title": {
+        "ru": "Проверь в Робо-арене",
+        "kk": "Робо-аренада тексер",
+        "en": "Try it in the Robo-arena"
+      },
+      "body": {
+        "ru": "Теперь проверь это на настоящем роботе в **Робо-арене** (меню «Ещё» → «Робо-арена»): уровень «Сумо» и «Гараж». Там тот же код Arduino ведёт машинку в 3D.",
+        "kk": "Енді мұны **Робо-аренада** нағыз роботта тексер («Тағы» мәзірі → «Робо-арена»): «Сумо» және «Гараж» деңгейі. Онда дәл сол Arduino коды 3D машинаны жүргізеді.",
+        "en": "Now try it on a real robot in the **Robo-arena** (menu «More» → «Robo-arena»): level «Sumo» and «Garage». The same Arduino code drives a car in 3D there."
+      }
+    }
+  ]
+}

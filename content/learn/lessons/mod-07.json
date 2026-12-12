@@ -1,0 +1,222 @@
+{
+  "id": "mod-07",
+  "track": "modules",
+  "unit": "mod-show",
+  "minutes": 10,
+  "skills": [
+    "microcontrollers"
+  ],
+  "title": {
+    "ru": "Экран LCD 16×2",
+    "kk": "LCD 16×2 экраны",
+    "en": "The 16×2 LCD screen"
+  },
+  "goal": {
+    "ru": "Сегодня твой термометр покажет погоду на настоящем экране.",
+    "kk": "Бүгін сенің термометрің ауа райын нағыз экранда көрсетеді.",
+    "en": "Today your thermometer will show the weather on a real screen."
+  },
+  "summary": {
+    "ru": "LCD с модулем I2C подключается всего двумя проводами данных: SDA и SCL.",
+    "kk": "I2C модулі бар LCD тек екі деректер сымымен қосылады: SDA және SCL.",
+    "en": "An LCD with an I2C module needs only two data wires: SDA and SCL."
+  },
+  "kit": false,
+  "steps": [
+    {
+      "id": "lcd",
+      "type": "theory",
+      "title": {
+        "ru": "Экран на два провода",
+        "kk": "Екі сымға экран",
+        "en": "A screen on two wires"
+      },
+      "body": {
+        "ru": "Экран **LCD 1602** показывает 2 строки по 16 символов. С переходником **I2C** ему нужно всего 4 провода: питание, земля, **SDA** (данные, A4 на Uno) и **SCL** (такт, A5).\n\nБиблиотека: **lcd.init()** и **lcd.backlight()** — включить, **lcd.setCursor(столбец, строка)** — куда писать, **lcd.print(\"текст\")** — написать. Строки и столбцы считают с нуля.",
+        "kk": "**LCD 1602** экраны 16 таңбадан 2 жол көрсетеді. **I2C** ауыстырғышымен оған тек 4 сым керек: қорек, жер, **SDA** (деректер, Uno-да A4) және **SCL** (такт, A5).\n\nКітапхана: **lcd.init()** және **lcd.backlight()** — қосу, **lcd.setCursor(баған, жол)** — қайда жазу, **lcd.print(\"мәтін\")** — жазу. Жолдар мен бағандар нөлден саналады.",
+        "en": "An **LCD 1602** shows 2 lines of 16 characters. With an **I2C** adapter it needs just 4 wires: power, ground, **SDA** (data, A4 on the Uno) and **SCL** (clock, A5).\n\nThe library: **lcd.init()** and **lcd.backlight()** switch it on, **lcd.setCursor(column, row)** says where to write, **lcd.print(\"text\")** writes. Rows and columns count from zero."
+      },
+      "code": "lcd.setCursor(0, 1);   // second line\nlcd.print(\"Hello!\");",
+      "codeLang": "arduino"
+    },
+    {
+      "id": "setup",
+      "type": "quiz",
+      "kind": "order",
+      "question": {
+        "ru": "Расставь вызовы по порядку",
+        "kk": "Шақыруларды ретімен қой",
+        "en": "Put the calls in order"
+      },
+      "items": [
+        {
+          "ru": "lcd.init();",
+          "kk": "lcd.init();",
+          "en": "lcd.init();"
+        },
+        {
+          "ru": "lcd.backlight();",
+          "kk": "lcd.backlight();",
+          "en": "lcd.backlight();"
+        },
+        {
+          "ru": "lcd.setCursor(0, 0);",
+          "kk": "lcd.setCursor(0, 0);",
+          "en": "lcd.setCursor(0, 0);"
+        },
+        {
+          "ru": "lcd.print(\"Temp\");",
+          "kk": "lcd.print(\"Temp\");",
+          "en": "lcd.print(\"Temp\");"
+        }
+      ],
+      "explanation": {
+        "ru": "Сначала включаем экран и подсветку, потом ставим курсор и пишем.",
+        "kk": "Алдымен экран мен жарықтандыруды қосамыз, сосын курсорды қойып, жазамыз.",
+        "en": "First switch the screen and its light on, then place the cursor and write."
+      }
+    },
+    {
+      "id": "thermo",
+      "type": "circuit",
+      "title": {
+        "ru": "Термометр с экраном",
+        "kk": "Экраны бар термометр",
+        "en": "A thermometer with a screen"
+      },
+      "task": {
+        "ru": "Подключи DHT11 (VCC → 5V, DATA → **4**, GND → GND) и экран (GND → GND, VCC → IOREF, SDA → **A4**, SCL → **A5**). На первой строке покажи температуру, на второй — влажность. Потом поменяй температуру ползунком — экран должен показать новое число.",
+        "kk": "DHT11-ді (VCC → 5V, DATA → **4**, GND → GND) және экранды (GND → GND, VCC → IOREF, SDA → **A4**, SCL → **A5**) қос. Бірінші жолда температураны, екіншісінде ылғалдылықты көрсет. Содан кейін температураны жүгірткімен өзгерт — экран жаңа санды көрсетуі керек.",
+        "en": "Connect the DHT11 (VCC → 5V, DATA → **4**, GND → GND) and the screen (GND → GND, VCC → IOREF, SDA → **A4**, SCL → **A5**). Show the temperature on the first line and the humidity on the second. Then change the temperature with the slider: the screen should show the new number."
+      },
+      "start": {
+        "doc": {
+          "board": "uno",
+          "parts": [
+            {
+              "id": "t1",
+              "type": "dht",
+              "x": 690,
+              "y": 230,
+              "rot": 0,
+              "props": {
+                "temp": 24,
+                "humidity": 45
+              }
+            },
+            {
+              "id": "d1",
+              "type": "lcd",
+              "x": 60,
+              "y": 400,
+              "rot": 0,
+              "props": {}
+            }
+          ],
+          "wires": []
+        },
+        "code": "#include <Wire.h>\n#include <LiquidCrystal_I2C.h>\n#include <DHT.h>\n\nvoid setup() {\n  // runs once\n}\n\nvoid loop() {\n  // runs again and again\n}\n"
+      },
+      "tray": [],
+      "code": "edit",
+      "checks": [
+        {
+          "type": "mission",
+          "id": "thermo"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "lcd.setCursor(0, 1); lcd.print(\"Humidity: \"); lcd.print(h);",
+          "kk": "lcd.setCursor(0, 1); lcd.print(\"Humidity: \"); lcd.print(h);",
+          "en": "lcd.setCursor(0, 1); lcd.print(\"Humidity: \"); lcd.print(h);"
+        },
+        {
+          "ru": "В начале нужны #include <Wire.h>, <LiquidCrystal_I2C.h> и <DHT.h>.",
+          "kk": "Басында #include <Wire.h>, <LiquidCrystal_I2C.h> және <DHT.h> керек.",
+          "en": "You need #include <Wire.h>, <LiquidCrystal_I2C.h> and <DHT.h> at the top."
+        }
+      ],
+      "reference": {
+        "actions": [
+          {
+            "t": 1500,
+            "part": "t1",
+            "props": {
+              "temp": 31
+            }
+          }
+        ],
+        "doc": {
+          "board": "uno",
+          "parts": [
+            {
+              "id": "t1",
+              "type": "dht",
+              "x": 690,
+              "y": 230,
+              "rot": 0,
+              "props": {
+                "temp": 24,
+                "humidity": 45
+              }
+            },
+            {
+              "id": "d1",
+              "type": "lcd",
+              "x": 60,
+              "y": 400,
+              "rot": 0,
+              "props": {}
+            }
+          ],
+          "wires": [
+            {
+              "id": "w-t1.vcc-uno.5V",
+              "a": "t1.vcc",
+              "b": "uno.5V",
+              "color": "#d93025"
+            },
+            {
+              "id": "w-t1.data-uno.D4",
+              "a": "t1.data",
+              "b": "uno.D4",
+              "color": "#f9ab00"
+            },
+            {
+              "id": "w-t1.gnd-uno.GND.2",
+              "a": "t1.gnd",
+              "b": "uno.GND.2",
+              "color": "#202124"
+            },
+            {
+              "id": "w-d1.gnd-uno.GND.1",
+              "a": "d1.gnd",
+              "b": "uno.GND.1",
+              "color": "#202124"
+            },
+            {
+              "id": "w-d1.vcc-uno.IOREF",
+              "a": "d1.vcc",
+              "b": "uno.IOREF",
+              "color": "#d93025"
+            },
+            {
+              "id": "w-d1.sda-uno.A4",
+              "a": "d1.sda",
+              "b": "uno.A4",
+              "color": "#1a73e8"
+            },
+            {
+              "id": "w-d1.scl-uno.A5",
+              "a": "d1.scl",
+              "b": "uno.A5",
+              "color": "#188038"
+            }
+          ]
+        },
+        "code": "#include <Wire.h>\n#include <LiquidCrystal_I2C.h>\n#include <DHT.h>\n\nLiquidCrystal_I2C lcd(0x27, 16, 2);\nDHT dht(4, DHT11);\n\nvoid setup() {\n  lcd.init();\n  lcd.backlight();\n  dht.begin();\n}\n\nvoid loop() {\n  int t = dht.readTemperature();\n  int h = dht.readHumidity();\n  lcd.setCursor(0, 0);\n  lcd.print(\"Temp: \");\n  lcd.print(t);\n  lcd.print(\" C   \");\n  lcd.setCursor(0, 1);\n  lcd.print(\"Humidity: \");\n  lcd.print(h);\n  lcd.print(\"%  \");\n  delay(500);\n}\n"
+      }
+    }
+  ]
+}

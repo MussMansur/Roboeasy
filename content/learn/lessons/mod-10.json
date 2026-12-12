@@ -1,0 +1,195 @@
+{
+  "id": "mod-10",
+  "track": "modules",
+  "unit": "mod-power",
+  "minutes": 7,
+  "skills": [
+    "microcontrollers",
+    "control"
+  ],
+  "title": {
+    "ru": "Джойстик",
+    "kk": "Джойстик",
+    "en": "The joystick"
+  },
+  "goal": {
+    "ru": "Сегодня ты узнаешь, как пульт понимает, куда наклонили ручку.",
+    "kk": "Бүгін сен пульт тұтқаның қайда еңкейтілгенін қалай түсінетінін білесің.",
+    "en": "Today you will learn how a remote knows where the stick is pushed."
+  },
+  "summary": {
+    "ru": "Джойстик — это два потенциометра и кнопка: X и Y дают числа 0–1023, середина около 512.",
+    "kk": "Джойстик — екі потенциометр және түйме: X пен Y 0–1023 сандарын береді, ортасы шамамен 512.",
+    "en": "A joystick is two potentiometers and a button: X and Y give 0–1023, the middle is about 512."
+  },
+  "kit": false,
+  "steps": [
+    {
+      "id": "joy",
+      "type": "theory",
+      "title": {
+        "ru": "Два крутилки и кнопка",
+        "kk": "Екі бұрағыш және түйме",
+        "en": "Two knobs and a button"
+      },
+      "body": {
+        "ru": "Внутри джойстика два **потенциометра**: один крутится, когда ручку двигают влево-вправо (**VRX**), другой — вперёд-назад (**VRY**). Читаем их через **analogRead**: 0 — в одну сторону, 1023 — в другую, **около 512 — посередине**.\n\nЕсли нажать на ручку, сработает кнопка **SW**. Её читают с **INPUT_PULLUP**: нажата — LOW.",
+        "kk": "Джойстиктің ішінде екі **потенциометр** бар: бірі тұтқаны солға-оңға жылжытқанда бұралады (**VRX**), екіншісі — алға-артқа (**VRY**). Оларды **analogRead** арқылы оқимыз: 0 — бір жаққа, 1023 — екінші жаққа, **шамамен 512 — ортасында**.\n\nТұтқаны басса, **SW** түймесі іске қосылады. Оны **INPUT_PULLUP**-пен оқиды: басылған — LOW.",
+        "en": "Inside a joystick are two **potentiometers**: one turns when you move the stick left and right (**VRX**), the other forward and back (**VRY**). Read them with **analogRead**: 0 one way, 1023 the other, **about 512 in the middle**.\n\nPressing the stick works the **SW** button. Read it with **INPUT_PULLUP**: pressed is LOW."
+      },
+      "illustration": "e-analog"
+    },
+    {
+      "id": "middle",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Ручка джойстика отпущена. Что покажет analogRead(A0)?",
+        "kk": "Джойстик тұтқасы босатылған. analogRead(A0) не көрсетеді?",
+        "en": "The joystick is let go. What does analogRead(A0) show?"
+      },
+      "options": [
+        {
+          "ru": "Около 512",
+          "kk": "Шамамен 512",
+          "en": "About 512"
+        },
+        {
+          "ru": "0",
+          "kk": "0",
+          "en": "0"
+        },
+        {
+          "ru": "1023",
+          "kk": "1023",
+          "en": "1023"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Пружина держит ручку посередине — это половина от 1023.",
+        "kk": "Серіппе тұтқаны ортада ұстайды — бұл 1023-тің жартысы.",
+        "en": "A spring holds the stick in the middle: half of 1023."
+      }
+    },
+    {
+      "id": "read",
+      "type": "circuit",
+      "title": {
+        "ru": "Читаем джойстик",
+        "kk": "Джойстикті оқимыз",
+        "en": "Reading the joystick"
+      },
+      "task": {
+        "ru": "Подключи джойстик: GND → **GND**, VCC → **5V**, VRX → **A0**, VRY → **A1**, SW → пин **7**. Печатай X и Y. Сдвинь ручку до упора вправо — X должен дойти до 900 и больше.",
+        "kk": "Джойстикті қос: GND → **GND**, VCC → **5V**, VRX → **A0**, VRY → **A1**, SW → **7**-пин. X пен Y-ті басып шығар. Тұтқаны оңға барынша жылжыт — X 900-ге және одан көпке жетуі керек.",
+        "en": "Connect the joystick: GND → **GND**, VCC → **5V**, VRX → **A0**, VRY → **A1**, SW → pin **7**. Print X and Y. Push the stick all the way right: X should reach 900 or more."
+      },
+      "start": {
+        "doc": {
+          "board": "uno",
+          "parts": [
+            {
+              "id": "j1",
+              "type": "joystick",
+              "x": 690,
+              "y": 230,
+              "rot": 0,
+              "props": {}
+            }
+          ],
+          "wires": []
+        },
+        "code": "void setup() {\n  // runs once\n}\n\nvoid loop() {\n  // runs again and again\n}\n"
+      },
+      "tray": [],
+      "code": "edit",
+      "checks": [
+        {
+          "type": "serialNumbers",
+          "min": 3,
+          "atLeast": 900
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Serial.print(analogRead(A0)); Serial.print(\" \"); Serial.println(analogRead(A1));",
+          "kk": "Serial.print(analogRead(A0)); Serial.print(\" \"); Serial.println(analogRead(A1));",
+          "en": "Serial.print(analogRead(A0)); Serial.print(\" \"); Serial.println(analogRead(A1));"
+        },
+        {
+          "ru": "Выдели джойстик — появятся ползунки X и Y.",
+          "kk": "Джойстикті таңда — X және Y жүгірткілері шығады.",
+          "en": "Select the joystick to see the X and Y sliders."
+        }
+      ],
+      "reference": {
+        "actions": [
+          {
+            "t": 800,
+            "part": "j1",
+            "props": {
+              "jx": 1
+            }
+          },
+          {
+            "t": 1800,
+            "part": "j1",
+            "props": {
+              "jx": 0.2,
+              "jy": 0.9
+            }
+          }
+        ],
+        "doc": {
+          "board": "uno",
+          "parts": [
+            {
+              "id": "j1",
+              "type": "joystick",
+              "x": 690,
+              "y": 230,
+              "rot": 0,
+              "props": {}
+            }
+          ],
+          "wires": [
+            {
+              "id": "w-j1.gnd-uno.GND.2",
+              "a": "j1.gnd",
+              "b": "uno.GND.2",
+              "color": "#202124"
+            },
+            {
+              "id": "w-j1.vcc-uno.5V",
+              "a": "j1.vcc",
+              "b": "uno.5V",
+              "color": "#d93025"
+            },
+            {
+              "id": "w-j1.vrx-uno.A0",
+              "a": "j1.vrx",
+              "b": "uno.A0",
+              "color": "#188038"
+            },
+            {
+              "id": "w-j1.vry-uno.A1",
+              "a": "j1.vry",
+              "b": "uno.A1",
+              "color": "#1a73e8"
+            },
+            {
+              "id": "w-j1.sw-uno.D7",
+              "a": "j1.sw",
+              "b": "uno.D7",
+              "color": "#f9ab00"
+            }
+          ]
+        },
+        "code": "void setup() {\n  Serial.begin(9600);\n  pinMode(7, INPUT_PULLUP);\n}\n\nvoid loop() {\n  int x = analogRead(A0);\n  int y = analogRead(A1);\n  Serial.print(\"X: \");\n  Serial.print(x);\n  Serial.print(\"  Y: \");\n  Serial.println(y);\n  delay(200);\n}\n"
+      }
+    }
+  ]
+}

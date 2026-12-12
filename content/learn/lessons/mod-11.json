@@ -1,0 +1,202 @@
+{
+  "id": "mod-11",
+  "track": "modules",
+  "unit": "mod-power",
+  "minutes": 9,
+  "skills": [
+    "microcontrollers",
+    "motion"
+  ],
+  "title": {
+    "ru": "Мотор и драйвер",
+    "kk": "Мотор және драйвер",
+    "en": "A motor and its driver"
+  },
+  "goal": {
+    "ru": "Сегодня ты научишь мотор крутиться вперёд и назад с любой скоростью.",
+    "kk": "Бүгін сен моторды кез келген жылдамдықпен алға және артқа айналдыруды үйренесің.",
+    "en": "Today you will make a motor spin forward and back at any speed."
+  },
+  "summary": {
+    "ru": "Мотору нужен драйвер: два входа IA и IB задают направление, а ШИМ — скорость.",
+    "kk": "Моторға драйвер керек: IA және IB екі кірісі бағытты, ал ШИМ жылдамдықты береді.",
+    "en": "A motor needs a driver: inputs IA and IB set the direction, and PWM sets the speed."
+  },
+  "kit": false,
+  "steps": [
+    {
+      "id": "driver",
+      "type": "theory",
+      "title": {
+        "ru": "Почему нельзя прямо в пин",
+        "kk": "Неге тікелей пинге болмайды",
+        "en": "Why not straight into a pin"
+      },
+      "body": {
+        "ru": "Мотор берёт сотни миллиампер, а пин Arduino даёт только 20 мА — он сгорит. Поэтому между ними ставят **драйвер** (у нас L9110): маленький сигнал с пина управляет большим током мотора.\n\nУ драйвера два входа: **IA = HIGH, IB = LOW** — вперёд, **IA = LOW, IB = HIGH** — назад, оба LOW — стоп. Вместо HIGH можно дать **analogWrite(IA, 0…255)** — это скорость.",
+        "kk": "Мотор жүздеген миллиампер алады, ал Arduino пині тек 20 мА береді — ол күйіп кетеді. Сондықтан олардың арасына **драйвер** қояды (бізде L9110): пиннен шыққан кішкентай сигнал мотордың үлкен тогын басқарады.\n\nДрайвердің екі кірісі бар: **IA = HIGH, IB = LOW** — алға, **IA = LOW, IB = HIGH** — артқа, екеуі LOW — тоқта. HIGH орнына **analogWrite(IA, 0…255)** беруге болады — бұл жылдамдық.",
+        "en": "A motor draws hundreds of milliamps, and an Arduino pin gives only 20 mA: it would burn. So a **driver** goes between them (ours is an L9110): a small signal from the pin controls the motor's big current.\n\nThe driver has two inputs: **IA = HIGH, IB = LOW** is forward, **IA = LOW, IB = HIGH** is back, both LOW is stop. Instead of HIGH you can give **analogWrite(IA, 0…255)**: that is the speed."
+      },
+      "illustration": "e-pwm"
+    },
+    {
+      "id": "dir",
+      "type": "quiz",
+      "kind": "match",
+      "question": {
+        "ru": "Что сделает мотор?",
+        "kk": "Мотор не істейді?",
+        "en": "What will the motor do?"
+      },
+      "pairs": [
+        {
+          "left": {
+            "ru": "IA = 255, IB = 0",
+            "kk": "IA = 255, IB = 0",
+            "en": "IA = 255, IB = 0"
+          },
+          "right": {
+            "ru": "Полный вперёд",
+            "kk": "Толық алға",
+            "en": "Full forward"
+          }
+        },
+        {
+          "left": {
+            "ru": "IA = 0, IB = 255",
+            "kk": "IA = 0, IB = 255",
+            "en": "IA = 0, IB = 255"
+          },
+          "right": {
+            "ru": "Полный назад",
+            "kk": "Толық артқа",
+            "en": "Full back"
+          }
+        },
+        {
+          "left": {
+            "ru": "IA = 120, IB = 0",
+            "kk": "IA = 120, IB = 0",
+            "en": "IA = 120, IB = 0"
+          },
+          "right": {
+            "ru": "Медленно вперёд",
+            "kk": "Баяу алға",
+            "en": "Slowly forward"
+          }
+        },
+        {
+          "left": {
+            "ru": "IA = 0, IB = 0",
+            "kk": "IA = 0, IB = 0",
+            "en": "IA = 0, IB = 0"
+          },
+          "right": {
+            "ru": "Стоит",
+            "kk": "Тұрады",
+            "en": "Stands still"
+          }
+        }
+      ],
+      "explanation": {
+        "ru": "Направление — какой вход включён, скорость — сколько ШИМ.",
+        "kk": "Бағыт — қай кіріс қосулы, жылдамдық — қанша ШИМ.",
+        "en": "Direction is which input is on, speed is how much PWM."
+      }
+    },
+    {
+      "id": "fan",
+      "type": "circuit",
+      "title": {
+        "ru": "Туда и обратно",
+        "kk": "Ары және бері",
+        "en": "There and back"
+      },
+      "task": {
+        "ru": "Подключи драйвер мотора: GND → **GND**, VCC → **5V**, IA → пин **5**, IB → пин **6**. Пусть мотор крутится вперёд, останавливается и крутится назад.",
+        "kk": "Мотор драйверін қос: GND → **GND**, VCC → **5V**, IA → **5**-пин, IB → **6**-пин. Мотор алға айналып, тоқтап, артқа айналсын.",
+        "en": "Connect the motor driver: GND → **GND**, VCC → **5V**, IA → pin **5**, IB → pin **6**. Make the motor spin forward, stop, and spin back."
+      },
+      "start": {
+        "doc": {
+          "board": "uno",
+          "parts": [
+            {
+              "id": "m1",
+              "type": "motor",
+              "x": 690,
+              "y": 230,
+              "rot": 0,
+              "props": {}
+            }
+          ],
+          "wires": []
+        },
+        "code": "void setup() {\n  // runs once\n}\n\nvoid loop() {\n  // runs again and again\n}\n"
+      },
+      "tray": [],
+      "code": "edit",
+      "checks": [
+        {
+          "type": "motorSpins",
+          "both": true
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Вперёд: analogWrite(5, 200); analogWrite(6, 0);",
+          "kk": "Алға: analogWrite(5, 200); analogWrite(6, 0);",
+          "en": "Forward: analogWrite(5, 200); analogWrite(6, 0);"
+        },
+        {
+          "ru": "Назад — наоборот: на пин 5 ноль, на пин 6 скорость.",
+          "kk": "Артқа — керісінше: 5-пинге нөл, 6-пинге жылдамдық.",
+          "en": "Back is the other way round: zero on pin 5, speed on pin 6."
+        }
+      ],
+      "reference": {
+        "actions": [],
+        "doc": {
+          "board": "uno",
+          "parts": [
+            {
+              "id": "m1",
+              "type": "motor",
+              "x": 690,
+              "y": 230,
+              "rot": 0,
+              "props": {}
+            }
+          ],
+          "wires": [
+            {
+              "id": "w-m1.gnd-uno.GND.2",
+              "a": "m1.gnd",
+              "b": "uno.GND.2",
+              "color": "#202124"
+            },
+            {
+              "id": "w-m1.vcc-uno.5V",
+              "a": "m1.vcc",
+              "b": "uno.5V",
+              "color": "#d93025"
+            },
+            {
+              "id": "w-m1.ia-uno.D5",
+              "a": "m1.ia",
+              "b": "uno.D5",
+              "color": "#e8710a"
+            },
+            {
+              "id": "w-m1.ib-uno.D6",
+              "a": "m1.ib",
+              "b": "uno.D6",
+              "color": "#f9ab00"
+            }
+          ]
+        },
+        "code": "const int IA = 5;\nconst int IB = 6;\n\nvoid setup() {\n  pinMode(IA, OUTPUT);\n  pinMode(IB, OUTPUT);\n}\n\nvoid loop() {\n  analogWrite(IA, 200);   // forward\n  analogWrite(IB, 0);\n  delay(1500);\n  analogWrite(IA, 0);     // stop\n  analogWrite(IB, 0);\n  delay(500);\n  analogWrite(IA, 0);     // back\n  analogWrite(IB, 200);\n  delay(1500);\n  analogWrite(IA, 0);\n  analogWrite(IB, 0);\n  delay(500);\n}\n"
+      }
+    }
+  ]
+}

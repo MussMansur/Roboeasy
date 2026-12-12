@@ -159,6 +159,73 @@ export function createCircuitChecker(checks: CircuitCheck[], missionGoals: (id: 
         })
         break
       }
+      case 'motorSpins': {
+        let fwd = false
+        let back = false
+        labels.push({ key: c.type, params: { both: c.both ? 1 : 0 } })
+        parts.push((i) => {
+          for (const v of Object.values(i.frame.motors)) {
+            if (v >= 0.4) fwd = true
+            if (v <= -0.4) back = true
+          }
+          return [c.both ? fwd && back : fwd || back]
+        })
+        break
+      }
+      case 'pixelsLit': {
+        let enough = false
+        const colors = new Set<number>()
+        labels.push({ key: c.type, params: { min: c.min, colors: c.colors } })
+        parts.push((i) => {
+          for (const strip of Object.values(i.frame.pixels)) {
+            if (!strip) continue
+            const lit = strip.filter((px) => px & 0xf0f0f0)
+            if (lit.length >= c.min) enough = true
+            // Colours count by hue family, so a fading colour is still one colour.
+            for (const px of lit) colors.add(((px >> 22) & 3) * 16 + ((px >> 14) & 3) * 4 + ((px >> 6) & 3))
+          }
+          return [enough && colors.size >= c.colors]
+        })
+        break
+      }
+      case 'seg7Shows': {
+        const re = new RegExp(c.pattern, 'u')
+        let seen = false
+        labels.push({ key: c.type, params: {} })
+        parts.push((i) => {
+          for (const d of Object.values(i.frame.seg7)) if (d && re.test(d.digits.map((x) => (x === null ? ' ' : String(x))).join(''))) seen = true
+          return [seen]
+        })
+        break
+      }
+      case 'lcdShows': {
+        const re = new RegExp(c.pattern, 'iu')
+        let seen = false
+        labels.push({ key: c.type, params: {} })
+        parts.push((i) => {
+          for (const d of Object.values(i.frame.lcd)) if (d && re.test(d.lines.join(' '))) seen = true
+          return [seen]
+        })
+        break
+      }
+      case 'relayToggles': {
+        const e = edgeCounter()
+        labels.push({ key: c.type, params: { min: c.min } })
+        parts.push((i) => {
+          e.feed(Object.values(i.frame.relays).some(Boolean), i.frame.t)
+          return [e.changes >= c.min]
+        })
+        break
+      }
+      case 'rgbColors': {
+        const colors = new Set<string>()
+        labels.push({ key: c.type, params: { min: c.min } })
+        parts.push((i) => {
+          for (const [r, g, b] of Object.values(i.frame.rgb)) if (r + g + b > 0.3) colors.add([r, g, b].map((v) => (v > 0.25 ? 1 : 0)).join(''))
+          return [colors.size >= c.min]
+        })
+        break
+      }
       case 'mission': {
         const n = missionGoals(c.id)
         for (let k = 0; k < n; k++) labels.push({ key: 'missionGoal', params: { id: c.id, index: k } })

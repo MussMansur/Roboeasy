@@ -1,0 +1,213 @@
+{
+  "id": "esp-08",
+  "track": "esp32",
+  "unit": "esp-modules",
+  "minutes": 12,
+  "skills": [
+    "microcontrollers",
+    "conditions"
+  ],
+  "title": {
+    "ru": "Проект: автополив на ESP32",
+    "kk": "Жоба: ESP32-дегі автосуару",
+    "en": "Project: automatic watering on the ESP32"
+  },
+  "goal": {
+    "ru": "Сегодня ты перенесёшь умную теплицу на плату с Wi-Fi.",
+    "kk": "Бүгін сен ақылды жылыжайды Wi-Fi бар тақтаға көшіресің.",
+    "en": "Today you will move the smart greenhouse onto a board with Wi-Fi."
+  },
+  "summary": {
+    "ru": "АЦП ESP32 даёт 0–4095, поэтому пороги в 4 раза больше. GPIO34 — только вход, как раз для датчика.",
+    "kk": "ESP32 АЦП 0–4095 береді, сондықтан шектер 4 есе үлкен. GPIO34 — тек кіріс, датчикке дәл келеді.",
+    "en": "The ESP32 ADC gives 0–4095, so the thresholds are 4 times bigger. GPIO34 is input-only, just right for a sensor."
+  },
+  "kit": false,
+  "steps": [
+    {
+      "id": "adc",
+      "type": "theory",
+      "title": {
+        "ru": "Числа побольше",
+        "kk": "Үлкенірек сандар",
+        "en": "Bigger numbers"
+      },
+      "body": {
+        "ru": "АЦП у ESP32 **12-битный**: analogRead даёт от **0 до 4095** (у Uno — до 1023). Значит, пороги из Arduino-версии умножаем на 4: было 600 → стало **2400**, было 450 → **1800**.\n\nДатчик влажности питаем от **3V3**, чтобы на аналоговом пине не было больше 3,3 В. Его выход — на **GPIO34**: это пин **только для входа**, писать в него нельзя, а читать — идеально. Реле питаем от **VIN** (5 В), а управляем с **GPIO26**.",
+        "kk": "ESP32 АЦП-сы **12 биттік**: analogRead **0-ден 4095-ке дейін** береді (Uno-да — 1023-ке дейін). Яғни Arduino нұсқасындағы шектерді 4-ке көбейтеміз: 600 болған → **2400**, 450 болған → **1800**.\n\nЫлғалдылық датчигін аналогтық пинде 3,3 В-тан көп болмауы үшін **3V3**-тен қоректендіреміз. Оның шығысы — **GPIO34**-ке: бұл **тек кіріс** пині, оған жазуға болмайды, ал оқу — тамаша. Релені **VIN**-нен (5 В) қоректендіреміз, ал **GPIO26**-дан басқарамыз.",
+        "en": "The ESP32 ADC is **12-bit**: analogRead gives **0 to 4095** (the Uno goes to 1023). So the Arduino thresholds are multiplied by 4: 600 becomes **2400**, 450 becomes **1800**.\n\nPower the moisture sensor from **3V3** so the analog pin never sees more than 3.3 V. Its output goes to **GPIO34**: an **input-only** pin, you cannot write to it, but it is perfect for reading. Power the relay from **VIN** (5 V) and drive it from **GPIO26**."
+      },
+      "illustration": "e-analog"
+    },
+    {
+      "id": "scale",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "На Arduino порог был 500. Каким он будет на 12-битном АЦП ESP32?",
+        "kk": "Arduino-да шек 500 болды. ESP32-нің 12 биттік АЦП-сында ол қандай болады?",
+        "en": "On the Arduino the threshold was 500. What is it on the ESP32's 12-bit ADC?"
+      },
+      "answer": 2000,
+      "tolerance": 10,
+      "explanation": {
+        "ru": "4095 / 1023 ≈ 4, поэтому 500 × 4 = 2000.",
+        "kk": "4095 / 1023 ≈ 4, сондықтан 500 × 4 = 2000.",
+        "en": "4095 / 1023 ≈ 4, so 500 × 4 = 2000."
+      }
+    },
+    {
+      "id": "watering",
+      "type": "circuit",
+      "title": {
+        "ru": "Автополив",
+        "kk": "Автосуару",
+        "en": "Automatic watering"
+      },
+      "task": {
+        "ru": "Датчик влажности: VCC → **3V3**, GND → **GND**, AO → **GPIO34**. Реле насоса: VCC → **VIN**, GND → **GND**, IN → **GPIO26**. Печатай число; включай насос, когда сухо (> 2400), выключай, когда мокро (< 1800).",
+        "kk": "Ылғалдылық датчигі: VCC → **3V3**, GND → **GND**, AO → **GPIO34**. Сорғы релесі: VCC → **VIN**, GND → **GND**, IN → **GPIO26**. Санды басып шығар; құрғақ болса (> 2400) сорғыны қос, дымқыл болса (< 1800) сөндір.",
+        "en": "The moisture sensor: VCC → **3V3**, GND → **GND**, AO → **GPIO34**. The pump relay: VCC → **VIN**, GND → **GND**, IN → **GPIO26**. Print the number; turn the pump on when dry (> 2400) and off when wet (< 1800)."
+      },
+      "start": {
+        "doc": {
+          "board": "esp32",
+          "parts": [
+            {
+              "id": "s1",
+              "type": "soil",
+              "x": 690,
+              "y": 230,
+              "rot": 0,
+              "props": {
+                "moisture": 0.6
+              }
+            },
+            {
+              "id": "k1",
+              "type": "relay",
+              "x": 60,
+              "y": 400,
+              "rot": 0,
+              "props": {}
+            }
+          ],
+          "wires": []
+        },
+        "code": "void setup() {\n  // runs once\n}\n\nvoid loop() {\n  // runs again and again\n}\n"
+      },
+      "tray": [],
+      "code": "edit",
+      "checks": [
+        {
+          "type": "relayToggles",
+          "min": 2
+        },
+        {
+          "type": "serialNumbers",
+          "min": 2,
+          "atLeast": 2400
+        }
+      ],
+      "hints": [
+        {
+          "ru": "int dry = analogRead(34); if (dry > 2400) digitalWrite(26, HIGH); else if (dry < 1800) digitalWrite(26, LOW);",
+          "kk": "int dry = analogRead(34); if (dry > 2400) digitalWrite(26, HIGH); else if (dry < 1800) digitalWrite(26, LOW);",
+          "en": "int dry = analogRead(34); if (dry > 2400) digitalWrite(26, HIGH); else if (dry < 1800) digitalWrite(26, LOW);"
+        },
+        {
+          "ru": "Не путай: датчик — от 3V3, реле — от VIN.",
+          "kk": "Шатастырма: датчик — 3V3-тен, реле — VIN-нен.",
+          "en": "Do not mix them up: the sensor runs on 3V3, the relay on VIN."
+        }
+      ],
+      "reference": {
+        "actions": [
+          {
+            "t": 600,
+            "part": "s1",
+            "props": {
+              "moisture": 0.05
+            }
+          },
+          {
+            "t": 2000,
+            "part": "s1",
+            "props": {
+              "moisture": 0.95
+            }
+          },
+          {
+            "t": 3400,
+            "part": "s1",
+            "props": {
+              "moisture": 0.05
+            }
+          }
+        ],
+        "doc": {
+          "board": "esp32",
+          "parts": [
+            {
+              "id": "s1",
+              "type": "soil",
+              "x": 690,
+              "y": 230,
+              "rot": 0,
+              "props": {
+                "moisture": 0.6
+              }
+            },
+            {
+              "id": "k1",
+              "type": "relay",
+              "x": 60,
+              "y": 400,
+              "rot": 0,
+              "props": {}
+            }
+          ],
+          "wires": [
+            {
+              "id": "w-s1.vcc-esp.3V3",
+              "a": "s1.vcc",
+              "b": "esp.3V3",
+              "color": "#d93025"
+            },
+            {
+              "id": "w-s1.gnd-esp.GND.1",
+              "a": "s1.gnd",
+              "b": "esp.GND.1",
+              "color": "#202124"
+            },
+            {
+              "id": "w-s1.ao-esp.G34",
+              "a": "s1.ao",
+              "b": "esp.G34",
+              "color": "#188038"
+            },
+            {
+              "id": "w-k1.vcc-esp.VIN",
+              "a": "k1.vcc",
+              "b": "esp.VIN",
+              "color": "#d93025"
+            },
+            {
+              "id": "w-k1.gnd-esp.GND.2",
+              "a": "k1.gnd",
+              "b": "esp.GND.2",
+              "color": "#202124"
+            },
+            {
+              "id": "w-k1.in-esp.G26",
+              "a": "k1.in",
+              "b": "esp.G26",
+              "color": "#e8710a"
+            }
+          ]
+        },
+        "code": "const int SOIL = 34;\nconst int PUMP = 26;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(PUMP, OUTPUT);\n}\n\nvoid loop() {\n  int dry = analogRead(SOIL);   // 0…4095 on the ESP32\n  Serial.println(dry);\n  if (dry > 2400) {\n    digitalWrite(PUMP, HIGH);\n  } else if (dry < 1800) {\n    digitalWrite(PUMP, LOW);\n  }\n  delay(300);\n}\n"
+      }
+    }
+  ]
+}

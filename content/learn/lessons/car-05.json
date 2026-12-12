@@ -1,0 +1,265 @@
+{
+  "id": "car-05",
+  "track": "robocar",
+  "unit": "car-sense",
+  "minutes": 10,
+  "skills": [
+    "microcontrollers",
+    "line-follow",
+    "conditions"
+  ],
+  "title": {
+    "ru": "Езда по линии",
+    "kk": "Сызықпен жүру",
+    "en": "Following a line"
+  },
+  "goal": {
+    "ru": "Сегодня ты научишь робота ехать по чёрной линии, как поезд по рельсам.",
+    "kk": "Бүгін сен роботты рельспен жүрген пойыз сияқты қара сызықпен жүруге үйретесің.",
+    "en": "Today you will teach the robot to follow a black line like a train on rails."
+  },
+  "summary": {
+    "ru": "Два датчика по бокам линии: видит чёрное левый — рули влево, правый — вправо, никто — прямо.",
+    "kk": "Сызықтың екі жағындағы екі датчик: сол қараны көрсе — солға бұр, оң — оңға, ешқайсысы — тура.",
+    "en": "Two sensors either side of the line: the left sees black, steer left; the right, steer right; neither, go straight."
+  },
+  "kit": false,
+  "steps": [
+    {
+      "id": "two",
+      "type": "theory",
+      "title": {
+        "ru": "Линия между двумя глазами",
+        "kk": "Екі көздің арасындағы сызық",
+        "en": "A line between two eyes"
+      },
+      "body": {
+        "ru": "Снизу у робота два ИК-датчика, **линия проходит между ними**. Пока оба видят белое — линия под серединой, **едем прямо**.\n\nЛиния ушла влево — её увидит **левый** датчик: притормози левое колесо и **рули влево**. Увидел правый — **рули вправо**. Робот всё время чуть виляет, но держится линии. Чем резче поворот трассы, тем медленнее надо ехать.",
+        "kk": "Роботтың астында екі ИҚ датчик бар, **сызық олардың арасынан өтеді**. Екеуі де ақты көріп тұрғанда — сызық ортаның астында, **тура жүреміз**.\n\nСызық солға кетті — оны **сол** датчик көреді: сол дөңгелекті тежеп, **солға бұр**. Оң датчик көрді — **оңға бұр**. Робот үнемі сәл бұлаңдайды, бірақ сызықтан айырылмайды. Трасса бұрылысы неғұрлым күрт болса, соғұрлым баяу жүру керек.",
+        "en": "Under the robot are two IR sensors, and **the line runs between them**. While both see white, the line is under the middle: **go straight**.\n\nThe line moves left: the **left** sensor sees it, so slow the left wheel and **steer left**. The right one sees it: **steer right**. The robot wiggles a little all the time but keeps to the line. The sharper the bend, the slower you must go."
+      }
+    },
+    {
+      "id": "rules",
+      "type": "quiz",
+      "kind": "match",
+      "question": {
+        "ru": "Что делать роботу?",
+        "kk": "Робот не істеуі керек?",
+        "en": "What should the robot do?"
+      },
+      "pairs": [
+        {
+          "left": {
+            "ru": "Оба датчика на белом",
+            "kk": "Екі датчик те ақта",
+            "en": "Both sensors on white"
+          },
+          "right": {
+            "ru": "Ехать прямо",
+            "kk": "Тура жүру",
+            "en": "Go straight"
+          }
+        },
+        {
+          "left": {
+            "ru": "Левый на чёрном",
+            "kk": "Сол датчик қарада",
+            "en": "Left on black"
+          },
+          "right": {
+            "ru": "Рулить влево",
+            "kk": "Солға бұру",
+            "en": "Steer left"
+          }
+        },
+        {
+          "left": {
+            "ru": "Правый на чёрном",
+            "kk": "Оң датчик қарада",
+            "en": "Right on black"
+          },
+          "right": {
+            "ru": "Рулить вправо",
+            "kk": "Оңға бұру",
+            "en": "Steer right"
+          }
+        }
+      ],
+      "explanation": {
+        "ru": "Датчик, который увидел линию, показывает, куда она ушла.",
+        "kk": "Сызықты көрген датчик оның қайда кеткенін көрсетеді.",
+        "en": "The sensor that saw the line shows where it went."
+      }
+    },
+    {
+      "id": "steer",
+      "type": "circuit",
+      "title": {
+        "ru": "Датчик и колесо",
+        "kk": "Датчик және дөңгелек",
+        "en": "A sensor and a wheel"
+      },
+      "task": {
+        "ru": "Соберём половинку робота. Питание — на нижние шины. ИК-датчик: VCC, GND — к шинам, OUT → пин **2** (LOW — видит линию). Мотор: VCC, GND — к шинам, IA → **5**, IB → **6**. Когда датчик видит линию — колесо крутится назад, иначе — вперёд. Ставь и снимай галочку датчика.",
+        "kk": "Роботтың жартысын құрастырайық. Қорек — төменгі шиналарға. ИҚ датчик: VCC, GND — шиналарға, OUT → **2**-пин (LOW — сызықты көреді). Мотор: VCC, GND — шиналарға, IA → **5**, IB → **6**. Датчик сызықты көрсе — дөңгелек артқа айналады, әйтпесе — алға. Датчик белгісін қойып, алып таста.",
+        "en": "Let us build half a robot. Power on the lower rails. The IR sensor: VCC, GND to the rails, OUT → pin **2** (LOW means it sees the line). The motor: VCC, GND to the rails, IA → **5**, IB → **6**. When the sensor sees the line the wheel turns back, otherwise forward. Tick and untick the sensor."
+      },
+      "start": {
+        "doc": {
+          "board": "uno",
+          "parts": [
+            {
+              "id": "i1",
+              "type": "ir",
+              "x": 690,
+              "y": 230,
+              "rot": 0,
+              "props": {}
+            },
+            {
+              "id": "m1",
+              "type": "motor",
+              "x": 60,
+              "y": 400,
+              "rot": 0,
+              "props": {}
+            }
+          ],
+          "wires": []
+        },
+        "code": "void setup() {\n  // runs once\n}\n\nvoid loop() {\n  // runs again and again\n}\n"
+      },
+      "tray": [],
+      "code": "edit",
+      "checks": [
+        {
+          "type": "motorSpins",
+          "both": true
+        }
+      ],
+      "hints": [
+        {
+          "ru": "if (digitalRead(2) == LOW) wheel(-150); else wheel(180);",
+          "kk": "if (digitalRead(2) == LOW) wheel(-150); else wheel(180);",
+          "en": "if (digitalRead(2) == LOW) wheel(-150); else wheel(180);"
+        },
+        {
+          "ru": "Функцию wheel(speed) ты уже писал в уроке «Два колеса — один робот».",
+          "kk": "wheel(speed) функциясын сен «Екі дөңгелек — бір робот» сабағында жаздың.",
+          "en": "You wrote wheel(speed) in the lesson «Two wheels, one robot»."
+        }
+      ],
+      "reference": {
+        "actions": [
+          {
+            "t": 1200,
+            "part": "i1",
+            "props": {
+              "near": true
+            }
+          },
+          {
+            "t": 2400,
+            "part": "i1",
+            "props": {
+              "near": false
+            }
+          }
+        ],
+        "doc": {
+          "board": "uno",
+          "parts": [
+            {
+              "id": "i1",
+              "type": "ir",
+              "x": 690,
+              "y": 230,
+              "rot": 0,
+              "props": {}
+            },
+            {
+              "id": "m1",
+              "type": "motor",
+              "x": 60,
+              "y": 400,
+              "rot": 0,
+              "props": {}
+            }
+          ],
+          "wires": [
+            {
+              "id": "w-uno.5V-bb.bp1",
+              "a": "uno.5V",
+              "b": "bb.bp1",
+              "color": "#d93025"
+            },
+            {
+              "id": "w-uno.GND.2-bb.bn1",
+              "a": "uno.GND.2",
+              "b": "bb.bn1",
+              "color": "#202124"
+            },
+            {
+              "id": "w-i1.vcc-bb.bp20",
+              "a": "i1.vcc",
+              "b": "bb.bp20",
+              "color": "#d93025"
+            },
+            {
+              "id": "w-i1.gnd-bb.bn20",
+              "a": "i1.gnd",
+              "b": "bb.bn20",
+              "color": "#202124"
+            },
+            {
+              "id": "w-i1.out-uno.D2",
+              "a": "i1.out",
+              "b": "uno.D2",
+              "color": "#f9ab00"
+            },
+            {
+              "id": "w-m1.vcc-bb.bp5",
+              "a": "m1.vcc",
+              "b": "bb.bp5",
+              "color": "#d93025"
+            },
+            {
+              "id": "w-m1.gnd-bb.bn5",
+              "a": "m1.gnd",
+              "b": "bb.bn5",
+              "color": "#202124"
+            },
+            {
+              "id": "w-m1.ia-uno.D5",
+              "a": "m1.ia",
+              "b": "uno.D5",
+              "color": "#e8710a"
+            },
+            {
+              "id": "w-m1.ib-uno.D6",
+              "a": "m1.ib",
+              "b": "uno.D6",
+              "color": "#9334e6"
+            }
+          ]
+        },
+        "code": "const int SENSOR = 2;\n\nvoid wheel(int speed) {\n  if (speed >= 0) {\n    analogWrite(5, speed);\n    analogWrite(6, 0);\n  } else {\n    analogWrite(5, 0);\n    analogWrite(6, -speed);\n  }\n}\n\nvoid setup() {\n  pinMode(SENSOR, INPUT);\n  pinMode(5, OUTPUT);\n  pinMode(6, OUTPUT);\n}\n\nvoid loop() {\n  if (digitalRead(SENSOR) == LOW) {\n    wheel(-150);   // the sensor sees the line: steer back\n  } else {\n    wheel(180);    // white floor: keep going\n  }\n  delay(20);\n}\n"
+      }
+    },
+    {
+      "id": "arena",
+      "type": "theory",
+      "title": {
+        "ru": "Проверь в Робо-арене",
+        "kk": "Робо-аренада тексер",
+        "en": "Try it in the Robo-arena"
+      },
+      "body": {
+        "ru": "Теперь проверь это на настоящем роботе в **Робо-арене** (меню «Ещё» → «Робо-арена»): уровень «По линии». Там тот же код Arduino ведёт машинку в 3D.",
+        "kk": "Енді мұны **Робо-аренада** нағыз роботта тексер («Тағы» мәзірі → «Робо-арена»): «Сызықпен» деңгейі. Онда дәл сол Arduino коды 3D машинаны жүргізеді.",
+        "en": "Now try it on a real robot in the **Robo-arena** (menu «More» → «Robo-arena»): level «Line follower». The same Arduino code drives a car in 3D there."
+      }
+    }
+  ]
+}

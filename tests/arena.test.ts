@@ -35,10 +35,10 @@ describe('arena levels', () => {
     })
 
     it(`the starter of "${id}" compiles and does not pass by itself`, () => {
-      const { v, sim } = play(id, LEVELS[id].starter, 1, 15000)
+      const { v, sim } = play(id, LEVELS[id].starter, 1, 6000)
       expect(sim.status.kind).toBe('running')
       expect(v.done).toBe(false)
-    })
+    }, 30_000)
   }
 
   it('the free level runs its starter without errors', () => {

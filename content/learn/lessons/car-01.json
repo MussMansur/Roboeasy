@@ -1,0 +1,216 @@
+{
+  "id": "car-01",
+  "track": "robocar",
+  "unit": "car-drive",
+  "minutes": 9,
+  "skills": [
+    "microcontrollers",
+    "motion",
+    "turns"
+  ],
+  "title": {
+    "ru": "Два колеса — один робот",
+    "kk": "Екі дөңгелек — бір робот",
+    "en": "Two wheels, one robot"
+  },
+  "goal": {
+    "ru": "Сегодня ты узнаешь, как машинка с двумя моторами едет и поворачивает без руля.",
+    "kk": "Бүгін сен екі моторлы машинаның рульсіз қалай жүріп, бұрылатынын білесің.",
+    "en": "Today you will learn how a car with two motors drives and turns without a steering wheel."
+  },
+  "summary": {
+    "ru": "Дифференциальный привод: одинаковые скорости — прямо, разные — поворот, противоположные — разворот на месте.",
+    "kk": "Дифференциалды жетек: бірдей жылдамдық — тура, әртүрлі — бұрылыс, қарама-қарсы — орнында бұрылу.",
+    "en": "Differential drive: equal speeds go straight, different speeds turn, opposite speeds spin on the spot."
+  },
+  "kit": false,
+  "steps": [
+    {
+      "id": "diff",
+      "type": "theory",
+      "title": {
+        "ru": "Руль не нужен",
+        "kk": "Руль керек емес",
+        "en": "No steering wheel needed"
+      },
+      "body": {
+        "ru": "У робота-машинки **два мотора**: левый и правый, и маленькое колёсико-опора сзади. Руля нет — робот поворачивает разницей скоростей, как танк.\n\nОба вперёд одинаково — **едет прямо**. Левое быстрее правого — **поворачивает вправо**. Левое вперёд, правое назад — **крутится на месте**. Это называется **дифференциальный привод**.",
+        "kk": "Робот-машинаның **екі моторы** бар: сол және оң, артында кішкентай тірек дөңгелек. Руль жоқ — робот танк сияқты жылдамдық айырмасымен бұрылады.\n\nЕкеуі де бірдей алға — **тура жүреді**. Сол оңнан жылдам — **оңға бұрылады**. Сол алға, оң артқа — **орнында айналады**. Бұл **дифференциалды жетек** деп аталады.",
+        "en": "A robot car has **two motors**, left and right, and a small support wheel at the back. There is no steering: the robot turns by the difference in speed, like a tank.\n\nBoth forward equally: it **drives straight**. Left faster than right: it **turns right**. Left forward, right back: it **spins on the spot**. This is called **differential drive**."
+      }
+    },
+    {
+      "id": "moves",
+      "type": "quiz",
+      "kind": "match",
+      "question": {
+        "ru": "Что сделает робот?",
+        "kk": "Робот не істейді?",
+        "en": "What will the robot do?"
+      },
+      "pairs": [
+        {
+          "left": {
+            "ru": "Левый 200, правый 200",
+            "kk": "Сол 200, оң 200",
+            "en": "Left 200, right 200"
+          },
+          "right": {
+            "ru": "Прямо вперёд",
+            "kk": "Тура алға",
+            "en": "Straight ahead"
+          }
+        },
+        {
+          "left": {
+            "ru": "Левый 200, правый −200",
+            "kk": "Сол 200, оң −200",
+            "en": "Left 200, right −200"
+          },
+          "right": {
+            "ru": "Разворот вправо на месте",
+            "kk": "Орнында оңға бұрылу",
+            "en": "Spin right on the spot"
+          }
+        },
+        {
+          "left": {
+            "ru": "Левый 200, правый 80",
+            "kk": "Сол 200, оң 80",
+            "en": "Left 200, right 80"
+          },
+          "right": {
+            "ru": "Плавно вправо",
+            "kk": "Біртіндеп оңға",
+            "en": "A gentle right curve"
+          }
+        },
+        {
+          "left": {
+            "ru": "Левый −150, правый −150",
+            "kk": "Сол −150, оң −150",
+            "en": "Left −150, right −150"
+          },
+          "right": {
+            "ru": "Назад",
+            "kk": "Артқа",
+            "en": "Backwards"
+          }
+        }
+      ],
+      "explanation": {
+        "ru": "Направление робота — это разница между колёсами.",
+        "kk": "Роботтың бағыты — дөңгелектер арасындағы айырма.",
+        "en": "The robot's direction is the difference between the wheels."
+      }
+    },
+    {
+      "id": "wheel",
+      "type": "circuit",
+      "title": {
+        "ru": "Одно колесо",
+        "kk": "Бір дөңгелек",
+        "en": "One wheel"
+      },
+      "task": {
+        "ru": "Начнём с одного колеса. Подключи драйвер: GND → **GND**, VCC → **5V**, IA → пин **5**, IB → пин **6**. Напиши функцию **wheel(int speed)**: положительная скорость — вперёд, отрицательная — назад. Покрути колесо вперёд и назад.",
+        "kk": "Бір дөңгелектен бастайық. Драйверді қос: GND → **GND**, VCC → **5V**, IA → **5**-пин, IB → **6**-пин. **wheel(int speed)** функциясын жаз: оң жылдамдық — алға, теріс — артқа. Дөңгелекті алға және артқа айналдыр.",
+        "en": "Start with one wheel. Connect the driver: GND → **GND**, VCC → **5V**, IA → pin **5**, IB → pin **6**. Write a function **wheel(int speed)**: a positive speed goes forward, a negative one back. Spin the wheel forward and back."
+      },
+      "start": {
+        "doc": {
+          "board": "uno",
+          "parts": [
+            {
+              "id": "m1",
+              "type": "motor",
+              "x": 690,
+              "y": 230,
+              "rot": 0,
+              "props": {}
+            }
+          ],
+          "wires": []
+        },
+        "code": "void setup() {\n  // runs once\n}\n\nvoid loop() {\n  // runs again and again\n}\n"
+      },
+      "tray": [],
+      "code": "edit",
+      "checks": [
+        {
+          "type": "motorSpins",
+          "both": true
+        }
+      ],
+      "hints": [
+        {
+          "ru": "if (speed >= 0) { analogWrite(5, speed); analogWrite(6, 0); } else { analogWrite(5, 0); analogWrite(6, -speed); }",
+          "kk": "if (speed >= 0) { analogWrite(5, speed); analogWrite(6, 0); } else { analogWrite(5, 0); analogWrite(6, -speed); }",
+          "en": "if (speed >= 0) { analogWrite(5, speed); analogWrite(6, 0); } else { analogWrite(5, 0); analogWrite(6, -speed); }"
+        },
+        {
+          "ru": "В loop(): wheel(200); delay(1500); wheel(-200); delay(1500);",
+          "kk": "loop() ішінде: wheel(200); delay(1500); wheel(-200); delay(1500);",
+          "en": "In loop(): wheel(200); delay(1500); wheel(-200); delay(1500);"
+        }
+      ],
+      "reference": {
+        "actions": [],
+        "doc": {
+          "board": "uno",
+          "parts": [
+            {
+              "id": "m1",
+              "type": "motor",
+              "x": 690,
+              "y": 230,
+              "rot": 0,
+              "props": {}
+            }
+          ],
+          "wires": [
+            {
+              "id": "w-m1.gnd-uno.GND.2",
+              "a": "m1.gnd",
+              "b": "uno.GND.2",
+              "color": "#202124"
+            },
+            {
+              "id": "w-m1.vcc-uno.5V",
+              "a": "m1.vcc",
+              "b": "uno.5V",
+              "color": "#d93025"
+            },
+            {
+              "id": "w-m1.ia-uno.D5",
+              "a": "m1.ia",
+              "b": "uno.D5",
+              "color": "#e8710a"
+            },
+            {
+              "id": "w-m1.ib-uno.D6",
+              "a": "m1.ib",
+              "b": "uno.D6",
+              "color": "#f9ab00"
+            }
+          ]
+        },
+        "code": "void wheel(int speed) {\n  if (speed >= 0) {\n    analogWrite(5, speed);\n    analogWrite(6, 0);\n  } else {\n    analogWrite(5, 0);\n    analogWrite(6, -speed);\n  }\n}\n\nvoid setup() {\n  pinMode(5, OUTPUT);\n  pinMode(6, OUTPUT);\n}\n\nvoid loop() {\n  wheel(200);\n  delay(1500);\n  wheel(-200);\n  delay(1500);\n}\n"
+      }
+    },
+    {
+      "id": "arena",
+      "type": "theory",
+      "title": {
+        "ru": "Проверь в Робо-арене",
+        "kk": "Робо-аренада тексер",
+        "en": "Try it in the Robo-arena"
+      },
+      "body": {
+        "ru": "Теперь проверь это на настоящем роботе в **Робо-арене** (меню «Ещё» → «Робо-арена»): уровень «Первый заезд». Там тот же код Arduino ведёт машинку в 3D.",
+        "kk": "Енді мұны **Робо-аренада** нағыз роботта тексер («Тағы» мәзірі → «Робо-арена»): «Алғашқы сапар» деңгейі. Онда дәл сол Arduino коды 3D машинаны жүргізеді.",
+        "en": "Now try it on a real robot in the **Robo-arena** (menu «More» → «Robo-arena»): level «First drive». The same Arduino code drives a car in 3D there."
+      }
+    }
+  ]
+}
