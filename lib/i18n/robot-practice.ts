@@ -7,7 +7,7 @@ const ru = {
   voice: 'Скажи, что должен сделать робот, и отредактируй текст перед генерацией.',
   record: 'Записать маршрут',
   route: 'Проведи робота один раз и сохрани программу в слот хаба.',
-  tabs: { sandbox: 'Песочница', voice: 'Голос', controller: 'Контроллер', simulator: 'Симулятор FLL' },
+  tabs: { sandbox: 'Песочница', voice: 'Голос', controller: 'Контроллер', simulator: 'Симулятор FLL', arena: 'Робо-арена' },
 }
 
 const kk: typeof ru = {
@@ -17,7 +17,7 @@ const kk: typeof ru = {
   voice: 'Робот не істеуі керек екенін айт та, бағдарлама жасамас бұрын мәтінді өңде.',
   record: 'Маршрутты жазу',
   route: 'Роботты бір рет жүргіз де, бағдарламаны хаб ұясына сақта.',
-  tabs: { sandbox: 'Құмсалғыш', voice: 'Дауыс', controller: 'Контроллер', simulator: 'FLL симуляторы' },
+  tabs: { sandbox: 'Құмсалғыш', voice: 'Дауыс', controller: 'Контроллер', simulator: 'FLL симуляторы', arena: 'Робо-арена' },
 }
 
 const en: typeof ru = {
@@ -27,7 +27,7 @@ const en: typeof ru = {
   voice: 'Say what the robot should do and edit the text before generating a program.',
   record: 'Record a route',
   route: 'Drive the robot once and save the program to a hub slot.',
-  tabs: { sandbox: 'Sandbox', voice: 'Voice', controller: 'Controller', simulator: 'FLL simulator' },
+  tabs: { sandbox: 'Sandbox', voice: 'Voice', controller: 'Controller', simulator: 'FLL simulator', arena: 'Robo-arena' },
 }
 
 export const getRobotPracticeText = (lang: Locale) => ({ ru, kk, en })[lang]

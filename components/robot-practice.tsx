@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ArrowRight, Box, Code2, Gamepad2, Mic } from 'lucide-react'
+import { ArrowRight, Bot, Box, Code2, Gamepad2, Mic } from 'lucide-react'
 
 import { buttonVariants } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -12,6 +12,7 @@ const TABS = [
   { key: 'voice', path: '/voice', Icon: Mic },
   { key: 'controller', path: '/controller', Icon: Gamepad2 },
   { key: 'simulator', path: '/compete/simulator', Icon: Box },
+  { key: 'arena', path: '/arena', Icon: Bot },
 ] as const
 
 export type RobotPracticeSection = (typeof TABS)[number]['key']
