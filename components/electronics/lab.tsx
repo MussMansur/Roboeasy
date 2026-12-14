@@ -14,7 +14,7 @@ import { PartArt, formatOhms } from '@/components/electronics/part-art'
 import { ProjectsDialog } from '@/components/electronics/projects-dialog'
 import { RobotTest } from './robot-test'
 import { RobotBuilder } from './robot-builder'
-import { storeRobot } from '@/lib/electronics/robot-workspace'
+import { exampleSketch, storeRobot } from '@/lib/electronics/robot-workspace'
 import { roverExample } from '@/lib/electronics/rover'
 import { roverText } from '@/lib/i18n/rover'
 import { Button, buttonVariants } from '@/components/ui/button'
@@ -30,7 +30,7 @@ import { MISSION_IDS, type MissionId, createChecker, getMission } from '@/lib/el
 import { type Fault, type FrameState, Simulation } from '@/lib/electronics/sim'
 import { CodeError } from '@/lib/electronics/lang'
 import { loadProgress, saveProgress } from '@/lib/electronics/progress'
-import { decodeShare, encodeShare, sketchFileName } from '@/lib/electronics/my-projects'
+import { loadProjects, saveProject, decodeShare, encodeShare, sketchFileName } from '@/lib/electronics/my-projects'
 import { type ProjectId, getProject } from '@/lib/electronics/projects'
 import { getProjectsText } from '@/lib/i18n/electronics-projects'
 import type { Locale } from '@/lib/i18n/config'
@@ -589,6 +589,11 @@ export function Lab({ lang, t }: LabProps) {
             <h1 className="m-0 text-3xl md:text-4xl">{t.lab.title}</h1>
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            <Button size="sm" data-testid="robot-build" onClick={() => {
+              stop()
+              chooseMission('free')
+              setBuilding(true)
+            }}>{robot.build}</Button>
             <Button size="sm" onClick={() => setProjectsOpen(true)} data-testid="projects-button">
               <FolderOpen aria-hidden="true" />
               {pt.open}
@@ -629,16 +634,22 @@ export function Lab({ lang, t }: LabProps) {
             if (!work.doc.parts.length && !work.doc.wires.length && work.code !== FREE_START[board].code && !window.confirm(pt.confirmOpen)) return
             if (openProject(roverExample(board), robot.example + ' · ' + t.lab.boards[board])) setTab('code')
           }}>{robot.example}</Button>
-          <Button size="sm" data-testid="robot-build" onClick={() => { stop(); setBuilding(true) }}>{robot.build}</Button>
           <Button size="sm" variant="secondary" data-testid="robot-open" onClick={() => { stop(); setRobotOpen(true) }}>
             <Play aria-hidden="true" />{robot.title}
           </Button>
         </Card>
       )}
       {building && <RobotBuilder doc={work.doc} change={changeDoc} lang={lang} t={t} steps={steps} travel={travel} chooseBoard={chooseBoard}
+        save={(name) => {
+          if (loadProjects().some(p => p.name === name) && !window.confirm(t.lab.confirmReplace)) return
+          const saved = saveProject(name, work)
+          if (!loadProjects().some(p => p.id === saved.id)) return toast.error(robot.storage)
+          setProjectName(name)
+          toast.success(robot.savedRobot)
+        }}
         sample={() => {
           if (work.code !== FREE_START[board].code && !window.confirm(t.lab.confirmReplace)) return
-          editCode(roverExample(board).code)
+          editCode(exampleSketch(work.doc))
           toast.success(robot.sketch + ' · C++')
         }}
         close={() => {

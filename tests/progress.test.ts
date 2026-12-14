@@ -279,7 +279,7 @@ describe('learning paths: WeDo 2.0 before SPIKE Prime', async () => {
   const allWedo = ['tw-1', 'tw-2', 'tw-3']
 
   it('gives every track a family; WeDo prerequisites stay inside WeDo', () => {
-    for (const tr of COURSE.tracks) expect(['spike', 'wedo', 'general', 'arduino', 'esp32'], tr.id).toContain(tr.family)
+    for (const tr of COURSE.tracks) expect(['spike', 'wedo', 'general', 'arduino', 'esp32', 'matrix'], tr.id).toContain(tr.family)
     expect(COURSE.tracks.find((x) => x.id === 'ai-basics')!.family).toBe('general')
     const wedo = new Set(COURSE.tracks.filter((x) => x.family === 'wedo').map((x) => x.id))
     for (const tr of COURSE.tracks.filter((x) => x.family === 'wedo')) for (const p of tr.prerequisites) expect(wedo.has(p), `${tr.id} → ${p}`).toBe(true)

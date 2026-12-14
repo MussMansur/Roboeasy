@@ -92,11 +92,12 @@ void loop() {
 
 export function mounts(doc: CircuitDoc) {
   const installed = doc.parts.filter((p) => !p.props.unmounted)
-  const motors = installed.filter((p) => p.type === 'motor')
+  const motors = installed.filter((p) => p.type === 'motor' && !p.props.auxiliary)
   if (motors[1]?.props.leftDrive) motors.reverse()
   const sonar = installed.filter((p) => p.type === 'ultrasonic')
   const lines = installed.filter((p) => p.type === 'ir')
-  return { motors, sonar, lines }
+  const tools = installed.filter(p => p.type === 'servo' || (p.type === 'motor' && p.props.auxiliary))
+  return { motors, sonar, lines, tools }
 }
 export function mechanics(doc: CircuitDoc): NonNullable<CircuitDoc['robot']> {
   // Legacy bench projects with motors already included a complete chassis.
@@ -112,8 +113,8 @@ export function wiring(doc: CircuitDoc) {
   const terminal = (name: string) => net(profile.prefix + '.' + name)
   const used = new Set<number>()
   const { motors, sonar, lines } = mounts(doc)
-  const modules = [...motors, ...sonar, ...lines].map((p) => {
-    const legs = p.type === 'motor' ? ['ia', 'ib'] : p.type === 'ir' ? ['out'] : ['trig', 'echo']
+  const modules = [...motors, ...sonar, ...lines, ...mounts(doc).tools].map((p) => {
+    const legs = p.type === 'servo' ? ['sig'] : p.type === 'motor' ? ['ia', 'ib'] : p.type === 'ir' ? ['out'] : ['trig', 'echo']
     const supply = net(p.id + '.vcc')
     const power =
       supply !== terminal(profile.ground) &&
@@ -130,7 +131,7 @@ export function wiring(doc: CircuitDoc) {
         profile.supplies.some((s) => terminal(s.name) === n) ||
         candidates.length !== 1 ||
         used.has(pin) ||
-        (['ia', 'ib', 'trig'].includes(leg) && profile.inputOnly.has(pin))
+        (['ia', 'ib', 'trig', 'sig'].includes(leg) && profile.inputOnly.has(pin))
       used.add(pin)
       return { leg, pin: profile.pinNames[pin] ?? '—', conflict }
     })
@@ -152,12 +153,20 @@ export function wiring(doc: CircuitDoc) {
 }
 export type XYZ = [number, number, number]
 export interface Piece {
+  mechanism?: import('./linkage').Mechanism
+  preview?: number
   id: string
-  kind: 'frame' | 'uno' | 'esp32' | 'motor' | 'wheel' | 'caster' | 'sensor' | 'ir'
+  kind: 'frame' | 'matrix' | 'uno' | 'esp32' | 'motor' | 'wheel' | 'caster' | 'gps' | 'gyro' | 'servo' | 'aux' | 'sensor' | 'ir'
   size: XYZ
   mass: number
   position: XYZ
   angle: number
+}
+export function movable(item: Piece) {
+  return ['uno', 'esp32', 'gps', 'gyro', 'sensor', 'ir', 'servo', 'aux'].includes(item.kind)
+}
+function clampMount(value: number, limit: number) {
+  return Math.max(-limit, Math.min(limit, value))
 }
 export function chassis(doc: CircuitDoc) {
   const { motors, sonar, lines } = mounts(doc)
@@ -176,6 +185,10 @@ export function chassis(doc: CircuitDoc) {
       position: [m.boardX, 3.1, 0],
       angle: 0,
     })
+  if (m.gps)
+    items.push({ id: '@gps', kind: 'gps', size: [2, 0.4, 2], mass: 9, position: [-5, 2.25, 3.85], angle: 0 })
+  if (m.gyro)
+    items.push({ id: '@gyro', kind: 'gyro', size: [2, 0.4, 1.6], mass: 4, position: [-5, 2.25, -3.85], angle: 0 })
   if (m.caster)
     items.push({ id: '@caster', kind: 'caster', size: [2.2, 2.2, 2.2], mass: 15, position: [-6, 1.1 - radius, 0], angle: 0 })
   for (const [i, motor] of motors.slice(0, 2).entries()) {
@@ -217,6 +230,17 @@ export function chassis(doc: CircuitDoc) {
       angle: 0,
     }),
   )
+  mounts(doc).tools.forEach((p, i) => {
+    const servo = p.type === 'servo'
+    items.push({ id: p.id, kind: servo ? 'servo' : 'aux', mechanism: m.mechanisms?.[p.id], size: [2.4, 2.4, 1.6],
+      mass: servo ? 9 : 24, position: [3, 3.2, [-3.6, 3.6, -1.2, 1.2][i] ?? 0], angle: 0 })
+  })
+  for (const item of items) {
+    const xy = m.layout?.[item.id]
+    if (!Array.isArray(xy) || !movable(item)) continue
+    item.position[0] = clampMount(xy[0], 8 - item.size[0] / 2)
+    item.position[2] = clampMount(xy[1], 5 - item.size[2] / 2)
+  }
   return { items, radius }
 }
 export type Model = ReturnType<typeof chassis>
