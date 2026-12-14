@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { ArrowRight, Check, Clock, Cpu, Gauge, Lock, PlayCircle, Sparkles } from 'lucide-react'
 
+import { MatrixCourse } from './matrix-course'
 import { TrackIcon } from '@/components/learn/track-icon'
 import { PathPicker } from '@/components/wedo/path-picker'
 import { Badge } from '@/components/ui/badge'
@@ -165,7 +166,7 @@ function ZeroCard({ family, lang, app, done, path, onArduino }: { family: TrackF
 export function LearnMap({ lang, app, wt }: { lang: Lang; app: LearnAppText; wt: WedoText }) {
   const hydrated = useHydrated()
   const { done, state: learn, path } = useProgress()
-  const [tab, setTab] = useState<TrackFamily | null>(null)
+  const [tab, setTab] = useState<TrackFamily | 'matrix' | null>(null)
   const w = app.wedo
 
   // ?family=wedo opens that tab (the "All tracks" link of a WeDo track).
@@ -173,12 +174,12 @@ export function LearnMap({ lang, app, wt }: { lang: Lang; app: LearnAppText; wt:
     const query = new URLSearchParams(window.location.search)
     // ?platform= is the older name of the same tab.
     const f = query.get('family') ?? query.get('platform')
-    if (isFamily(f)) setTab(f)
+    if (isFamily(f) || f === 'matrix') setTab(f)
   }, [])
 
-  const active: TrackFamily = tab ?? (path === 'wedo' ? 'wedo' : 'spike')
+  const active = tab ?? (path === 'wedo' ? 'wedo' : 'spike')
   const pick = (f: string) => {
-    if (!isFamily(f)) return
+    if (!isFamily(f) && f !== 'matrix') return
     setTab(f)
     const url = new URL(window.location.href)
     url.searchParams.set('family', f)
@@ -186,9 +187,10 @@ export function LearnMap({ lang, app, wt }: { lang: Lang; app: LearnAppText; wt:
   }
 
   // Before a path is chosen the picker comes first; electronics needs no path and opens from a card under it.
-  if (hydrated && path === null && !ELECTRONICS.includes(active))
+  if (hydrated && path === null && active !== 'matrix' && !ELECTRONICS.includes(active))
     return (
       <div className="container grid max-w-4xl gap-6 py-8 md:py-12">
+        <button type="button" className={buttonVariants({ variant: 'secondary' })} onClick={() => pick('matrix')}>MATRIX · R4 MissionGo MA321 <ArrowRight /></button>
         <PathPicker wt={wt} ageRange={learn.profile?.ageRange} onPick={setLearningPath} />
         <Card className="flex-row flex-wrap items-center gap-4">
           <Cpu className="size-8 shrink-0" aria-hidden="true" />
@@ -224,7 +226,7 @@ export function LearnMap({ lang, app, wt }: { lang: Lang; app: LearnAppText; wt:
         <p className="m-0 max-w-2xl text-lg text-muted-foreground">{app.map.lead}</p>
       </header>
 
-      {showContinue && (
+      {active !== 'matrix' && showContinue && (
         <Card className="flex-row flex-wrap items-center gap-4 bg-primary text-primary-foreground">
           <PlayCircle className="size-8 shrink-0" aria-hidden="true" />
           <div className="min-w-0 flex-1">
@@ -248,7 +250,9 @@ export function LearnMap({ lang, app, wt }: { lang: Lang; app: LearnAppText; wt:
               {f === 'spike' && hydrated && onWedo && <Lock className="size-4" aria-hidden="true" />}
             </TabsTrigger>
           ))}
+          <TabsTrigger value="matrix" className="min-h-11 max-sm:flex-1" data-testid="tab-matrix">MATRIX</TabsTrigger>
         </TabsList>
+        <TabsContent value="matrix"><MatrixCourse lang={lang} /></TabsContent>
         {FAMILIES.map((f) => (
           <TabsContent key={f} value={f} className="grid gap-5">
             <div className="grid gap-1">
