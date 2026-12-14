@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { roverText } from '@/lib/i18n/rover'
 import Link from 'next/link'
 import { ArrowRight, Box, Check, Cpu, FlaskConical, Sparkles, Zap } from 'lucide-react'
 
@@ -69,6 +70,9 @@ export function ElectronicsHub({ lang, t }: { lang: Locale; t: ElectronicsText }
         <h1 className="relative m-0 text-4xl text-white md:text-6xl">{h.title}</h1>
         <p className="relative m-0 max-w-2xl text-lg text-white/80">{h.lead}</p>
         <div className="relative mt-2 flex flex-wrap gap-2">
+          <Link className={buttonVariants({ variant: 'primary' })} href={`/${lang}/electronics/lab?build=3d`}>
+            {roverText(lang).build}
+          </Link>
           <Link className={buttonVariants({ variant: 'primary' })} href={`/${lang}/electronics/lab`}>
             <FlaskConical aria-hidden="true" />
             {h.labCta}

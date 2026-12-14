@@ -108,6 +108,8 @@ export interface CircuitDoc {
   robot?: {
     frame: boolean
     board: boolean
+    gps?: boolean
+    gyro?: boolean
     caster: boolean
     wheels: boolean
     axle: 2 | 3 | 4

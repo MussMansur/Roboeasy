@@ -25,7 +25,7 @@ test('3D assembly → Arena → laboratory with both boards', async ({ page }, i
   test.setTimeout(240000)
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
-  page.on('dialog', (d) => d.accept())
+  page.on('dialog', (d) => d.accept(d.type() === 'prompt' ? 'Rover-' + new URL(page.url()).searchParams.get('board') : undefined))
   const byId = (id: string) => page.getByTestId(id)
   const piece = (id: string) => page.locator('[data-piece="' + id + '"]')
   const click = (name: string) => page.getByRole('button', { name, exact: true }).click()
@@ -55,6 +55,11 @@ test('3D assembly → Arena → laboratory with both boards', async ({ page }, i
     await expect(byId('to-arena')).toBeDisabled()
     await byId('mount').click()
     await expect(byId('to-arena')).toBeEnabled()
+    for (const id of ['@gps', '@gyro']) {
+      await piece(id).click()
+      await byId('mount').click()
+    }
+    await click('Сохранить робота')
     await byId('to-arena').click()
     await expect(page).toHaveURL(new RegExp('/ru/arena\\?robot=' + board))
     await expect(byId('robot-data')).toContainText('62.5', { timeout: 60000 })
@@ -75,5 +80,11 @@ test('3D assembly → Arena → laboratory with both boards', async ({ page }, i
     await page.goto('/ru/arena')
     await expect(page.getByRole('button', { name: /Мой робот/ }).first()).toBeVisible()
   }
+  const picker = page.getByLabel('Загрузить из лаборатории')
+  await expect(picker.locator('option')).toHaveCount(3)
+  await picker.selectOption({ index: 2 })
+  await expect(page).toHaveURL(/arena\?robot=uno/)
+  await expect(byId('robot-data')).toContainText('GPS X')
+  await expect(byId('robot-data')).toContainText('Гироскоп')
   expect(errors).toEqual([])
 })

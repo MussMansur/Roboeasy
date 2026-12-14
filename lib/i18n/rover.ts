@@ -3,7 +3,15 @@ import type { Locale } from './config'
 export function roverText(lang: Locale) {
   const tr = (ru: string, kk: string, en: string) => ({ ru, kk, en })[lang]
   return {
-    build: tr('Собрать в 3D', '3D құрастыру', 'Build in 3D'),
+    build: tr('Собрать робота в 3D', '3D құрастыру', 'Build in 3D'),
+    gps: 'GPS · X / Y',
+    gyro: tr('Гироскоп', 'Гироскоп', 'Gyroscope'),
+    base: tr('Базовый робот', 'Негізгі робот', 'Default robot'),
+    saveRobot: tr('Сохранить робота', 'Роботты сақтау', 'Save robot'),
+    robotName: tr('Название робота', 'Робот атауы', 'Robot name'),
+    savedRobot: tr('Робот сохранён в «Моих проектах»', 'Робот сақталды', 'Robot saved to My projects'),
+    load: tr('Загрузить из лаборатории', 'Зертханадан жүктеу', 'Load from lab'),
+    replace: tr('Заменить текущую сборку этой платы выбранным роботом?', 'Осы тақшаның жинағын ауыстыру керек пе?', 'Replace the current build for this board?'),
     arena: tr('В Робо-арену', 'Робо-аренаға', 'Open Robo-arena'),
     builder: tr('К конструктору', 'Құрастырғышқа', 'Back to builder'),
     mine: tr('Мой робот', 'Менің роботым', 'My robot'),

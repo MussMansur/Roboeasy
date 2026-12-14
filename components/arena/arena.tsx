@@ -7,6 +7,8 @@ import type { ArenaScene, ArenaView } from '@/components/arena/arena-scene'
 import { CodeEditor } from '@/components/electronics/code-editor'
 import { errorText, faultText } from '@/components/electronics/lab'
 import { RobotTest } from '@/components/electronics/robot-test'
+import { loadProjects, type SavedProject } from '@/lib/electronics/my-projects'
+import { wiring } from '@/lib/electronics/rover'
 import { loadRobot, storeRobot } from '@/lib/electronics/robot-workspace'
 import type { BoardId } from '@/lib/electronics/board'
 import type { Workspace } from '@/lib/electronics/my-projects'
@@ -56,6 +58,7 @@ const seedFor = (id: LevelId) => (id === 'wall' ? 1 + Math.floor(Math.random() *
 export function Arena({ lang, t }: { lang: Locale; t: ArenaText }) {
   const [board, setBoard] = useState<BoardId | null>()
   const [work, setWork] = useState<Workspace | null>(null)
+  const [projects, setProjects] = useState<SavedProject[]>([])
   const [available, setAvailable] = useState<BoardId[]>([])
   const [unsaved, setUnsaved] = useState(false)
   const text = roverText(lang)
@@ -63,6 +66,7 @@ export function Arena({ lang, t }: { lang: Locale; t: ArenaText }) {
   useEffect(() => {
     const id = new URLSearchParams(location.search).get('robot')
     const selected = id === 'uno' || id === 'esp32' ? id : null
+    setProjects(loadProjects().filter(p => !wiring(p.work.doc).issue))
     setAvailable((['uno','esp32'] as const).filter(b => loadRobot(b)))
     setBoard(selected)
     if (selected) setWork(loadRobot(selected))
@@ -76,15 +80,31 @@ export function Arena({ lang, t }: { lang: Locale; t: ArenaText }) {
   }
   const lab = '/' + lang + '/electronics/lab?build=3d&board=' + (board ?? 'uno')
   if (board === undefined) return <p className="p-4" role="status">{text.loading}</p>
-  if (!board) return <Levels lang={lang} t={t} tools={<div className="flex flex-wrap gap-2">
+  const picker = <div className="flex flex-wrap items-center gap-2">
+    <Button size="sm" disabled={!board} variant="secondary" onClick={() => leave('/'+lang+'/arena')}>{text.base}</Button>
+    <select aria-label={text.load} value="" className="max-w-full rounded-lg border-2 border-outline bg-card p-2 text-sm font-bold"
+      onChange={event => {
+        const project = projects.find(p => p.id === event.target.value)
+        if (!project || !window.confirm(text.replace)) return
+        if (!storeRobot(project.work)) {
+          setUnsaved(true)
+          return
+        }
+        window.location.assign('/' + lang + '/arena?robot=' + (project.work.doc.board ?? 'uno'))
+      }}>
+      <option value="" disabled>{text.load} ({projects.length})</option>
+      {projects.map(p => <option key={p.id} value={p.id}>{p.name} · {et.lab.boards[p.work.doc.board ?? 'uno']}</option>)}
+    </select>
     <Button size="sm" variant="secondary" onClick={()=>leave(lab)}>{text.build}</Button>
     {available.map(b=><Button key={b} size="sm" onClick={()=>leave('/'+lang+'/arena?robot='+b)}>{text.mine} · {et.lab.boards[b]}</Button>)}
-  </div>} />
+  </div>
+  if (!board) return <Levels lang={lang} t={t} tools={<>{picker}{unsaved && <p role="alert">{text.storage}</p>}</>} />
   return <div className="mx-auto grid w-full max-w-[1560px] grid-cols-[minmax(0,1fr)] gap-4 px-3 py-5 sm:px-5">
     <header className="flex flex-wrap items-center justify-between gap-2">
       <h1 className="m-0 text-3xl md:text-4xl">{t.title}</h1>
       <Button size="sm" variant="secondary" onClick={()=>leave('/'+lang+'/arena')}>{t.levels}</Button>
     </header>
+    {picker}
     {unsaved && <p role="alert">{text.storage}</p>}
     {work ? <RobotTest arena doc={work.doc} code={work.code} edit={code=>update({...work,code})}
       change={doc=>update({...work,doc})} close={()=>leave(lab)} t={et} lang={lang}

@@ -139,7 +139,7 @@ export function cleanWorkspace(raw: unknown): Workspace | null {
     if (!m || ![m.frame,m.board,m.caster,m.wheels].every(v => typeof v === 'boolean') ||
       ![2,3,4].includes(m.axle) || ![-4,-2,0].includes(m.boardX) || ![-3,0,3].includes(m.sonarZ)) return null
     const {frame, board: installed, caster, wheels, axle, boardX, sonarZ} = m
-    doc.robot = {frame, board: installed, caster, wheels, axle, boardX, sonarZ}
+    doc.robot = { ...(m.gps === true && { gps: true }), ...(m.gyro === true && { gyro: true }), frame, board: installed, caster, wheels, axle, boardX, sonarZ}
   }
   return { code: r.code, doc }
 }

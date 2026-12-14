@@ -16,14 +16,15 @@ interface Props {
   lang: Locale
   change: (doc: CircuitDoc) => void
   close: () => void
+  save: (name: string) => void
   launch: () => void
   sample: () => void
   chooseBoard: (board: BoardId) => void
   steps: { undo: boolean; redo: boolean }
   travel: (direction: 'undo' | 'redo') => void
 }
-const fixed = ['frame', 'board', 'caster', 'wheels'] as const
-export function RobotBuilder({ doc, t, lang, change, close, launch, steps, travel, sample, chooseBoard }: Props) {
+const fixed = ['frame', 'board', 'caster', 'wheels', 'gps', 'gyro'] as const
+export function RobotBuilder({ doc, t, lang, change, close, launch, save, steps, travel, sample, chooseBoard }: Props) {
   const text = roverText(lang)
   const [selected, select] = useState('@frame')
   const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null)
@@ -36,7 +37,7 @@ export function RobotBuilder({ doc, t, lang, change, close, launch, steps, trave
   const { issue, modules } = wiring(doc)
   const devices = doc.parts.filter((p) => Object.hasOwn(capacity, p.type))
   const list = [
-    ...fixed.map((key) => ({ id: '@' + key, label: key === 'board' ? t.lab.boards[board] : text[key], installed: m[key] })),
+    ...fixed.map((key) => ({ id: '@' + key, label: key === 'board' ? t.lab.boards[board] : text[key], installed: !!m[key] })),
     ...devices.map((p) => ({ id: p.id, label: t.parts[p.type] + ' · ' + p.id, installed: !p.props.unmounted })),
   ]
   const current = list.find((p) => p.id === selected) ?? list[0]
@@ -114,7 +115,7 @@ export function RobotBuilder({ doc, t, lang, change, close, launch, steps, trave
   function reset() {
     if (!window.confirm(t.lab.confirmReplace)) return
     update((copy) => {
-      copy.robot = { ...m, frame: false, board: false, caster: false, wheels: false }
+      copy.robot = { ...m, gps: false, gyro: false, frame: false, board: false, caster: false, wheels: false }
       for (const p of copy.parts) if (Object.hasOwn(capacity, p.type)) p.props.unmounted = true
     })
     select('@frame')
@@ -162,6 +163,10 @@ export function RobotBuilder({ doc, t, lang, change, close, launch, steps, trave
           <Button variant="ghost" size="sm" onClick={reset}>
             {text.resetModel}
           </Button>
+          <Button size="sm" variant="secondary" disabled={!!issue} onClick={() => {
+            const name = window.prompt(text.robotName)?.trim()
+            if (name) save(name.slice(0, 60))
+          }}>{text.saveRobot}</Button>
           <Button
             size="sm"
             className="ml-auto"

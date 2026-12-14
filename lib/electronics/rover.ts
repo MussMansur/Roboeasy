@@ -153,7 +153,7 @@ export function wiring(doc: CircuitDoc) {
 export type XYZ = [number, number, number]
 export interface Piece {
   id: string
-  kind: 'frame' | 'uno' | 'esp32' | 'motor' | 'wheel' | 'caster' | 'sensor' | 'ir'
+  kind: 'frame' | 'uno' | 'esp32' | 'motor' | 'wheel' | 'caster' | 'gps' | 'gyro' | 'sensor' | 'ir'
   size: XYZ
   mass: number
   position: XYZ
@@ -176,6 +176,10 @@ export function chassis(doc: CircuitDoc) {
       position: [m.boardX, 3.1, 0],
       angle: 0,
     })
+  if (m.gps)
+    items.push({ id: '@gps', kind: 'gps', size: [2, 0.4, 2], mass: 9, position: [-5, 2.25, 3.85], angle: 0 })
+  if (m.gyro)
+    items.push({ id: '@gyro', kind: 'gyro', size: [2, 0.4, 1.6], mass: 4, position: [-5, 2.25, -3.85], angle: 0 })
   if (m.caster)
     items.push({ id: '@caster', kind: 'caster', size: [2.2, 2.2, 2.2], mass: 15, position: [-6, 1.1 - radius, 0], angle: 0 })
   for (const [i, motor] of motors.slice(0, 2).entries()) {

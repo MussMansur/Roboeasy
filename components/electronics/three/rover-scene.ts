@@ -76,6 +76,8 @@ function renderPart(p: Piece) {
       for (const z of [-4.4, 4.4])
         for (const x of [-7, -4, 0, 4, 7]) mesh(group, new T.CylinderGeometry(0.22, 0.22, 0.1, 12), 0xa7b6c6, [x, 0.52, z])
     }
+    if (p.kind === 'gps') box(group, [1.6, 0.45, 1.6], 0xf4e4bc, [0, 0.4, 0])
+    if (p.kind === 'gyro') box(group, [0.8, 0.2, 0.8], dark, [0, 0.3, 0])
     if (p.kind === 'ir') box(group, [0.6, 0.2, 0.6], dark, [0.3, -0.5, 0])
     if (p.kind === 'motor') {
       disc(group, 0.94, 4.1, gold, [0, 0, 0])

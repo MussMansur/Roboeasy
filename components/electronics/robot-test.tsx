@@ -86,6 +86,11 @@ export function RobotTest({ doc, code, edit, change, close, t, lang, message, fa
       ]
       if (sonar.length) values.push((p.distance()?.toFixed(1) ?? '—') + ' ' + t.lab.cm)
       lines.forEach((_, i) => values.push('IR' + (i + 1) + ' ' + (p.line(i) ? 'LOW' : 'HIGH')))
+      if (doc.robot?.gps) {
+        const pos = p.body.translation()
+        values.push('GPS X ' + pos.x.toFixed(1) + ' Y ' + pos.z.toFixed(1) + ' ' + t.lab.cm)
+      }
+      if (doc.robot?.gyro) values.push(text.gyro + ' ' + (-p.body.angvel().y * 180 / Math.PI).toFixed(1) + '°/s')
       show(values.join(' · '))
     }
     async function setup() {
