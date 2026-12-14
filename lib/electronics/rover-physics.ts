@@ -14,6 +14,7 @@ let ready: Promise<void> | undefined
 export const initPhysics = () => (ready ??= R.init())
 export class Trial {
   world = new R.World({ x: 0, y: -981, z: 0 })
+  outputs?: FrameState
   body: R.RigidBody
   cubes: R.RigidBody[] = []
   spin = [0, 0]
@@ -154,6 +155,7 @@ export class RoverRun {
       this.sim.board.refreshInputs()
       frame = this.sim.step(1000 / 60, 4)
       if (this.sim.status.kind !== 'running') break
+      this.physics.outputs = frame
       this.physics.advance(1 / 60, frame.motors[motors[0].id], frame.motors[motors[1].id])
     }
     return frame

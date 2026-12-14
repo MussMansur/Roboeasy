@@ -14,7 +14,7 @@ import { PartArt, formatOhms } from '@/components/electronics/part-art'
 import { ProjectsDialog } from '@/components/electronics/projects-dialog'
 import { RobotTest } from './robot-test'
 import { RobotBuilder } from './robot-builder'
-import { storeRobot } from '@/lib/electronics/robot-workspace'
+import { exampleSketch, storeRobot } from '@/lib/electronics/robot-workspace'
 import { roverExample } from '@/lib/electronics/rover'
 import { roverText } from '@/lib/i18n/rover'
 import { Button, buttonVariants } from '@/components/ui/button'
@@ -649,7 +649,7 @@ export function Lab({ lang, t }: LabProps) {
         }}
         sample={() => {
           if (work.code !== FREE_START[board].code && !window.confirm(t.lab.confirmReplace)) return
-          editCode(roverExample(board).code)
+          editCode(exampleSketch(work.doc))
           toast.success(robot.sketch + ' · C++')
         }}
         close={() => {

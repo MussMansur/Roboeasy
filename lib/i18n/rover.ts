@@ -4,6 +4,8 @@ export function roverText(lang: Locale) {
   const tr = (ru: string, kk: string, en: string) => ({ ru, kk, en })[lang]
   return {
     build: tr('Собрать робота в 3D', '3D құрастыру', 'Build in 3D'),
+    aux: tr('Мотор механизма', 'Механизм моторы', 'Auxiliary motor'),
+    movePart: tr('Вид сверху · перетащите деталь', 'Үстінен · бөлшекті жылжытыңыз', 'Top view · drag to position'),
     gps: 'GPS · X / Y',
     gyro: tr('Гироскоп', 'Гироскоп', 'Gyroscope'),
     base: tr('Базовый робот', 'Негізгі робот', 'Default robot'),

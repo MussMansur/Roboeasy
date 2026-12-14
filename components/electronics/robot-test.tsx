@@ -27,7 +27,7 @@ interface Props {
 const arrows = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']
 export function RobotTest({ doc, code, edit, change, close, t, lang, message, fault, arena }: Props) {
   const text = roverText(lang)
-  const { motors, sonar, lines } = mounts(doc)
+  const { motors, sonar, lines, tools } = mounts(doc)
   const { modules, issue } = wiring(doc)
   const [mode, setMode] = useState<'idle' | 'code' | 'manual'>('idle')
   const [paused, setPaused] = useState(false)
@@ -91,6 +91,11 @@ export function RobotTest({ doc, code, edit, change, close, t, lang, message, fa
         values.push('GPS X ' + pos.x.toFixed(1) + ' Y ' + pos.z.toFixed(1) + ' ' + t.lab.cm)
       }
       if (doc.robot?.gyro) values.push(text.gyro + ' ' + (-p.body.angvel().y * 180 / Math.PI).toFixed(1) + '°/s')
+      for (const tool of tools) {
+        const reading = tool.type === 'servo' ? Math.round(p.outputs?.servos[tool.id] ?? 90) + '°'
+          : Math.round((p.outputs?.motors[tool.id] ?? 0) * 200) + ' rpm'
+        values.push(tool.id + ' ' + reading)
+      }
       show(values.join(' · '))
     }
     async function setup() {
@@ -339,6 +344,8 @@ export function RobotTest({ doc, code, edit, change, close, t, lang, message, fa
                 ? i
                   ? text.right
                   : text.left
+                : tools.some(tool => tool.id === m.id)
+                  ? tools.find(tool => tool.id === m.id)?.type === 'servo' ? t.parts.servo : text.aux
                 : doc.parts.find((p) => p.id === m.id)?.type === 'ir'
                   ? 'IR'
                   : board === 'esp32'

@@ -2,11 +2,30 @@ import { beforeAll, expect, it } from 'vitest'
 import { roverExample, wiring, chassis, field } from '@/lib/electronics/rover'
 import { initPhysics, RoverRun, Trial } from '@/lib/electronics/rover-physics'
 import { cleanWorkspace } from '@/lib/electronics/my-projects'
-import { createModule } from '@/lib/electronics/robot-workspace'
+import { createModule, exampleSketch } from '@/lib/electronics/robot-workspace'
 import type { CircuitDoc } from '@/lib/electronics/board'
 import { sameLayout } from '@/lib/electronics/history'
 
 beforeAll(initPhysics)
+for (const board of ['uno', 'esp32'] as const) {
+  it(board + ' keeps custom mounts and drives tools independently', () => {
+    const servo = createModule(roverExample(board).doc, 'servo')
+    const aux = createModule(servo.doc, 'aux')
+    aux.doc.robot.layout = { '@board': [-1.7, 1.2] }
+    const code = exampleSketch(aux.doc)
+    const doc = cleanWorkspace({ doc: aux.doc, code })!.doc
+    expect(chassis(doc).items.find(p => p.id === '@board')?.position).toEqual([-1.7, 3.1, 1.2])
+    expect(wiring(doc).issue).toBeNull()
+    const run = new RoverRun(doc, code)
+    try {
+      for (let i = 0; i < 30; i++) run.advance(1 / 60)
+      expect(run.physics.outputs?.motors[aux.id]).toBeGreaterThan(0.5)
+      expect(run.physics.outputs?.servos[servo.id]).toBeLessThan(90)
+    } finally {
+      run.dispose()
+    }
+  })
+}
 it('keeps the assembly on its circuit and rejects damaged mounts', () => {
   for (const board of ['uno', 'esp32'] as const) {
     let doc: CircuitDoc = {

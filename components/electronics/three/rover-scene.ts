@@ -48,6 +48,15 @@ function renderPart(p: Piece) {
     board.root.scale.setScalar(0.1)
     board.root.position.y = -1 - board.floor * 0.1
     group.add(board.root)
+  } else if (p.kind === 'servo' || p.kind === 'aux') {
+    box(group, size, p.kind === 'servo' ? 0x125ec9 : 0xf6af14, [0, 0, 0], 0.15)
+    const shaft = new T.Group()
+    shaft.name = 'shaft'
+    shaft.position.y = 1.5
+    group.add(shaft)
+    mesh(shaft, new T.CylinderGeometry(0.36, 0.36, 0.6, 16), dark, [0, 0, 0])
+    box(shaft, [2.5, 0.22, 0.45], white, [0.75, 0.33, 0])
+    box(shaft, [0.35, 0.25, 0.45], 0xf04424, [1.8, 0.34, 0])
   } else if (p.kind === 'wheel') {
     const r = size[0] / 2
     disc(group, r, 2, color, [0, 0, 0])
@@ -256,12 +265,18 @@ export function createStage(canvas: HTMLCanvasElement, field: World, model: Mode
     for (const c of field.cubes) cubes.push(box(scene, [2 * c.s, 2 * c.s, 2 * c.s], 0xff9743, [c.x, c.s, c.y]))
     robot.position.set(field.start.x, 3, field.start.y)
   }
+  const shafts = new Map<string, T.Object3D>()
   const wheels: T.Group[] = []
   const sensors: T.Group[] = []
   let beam: ReturnType<typeof box> | undefined
   for (const p of model.items) {
     const g = renderPart(p)
     robot.add(g)
+    const shaft = g.getObjectByName('shaft')
+    if (shaft) {
+      shaft.rotation.y = p.kind === 'servo' ? -Math.PI / 2 : 0
+      shafts.set(p.id, shaft)
+    }
     if (p.kind === 'wheel') wheels.push(g)
     if (p.kind === 'ir') sensors.push(g)
     if (p.kind === 'sensor') {
@@ -348,6 +363,11 @@ export function createStage(canvas: HTMLCanvasElement, field: World, model: Mode
       robot.position.copy(pos)
       shadow.position.set(pos.x, 0.025, pos.z)
       robot.quaternion.copy(t.body.rotation())
+      for (const [id, shaft] of shafts) {
+        if (!t.outputs) continue
+        const angle = t.outputs.servos[id] ?? t.outputs.wheels[id] ?? 0
+        shaft.rotation.y = -T.MathUtils.degToRad(angle)
+      }
       wheels.forEach((wheel, i) => (wheel.rotation.z = t.spin[i] * Math.cos(wheel.rotation.y)))
       cubes.forEach((o, i) => {
         o.position.copy(t.cubes[i].translation())

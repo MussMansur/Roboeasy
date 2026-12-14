@@ -56,6 +56,7 @@ export const RESISTOR_VALUES = [100, 220, 330, 1000, 4700, 10000] as const
 export interface PartProps {
   /** Robot test bench. The wheel is mechanically attached to its motor. */
   wheelMm?: 60 | 80
+  auxiliary?: boolean
   leftDrive?: boolean
   facing?: 0 | 90 | 180 | 270
   unmounted?: boolean
@@ -108,6 +109,7 @@ export interface CircuitDoc {
   robot?: {
     frame: boolean
     board: boolean
+    layout?: Record<string, [number, number]>
     gps?: boolean
     gyro?: boolean
     caster: boolean
