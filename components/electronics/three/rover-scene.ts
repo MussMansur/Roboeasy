@@ -52,7 +52,17 @@ function renderPart(p: Piece) {
   const dark = 0x183048,
     white = 0xf9fafb,
     gold = 0xffc300
-  if (p.kind === 'uno' || p.kind === 'esp32') {
+  if (p.kind === 'matrix') {
+    box(group, size, 0x182635, [0,0,0])
+    box(group, [3.2,0.1,1.8], 0x032b42, [0,1,0])
+    for (const z of [-0.4,0,0.4]) box(group,[2.2-z,0.08,0.11],0x55efda,[0,1.08,z])
+    for (const side of [-1,1]) {
+      for (let i=0;i<4;i++) {
+        box(group,[1.25,0.5,0.85],side===1 ? 0xf5c834 : 0x3dafa3,[(i-1.5)*1.55,1,side*2.15])
+      }
+      box(group,[0.6,0.4,0.6],0xf16045,[side*2.5,1,0])
+    }
+  } else if (p.kind === 'uno' || p.kind === 'esp32') {
     const board = BUILDERS[p.kind](T, createKit(T, RoundedBoxGeometry))
     board.root.scale.setScalar(0.1)
     board.root.position.y = -1 - board.floor * 0.1
@@ -363,7 +373,8 @@ export function createStage(canvas: HTMLCanvasElement, field: World, model: Mode
     following = true
     overview = false
     controls.target.copy(robot.position)
-    camera.position.copy(robot.position).add(new T.Vector3(-36, 48, 54))
+    camera.position.copy(robot.position).add(new T.Vector3(-36, 48, 54)
+      .multiplyScalar(model.items.some(p => p.kind === 'matrix') ? 0.48 : 1))
     controls.update()
     draw()
   }

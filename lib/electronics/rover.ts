@@ -156,7 +156,7 @@ export interface Piece {
   mechanism?: import('./linkage').Mechanism
   preview?: number
   id: string
-  kind: 'frame' | 'uno' | 'esp32' | 'motor' | 'wheel' | 'caster' | 'gps' | 'gyro' | 'servo' | 'aux' | 'sensor' | 'ir'
+  kind: 'frame' | 'matrix' | 'uno' | 'esp32' | 'motor' | 'wheel' | 'caster' | 'gps' | 'gyro' | 'servo' | 'aux' | 'sensor' | 'ir'
   size: XYZ
   mass: number
   position: XYZ

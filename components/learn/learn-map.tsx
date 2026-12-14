@@ -51,7 +51,7 @@ export function ProgressBar({ value, label, className }: { value: number; label:
   )
 }
 
-const FAMILIES = ['wedo', 'spike', 'general', 'arduino', 'esp32'] as const satisfies readonly TrackFamily[]
+const FAMILIES = ['wedo', 'spike', 'general', 'arduino', 'esp32', 'matrix'] as const satisfies readonly TrackFamily[]
 const isFamily = (f: string | null): f is TrackFamily => (FAMILIES as readonly string[]).includes(f ?? '')
 /** Families of the electronics tracks: no SPIKE/WeDo path is needed for them. */
 const ELECTRONICS: readonly TrackFamily[] = ['arduino', 'esp32']
@@ -166,7 +166,7 @@ function ZeroCard({ family, lang, app, done, path, onArduino }: { family: TrackF
 export function LearnMap({ lang, app, wt }: { lang: Lang; app: LearnAppText; wt: WedoText }) {
   const hydrated = useHydrated()
   const { done, state: learn, path } = useProgress()
-  const [tab, setTab] = useState<TrackFamily | 'matrix' | null>(null)
+  const [tab, setTab] = useState<TrackFamily | null>(null)
   const w = app.wedo
 
   // ?family=wedo opens that tab (the "All tracks" link of a WeDo track).
@@ -174,12 +174,12 @@ export function LearnMap({ lang, app, wt }: { lang: Lang; app: LearnAppText; wt:
     const query = new URLSearchParams(window.location.search)
     // ?platform= is the older name of the same tab.
     const f = query.get('family') ?? query.get('platform')
-    if (isFamily(f) || f === 'matrix') setTab(f)
+    if (isFamily(f)) setTab(f)
   }, [])
 
   const active = tab ?? (path === 'wedo' ? 'wedo' : 'spike')
   const pick = (f: string) => {
-    if (!isFamily(f) && f !== 'matrix') return
+    if (!isFamily(f)) return
     setTab(f)
     const url = new URL(window.location.href)
     url.searchParams.set('family', f)
@@ -215,9 +215,9 @@ export function LearnMap({ lang, app, wt }: { lang: Lang; app: LearnAppText; wt:
   const onWedo = path === 'wedo' && !wedoDone
   const showContinue = hydrated && (onWedo || done.size > 0 || tookPlacement)
   const showPlacement = !hydrated || (placementAvailable(done, COURSE, path) && !spikeStarted && !tookPlacement)
-  const leads: Record<TrackFamily, string> = { wedo: w.wedoLead, spike: w.spikeLead, general: w.generalLead, arduino: app.map.platformLead.arduino, esp32: app.map.platformLead.esp32 }
-  const titles: Record<TrackFamily, string> = { wedo: w.wedoTitle, spike: w.spikeTitle, general: w.generalTitle, arduino: app.map.platforms.arduino, esp32: app.map.platforms.esp32 }
-  const tabNames: Record<TrackFamily, string> = { wedo: w.tabWedo, spike: w.tabSpike, general: w.tabGeneral, arduino: app.map.platforms.arduino, esp32: app.map.platforms.esp32 }
+  const leads: Record<TrackFamily, string> = { wedo: w.wedoLead, spike: w.spikeLead, general: w.generalLead, arduino: app.map.platformLead.arduino, esp32: app.map.platformLead.esp32, matrix: 'MATRIX R4 MissionGo · MA321' }
+  const titles: Record<TrackFamily, string> = { wedo: w.wedoTitle, spike: w.spikeTitle, general: w.generalTitle, arduino: app.map.platforms.arduino, esp32: app.map.platforms.esp32, matrix: 'MATRIX' }
+  const tabNames: Record<TrackFamily, string> = { wedo: w.tabWedo, spike: w.tabSpike, general: w.tabGeneral, arduino: app.map.platforms.arduino, esp32: app.map.platforms.esp32, matrix: 'MATRIX' }
 
   return (
     <div className="container grid gap-8 py-8 md:py-12">
@@ -250,9 +250,7 @@ export function LearnMap({ lang, app, wt }: { lang: Lang; app: LearnAppText; wt:
               {f === 'spike' && hydrated && onWedo && <Lock className="size-4" aria-hidden="true" />}
             </TabsTrigger>
           ))}
-          <TabsTrigger value="matrix" className="min-h-11 max-sm:flex-1" data-testid="tab-matrix">MATRIX</TabsTrigger>
         </TabsList>
-        <TabsContent value="matrix"><MatrixCourse lang={lang} /></TabsContent>
         {FAMILIES.map((f) => (
           <TabsContent key={f} value={f} className="grid gap-5">
             <div className="grid gap-1">
@@ -261,6 +259,9 @@ export function LearnMap({ lang, app, wt }: { lang: Lang; app: LearnAppText; wt:
               {f === 'wedo' && hydrated && path === 'spike' && <p className="m-0 text-sm font-bold text-(--wedo-ink)">{w.optional}</p>}
             </div>
 
+            {f === 'matrix' && <details><summary className="cursor-pointer font-bold">
+              {{ru:'Вводный практикум', en:'Introductory workshop', kk:'Кіріспе практикум'}[lang]} · 8
+            </summary><MatrixCourse lang={lang} /></details>}
             {ELECTRONICS.includes(f) && <ZeroCard family={f} lang={lang} app={app} done={done} path={path} onArduino={() => pick('arduino')} />}
 
             {f === 'spike' && hydrated && onWedo && (

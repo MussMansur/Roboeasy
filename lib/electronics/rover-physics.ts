@@ -15,7 +15,7 @@ let ready: Promise<void> | undefined
 export const initPhysics = () => (ready ??= R.init())
 export class Trial {
   world = new R.World({ x: 0, y: -981, z: 0 })
-  outputs?: FrameState
+  outputs?: Pick<FrameState, 'servos' | 'wheels' | 'motors'>
   private readonly moveLinks: (() => void)[] = []
   body: R.RigidBody
   cubes: R.RigidBody[] = []
