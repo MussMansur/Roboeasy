@@ -1,3 +1,4 @@
+import { linkagePose } from './linkage'
 import R from '@dimforge/rapier3d-simd-compat'
 import { Quaternion, Vector3 } from 'three'
 import { type Model, chassis, mounts, field } from './rover'
@@ -15,6 +16,7 @@ export const initPhysics = () => (ready ??= R.init())
 export class Trial {
   world = new R.World({ x: 0, y: -981, z: 0 })
   outputs?: FrameState
+  private readonly moveLinks: (() => void)[] = []
   body: R.RigidBody
   cubes: R.RigidBody[] = []
   spin = [0, 0]
@@ -48,6 +50,23 @@ export class Trial {
         .setCanSleep(false),
     )
     for (const p of model.items) {
+      const mechanism = p.mechanism
+      if (mechanism?.links.length) {
+        const colliders = linkagePose(mechanism, 0).map(link =>
+          w.createCollider(R.ColliderDesc.cuboid(link.width/2, link.height/2, link.depth/2)
+            .setMass(0.006).setFriction(0.6), this.body))
+        const move = () => {
+          const angle = this.outputs?.servos[p.id] ?? this.outputs?.wheels[p.id] ?? (p.kind === 'servo' ? 90 : 0)
+          linkagePose(mechanism, angle).forEach((link, i) => {
+            colliders[i].setTranslationWrtParent({
+              x: p.position[0] + link.x, y: p.position[1] + 1.5 + link.y, z: p.position[2] + link.z,
+            })
+            colliders[i].setRotationWrtParent({ x: 0, y: -Math.sin(link.angle/2), z: 0, w: Math.cos(link.angle/2) })
+          })
+        }
+        move()
+        this.moveLinks.push(move)
+      }
       const [x, y, z] = p.size
       const shape =
         p.kind === 'wheel'
@@ -124,6 +143,7 @@ export class Trial {
       return { force, point }
     })
     for (const pair of impulses) if (pair) body.applyImpulseAtPoint(pair.force, pair.point, true)
+    for (const move of this.moveLinks) move()
     this.world.step()
   }
   dispose() {

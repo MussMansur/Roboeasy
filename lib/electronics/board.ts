@@ -109,6 +109,7 @@ export interface CircuitDoc {
   robot?: {
     frame: boolean
     board: boolean
+    mechanisms?: Record<string, import('./linkage').Mechanism>
     layout?: Record<string, [number, number]>
     gps?: boolean
     gyro?: boolean

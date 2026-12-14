@@ -12,8 +12,13 @@ for (const board of ['uno', 'esp32'] as const) {
     const servo = createModule(roverExample(board).doc, 'servo')
     const aux = createModule(servo.doc, 'aux')
     aux.doc.robot.layout = { '@board': [-1.7, 1.2] }
+    aux.doc.robot.mechanisms = { [servo.id]: { gear: 0, links: [
+      { kind: 'beam', parent: -1, length: 5, angle: 0, offset: 1 },
+      { kind: 'finger', parent: 0, length: 6, angle: 0, offset: 1 },
+    ] } }
     const code = exampleSketch(aux.doc)
     const doc = cleanWorkspace({ doc: aux.doc, code })!.doc
+    expect(doc.robot?.mechanisms).toEqual(aux.doc.robot.mechanisms)
     expect(chassis(doc).items.find(p => p.id === '@board')?.position).toEqual([-1.7, 3.1, 1.2])
     expect(wiring(doc).issue).toBeNull()
     const run = new RoverRun(doc, code)

@@ -1,3 +1,4 @@
+import { linkagePose } from '@/lib/electronics/linkage'
 import * as T from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
@@ -34,6 +35,14 @@ function disc(parent: T.Object3D, r: number, h: number, color: number, pos: XYZ)
   o.rotation.x = Math.PI / 2
   return o
 }
+function gear(parent: T.Group, color: number) {
+  mesh(parent, new T.CylinderGeometry(1.35, 1.35, 0.35, 40), color, [0, 0, 0])
+  for (let i = 0; i < 16; i++) {
+    const a = i * Math.PI / 8
+    box(parent, [0.42, 0.35, 0.27], color, [1.48*Math.cos(a), 0, 1.48*Math.sin(a)], 0.04).rotation.y = -a
+  }
+  box(parent, [0.7, 0.06, 0.16], 0x162537, [0.75, 0.19, 0])
+}
 function renderPart(p: Piece) {
   const group = new T.Group()
   const { position, size } = p
@@ -55,8 +64,43 @@ function renderPart(p: Piece) {
     shaft.position.y = 1.5
     group.add(shaft)
     mesh(shaft, new T.CylinderGeometry(0.36, 0.36, 0.6, 16), dark, [0, 0, 0])
-    box(shaft, [2.5, 0.22, 0.45], white, [0.75, 0.33, 0])
-    box(shaft, [0.35, 0.25, 0.45], 0xf04424, [1.8, 0.34, 0])
+    const mechanism = p.mechanism
+    const driven = new T.Group()
+    if (mechanism?.gear !== undefined) {
+      const a = T.MathUtils.degToRad(mechanism.gear)
+      gear(shaft, gold)
+      gear(driven, 0x40bfa9)
+      driven.position.set(3*Math.cos(a), 1.5, 3*Math.sin(a))
+      group.add(driven)
+      mesh(group, new T.CylinderGeometry(0.27, 0.27, 2.2), dark, [driven.position.x, 0.55, driven.position.z])
+    } else if (!mechanism?.links.length) {
+      box(shaft, [2.5, 0.22, 0.45], white, [0.75, 0.33, 0])
+      box(shaft, [0.35, 0.25, 0.45], 0xf04424, [1.8, 0.34, 0])
+    }
+    if (mechanism?.links.length) {
+      mesh(mechanism.gear === undefined ? shaft : driven,
+        new T.CylinderGeometry(0.24, 0.24, 0.95, 16), dark, [0, 0.48, 0])
+    }
+    const bars = mechanism ? linkagePose(mechanism, 0).map((pose, i) => {
+      const link = mechanism.links[i]
+      const bar = new T.Group()
+      group.add(bar)
+      box(bar, [pose.width, pose.height, pose.depth], link.kind === 'finger' ? 0xe95330 : i%2 ? 0x43bcb2 : gold, [0,0,0], 0.07)
+      if (link.kind !== 'finger') {
+        for (let x = -pose.width/2 + 0.4; x < pose.width/2; x += 0.8)
+          mesh(bar, new T.CylinderGeometry(0.13,0.13,0.04,12), dark, [x,0.17,0])
+      }
+      return bar
+    }) : []
+    group.userData.turn = (angle: number) => {
+      shaft.rotation.y = -T.MathUtils.degToRad(angle)
+      driven.rotation.y = T.MathUtils.degToRad(angle - 2*(mechanism?.gear ?? 0)) + Math.PI/16
+      if (mechanism) linkagePose(mechanism, angle).forEach((pose, i) => {
+        bars[i].position.set(pose.x, pose.y + 1.5, pose.z)
+        bars[i].rotation.y = -pose.angle
+      })
+    }
+    group.userData.turn(p.preview ?? (p.kind === 'servo' ? 90 : 0))
   } else if (p.kind === 'wheel') {
     const r = size[0] / 2
     disc(group, r, 2, color, [0, 0, 0])
@@ -265,18 +309,14 @@ export function createStage(canvas: HTMLCanvasElement, field: World, model: Mode
     for (const c of field.cubes) cubes.push(box(scene, [2 * c.s, 2 * c.s, 2 * c.s], 0xff9743, [c.x, c.s, c.y]))
     robot.position.set(field.start.x, 3, field.start.y)
   }
-  const shafts = new Map<string, T.Object3D>()
+  const shafts = new Map<string, (angle: number) => void>()
   const wheels: T.Group[] = []
   const sensors: T.Group[] = []
   let beam: ReturnType<typeof box> | undefined
   for (const p of model.items) {
     const g = renderPart(p)
     robot.add(g)
-    const shaft = g.getObjectByName('shaft')
-    if (shaft) {
-      shaft.rotation.y = p.kind === 'servo' ? -Math.PI / 2 : 0
-      shafts.set(p.id, shaft)
-    }
+    if (g.userData.turn) shafts.set(p.id, g.userData.turn)
     if (p.kind === 'wheel') wheels.push(g)
     if (p.kind === 'ir') sensors.push(g)
     if (p.kind === 'sensor') {
@@ -363,10 +403,10 @@ export function createStage(canvas: HTMLCanvasElement, field: World, model: Mode
       robot.position.copy(pos)
       shadow.position.set(pos.x, 0.025, pos.z)
       robot.quaternion.copy(t.body.rotation())
-      for (const [id, shaft] of shafts) {
+      for (const [id, turn] of shafts) {
         if (!t.outputs) continue
         const angle = t.outputs.servos[id] ?? t.outputs.wheels[id] ?? 0
-        shaft.rotation.y = -T.MathUtils.degToRad(angle)
+        turn(angle)
       }
       wheels.forEach((wheel, i) => (wheel.rotation.z = t.spin[i] * Math.cos(wheel.rotation.y)))
       cubes.forEach((o, i) => {

@@ -26,6 +26,7 @@ interface Props {
 const fixed = ['frame', 'board', 'caster', 'wheels', 'gps', 'gyro'] as const
 export function RobotBuilder({ doc, t, lang, change, close, launch, save, steps, travel, sample, chooseBoard }: Props) {
   const text = roverText(lang)
+  const [preview, setPreview] = useState<Record<string, number>>({})
   const [selected, select] = useState('@frame')
   const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null)
   const view = useRef<ReturnType<typeof createBuilder> | null>(null)
@@ -65,6 +66,13 @@ export function RobotBuilder({ doc, t, lang, change, close, launch, save, steps,
   const piece = model.items.find(p => p.id === id && movable(p))
   function place(x: number, z: number) {
     change({ ...doc, robot: { ...m, layout: { ...m.layout, [id]: [x, z] } } })
+  }
+  const mechanism = m.mechanisms?.[id] ?? { links: [] }
+  const links = mechanism.links
+  const servo = piece?.kind === 'servo'
+  if (piece) piece.preview = preview[id]
+  function assemble(next: typeof mechanism) {
+    change({ ...doc, robot: { ...m, mechanisms: { ...m.mechanisms, [id]: next } } })
   }
   const places = id === '@board' ? [-4, -2, 0] : motor ? [2, 3, 4] : part?.type === 'ultrasonic' ? [-3, 0, 3] : []
   const value = motor ? m.axle : piece?.position[id === '@board' ? 0 : 2]
@@ -241,6 +249,7 @@ export function RobotBuilder({ doc, t, lang, change, close, launch, save, steps,
                   </Button>
                 ))}
               </div>
+              <p className="my-2 font-bold">{text.mechanismHint}</p>
               <span className="text-muted-foreground">{text.snap}</span>
             </details>
           </div>
@@ -279,6 +288,48 @@ export function RobotBuilder({ doc, t, lang, change, close, launch, save, steps,
             )}
             {current.installed && (
               <>
+                {(servo || piece?.kind === 'aux') && (
+                  <section className="grid min-w-0 gap-2 text-xs">
+                    <strong>{text.mechanism}</strong>
+                    <label className="grid gap-1">{text.testAngle} · {preview[id] ?? (servo ? 90 : 0)}°
+                      <input type="range" min={0} max={servo ? 180 : 360} value={preview[id] ?? (servo ? 90 : 0)}
+                        onChange={event => setPreview({ ...preview, [id]: +event.target.value })} />
+                    </label>
+                    <label><input type="checkbox" checked={mechanism.gear !== undefined}
+                      onChange={event => assemble(event.target.checked ? { links, gear: 0 } : { links })} /> {text.gear} 1∶1</label>
+                    {mechanism.gear !== undefined && <label className="grid">{text.angle} · {mechanism.gear}°
+                      <input type="range" min="-180" max="180" value={mechanism.gear}
+                        onChange={event => assemble({ links, gear: +event.target.value })} /></label>}
+                    <div className="flex flex-wrap gap-1">
+                      {(['beam', 'plate', 'finger'] as const).map(kind =>
+                        <Button key={kind} data-link={kind} variant="secondary" size="sm" disabled={links.length >= 12}
+                          onClick={() => assemble({ ...mechanism, links: [...links, {
+                            kind, parent: links.length - 1, length: kind === 'finger' ? 6 : 5, angle: 0, offset: 1,
+                          }] })}>+ {text[kind]}</Button>)}
+                    </div>
+                    {links.map((link, i) => {
+                      function patch(values: Partial<typeof link>) {
+                        assemble({ ...mechanism, links: links.map((item, j) => i === j ? { ...item, ...values } : item) })
+                      }
+                      return <details key={i} open={i === links.length - 1} className="rounded-lg bg-card p-2">
+                        <summary className="cursor-pointer font-bold">{i + 1} · {text[link.kind]}</summary>
+                        <label className="mt-2 grid">{text.pivot}
+                          <select className="rounded border bg-card p-1" value={link.parent} onChange={event => patch({ parent: +event.target.value })}>
+                            <option value={-1}>{text.shaft}</option>
+                            {links.slice(0, i).map((parent, j) => <option key={j} value={j}>{j+1} · {text[parent.kind]}</option>)}
+                          </select>
+                        </label>
+                        {link.parent >= 0 && links[link.parent].kind !== 'finger' && <label className="grid">{text.pivot} · {Math.round(link.offset*100)}%
+                          <input type="range" min="0" max="100" value={link.offset*100} onChange={event => patch({offset: +event.target.value/100})} /></label>}
+                        <label className="grid">{text.length} · {link.length} {t.lab.cm}
+                          <input type="range" min="1" max="12" step="0.5" value={link.length} onChange={event => patch({length: +event.target.value})} /></label>
+                        <label className="grid">{text.angle} · {link.angle}°
+                          <input type="range" min="-180" max="180" value={link.angle} onChange={event => patch({angle: +event.target.value})} /></label>
+                      </details>
+                    })}
+                    {!!links.length && <Button size="sm" variant="ghost" onClick={() => assemble({...mechanism, links: links.slice(0,-1)})}>{text.removeLast}</Button>}
+                  </section>
+                )}
                 {piece && (
                   <div className="grid gap-2 text-xs">
                     <strong>{text.movePart}</strong>

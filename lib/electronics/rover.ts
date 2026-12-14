@@ -153,6 +153,8 @@ export function wiring(doc: CircuitDoc) {
 }
 export type XYZ = [number, number, number]
 export interface Piece {
+  mechanism?: import('./linkage').Mechanism
+  preview?: number
   id: string
   kind: 'frame' | 'uno' | 'esp32' | 'motor' | 'wheel' | 'caster' | 'gps' | 'gyro' | 'servo' | 'aux' | 'sensor' | 'ir'
   size: XYZ
@@ -230,7 +232,7 @@ export function chassis(doc: CircuitDoc) {
   )
   mounts(doc).tools.forEach((p, i) => {
     const servo = p.type === 'servo'
-    items.push({ id: p.id, kind: servo ? 'servo' : 'aux', size: [2.4, 2.4, 1.6],
+    items.push({ id: p.id, kind: servo ? 'servo' : 'aux', mechanism: m.mechanisms?.[p.id], size: [2.4, 2.4, 1.6],
       mass: servo ? 9 : 24, position: [3, 3.2, [-3.6, 3.6, -1.2, 1.2][i] ?? 0], angle: 0 })
   })
   for (const item of items) {

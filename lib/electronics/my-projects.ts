@@ -4,6 +4,7 @@
  * A shared link is someone else's data, so it is checked before it is used.
  */
 
+import { validMechanism } from './linkage'
 import { BOARD_IDS, type BoardId, type CircuitDoc, LED_COLORS, PART_TYPES, type Part, type PartProps, type Wire } from './board'
 
 const KEY = 'roboeasy:electronics:projects:v1'
@@ -147,7 +148,10 @@ export function cleanWorkspace(raw: unknown): Workspace | null {
       if (Object.values(layout).some(xy => !Array.isArray(xy) ||
         xy.length !== 2 || !xy.every(Number.isFinite))) return null
     }
-    doc.robot = { ...(layout && { layout }), ...(m.gps === true && { gps: true }), ...(m.gyro === true && { gyro: true }), frame, board: installed, caster, wheels, axle, boardX, sonarZ}
+    const mechanisms = Object.fromEntries(Object.entries(m.mechanisms ?? {}).filter(([id]) =>
+      parts.some(p => p.id === id && (p.type === 'servo' || p.props.auxiliary))))
+    if (!Object.values(mechanisms).every(validMechanism)) return null
+    doc.robot = { ...(Object.keys(mechanisms).length && { mechanisms }), ...(layout && { layout }), ...(m.gps === true && { gps: true }), ...(m.gyro === true && { gyro: true }), frame, board: installed, caster, wheels, axle, boardX, sonarZ}
   }
   return { code: r.code, doc }
 }
