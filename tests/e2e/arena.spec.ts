@@ -35,3 +35,24 @@ test('robo-arena: open from the practice tabs, a code error, then a level passed
   await expect(page.locator('[data-level="drive"]').getByLabel('3/3')).toBeVisible()
   expect(errors).toEqual([])
 })
+
+test('robo-arena: the example robot opens with ready code and drives without building first', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'one viewport is enough')
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  page.on('dialog', (d) => d.accept())
+
+  await page.goto('/ru/arena')
+  await page.getByRole('button', { name: 'Пример робота · ESP32 DevKit' }).click()
+  await expect(page).toHaveURL(/\/ru\/arena\?robot=esp32$/)
+  await expect(page.getByText('Загружен пример робота с готовым кодом')).toBeVisible()
+  await expect(page.getByTestId('robot-test').locator('.cm-content')).toContainText('const int TRIG = 18')
+  await page.getByTestId('robot-run').click()
+  await expect(page.getByTestId('robot-serial')).toContainText('IR=', { timeout: 30_000 })
+
+  // The example is saved, so the arena now offers it as "my robot".
+  await page.goto('/ru/arena')
+  await expect(page.getByRole('button', { name: 'Мой робот · ESP32 DevKit' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Пример робота · Arduino Uno' })).toBeVisible()
+  expect(errors).toEqual([])
+})
