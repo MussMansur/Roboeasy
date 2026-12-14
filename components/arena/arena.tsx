@@ -8,6 +8,7 @@ import { CodeEditor } from '@/components/electronics/code-editor'
 import { errorText, faultText } from '@/components/electronics/lab'
 import { RobotTest } from '@/components/electronics/robot-test'
 import { loadRobot, storeRobot } from '@/lib/electronics/robot-workspace'
+import { roverExample } from '@/lib/electronics/rover'
 import type { BoardId } from '@/lib/electronics/board'
 import type { Workspace } from '@/lib/electronics/my-projects'
 import { roverText } from '@/lib/i18n/rover'
@@ -58,6 +59,7 @@ export function Arena({ lang, t }: { lang: Locale; t: ArenaText }) {
   const [work, setWork] = useState<Workspace | null>(null)
   const [available, setAvailable] = useState<BoardId[]>([])
   const [unsaved, setUnsaved] = useState(false)
+  const [starter, setStarter] = useState(false)
   const text = roverText(lang)
   const et = getElectronicsText(lang)
   useEffect(() => {
@@ -65,7 +67,16 @@ export function Arena({ lang, t }: { lang: Locale; t: ArenaText }) {
     const selected = id === 'uno' || id === 'esp32' ? id : null
     setAvailable((['uno','esp32'] as const).filter(b => loadRobot(b)))
     setBoard(selected)
-    if (selected) setWork(loadRobot(selected))
+    if (!selected) return
+    // Nothing built in the lab yet: start from the example robot with ready code.
+    const saved = loadRobot(selected)
+    if (saved) setWork(saved)
+    else {
+      const example = roverExample(selected)
+      setWork(example)
+      setStarter(true)
+      setUnsaved(!storeRobot(example))
+    }
   }, [])
   function update(next: Workspace) {
     setWork(next)
@@ -78,14 +89,22 @@ export function Arena({ lang, t }: { lang: Locale; t: ArenaText }) {
   if (board === undefined) return <p className="p-4" role="status">{text.loading}</p>
   if (!board) return <Levels lang={lang} t={t} tools={<div className="flex flex-wrap gap-2">
     <Button size="sm" variant="secondary" onClick={()=>leave(lab)}>{text.build}</Button>
-    {available.map(b=><Button key={b} size="sm" onClick={()=>leave('/'+lang+'/arena?robot='+b)}>{text.mine} · {et.lab.boards[b]}</Button>)}
+    {(['uno','esp32'] as const).map(b=><Button key={b} size="sm" onClick={()=>leave('/'+lang+'/arena?robot='+b)}>
+      {available.includes(b) ? text.mine : text.example} · {et.lab.boards[b]}</Button>)}
   </div>} />
   return <div className="mx-auto grid w-full max-w-[1560px] grid-cols-[minmax(0,1fr)] gap-4 px-3 py-5 sm:px-5">
     <header className="flex flex-wrap items-center justify-between gap-2">
       <h1 className="m-0 text-3xl md:text-4xl">{t.title}</h1>
-      <Button size="sm" variant="secondary" onClick={()=>leave('/'+lang+'/arena')}>{t.levels}</Button>
+      <div className="flex flex-wrap gap-2">
+        {work && <Button size="sm" variant="secondary" onClick={()=>{
+          const sample = roverExample(board).code
+          if (work.code !== sample && (!work.code.trim() || window.confirm(text.sampleConfirm))) update({...work,code:sample})
+        }}>{text.sketch}</Button>}
+        <Button size="sm" variant="secondary" onClick={()=>leave('/'+lang+'/arena')}>{t.levels}</Button>
+      </div>
     </header>
     {unsaved && <p role="alert">{text.storage}</p>}
+    {starter && <p role="status" className="m-0 text-sm text-muted-foreground">{text.starter}</p>}
     {work ? <RobotTest arena doc={work.doc} code={work.code} edit={code=>update({...work,code})}
       change={doc=>update({...work,doc})} close={()=>leave(lab)} t={et} lang={lang}
       message={e=>fill(et.lab.errorLine,{line:e.line,text:errorText(e,et)})} fault={f=>faultText(f,et)} />

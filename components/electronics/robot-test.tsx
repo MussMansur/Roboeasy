@@ -200,7 +200,7 @@ export function RobotTest({ doc, code, edit, change, close, t, lang, message, fa
           <Button size="sm" variant="secondary" onClick={close}>
             {arena ? text.builder : text.back}
           </Button>
-          {!issue && <div className="ml-auto flex gap-1 rounded-lg bg-surface-2 p-1">
+          {!issue && <div className="ml-auto flex min-w-0 max-w-full flex-wrap gap-1 rounded-lg bg-surface-2 p-1">
             <Button size="sm" variant={following ? 'ghost' : 'secondary'} aria-pressed={!following}
               disabled={!ready} onClick={() => { setFollowing(false); camera.current?.home() }}>
               <Focus />{text.home}
