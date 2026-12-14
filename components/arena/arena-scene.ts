@@ -50,7 +50,7 @@ const COLORS = {
   ring: '#e9e4d6',
 }
 
-function drawFloor(world: World): HTMLCanvasElement {
+export function drawFloor(world: World): HTMLCanvasElement {
   const c = document.createElement('canvas')
   c.width = Math.round(world.w * PX)
   c.height = Math.round(world.h * PX)

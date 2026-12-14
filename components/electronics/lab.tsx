@@ -12,6 +12,11 @@ import { LessonProgress, LessonRail } from '@/components/electronics/lesson-rail
 import { ShortcutsButton, ShortcutsDialog } from '@/components/electronics/shortcuts-dialog'
 import { PartArt, formatOhms } from '@/components/electronics/part-art'
 import { ProjectsDialog } from '@/components/electronics/projects-dialog'
+import { RobotTest } from './robot-test'
+import { RobotBuilder } from './robot-builder'
+import { storeRobot } from '@/lib/electronics/robot-workspace'
+import { roverExample } from '@/lib/electronics/rover'
+import { roverText } from '@/lib/i18n/rover'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -170,6 +175,9 @@ export function Lab({ lang, t }: LabProps) {
   const [missionTab, setMissionTab] = useState<'overview' | 'pins' | 'example' | 'params'>('overview')
   const [touch, setTouch] = useState(false)
   const [projectsOpen, setProjectsOpen] = useState(false)
+  const [robotOpen, setRobotOpen] = useState(false)
+  const [building, setBuilding] = useState(false)
+  const robot = roverText(lang)
   /** The name of the project on the bench (for sharing and the .ino file). */
   const [projectName, setProjectName] = useState('')
   const pt = useMemo(() => getProjectsText(lang), [lang])
@@ -240,6 +248,7 @@ export function Lab({ lang, t }: LabProps) {
       window.history.replaceState(null, '', url)
     }
     setLoaded(true)
+    if (id === 'free' && query.get('build') === '3d') setBuilding(true)
     setTouch(window.matchMedia('(pointer: coarse)').matches)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -610,6 +619,42 @@ export function Lab({ lang, t }: LabProps) {
       </header>
       <ShortcutsDialog t={t} open={keysOpen} onOpenChange={setKeysOpen} groups={['scene', 'bench', 'edit', 'other']} />
       <ProjectsDialog open={projectsOpen} onOpenChange={setProjectsOpen} lang={lang} t={t} pt={pt} current={work} onOpen={openProject} />
+      {mission === 'free' && (
+        <Card flat className="flex-row flex-wrap items-center gap-3 p-3 sm:p-3">
+          <div className="min-w-0 flex-1 basis-64">
+            <strong>{t.lab.boards[board]} · L9110S · {board === 'esp32' ? 'HC-SR04P' : 'HC-SR04'} · IR</strong>
+            <p className="m-0 text-sm text-muted-foreground">{robot.hint}</p>
+          </div>
+          <Button size="sm" variant="secondary" data-testid="robot-example" onClick={() => {
+            if (!work.doc.parts.length && !work.doc.wires.length && work.code !== FREE_START[board].code && !window.confirm(pt.confirmOpen)) return
+            if (openProject(roverExample(board), robot.example + ' · ' + t.lab.boards[board])) setTab('code')
+          }}>{robot.example}</Button>
+          <Button size="sm" data-testid="robot-build" onClick={() => { stop(); setBuilding(true) }}>{robot.build}</Button>
+          <Button size="sm" variant="secondary" data-testid="robot-open" onClick={() => { stop(); setRobotOpen(true) }}>
+            <Play aria-hidden="true" />{robot.title}
+          </Button>
+        </Card>
+      )}
+      {building && <RobotBuilder doc={work.doc} change={changeDoc} lang={lang} t={t} steps={steps} travel={travel} chooseBoard={chooseBoard}
+        sample={() => {
+          if (work.code !== FREE_START[board].code && !window.confirm(t.lab.confirmReplace)) return
+          editCode(roverExample(board).code)
+          toast.success(robot.sketch + ' · C++')
+        }}
+        close={() => {
+          setBuilding(false)
+          const url = new URL(window.location.href)
+          url.searchParams.delete('build')
+          window.history.replaceState(null, '', url)
+        }}
+        launch={() => {
+          if (!storeRobot(work)) { toast.error(robot.storage); return }
+          window.location.assign('/' + lang + '/arena?robot=' + board)
+        }}/>}
+      {robotOpen && <RobotTest doc={work.doc} code={work.code} edit={editCode} change={changeDoc}
+        close={() => setRobotOpen(false)} t={t} lang={lang}
+        message={e => fill(t.lab.errorLine, { line: e.line, text: errorText(e, t) })}
+        fault={f => faultText(f, t)} />}
 
       {missionText && mission !== 'free' && missionInfo && (
         <Card flat className="gap-3 p-4" data-testid="mission-card">

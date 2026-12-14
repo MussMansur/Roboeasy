@@ -1,0 +1,111 @@
+import type { Locale } from './config'
+
+export function roverText(lang: Locale) {
+  const tr = (ru: string, kk: string, en: string) => ({ ru, kk, en })[lang]
+  return {
+    build: tr('Собрать в 3D', '3D құрастыру', 'Build in 3D'),
+    arena: tr('В Робо-арену', 'Робо-аренаға', 'Open Robo-arena'),
+    builder: tr('К конструктору', 'Құрастырғышқа', 'Back to builder'),
+    mine: tr('Мой робот', 'Менің роботым', 'My robot'),
+    frame: tr('Шасси', 'Шасси', 'Chassis'),
+    board: tr('Плата', 'Плата', 'Board'),
+    caster: tr('Шаровая опора', 'Шар тірек', 'Ball caster'),
+    kit: tr('Детали робота', 'Робот бөлшектері', 'Robot parts'),
+    place: tr('Установить', 'Орнату', 'Mount'),
+    detach: tr('Снять с шасси', 'Шассиден алу', 'Detach'),
+    missing: tr('Установите', 'Орнатыңыз', 'Mount'),
+    slot: tr('Крепление', 'Бекіткіш', 'Mount position'),
+    axle: tr('Ось колёс', 'Дөңгелек осі', 'Wheel axle'),
+    reverse: tr('Обратное вращение', 'Кері айналу', 'Reverse rotation'),
+    swap: tr('Поменять моторы местами', 'Моторларды ауыстыру', 'Swap motors'),
+    add: tr('Добавить на схему', 'Схемаға қосу', 'Add to circuit'),
+    guide: tr(
+      'Выберите деталь на модели или в списке. Зелёные точки показывают места крепления.',
+      'Модельден немесе тізімнен бөлшекті таңдаңыз. Жасыл нүктелер бекіту орындарын көрсетеді.',
+      'Pick a part on the model or in the list. Green dots mark mounting points.',
+    ),
+    snap: tr(
+      'Новые модули подключаются к свободным пинам примера. Провода можно изменить на схеме.',
+      'Жаңа модульдер үлгінің бос пиндеріне қосылады. Сымдарды схемада өзгертуге болады.',
+      'New modules use free pins from the example. Edit wires on the bench.',
+    ),
+    noSpace: tr(
+      'Место занято. Сначала снимите установленную деталь.',
+      'Орын бос емес. Алдымен орнатылған бөлшекті алыңыз.',
+      'Occupied. Detach the installed part first.',
+    ),
+    unavailable: tr(
+      'Сборка недоступна. Откройте лабораторию и проверьте схему.',
+      'Робот қолжетімсіз. Зертхананы ашып, схеманы тексеріңіз.',
+      'Build unavailable. Open the lab to check your circuit.',
+    ),
+    storage: tr(
+      'Не удалось сохранить сборку в браузере.',
+      'Роботты браузерде сақтау мүмкін болмады.',
+      'Could not save the robot in this browser.',
+    ),
+    sketch: tr('Загрузить код примера', 'Үлгі кодын жүктеу', 'Load sample code'),
+    resetModel: tr('Снять все детали', 'Барлық бөлшектерді алу', 'Detach all parts'),
+    title: tr('Испытать робота', 'Роботты сынау', 'Test robot'),
+    example: tr('Пример робота', 'Робот үлгісі', 'Robot example'),
+    hint: tr(
+      'Добавьте два мотора с драйверами. По желанию подключите дальномер и ИК-датчики линии.',
+      'Драйверлері бар екі мотор қосыңыз. Қашықтық және сызық датчиктерін де қосуға болады.',
+      'Add two motor drivers. Optionally wire a distance sensor and line sensors.',
+    ),
+    motors: tr(
+      'Для шасси нужны два мотора L9110S.',
+      'Шассиге екі L9110S моторы қажет.',
+      'The chassis needs two L9110S motors.',
+    ),
+    power: tr(
+      'Проверьте VCC и GND отмеченных модулей.',
+      'Белгіленген модульдердің VCC және GND қосылымдарын тексеріңіз.',
+      'Check VCC and GND on the marked modules.',
+    ),
+    pin: tr(
+      'Подключите каждый сигнал к отдельному подходящему пину.',
+      'Әр сигналды жеке жарамды пинге жалғаңыз.',
+      'Connect each signal to a separate compatible pin.',
+    ),
+    sensors: tr(
+      'На шасси есть место для одного дальномера и двух ИК-датчиков.',
+      'Шассиде бір қашықтық және екі ИҚ датчигіне орын бар.',
+      'Mount up to one sonar and two IR sensors.',
+    ),
+    wheels: tr('Оба колеса', 'Екі дөңгелек', 'Both wheels'),
+    left: tr('Левый мотор', 'Сол мотор', 'Left motor'),
+    right: tr('Правый мотор', 'Оң мотор', 'Right motor'),
+    direction: tr('Направление дальномера', 'Датчик бағыты', 'Sonar direction'),
+    loading: tr('Загрузка поля…', 'Алаң жүктелуде…', 'Loading field…'),
+    failed: tr(
+      'Не удалось открыть поле. Проверьте WebGL и перезагрузите страницу.',
+      'Алаң ашылмады. WebGL тексеріп, бетті жаңартыңыз.',
+      'Cannot open the field. Check WebGL and reload.',
+    ),
+    pause: tr('Пауза', 'Кідірту', 'Pause'),
+    resume: tr('Продолжить', 'Жалғастыру', 'Resume'),
+    reset: tr('Сброс', 'Қалпына келтіру', 'Reset'),
+    back: tr('К схеме', 'Схемаға', 'Back to circuit'),
+    home: tr('Общий вид', 'Жалпы көрініс', 'Overview'),
+    follow: tr('За роботом', 'Роботты бақылау', 'Follow robot'),
+    manual: tr('Вручную', 'Қолмен', 'Manual'),
+    drive: tr(
+      'Удерживайте стрелки. Ручной режим подаёт команды прямо на привод.',
+      'Көрсеткілерді басып тұрыңыз. Қолмен басқару жетекті тікелей басқарады.',
+      'Hold the arrows. Manual mode drives the wheels directly.',
+    ),
+    live: tr(
+      'В поле дальномер видит стены и куб, ИК-датчики читают чёрную линию. Остальные входы задаются на схеме.',
+      'Алаңда қашықтық датчигі қабырғалар мен текшені, ИҚ датчиктері қара сызықты көреді. Қалған кірістер схемада бапталады.',
+      'Sonar sees walls and the cube. IR sensors read the black line. Set other inputs on the bench.',
+    ),
+    mm: tr('мм', 'мм', 'mm'),
+    directions: [
+      tr('Вперёд', 'Алға', 'Forward'),
+      tr('Назад', 'Артқа', 'Reverse'),
+      tr('Налево', 'Солға', 'Left'),
+      tr('Направо', 'Оңға', 'Right'),
+    ],
+  }
+}

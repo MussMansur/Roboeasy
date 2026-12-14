@@ -32,7 +32,9 @@ export function loadProgress(): LabProgress {
 export function saveProgress(update: (p: LabProgress) => LabProgress) {
   try {
     window.localStorage.setItem(KEY, JSON.stringify(update(loadProgress())))
+    return true
   } catch {
     // Nothing to do: the lab keeps working, it just will not remember.
+    return false
   }
 }

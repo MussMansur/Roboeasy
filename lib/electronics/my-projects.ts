@@ -77,6 +77,11 @@ const TERMINAL = /^[A-Za-z][\w-]{0,30}\.[\w.+-]{1,12}$/
 function cleanProps(raw: unknown): PartProps {
   const p = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
   const out: PartProps = {}
+  if (typeof p.unmounted === 'boolean') out.unmounted = p.unmounted
+  if (typeof p.reversed === 'boolean') out.reversed = p.reversed
+  if (p.wheelMm === 60 || p.wheelMm === 80) out.wheelMm = p.wheelMm
+  if (typeof p.leftDrive === 'boolean') out.leftDrive = p.leftDrive
+  if (p.facing === 0 || p.facing === 90 || p.facing === 180 || p.facing === 270) out.facing = p.facing
   if (typeof p.color === 'string' && (LED_COLORS as string[]).includes(p.color)) out.color = p.color as PartProps['color']
   for (const [k, min, max] of [
     ['ohms', 1, 10_000_000],
@@ -127,7 +132,16 @@ export function cleanWorkspace(raw: unknown): Workspace | null {
     wires.push({ id: x.id, a: x.a, b: x.b, color })
   }
   const board: BoardId = (BOARD_IDS as string[]).includes(d.board as string) ? (d.board as BoardId) : 'uno'
-  return { code: r.code, doc: { board, parts, wires } }
+  if (new Set(parts.map(p => p.id)).size !== parts.length) return null
+  const doc: CircuitDoc = { board, parts, wires }
+  if ('robot' in d) {
+    const m = d.robot as NonNullable<CircuitDoc['robot']>
+    if (!m || ![m.frame,m.board,m.caster,m.wheels].every(v => typeof v === 'boolean') ||
+      ![2,3,4].includes(m.axle) || ![-4,-2,0].includes(m.boardX) || ![-3,0,3].includes(m.sonarZ)) return null
+    const {frame, board: installed, caster, wheels, axle, boardX, sonarZ} = m
+    doc.robot = {frame, board: installed, caster, wheels, axle, boardX, sonarZ}
+  }
+  return { code: r.code, doc }
 }
 
 // ── Links ───────────────────────────────────────────────────────────────

@@ -54,6 +54,12 @@ export const LED_COLORS: LedColor[] = ['red', 'yellow', 'green', 'blue', 'white'
 export const RESISTOR_VALUES = [100, 220, 330, 1000, 4700, 10000] as const
 
 export interface PartProps {
+  /** Robot test bench. The wheel is mechanically attached to its motor. */
+  wheelMm?: 60 | 80
+  leftDrive?: boolean
+  facing?: 0 | 90 | 180 | 270
+  unmounted?: boolean
+  reversed?: boolean
   color?: LedColor
   ohms?: number
   /** Button held down. */
@@ -99,6 +105,15 @@ export interface Wire {
 }
 
 export interface CircuitDoc {
+  robot?: {
+    frame: boolean
+    board: boolean
+    caster: boolean
+    wheels: boolean
+    axle: 2 | 3 | 4
+    boardX: -4 | -2 | 0
+    sonarZ: -3 | 0 | 3
+  }
   /** Which board is on the bench (Arduino Uno when missing). */
   board?: BoardId
   parts: Part[]

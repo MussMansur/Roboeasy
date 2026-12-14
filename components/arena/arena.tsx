@@ -5,7 +5,12 @@ import { Check, Circle, Eye, Footprints, Gauge, Play, RotateCcw, Square, Star, T
 
 import type { ArenaScene, ArenaView } from '@/components/arena/arena-scene'
 import { CodeEditor } from '@/components/electronics/code-editor'
-import { errorText } from '@/components/electronics/lab'
+import { errorText, faultText } from '@/components/electronics/lab'
+import { RobotTest } from '@/components/electronics/robot-test'
+import { loadRobot, storeRobot } from '@/lib/electronics/robot-workspace'
+import type { BoardId } from '@/lib/electronics/board'
+import type { Workspace } from '@/lib/electronics/my-projects'
+import { roverText } from '@/lib/i18n/rover'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { LEVEL_IDS, LEVELS, type LevelId, type Verdict, createChecker, starsFor } from '@/lib/arena/levels'
@@ -49,6 +54,46 @@ function loadBest(): Best {
 const seedFor = (id: LevelId) => (id === 'wall' ? 1 + Math.floor(Math.random() * 997) : 1)
 
 export function Arena({ lang, t }: { lang: Locale; t: ArenaText }) {
+  const [board, setBoard] = useState<BoardId | null>()
+  const [work, setWork] = useState<Workspace | null>(null)
+  const [available, setAvailable] = useState<BoardId[]>([])
+  const [unsaved, setUnsaved] = useState(false)
+  const text = roverText(lang)
+  const et = getElectronicsText(lang)
+  useEffect(() => {
+    const id = new URLSearchParams(location.search).get('robot')
+    const selected = id === 'uno' || id === 'esp32' ? id : null
+    setAvailable((['uno','esp32'] as const).filter(b => loadRobot(b)))
+    setBoard(selected)
+    if (selected) setWork(loadRobot(selected))
+  }, [])
+  function update(next: Workspace) {
+    setWork(next)
+    setUnsaved(!storeRobot(next))
+  }
+  function leave(path: string) {
+    if (!unsaved || window.confirm(et.lab.confirmReplace)) window.location.assign(path)
+  }
+  const lab = '/' + lang + '/electronics/lab?build=3d&board=' + (board ?? 'uno')
+  if (board === undefined) return <p className="p-4" role="status">{text.loading}</p>
+  if (!board) return <Levels lang={lang} t={t} tools={<div className="flex flex-wrap gap-2">
+    <Button size="sm" variant="secondary" onClick={()=>leave(lab)}>{text.build}</Button>
+    {available.map(b=><Button key={b} size="sm" onClick={()=>leave('/'+lang+'/arena?robot='+b)}>{text.mine} · {et.lab.boards[b]}</Button>)}
+  </div>} />
+  return <div className="mx-auto grid w-full max-w-[1560px] grid-cols-[minmax(0,1fr)] gap-4 px-3 py-5 sm:px-5">
+    <header className="flex flex-wrap items-center justify-between gap-2">
+      <h1 className="m-0 text-3xl md:text-4xl">{t.title}</h1>
+      <Button size="sm" variant="secondary" onClick={()=>leave('/'+lang+'/arena')}>{t.levels}</Button>
+    </header>
+    {unsaved && <p role="alert">{text.storage}</p>}
+    {work ? <RobotTest arena doc={work.doc} code={work.code} edit={code=>update({...work,code})}
+      change={doc=>update({...work,doc})} close={()=>leave(lab)} t={et} lang={lang}
+      message={e=>fill(et.lab.errorLine,{line:e.line,text:errorText(e,et)})} fault={f=>faultText(f,et)} />
+      : <Card><p>{text.unavailable}</p><Button onClick={()=>leave(lab)}>{text.builder}</Button></Card>}
+  </div>
+}
+
+function Levels({ lang, t, tools }: { lang: Locale; t: ArenaText; tools: React.ReactNode }) {
   const et = getElectronicsText(lang)
   const [level, setLevel] = useState<LevelId>('drive')
   const [code, setCode] = useState(LEVELS.drive.starter)
@@ -288,6 +333,7 @@ export function Arena({ lang, t }: { lang: Locale; t: ArenaText }) {
           <h1 className="m-0 text-3xl md:text-4xl">{t.title}</h1>
           <p className="m-0 text-muted-foreground">{t.intro}</p>
         </div>
+          {tools}
         <nav aria-label={t.levels} className="-mx-1 overflow-x-auto px-1 pb-1">
           <ol className="m-0 flex list-none gap-2 p-0">
             {LEVEL_IDS.map((id, i) => {
