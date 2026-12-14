@@ -34,6 +34,7 @@ import type { TrackFamily } from '@/lib/learn/schema'
 import { useLearningPath } from '@/lib/learn/use-progress'
 
 // Camera and model code load only for the lessons that use them.
+const MatrixLab = dynamic(() => import('./steps/matrix-lab'), { ssr: false, loading: () => <Skeleton className="h-96" /> })
 const WidgetStep = dynamic(() => import('@/components/learn/steps/widget-step'), { ssr: false, loading: () => <Skeleton className="h-80" /> })
 // The breadboard simulator loads only for electronics lessons.
 const CircuitStep = dynamic(() => import('@/components/learn/steps/circuit-step').then((m) => m.CircuitStep), { ssr: false, loading: () => <Skeleton className="h-96" /> })
@@ -299,7 +300,7 @@ export function LessonPlayer({ lesson, lang, t, blocksT, trackTitle, unitTitle, 
 
   // ── Steps ───────────────────────────────────────────────────────────
   return (
-    <div className="grid min-h-[100dvh] grid-rows-[auto_1fr_auto]">
+    <div className="grid min-h-[100dvh] grid-cols-1 grid-rows-[auto_1fr_auto]">
       <header className="sticky top-0 z-40 border-b-(length:--stroke) border-outline bg-background/95 backdrop-blur">
         <div className="container flex items-center gap-3 py-3">
           <Link href={mapHref} className={buttonVariants({ variant: 'ghost', size: 'icon-sm' })} aria-label={t.lesson.exit} title={t.lesson.exit}>
@@ -334,6 +335,7 @@ export function LessonPlayer({ lesson, lang, t, blocksT, trackTitle, unitTitle, 
         </p>
         <div key={step!.id} className={cn('animate-in duration-200 fade-in-0 slide-in-from-right-4 motion-reduce:animate-none', kid && 'kid-mode grid gap-4')}>
           {kid && wedoT && <ReadAloud text={stepText(step!, lang)} lang={lang} label={wedoT.step.readAloud} stopLabel={wedoT.step.stopReading} />}
+          {step!.type === 'matrix' && <MatrixLab key={step!.id} number={step!.experiment} lang={lang} onDone={onDone} />}
           {step!.type === 'theory' && <TheoryStep step={step!} lang={lang} blocksT={blocksT} onDone={onDone} />}
           {step!.type === 'build' && <BuildStep step={step!} lang={lang} t={t} onDone={onDone} />}
           {step!.type === 'widget' && <WidgetStep key={step!.id} step={step!} lang={lang} done={stepDone} onDone={onDone} />}
@@ -379,14 +381,14 @@ export function LessonPlayer({ lesson, lang, t, blocksT, trackTitle, unitTitle, 
       </main>
 
       <footer className="sticky bottom-0 z-30 border-t-(length:--stroke) border-outline bg-background/95 backdrop-blur">
-        <div className="container flex items-center justify-between gap-3 py-3">
+        <div className="container flex flex-wrap items-center justify-between gap-2 py-3">
           <button type="button" className={buttonVariants({ variant: 'ghost' })} onClick={() => setIndex((i) => Math.max(0, i - 1))} disabled={index === 0}>
             <ArrowLeft aria-hidden="true" />
             {t.lesson.back}
           </button>
           <button
             type="button"
-            className={buttonVariants({ variant: 'primary', size: 'lg' })}
+            className={buttonVariants({ variant: 'primary', size: 'lg', className: 'max-sm:px-3 max-sm:text-sm' })}
             disabled={!stepDone}
             onClick={() => (index + 1 < total ? setIndex(index + 1) : finish())}
           >

@@ -180,6 +180,11 @@ export class Board implements Hardware {
     return this.profile.analogPin(n)
   }
 
+  /** External sensor values changed on a private simulation document. */
+  refreshInputs() {
+    this.dirty = true
+  }
+
   /** The workbench changed while running (a knob turned, a button pressed, a wire added). */
   setDoc(doc: CircuitDoc) {
     this.doc = doc
@@ -434,6 +439,8 @@ export class Board implements Hardware {
   }
 
   private sensorPowered(part: Part) {
+    // On ESP32 the lab also models the 3.3 V compatible HC-SR04P.
+    if (this.boardId === 'esp32') return this.modulePowered(part)
     return this.legNet(part, 'vcc') === this.net5v && this.legNet(part, 'gnd') === this.ground
   }
 

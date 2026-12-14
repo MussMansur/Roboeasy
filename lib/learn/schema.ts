@@ -437,7 +437,8 @@ const wedoPredict = z.object({
   skill: z.enum(SKILLS).optional(),
 })
 
-export const stepSchema = z.union([theory, quiz, code, debug, project, predict, realRobot, build, widget, circuit, wedoCode, wedoPredict])
+const matrixLab = z.object({ ...base, type: z.literal('matrix'), experiment: z.number().int().min(1).max(200) })
+export const stepSchema = z.union([matrixLab, theory, quiz, code, debug, project, predict, realRobot, build, widget, circuit, wedoCode, wedoPredict])
 export type LessonStep = z.infer<typeof stepSchema>
 export type StepType = LessonStep['type']
 export type CodeStep = Extract<LessonStep, { type: 'code' | 'debug' | 'project' }>
@@ -513,7 +514,7 @@ export type Lesson = z.infer<typeof lessonSchema>
 
 // ── Course map (content/learn/course.json) ──────────────────────────────
 
-export const TRACK_FAMILIES = ['spike', 'wedo', 'general', 'arduino', 'esp32'] as const
+export const TRACK_FAMILIES = ['spike', 'wedo', 'general', 'arduino', 'esp32', 'matrix'] as const
 export type TrackFamily = (typeof TRACK_FAMILIES)[number]
 
 const lessonRef = z.object({

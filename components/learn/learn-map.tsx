@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { ArrowRight, Check, Clock, Cpu, Gauge, Lock, PlayCircle, Sparkles } from 'lucide-react'
 
+import { MatrixCourse } from './matrix-course'
 import { TrackIcon } from '@/components/learn/track-icon'
 import { PathPicker } from '@/components/wedo/path-picker'
 import { Badge } from '@/components/ui/badge'
@@ -50,7 +51,7 @@ export function ProgressBar({ value, label, className }: { value: number; label:
   )
 }
 
-const FAMILIES = ['wedo', 'spike', 'general', 'arduino', 'esp32'] as const satisfies readonly TrackFamily[]
+const FAMILIES = ['wedo', 'spike', 'general', 'arduino', 'esp32', 'matrix'] as const satisfies readonly TrackFamily[]
 const isFamily = (f: string | null): f is TrackFamily => (FAMILIES as readonly string[]).includes(f ?? '')
 /** Families of the electronics tracks: no SPIKE/WeDo path is needed for them. */
 const ELECTRONICS: readonly TrackFamily[] = ['arduino', 'esp32']
@@ -176,7 +177,7 @@ export function LearnMap({ lang, app, wt }: { lang: Lang; app: LearnAppText; wt:
     if (isFamily(f)) setTab(f)
   }, [])
 
-  const active: TrackFamily = tab ?? (path === 'wedo' ? 'wedo' : 'spike')
+  const active = tab ?? (path === 'wedo' ? 'wedo' : 'spike')
   const pick = (f: string) => {
     if (!isFamily(f)) return
     setTab(f)
@@ -186,9 +187,10 @@ export function LearnMap({ lang, app, wt }: { lang: Lang; app: LearnAppText; wt:
   }
 
   // Before a path is chosen the picker comes first; electronics needs no path and opens from a card under it.
-  if (hydrated && path === null && !ELECTRONICS.includes(active))
+  if (hydrated && path === null && active !== 'matrix' && !ELECTRONICS.includes(active))
     return (
       <div className="container grid max-w-4xl gap-6 py-8 md:py-12">
+        <button type="button" className={buttonVariants({ variant: 'secondary' })} onClick={() => pick('matrix')}>MATRIX · R4 MissionGo MA321 <ArrowRight /></button>
         <PathPicker wt={wt} ageRange={learn.profile?.ageRange} onPick={setLearningPath} />
         <Card className="flex-row flex-wrap items-center gap-4">
           <Cpu className="size-8 shrink-0" aria-hidden="true" />
@@ -213,9 +215,9 @@ export function LearnMap({ lang, app, wt }: { lang: Lang; app: LearnAppText; wt:
   const onWedo = path === 'wedo' && !wedoDone
   const showContinue = hydrated && (onWedo || done.size > 0 || tookPlacement)
   const showPlacement = !hydrated || (placementAvailable(done, COURSE, path) && !spikeStarted && !tookPlacement)
-  const leads: Record<TrackFamily, string> = { wedo: w.wedoLead, spike: w.spikeLead, general: w.generalLead, arduino: app.map.platformLead.arduino, esp32: app.map.platformLead.esp32 }
-  const titles: Record<TrackFamily, string> = { wedo: w.wedoTitle, spike: w.spikeTitle, general: w.generalTitle, arduino: app.map.platforms.arduino, esp32: app.map.platforms.esp32 }
-  const tabNames: Record<TrackFamily, string> = { wedo: w.tabWedo, spike: w.tabSpike, general: w.tabGeneral, arduino: app.map.platforms.arduino, esp32: app.map.platforms.esp32 }
+  const leads: Record<TrackFamily, string> = { wedo: w.wedoLead, spike: w.spikeLead, general: w.generalLead, arduino: app.map.platformLead.arduino, esp32: app.map.platformLead.esp32, matrix: 'MATRIX R4 MissionGo · MA321' }
+  const titles: Record<TrackFamily, string> = { wedo: w.wedoTitle, spike: w.spikeTitle, general: w.generalTitle, arduino: app.map.platforms.arduino, esp32: app.map.platforms.esp32, matrix: 'MATRIX' }
+  const tabNames: Record<TrackFamily, string> = { wedo: w.tabWedo, spike: w.tabSpike, general: w.tabGeneral, arduino: app.map.platforms.arduino, esp32: app.map.platforms.esp32, matrix: 'MATRIX' }
 
   return (
     <div className="container grid gap-8 py-8 md:py-12">
@@ -224,7 +226,7 @@ export function LearnMap({ lang, app, wt }: { lang: Lang; app: LearnAppText; wt:
         <p className="m-0 max-w-2xl text-lg text-muted-foreground">{app.map.lead}</p>
       </header>
 
-      {showContinue && (
+      {active !== 'matrix' && showContinue && (
         <Card className="flex-row flex-wrap items-center gap-4 bg-primary text-primary-foreground">
           <PlayCircle className="size-8 shrink-0" aria-hidden="true" />
           <div className="min-w-0 flex-1">
@@ -257,6 +259,9 @@ export function LearnMap({ lang, app, wt }: { lang: Lang; app: LearnAppText; wt:
               {f === 'wedo' && hydrated && path === 'spike' && <p className="m-0 text-sm font-bold text-(--wedo-ink)">{w.optional}</p>}
             </div>
 
+            {f === 'matrix' && <details><summary className="cursor-pointer font-bold">
+              {{ru:'Вводный практикум', en:'Introductory workshop', kk:'Кіріспе практикум'}[lang]} · 8
+            </summary><MatrixCourse lang={lang} /></details>}
             {ELECTRONICS.includes(f) && <ZeroCard family={f} lang={lang} app={app} done={done} path={path} onArduino={() => pick('arduino')} />}
 
             {f === 'spike' && hydrated && onWedo && (

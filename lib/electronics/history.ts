@@ -13,10 +13,13 @@ import type { CircuitDoc } from './board'
  * steps of the history: holding a button must not fill the undo list.
  */
 export function sameLayout(a: CircuitDoc, b: CircuitDoc): boolean {
+  if (JSON.stringify(a.robot) !== JSON.stringify(b.robot)) return false
   if ((a.board ?? 'uno') !== (b.board ?? 'uno') || a.parts.length !== b.parts.length || a.wires.length !== b.wires.length) return false
   for (let i = 0; i < a.parts.length; i++) {
     const p = a.parts[i]
     const q = b.parts[i]
+    if (p.props.unmounted !== q.props.unmounted || p.props.reversed !== q.props.reversed) return false
+    if (p.props.wheelMm !== q.props.wheelMm || p.props.leftDrive !== q.props.leftDrive || p.props.facing !== q.props.facing) return false
     if (p.id !== q.id || p.type !== q.type || p.x !== q.x || p.y !== q.y || p.rot !== q.rot || p.props.color !== q.props.color || p.props.ohms !== q.props.ohms)
       return false
   }

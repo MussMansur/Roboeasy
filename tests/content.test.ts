@@ -55,8 +55,14 @@ const DIR = path.join(__dirname, '..', 'content', 'learn', 'lessons')
 const files = fs.readdirSync(DIR).filter((f) => f.endsWith('.json'))
 
 describe('course map', () => {
-  it('has 19 tracks (4 WeDo 2.0, 5 electronics + 10 more) with unique ids and known prerequisites', () => {
-    expect(COURSE.tracks).toHaveLength(19)
+  it('has 29 tracks including 10 MATRIX modules with unique ids and known prerequisites', () => {
+    expect(COURSE.tracks).toHaveLength(29)
+    const matrix = COURSE.tracks.filter(t => t.family === 'matrix')
+    expect(matrix).toHaveLength(10)
+    for (const track of matrix) {
+      expect(track.units).toHaveLength(4)
+      for (const unit of track.units) expect(unit.lessons).toHaveLength(5)
+    }
     const ids = COURSE.tracks.flatMap((t) => [t.id, ...t.units.map((u) => u.id), ...t.units.flatMap((u) => u.lessons.map((l) => l.id))])
     expect(new Set(ids).size).toBe(ids.length)
     const tracks = new Set(COURSE.tracks.map((t) => t.id))
@@ -145,7 +151,7 @@ const familyOf = (trackId: string) => COURSE.tracks.find((t) => t.id === trackId
 
 describe('WeDo and SPIKE stay apart', () => {
   it('every track has a family; WeDo tracks come first and lean only on WeDo', () => {
-    for (const t of COURSE.tracks) expect(['spike', 'wedo', 'general', 'arduino', 'esp32'], t.id).toContain(t.family)
+    for (const t of COURSE.tracks) expect(['spike', 'wedo', 'general', 'arduino', 'esp32', 'matrix'], t.id).toContain(t.family)
     // The electronics tracks build only on each other.
     for (const t of COURSE.tracks.filter((x) => x.family === 'arduino' || x.family === 'esp32'))
       for (const p of t.prerequisites) expect(['arduino', 'esp32'], `${t.id} → ${p}`).toContain(familyOf(p))

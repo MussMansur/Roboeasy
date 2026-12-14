@@ -38,7 +38,7 @@ export function TrackMap({ trackId, lang, app, testUnits }: { trackId: string; l
 
   return (
     <div className="container grid gap-8 py-8 md:py-12">
-      <Link href={wedo ? `/${lang}/learn?family=wedo` : `/${lang}/learn`} className={buttonVariants({ variant: 'ghost', size: 'sm', className: 'justify-self-start' })}>
+      <Link href={track.family === 'matrix' ? `/${lang}/learn?family=matrix` : wedo ? `/${lang}/learn?family=wedo` : `/${lang}/learn`} className={buttonVariants({ variant: 'ghost', size: 'sm', className: 'justify-self-start' })}>
         <ArrowLeft aria-hidden="true" />
         {wedo ? app.wedo.allTracks : app.track.all}
       </Link>
