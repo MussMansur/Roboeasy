@@ -256,7 +256,7 @@ const DEFS: (Achievement & { earned: (c: Ctx) => boolean })[] = [
     icon: 'star',
     hidden: false,
     title: { ru: 'WeDo пройден', kk: 'WeDo өтілді', en: 'WeDo complete' },
-    description: { ru: 'Пройди все уроки WeDo 2.0.', kk: 'WeDo 2.0-дің барлық сабағын өт.', en: 'Finish every WeDo 2.0 lesson.' },
+    description: { ru: 'Пройди все уроки основного маршрута WeDo 2.0.', kk: 'WeDo 2.0 негізгі бағытының барлық сабағын өт.', en: 'Finish every lesson of the main WeDo 2.0 route.' },
     earned: (c) => wedoFinished(c),
   },
   {

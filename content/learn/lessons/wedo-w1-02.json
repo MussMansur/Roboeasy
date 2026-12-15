@@ -1,0 +1,301 @@
+{
+  "id": "wedo-w1-02",
+  "track": "wedo-lab-w1",
+  "unit": "wedo-lab-w1-explore",
+  "minutes": 6,
+  "practiceMinutes": 12,
+  "skills": [
+    "wedo-mechanics",
+    "motion"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Колесо с ручкой",
+    "kk": "Тұтқалы доңғалақ",
+    "en": "A wheel with a handle"
+  },
+  "goal": {
+    "ru": "Колесо делает ровно 3 оборота и останавливается.",
+    "kk": "Доңғалақ дәл 3 айналым жасап, тоқтайды.",
+    "en": "The wheel makes exactly 3 turns and stops."
+  },
+  "summary": {
+    "ru": "Мотор останавливается не сразу: колесо ещё немного докручивается.",
+    "kk": "Мотор бірден тоқтамайды: доңғалақ әлі де сәл айналады.",
+    "en": "The motor does not stop at once: the wheel turns a little more."
+  },
+  "steps": [
+    {
+      "id": "coast",
+      "type": "theory",
+      "title": {
+        "ru": "Тормоз не сразу",
+        "kk": "Тежеу бірден емес",
+        "en": "It does not stop at once"
+      },
+      "body": {
+        "ru": "Ручка на колесе — как у мясорубки.\n\nБлок «мотор на … секунд» включает мотор. Потом мотор выключается, но колесо ещё **немного крутится**.\n\nПримерно: 1 секунда — 1 оборот.",
+        "kk": "Доңғалақтағы тұтқа — ет тартқыштікі сияқты.\n\n«Мотор … секунд» блогы моторды қосады. Сосын мотор сөнеді, бірақ доңғалақ әлі **сәл айналады**.\n\nШамамен: 1 секунд — 1 айналым.",
+        "en": "The handle on the wheel is like a mincer’s.\n\nThe “motor for … seconds” block turns the motor on. Then it stops, but the wheel still **turns a bit**.\n\nRoughly: 1 second — 1 turn."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "three",
+      "title": {
+        "ru": "Ровно три",
+        "kk": "Дәл үш",
+        "en": "Exactly three"
+      },
+      "task": {
+        "ru": "Поменяй время мотора: колесо должно сделать 3 оборота.",
+        "kk": "Мотор уақытын өзгерт: доңғалақ 3 айналым жасауы керек.",
+        "en": "Change the motor time: the wheel must make 3 turns."
+      },
+      "scene": {
+        "kind": "mech",
+        "mechs": [
+          {
+            "type": "crank",
+            "r": 20
+          }
+        ],
+        "duration": 6
+      },
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"motor_on_for\",\"seconds\":1}]",
+        "palette": [
+          "motor_on_for",
+          "motor_on",
+          "motor_off",
+          "motor_power",
+          "motor_direction",
+          "wait",
+          "repeat",
+          "display",
+          "sound",
+          "light"
+        ]
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "cycles1",
+          "eq": 3,
+          "fail": {
+            "ru": "Полных оборотов не 3.",
+            "kk": "Толық айналым 3 емес.",
+            "en": "Not 3 full turns."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "turns1",
+          "max": 3.5,
+          "fail": {
+            "ru": "Колесо ушло далеко за третий оборот.",
+            "kk": "Доңғалақ үшінші айналымнан әрі кетті.",
+            "en": "The wheel went far past the third turn."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сейчас мотор работает 1 секунду.",
+          "kk": "Қазір мотор 1 секунд жұмыс істейді.",
+          "en": "Now the motor runs 1 second."
+        },
+        {
+          "ru": "Нужно примерно в 3 раза дольше.",
+          "kk": "Шамамен 3 есе ұзағырақ керек.",
+          "en": "You need about 3 times longer."
+        },
+        {
+          "ru": "Попробуй 3 секунды.",
+          "kk": "3 секунд байқап көр.",
+          "en": "Try 3 seconds."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"motor_on_for\",\"seconds\":3}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"motor_on_for\",\"seconds\":3}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"motor_on_for\",\"seconds\":4}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"motor_on_for\",\"seconds\":4}]"
+          }
+        ],
+        "why": {
+          "ru": "4 секунды — колесо сделало 4 оборота.",
+          "kk": "4 секунд — доңғалақ 4 айналым жасады.",
+          "en": "4 seconds — the wheel made 4 turns."
+        }
+      },
+      "skill": "wedo-mechanics",
+      "predict": {
+        "label": {
+          "ru": "Сколько оборотов сделает колесо за 1 секунду?",
+          "kk": "Дөңгелек 1 секундта неше айналады?",
+          "en": "How many turns will the wheel make in 1 second?"
+        },
+        "compare": "turns1"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "handle-top",
+      "mode": "transfer",
+      "title": {
+        "ru": "Ручка наверху",
+        "kk": "Тұтқа жоғарыда",
+        "en": "Handle at the top"
+      },
+      "task": {
+        "ru": "Сколько раз ручка была наверху?",
+        "kk": "Тұтқа неше рет жоғарыда болды?",
+        "en": "How many times was the handle at the top?"
+      },
+      "scene": {
+        "kind": "mech",
+        "mechs": [
+          {
+            "type": "crank",
+            "r": 20
+          }
+        ],
+        "duration": 6
+      },
+      "variants": [
+        {
+          "mechs": [
+            {
+              "type": "crank",
+              "r": 20,
+              "ratio": 1
+            }
+          ]
+        },
+        {
+          "mechs": [
+            {
+              "type": "crank",
+              "r": 20,
+              "ratio": 2
+            }
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Прямо на моторе",
+          "kk": "Тікелей моторда",
+          "en": "Right on the motor"
+        },
+        {
+          "ru": "Через шестерню",
+          "kk": "Тісті доңғалақ арқылы",
+          "en": "Through a gear"
+        }
+      ],
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"motor_on_for\",\"seconds\":3}]",
+        "palette": [
+          "motor_on_for",
+          "motor_on",
+          "motor_off",
+          "motor_power",
+          "motor_direction",
+          "wait",
+          "repeat",
+          "display",
+          "sound",
+          "light"
+        ]
+      },
+      "answers": [
+        {
+          "key": "tops",
+          "kind": "number",
+          "label": {
+            "ru": "Раз наверху",
+            "kk": "Жоғарыда рет",
+            "en": "Times at the top"
+          },
+          "unit": ""
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "tops",
+          "truth": "raises1"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Смотри ленту событий: «крайнее положение».",
+          "kk": "Оқиғалар таспасына қара: «шеткі қалып».",
+          "en": "Look at the event list: “end position”."
+        },
+        {
+          "ru": "Через шестерню колесо крутится быстрее.",
+          "kk": "Тісті доңғалақ арқылы доңғалақ жылдамырақ айналады.",
+          "en": "Through the gear the wheel turns faster."
+        },
+        {
+          "ru": "Ответы в опытах разные.",
+          "kk": "Тәжірибелердегі жауаптар әртүрлі.",
+          "en": "The answers differ."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"motor_on_for\",\"seconds\":3}]"
+        },
+        "answers": {
+          "0:tops": 4,
+          "1:tops": 7
+        },
+        "history": [
+          {
+            "program": "[{\"op\":\"motor_on_for\",\"seconds\":3}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"motor_on_for\",\"seconds\":3}]"
+        },
+        "answers": {
+          "0:tops": 3,
+          "1:tops": 3
+        },
+        "history": [
+          {
+            "program": "[{\"op\":\"motor_on_for\",\"seconds\":3}]"
+          }
+        ],
+        "why": {
+          "ru": "Взято время мотора, а не счёт.",
+          "kk": "Санау емес, мотор уақыты алынған.",
+          "en": "The motor time was taken, not the count."
+        }
+      },
+      "skill": "wedo-mechanics"
+    }
+  ]
+}

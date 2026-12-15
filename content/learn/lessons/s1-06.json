@@ -1,0 +1,336 @@
+{
+  "id": "s1-06",
+  "track": "spike-lab-s1",
+  "unit": "spike-lab-s1-experiment",
+  "minutes": 12,
+  "practiceMinutes": 15,
+  "skills": [
+    "calibration"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Пропущенный отсчёт",
+    "kk": "Өткізілген өлшем",
+    "en": "A missed sample"
+  },
+  "goal": {
+    "ru": "Найти момент пропуска на записи с точностью до интервала и не спутать его с остановкой.",
+    "kk": "Жазбадағы өткізу сәтін аралық дәлдігімен тауып, оны тоқтаумен шатастырмау.",
+    "en": "Find when a sample was lost, to within one interval, and not mistake it for a stop."
+  },
+  "summary": {
+    "ru": "Пропуск — это дыра в данных, а не ноль. Ноль — это измерение, дыра — его отсутствие.",
+    "kk": "Өткізу — деректердегі тесік, нөл емес. Нөл — өлшем, тесік — оның жоқтығы.",
+    "en": "A gap is a hole in the data, not a zero. Zero is a measurement, a hole is the lack of one."
+  },
+  "steps": [
+    {
+      "id": "story",
+      "type": "theory",
+      "title": {
+        "ru": "Дыра в записи",
+        "kk": "Жазбадағы тесік",
+        "en": "A hole in the record"
+      },
+      "body": {
+        "ru": "Иногда прибор не успевает записать отсчёт: провод дёрнулся, память занята. На графике остаётся **разрыв**.\n\nРазрыв нельзя читать как ноль: тележка в этот момент ехала. Если интервал 0,1 с, то момент пропуска известен с точностью **±0,1 с**.\n\nЦель: найти время пропуска.",
+        "kk": "Кейде аспап өлшемді жазып үлгермейді: сым жұлқынды, жад бос емес. Графикте **үзіліс** қалады.\n\nҮзілісті нөл деп оқуға болмайды: арбаша сол сәтте жүріп келе жатты. Аралық 0,1 с болса, өткізу сәті **±0,1 с** дәлдікпен белгілі.\n\nМақсат: өткізу уақытын табу.",
+        "en": "Sometimes the instrument misses a sample: a cable jerked, the memory was busy. The graph has a **gap**.\n\nDo not read a gap as zero: the cart was moving. With a 0.1 s interval the moment of the gap is known to **±0.1 s**.\n\nGoal: find the time of the gap."
+      }
+    },
+    {
+      "id": "predict",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "На графике скорости в одном месте нет точки. Что это значит?",
+        "kk": "Жылдамдық графигінде бір жерде нүкте жоқ. Бұл нені білдіреді?",
+        "en": "One point is missing on the speed graph. What does it mean?"
+      },
+      "options": [
+        {
+          "ru": "тележка стояла",
+          "kk": "арбаша тұрды",
+          "en": "the cart stood"
+        },
+        {
+          "ru": "отсчёт потерян",
+          "kk": "өлшем жоғалды",
+          "en": "a sample was lost"
+        },
+        {
+          "ru": "скорость была ноль",
+          "kk": "жылдамдық нөл болды",
+          "en": "the speed was zero"
+        }
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "ru": "Отсутствие точки — это потеря данных, а не остановка.",
+        "kk": "Нүктенің жоқтығы — деректің жоғалуы, тоқтау емес.",
+        "en": "A missing point is lost data, not a stop."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "find-gap",
+      "title": {
+        "ru": "Где пропуск?",
+        "kk": "Өткізу қайда?",
+        "en": "Where is the gap?"
+      },
+      "task": {
+        "ru": "Найди на записи момент, где потерян отсчёт, и запиши его время.",
+        "kk": "Жазбадан өлшем жоғалған сәтті тауып, уақытын жаз.",
+        "en": "Find the moment where a sample was lost and write its time."
+      },
+      "scene": {
+        "kind": "trace",
+        "profile": [
+          {
+            "d": 0.5,
+            "v": 18
+          },
+          {
+            "d": 3,
+            "v": 18
+          },
+          {
+            "d": 0.6,
+            "v": 0
+          },
+          {
+            "d": 0.6,
+            "v": 0
+          }
+        ],
+        "sampleMs": 100,
+        "drops": [
+          2
+        ],
+        "track": 80
+      },
+      "answers": [
+        {
+          "key": "gap",
+          "kind": "number",
+          "label": {
+            "ru": "Время пропуска",
+            "kk": "Өткізу уақыты",
+            "en": "Time of the gap"
+          },
+          "unit": "s"
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "gap",
+          "truth": "gap",
+          "tol": 0.1
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Включи «Таблица»: там пропуск виден как пустая клетка.",
+          "kk": "«Кесте»-ні қос: онда өткізу бос ұяшық болып көрінеді.",
+          "en": "Switch to “Table”: a gap shows as an empty cell."
+        },
+        {
+          "ru": "Стоянка в конце — не пропуск: там точки есть, просто ноль.",
+          "kk": "Соңындағы тұрақ — өткізу емес: онда нүктелер бар, тек нөл.",
+          "en": "The stop at the end is not a gap: points are there, just zero."
+        },
+        {
+          "ru": "Ищи разрыв линии посередине заезда, около 2 с.",
+          "kk": "Жүрістің ортасынан, шамамен 2 с маңынан сызықтың үзілісін ізде.",
+          "en": "Look for a break in the line mid-run, near 2 s."
+        }
+      ],
+      "reference": {
+        "config": {},
+        "answers": {
+          "0:gap": 2
+        },
+        "history": [
+          {}
+        ]
+      },
+      "wrong": {
+        "config": {},
+        "answers": {
+          "0:gap": 4.1
+        },
+        "history": [
+          {}
+        ],
+        "why": {
+          "ru": "Указан момент остановки вместо пропуска.",
+          "kk": "Өткізудің орнына тоқтау сәті көрсетілген.",
+          "en": "The stop was given instead of the gap."
+        }
+      },
+      "skill": "calibration"
+    },
+    {
+      "type": "lab",
+      "id": "gaps",
+      "mode": "transfer",
+      "title": {
+        "ru": "Пропуски в двух записях",
+        "kk": "Екі жазбадағы өткізулер",
+        "en": "Gaps in two records"
+      },
+      "task": {
+        "ru": "Найди пропуск в каждой записи.",
+        "kk": "Әр жазбадағы өткізуді тап.",
+        "en": "Find the gap in each record."
+      },
+      "scene": {
+        "kind": "trace",
+        "profile": [
+          {
+            "d": 0.5,
+            "v": 18
+          },
+          {
+            "d": 3,
+            "v": 18
+          },
+          {
+            "d": 0.6,
+            "v": 0
+          },
+          {
+            "d": 0.6,
+            "v": 0
+          }
+        ],
+        "sampleMs": 100,
+        "drops": [
+          1.3
+        ],
+        "track": 80
+      },
+      "variants": [
+        {
+          "drops": [
+            1.3
+          ]
+        },
+        {
+          "drops": [
+            3.1
+          ],
+          "profile": [
+            {
+              "d": 0.5,
+              "v": 10
+            },
+            {
+              "d": 1,
+              "v": 10
+            },
+            {
+              "d": 0.5,
+              "v": 0
+            },
+            {
+              "d": 0.5,
+              "v": 0
+            },
+            {
+              "d": 0.5,
+              "v": 16
+            },
+            {
+              "d": 1.5,
+              "v": 16
+            },
+            {
+              "d": 0.5,
+              "v": 0
+            }
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Запись 1",
+          "kk": "1-жазба",
+          "en": "Record 1"
+        },
+        {
+          "ru": "Запись 2",
+          "kk": "2-жазба",
+          "en": "Record 2"
+        }
+      ],
+      "answers": [
+        {
+          "key": "gap",
+          "kind": "number",
+          "label": {
+            "ru": "Время пропуска",
+            "kk": "Өткізу уақыты",
+            "en": "Time of the gap"
+          },
+          "unit": "s"
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "gap",
+          "truth": "gap",
+          "tol": 0.1
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Во второй записи есть и стоянка, и пропуск.",
+          "kk": "Екінші жазбада тұрақ та, өткізу де бар.",
+          "en": "Record 2 has both a stop and a gap."
+        },
+        {
+          "ru": "На стоянке точки лежат на нуле, у пропуска точек нет вовсе.",
+          "kk": "Тұрақта нүктелер нөлде жатады, өткізуде нүкте мүлдем жоқ.",
+          "en": "At a stop the points lie at zero; at a gap there are none."
+        },
+        {
+          "ru": "Пропуск второй записи — уже после стоянки.",
+          "kk": "Екінші жазбадағы өткізу — тұрақтан кейін.",
+          "en": "Record 2’s gap is after the stop."
+        }
+      ],
+      "reference": {
+        "config": {},
+        "answers": {
+          "0:gap": 1.3,
+          "1:gap": 3.1
+        },
+        "history": [
+          {}
+        ]
+      },
+      "wrong": {
+        "config": {},
+        "answers": {
+          "0:gap": 1.3,
+          "1:gap": 2.2
+        },
+        "history": [
+          {}
+        ],
+        "why": {
+          "ru": "Во второй записи выбрана стоянка.",
+          "kk": "Екінші жазбада тұрақ таңдалған.",
+          "en": "The stop was chosen in record 2."
+        }
+      },
+      "skill": "calibration"
+    }
+  ]
+}

@@ -1,0 +1,378 @@
+{
+  "id": "s7-04",
+  "track": "spike-lab-s7",
+  "unit": "spike-lab-s7-explore",
+  "minutes": 12,
+  "practiceMinutes": 15,
+  "skills": [
+    "sensor-force",
+    "calibration"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Проверить повторяемость измерений",
+    "kk": "Өлшеулердің қайталанғыштығын тексеру",
+    "en": "Check repeatability"
+  },
+  "goal": {
+    "ru": "По пяти постановкам одного груза найти разброс показаний (±0,03 Н).",
+    "kk": "Бір жүкті бес рет қою бойынша көрсеткіштердің шашырауын табу (±0,03 Н).",
+    "en": "From five placements of one load, find the spread of readings (±0.03 N)."
+  },
+  "summary": {
+    "ru": "Разброс = наибольшее − наименьшее. Он показывает, какой точности можно верить.",
+    "kk": "Шашырау = ең үлкен − ең кіші. Ол қандай дәлдікке сенуге болатынын көрсетеді.",
+    "en": "Spread = largest − smallest. It shows what accuracy you can trust."
+  },
+  "steps": [
+    {
+      "id": "repeat",
+      "type": "theory",
+      "title": {
+        "ru": "Пять раз одно и то же",
+        "kk": "Бес рет бір нәрсе",
+        "en": "Five times the same"
+      },
+      "body": {
+        "ru": "Груз каждый раз ложится чуть иначе. Значит, показания немного разные.\n\n**Разброс = max − min** (Н).\n\nПример: 0,96; 1,02; 0,99; 0,94; 1,00 Н → 1,02 − 0,94 = 0,08 Н. Разница меньше 0,08 Н между двумя предметами — не доказательство.",
+        "kk": "Жүк әр жолы сәл басқаша жатады. Демек, көрсеткіштер сәл әртүрлі.\n\n**Шашырау = max − min** (Н).\n\nМысал: 0,96; 1,02; 0,99; 0,94; 1,00 Н → 1,02 − 0,94 = 0,08 Н. Екі зат арасындағы 0,08 Н-нан аз айырма — дәлел емес.",
+        "en": "The load lands a little differently each time. So the readings differ slightly.\n\n**Spread = max − min** (N).\n\nExample: 0.96; 1.02; 0.99; 0.94; 1.00 N → 1.02 − 0.94 = 0.08 N. A difference under 0.08 N between two objects proves nothing."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "spread",
+      "mode": "experiment",
+      "title": {
+        "ru": "Пять постановок",
+        "kk": "Бес қою",
+        "en": "Five placements"
+      },
+      "task": {
+        "ru": "Груз 100 г ставят пять раз. По графику силы найди разброс показаний в ньютонах.",
+        "kk": "100 г жүк бес рет қойылады. Күш графигі бойынша көрсеткіштер шашырауын ньютонмен тап.",
+        "en": "A 100 g load is placed five times. From the force graph find the spread in newtons."
+      },
+      "scene": {
+        "kind": "grip",
+        "mode": "scale",
+        "duration": 8,
+        "loads": [
+          [
+            0.5,
+            100
+          ],
+          [
+            1.5,
+            0
+          ],
+          [
+            2,
+            100
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            3.5,
+            100
+          ],
+          [
+            4.5,
+            0
+          ],
+          [
+            5,
+            100
+          ],
+          [
+            6,
+            0
+          ],
+          [
+            6.5,
+            100
+          ],
+          [
+            7.5,
+            0
+          ]
+        ],
+        "place": 0.05,
+        "sensor": {
+          "noise": 0.003
+        }
+      },
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    while True:\n        light_matrix.write(str(force_sensor.force(port.B)))\n        await runloop.sleep_ms(100)\n\nrunloop.run(main())\n"
+      },
+      "answers": [
+        {
+          "key": "n",
+          "kind": "number",
+          "label": {
+            "ru": "Разброс",
+            "kk": "Шашырау",
+            "en": "Spread"
+          },
+          "unit": "N"
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "n",
+          "truth": "spread",
+          "tol": 0.03
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Смотри на пять «полочек» графика.",
+          "kk": "Графиктің бес «сөресіне» қара.",
+          "en": "Look at the five plateaus."
+        },
+        {
+          "ru": "Найди самую высокую и самую низкую.",
+          "kk": "Ең биігін және ең төменін тап.",
+          "en": "Find the highest and lowest."
+        },
+        {
+          "ru": "Вычти: max − min.",
+          "kk": "Шегер: max − min.",
+          "en": "Subtract: max − min."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    while True:\n        light_matrix.write(str(force_sensor.force(port.B)))\n        await runloop.sleep_ms(100)\n\nrunloop.run(main())\n"
+        },
+        "answers": {
+          "0:n": 0.15
+        },
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    while True:\n        light_matrix.write(str(force_sensor.force(port.B)))\n        await runloop.sleep_ms(100)\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    while True:\n        light_matrix.write(str(force_sensor.force(port.B)))\n        await runloop.sleep_ms(100)\n\nrunloop.run(main())\n"
+        },
+        "answers": {
+          "0:n": 0
+        },
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    while True:\n        light_matrix.write(str(force_sensor.force(port.B)))\n        await runloop.sleep_ms(100)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Показания не одинаковые — разброс не ноль.",
+          "kk": "Көрсеткіштер бірдей емес — шашырау нөл емес.",
+          "en": "The readings are not equal — the spread is not zero."
+        }
+      },
+      "skill": "calibration"
+    },
+    {
+      "type": "lab",
+      "id": "spread2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Аккуратно и небрежно",
+        "kk": "Ұқыпты және салақ",
+        "en": "Careful and careless"
+      },
+      "task": {
+        "ru": "Один раз груз ставят аккуратно, другой — небрежно. Найди разброс в каждом опыте.",
+        "kk": "Бір рет жүкті ұқыпты, бір рет салақ қояды. Әр тәжірибеде шашырауды тап.",
+        "en": "Once the load is placed carefully, once carelessly. Find the spread in each run."
+      },
+      "scene": {
+        "kind": "grip",
+        "mode": "scale",
+        "duration": 8,
+        "loads": [
+          [
+            0.5,
+            100
+          ],
+          [
+            1.5,
+            0
+          ],
+          [
+            2,
+            100
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            3.5,
+            100
+          ],
+          [
+            4.5,
+            0
+          ],
+          [
+            5,
+            100
+          ],
+          [
+            6,
+            0
+          ],
+          [
+            6.5,
+            100
+          ],
+          [
+            7.5,
+            0
+          ]
+        ],
+        "sensor": {
+          "noise": 0.003
+        }
+      },
+      "variants": [
+        {
+          "place": 0.02
+        },
+        {
+          "place": 0.12
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Аккуратно",
+          "kk": "Ұқыпты",
+          "en": "Careful"
+        },
+        {
+          "ru": "Небрежно",
+          "kk": "Салақ",
+          "en": "Careless"
+        }
+      ],
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    while True:\n        light_matrix.write(str(force_sensor.force(port.B)))\n        await runloop.sleep_ms(100)\n\nrunloop.run(main())\n"
+      },
+      "answers": [
+        {
+          "key": "n",
+          "kind": "number",
+          "label": {
+            "ru": "Разброс",
+            "kk": "Шашырау",
+            "en": "Spread"
+          },
+          "unit": "N"
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "n",
+          "truth": "spread",
+          "tol": 0.03
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Каждый опыт отдельно.",
+          "kk": "Әр тәжірибе бөлек.",
+          "en": "Each run separately."
+        },
+        {
+          "ru": "max − min.",
+          "kk": "max − min.",
+          "en": "max − min."
+        },
+        {
+          "ru": "Небрежно — больше.",
+          "kk": "Салақ — көбірек.",
+          "en": "Careless — larger."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    while True:\n        light_matrix.write(str(force_sensor.force(port.B)))\n        await runloop.sleep_ms(100)\n\nrunloop.run(main())\n"
+        },
+        "answers": {
+          "0:n": 0.05,
+          "1:n": 0.26
+        },
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    while True:\n        light_matrix.write(str(force_sensor.force(port.B)))\n        await runloop.sleep_ms(100)\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    while True:\n        light_matrix.write(str(force_sensor.force(port.B)))\n        await runloop.sleep_ms(100)\n\nrunloop.run(main())\n"
+        },
+        "answers": {
+          "0:n": 0.98,
+          "1:n": 0.98
+        },
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    while True:\n        light_matrix.write(str(force_sensor.force(port.B)))\n        await runloop.sleep_ms(100)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Записана сила, а не разброс.",
+          "kk": "Шашырау емес, күш жазылған.",
+          "en": "The force was written, not the spread."
+        }
+      },
+      "skill": "calibration"
+    },
+    {
+      "id": "mini-test",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Мини-тест: разброс 0,1 Н. Предмет A показал 1,95 Н, B — 2,00 Н. Вывод?",
+        "kk": "Шағын тест: шашырау 0,1 Н. A заты 1,95 Н, B — 2,00 Н көрсетті. Қорытынды?",
+        "en": "Mini-test: the spread is 0.1 N. Object A read 1.95 N, B 2.00 N. Conclusion?"
+      },
+      "options": [
+        {
+          "ru": "различие не доказано",
+          "kk": "айырма дәлелденбеген",
+          "en": "no proven difference"
+        },
+        {
+          "ru": "B тяжелее",
+          "kk": "B ауырырақ",
+          "en": "B is heavier"
+        },
+        {
+          "ru": "A тяжелее",
+          "kk": "A ауырырақ",
+          "en": "A is heavier"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "0,05 Н меньше разброса 0,1 Н.",
+        "kk": "0,05 Н 0,1 Н шашыраудан аз.",
+        "en": "0.05 N is less than the 0.1 N spread."
+      },
+      "skill": "calibration"
+    }
+  ]
+}

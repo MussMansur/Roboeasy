@@ -1,0 +1,233 @@
+{
+  "id": "s3-09",
+  "track": "spike-lab-s3",
+  "unit": "spike-lab-s3-apply",
+  "minutes": 13,
+  "practiceMinutes": 15,
+  "skills": [
+    "motion"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Энергия и квадрат скорости",
+    "kk": "Энергия және жылдамдық квадраты",
+    "en": "Energy and speed squared"
+  },
+  "goal": {
+    "ru": "Вычислить кинетическую энергию внизу рампы и предсказать скорость при другой высоте с ошибкой не больше 0,1 м/с.",
+    "kk": "Рампа астындағы кинетикалық энергияны есептеп, басқа биіктіктегі жылдамдықты 0,1 м/с-тан аспайтын қатемен болжау.",
+    "en": "Compute kinetic energy at the ramp bottom and predict the speed for another height within 0.1 m/s."
+  },
+  "summary": {
+    "ru": "Eк = m·v²/2. Высота вчетверо больше — энергия вчетверо, а скорость только вдвое.",
+    "kk": "Eк = m·v²/2. Биіктік төрт есе көп — энергия төрт есе, ал жылдамдық тек екі есе.",
+    "en": "Ek = m·v²/2. Four times the height gives four times the energy, but only twice the speed."
+  },
+  "steps": [
+    {
+      "id": "kinetic",
+      "type": "theory",
+      "title": {
+        "ru": "Скорость в квадрате",
+        "kk": "Жылдамдық квадраты",
+        "en": "Speed squared"
+      },
+      "body": {
+        "ru": "Кинетическая энергия **Eк = m·v²/2** (Дж), m в кг, v в м/с.\n\nНа рампе m·g·h превращается в m·v²/2 (минус небольшие потери), поэтому v ≈ √(2·g·h).\n\nПример: m = 0,5 кг, v = 1,94 м/с: Eк = 0,5 · 1,94² / 2 = 0,94 Дж.\n\nВысота ×4 → энергия ×4 → скорость ×√4 = ×2.",
+        "kk": "Кинетикалық энергия **Eк = m·v²/2** (Дж), m кг-мен, v м/с-пен.\n\nРампада m·g·h m·v²/2-ге айналады (аз шығынды алып тастағанда), сондықтан v ≈ √(2·g·h).\n\nМысал: m = 0,5 кг, v = 1,94 м/с: Eк = 0,5 · 1,94² / 2 = 0,94 Дж.\n\nБиіктік ×4 → энергия ×4 → жылдамдық ×√4 = ×2.",
+        "en": "Kinetic energy **Ek = m·v²/2** (J), m in kg, v in m/s.\n\nOn the ramp m·g·h turns into m·v²/2 (minus small losses), so v ≈ √(2·g·h).\n\nExample: m = 0.5 kg, v = 1.94 m/s: Ek = 0.5 · 1.94² / 2 = 0.94 J.\n\nHeight ×4 → energy ×4 → speed ×√4 = ×2."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "ek",
+      "title": {
+        "ru": "Энергия внизу",
+        "kk": "Төмендегі энергия",
+        "en": "Energy at the bottom"
+      },
+      "task": {
+        "ru": "Тележка 0,5 кг скатывается с высоты 0,2 м. Вычисли её кинетическую энергию внизу.",
+        "kk": "0,5 кг арбаша 0,2 м биіктіктен сырғанайды. Оның төмендегі кинетикалық энергиясын есепте.",
+        "en": "A 0.5 kg cart rolls down from 0.2 m. Compute its kinetic energy at the bottom."
+      },
+      "scene": {
+        "kind": "cart",
+        "mode": "ramp",
+        "h": 0.2,
+        "slope": 20,
+        "crr": 0.02,
+        "m": 0.5,
+        "duration": 4
+      },
+      "answers": [
+        {
+          "key": "ek",
+          "kind": "number",
+          "label": {
+            "ru": "Кинетическая энергия",
+            "kk": "Кинетикалық энергия",
+            "en": "Kinetic energy"
+          },
+          "unit": "J"
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "ek",
+          "truth": "ek",
+          "rel": 0.06
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Скорость внизу есть в результатах.",
+          "kk": "Төмендегі жылдамдық нәтижелерде бар.",
+          "en": "The bottom speed is in the results."
+        },
+        {
+          "ru": "Возведи скорость в квадрат.",
+          "kk": "Жылдамдықты квадраттап шығар.",
+          "en": "Square the speed."
+        },
+        {
+          "ru": "0,5 · v² / 2.",
+          "kk": "0,5 · v² / 2.",
+          "en": "0.5 · v² / 2."
+        }
+      ],
+      "reference": {
+        "config": {},
+        "answers": {
+          "0:ek": 0.937
+        },
+        "history": [
+          {}
+        ]
+      },
+      "wrong": {
+        "config": {},
+        "answers": {
+          "0:ek": 0.49
+        },
+        "history": [
+          {}
+        ],
+        "why": {
+          "ru": "Посчитано m·v/2 — скорость не в квадрате.",
+          "kk": "m·v/2 есептелген — жылдамдық квадратта емес.",
+          "en": "m·v/2 was computed — speed not squared."
+        }
+      },
+      "skill": "motion"
+    },
+    {
+      "type": "lab",
+      "id": "speeds",
+      "mode": "transfer",
+      "title": {
+        "ru": "Ниже и выше",
+        "kk": "Төмен және жоғары",
+        "en": "Lower and higher"
+      },
+      "task": {
+        "ru": "С высоты 0,2 м скорость была 1,94 м/с. Предскажи скорость внизу для двух других высот, потом проверь.",
+        "kk": "0,2 м биіктіктен жылдамдық 1,94 м/с болды. Басқа екі биіктік үшін төмендегі жылдамдықты болжап, тексер.",
+        "en": "From 0.2 m the speed was 1.94 m/s. Predict the bottom speed for two other heights, then check."
+      },
+      "scene": {
+        "kind": "cart",
+        "mode": "ramp",
+        "h": 0.2,
+        "slope": 20,
+        "crr": 0.02,
+        "m": 0.5,
+        "duration": 4
+      },
+      "variants": [
+        {
+          "h": 0.1
+        },
+        {
+          "h": 0.4
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "h = 0,1 м",
+          "kk": "h = 0,1 м",
+          "en": "h = 0.1 m"
+        },
+        {
+          "ru": "h = 0,4 м",
+          "kk": "h = 0,4 м",
+          "en": "h = 0.4 m"
+        }
+      ],
+      "answers": [
+        {
+          "key": "v",
+          "kind": "number",
+          "label": {
+            "ru": "Скорость внизу",
+            "kk": "Төмендегі жылдамдық",
+            "en": "Bottom speed"
+          },
+          "unit": "m/s"
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "v",
+          "truth": "vBottom",
+          "tol": 0.1
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Энергия пропорциональна высоте.",
+          "kk": "Энергия биіктікке пропорционал.",
+          "en": "Energy is proportional to height."
+        },
+        {
+          "ru": "Скорость пропорциональна корню из высоты.",
+          "kk": "Жылдамдық биіктіктің түбіріне пропорционал.",
+          "en": "Speed is proportional to the square root of height."
+        },
+        {
+          "ru": "1,94 / √2 и 1,94 · √2.",
+          "kk": "1,94 / √2 және 1,94 · √2.",
+          "en": "1.94 / √2 and 1.94 · √2."
+        }
+      ],
+      "reference": {
+        "config": {},
+        "answers": {
+          "0:v": 1.37,
+          "1:v": 2.73
+        },
+        "history": [
+          {}
+        ]
+      },
+      "wrong": {
+        "config": {},
+        "answers": {
+          "0:v": 0.97,
+          "1:v": 3.88
+        },
+        "history": [
+          {}
+        ],
+        "why": {
+          "ru": "Скорость изменена во столько же раз, что и высота.",
+          "kk": "Жылдамдық биіктік сияқты сонша есе өзгертілген.",
+          "en": "The speed was scaled like the height."
+        }
+      },
+      "skill": "motion"
+    }
+  ]
+}

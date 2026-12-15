@@ -22,6 +22,7 @@ const ru = {
   sim: { play: 'Запустить', pause: 'Пауза', restart: 'Сначала', speed: 'Скорость воспроизведения', time: 'Симулятор' },
   lesson: {
     minutes: '{n} мин',
+    practice: 'экран {n} мин + практикум {p} мин',
     start: 'Начать урок',
     resume: 'Продолжить урок',
     step: 'Шаг {n} из {total}',
@@ -49,6 +50,7 @@ const ru = {
       matrix: 'Практикум MATRIX',
       wedo_code: 'Задание',
       wedo_predict: 'Угадай',
+      lab: 'Опыт',
     },
     // quiz
     check: 'Проверить',
@@ -133,6 +135,7 @@ const kk: LearnText = {
   sim: { play: 'Іске қосу', pause: 'Үзіліс', restart: 'Басынан', speed: 'Ойнату жылдамдығы', time: 'Симулятор' },
   lesson: {
     minutes: '{n} мин',
+    practice: 'экранда {n} мин + практикум {p} мин',
     start: 'Сабақты бастау',
     resume: 'Сабақты жалғастыру',
     step: '{total} қадамның {n}-і',
@@ -160,6 +163,7 @@ const kk: LearnText = {
       matrix: 'MATRIX тәжірибесі',
       wedo_code: 'Тапсырма',
       wedo_predict: 'Болжа',
+      lab: 'Тәжірибе',
     },
     check: 'Тексеру',
     correct: 'Дұрыс!',
@@ -236,6 +240,7 @@ const en: LearnText = {
   sim: { play: 'Play', pause: 'Pause', restart: 'From the start', speed: 'Playback speed', time: 'Simulator' },
   lesson: {
     minutes: '{n} min',
+    practice: 'screen {n} min + hands-on {p} min',
     start: 'Start the lesson',
     resume: 'Continue the lesson',
     step: 'Step {n} of {total}',
@@ -263,6 +268,7 @@ const en: LearnText = {
       matrix: 'MATRIX lab',
       wedo_code: 'Task',
       wedo_predict: 'Predict',
+      lab: 'Experiment',
     },
     check: 'Check',
     correct: 'Correct!',

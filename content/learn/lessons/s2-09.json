@@ -1,0 +1,311 @@
+{
+  "id": "s2-09",
+  "track": "spike-lab-s2",
+  "unit": "spike-lab-s2-apply",
+  "minutes": 13,
+  "practiceMinutes": 17,
+  "skills": [
+    "gyro",
+    "python",
+    "conditions"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Допуск около горизонта",
+    "kk": "Горизонт маңындағы рұқсат",
+    "en": "A tolerance around level"
+  },
+  "goal": {
+    "ru": "Лампа зелёная на горизонтали и красная при наклоне больше 3° — верно не меньше 95% времени.",
+    "kk": "Шам көлденеңде жасыл, 3°-тан үлкен еңісте қызыл — уақыттың кемінде 95%-ында дұрыс.",
+    "en": "The lamp is green when level and red when tilted over 3° — right at least 95% of the time."
+  },
+  "summary": {
+    "ru": "Сравнивай модуль угла с допуском: abs(угол) > 3°. Ноль недостижим из-за шума.",
+    "kk": "Бұрыш модулін рұқсатпен салыстыр: abs(бұрыш) > 3°. Шу салдарынан нөлге жету мүмкін емес.",
+    "en": "Compare the angle’s size with a tolerance: abs(angle) > 3°. Exact zero never happens with noise."
+  },
+  "steps": [
+    {
+      "id": "band",
+      "type": "theory",
+      "title": {
+        "ru": "Ровно — это ±3°",
+        "kk": "Тегіс — бұл ±3°",
+        "en": "Level means ±3°"
+      },
+      "body": {
+        "ru": "Тележку слегка покачивает (±1,5°), а датчик шумит. Условие `pitch == 0` почти никогда не верно.\n\nНужен **допуск**: горизонт — это |тангаж| ≤ 3° **и** |крен| ≤ 3°.\n\nВ Python углы приходят в десятых долях градуса: 3° = `30`.",
+        "kk": "Арбаша сәл тербеледі (±1,5°), ал датчик шулайды. `pitch == 0` шарты ешқашан дерлік орындалмайды.\n\n**Рұқсат** керек: көлденең — бұл |тангаж| ≤ 3° **және** |крен| ≤ 3°.\n\nPython-да бұрыштар градустың оннан бір үлесімен келеді: 3° = `30`.",
+        "en": "The cart rocks a little (±1.5°) and the sensor is noisy. `pitch == 0` is almost never true.\n\nYou need a **tolerance**: level means |pitch| ≤ 3° **and** |roll| ≤ 3°.\n\nIn Python, angles come in tenths of a degree: 3° = `30`."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "tol",
+      "title": {
+        "ru": "Зелёный на горизонте",
+        "kk": "Көлденеңде жасыл",
+        "en": "Green when level"
+      },
+      "task": {
+        "ru": "Исправь программу: покачивание не должно зажигать красный, а склон 8° — должен.",
+        "kk": "Бағдарламаны түзет: тербелу қызылды жақпауы керек, ал 8° еңіс — жағуы керек.",
+        "en": "Fix the program: rocking must not turn red, the 8° slope must."
+      },
+      "scene": {
+        "kind": "imu",
+        "mode": "program",
+        "script": [
+          {
+            "d": 0.6
+          },
+          {
+            "d": 0.6,
+            "pitch": 1.5
+          },
+          {
+            "d": 0.6,
+            "pitch": -1.5
+          },
+          {
+            "d": 0.6,
+            "pitch": 1.2
+          },
+          {
+            "d": 0.6,
+            "pitch": 0
+          },
+          {
+            "d": 1,
+            "pitch": 8
+          },
+          {
+            "d": 1.5
+          },
+          {
+            "d": 1,
+            "pitch": 0
+          },
+          {
+            "d": 1
+          }
+        ],
+        "show": [
+          "pitch",
+          "lamp"
+        ]
+      },
+      "program": {
+        "lang": "python",
+        "start": "from hub import motion_sensor, light_matrix, light\nimport color\nimport runloop\n\ndef tilted():\n    yaw, pitch, roll = motion_sensor.tilt_angles()\n    return abs(pitch) > 0 or abs(roll) > 0\n\nasync def main():\n    shown = False\n    light.color(light.POWER, color.GREEN)\n    while True:\n        now = tilted()\n        if now != shown:\n            shown = now\n            if shown:\n                light.color(light.POWER, color.RED)\n            else:\n                light.color(light.POWER, color.GREEN)\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "lampMatch",
+          "min": 0.95,
+          "fail": {
+            "ru": "Лампа часто показывает не то.",
+            "kk": "Шам жиі басқаны көрсетеді.",
+            "en": "The lamp is often wrong."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сейчас красный горит от любого отклонения.",
+          "kk": "Қазір қызыл кез келген ауытқудан жанады.",
+          "en": "Now any deviation turns red."
+        },
+        {
+          "ru": "Сравнивай abs(pitch) с допуском.",
+          "kk": "abs(pitch)-ты рұқсатпен салыстыр.",
+          "en": "Compare abs(pitch) with a tolerance."
+        },
+        {
+          "ru": "3° — это 30 в десятых градуса.",
+          "kk": "3° — градустың оннан бірімен 30.",
+          "en": "3° is 30 in tenths of a degree."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import motion_sensor, light_matrix, light\nimport color\nimport runloop\n\ndef tilted():\n    yaw, pitch, roll = motion_sensor.tilt_angles()\n    return abs(pitch) > 30 or abs(roll) > 30\n\nasync def main():\n    shown = False\n    light.color(light.POWER, color.GREEN)\n    while True:\n        now = tilted()\n        if now != shown:\n            shown = now\n            if shown:\n                light.color(light.POWER, color.RED)\n            else:\n                light.color(light.POWER, color.GREEN)\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import motion_sensor, light_matrix, light\nimport color\nimport runloop\n\ndef tilted():\n    yaw, pitch, roll = motion_sensor.tilt_angles()\n    return abs(pitch) > 30 or abs(roll) > 30\n\nasync def main():\n    shown = False\n    light.color(light.POWER, color.GREEN)\n    while True:\n        now = tilted()\n        if now != shown:\n            shown = now\n            if shown:\n                light.color(light.POWER, color.RED)\n            else:\n                light.color(light.POWER, color.GREEN)\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import motion_sensor, light_matrix, light\nimport color\nimport runloop\n\ndef tilted():\n    yaw, pitch, roll = motion_sensor.tilt_angles()\n    return abs(pitch) > 100 or abs(roll) > 100\n\nasync def main():\n    shown = False\n    light.color(light.POWER, color.GREEN)\n    while True:\n        now = tilted()\n        if now != shown:\n            shown = now\n            if shown:\n                light.color(light.POWER, color.RED)\n            else:\n                light.color(light.POWER, color.GREEN)\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import motion_sensor, light_matrix, light\nimport color\nimport runloop\n\ndef tilted():\n    yaw, pitch, roll = motion_sensor.tilt_angles()\n    return abs(pitch) > 100 or abs(roll) > 100\n\nasync def main():\n    shown = False\n    light.color(light.POWER, color.GREEN)\n    while True:\n        now = tilted()\n        if now != shown:\n            shown = now\n            if shown:\n                light.color(light.POWER, color.RED)\n            else:\n                light.color(light.POWER, color.GREEN)\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Допуск 10° пропускает склон 8°.",
+          "kk": "10° рұқсат 8° еңісті өткізіп жібереді.",
+          "en": "A 10° tolerance misses the 8° slope."
+        }
+      },
+      "skill": "conditions",
+      "predict": {
+        "label": {
+          "ru": "Сколько ложных вспышек красного даст покачивание?",
+          "kk": "Тербелу қызылды неше рет жалған жағады?",
+          "en": "How many false red flashes will the rocking cause?"
+        },
+        "compare": "flashes"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "tol-side",
+      "mode": "transfer",
+      "title": {
+        "ru": "Вбок и вниз",
+        "kk": "Бүйірге және төмен",
+        "en": "Sideways and down"
+      },
+      "task": {
+        "ru": "Проверь лампу на боковом наклоне и спуске.",
+        "kk": "Шамды бүйір еңкеюде және түсуде тексер.",
+        "en": "Check the lamp on a side tilt and a downhill."
+      },
+      "scene": {
+        "kind": "imu",
+        "mode": "program",
+        "script": [
+          {
+            "d": 1
+          }
+        ],
+        "show": [
+          "pitch",
+          "roll",
+          "lamp"
+        ]
+      },
+      "variants": [
+        {
+          "script": [
+            {
+              "d": 1
+            },
+            {
+              "d": 1,
+              "roll": 7
+            },
+            {
+              "d": 1.5
+            },
+            {
+              "d": 1,
+              "roll": 0
+            },
+            {
+              "d": 1
+            }
+          ]
+        },
+        {
+          "script": [
+            {
+              "d": 1
+            },
+            {
+              "d": 1,
+              "pitch": -9
+            },
+            {
+              "d": 1.5
+            },
+            {
+              "d": 1,
+              "pitch": 0
+            },
+            {
+              "d": 1
+            }
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Вбок",
+          "kk": "Бүйірге",
+          "en": "Sideways"
+        },
+        {
+          "ru": "Спуск",
+          "kk": "Түсу",
+          "en": "Downhill"
+        }
+      ],
+      "program": {
+        "lang": "python",
+        "start": "from hub import motion_sensor, light_matrix, light\nimport color\nimport runloop\n\ndef tilted():\n    yaw, pitch, roll = motion_sensor.tilt_angles()\n    return abs(pitch) > 30\n\nasync def main():\n    shown = False\n    light.color(light.POWER, color.GREEN)\n    while True:\n        now = tilted()\n        if now != shown:\n            shown = now\n            if shown:\n                light.color(light.POWER, color.RED)\n            else:\n                light.color(light.POWER, color.GREEN)\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "lampMatch",
+          "min": 0.95
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Программа смотрит только на тангаж.",
+          "kk": "Бағдарлама тек тангажға қарайды.",
+          "en": "The program looks at pitch only."
+        },
+        {
+          "ru": "Боковой наклон — это крен.",
+          "kk": "Бүйір еңкею — бұл крен.",
+          "en": "A side tilt is roll."
+        },
+        {
+          "ru": "Добавь: or abs(roll) > 30.",
+          "kk": "Қос: or abs(roll) > 30.",
+          "en": "Add: or abs(roll) > 30."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import motion_sensor, light_matrix, light\nimport color\nimport runloop\n\ndef tilted():\n    yaw, pitch, roll = motion_sensor.tilt_angles()\n    return abs(pitch) > 30 or abs(roll) > 30\n\nasync def main():\n    shown = False\n    light.color(light.POWER, color.GREEN)\n    while True:\n        now = tilted()\n        if now != shown:\n            shown = now\n            if shown:\n                light.color(light.POWER, color.RED)\n            else:\n                light.color(light.POWER, color.GREEN)\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import motion_sensor, light_matrix, light\nimport color\nimport runloop\n\ndef tilted():\n    yaw, pitch, roll = motion_sensor.tilt_angles()\n    return abs(pitch) > 30 or abs(roll) > 30\n\nasync def main():\n    shown = False\n    light.color(light.POWER, color.GREEN)\n    while True:\n        now = tilted()\n        if now != shown:\n            shown = now\n            if shown:\n                light.color(light.POWER, color.RED)\n            else:\n                light.color(light.POWER, color.GREEN)\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import motion_sensor, light_matrix, light\nimport color\nimport runloop\n\ndef tilted():\n    yaw, pitch, roll = motion_sensor.tilt_angles()\n    return abs(pitch) > 30\n\nasync def main():\n    shown = False\n    light.color(light.POWER, color.GREEN)\n    while True:\n        now = tilted()\n        if now != shown:\n            shown = now\n            if shown:\n                light.color(light.POWER, color.RED)\n            else:\n                light.color(light.POWER, color.GREEN)\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import motion_sensor, light_matrix, light\nimport color\nimport runloop\n\ndef tilted():\n    yaw, pitch, roll = motion_sensor.tilt_angles()\n    return abs(pitch) > 30\n\nasync def main():\n    shown = False\n    light.color(light.POWER, color.GREEN)\n    while True:\n        now = tilted()\n        if now != shown:\n            shown = now\n            if shown:\n                light.color(light.POWER, color.RED)\n            else:\n                light.color(light.POWER, color.GREEN)\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Крен не проверяется — боковой наклон не замечен.",
+          "kk": "Крен тексерілмейді — бүйір еңкею байқалмаған.",
+          "en": "Roll is not checked — the side tilt is missed."
+        }
+      },
+      "skill": "gyro"
+    }
+  ]
+}

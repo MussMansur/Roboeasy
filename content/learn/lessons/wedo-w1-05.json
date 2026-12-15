@@ -1,0 +1,323 @@
+{
+  "id": "wedo-w1-05",
+  "track": "wedo-lab-w1",
+  "unit": "wedo-lab-w1-experiment",
+  "minutes": 6,
+  "practiceMinutes": 12,
+  "skills": [
+    "wedo-mechanics"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Ползунок",
+    "kk": "Жүгіртпе",
+    "en": "The slider"
+  },
+  "goal": {
+    "ru": "Измерить ход ползунка в сантиметрах.",
+    "kk": "Жүгіртпенің жүрісін сантиметрмен өлшеу.",
+    "en": "Measure the slider’s stroke in centimetres."
+  },
+  "summary": {
+    "ru": "Ход ползунка в два раза больше смещения ручки.",
+    "kk": "Жүгіртпенің жүрісі тұтқа ығысуынан екі есе үлкен.",
+    "en": "The slider’s stroke is twice the pin offset."
+  },
+  "steps": [
+    {
+      "id": "slide",
+      "type": "theory",
+      "title": {
+        "ru": "Туда-обратно по прямой",
+        "kk": "Түзу бойымен ары-бері",
+        "en": "Back and forth in a line"
+      },
+      "body": {
+        "ru": "Ползунок ездит по прямой: вперёд и назад, как насос.\n\nРучка на 2 см от центра — ползунок ходит на **4 см**.\n\nХод = 2 × смещение.",
+        "kk": "Жүгіртпе түзу бойымен жүреді: алға және артқа, сорғы сияқты.\n\nТұтқа ортадан 2 см — жүгіртпе **4 см** жүреді.\n\nЖүріс = 2 × ығысу.",
+        "en": "A slider moves in a line: forward and back, like a pump.\n\nPin 2 cm from the centre — the slider travels **4 cm**.\n\nStroke = 2 × offset."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "stroke",
+      "title": {
+        "ru": "Ход ползунка",
+        "kk": "Жүгіртпе жүрісі",
+        "en": "Slider stroke"
+      },
+      "task": {
+        "ru": "Выбери смещение, запусти и запиши ход ползунка в сантиметрах.",
+        "kk": "Ығысуды таңда, іске қос және жүгіртпе жүрісін сантиметрмен жаз.",
+        "en": "Pick an offset, run, and write the stroke in centimetres."
+      },
+      "scene": {
+        "kind": "mech",
+        "mechs": [
+          {
+            "type": "slider",
+            "r": 20,
+            "rod": 90,
+            "guide": 200
+          }
+        ],
+        "duration": 4
+      },
+      "controls": [
+        {
+          "key": "r",
+          "kind": "range",
+          "label": {
+            "ru": "Где ручка (смещение)",
+            "kk": "Тұтқа қайда (ығысу)",
+            "en": "Where the pin is (offset)"
+          },
+          "min": 10,
+          "max": 40,
+          "step": 5,
+          "unit": "mm"
+        }
+      ],
+      "start": {
+        "r": 20
+      },
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"motor_on_for\",\"seconds\":2}]",
+        "palette": [
+          "motor_on_for",
+          "motor_on",
+          "motor_off",
+          "motor_power",
+          "motor_direction",
+          "wait",
+          "repeat",
+          "display",
+          "sound",
+          "light"
+        ]
+      },
+      "answers": [
+        {
+          "key": "cm",
+          "kind": "number",
+          "label": {
+            "ru": "Ход",
+            "kk": "Жүріс",
+            "en": "Stroke"
+          },
+          "unit": "cm"
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "cm",
+          "truth": "strokeCm",
+          "tol": 0.3
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Посмотри на график «Механизм 1».",
+          "kk": "«1-механизм» графигіне қара.",
+          "en": "Look at the “Mechanism 1” graph."
+        },
+        {
+          "ru": "Ход — от самого низа до самого верха графика.",
+          "kk": "Жүріс — графиктің ең төменінен ең жоғарысына дейін.",
+          "en": "Stroke is from the bottom to the top of the graph."
+        },
+        {
+          "ru": "20 мм смещения — ход 4 см.",
+          "kk": "20 мм ығысу — 4 см жүріс.",
+          "en": "20 mm offset — 4 cm stroke."
+        }
+      ],
+      "reference": {
+        "config": {
+          "r": 20,
+          "program": "[{\"op\":\"motor_on_for\",\"seconds\":2}]"
+        },
+        "answers": {
+          "0:cm": 4
+        },
+        "history": [
+          {
+            "r": 20,
+            "program": "[{\"op\":\"motor_on_for\",\"seconds\":2}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "r": 20,
+          "program": "[{\"op\":\"motor_on_for\",\"seconds\":2}]"
+        },
+        "answers": {
+          "0:cm": 2
+        },
+        "history": [
+          {
+            "r": 20,
+            "program": "[{\"op\":\"motor_on_for\",\"seconds\":2}]"
+          }
+        ],
+        "why": {
+          "ru": "Записано смещение, а не ход.",
+          "kk": "Жүріс емес, ығысу жазылған.",
+          "en": "The offset was written, not the stroke."
+        }
+      },
+      "skill": "wedo-mechanics"
+    },
+    {
+      "type": "lab",
+      "id": "strokes",
+      "mode": "transfer",
+      "title": {
+        "ru": "Два ползунка",
+        "kk": "Екі жүгіртпе",
+        "en": "Two sliders"
+      },
+      "task": {
+        "ru": "Запиши ход каждого ползунка.",
+        "kk": "Әр жүгіртпенің жүрісін жаз.",
+        "en": "Write each slider’s stroke."
+      },
+      "scene": {
+        "kind": "mech",
+        "mechs": [
+          {
+            "type": "slider",
+            "r": 15,
+            "rod": 90,
+            "guide": 200
+          }
+        ],
+        "duration": 4
+      },
+      "variants": [
+        {
+          "mechs": [
+            {
+              "type": "slider",
+              "r": 15,
+              "rod": 90,
+              "guide": 200
+            }
+          ]
+        },
+        {
+          "mechs": [
+            {
+              "type": "slider",
+              "r": 30,
+              "rod": 90,
+              "guide": 200
+            }
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Ползунок 1",
+          "kk": "1-жүгіртпе",
+          "en": "Slider 1"
+        },
+        {
+          "ru": "Ползунок 2",
+          "kk": "2-жүгіртпе",
+          "en": "Slider 2"
+        }
+      ],
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"motor_on_for\",\"seconds\":2}]",
+        "palette": [
+          "motor_on_for",
+          "motor_on",
+          "motor_off",
+          "motor_power",
+          "motor_direction",
+          "wait",
+          "repeat",
+          "display",
+          "sound",
+          "light"
+        ]
+      },
+      "answers": [
+        {
+          "key": "cm",
+          "kind": "number",
+          "label": {
+            "ru": "Ход",
+            "kk": "Жүріс",
+            "en": "Stroke"
+          },
+          "unit": "cm"
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "cm",
+          "truth": "strokeCm",
+          "tol": 0.3
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Запусти оба.",
+          "kk": "Екеуін де іске қос.",
+          "en": "Run both."
+        },
+        {
+          "ru": "Ход = 2 × смещение.",
+          "kk": "Жүріс = 2 × ығысу.",
+          "en": "Stroke = 2 × offset."
+        },
+        {
+          "ru": "3 см и 6 см.",
+          "kk": "3 см және 6 см.",
+          "en": "3 cm and 6 cm."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"motor_on_for\",\"seconds\":2}]"
+        },
+        "answers": {
+          "0:cm": 3,
+          "1:cm": 6
+        },
+        "history": [
+          {
+            "program": "[{\"op\":\"motor_on_for\",\"seconds\":2}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"motor_on_for\",\"seconds\":2}]"
+        },
+        "answers": {
+          "0:cm": 4,
+          "1:cm": 4
+        },
+        "history": [
+          {
+            "program": "[{\"op\":\"motor_on_for\",\"seconds\":2}]"
+          }
+        ],
+        "why": {
+          "ru": "Ответ из прошлого опыта.",
+          "kk": "Өткен тәжірибенің жауабы.",
+          "en": "The answer from the last run."
+        }
+      },
+      "skill": "wedo-mechanics"
+    }
+  ]
+}

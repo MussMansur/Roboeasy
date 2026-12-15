@@ -1,0 +1,265 @@
+{
+  "id": "wedo-w4-05",
+  "track": "wedo-lab-w4",
+  "unit": "wedo-lab-w4-experiment",
+  "minutes": 6,
+  "practiceMinutes": 12,
+  "skills": [
+    "wedo-mechanics"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Сделать раскрывающийся цветок",
+    "kk": "Ашылатын гүл жасау",
+    "en": "Make an opening flower"
+  },
+  "goal": {
+    "ru": "Лепестки раскрываются полностью (не меньше 80°).",
+    "kk": "Күлтелер толық ашылады (кемінде 80°).",
+    "en": "The petals open fully (at least 80°)."
+  },
+  "summary": {
+    "ru": "Червячная передача медленно и сильно раскрывает лепестки.",
+    "kk": "Бұрамалы беріліс күлтелерді баяу әрі күшті ашады.",
+    "en": "A worm gear opens the petals slowly and strongly."
+  },
+  "steps": [
+    {
+      "id": "petals",
+      "type": "theory",
+      "title": {
+        "ru": "Цветок утром",
+        "kk": "Таңғы гүл",
+        "en": "A flower in the morning"
+      },
+      "body": {
+        "ru": "Утром цветок **раскрывается**.\n\nУ модели мотор крутит **червяк**, а червяк — лепестки. Медленно и сильно.\n\nВ конце муфта щёлкает и не даёт сломать лепестки.",
+        "kk": "Таңертең гүл **ашылады**.\n\nМодельде мотор **бұрамды** айналдырады, ал бұрама — күлтелерді. Баяу әрі күшті.\n\nСоңында муфта шыртылдап, күлтелерді сындырмайды.",
+        "en": "In the morning a flower **opens**.\n\nIn the model the motor turns a **worm**, and the worm the petals. Slow and strong.\n\nAt the end a clutch clicks so the petals do not break."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "bloom",
+      "title": {
+        "ru": "Распустись!",
+        "kk": "Гүлде!",
+        "en": "Bloom!"
+      },
+      "task": {
+        "ru": "Сейчас цветок раскрывается наполовину. Сделай, чтобы раскрылся полностью.",
+        "kk": "Қазір гүл жартылай ашылады. Толық ашылатындай ет.",
+        "en": "The flower opens halfway now. Make it open fully."
+      },
+      "scene": {
+        "kind": "garden",
+        "drive": "flower",
+        "program": true,
+        "flower": {
+          "open": 0
+        },
+        "duration": 4
+      },
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_on_for\",\"seconds\":1}]",
+        "palette": [
+          "motor_on_for",
+          "motor_on",
+          "motor_off",
+          "motor_power",
+          "motor_direction",
+          "wait",
+          "wait_motion",
+          "repeat",
+          "sound",
+          "light",
+          "display"
+        ]
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "opened",
+          "eq": true,
+          "fail": {
+            "ru": "Лепестки раскрыты меньше 80°.",
+            "kk": "Күлтелер 80°-тан аз ашылды.",
+            "en": "The petals opened less than 80°."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сейчас мотор работает 1 с.",
+          "kk": "Қазір мотор 1 с жұмыс істейді.",
+          "en": "The motor runs 1 s now."
+        },
+        {
+          "ru": "Нужно дольше.",
+          "kk": "Ұзағырақ керек.",
+          "en": "It needs longer."
+        },
+        {
+          "ru": "Попробуй 1,6 с.",
+          "kk": "1,6 с байқап көр.",
+          "en": "Try 1.6 s."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_on_for\",\"seconds\":1.6}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_on_for\",\"seconds\":1.6}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_on_for\",\"seconds\":1}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_on_for\",\"seconds\":1}]"
+          }
+        ],
+        "why": {
+          "ru": "За 1 с лепестки раскрылись примерно на 60°.",
+          "kk": "1 с ішінде күлтелер шамамен 60°-қа ашылды.",
+          "en": "In 1 s the petals open about 60°."
+        }
+      },
+      "skill": "wedo-mechanics",
+      "predict": {
+        "label": {
+          "ru": "Насколько раскроются лепестки?",
+          "kk": "Күлтелер қаншаға ашылады?",
+          "en": "How far will the petals open?"
+        },
+        "compare": "petalsEnd",
+        "unit": "deg"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "bloom2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Полураскрытый бутон",
+        "kk": "Жартылай ашық бүршік",
+        "en": "A half-open bud"
+      },
+      "task": {
+        "ru": "Одна программа для закрытого и полураскрытого бутона.",
+        "kk": "Жабық және жартылай ашық бүршікке бір бағдарлама.",
+        "en": "One program for a closed and a half-open bud."
+      },
+      "scene": {
+        "kind": "garden",
+        "drive": "flower",
+        "program": true,
+        "flower": {
+          "open": 0
+        },
+        "duration": 4
+      },
+      "variants": [
+        {
+          "flower": {
+            "open": 0
+          }
+        },
+        {
+          "flower": {
+            "open": 30
+          }
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Закрыт",
+          "kk": "Жабық",
+          "en": "Closed"
+        },
+        {
+          "ru": "Наполовину",
+          "kk": "Жартылай",
+          "en": "Half"
+        }
+      ],
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_on_for\",\"seconds\":1}]",
+        "palette": [
+          "motor_on_for",
+          "motor_on",
+          "motor_off",
+          "motor_power",
+          "motor_direction",
+          "wait",
+          "wait_motion",
+          "repeat",
+          "sound",
+          "light",
+          "display"
+        ]
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "opened",
+          "eq": true
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Муфта не даст перекрутить.",
+          "kk": "Муфта артық бұратпайды.",
+          "en": "The clutch stops over-turning."
+        },
+        {
+          "ru": "Время — как для закрытого.",
+          "kk": "Уақыт — жабықтағыдай.",
+          "en": "Use the time for the closed one."
+        },
+        {
+          "ru": "1,6 с подходит обоим.",
+          "kk": "1,6 с екеуіне де жарайды.",
+          "en": "1.6 s suits both."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_on_for\",\"seconds\":1.6}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_on_for\",\"seconds\":1.6}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_on_for\",\"seconds\":1}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_on_for\",\"seconds\":1}]"
+          }
+        ],
+        "why": {
+          "ru": "Закрытый бутон не успевает раскрыться.",
+          "kk": "Жабық бүршік ашылып үлгермейді.",
+          "en": "The closed bud does not open in time."
+        }
+      },
+      "skill": "wedo-mechanics"
+    }
+  ]
+}

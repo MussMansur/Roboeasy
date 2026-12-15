@@ -1,0 +1,313 @@
+{
+  "id": "wedo-w6-04",
+  "track": "wedo-lab-w6",
+  "unit": "wedo-lab-w6-explore",
+  "minutes": 5,
+  "practiceMinutes": 12,
+  "skills": [
+    "wedo-mechanics",
+    "parts"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Собрать бумажную модель",
+    "kk": "Қағаз модель құрастыру",
+    "en": "Build a paper model"
+  },
+  "goal": {
+    "ru": "Подобрать прорезь: жетон не застревает и не падает по два.",
+    "kk": "Ойықты таңдау: жетон кептелмейді және екеуден түспейді.",
+    "en": "Pick a slot: the token does not jam and does not fall in twos."
+  },
+  "summary": {
+    "ru": "Прорезь шире жетона, но меньше двух жетонов.",
+    "kk": "Ойық жетоннан кең, бірақ екі жетоннан тар.",
+    "en": "The slot is wider than a token but narrower than two."
+  },
+  "steps": [
+    {
+      "id": "paper",
+      "type": "theory",
+      "title": {
+        "ru": "Сначала из бумаги",
+        "kk": "Алдымен қағаздан",
+        "en": "Paper first"
+      },
+      "body": {
+        "ru": "Бумажная модель дешёвая: на ней проверяют **размеры**.\n\nПрорезь уже жетона — **застрянет**. Шире двух жетонов — выпадет **два**.\n\nЖетон 20 мм: прорезь от 20 до 40 мм.",
+        "kk": "Қағаз модель арзан: онда **өлшемдер** тексеріледі.\n\nОйық жетоннан тар — **кептеледі**. Екі жетоннан кең — **екеуі** түседі.\n\nЖетон 20 мм: ойық 20-дан 40 мм-ге дейін.",
+        "en": "A paper model is cheap: you test **sizes** on it.\n\nA slot narrower than the token **jams**. Wider than two tokens and **two** fall.\n\nA 20 mm token: a slot from 20 to 40 mm."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "slot",
+      "title": {
+        "ru": "Прорезь",
+        "kk": "Ойық",
+        "en": "The slot"
+      },
+      "task": {
+        "ru": "Жетон застревает. Подбери ширину прорези.",
+        "kk": "Жетон кептеледі. Ойық енін таңда.",
+        "en": "The token jams. Pick the slot width."
+      },
+      "scene": {
+        "kind": "workshop",
+        "run": {
+          "power": 8,
+          "s": 1
+        },
+        "duration": 4,
+        "token": 20
+      },
+      "controls": [
+        {
+          "key": "slot",
+          "kind": "range",
+          "label": {
+            "ru": "Ширина прорези",
+            "kk": "Ойық ені",
+            "en": "Slot width"
+          },
+          "min": 10,
+          "max": 50,
+          "step": 2,
+          "unit": "mm"
+        }
+      ],
+      "start": {
+        "slot": 16
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "jams",
+          "max": 0,
+          "fail": {
+            "ru": "Жетон застрял.",
+            "kk": "Жетон кептелді.",
+            "en": "The token jammed."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "tokens",
+          "eq": 1,
+          "fail": {
+            "ru": "Выпал не один жетон.",
+            "kk": "Бір жетон түспеді.",
+            "en": "Not one token fell."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "16 мм уже жетона.",
+          "kk": "16 мм жетоннан тар.",
+          "en": "16 mm is narrower than the token."
+        },
+        {
+          "ru": "Не шире 40 мм.",
+          "kk": "40 мм-ден кең емес.",
+          "en": "No wider than 40 mm."
+        },
+        {
+          "ru": "Попробуй 26.",
+          "kk": "26 байқап көр.",
+          "en": "Try 26."
+        }
+      ],
+      "reference": {
+        "config": {
+          "slot": 26
+        },
+        "answers": {},
+        "history": [
+          {
+            "slot": 26
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "slot": 44
+        },
+        "answers": {},
+        "history": [
+          {
+            "slot": 44
+          }
+        ],
+        "why": {
+          "ru": "44 мм — два жетона сразу.",
+          "kk": "44 мм — бірден екі жетон.",
+          "en": "44 mm — two tokens at once."
+        }
+      },
+      "skill": "parts",
+      "predict": {
+        "label": {
+          "ru": "Сколько раз жетон застрянет?",
+          "kk": "Жетон неше рет кептеледі?",
+          "en": "How many times will a token get stuck?"
+        },
+        "compare": "jams"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "slot2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Разные жетоны",
+        "kk": "Әртүрлі жетондар",
+        "en": "Different tokens"
+      },
+      "task": {
+        "ru": "Одна прорезь для двух размеров жетона.",
+        "kk": "Екі өлшемдегі жетонға бір ойық.",
+        "en": "One slot for two token sizes."
+      },
+      "scene": {
+        "kind": "workshop",
+        "run": {
+          "power": 8,
+          "s": 1
+        },
+        "duration": 4
+      },
+      "variants": [
+        {
+          "token": 18
+        },
+        {
+          "token": 24
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "18 мм",
+          "kk": "18 мм",
+          "en": "18 mm"
+        },
+        {
+          "ru": "24 мм",
+          "kk": "24 мм",
+          "en": "24 mm"
+        }
+      ],
+      "controls": [
+        {
+          "key": "slot",
+          "kind": "range",
+          "label": {
+            "ru": "Ширина прорези",
+            "kk": "Ойық ені",
+            "en": "Slot width"
+          },
+          "min": 10,
+          "max": 50,
+          "step": 2,
+          "unit": "mm"
+        }
+      ],
+      "start": {
+        "slot": 16
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "jams",
+          "max": 0
+        },
+        {
+          "type": "metric",
+          "metric": "tokens",
+          "eq": 1
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Шире 24 мм.",
+          "kk": "24 мм-ден кең.",
+          "en": "Wider than 24 mm."
+        },
+        {
+          "ru": "Уже 36 мм.",
+          "kk": "36 мм-ден тар.",
+          "en": "Narrower than 36 mm."
+        },
+        {
+          "ru": "Попробуй 30.",
+          "kk": "30 байқап көр.",
+          "en": "Try 30."
+        }
+      ],
+      "reference": {
+        "config": {
+          "slot": 30
+        },
+        "answers": {},
+        "history": [
+          {
+            "slot": 30
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "slot": 40
+        },
+        "answers": {},
+        "history": [
+          {
+            "slot": 40
+          }
+        ],
+        "why": {
+          "ru": "Маленькие жетоны падают по два.",
+          "kk": "Кіші жетондар екеуден түседі.",
+          "en": "Small tokens fall in twos."
+        }
+      },
+      "skill": "wedo-mechanics"
+    },
+    {
+      "id": "mini-test",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Мини-тест: жетон 20 мм, прорезь 50 мм. Что будет?",
+        "kk": "Шағын тест: жетон 20 мм, ойық 50 мм. Не болады?",
+        "en": "Mini-test: a 20 mm token, a 50 mm slot. What happens?"
+      },
+      "options": [
+        {
+          "ru": "выпадут два",
+          "kk": "екеуі түседі",
+          "en": "two fall"
+        },
+        {
+          "ru": "застрянет",
+          "kk": "кептеледі",
+          "en": "it jams"
+        },
+        {
+          "ru": "выпадет один",
+          "kk": "біреуі түседі",
+          "en": "one falls"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "50 больше двух жетонов (40).",
+        "kk": "50 екі жетоннан (40) көп.",
+        "en": "50 is more than two tokens (40)."
+      },
+      "skill": "parts"
+    }
+  ]
+}

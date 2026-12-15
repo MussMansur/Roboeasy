@@ -1,0 +1,283 @@
+{
+  "id": "wedo-w2-05",
+  "track": "wedo-lab-w2",
+  "unit": "wedo-lab-w2-experiment",
+  "minutes": 6,
+  "practiceMinutes": 12,
+  "skills": [
+    "sensor-motion",
+    "loops"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Пришёл или стоит?",
+    "kk": "Келді ме, тұр ма?",
+    "en": "Arrived or staying?"
+  },
+  "goal": {
+    "ru": "Подать звук один раз, когда игрушка появилась, даже если она стоит рядом.",
+    "kk": "Ойыншық келгенде бір рет дыбыс беру, ол жанында тұрса да.",
+    "en": "Beep once when the toy arrives, even if it stays near."
+  },
+  "summary": {
+    "ru": "«Появился» — это событие, «стоит рядом» — это состояние. Считаем события.",
+    "kk": "«Келді» — оқиға, «жанында тұр» — күй. Оқиғаларды санаймыз.",
+    "en": "“Arrived” is an event, “staying near” is a state. We count events."
+  },
+  "steps": [
+    {
+      "id": "event",
+      "type": "theory",
+      "title": {
+        "ru": "Событие и состояние",
+        "kk": "Оқиға және күй",
+        "en": "Event and state"
+      },
+      "body": {
+        "ru": "Игрушка подъехала и стоит. Датчик всё время говорит «близко».\n\nБлок «ждать близко» пропускает сразу, если уже близко. Поэтому звук повторяется.\n\nПосле звука **дождись «далеко»**.",
+        "kk": "Ойыншық келіп тұр. Датчик үнемі «жақын» дейді.\n\n«Жақынды күту» блогы бұрыннан жақын болса, бірден өткізеді. Сондықтан дыбыс қайталанады.\n\nДыбыстан кейін **«алысты» күт**.",
+        "en": "A toy came and stays. The sensor keeps saying “near”.\n\nThe “wait near” block passes at once if it is already near. So the beep repeats.\n\nAfter the beep, **wait for “far”**."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "one-beep",
+      "title": {
+        "ru": "Один звук",
+        "kk": "Бір дыбыс",
+        "en": "One beep"
+      },
+      "task": {
+        "ru": "Игрушка постоит рядом 3 секунды. Сделай, чтобы звук был только один.",
+        "kk": "Ойыншық жанында 3 секунд тұрады. Дыбыс тек біреу болсын.",
+        "en": "The toy stays near for 3 seconds. Make it beep only once."
+      },
+      "scene": {
+        "kind": "counter",
+        "toys": [
+          {
+            "w": 60,
+            "v": 200,
+            "at": 0.5,
+            "stop": {
+              "x": 0,
+              "d": 3
+            }
+          }
+        ]
+      },
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"sound\",\"sound\":3}]}]",
+        "palette": [
+          "wait_motion",
+          "display_add",
+          "display",
+          "light",
+          "sound",
+          "wait",
+          "repeat"
+        ]
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "beeps",
+          "truth": "passes",
+          "fail": {
+            "ru": "Звуков больше, чем игрушек.",
+            "kk": "Дыбыс ойыншықтан көп.",
+            "en": "More beeps than toys."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сколько раз пищит хаб?",
+          "kk": "Хаб неше рет шиқылдайды?",
+          "en": "How many times does the hub beep?"
+        },
+        {
+          "ru": "Нужно подождать, пока игрушка уйдёт.",
+          "kk": "Ойыншық кеткенше күту керек.",
+          "en": "You need to wait until the toy leaves."
+        },
+        {
+          "ru": "Добавь «ждать далеко» после звука.",
+          "kk": "Дыбыстан кейін «алысты күту» қос.",
+          "en": "Add “wait far” after the beep."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"sound\",\"sound\":3},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"sound\",\"sound\":3},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"sound\",\"sound\":3},{\"op\":\"wait\",\"seconds\":1}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"sound\",\"sound\":3},{\"op\":\"wait\",\"seconds\":1}]}]"
+          }
+        ],
+        "why": {
+          "ru": "Пауза 1 с короче стоянки игрушки.",
+          "kk": "1 с үзіліс ойыншықтың тұрағынан қысқа.",
+          "en": "A 1 s pause is shorter than the toy’s stop."
+        }
+      },
+      "skill": "sensor-motion",
+      "predict": {
+        "label": {
+          "ru": "Сколько раз прозвучит звук?",
+          "kk": "Дыбыс неше рет шығады?",
+          "en": "How many beeps will there be?"
+        },
+        "compare": "beeps"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "beeps",
+      "mode": "transfer",
+      "title": {
+        "ru": "Короткая и долгая стоянка",
+        "kk": "Қысқа және ұзақ тұрақ",
+        "en": "Short and long stop"
+      },
+      "task": {
+        "ru": "Проверь программу на двух игрушках.",
+        "kk": "Бағдарламаны екі ойыншықта тексер.",
+        "en": "Check the program with two toys."
+      },
+      "scene": {
+        "kind": "counter",
+        "toys": [
+          {
+            "w": 60,
+            "v": 200,
+            "at": 0.5,
+            "stop": {
+              "x": 0,
+              "d": 1
+            }
+          }
+        ]
+      },
+      "variants": [
+        {
+          "toys": [
+            {
+              "w": 60,
+              "v": 200,
+              "at": 0.5,
+              "stop": {
+                "x": 0,
+                "d": 0.5
+              }
+            }
+          ]
+        },
+        {
+          "toys": [
+            {
+              "w": 60,
+              "v": 200,
+              "at": 0.5,
+              "stop": {
+                "x": 0,
+                "d": 5
+              }
+            }
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Постояла чуть-чуть",
+          "kk": "Сәл тұрды",
+          "en": "Stayed a bit"
+        },
+        {
+          "ru": "Стояла долго",
+          "kk": "Ұзақ тұрды",
+          "en": "Stayed long"
+        }
+      ],
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"sound\",\"sound\":3},{\"op\":\"wait\",\"seconds\":2}]}]",
+        "palette": [
+          "wait_motion",
+          "display_add",
+          "display",
+          "light",
+          "sound",
+          "wait",
+          "repeat"
+        ]
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "beeps",
+          "truth": "passes"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Пауза помогает не всегда.",
+          "kk": "Үзіліс әрдайым көмектеспейді.",
+          "en": "A pause does not always help."
+        },
+        {
+          "ru": "Игрушка может стоять дольше паузы.",
+          "kk": "Ойыншық үзілістен ұзақ тұруы мүмкін.",
+          "en": "The toy may stay longer than the pause."
+        },
+        {
+          "ru": "Замени паузу на «ждать далеко».",
+          "kk": "Үзілісті «алысты күтуге» ауыстыр.",
+          "en": "Replace the pause with “wait far”."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"sound\",\"sound\":3},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"sound\",\"sound\":3},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"sound\",\"sound\":3},{\"op\":\"wait\",\"seconds\":2}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"sound\",\"sound\":3},{\"op\":\"wait\",\"seconds\":2}]}]"
+          }
+        ],
+        "why": {
+          "ru": "Пауза 2 с: долгая стоянка снова даёт звук.",
+          "kk": "2 с үзіліс: ұзақ тұрақ қайтадан дыбыс береді.",
+          "en": "A 2 s pause: the long stop beeps again."
+        }
+      },
+      "skill": "sensor-motion"
+    }
+  ]
+}

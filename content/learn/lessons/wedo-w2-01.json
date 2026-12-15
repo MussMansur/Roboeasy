@@ -1,0 +1,338 @@
+{
+  "id": "wedo-w2-01",
+  "track": "wedo-lab-w2",
+  "unit": "wedo-lab-w2-explore",
+  "minutes": 5,
+  "practiceMinutes": 10,
+  "skills": [
+    "sensor-motion"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Пустая дорожка",
+    "kk": "Бос жол",
+    "en": "An empty strip"
+  },
+  "goal": {
+    "ru": "Узнать, что скажет датчик, когда рядом никого нет.",
+    "kk": "Жанында ешкім болмаса, датчик не айтатынын білу.",
+    "en": "Find out what the sensor says when nobody is near."
+  },
+  "summary": {
+    "ru": "Пустое место датчик видит как «далеко».",
+    "kk": "Бос орынды датчик «алыс» деп көреді.",
+    "en": "The sensor sees an empty place as “far”."
+  },
+  "steps": [
+    {
+      "id": "eye",
+      "type": "theory",
+      "title": {
+        "ru": "Глаз робота",
+        "kk": "Роботтың көзі",
+        "en": "The robot’s eye"
+      },
+      "body": {
+        "ru": "Датчик движения — глаз робота.\n\nОн говорит только два слова: **близко** или **далеко**.\n\nБлизко — это ближе 10 см. Если рядом пусто, датчик говорит «далеко».",
+        "kk": "Қозғалыс датчигі — роботтың көзі.\n\nОл тек екі сөз айтады: **жақын** немесе **алыс**.\n\nЖақын — 10 см-ден жақын. Жанында бос болса, датчик «алыс» дейді.",
+        "en": "The motion sensor is the robot’s eye.\n\nIt says only two words: **near** or **far**.\n\nNear means closer than 10 cm. If nothing is there, it says “far”."
+      },
+      "illustration": "sensors"
+    },
+    {
+      "id": "guess",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "На дорожке пусто. Что скажет датчик?",
+        "kk": "Жолда бос. Датчик не айтады?",
+        "en": "The strip is empty. What does the sensor say?"
+      },
+      "options": [
+        {
+          "ru": "близко",
+          "kk": "жақын",
+          "en": "near"
+        },
+        {
+          "ru": "далеко",
+          "kk": "алыс",
+          "en": "far"
+        }
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "ru": "Рядом ничего нет — значит «далеко».",
+        "kk": "Жанында ештеңе жоқ — демек «алыс».",
+        "en": "Nothing is near — so “far”."
+      },
+      "skill": "sensor-motion"
+    },
+    {
+      "type": "lab",
+      "id": "empty",
+      "mode": "explore",
+      "title": {
+        "ru": "Загорится красный?",
+        "kk": "Қызыл жана ма?",
+        "en": "Will red light up?"
+      },
+      "task": {
+        "ru": "Лампа станет красной, если кто-то рядом. Запусти и посмотри.",
+        "kk": "Біреу жанында болса, шам қызыл болады. Іске қосып, қара.",
+        "en": "The lamp turns red if someone is near. Run it and watch."
+      },
+      "scene": {
+        "kind": "counter",
+        "toys": [],
+        "duration": 6
+      },
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"wait_motion\",\"event\":\"far\"},{\"op\":\"light\",\"color\":\"green\"}]}]",
+        "palette": [
+          "wait_motion",
+          "display_add",
+          "display",
+          "light",
+          "sound",
+          "wait",
+          "repeat"
+        ]
+      },
+      "answers": [
+        {
+          "key": "seen",
+          "kind": "choice",
+          "label": {
+            "ru": "Лампа была красной?",
+            "kk": "Шам қызыл болды ма?",
+            "en": "Was the lamp red?"
+          },
+          "options": [
+            {
+              "value": "yes",
+              "label": {
+                "ru": "да",
+                "kk": "иә",
+                "en": "yes"
+              }
+            },
+            {
+              "value": "no",
+              "label": {
+                "ru": "нет",
+                "kk": "жоқ",
+                "en": "no"
+              }
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "seen",
+          "truth": "seen"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Смотри на лампу хаба.",
+          "kk": "Хабтың шамына қара.",
+          "en": "Look at the hub’s lamp."
+        },
+        {
+          "ru": "Красный — только когда кто-то рядом.",
+          "kk": "Қызыл — біреу жанында болғанда ғана.",
+          "en": "Red only when someone is near."
+        },
+        {
+          "ru": "Дорожка пустая. Лампа не краснела.",
+          "kk": "Жол бос. Шам қызармады.",
+          "en": "The strip is empty. The lamp did not turn red."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"wait_motion\",\"event\":\"far\"},{\"op\":\"light\",\"color\":\"green\"}]}]"
+        },
+        "answers": {
+          "0:seen": "no"
+        },
+        "history": [
+          {
+            "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"wait_motion\",\"event\":\"far\"},{\"op\":\"light\",\"color\":\"green\"}]}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"wait_motion\",\"event\":\"far\"},{\"op\":\"light\",\"color\":\"green\"}]}]"
+        },
+        "answers": {
+          "0:seen": "yes"
+        },
+        "history": [
+          {
+            "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"wait_motion\",\"event\":\"far\"},{\"op\":\"light\",\"color\":\"green\"}]}]"
+          }
+        ],
+        "why": {
+          "ru": "Ответ дан без опыта.",
+          "kk": "Жауап тәжірибесіз берілген.",
+          "en": "Answered without looking."
+        }
+      },
+      "skill": "sensor-motion"
+    },
+    {
+      "type": "lab",
+      "id": "empty-or-not",
+      "mode": "transfer",
+      "title": {
+        "ru": "Пусто или нет?",
+        "kk": "Бос па, жоқ па?",
+        "en": "Empty or not?"
+      },
+      "task": {
+        "ru": "Две дорожки. На какой датчик кого-то увидел?",
+        "kk": "Екі жол. Датчик қайсысында біреуді көрді?",
+        "en": "Two strips. On which did the sensor see someone?"
+      },
+      "scene": {
+        "kind": "counter",
+        "toys": [],
+        "duration": 6
+      },
+      "variants": [
+        {
+          "toys": []
+        },
+        {
+          "toys": [
+            {
+              "w": 60,
+              "v": 200,
+              "at": 1
+            }
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Дорожка 1",
+          "kk": "1-жол",
+          "en": "Strip 1"
+        },
+        {
+          "ru": "Дорожка 2",
+          "kk": "2-жол",
+          "en": "Strip 2"
+        }
+      ],
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"wait_motion\",\"event\":\"far\"},{\"op\":\"light\",\"color\":\"green\"}]}]",
+        "palette": [
+          "wait_motion",
+          "display_add",
+          "display",
+          "light",
+          "sound",
+          "wait",
+          "repeat"
+        ]
+      },
+      "answers": [
+        {
+          "key": "seen",
+          "kind": "choice",
+          "label": {
+            "ru": "Лампа была красной?",
+            "kk": "Шам қызыл болды ма?",
+            "en": "Was the lamp red?"
+          },
+          "options": [
+            {
+              "value": "yes",
+              "label": {
+                "ru": "да",
+                "kk": "иә",
+                "en": "yes"
+              }
+            },
+            {
+              "value": "no",
+              "label": {
+                "ru": "нет",
+                "kk": "жоқ",
+                "en": "no"
+              }
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "seen",
+          "truth": "seen"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Запусти каждую дорожку.",
+          "kk": "Әр жолды іске қос.",
+          "en": "Run each strip."
+        },
+        {
+          "ru": "Ответ для каждой дорожки свой.",
+          "kk": "Әр жолдың жауабы өзінікі.",
+          "en": "Each strip has its own answer."
+        },
+        {
+          "ru": "На второй дорожке едет игрушка.",
+          "kk": "Екінші жолда ойыншық жүреді.",
+          "en": "A toy rides on strip 2."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"wait_motion\",\"event\":\"far\"},{\"op\":\"light\",\"color\":\"green\"}]}]"
+        },
+        "answers": {
+          "0:seen": "no",
+          "1:seen": "yes"
+        },
+        "history": [
+          {
+            "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"wait_motion\",\"event\":\"far\"},{\"op\":\"light\",\"color\":\"green\"}]}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"wait_motion\",\"event\":\"far\"},{\"op\":\"light\",\"color\":\"green\"}]}]"
+        },
+        "answers": {
+          "0:seen": "no",
+          "1:seen": "no"
+        },
+        "history": [
+          {
+            "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"wait_motion\",\"event\":\"far\"},{\"op\":\"light\",\"color\":\"green\"}]}]"
+          }
+        ],
+        "why": {
+          "ru": "Обе дорожки названы пустыми.",
+          "kk": "Екі жол да бос деп аталған.",
+          "en": "Both strips were called empty."
+        }
+      },
+      "skill": "sensor-motion"
+    }
+  ]
+}

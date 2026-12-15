@@ -1,0 +1,302 @@
+{
+  "id": "wedo-w6-02",
+  "track": "wedo-lab-w6",
+  "unit": "wedo-lab-w6-explore",
+  "minutes": 5,
+  "practiceMinutes": 11,
+  "skills": [
+    "wedo-mechanics",
+    "strategy"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Нарисовать два решения",
+    "kk": "Екі шешім салу",
+    "en": "Draw two solutions"
+  },
+  "goal": {
+    "ru": "Испытать колесо и толкатель и выбрать то, что даёт один жетон за секунду.",
+    "kk": "Дөңгелек пен итергішті сынап, секундына бір жетон беретінін таңдау.",
+    "en": "Test the wheel and the pusher and pick the one that gives a token per second."
+  },
+  "summary": {
+    "ru": "Два решения сравниваем одинаковым испытанием и выбираем по результату.",
+    "kk": "Екі шешімді бірдей сынақпен салыстырып, нәтиже бойынша таңдаймыз.",
+    "en": "Compare two solutions with the same test and choose by the result."
+  },
+  "steps": [
+    {
+      "id": "two",
+      "type": "theory",
+      "title": {
+        "ru": "Два эскиза",
+        "kk": "Екі эскиз",
+        "en": "Two sketches"
+      },
+      "body": {
+        "ru": "Изобретатель рисует **два** решения, а не одно.\n\nКолесо с прорезями: жетон за четверть оборота.\nТолкатель: жетон за целый оборот.\n\nПроверим оба одинаково: мотор 1 секунда.",
+        "kk": "Өнертапқыш бір емес, **екі** шешім салады.\n\nОйығы бар дөңгелек: ширек айналымға жетон.\nИтергіш: толық айналымға жетон.\n\nЕкеуін бірдей тексерейік: мотор 1 секунд.",
+        "en": "An inventor draws **two** solutions, not one.\n\nSlotted wheel: a token per quarter turn.\nPusher: a token per full turn.\n\nTest both the same way: the motor for 1 second."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "mech",
+      "title": {
+        "ru": "Колесо или толкатель",
+        "kk": "Дөңгелек пе, итергіш пе",
+        "en": "Wheel or pusher"
+      },
+      "task": {
+        "ru": "Испытай оба механизма. Выбери тот, что дал один жетон.",
+        "kk": "Екі механизмді сына. Бір жетон бергенін таңда.",
+        "en": "Test both mechanisms. Pick the one that gave one token."
+      },
+      "scene": {
+        "kind": "workshop",
+        "run": {
+          "power": 8,
+          "s": 1
+        },
+        "duration": 4
+      },
+      "controls": [
+        {
+          "key": "mech",
+          "kind": "select",
+          "label": {
+            "ru": "Механизм",
+            "kk": "Механизм",
+            "en": "Mechanism"
+          },
+          "options": [
+            {
+              "value": "wheel",
+              "label": {
+                "ru": "колесо с прорезями",
+                "kk": "ойығы бар дөңгелек",
+                "en": "slotted wheel"
+              }
+            },
+            {
+              "value": "pusher",
+              "label": {
+                "ru": "толкатель",
+                "kk": "итергіш",
+                "en": "pusher"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "mech": "pusher"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "tokens",
+          "eq": 1,
+          "fail": {
+            "ru": "Не один жетон.",
+            "kk": "Бір жетон емес.",
+            "en": "Not one token."
+          }
+        },
+        {
+          "type": "runs",
+          "key": "mech",
+          "min": 2
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Попробуй толкатель.",
+          "kk": "Итергішті байқа.",
+          "en": "Try the pusher."
+        },
+        {
+          "ru": "Потом колесо.",
+          "kk": "Сосын дөңгелек.",
+          "en": "Then the wheel."
+        },
+        {
+          "ru": "Два опыта.",
+          "kk": "Екі тәжірибе.",
+          "en": "Two runs."
+        }
+      ],
+      "reference": {
+        "config": {
+          "mech": "wheel"
+        },
+        "answers": {},
+        "history": [
+          {
+            "mech": "pusher"
+          },
+          {
+            "mech": "wheel"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "mech": "pusher"
+        },
+        "answers": {},
+        "history": [
+          {
+            "mech": "wheel"
+          },
+          {
+            "mech": "pusher"
+          }
+        ],
+        "why": {
+          "ru": "Толкатель за секунду не успел.",
+          "kk": "Итергіш бір секундта үлгермеді.",
+          "en": "The pusher did not make it in a second."
+        }
+      },
+      "skill": "wedo-mechanics",
+      "predict": {
+        "label": {
+          "ru": "Сколько жетонов выпадет?",
+          "kk": "Неше жетон түседі?",
+          "en": "How many tokens will drop?"
+        },
+        "compare": "tokens"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "mech2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Другая передача",
+        "kk": "Басқа беріліс",
+        "en": "Another gear"
+      },
+      "task": {
+        "ru": "Механизмы на другой передаче. Какой даёт жетон?",
+        "kk": "Механизмдер басқа берілісте. Қайсысы жетон береді?",
+        "en": "The mechanisms on another gear. Which gives a token?"
+      },
+      "scene": {
+        "kind": "workshop",
+        "run": {
+          "power": 8,
+          "s": 1
+        },
+        "duration": 4
+      },
+      "variants": [
+        {
+          "gear": 5
+        },
+        {
+          "gear": 4
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Передача 5",
+          "kk": "5-беріліс",
+          "en": "Gear 5"
+        },
+        {
+          "ru": "Передача 4",
+          "kk": "4-беріліс",
+          "en": "Gear 4"
+        }
+      ],
+      "controls": [
+        {
+          "key": "mech",
+          "kind": "select",
+          "label": {
+            "ru": "Механизм",
+            "kk": "Механизм",
+            "en": "Mechanism"
+          },
+          "options": [
+            {
+              "value": "wheel",
+              "label": {
+                "ru": "колесо с прорезями",
+                "kk": "ойығы бар дөңгелек",
+                "en": "slotted wheel"
+              }
+            },
+            {
+              "value": "pusher",
+              "label": {
+                "ru": "толкатель",
+                "kk": "итергіш",
+                "en": "pusher"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "mech": "pusher"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "tokens",
+          "eq": 1
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Проверь оба.",
+          "kk": "Екеуін де тексер.",
+          "en": "Check both."
+        },
+        {
+          "ru": "Толкатель медленный.",
+          "kk": "Итергіш баяу.",
+          "en": "The pusher is slow."
+        },
+        {
+          "ru": "Колесо.",
+          "kk": "Дөңгелек.",
+          "en": "The wheel."
+        }
+      ],
+      "reference": {
+        "config": {
+          "mech": "wheel"
+        },
+        "answers": {},
+        "history": [
+          {
+            "mech": "wheel"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "mech": "pusher"
+        },
+        "answers": {},
+        "history": [
+          {
+            "mech": "pusher"
+          }
+        ],
+        "why": {
+          "ru": "Толкатель не дал жетона.",
+          "kk": "Итергіш жетон бермеді.",
+          "en": "The pusher gave no token."
+        }
+      },
+      "skill": "strategy"
+    }
+  ]
+}

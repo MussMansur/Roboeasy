@@ -1,0 +1,306 @@
+{
+  "id": "wedo-w5-06",
+  "track": "wedo-lab-w5",
+  "unit": "wedo-lab-w5-experiment",
+  "minutes": 5,
+  "practiceMinutes": 13,
+  "skills": [
+    "structures",
+    "loops"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Посчитать падения в трёх испытаниях",
+    "kk": "Үш сынақта құлауларды санау",
+    "en": "Count falls in three tests"
+  },
+  "goal": {
+    "ru": "Провести три одинаковых испытания и сосчитать падения.",
+    "kk": "Үш бірдей сынақ өткізіп, құлауларды санау.",
+    "en": "Run three identical tests and count the falls."
+  },
+  "summary": {
+    "ru": "Одно испытание может обмануть. Три — честнее.",
+    "kk": "Бір сынақ алдауы мүмкін. Үшеуі — әділірек.",
+    "en": "One test can fool you. Three are fairer."
+  },
+  "steps": [
+    {
+      "id": "repeat",
+      "type": "theory",
+      "title": {
+        "ru": "Три раза",
+        "kk": "Үш рет",
+        "en": "Three times"
+      },
+      "body": {
+        "ru": "Дом на границе: то устоит, то упадёт.\n\nПовтори испытание **3 раза** одинаково и посчитай падения.\n\nПосле падения помощник ставит дом обратно, пока стол стоит.",
+        "kk": "Шекарадағы үй: бірде тұрады, бірде құлайды.\n\nСынақты **3 рет** бірдей қайтала да, құлауларды сана.\n\nҚұлағаннан кейін үстел тұрғанда көмекші үйді қайта қояды.",
+        "en": "A house on the edge sometimes stands, sometimes falls.\n\nRepeat the test **3 times** the same way and count the falls.\n\nAfter a fall a helper puts the house back while the table is still."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "falls",
+      "seed": 3,
+      "title": {
+        "ru": "Три испытания",
+        "kk": "Үш сынақ",
+        "en": "Three tests"
+      },
+      "task": {
+        "ru": "Повтори тряску 3 раза с паузой. Сколько раз дом упал?",
+        "kk": "Сілкуді үзіліспен 3 рет қайтала. Үй неше рет құлады?",
+        "en": "Repeat the shaking 3 times with a pause. How many times did the house fall?"
+      },
+      "scene": {
+        "kind": "city",
+        "drive": "shake",
+        "building": {
+          "braced": true,
+          "h": 25,
+          "b": 8.6
+        },
+        "duration": 18,
+        "program": true
+      },
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"repeat\",\"times\":1,\"steps\":[{\"op\":\"motor_on_for\",\"seconds\":3},{\"op\":\"wait\",\"seconds\":2}]}]",
+        "palette": [
+          "motor_on_for",
+          "motor_on",
+          "motor_off",
+          "motor_power",
+          "wait",
+          "repeat",
+          "sound",
+          "light",
+          "display"
+        ]
+      },
+      "answers": [
+        {
+          "key": "n",
+          "kind": "number",
+          "label": {
+            "ru": "Падений",
+            "kk": "Құлаулар",
+            "en": "Falls"
+          },
+          "unit": ""
+        }
+      ],
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "tests",
+          "eq": 3,
+          "fail": {
+            "ru": "Испытаний не три.",
+            "kk": "Сынақ үшеу емес.",
+            "en": "Not three tests."
+          }
+        },
+        {
+          "type": "answer",
+          "key": "n",
+          "truth": "falls"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Блок «повторить».",
+          "kk": "«Қайталау» блогы.",
+          "en": "The repeat block."
+        },
+        {
+          "ru": "3 раза: тряска 3 с, пауза 2 с.",
+          "kk": "3 рет: 3 с сілку, 2 с үзіліс.",
+          "en": "3 times: shake 3 s, pause 2 s."
+        },
+        {
+          "ru": "Считай падения на ленте событий.",
+          "kk": "Құлауларды оқиғалар таспасынан сана.",
+          "en": "Count falls on the event list."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"repeat\",\"times\":3,\"steps\":[{\"op\":\"motor_on_for\",\"seconds\":3},{\"op\":\"wait\",\"seconds\":2}]}]"
+        },
+        "answers": {
+          "0:n": 1
+        },
+        "history": [
+          {
+            "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"repeat\",\"times\":3,\"steps\":[{\"op\":\"motor_on_for\",\"seconds\":3},{\"op\":\"wait\",\"seconds\":2}]}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"repeat\",\"times\":1,\"steps\":[{\"op\":\"motor_on_for\",\"seconds\":3},{\"op\":\"wait\",\"seconds\":2}]}]"
+        },
+        "answers": {
+          "0:n": 1
+        },
+        "history": [
+          {
+            "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"repeat\",\"times\":1,\"steps\":[{\"op\":\"motor_on_for\",\"seconds\":3},{\"op\":\"wait\",\"seconds\":2}]}]"
+          }
+        ],
+        "why": {
+          "ru": "Одно испытание вместо трёх.",
+          "kk": "Үшеудің орнына бір сынақ.",
+          "en": "One test instead of three."
+        }
+      },
+      "skill": "loops"
+    },
+    {
+      "type": "lab",
+      "id": "falls2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Два дома",
+        "kk": "Екі үй",
+        "en": "Two houses"
+      },
+      "task": {
+        "ru": "Три испытания для двух домов. Сколько падений у каждого?",
+        "kk": "Екі үйге үш сынақ. Әрқайсысы неше рет құлады?",
+        "en": "Three tests for two houses. How many falls for each?"
+      },
+      "scene": {
+        "kind": "city",
+        "drive": "shake",
+        "building": {
+          "braced": true,
+          "h": 25,
+          "b": 8.6
+        },
+        "duration": 18,
+        "program": true
+      },
+      "variants": [
+        {
+          "building": {
+            "h": 20,
+            "b": 8,
+            "braced": true
+          }
+        },
+        {
+          "building": {
+            "h": 30,
+            "b": 8,
+            "braced": true
+          }
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Низкий",
+          "kk": "Аласа",
+          "en": "Low"
+        },
+        {
+          "ru": "Высокий",
+          "kk": "Биік",
+          "en": "Tall"
+        }
+      ],
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"repeat\",\"times\":3,\"steps\":[{\"op\":\"motor_on_for\",\"seconds\":3},{\"op\":\"wait\",\"seconds\":2}]}]",
+        "palette": [
+          "motor_on_for",
+          "motor_on",
+          "motor_off",
+          "motor_power",
+          "wait",
+          "repeat",
+          "sound",
+          "light",
+          "display"
+        ]
+      },
+      "answers": [
+        {
+          "key": "n",
+          "kind": "number",
+          "label": {
+            "ru": "Падений",
+            "kk": "Құлаулар",
+            "en": "Falls"
+          },
+          "unit": ""
+        }
+      ],
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "tests",
+          "eq": 3
+        },
+        {
+          "type": "answer",
+          "key": "n",
+          "truth": "falls"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Запусти оба.",
+          "kk": "Екеуін де қос.",
+          "en": "Run both."
+        },
+        {
+          "ru": "Высокий падает каждый раз.",
+          "kk": "Биік әр жолы құлайды.",
+          "en": "The tall one falls every time."
+        },
+        {
+          "ru": "Ответы разные.",
+          "kk": "Жауаптар әртүрлі.",
+          "en": "The answers differ."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"repeat\",\"times\":3,\"steps\":[{\"op\":\"motor_on_for\",\"seconds\":3},{\"op\":\"wait\",\"seconds\":2}]}]"
+        },
+        "answers": {
+          "0:n": 0,
+          "1:n": 3
+        },
+        "history": [
+          {
+            "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"repeat\",\"times\":3,\"steps\":[{\"op\":\"motor_on_for\",\"seconds\":3},{\"op\":\"wait\",\"seconds\":2}]}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"repeat\",\"times\":3,\"steps\":[{\"op\":\"motor_on_for\",\"seconds\":3},{\"op\":\"wait\",\"seconds\":2}]}]"
+        },
+        "answers": {
+          "0:n": 1,
+          "1:n": 1
+        },
+        "history": [
+          {
+            "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"repeat\",\"times\":3,\"steps\":[{\"op\":\"motor_on_for\",\"seconds\":3},{\"op\":\"wait\",\"seconds\":2}]}]"
+          }
+        ],
+        "why": {
+          "ru": "Посчитано одно испытание.",
+          "kk": "Бір сынақ саналды.",
+          "en": "Only one test was counted."
+        }
+      },
+      "skill": "structures"
+    }
+  ]
+}

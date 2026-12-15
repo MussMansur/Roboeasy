@@ -1,0 +1,290 @@
+{
+  "id": "s3-06",
+  "track": "spike-lab-s3",
+  "unit": "spike-lab-s3-experiment",
+  "minutes": 12,
+  "practiceMinutes": 15,
+  "skills": [
+    "motion"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Подобрать уклон рампы",
+    "kk": "Рампа еңісін таңдау",
+    "en": "Tune the ramp slope"
+  },
+  "goal": {
+    "ru": "Найти уклон, на котором тележка катится равномерно: ускорение по модулю меньше 0,03 м/с².",
+    "kk": "Арбаша бірқалыпты домалайтын еңісті табу: үдеу модулі 0,03 м/с²-тан аз.",
+    "en": "Find the slope where the cart rolls steadily: |a| below 0.03 m/s²."
+  },
+  "summary": {
+    "ru": "Равномерный ход вниз: g·sin α = c·g·cos α, то есть tg α = c.",
+    "kk": "Төмен бірқалыпты жүріс: g·sin α = c·g·cos α, яғни tg α = c.",
+    "en": "Steady rolling downhill: g·sin α = c·g·cos α, so tan α = c."
+  },
+  "steps": [
+    {
+      "id": "slope",
+      "type": "theory",
+      "title": {
+        "ru": "Склон против трения",
+        "kk": "Еңіс үйкеліске қарсы",
+        "en": "Slope against friction"
+      },
+      "body": {
+        "ru": "На склоне α сила тяжести тянет вниз с ускорением g·sin α, а сопротивление тормозит с c·g·cos α.\n\nЕсли они равны, тележка катится **без ускорения**: tg α = c, α = arctg c.\n\nПример: c = 0,03 → α = arctg 0,03 = 1,7°.\n\nЗнак уклона: «+» — подъём по ходу, «−» — спуск. Значит, искать надо около −1,7°.",
+        "kk": "α еңісте ауырлық күші g·sin α үдеумен төмен тартады, ал кедергі c·g·cos α-мен тежейді.\n\nОлар тең болса, арбаша **үдеусіз** домалайды: tg α = c, α = arctg c.\n\nМысал: c = 0,03 → α = arctg 0,03 = 1,7°.\n\nЕңіс таңбасы: «+» — жүріс бойынша өрлеу, «−» — түсу. Демек −1,7° маңынан іздеу керек.",
+        "en": "On slope α gravity pulls down with g·sin α and resistance slows with c·g·cos α.\n\nIf they are equal the cart rolls **without acceleration**: tan α = c, α = arctan c.\n\nExample: c = 0.03 → α = arctan 0.03 = 1.7°.\n\nSlope sign: “+” uphill along the motion, “−” downhill. So search near −1.7°."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "even-slope",
+      "title": {
+        "ru": "Ровный ход под горку",
+        "kk": "Төбеден бірқалыпты жүріс",
+        "en": "Steady downhill"
+      },
+      "task": {
+        "ru": "Подбирай уклон, пока ускорение не станет почти нулём (меньше 0,03 м/с² по модулю).",
+        "kk": "Үдеу нөлге жуық болғанша (модулі 0,03 м/с²-тан аз) еңісті таңда.",
+        "en": "Tune the slope until the acceleration is nearly zero (below 0.03 m/s²)."
+      },
+      "scene": {
+        "kind": "cart",
+        "mode": "roll",
+        "v0": 0.5,
+        "crr": 0.03,
+        "duration": 3
+      },
+      "controls": [
+        {
+          "key": "slope",
+          "kind": "range",
+          "label": {
+            "ru": "Уклон",
+            "kk": "Еңіс",
+            "en": "Slope"
+          },
+          "min": -4,
+          "max": 0,
+          "step": 0.1,
+          "unit": "deg"
+        }
+      ],
+      "start": {
+        "slope": 0
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "accel",
+          "min": -0.03,
+          "max": 0.03,
+          "fail": {
+            "ru": "Тележка ещё разгоняется или тормозит.",
+            "kk": "Арбаша әлі үдейді не тежеледі.",
+            "en": "The cart still speeds up or slows down."
+          }
+        },
+        {
+          "type": "runs",
+          "key": "slope",
+          "min": 2
+        }
+      ],
+      "hints": [
+        {
+          "ru": "При 0° тележка тормозит — нужен спуск.",
+          "kk": "0°-та арбаша тежеледі — түсу керек.",
+          "en": "At 0° the cart slows — you need a downhill."
+        },
+        {
+          "ru": "Слишком круто — тележка разгоняется.",
+          "kk": "Тым тік — арбаша үдейді.",
+          "en": "Too steep — the cart speeds up."
+        },
+        {
+          "ru": "arctg 0,03 ≈ 1,7°.",
+          "kk": "arctg 0,03 ≈ 1,7°.",
+          "en": "arctan 0.03 ≈ 1.7°."
+        }
+      ],
+      "reference": {
+        "config": {
+          "slope": -1.7
+        },
+        "answers": {},
+        "history": [
+          {
+            "slope": 0
+          },
+          {
+            "slope": -1.7
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "slope": -3
+        },
+        "answers": {},
+        "history": [
+          {
+            "slope": 0
+          },
+          {
+            "slope": -3
+          }
+        ],
+        "why": {
+          "ru": "Уклон 3° круче нужного — тележка разгоняется.",
+          "kk": "3° еңіс керегінен тік — арбаша үдейді.",
+          "en": "A 3° slope is too steep — the cart speeds up."
+        }
+      },
+      "skill": "motion",
+      "predict": {
+        "label": {
+          "ru": "Ускорение на текущем уклоне (знак важен)",
+          "kk": "Қазіргі еңістегі үдеу (таңбасы маңызды)",
+          "en": "Acceleration on the current slope (the sign matters)"
+        },
+        "compare": "accel",
+        "unit": "m/s2"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "even-slopes",
+      "mode": "transfer",
+      "title": {
+        "ru": "Другие покрытия",
+        "kk": "Басқа жабындар",
+        "en": "Other surfaces"
+      },
+      "task": {
+        "ru": "Для каждого покрытия рассчитай уклон равномерного хода в градусах (модуль), потом проверь ползунком.",
+        "kk": "Әр жабын үшін бірқалыпты жүріс еңісін градуспен (модулі) есепте, сосын жүгірткімен тексер.",
+        "en": "For each surface compute the steady slope in degrees (magnitude), then check with the slider."
+      },
+      "scene": {
+        "kind": "cart",
+        "mode": "roll",
+        "v0": 0.5,
+        "crr": 0.05,
+        "duration": 3
+      },
+      "variants": [
+        {
+          "crr": 0.02
+        },
+        {
+          "crr": 0.05
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "c = 0,02",
+          "kk": "c = 0,02",
+          "en": "c = 0.02"
+        },
+        {
+          "ru": "c = 0,05",
+          "kk": "c = 0,05",
+          "en": "c = 0.05"
+        }
+      ],
+      "controls": [
+        {
+          "key": "slope",
+          "kind": "range",
+          "label": {
+            "ru": "Уклон",
+            "kk": "Еңіс",
+            "en": "Slope"
+          },
+          "min": -4,
+          "max": 0,
+          "step": 0.1,
+          "unit": "deg"
+        }
+      ],
+      "start": {
+        "slope": 0
+      },
+      "answers": [
+        {
+          "key": "deg",
+          "kind": "number",
+          "label": {
+            "ru": "Уклон",
+            "kk": "Еңіс",
+            "en": "Slope"
+          },
+          "unit": "deg"
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "deg",
+          "truth": "evenSlope",
+          "tol": 0.3
+        }
+      ],
+      "hints": [
+        {
+          "ru": "α = arctg c.",
+          "kk": "α = arctg c.",
+          "en": "α = arctan c."
+        },
+        {
+          "ru": "Для малых углов α ≈ 57,3 · c градусов.",
+          "kk": "Кіші бұрыштар үшін α ≈ 57,3 · c градус.",
+          "en": "For small angles α ≈ 57.3 · c degrees."
+        },
+        {
+          "ru": "Около 1,1° и 2,9°.",
+          "kk": "Шамамен 1,1° және 2,9°.",
+          "en": "About 1.1° and 2.9°."
+        }
+      ],
+      "reference": {
+        "config": {
+          "slope": 0
+        },
+        "answers": {
+          "0:deg": 1.1,
+          "1:deg": 2.9
+        },
+        "history": [
+          {
+            "slope": 0
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "slope": 0
+        },
+        "answers": {
+          "0:deg": 1.7,
+          "1:deg": 1.7
+        },
+        "history": [
+          {
+            "slope": 0
+          }
+        ],
+        "why": {
+          "ru": "Взят уклон прошлого покрытия.",
+          "kk": "Өткен жабынның еңісі алынған.",
+          "en": "The last surface’s slope was used."
+        }
+      },
+      "skill": "motion"
+    }
+  ]
+}

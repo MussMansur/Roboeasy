@@ -1,0 +1,321 @@
+{
+  "id": "s2-06",
+  "track": "spike-lab-s2",
+  "unit": "spike-lab-s2-experiment",
+  "minutes": 13,
+  "practiceMinutes": 15,
+  "skills": [
+    "gyro",
+    "motion"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Наклон или разгон",
+    "kk": "Еңіс пе, үдеу ме",
+    "en": "Tilt or speeding up"
+  },
+  "goal": {
+    "ru": "Отличить настоящий наклон от разгона и найти угол склона по ускорению с точностью 1°.",
+    "kk": "Нақты еңісті үдеуден ажыратып, еңіс бұрышын үдеу арқылы 1° дәлдікпен табу.",
+    "en": "Tell a real tilt from speeding up and find the slope angle from acceleration to 1°."
+  },
+  "summary": {
+    "ru": "Наклон меняет и ax, и тангаж; разгон меняет ax почти без тангажа. На склоне ax = g·sin θ.",
+    "kk": "Еңіс ax-ті де, тангажды да өзгертеді; үдеу ax-ті тангажсыз дерлік өзгертеді. Еңісте ax = g·sin θ.",
+    "en": "A tilt changes ax and pitch; speeding up changes ax with hardly any pitch. On a slope ax = g·sin θ."
+  },
+  "steps": [
+    {
+      "id": "tilt-accel",
+      "type": "theory",
+      "title": {
+        "ru": "Один датчик обманут",
+        "kk": "Бір датчик алданады",
+        "en": "One sensor is fooled"
+      },
+      "body": {
+        "ru": "Акселерометр не отличит наклон от разгона: оба дают ax. Гироскоп отличит — при наклоне хаб **поворачивается**.\n\nНа склоне $$a_x = g \\sin\\theta,\\quad \\theta = \\arcsin(a_x / g)$$\n\nПример: ax = 1,70 м/с² → θ = arcsin(1,70 / 9,81) ≈ **10°**.",
+        "kk": "Акселерометр еңісті үдеуден ажыратпайды: екеуі де ax береді. Гироскоп ажыратады — еңкейгенде хаб **бұрылады**.\n\nЕңісте $$a_x = g \\sin\\theta,\\quad \\theta = \\arcsin(a_x / g)$$\n\nМысал: ax = 1,70 м/с² → θ = arcsin(1,70 / 9,81) ≈ **10°**.",
+        "en": "The accelerometer cannot tell a tilt from speeding up: both give ax. The gyro can — when tilting the hub **turns**.\n\nOn a slope $$a_x = g \\sin\\theta,\\quad \\theta = \\arcsin(a_x / g)$$\n\nExample: ax = 1.70 m/s² → θ = arcsin(1.70 / 9.81) ≈ **10°**."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "cause",
+      "title": {
+        "ru": "Что это было?",
+        "kk": "Бұл не болды?",
+        "en": "What was it?"
+      },
+      "task": {
+        "ru": "В двух опытах ax вырос почти одинаково. Где был склон, а где разгон?",
+        "kk": "Екі тәжірибеде ax шамамен бірдей өсті. Қайда еңіс, қайда үдеу болды?",
+        "en": "In two runs ax grew almost the same. Which was a slope and which was speeding up?"
+      },
+      "scene": {
+        "kind": "imu",
+        "script": [
+          {
+            "d": 3
+          }
+        ],
+        "show": [
+          "ax",
+          "gy",
+          "pitch"
+        ]
+      },
+      "variants": [
+        {
+          "script": [
+            {
+              "d": 0.5
+            },
+            {
+              "d": 2,
+              "a": 1.7
+            },
+            {
+              "d": 1,
+              "a": -1.7
+            },
+            {
+              "d": 0.5
+            }
+          ]
+        },
+        {
+          "script": [
+            {
+              "d": 0.5
+            },
+            {
+              "d": 1,
+              "pitch": 10
+            },
+            {
+              "d": 1.5
+            },
+            {
+              "d": 0.5
+            }
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Опыт А",
+          "kk": "А тәжірибесі",
+          "en": "Run A"
+        },
+        {
+          "ru": "Опыт Б",
+          "kk": "Б тәжірибесі",
+          "en": "Run B"
+        }
+      ],
+      "answers": [
+        {
+          "key": "cause",
+          "kind": "choice",
+          "label": {
+            "ru": "Причина",
+            "kk": "Себебі",
+            "en": "Cause"
+          },
+          "options": [
+            {
+              "value": "tilt",
+              "label": {
+                "ru": "наклон",
+                "kk": "еңіс",
+                "en": "tilt"
+              }
+            },
+            {
+              "value": "accel",
+              "label": {
+                "ru": "разгон",
+                "kk": "үдеу",
+                "en": "speeding up"
+              }
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "cause",
+          "truth": "cause"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Посмотри на канал гироскопа Y.",
+          "kk": "Гироскоптың Y арнасына қара.",
+          "en": "Look at gyro channel Y."
+        },
+        {
+          "ru": "Был поворот — значит наклон.",
+          "kk": "Бұрылыс болды — демек еңіс.",
+          "en": "There was a turn — so a tilt."
+        },
+        {
+          "ru": "В опыте А гироскоп молчит.",
+          "kk": "А тәжірибесінде гироскоп үнсіз.",
+          "en": "In run A the gyro is silent."
+        }
+      ],
+      "reference": {
+        "config": {},
+        "answers": {
+          "0:cause": "accel",
+          "1:cause": "tilt"
+        },
+        "history": [
+          {}
+        ]
+      },
+      "wrong": {
+        "config": {},
+        "answers": {
+          "0:cause": "tilt",
+          "1:cause": "tilt"
+        },
+        "history": [
+          {}
+        ],
+        "why": {
+          "ru": "Вывод только по ax: оба опыта названы наклоном.",
+          "kk": "Тек ax бойынша қорытынды: екі тәжірибе де еңіс деп аталған.",
+          "en": "Judged by ax only: both called a tilt."
+        }
+      },
+      "skill": "gyro"
+    },
+    {
+      "type": "lab",
+      "id": "slope-angle",
+      "mode": "transfer",
+      "title": {
+        "ru": "Угол по ускорению",
+        "kk": "Үдеу бойынша бұрыш",
+        "en": "Angle from acceleration"
+      },
+      "task": {
+        "ru": "Видно только ax. Найди угол каждого склона.",
+        "kk": "Тек ax көрінеді. Әр еңістің бұрышын тап.",
+        "en": "Only ax is shown. Find each slope’s angle."
+      },
+      "scene": {
+        "kind": "imu",
+        "script": [
+          {
+            "d": 1
+          },
+          {
+            "d": 1,
+            "pitch": "slope"
+          },
+          {
+            "d": 1.5
+          },
+          {
+            "d": 1,
+            "pitch": 0
+          },
+          {
+            "d": 0.5
+          }
+        ],
+        "show": [
+          "ax"
+        ]
+      },
+      "variants": [
+        {
+          "slope": 8
+        },
+        {
+          "slope": 15
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Склон 1",
+          "kk": "1-еңіс",
+          "en": "Slope 1"
+        },
+        {
+          "ru": "Склон 2",
+          "kk": "2-еңіс",
+          "en": "Slope 2"
+        }
+      ],
+      "answers": [
+        {
+          "key": "deg",
+          "kind": "number",
+          "label": {
+            "ru": "Угол склона",
+            "kk": "Еңіс бұрышы",
+            "en": "Slope angle"
+          },
+          "unit": "deg"
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "deg",
+          "truth": "slope",
+          "tol": 1
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Читай ax на «полке» склона.",
+          "kk": "ax-ті еңіс «сөресінде» оқы.",
+          "en": "Read ax on the slope’s “shelf”."
+        },
+        {
+          "ru": "θ = arcsin(ax / 9,81).",
+          "kk": "θ = arcsin(ax / 9,81).",
+          "en": "θ = arcsin(ax / 9.81)."
+        },
+        {
+          "ru": "ax ≈ 1,37 → около 8°.",
+          "kk": "ax ≈ 1,37 → шамамен 8°.",
+          "en": "ax ≈ 1.37 → about 8°."
+        }
+      ],
+      "reference": {
+        "config": {},
+        "answers": {
+          "0:deg": 8,
+          "1:deg": 15
+        },
+        "history": [
+          {}
+        ]
+      },
+      "wrong": {
+        "config": {},
+        "answers": {
+          "0:deg": 1.4,
+          "1:deg": 1.4
+        },
+        "history": [
+          {}
+        ],
+        "why": {
+          "ru": "Ускорение в м/с² записано как угол.",
+          "kk": "м/с²-тағы үдеу бұрыш ретінде жазылған.",
+          "en": "The acceleration in m/s² was written as the angle."
+        }
+      },
+      "skill": "motion"
+    }
+  ]
+}

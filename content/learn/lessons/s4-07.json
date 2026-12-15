@@ -1,0 +1,290 @@
+{
+  "id": "s4-07",
+  "track": "spike-lab-s4",
+  "unit": "spike-lab-s4-experiment",
+  "minutes": 12,
+  "practiceMinutes": 15,
+  "skills": [
+    "control"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Проверить торможение, накат и удержание",
+    "kk": "Тежеуді, еркін жүрісті және ұстауды тексеру",
+    "en": "Brake, coast and hold"
+  },
+  "goal": {
+    "ru": "Подобрать режим остановки, при котором стрела под тяжестью уходит не больше чем на 10°, и измерить накат маховика.",
+    "kk": "Ауырлықтағы жебе 10°-тан артық кетпейтін тоқтау режимін таңдап, маховиктің еркін жүрісін өлшеу.",
+    "en": "Choose the stop mode that keeps a loaded arm within 10°, and measure a flywheel’s coast."
+  },
+  "summary": {
+    "ru": "Накат — вал свободен; тормоз — гасит скорость, но не держит; удержание — мотор держит угол.",
+    "kk": "Еркін жүріс — білік бос; тежеу — жылдамдықты сөндіреді, бірақ ұстамайды; ұстау — мотор бұрышты ұстайды.",
+    "en": "Coast frees the shaft; brake kills speed but does not hold; hold keeps the angle."
+  },
+  "steps": [
+    {
+      "id": "stops",
+      "type": "theory",
+      "title": {
+        "ru": "Три способа остановиться",
+        "kk": "Тоқтаудың үш тәсілі",
+        "en": "Three ways to stop"
+      },
+      "body": {
+        "ru": "`motor.stop(port.A, stop=motor.COAST)` — накат: обмотки отключены, вал крутится по инерции.\n\n`stop=motor.BRAKE` — тормоз: обмотки замкнуты, скорость гаснет быстро, но груз может опустить стрелу.\n\n`stop=motor.HOLD` — удержание: мотор возвращает вал к углу остановки.\n\nПример: маховик при 600 °/с на накате проходит ещё около 250°: энергия J·ω²/2 тратится на трение.",
+        "kk": "`motor.stop(port.A, stop=motor.COAST)` — еркін жүріс: орамдар ажыратылған, білік инерциямен айналады.\n\n`stop=motor.BRAKE` — тежеу: орамдар тұйықталған, жылдамдық тез сөнеді, бірақ жүк жебені түсіруі мүмкін.\n\n`stop=motor.HOLD` — ұстау: мотор білікті тоқтау бұрышына қайтарады.\n\nМысал: 600 °/с-тағы маховик еркін жүрісте тағы шамамен 250° жүреді: J·ω²/2 энергиясы үйкеліске жұмсалады.",
+        "en": "`motor.stop(port.A, stop=motor.COAST)` — coast: windings off, the shaft spins on.\n\n`stop=motor.BRAKE` — brake: windings shorted, speed dies fast, but a load can still drop the arm.\n\n`stop=motor.HOLD` — hold: the motor pulls the shaft back to the stop angle.\n\nExample: a flywheel at 600 °/s coasts about 250° more: the energy J·ω²/2 goes into friction."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "arm",
+      "mode": "experiment",
+      "title": {
+        "ru": "Стрела под грузом",
+        "kk": "Жүкті жебе",
+        "en": "A loaded arm"
+      },
+      "task": {
+        "ru": "Стенд крутит стрелу 1 с, затем останавливается выбранным способом. Груз тянет стрелу вниз. Найди режим, при котором уход не больше 10°.",
+        "kk": "Стенд жебені 1 с айналдырады, сосын таңдалған тәсілмен тоқтайды. Жүк жебені төмен тартады. Ауытқу 10°-тан аспайтын режимді тап.",
+        "en": "The stand turns the arm for 1 s, then stops the chosen way. A load pulls the arm down. Find the mode with at most 10° drift."
+      },
+      "scene": {
+        "kind": "stand",
+        "duration": 4,
+        "auto": {
+          "vel": 600,
+          "runMs": 1000
+        },
+        "gravity": 0.03
+      },
+      "controls": [
+        {
+          "key": "stop",
+          "kind": "select",
+          "label": {
+            "ru": "Остановка",
+            "kk": "Тоқтау",
+            "en": "Stop"
+          },
+          "options": [
+            {
+              "value": "coast",
+              "label": {
+                "ru": "накат",
+                "kk": "еркін",
+                "en": "coast"
+              }
+            },
+            {
+              "value": "brake",
+              "label": {
+                "ru": "тормоз",
+                "kk": "тежеу",
+                "en": "brake"
+              }
+            },
+            {
+              "value": "hold",
+              "label": {
+                "ru": "удержание",
+                "kk": "ұстау",
+                "en": "hold"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "stop": "coast"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "drift",
+          "max": 10,
+          "fail": {
+            "ru": "Стрела ушла больше чем на 10°.",
+            "kk": "Жебе 10°-тан артық кетті.",
+            "en": "The arm drifted over 10°."
+          }
+        },
+        {
+          "type": "runs",
+          "key": "stop",
+          "min": 2
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сравни все три режима.",
+          "kk": "Үш режимді де салыстыр.",
+          "en": "Compare all three modes."
+        },
+        {
+          "ru": "Тормоз гасит скорость, но не держит груз.",
+          "kk": "Тежеу жылдамдықты сөндіреді, бірақ жүкті ұстамайды.",
+          "en": "Brake kills speed but does not hold the load."
+        },
+        {
+          "ru": "Нужно удержание.",
+          "kk": "Ұстау керек.",
+          "en": "You need hold."
+        }
+      ],
+      "reference": {
+        "config": {
+          "stop": "hold"
+        },
+        "answers": {},
+        "history": [
+          {
+            "stop": "brake"
+          },
+          {
+            "stop": "hold"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "stop": "brake"
+        },
+        "answers": {},
+        "history": [
+          {
+            "stop": "coast"
+          },
+          {
+            "stop": "brake"
+          }
+        ],
+        "why": {
+          "ru": "Тормоз не держит: груз опустил стрелу почти на 200°.",
+          "kk": "Тежеу ұстамайды: жүк жебені 200°-қа жуық түсірді.",
+          "en": "Brake does not hold: the load dropped the arm almost 200°."
+        }
+      },
+      "skill": "control",
+      "predict": {
+        "label": {
+          "ru": "На сколько уйдёт стрела после остановки?",
+          "kk": "Тоқтағаннан кейін жебе қаншаға ауытқиды?",
+          "en": "How far will the arm drift after the stop?"
+        },
+        "compare": "drift",
+        "unit": "deg"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "flywheel",
+      "mode": "transfer",
+      "title": {
+        "ru": "Накат маховика",
+        "kk": "Маховиктің еркін жүрісі",
+        "en": "Flywheel coast"
+      },
+      "task": {
+        "ru": "Остановка накатом. Измерь, на сколько градусов вал прокатился после команды стоп, без маховика и с ним.",
+        "kk": "Еркін жүріспен тоқтау. Стоп командасынан кейін білік неше градус домалағанын маховиксіз және онымен өлше.",
+        "en": "Stop by coasting. Measure how many degrees the shaft ran on after stop, without and with a flywheel."
+      },
+      "scene": {
+        "kind": "stand",
+        "duration": 4,
+        "auto": {
+          "vel": 600,
+          "runMs": 1000
+        }
+      },
+      "variants": [
+        {
+          "flywheel": 0
+        },
+        {
+          "flywheel": 0.0003
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Без маховика",
+          "kk": "Маховиксіз",
+          "en": "No flywheel"
+        },
+        {
+          "ru": "С маховиком",
+          "kk": "Маховикпен",
+          "en": "With flywheel"
+        }
+      ],
+      "answers": [
+        {
+          "key": "deg",
+          "kind": "number",
+          "label": {
+            "ru": "Прокат",
+            "kk": "Домалау",
+            "en": "Run-on"
+          },
+          "unit": "deg"
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "deg",
+          "truth": "coastDeg",
+          "rel": 0.15
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Поставь курсор на момент стоп (1 с) и на остановку.",
+          "kk": "Курсорды стоп сәтіне (1 с) және тоқтауға қой.",
+          "en": "Put cursors at the stop (1 s) and where it settles."
+        },
+        {
+          "ru": "Δ угла между курсорами — ответ.",
+          "kk": "Курсорлар арасындағы бұрыш Δ — жауап.",
+          "en": "The angle Δ between cursors is the answer."
+        },
+        {
+          "ru": "С маховиком в несколько раз больше.",
+          "kk": "Маховикпен бірнеше есе көп.",
+          "en": "With the flywheel it is several times more."
+        }
+      ],
+      "reference": {
+        "config": {},
+        "answers": {
+          "0:deg": 44,
+          "1:deg": 264
+        },
+        "history": [
+          {}
+        ]
+      },
+      "wrong": {
+        "config": {},
+        "answers": {
+          "0:deg": 0,
+          "1:deg": 0
+        },
+        "history": [
+          {}
+        ],
+        "why": {
+          "ru": "«Мотор останавливается сразу» — но на накате вал крутится по инерции.",
+          "kk": "«Мотор бірден тоқтайды» — бірақ еркін жүрісте білік инерциямен айналады.",
+          "en": "“The motor stops at once” — but coasting, the shaft spins on."
+        }
+      },
+      "skill": "control"
+    }
+  ]
+}

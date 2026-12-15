@@ -1,0 +1,367 @@
+{
+  "id": "s2-02",
+  "track": "spike-lab-s2",
+  "unit": "spike-lab-s2-explore",
+  "minutes": 12,
+  "practiceMinutes": 15,
+  "skills": [
+    "gyro"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Крен, тангаж и курс",
+    "kk": "Крен, тангаж және бағыт",
+    "en": "Roll, pitch and heading"
+  },
+  "goal": {
+    "ru": "Прочитать по хабу наклон вперёд и вбок с точностью 1° и курс после перехода через 180°.",
+    "kk": "Хаб бойынша алға және бүйірге еңісті 1° дәлдікпен, 180°-тан өткендегі бағытты оқу.",
+    "en": "Read the forward and side tilt to 1° and the heading after crossing 180°."
+  },
+  "summary": {
+    "ru": "Углы считаются по порядку: курс, тангаж, крен. Курс живёт в пределах ±180°: после 179° идёт −179°.",
+    "kk": "Бұрыштар ретімен саналады: бағыт, тангаж, крен. Бағыт ±180° ішінде: 179°-тан кейін −179°.",
+    "en": "Angles go in order: heading, pitch, roll. Heading lives in ±180°: after 179° comes −179°."
+  },
+  "steps": [
+    {
+      "id": "euler",
+      "type": "theory",
+      "title": {
+        "ru": "Три угла",
+        "kk": "Үш бұрыш",
+        "en": "Three angles"
+      },
+      "body": {
+        "ru": "**Тангаж** — нос вверх (+) или вниз (−). **Крен** — правый борт вниз (+). **Курс** — поворот вправо (+).\n\nХаб считает углы по порядку: сначала курс, потом тангаж, потом крен.\n\nКурс показывается от −180° до 180°. Пример: 170° + 20° вправо = 190°, на экране **−170°**.",
+        "kk": "**Тангаж** — мұрын жоғары (+) немесе төмен (−). **Крен** — оң жақ төмен (+). **Бағыт** — оңға бұрылу (+).\n\nХаб бұрыштарды ретімен санайды: алдымен бағыт, сосын тангаж, сосын крен.\n\nБағыт −180°-тан 180°-қа дейін көрсетіледі. Мысал: 170° + оңға 20° = 190°, экранда **−170°**.",
+        "en": "**Pitch** — nose up (+) or down (−). **Roll** — right side down (+). **Heading** — turn right (+).\n\nThe hub counts angles in order: heading, then pitch, then roll.\n\nHeading shows from −180° to 180°. Example: 170° + 20° right = 190°, shown as **−170°**."
+      }
+    },
+    {
+      "id": "wrap",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Курс 170°. Робот повернул ещё на 20° вправо. Что покажет хаб?",
+        "kk": "Бағыт 170°. Робот оңға тағы 20° бұрылды. Хаб не көрсетеді?",
+        "en": "Heading 170°. The robot turns 20° more to the right. What does the hub show?"
+      },
+      "answer": -170,
+      "tolerance": 0,
+      "unit": {
+        "ru": "°",
+        "kk": "°",
+        "en": "°"
+      },
+      "explanation": {
+        "ru": "190° − 360° = −170°.",
+        "kk": "190° − 360° = −170°.",
+        "en": "190° − 360° = −170°."
+      },
+      "skill": "gyro"
+    },
+    {
+      "type": "lab",
+      "id": "angles",
+      "title": {
+        "ru": "Склон и бок",
+        "kk": "Еңіс және бүйір",
+        "en": "Slope and side"
+      },
+      "task": {
+        "ru": "Выбери крутизну склона и бокового наклона, запусти и прочитай наибольший тангаж и крен.",
+        "kk": "Еңіс пен бүйір еңкеюдің тіктігін таңда, іске қосып, ең үлкен тангаж бен кренді оқы.",
+        "en": "Pick the slope and the side tilt, run, and read the largest pitch and roll."
+      },
+      "scene": {
+        "kind": "imu",
+        "script": [
+          {
+            "d": 1
+          },
+          {
+            "d": 1,
+            "pitch": "slope"
+          },
+          {
+            "d": 1.5
+          },
+          {
+            "d": 1,
+            "pitch": 0,
+            "roll": "side"
+          },
+          {
+            "d": 1
+          },
+          {
+            "d": 1,
+            "roll": 0
+          },
+          {
+            "d": 1
+          }
+        ],
+        "show": [
+          "pitch",
+          "roll"
+        ]
+      },
+      "controls": [
+        {
+          "key": "slope",
+          "kind": "range",
+          "label": {
+            "ru": "Склон",
+            "kk": "Еңіс",
+            "en": "Slope"
+          },
+          "min": 4,
+          "max": 20,
+          "step": 2,
+          "unit": "deg"
+        },
+        {
+          "key": "side",
+          "kind": "range",
+          "label": {
+            "ru": "Боковой наклон",
+            "kk": "Бүйір еңкею",
+            "en": "Side tilt"
+          },
+          "min": 4,
+          "max": 16,
+          "step": 2,
+          "unit": "deg"
+        }
+      ],
+      "start": {
+        "slope": 10,
+        "side": 8
+      },
+      "answers": [
+        {
+          "key": "pitch",
+          "kind": "number",
+          "label": {
+            "ru": "Наибольший тангаж",
+            "kk": "Ең үлкен тангаж",
+            "en": "Largest pitch"
+          },
+          "unit": "deg"
+        },
+        {
+          "key": "roll",
+          "kind": "number",
+          "label": {
+            "ru": "Наибольший крен",
+            "kk": "Ең үлкен крен",
+            "en": "Largest roll"
+          },
+          "unit": "deg"
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "pitch",
+          "truth": "peakPitch",
+          "tol": 1
+        },
+        {
+          "type": "answer",
+          "key": "roll",
+          "truth": "peakRoll",
+          "tol": 1
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Наведи курсор на вершину каждого графика.",
+          "kk": "Әр графиктің шыңына курсорды апар.",
+          "en": "Put a cursor on the top of each graph."
+        },
+        {
+          "ru": "Тангаж растёт на склоне, крен — при наклоне вбок.",
+          "kk": "Тангаж еңісте өседі, крен — бүйірге еңкейгенде.",
+          "en": "Pitch grows on the slope, roll on the side tilt."
+        },
+        {
+          "ru": "Не перепутай каналы: подписи — над графиками.",
+          "kk": "Арналарды шатастырма: белгілері графиктердің үстінде.",
+          "en": "Do not mix the channels: labels are above the graphs."
+        }
+      ],
+      "reference": {
+        "config": {
+          "slope": 12,
+          "side": 8
+        },
+        "answers": {
+          "0:pitch": 12,
+          "0:roll": 8
+        },
+        "history": [
+          {
+            "slope": 12,
+            "side": 8
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "slope": 12,
+          "side": 8
+        },
+        "answers": {
+          "0:pitch": 8,
+          "0:roll": 12
+        },
+        "history": [
+          {
+            "slope": 12,
+            "side": 8
+          }
+        ],
+        "why": {
+          "ru": "Тангаж и крен перепутаны.",
+          "kk": "Тангаж бен крен шатастырылған.",
+          "en": "Pitch and roll are swapped."
+        }
+      },
+      "skill": "gyro"
+    },
+    {
+      "type": "lab",
+      "id": "heading",
+      "mode": "transfer",
+      "title": {
+        "ru": "Курс через 180°",
+        "kk": "180° арқылы бағыт",
+        "en": "Heading across 180°"
+      },
+      "task": {
+        "ru": "Платформа поворачивает. Что покажет хаб в конце?",
+        "kk": "Платформа бұрылады. Соңында хаб не көрсетеді?",
+        "en": "The platform turns. What does the hub show at the end?"
+      },
+      "scene": {
+        "kind": "imu",
+        "script": [
+          {
+            "d": 3
+          }
+        ],
+        "show": [
+          "yaw"
+        ]
+      },
+      "variants": [
+        {
+          "script": [
+            {
+              "d": 0.5
+            },
+            {
+              "d": 3,
+              "yaw": 120
+            },
+            {
+              "d": 0.5
+            }
+          ]
+        },
+        {
+          "script": [
+            {
+              "d": 0.5
+            },
+            {
+              "d": 4,
+              "yaw": 200
+            },
+            {
+              "d": 0.5
+            }
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Поворот 1",
+          "kk": "1-бұрылыс",
+          "en": "Turn 1"
+        },
+        {
+          "ru": "Поворот 2",
+          "kk": "2-бұрылыс",
+          "en": "Turn 2"
+        }
+      ],
+      "answers": [
+        {
+          "key": "yaw",
+          "kind": "number",
+          "label": {
+            "ru": "Курс в конце",
+            "kk": "Соңындағы бағыт",
+            "en": "Heading at the end"
+          },
+          "unit": "deg"
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "yaw",
+          "truth": "turnWrapped",
+          "tol": 2
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Читай значение в самом конце записи.",
+          "kk": "Жазбаның ең соңындағы мәнді оқы.",
+          "en": "Read the value at the very end."
+        },
+        {
+          "ru": "Во втором опыте график прыгает — это переход через 180°.",
+          "kk": "Екінші тәжірибеде график секіреді — бұл 180° арқылы өту.",
+          "en": "In run 2 the graph jumps — that is crossing 180°."
+        },
+        {
+          "ru": "200° на экране выглядит как 200 − 360.",
+          "kk": "Экранда 200° 200 − 360 болып көрінеді.",
+          "en": "200° shows as 200 − 360."
+        }
+      ],
+      "reference": {
+        "config": {},
+        "answers": {
+          "0:yaw": 120,
+          "1:yaw": -160
+        },
+        "history": [
+          {}
+        ]
+      },
+      "wrong": {
+        "config": {},
+        "answers": {
+          "0:yaw": 120,
+          "1:yaw": 200
+        },
+        "history": [
+          {}
+        ],
+        "why": {
+          "ru": "Записан полный угол поворота, а не то, что показывает хаб.",
+          "kk": "Хаб көрсететін емес, толық бұрылыс бұрышы жазылған.",
+          "en": "The full turn was written, not what the hub shows."
+        }
+      },
+      "skill": "gyro"
+    }
+  ]
+}

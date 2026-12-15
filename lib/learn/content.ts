@@ -56,6 +56,10 @@ export function toClientLesson(lesson: Lesson): ClientLesson {
         const { reference: _reference, ...rest } = s
         return rest
       }
+      if (s.type === 'lab') {
+        const { reference: _reference, wrong: _wrong, ...rest } = s
+        return rest
+      }
       if (s.type === 'wedo_code') {
         const { reference, ...rest } = s
         return { ...rest, referenceBlocks: wedoBlocks(reference) }

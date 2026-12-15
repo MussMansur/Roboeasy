@@ -1,0 +1,397 @@
+{
+  "id": "wedo-w1-10",
+  "track": "wedo-lab-w1",
+  "unit": "wedo-lab-w1-apply",
+  "minutes": 6,
+  "practiceMinutes": 12,
+  "skills": [
+    "wedo-mechanics"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Два рычага вместе",
+    "kk": "Екі иінтірек бірге",
+    "en": "Two levers together"
+  },
+  "goal": {
+    "ru": "Два рычага от одного вала качаются навстречу друг другу.",
+    "kk": "Бір біліктен екі иінтірек бір-біріне қарама-қарсы тербеледі.",
+    "en": "Two levers on one shaft swing opposite each other."
+  },
+  "summary": {
+    "ru": "Ручки на разных сторонах колеса — рычаги двигаются навстречу.",
+    "kk": "Тұтқалар доңғалақтың әр жағында — иінтіректер қарама-қарсы қозғалады.",
+    "en": "Pins on opposite sides of the wheel — the levers move opposite."
+  },
+  "steps": [
+    {
+      "id": "phase",
+      "type": "theory",
+      "title": {
+        "ru": "Вместе или навстречу",
+        "kk": "Бірге ме, қарама-қарсы ма",
+        "en": "Together or opposite"
+      },
+      "body": {
+        "ru": "Два рычага, как руки куклы. Их ручки на одном колесе.\n\nРучки рядом — рычаги машут **вместе**.\n\nРучки на разных сторонах (поворот 180°) — рычаги машут **навстречу**.",
+        "kk": "Екі иінтірек, қуыршақтың қолдары сияқты. Олардың тұтқалары бір доңғалақта.\n\nТұтқалар қатар — иінтіректер **бірге** сермейді.\n\nТұтқалар әр жақта (180° бұрылыс) — иінтіректер **қарама-қарсы** сермейді.",
+        "en": "Two levers, like a puppet’s arms. Their pins are on one wheel.\n\nPins side by side — the levers wave **together**.\n\nPins on opposite sides (180°) — the levers wave **opposite**."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "opposite",
+      "title": {
+        "ru": "Навстречу",
+        "kk": "Қарама-қарсы",
+        "en": "Opposite"
+      },
+      "task": {
+        "ru": "Поверни ручку второго рычага так, чтобы рычаги двигались навстречу.",
+        "kk": "Иінтіректер қарама-қарсы қозғалатындай екінші иінтірек тұтқасын бұр.",
+        "en": "Turn the second lever’s pin so the levers move opposite."
+      },
+      "scene": {
+        "kind": "mech",
+        "mechs": [
+          {
+            "type": "rocker",
+            "r": 20,
+            "rod": 80
+          },
+          {
+            "type": "rocker",
+            "r": 20,
+            "rod": 80
+          }
+        ],
+        "duration": 5
+      },
+      "controls": [
+        {
+          "key": "phase2",
+          "kind": "select",
+          "label": {
+            "ru": "Где ручка 2",
+            "kk": "2-тұтқа қайда",
+            "en": "Where pin 2 is"
+          },
+          "options": [
+            {
+              "value": 0,
+              "label": {
+                "ru": "0°",
+                "kk": "0°",
+                "en": "0°"
+              }
+            },
+            {
+              "value": 90,
+              "label": {
+                "ru": "90°",
+                "kk": "90°",
+                "en": "90°"
+              }
+            },
+            {
+              "value": 180,
+              "label": {
+                "ru": "180°",
+                "kk": "180°",
+                "en": "180°"
+              }
+            }
+          ],
+          "unit": "deg"
+        }
+      ],
+      "start": {
+        "phase2": 0
+      },
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"motor_on_for\",\"seconds\":3}]",
+        "palette": [
+          "motor_on_for",
+          "motor_on",
+          "motor_off",
+          "motor_power",
+          "motor_direction",
+          "wait",
+          "repeat",
+          "display",
+          "sound",
+          "light"
+        ]
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "together",
+          "max": -0.9,
+          "fail": {
+            "ru": "Рычаги не идут навстречу.",
+            "kk": "Иінтіректер қарама-қарсы жүрмейді.",
+            "en": "The levers are not moving opposite."
+          }
+        },
+        {
+          "type": "runs",
+          "key": "phase2",
+          "min": 2
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сейчас рычаги машут вместе.",
+          "kk": "Қазір иінтіректер бірге сермейді.",
+          "en": "The levers wave together now."
+        },
+        {
+          "ru": "Переставь ручку на другую сторону колеса.",
+          "kk": "Тұтқаны доңғалақтың басқа жағына ауыстыр.",
+          "en": "Move the pin to the other side of the wheel."
+        },
+        {
+          "ru": "Другая сторона — 180°.",
+          "kk": "Басқа жағы — 180°.",
+          "en": "The other side is 180°."
+        }
+      ],
+      "reference": {
+        "config": {
+          "phase2": 180,
+          "program": "[{\"op\":\"motor_on_for\",\"seconds\":3}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "phase2": 0,
+            "program": "[{\"op\":\"motor_on_for\",\"seconds\":3}]"
+          },
+          {
+            "phase2": 180,
+            "program": "[{\"op\":\"motor_on_for\",\"seconds\":3}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "phase2": 90,
+          "program": "[{\"op\":\"motor_on_for\",\"seconds\":3}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "phase2": 0,
+            "program": "[{\"op\":\"motor_on_for\",\"seconds\":3}]"
+          },
+          {
+            "phase2": 90,
+            "program": "[{\"op\":\"motor_on_for\",\"seconds\":3}]"
+          }
+        ],
+        "why": {
+          "ru": "90° — рычаги не вместе и не навстречу.",
+          "kk": "90° — иінтіректер бірге де, қарама-қарсы да емес.",
+          "en": "90° — neither together nor opposite."
+        }
+      },
+      "skill": "wedo-mechanics",
+      "predict": {
+        "label": {
+          "ru": "Сколько раз поднимется второй рычаг?",
+          "kk": "Екінші иінтірек неше рет көтеріледі?",
+          "en": "How many times will the second lever go up?"
+        },
+        "compare": "raises2"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "together",
+      "mode": "transfer",
+      "title": {
+        "ru": "Снова вместе",
+        "kk": "Қайтадан бірге",
+        "en": "Together again"
+      },
+      "task": {
+        "ru": "Теперь сделай, чтобы рычаги разной длины махали вместе.",
+        "kk": "Енді әртүрлі ұзындықтағы иінтіректер бірге сермейтіндей жаса.",
+        "en": "Now make levers of different lengths wave together."
+      },
+      "scene": {
+        "kind": "mech",
+        "mechs": [
+          {
+            "type": "rocker",
+            "r": 20,
+            "rod": 80
+          },
+          {
+            "type": "rocker",
+            "r": 20,
+            "rod": 80
+          }
+        ],
+        "duration": 5
+      },
+      "variants": [
+        {
+          "mechs": [
+            {
+              "type": "rocker",
+              "r": 20,
+              "rod": 80
+            },
+            {
+              "type": "rocker",
+              "r": 20,
+              "rod": 60
+            }
+          ]
+        },
+        {
+          "mechs": [
+            {
+              "type": "rocker",
+              "r": 25,
+              "rod": 80
+            },
+            {
+              "type": "rocker",
+              "r": 15,
+              "rod": 100
+            }
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Кукла 1",
+          "kk": "1-қуыршақ",
+          "en": "Puppet 1"
+        },
+        {
+          "ru": "Кукла 2",
+          "kk": "2-қуыршақ",
+          "en": "Puppet 2"
+        }
+      ],
+      "controls": [
+        {
+          "key": "phase2",
+          "kind": "select",
+          "label": {
+            "ru": "Где ручка 2",
+            "kk": "2-тұтқа қайда",
+            "en": "Where pin 2 is"
+          },
+          "options": [
+            {
+              "value": 0,
+              "label": {
+                "ru": "0°",
+                "kk": "0°",
+                "en": "0°"
+              }
+            },
+            {
+              "value": 90,
+              "label": {
+                "ru": "90°",
+                "kk": "90°",
+                "en": "90°"
+              }
+            },
+            {
+              "value": 180,
+              "label": {
+                "ru": "180°",
+                "kk": "180°",
+                "en": "180°"
+              }
+            }
+          ],
+          "unit": "deg"
+        }
+      ],
+      "start": {
+        "phase2": 180
+      },
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"motor_on_for\",\"seconds\":3}]",
+        "palette": [
+          "motor_on_for",
+          "motor_on",
+          "motor_off",
+          "motor_power",
+          "motor_direction",
+          "wait",
+          "repeat",
+          "display",
+          "sound",
+          "light"
+        ]
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "together",
+          "min": 0.9
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Длина не мешает махать вместе.",
+          "kk": "Ұзындық бірге сермеуге кедергі емес.",
+          "en": "Length does not stop waving together."
+        },
+        {
+          "ru": "Ручки должны стоять рядом.",
+          "kk": "Тұтқалар қатар тұруы керек.",
+          "en": "The pins must be side by side."
+        },
+        {
+          "ru": "Выбери 0°.",
+          "kk": "0° таңда.",
+          "en": "Choose 0°."
+        }
+      ],
+      "reference": {
+        "config": {
+          "phase2": 0,
+          "program": "[{\"op\":\"motor_on_for\",\"seconds\":3}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "phase2": 0,
+            "program": "[{\"op\":\"motor_on_for\",\"seconds\":3}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "phase2": 180,
+          "program": "[{\"op\":\"motor_on_for\",\"seconds\":3}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "phase2": 180,
+            "program": "[{\"op\":\"motor_on_for\",\"seconds\":3}]"
+          }
+        ],
+        "why": {
+          "ru": "Ручки на разных сторонах — рычаги навстречу.",
+          "kk": "Тұтқалар әр жақта — иінтіректер қарама-қарсы.",
+          "en": "Pins on opposite sides — the levers move opposite."
+        }
+      },
+      "skill": "wedo-mechanics"
+    }
+  ]
+}

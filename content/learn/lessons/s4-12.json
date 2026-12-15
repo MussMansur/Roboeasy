@@ -1,0 +1,263 @@
+{
+  "id": "s4-12",
+  "track": "spike-lab-s4",
+  "unit": "spike-lab-s4-apply",
+  "minutes": 15,
+  "practiceMinutes": 25,
+  "skills": [
+    "gears",
+    "python",
+    "strategy"
+  ],
+  "kit": true,
+  "title": {
+    "ru": "Проект «Поворотный стол»",
+    "kk": "«Айналмалы үстел» жобасы",
+    "en": "Project “Turntable”"
+  },
+  "goal": {
+    "ru": "Стол по очереди выставляет 0°, 90°, 180°, 270° туда и обратно с разбросом ошибки не больше 1,5°; люфт измерен подходом с двух сторон.",
+    "kk": "Үстел кезекпен 0°, 90°, 180°, 270°-ты ары-бері 1,5°-тан аспайтын қате шашырауымен қояды; саңылау екі жақтан келумен өлшенген.",
+    "en": "The table sets 0°, 90°, 180°, 270° in turn there and back with error spread at most 1.5°; backlash measured from both sides."
+  },
+  "summary": {
+    "ru": "Подход с одной стороны делает ошибку повторяемой; разброс при подходе с двух сторон равен люфту.",
+    "kk": "Бір жақтан келу қатені қайталанатын етеді; екі жақтан келгендегі шашырау саңылауға тең.",
+    "en": "Approaching from one side makes the error repeatable; the two-sided spread equals the backlash."
+  },
+  "steps": [
+    {
+      "id": "table",
+      "type": "theory",
+      "title": {
+        "ru": "Задание проекта",
+        "kk": "Жоба тапсырмасы",
+        "en": "The brief"
+      },
+      "body": {
+        "ru": "Стол на шестерне с люфтом должен по очереди встать на 0°, 90°, 180°, 270° и вернуться: 0 → 90 → 180 → 270 → 180 → 90 → 0.\n\n1. Запусти прямой подход и найди **разброс** ошибки — это люфт.\n2. Сделай подход всегда снизу: сначала p − 20°, потом p.\n3. Объясни, почему разброс исчез.\n\nКритерий: разброс ≤ 1,5° на двух столах.",
+        "kk": "Саңылауы бар тісті доңғалақтағы үстел кезекпен 0°, 90°, 180°, 270°-қа тұрып, қайтуы керек: 0 → 90 → 180 → 270 → 180 → 90 → 0.\n\n1. Тікелей келуді іске қосып, қатенің **шашырауын** тап — бұл саңылау.\n2. Әрқашан төменнен кел: алдымен p − 20°, сосын p.\n3. Шашырау неге жоғалғанын түсіндір.\n\nКритерий: екі үстелде шашырау ≤ 1,5°.",
+        "en": "A table on a gear with backlash must stop at 0°, 90°, 180°, 270° in turn and come back: 0 → 90 → 180 → 270 → 180 → 90 → 0.\n\n1. Run the direct approach and find the error **spread** — it is the backlash.\n2. Always approach from below: first p − 20°, then p.\n3. Explain why the spread disappeared.\n\nCriterion: spread ≤ 1.5° on two tables."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "turntable",
+      "mode": "project",
+      "title": {
+        "ru": "Поворотный стол",
+        "kk": "Айналмалы үстел",
+        "en": "The turntable"
+      },
+      "task": {
+        "ru": "Сначала измерь люфт прямым подходом, потом исправь программу и объясни результат. Проверь на обоих столах.",
+        "kk": "Алдымен саңылауды тікелей келумен өлше, сосын бағдарламаны түзетіп, нәтижені түсіндір. Екі үстелде де тексер.",
+        "en": "First measure the backlash with the direct approach, then fix the program and explain. Check on both tables."
+      },
+      "scene": {
+        "kind": "stand",
+        "duration": 12,
+        "positions": [
+          0,
+          90,
+          180,
+          -90
+        ]
+      },
+      "variants": [
+        {
+          "backlash": 6
+        },
+        {
+          "backlash": 10
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Стол 1",
+          "kk": "1-үстел",
+          "en": "Table 1"
+        },
+        {
+          "ru": "Стол 2",
+          "kk": "2-үстел",
+          "en": "Table 2"
+        }
+      ],
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    async def go(p):\n        await motor.run_to_relative_position(port.A, p, 300)\n        await runloop.sleep_ms(500)\n\n    for p in [0, 90, 180, 270, 180, 90, 0]:\n        await go(p)\n\nrunloop.run(main())\n"
+      },
+      "answers": [
+        {
+          "key": "gap",
+          "kind": "number",
+          "label": {
+            "ru": "Люфт (разброс при прямом подходе)",
+            "kk": "Саңылау (тікелей келгендегі шашырау)",
+            "en": "Backlash (spread with direct approach)"
+          },
+          "unit": "deg"
+        }
+      ],
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "targetsHit",
+          "eq": 4,
+          "fail": {
+            "ru": "Стол встал не на все четыре позиции.",
+            "kk": "Үстел төрт позицияның бәріне тұрмады.",
+            "en": "The table did not reach all four positions."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "twoWay",
+          "eq": true,
+          "fail": {
+            "ru": "Стол должен пройти позиции туда и обратно.",
+            "kk": "Үстел позицияларды ары-бері жүруі керек.",
+            "en": "The table must go there and back."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "spread",
+          "max": 1.5,
+          "fail": {
+            "ru": "Ошибка скачет больше чем на 1,5°.",
+            "kk": "Қате 1,5°-тан артық секіреді.",
+            "en": "The error jumps more than 1.5°."
+          }
+        },
+        {
+          "type": "answer",
+          "key": "gap",
+          "truth": "backlash",
+          "tol": 1.5
+        },
+        {
+          "type": "explain",
+          "minWords": 12
+        },
+        {
+          "type": "noError"
+        }
+      ],
+      "explain": {
+        "prompt": {
+          "ru": "Почему при подходе с одной стороны разброс исчез, а при прямом подходе он равен люфту?",
+          "kk": "Неге бір жақтан келгенде шашырау жоғалды, ал тікелей келгенде ол саңылауға тең?",
+          "en": "Why does one-sided approach remove the spread, while the direct approach gives a spread equal to the backlash?"
+        },
+        "rubric": [
+          {
+            "ru": "Зазор между зубьями выбирается в сторону движения",
+            "kk": "Тістер арасындағы саңылау қозғалыс жағына таңдалады",
+            "en": "The tooth gap is taken up in the direction of motion"
+          },
+          {
+            "ru": "С одной стороны зазор всегда одинаков",
+            "kk": "Бір жақтан саңылау әрқашан бірдей",
+            "en": "From one side the gap is always the same"
+          },
+          {
+            "ru": "С двух сторон ошибка меняет знак",
+            "kk": "Екі жақтан қате таңбасын өзгертеді",
+            "en": "From two sides the error flips sign"
+          }
+        ]
+      },
+      "hints": [
+        {
+          "ru": "Разброс прямого подхода — в строке «Разброс ошибки стола».",
+          "kk": "Тікелей келу шашырауы — «Үстел қатесінің шашырауы» жолында.",
+          "en": "The direct-approach spread is in “Spread of the table error”."
+        },
+        {
+          "ru": "В go(p) сначала поезжай на p − 20.",
+          "kk": "go(p)-да алдымен p − 20-ға бар.",
+          "en": "In go(p) first drive to p − 20."
+        },
+        {
+          "ru": "Измерь люфт на каждом столе — он разный.",
+          "kk": "Әр үстелде саңылауды өлше — ол әртүрлі.",
+          "en": "Measure the backlash on each table — it differs."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    async def go(p):\n        # всегда подходим снизу: люфт выбран в одну сторону\n        await motor.run_to_relative_position(port.A, p - 20, 300)\n        await motor.run_to_relative_position(port.A, p, 300)\n        await runloop.sleep_ms(500)\n\n    for p in [0, 90, 180, 270, 180, 90, 0]:\n        await go(p)\n\nrunloop.run(main())\n"
+        },
+        "answers": {
+          "0:gap": 6,
+          "1:gap": 10
+        },
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    async def go(p):\n        # всегда подходим снизу: люфт выбран в одну сторону\n        await motor.run_to_relative_position(port.A, p - 20, 300)\n        await motor.run_to_relative_position(port.A, p, 300)\n        await runloop.sleep_ms(500)\n\n    for p in [0, 90, 180, 270, 180, 90, 0]:\n        await go(p)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "explain": "Зазор между зубьями всегда выбирается в сторону движения. Если подходить снизу, зазор каждый раз выбран одинаково и ошибка повторяется. При подходе с двух сторон ошибка меняет знак, разброс равен люфту."
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    async def go(p):\n        await motor.run_to_relative_position(port.A, p, 300)\n        await runloop.sleep_ms(500)\n\n    for p in [0, 90, 180, 270, 180, 90, 0]:\n        await go(p)\n\nrunloop.run(main())\n"
+        },
+        "answers": {
+          "0:gap": 6,
+          "1:gap": 10
+        },
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    async def go(p):\n        await motor.run_to_relative_position(port.A, p, 300)\n        await runloop.sleep_ms(500)\n\n    for p in [0, 90, 180, 270, 180, 90, 0]:\n        await go(p)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "explain": "Стол крутится туда и обратно, позиции заданы верно, программа работает без ошибок и всё правильно.",
+        "why": {
+          "ru": "Прямой подход с двух сторон: разброс равен люфту.",
+          "kk": "Екі жақтан тікелей келу: шашырау саңылауға тең.",
+          "en": "Direct approach from both sides: the spread equals the backlash."
+        }
+      },
+      "skill": "gears"
+    },
+    {
+      "id": "reflect",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Где ещё важно подходить к точке с одной стороны?",
+        "kk": "Нүктеге бір жақтан келу тағы қайда маңызды?",
+        "en": "Where else does one-sided approach matter?"
+      },
+      "options": [
+        {
+          "ru": "в станке и 3D-принтере",
+          "kk": "станок пен 3D-принтерде",
+          "en": "in a machine tool and a 3D printer"
+        },
+        {
+          "ru": "в фонарике",
+          "kk": "шамда",
+          "en": "in a torch"
+        },
+        {
+          "ru": "в будильнике со звонком",
+          "kk": "қоңыраулы оятқышта",
+          "en": "in an alarm clock bell"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Там, где позиция важнее скорости и есть передачи с зазором.",
+        "kk": "Позиция жылдамдықтан маңызды және саңылаулы берілістер бар жерде.",
+        "en": "Where position matters more than speed and gears have play."
+      },
+      "skill": "gears"
+    }
+  ]
+}

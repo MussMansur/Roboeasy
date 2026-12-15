@@ -1,0 +1,258 @@
+{
+  "id": "s5-12",
+  "track": "spike-lab-s5",
+  "unit": "spike-lab-s5-apply",
+  "minutes": 15,
+  "practiceMinutes": 25,
+  "skills": [
+    "sensor-color",
+    "python",
+    "strategy"
+  ],
+  "kit": true,
+  "title": {
+    "ru": "Проект «Считыватель маршрута»",
+    "kk": "«Бағыт оқығышы» жобасы",
+    "en": "Project “Route reader”"
+  },
+  "goal": {
+    "ru": "Прочитать код из трёх меток после старта при свете 20 % и 90 %; неизвестный цвет вызывает повторное чтение.",
+    "kk": "20 % және 90 % жарықта бастаудан кейінгі үш белгінің кодын оқу; белгісіз түс қайта оқуды тудырады.",
+    "en": "Read the three-mark code after the start at 20 % and 90 % light; an unknown colour triggers a re-read."
+  },
+  "summary": {
+    "ru": "Быстрый проход экономит время, а «?» на узкой метке — повод откатиться и прочитать медленно.",
+    "kk": "Жылдам өту уақытты үнемдейді, ал тар белгідегі «?» — кері шегініп, баяу оқуға себеп.",
+    "en": "A fast pass saves time; a “?” on a narrow mark is the reason to back up and read slowly."
+  },
+  "steps": [
+    {
+      "id": "brief",
+      "type": "theory",
+      "title": {
+        "ru": "Задание проекта",
+        "kk": "Жоба тапсырмасы",
+        "en": "The brief"
+      },
+      "body": {
+        "ru": "Каретка на моторе A везёт датчик над лентой: старт (зелёный) и три метки маршрута. Одна метка узкая (8 мм): на полной скорости пятно не успевает лечь на неё целиком и цвет «бледнеет».\n\nТребования:\n1. Код после старта на экране.\n2. Ответ «?» → стоп, откат на 90°, медленный проход и новое чтение.\n3. Работает при свете 20 % и 90 %.",
+        "kk": "A моторындағы арбаша датчикті таспаның үстімен тасиды: бастау (жасыл) және бағыттың үш белгісі. Бір белгі тар (8 мм): толық жылдамдықта дақ оған толық түсіп үлгермейді және түс «солғындайды».\n\nТалаптар:\n1. Бастаудан кейінгі код экранда.\n2. «?» жауабы → тоқта, 90°-қа кері шегін, баяу өтіп, қайта оқы.\n3. 20 % және 90 % жарықта жұмыс істейді.",
+        "en": "A carriage on motor A carries the sensor over a strip: a start (green) and three route marks. One mark is narrow (8 mm): at full speed the spot cannot sit fully on it and the colour “fades”.\n\nRequirements:\n1. The code after the start on the screen.\n2. A “?” → stop, back up 90°, pass slowly and read again.\n3. Works at 20 % and 90 % light."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "route",
+      "mode": "project",
+      "title": {
+        "ru": "Считыватель маршрута",
+        "kk": "Бағыт оқығышы",
+        "en": "Route reader"
+      },
+      "task": {
+        "ru": "Допиши повторное чтение и проверь при двух уровнях света. Объясни, почему узкая метка читается неверно на полной скорости.",
+        "kk": "Қайта оқуды жазып, екі жарық деңгейінде тексер. Тар белгі неге толық жылдамдықта қате оқылатынын түсіндір.",
+        "en": "Add the re-read and check at two light levels. Explain why the narrow mark misreads at full speed."
+      },
+      "scene": {
+        "kind": "optics",
+        "program": true,
+        "motor": true,
+        "x0": 0,
+        "duration": 7,
+        "patches": [
+          {
+            "x": 20,
+            "w": 15,
+            "c": "green"
+          },
+          {
+            "x": 50,
+            "w": 15,
+            "c": "red"
+          },
+          {
+            "x": 80,
+            "w": 8,
+            "c": "blue"
+          },
+          {
+            "x": 110,
+            "w": 15,
+            "c": "yellow"
+          }
+        ],
+        "ambient": 20
+      },
+      "variants": [
+        {
+          "ambient": 20
+        },
+        {
+          "ambient": 90,
+          "shield": true
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Свет 20 %",
+          "kk": "Жарық 20 %",
+          "en": "Light 20 %"
+        },
+        {
+          "ru": "Свет 90 %, кожух",
+          "kk": "Жарық 90 %, қаптама",
+          "en": "Light 90 %, shield"
+        }
+      ],
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport color_sensor\nimport color\nimport motor\nimport runloop\n\ndef letter(c):\n    if c == color.RED:\n        return \"R\"\n    if c == color.ORANGE:\n        return \"O\"\n    if c == color.YELLOW:\n        return \"Y\"\n    if c == color.GREEN:\n        return \"G\"\n    if c == color.BLUE:\n        return \"B\"\n    if c == color.AZURE:\n        return \"A\"\n    if c == color.MAGENTA:\n        return \"M\"\n    if c == color.BLACK:\n        return \"K\"\n    return \"?\"\n\nasync def slow_read(white, mark_start):\n    motor.stop(port.A)\n    # назад к точке за 40° до начала метки\n    back = motor.relative_position(port.A) - mark_start + 40\n    await motor.run_for_degrees(port.A, -back, 300)\n    motor.run(port.A, 120)\n    # сначала белый промежуток, потом край метки; цвет берём в самой тёмной точке\n    while color_sensor.reflection(port.C) < white * 0.85:\n        await runloop.sleep_ms(10)\n    while color_sensor.reflection(port.C) >= white * 0.85:\n        await runloop.sleep_ms(10)\n    best = 101\n    s = \"?\"\n    while color_sensor.reflection(port.C) < white * 0.85:\n        refl = color_sensor.reflection(port.C)\n        if refl < best:\n            best = refl\n            s = letter(color_sensor.color(port.C))\n        await runloop.sleep_ms(10)\n    motor.run(port.A, 700)\n    return s\n\nasync def main():\n    white = color_sensor.reflection(port.C)\n    out = \"\"\n    started = False\n    run = 0\n    done = False\n    mark_start = 0\n    motor.run(port.A, 700)\n    while motor.relative_position(port.A) < 1500:\n        refl = color_sensor.reflection(port.C)\n        s = \"\"\n        if refl < white * 0.85:\n            run = run + 1\n            if run == 1:\n                mark_start = motor.relative_position(port.A)\n            # середина метки 15 мм — через 9 отсчётов после края\n            if run == 9:\n                done = True\n                c = color_sensor.color(port.C)\n                s = letter(c)\n                if c == color.ORANGE and refl < white * 0.4:\n                    s = \"?\"\n        else:\n            if run >= 2 and not done:\n                s = \"?\"\n            run = 0\n            done = False\n        if s != \"\":\n            if not started:\n                if s == \"G\":\n                    started = True\n            else:\n                out = out + s\n            light_matrix.write(out)\n        await runloop.sleep_ms(10)\n    motor.stop(port.A)\n\nrunloop.run(main())\n"
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "shown",
+          "truth": "afterStart",
+          "fail": {
+            "ru": "Код маршрута прочитан неверно.",
+            "kk": "Бағыт коды қате оқылды.",
+            "en": "The route code was misread."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "backs",
+          "min": 1,
+          "fail": {
+            "ru": "Повторного чтения не было.",
+            "kk": "Қайта оқу болмады.",
+            "en": "There was no re-read."
+          }
+        },
+        {
+          "type": "explain",
+          "minWords": 12
+        },
+        {
+          "type": "noError"
+        }
+      ],
+      "explain": {
+        "prompt": {
+          "ru": "Почему узкая метка на полной скорости даёт «?» и что меняет медленный проход?",
+          "kk": "Неге тар белгі толық жылдамдықта «?» береді және баяу өту нені өзгертеді?",
+          "en": "Why does the narrow mark give “?” at full speed and what does a slow pass change?"
+        },
+        "rubric": [
+          {
+            "ru": "Пятно не успевает лечь на метку целиком",
+            "kk": "Дақ белгіге толық түсіп үлгермейді",
+            "en": "The spot cannot sit fully on the mark"
+          },
+          {
+            "ru": "Смесь с белым снижает насыщенность",
+            "kk": "Ақпен қоспа қанықтықты төмендетеді",
+            "en": "Mixing with white lowers saturation"
+          },
+          {
+            "ru": "Медленно отсчёт попадает в чистый цвет",
+            "kk": "Баяу санақ таза түске түседі",
+            "en": "Slowly a sample lands on the pure colour"
+          }
+        ]
+      },
+      "hints": [
+        {
+          "ru": "Посмотри, какой буквой читается узкая метка.",
+          "kk": "Тар белгі қай әріппен оқылатынын қара.",
+          "en": "See which letter the narrow mark gives."
+        },
+        {
+          "ru": "На «?»: motor.stop, run_for_degrees(-90), медленный motor.run.",
+          "kk": "«?»-да: motor.stop, run_for_degrees(-90), баяу motor.run.",
+          "en": "On “?”: motor.stop, run_for_degrees(-90), a slow motor.run."
+        },
+        {
+          "ru": "После медленного чтения верни быструю скорость.",
+          "kk": "Баяу оқығаннан кейін жылдам жылдамдықты қайтар.",
+          "en": "After the slow read restore the fast speed."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport color_sensor\nimport color\nimport motor\nimport runloop\n\ndef letter(c):\n    if c == color.RED:\n        return \"R\"\n    if c == color.ORANGE:\n        return \"O\"\n    if c == color.YELLOW:\n        return \"Y\"\n    if c == color.GREEN:\n        return \"G\"\n    if c == color.BLUE:\n        return \"B\"\n    if c == color.AZURE:\n        return \"A\"\n    if c == color.MAGENTA:\n        return \"M\"\n    if c == color.BLACK:\n        return \"K\"\n    return \"?\"\n\nasync def slow_read(white, mark_start):\n    motor.stop(port.A)\n    # назад к точке за 40° до начала метки\n    back = motor.relative_position(port.A) - mark_start + 40\n    await motor.run_for_degrees(port.A, -back, 300)\n    motor.run(port.A, 120)\n    # сначала белый промежуток, потом край метки; цвет берём в самой тёмной точке\n    while color_sensor.reflection(port.C) < white * 0.85:\n        await runloop.sleep_ms(10)\n    while color_sensor.reflection(port.C) >= white * 0.85:\n        await runloop.sleep_ms(10)\n    best = 101\n    s = \"?\"\n    while color_sensor.reflection(port.C) < white * 0.85:\n        refl = color_sensor.reflection(port.C)\n        if refl < best:\n            best = refl\n            s = letter(color_sensor.color(port.C))\n        await runloop.sleep_ms(10)\n    motor.run(port.A, 700)\n    return s\n\nasync def main():\n    white = color_sensor.reflection(port.C)\n    out = \"\"\n    started = False\n    run = 0\n    done = False\n    mark_start = 0\n    motor.run(port.A, 700)\n    while motor.relative_position(port.A) < 1500:\n        refl = color_sensor.reflection(port.C)\n        s = \"\"\n        if refl < white * 0.85:\n            run = run + 1\n            if run == 1:\n                mark_start = motor.relative_position(port.A)\n            # середина метки 15 мм — через 9 отсчётов после края\n            if run == 9:\n                done = True\n                c = color_sensor.color(port.C)\n                s = letter(c)\n                if c == color.ORANGE and refl < white * 0.4:\n                    s = \"?\"\n        else:\n            if run >= 2 and not done:\n                s = \"?\"\n            run = 0\n            done = False\n        if s == \"?\":\n            s = await slow_read(white, mark_start)\n            run = 0\n            done = False\n        if s != \"\":\n            if not started:\n                if s == \"G\":\n                    started = True\n            else:\n                out = out + s\n            light_matrix.write(out)\n        await runloop.sleep_ms(10)\n    motor.stop(port.A)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport color_sensor\nimport color\nimport motor\nimport runloop\n\ndef letter(c):\n    if c == color.RED:\n        return \"R\"\n    if c == color.ORANGE:\n        return \"O\"\n    if c == color.YELLOW:\n        return \"Y\"\n    if c == color.GREEN:\n        return \"G\"\n    if c == color.BLUE:\n        return \"B\"\n    if c == color.AZURE:\n        return \"A\"\n    if c == color.MAGENTA:\n        return \"M\"\n    if c == color.BLACK:\n        return \"K\"\n    return \"?\"\n\nasync def slow_read(white, mark_start):\n    motor.stop(port.A)\n    # назад к точке за 40° до начала метки\n    back = motor.relative_position(port.A) - mark_start + 40\n    await motor.run_for_degrees(port.A, -back, 300)\n    motor.run(port.A, 120)\n    # сначала белый промежуток, потом край метки; цвет берём в самой тёмной точке\n    while color_sensor.reflection(port.C) < white * 0.85:\n        await runloop.sleep_ms(10)\n    while color_sensor.reflection(port.C) >= white * 0.85:\n        await runloop.sleep_ms(10)\n    best = 101\n    s = \"?\"\n    while color_sensor.reflection(port.C) < white * 0.85:\n        refl = color_sensor.reflection(port.C)\n        if refl < best:\n            best = refl\n            s = letter(color_sensor.color(port.C))\n        await runloop.sleep_ms(10)\n    motor.run(port.A, 700)\n    return s\n\nasync def main():\n    white = color_sensor.reflection(port.C)\n    out = \"\"\n    started = False\n    run = 0\n    done = False\n    mark_start = 0\n    motor.run(port.A, 700)\n    while motor.relative_position(port.A) < 1500:\n        refl = color_sensor.reflection(port.C)\n        s = \"\"\n        if refl < white * 0.85:\n            run = run + 1\n            if run == 1:\n                mark_start = motor.relative_position(port.A)\n            # середина метки 15 мм — через 9 отсчётов после края\n            if run == 9:\n                done = True\n                c = color_sensor.color(port.C)\n                s = letter(c)\n                if c == color.ORANGE and refl < white * 0.4:\n                    s = \"?\"\n        else:\n            if run >= 2 and not done:\n                s = \"?\"\n            run = 0\n            done = False\n        if s == \"?\":\n            s = await slow_read(white, mark_start)\n            run = 0\n            done = False\n        if s != \"\":\n            if not started:\n                if s == \"G\":\n                    started = True\n            else:\n                out = out + s\n            light_matrix.write(out)\n        await runloop.sleep_ms(10)\n    motor.stop(port.A)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "explain": "На полной скорости пятно не успевает лечь на узкую метку целиком, цвет смешивается с белым и насыщенность падает, поэтому «?». Медленно отсчёт попадает в чистый цвет."
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport color_sensor\nimport color\nimport motor\nimport runloop\n\ndef letter(c):\n    if c == color.RED:\n        return \"R\"\n    if c == color.ORANGE:\n        return \"O\"\n    if c == color.YELLOW:\n        return \"Y\"\n    if c == color.GREEN:\n        return \"G\"\n    if c == color.BLUE:\n        return \"B\"\n    if c == color.AZURE:\n        return \"A\"\n    if c == color.MAGENTA:\n        return \"M\"\n    if c == color.BLACK:\n        return \"K\"\n    return \"?\"\n\nasync def slow_read(white, mark_start):\n    motor.stop(port.A)\n    # назад к точке за 40° до начала метки\n    back = motor.relative_position(port.A) - mark_start + 40\n    await motor.run_for_degrees(port.A, -back, 300)\n    motor.run(port.A, 120)\n    # сначала белый промежуток, потом край метки; цвет берём в самой тёмной точке\n    while color_sensor.reflection(port.C) < white * 0.85:\n        await runloop.sleep_ms(10)\n    while color_sensor.reflection(port.C) >= white * 0.85:\n        await runloop.sleep_ms(10)\n    best = 101\n    s = \"?\"\n    while color_sensor.reflection(port.C) < white * 0.85:\n        refl = color_sensor.reflection(port.C)\n        if refl < best:\n            best = refl\n            s = letter(color_sensor.color(port.C))\n        await runloop.sleep_ms(10)\n    motor.run(port.A, 700)\n    return s\n\nasync def main():\n    white = color_sensor.reflection(port.C)\n    out = \"\"\n    started = False\n    run = 0\n    done = False\n    mark_start = 0\n    motor.run(port.A, 700)\n    while motor.relative_position(port.A) < 1500:\n        refl = color_sensor.reflection(port.C)\n        s = \"\"\n        if refl < white * 0.85:\n            run = run + 1\n            if run == 1:\n                mark_start = motor.relative_position(port.A)\n            # середина метки 15 мм — через 9 отсчётов после края\n            if run == 9:\n                done = True\n                c = color_sensor.color(port.C)\n                s = letter(c)\n                if c == color.ORANGE and refl < white * 0.4:\n                    s = \"?\"\n        else:\n            if run >= 2 and not done:\n                s = \"?\"\n            run = 0\n            done = False\n        if s != \"\":\n            if not started:\n                if s == \"G\":\n                    started = True\n            else:\n                out = out + s\n            light_matrix.write(out)\n        await runloop.sleep_ms(10)\n    motor.stop(port.A)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport color_sensor\nimport color\nimport motor\nimport runloop\n\ndef letter(c):\n    if c == color.RED:\n        return \"R\"\n    if c == color.ORANGE:\n        return \"O\"\n    if c == color.YELLOW:\n        return \"Y\"\n    if c == color.GREEN:\n        return \"G\"\n    if c == color.BLUE:\n        return \"B\"\n    if c == color.AZURE:\n        return \"A\"\n    if c == color.MAGENTA:\n        return \"M\"\n    if c == color.BLACK:\n        return \"K\"\n    return \"?\"\n\nasync def slow_read(white, mark_start):\n    motor.stop(port.A)\n    # назад к точке за 40° до начала метки\n    back = motor.relative_position(port.A) - mark_start + 40\n    await motor.run_for_degrees(port.A, -back, 300)\n    motor.run(port.A, 120)\n    # сначала белый промежуток, потом край метки; цвет берём в самой тёмной точке\n    while color_sensor.reflection(port.C) < white * 0.85:\n        await runloop.sleep_ms(10)\n    while color_sensor.reflection(port.C) >= white * 0.85:\n        await runloop.sleep_ms(10)\n    best = 101\n    s = \"?\"\n    while color_sensor.reflection(port.C) < white * 0.85:\n        refl = color_sensor.reflection(port.C)\n        if refl < best:\n            best = refl\n            s = letter(color_sensor.color(port.C))\n        await runloop.sleep_ms(10)\n    motor.run(port.A, 700)\n    return s\n\nasync def main():\n    white = color_sensor.reflection(port.C)\n    out = \"\"\n    started = False\n    run = 0\n    done = False\n    mark_start = 0\n    motor.run(port.A, 700)\n    while motor.relative_position(port.A) < 1500:\n        refl = color_sensor.reflection(port.C)\n        s = \"\"\n        if refl < white * 0.85:\n            run = run + 1\n            if run == 1:\n                mark_start = motor.relative_position(port.A)\n            # середина метки 15 мм — через 9 отсчётов после края\n            if run == 9:\n                done = True\n                c = color_sensor.color(port.C)\n                s = letter(c)\n                if c == color.ORANGE and refl < white * 0.4:\n                    s = \"?\"\n        else:\n            if run >= 2 and not done:\n                s = \"?\"\n            run = 0\n            done = False\n        if s != \"\":\n            if not started:\n                if s == \"G\":\n                    started = True\n            else:\n                out = out + s\n            light_matrix.write(out)\n        await runloop.sleep_ms(10)\n    motor.stop(port.A)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "explain": "Датчик плохой, поэтому надо ехать быстрее, и тогда всё прочитается.",
+        "why": {
+          "ru": "Без повторного чтения узкая метка остаётся «?».",
+          "kk": "Қайта оқусыз тар белгі «?» болып қалады.",
+          "en": "Without a re-read the narrow mark stays “?”."
+        }
+      },
+      "skill": "sensor-color",
+      "predict": {
+        "label": {
+          "ru": "Сколько меток на маршруте?",
+          "kk": "Бағытта неше белгі бар?",
+          "en": "How many marks are on the route?"
+        },
+        "compare": "count"
+      }
+    },
+    {
+      "id": "reflect",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Что лучше сделать с узкими метками на реальном поле?",
+        "kk": "Нақты алаңдағы тар белгілермен не істеген дұрыс?",
+        "en": "What is best for narrow marks on a real field?"
+      },
+      "options": [
+        {
+          "ru": "ехать над метками медленнее или сделать метки шире",
+          "kk": "белгілердің үстінен баяу жүру немесе белгілерді кеңейту",
+          "en": "drive slower over marks or make marks wider"
+        },
+        {
+          "ru": "поднять датчик выше",
+          "kk": "датчикті жоғары көтеру",
+          "en": "raise the sensor"
+        },
+        {
+          "ru": "снять кожух",
+          "kk": "қаптаманы алу",
+          "en": "remove the shield"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Время над меткой t = (w − d)/v: растёт с шириной и падает со скоростью.",
+        "kk": "Белгі үстіндегі уақыт t = (w − d)/v: енімен өседі, жылдамдықпен азаяды.",
+        "en": "Time over a mark t = (w − d)/v: grows with width, falls with speed."
+      },
+      "skill": "strategy"
+    }
+  ]
+}

@@ -1,0 +1,421 @@
+{
+  "id": "wedo-w5-12",
+  "track": "wedo-lab-w5",
+  "unit": "wedo-lab-w5-apply",
+  "minutes": 6,
+  "practiceMinutes": 16,
+  "skills": [
+    "structures",
+    "sensor-tilt",
+    "strategy"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Проект «Город после ливня»",
+    "kk": "«Нөсерден кейінгі қала» жобасы",
+    "en": "Project “The city after the downpour”"
+  },
+  "goal": {
+    "ru": "Испытать два здания одинаковой тряской и показать город, который сам отвечает на подъём воды.",
+    "kk": "Екі ғимаратты бірдей сілкумен сынап, судың көтерілуіне өзі жауап беретін қаланы көрсету.",
+    "en": "Test two buildings with the same shaking and show a city that answers rising water by itself."
+  },
+  "summary": {
+    "ru": "Честное сравнение зданий и заслонка от поплавка, а не от таймера.",
+    "kk": "Ғимараттарды әділ салыстыру және таймерден емес, қалтқыдан қақпақ.",
+    "en": "A fair comparison of buildings and a flap driven by the float, not a timer."
+  },
+  "steps": [
+    {
+      "id": "brief",
+      "type": "theory",
+      "title": {
+        "ru": "Задание мэра",
+        "kk": "Әкімнің тапсырмасы",
+        "en": "The mayor’s task"
+      },
+      "body": {
+        "ru": "Мэр просит: выбрать дом, который устоит, и защитить город от ливня.\n\nДома трясём **одинаково**: мощность 8, 3 секунды.\n\nЗаслонка слушает **поплавок**: в сушь она закрыта.",
+        "kk": "Әкім сұрайды: тұрып қалатын үйді таңдап, қаланы нөсерден қорғау.\n\nҮйлерді **бірдей** сілкиміз: 8 қуат, 3 секунд.\n\nҚақпақ **қалтқыны** тыңдайды: құрғақта ол жабық.",
+        "en": "The mayor asks: pick a house that stands and protect the city from the downpour.\n\nShake the houses **the same**: power 8, 3 seconds.\n\nThe flap listens to the **float**: in dry weather it stays shut."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "houses",
+      "mode": "project",
+      "title": {
+        "ru": "Какой дом строить",
+        "kk": "Қай үйді салу",
+        "en": "Which house to build"
+      },
+      "task": {
+        "ru": "Испытай оба проекта одинаковой тряской и выбери тот, что устоит.",
+        "kk": "Екі жобаны бірдей сілкумен сынап, тұрып қалатынын таңда.",
+        "en": "Test both designs with the same shaking and pick the one that stands."
+      },
+      "scene": {
+        "kind": "city",
+        "drive": "shake",
+        "building": {
+          "braced": false,
+          "h": 25,
+          "b": 8
+        },
+        "run": {
+          "power": 8,
+          "s": 3
+        },
+        "duration": 5
+      },
+      "controls": [
+        {
+          "key": "braces",
+          "kind": "select",
+          "label": {
+            "ru": "Проект",
+            "kk": "Жоба",
+            "en": "Design"
+          },
+          "options": [
+            {
+              "value": "none",
+              "label": {
+                "ru": "без раскосов",
+                "kk": "тірексіз",
+                "en": "no braces"
+              }
+            },
+            {
+              "value": "cross",
+              "label": {
+                "ru": "с раскосами",
+                "kk": "тіректермен",
+                "en": "with braces"
+              }
+            }
+          ],
+          "unit": ""
+        },
+        {
+          "key": "b",
+          "kind": "range",
+          "label": {
+            "ru": "Основание",
+            "kk": "Негіз",
+            "en": "Base"
+          },
+          "min": 8,
+          "max": 12,
+          "step": 2,
+          "unit": "cm"
+        }
+      ],
+      "start": {
+        "braces": "none",
+        "b": 8
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "fell",
+          "eq": false,
+          "fail": {
+            "ru": "Дом упал.",
+            "kk": "Үй құлады.",
+            "en": "The house fell."
+          }
+        },
+        {
+          "type": "runs",
+          "key": "braces",
+          "min": 2
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Испытай оба проекта.",
+          "kk": "Екі жобаны да сына.",
+          "en": "Test both designs."
+        },
+        {
+          "ru": "Раскосы и основание.",
+          "kk": "Тіректер және негіз.",
+          "en": "Braces and base."
+        },
+        {
+          "ru": "С раскосами и 10 см.",
+          "kk": "Тіректермен және 10 см.",
+          "en": "With braces and 10 cm."
+        }
+      ],
+      "reference": {
+        "config": {
+          "braces": "cross",
+          "b": 10
+        },
+        "answers": {},
+        "history": [
+          {
+            "braces": "none",
+            "b": 10
+          },
+          {
+            "braces": "cross",
+            "b": 10
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "braces": "cross",
+          "b": 8
+        },
+        "answers": {},
+        "history": [
+          {
+            "braces": "cross",
+            "b": 8
+          },
+          {
+            "braces": "cross",
+            "b": 8
+          }
+        ],
+        "why": {
+          "ru": "Испытан один проект, и он упал.",
+          "kk": "Бір жоба сыналды, ол құлады.",
+          "en": "Only one design was tested, and it fell."
+        }
+      },
+      "skill": "structures",
+      "predict": {
+        "label": {
+          "ru": "Сколько раз упадёт первый дом?",
+          "kk": "Бірінші үй неше рет құлайды?",
+          "en": "How many times will the first house fall?"
+        },
+        "compare": "falls"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "city",
+      "mode": "project",
+      "title": {
+        "ru": "Город после ливня",
+        "kk": "Нөсерден кейінгі қала",
+        "en": "The city after the downpour"
+      },
+      "task": {
+        "ru": "Сейчас всё работает по таймеру. Сделай город, который слушает поплавок, и объясни.",
+        "kk": "Қазір бәрі таймермен. Қалтқыны тыңдайтын қала жаса және түсіндір.",
+        "en": "Everything runs on a timer now. Make a city that listens to the float, and explain."
+      },
+      "scene": {
+        "kind": "city",
+        "drive": "flood",
+        "program": true,
+        "rain": [
+          [
+            1,
+            1.5
+          ],
+          [
+            9,
+            0
+          ]
+        ],
+        "level0": 2,
+        "floatAt": 6,
+        "floodAt": 12,
+        "duration": 18
+      },
+      "variants": [
+        {
+          "rain": [
+            [
+              1,
+              1.5
+            ],
+            [
+              9,
+              0
+            ]
+          ]
+        },
+        {
+          "rain": []
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Ливень",
+          "kk": "Нөсер",
+          "en": "Downpour"
+        },
+        {
+          "ru": "Сухо",
+          "kk": "Құрғақ",
+          "en": "Dry"
+        }
+      ],
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"wait\",\"seconds\":2},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_direction\",\"dir\":\"this\"},{\"op\":\"motor_on_for\",\"seconds\":2},{\"op\":\"wait\",\"seconds\":3},{\"op\":\"motor_direction\",\"dir\":\"that\"},{\"op\":\"motor_on_for\",\"seconds\":2}]",
+        "palette": [
+          "motor_on_for",
+          "motor_on",
+          "motor_off",
+          "motor_power",
+          "motor_direction",
+          "wait",
+          "wait_tilt",
+          "repeat",
+          "sound",
+          "light",
+          "display"
+        ]
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "flooded",
+          "eq": false
+        },
+        {
+          "type": "metric",
+          "metric": "falseAlarm",
+          "eq": false
+        },
+        {
+          "type": "metric",
+          "metric": "opened",
+          "eq": false,
+          "variant": 1
+        },
+        {
+          "type": "metric",
+          "metric": "closedHigh",
+          "eq": false
+        },
+        {
+          "type": "metric",
+          "metric": "flapEnd",
+          "max": 10
+        },
+        {
+          "type": "explain",
+          "minWords": 5
+        }
+      ],
+      "explain": {
+        "prompt": {
+          "ru": "Почему таймер не годится для заслонки?",
+          "kk": "Неге таймер қақпаққа жарамайды?",
+          "en": "Why does a timer not suit the flap?"
+        },
+        "rubric": [
+          {
+            "ru": "Таймер не знает уровень воды",
+            "kk": "Таймер су деңгейін білмейді",
+            "en": "A timer does not know the water level"
+          },
+          {
+            "ru": "Поплавок наклоняет датчик",
+            "kk": "Қалтқы датчикті еңкейтеді",
+            "en": "The float tips the sensor"
+          },
+          {
+            "ru": "В сушь заслонка закрыта",
+            "kk": "Құрғақта қақпақ жабық",
+            "en": "In dry weather the flap stays shut"
+          }
+        ]
+      },
+      "hints": [
+        {
+          "ru": "Начни с «ждать наклон вверх».",
+          "kk": "«Жоғары көлбеуді күт»-тен баста.",
+          "en": "Start with “wait for tilt up”."
+        },
+        {
+          "ru": "Потом сигнал и открыть.",
+          "kk": "Сосын белгі және ашу.",
+          "en": "Then the alarm and open."
+        },
+        {
+          "ru": "«Ждать ровно» и закрыть.",
+          "kk": "«Тегісті күт» және жап.",
+          "en": "“Wait for flat” and close."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"wait_tilt\",\"state\":\"up\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_direction\",\"dir\":\"this\"},{\"op\":\"motor_on_for\",\"seconds\":2},{\"op\":\"wait_tilt\",\"state\":\"flat\"},{\"op\":\"light\",\"color\":\"green\"},{\"op\":\"motor_direction\",\"dir\":\"that\"},{\"op\":\"motor_on_for\",\"seconds\":2}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"wait_tilt\",\"state\":\"up\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_direction\",\"dir\":\"this\"},{\"op\":\"motor_on_for\",\"seconds\":2},{\"op\":\"wait_tilt\",\"state\":\"flat\"},{\"op\":\"light\",\"color\":\"green\"},{\"op\":\"motor_direction\",\"dir\":\"that\"},{\"op\":\"motor_on_for\",\"seconds\":2}]"
+          }
+        ],
+        "explain": "Таймер не знает, есть ли вода. Поплавок поднимается и наклоняет датчик вверх — тогда сигнал и заслонка. Когда поплавок опустился — закрываем. В сушь заслонка закрыта."
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"wait\",\"seconds\":2},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_direction\",\"dir\":\"this\"},{\"op\":\"motor_on_for\",\"seconds\":2},{\"op\":\"wait\",\"seconds\":3},{\"op\":\"motor_direction\",\"dir\":\"that\"},{\"op\":\"motor_on_for\",\"seconds\":2}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"wait\",\"seconds\":2},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_direction\",\"dir\":\"this\"},{\"op\":\"motor_on_for\",\"seconds\":2},{\"op\":\"wait\",\"seconds\":3},{\"op\":\"motor_direction\",\"dir\":\"that\"},{\"op\":\"motor_on_for\",\"seconds\":2}]"
+          }
+        ],
+        "explain": "Заслонка открывается сама.",
+        "why": {
+          "ru": "Сигнал и заслонка по таймеру даже в сушь.",
+          "kk": "Құрғақта да таймермен белгі мен қақпақ.",
+          "en": "The alarm and flap run on a timer even when dry."
+        }
+      },
+      "skill": "sensor-tilt"
+    },
+    {
+      "id": "reflect",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Как сравнить два дома честно?",
+        "kk": "Екі үйді қалай әділ салыстыруға болады?",
+        "en": "How do you compare two houses fairly?"
+      },
+      "options": [
+        {
+          "ru": "трясти одинаково",
+          "kk": "бірдей сілку",
+          "en": "shake them the same"
+        },
+        {
+          "ru": "трясти сильнее слабый",
+          "kk": "әлсізін қаттырақ сілку",
+          "en": "shake the weak one harder"
+        },
+        {
+          "ru": "трясти один раз один дом",
+          "kk": "бір үйді бір рет сілку",
+          "en": "shake one house once"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Одна мощность и одно время.",
+        "kk": "Бір қуат және бір уақыт.",
+        "en": "One power and one time."
+      },
+      "skill": "strategy"
+    }
+  ]
+}

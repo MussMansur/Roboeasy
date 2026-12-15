@@ -1,0 +1,283 @@
+{
+  "id": "wedo-w1-09",
+  "track": "wedo-lab-w1",
+  "unit": "wedo-lab-w1-apply",
+  "minutes": 6,
+  "practiceMinutes": 12,
+  "skills": [
+    "wedo-mechanics",
+    "loops"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Пауза между движениями",
+    "kk": "Қозғалыстар арасындағы үзіліс",
+    "en": "A pause between moves"
+  },
+  "goal": {
+    "ru": "Флажок начинает движение каждые 3 секунды.",
+    "kk": "Жалауша әр 3 секунд сайын қозғала бастайды.",
+    "en": "The flag starts moving every 3 seconds."
+  },
+  "summary": {
+    "ru": "Ритм = работа мотора + пауза. 1 с + 2 с = 3 с.",
+    "kk": "Ырғақ = мотор жұмысы + үзіліс. 1 с + 2 с = 3 с.",
+    "en": "Rhythm = motor time + pause. 1 s + 2 s = 3 s."
+  },
+  "steps": [
+    {
+      "id": "rhythm",
+      "type": "theory",
+      "title": {
+        "ru": "Ритм",
+        "kk": "Ырғақ",
+        "en": "Rhythm"
+      },
+      "body": {
+        "ru": "Кукушка в часах выглядывает и прячется по **ритму**.\n\nПовтор: мотор 1 секунда, потом **ждать**. От начала одного движения до начала следующего — работа + пауза.\n\n1 с + 2 с = 3 с.",
+        "kk": "Сағаттағы көкек **ырғақпен** шығып, тығылады.\n\nҚайталау: мотор 1 секунд, сосын **күту**. Бір қозғалыстың басынан келесісінің басына дейін — жұмыс + үзіліс.\n\n1 с + 2 с = 3 с.",
+        "en": "A cuckoo in a clock pops out and hides in a **rhythm**.\n\nRepeat: motor 1 second, then **wait**. From one start to the next — run + pause.\n\n1 s + 2 s = 3 s."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "pause",
+      "title": {
+        "ru": "Каждые 3 секунды",
+        "kk": "Әр 3 секунд сайын",
+        "en": "Every 3 seconds"
+      },
+      "task": {
+        "ru": "Поменяй паузу: движение должно начинаться каждые 3 секунды.",
+        "kk": "Үзілісті өзгерт: қозғалыс әр 3 секунд сайын басталуы керек.",
+        "en": "Change the pause: the move must start every 3 seconds."
+      },
+      "scene": {
+        "kind": "mech",
+        "mechs": [
+          {
+            "type": "cam",
+            "lobes": 1,
+            "lift": 20
+          }
+        ],
+        "duration": 10
+      },
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"repeat\",\"times\":3,\"steps\":[{\"op\":\"motor_on_for\",\"seconds\":1},{\"op\":\"wait\",\"seconds\":0.5}]}]",
+        "palette": [
+          "motor_on_for",
+          "motor_on",
+          "motor_off",
+          "motor_power",
+          "motor_direction",
+          "wait",
+          "repeat",
+          "display",
+          "sound",
+          "light"
+        ]
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "period",
+          "min": 2.8,
+          "max": 3.2,
+          "fail": {
+            "ru": "Ритм не 3 секунды.",
+            "kk": "Ырғақ 3 секунд емес.",
+            "en": "The rhythm is not 3 seconds."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сейчас ритм 1,5 секунды.",
+          "kk": "Қазір ырғақ 1,5 секунд.",
+          "en": "The rhythm is 1.5 seconds now."
+        },
+        {
+          "ru": "Работа 1 с. Сколько нужно ждать?",
+          "kk": "Жұмыс 1 с. Қанша күту керек?",
+          "en": "The run is 1 s. How long to wait?"
+        },
+        {
+          "ru": "Ждать 2 секунды.",
+          "kk": "2 секунд күту.",
+          "en": "Wait 2 seconds."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"repeat\",\"times\":3,\"steps\":[{\"op\":\"motor_on_for\",\"seconds\":1},{\"op\":\"wait\",\"seconds\":2}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"repeat\",\"times\":3,\"steps\":[{\"op\":\"motor_on_for\",\"seconds\":1},{\"op\":\"wait\",\"seconds\":2}]}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"repeat\",\"times\":3,\"steps\":[{\"op\":\"motor_on_for\",\"seconds\":1},{\"op\":\"wait\",\"seconds\":3}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"repeat\",\"times\":3,\"steps\":[{\"op\":\"motor_on_for\",\"seconds\":1},{\"op\":\"wait\",\"seconds\":3}]}]"
+          }
+        ],
+        "why": {
+          "ru": "Пауза 3 с — ритм 4 с.",
+          "kk": "3 с үзіліс — ырғақ 4 с.",
+          "en": "A 3 s pause — a 4 s rhythm."
+        }
+      },
+      "skill": "loops",
+      "predict": {
+        "label": {
+          "ru": "Сколько секунд между подъёмами сейчас?",
+          "kk": "Қазір көтерілулердің арасы неше секунд?",
+          "en": "How many seconds between lifts now?"
+        },
+        "compare": "upGap",
+        "unit": "s"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "pause-count",
+      "mode": "transfer",
+      "title": {
+        "ru": "Короткий и длинный спектакль",
+        "kk": "Қысқа және ұзақ қойылым",
+        "en": "Short and long show"
+      },
+      "task": {
+        "ru": "Сколько раз поднимется флажок в каждом спектакле?",
+        "kk": "Әр қойылымда жалауша неше рет көтеріледі?",
+        "en": "How many times does the flag go up in each show?"
+      },
+      "scene": {
+        "kind": "mech",
+        "mechs": [
+          {
+            "type": "cam",
+            "lobes": 1,
+            "lift": 20
+          }
+        ],
+        "duration": 10
+      },
+      "variants": [
+        {
+          "duration": 7
+        },
+        {
+          "duration": 12
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "7 секунд",
+          "kk": "7 секунд",
+          "en": "7 seconds"
+        },
+        {
+          "ru": "12 секунд",
+          "kk": "12 секунд",
+          "en": "12 seconds"
+        }
+      ],
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"motor_on_for\",\"seconds\":1},{\"op\":\"wait\",\"seconds\":2}]}]",
+        "palette": [
+          "motor_on_for",
+          "motor_on",
+          "motor_off",
+          "motor_power",
+          "motor_direction",
+          "wait",
+          "repeat",
+          "display",
+          "sound",
+          "light"
+        ]
+      },
+      "answers": [
+        {
+          "key": "n",
+          "kind": "number",
+          "label": {
+            "ru": "Подъёмов",
+            "kk": "Көтерілу",
+            "en": "Lifts"
+          },
+          "unit": ""
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "n",
+          "truth": "raises1"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Один подъём на каждый ритм.",
+          "kk": "Әр ырғаққа бір көтерілу.",
+          "en": "One lift per rhythm."
+        },
+        {
+          "ru": "Ритм 3 секунды.",
+          "kk": "Ырғақ 3 секунд.",
+          "en": "The rhythm is 3 seconds."
+        },
+        {
+          "ru": "Проверь лентой событий.",
+          "kk": "Оқиғалар таспасымен тексер.",
+          "en": "Check with the event list."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"motor_on_for\",\"seconds\":1},{\"op\":\"wait\",\"seconds\":2}]}]"
+        },
+        "answers": {
+          "0:n": 3,
+          "1:n": 5
+        },
+        "history": [
+          {
+            "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"motor_on_for\",\"seconds\":1},{\"op\":\"wait\",\"seconds\":2}]}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"motor_on_for\",\"seconds\":1},{\"op\":\"wait\",\"seconds\":2}]}]"
+        },
+        "answers": {
+          "0:n": 2,
+          "1:n": 2
+        },
+        "history": [
+          {
+            "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"motor_on_for\",\"seconds\":1},{\"op\":\"wait\",\"seconds\":2}]}]"
+          }
+        ],
+        "why": {
+          "ru": "Одинаковый ответ для разной длины.",
+          "kk": "Әртүрлі ұзындыққа бірдей жауап.",
+          "en": "The same answer for different lengths."
+        }
+      },
+      "skill": "loops"
+    }
+  ]
+}

@@ -1,0 +1,244 @@
+{
+  "id": "s7-12",
+  "track": "spike-lab-s7",
+  "unit": "spike-lab-s7-apply",
+  "minutes": 14,
+  "practiceMinutes": 22,
+  "skills": [
+    "control",
+    "sensor-force",
+    "python"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Проект «Бережная упаковка»",
+    "kk": "«Ұқыпты қаптау» жобасы",
+    "en": "Project “Careful packing”"
+  },
+  "goal": {
+    "ru": "Губка и брусок удержаны всё окно переноса: сила не ниже 1,5 Н и пик не выше 4,5 Н. Доказать по графику.",
+    "kk": "Губка мен білеуше тасымал терезесінде ұсталады: күш 1,5 Н-нан төмен емес және шың 4,5 Н-нан аспайды. Графикпен дәлелдеу.",
+    "en": "The sponge and the block are held for the whole carry: force not below 1.5 N and peak not above 4.5 N. Prove it from the graph."
+  },
+  "summary": {
+    "ru": "Нужен и подвод до касания, и два порога, и медленный дожим: средняя сила не спасает от пика.",
+    "kk": "Жанасуға дейін жақындау да, екі шек те, баяу қысу да керек: орташа күш шыңнан құтқармайды.",
+    "en": "You need the approach, two thresholds and slow tightening: the average does not save you from a peak."
+  },
+  "steps": [
+    {
+      "id": "brief",
+      "type": "theory",
+      "title": {
+        "ru": "Заказ",
+        "kk": "Тапсырыс",
+        "en": "The order"
+      },
+      "body": {
+        "ru": "Склад упаковывает губки и деревянные бруски. Окно переноса 2–7 с, тележку трясёт ±0,3 Н.\n\nУпадёт, если сила < **1,5 Н**. Помнётся, если пик > **4,5 Н**.\n\nДожим за опрос: **ΔF ≈ k · v · Δt**. Брусок: 11 Н/мм · 18 мм/с · 0,05 с ≈ 10 Н — слишком быстро.",
+        "kk": "Қойма губкалар мен ағаш білеушелерді қаптайды. Тасымал терезесі 2–7 с, арбаны ±0,3 Н сілкиді.\n\nКүш < **1,5 Н** болса түседі. Шың > **4,5 Н** болса мыжылады.\n\nСұрау арасындағы қысу: **ΔF ≈ k · v · Δt**. Білеуше: 11 Н/мм · 18 мм/с · 0,05 с ≈ 10 Н — тым жылдам.",
+        "en": "A warehouse packs sponges and wooden blocks. The carry window is 2–7 s; the trolley shakes ±0.3 N.\n\nIt drops if the force is < **1.5 N**. It dents if the peak is > **4.5 N**.\n\nOver-press per poll: **ΔF ≈ k · v · Δt**. Block: 11 N/mm · 18 mm/s · 0.05 s ≈ 10 N — far too fast."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "pack",
+      "mode": "project",
+      "title": {
+        "ru": "Бережная упаковка",
+        "kk": "Ұқыпты қаптау",
+        "en": "Careful packing"
+      },
+      "task": {
+        "ru": "Сейчас губка дожимает рывком, а потом отпускает. Перепиши программу, чтобы оба предмета были удержаны без пиков. Объясни по графику.",
+        "kk": "Қазір ерін жылдам қысады. Екі зат та шыңсыз ұсталатындай бағдарламаны қайта жаз. Графикпен түсіндір.",
+        "en": "Now the jaw tightens fast. Rewrite the program so both objects are held without peaks. Explain from the graph."
+      },
+      "scene": {
+        "kind": "grip",
+        "mode": "drive",
+        "duration": 7.5,
+        "gap": 5,
+        "hold": {
+          "from": 2,
+          "to": 7,
+          "shake": 0.3,
+          "minN": 1.5
+        },
+        "maxN": 4.5
+      },
+      "variants": [
+        {
+          "k": 0.6,
+          "creep": 0.08
+        },
+        {
+          "k": 12
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Губка",
+          "kk": "Жөке",
+          "en": "Sponge"
+        },
+        {
+          "ru": "Брусок",
+          "kk": "Білеуше",
+          "en": "Block"
+        }
+      ],
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 300)\n    while force_sensor.force(port.B) < 25:\n        await runloop.sleep_ms(50)\n    motor.run(port.A, -60)\n    while force_sensor.force(port.B) > 28:\n        await runloop.sleep_ms(50)\n    motor.stop(port.A)\n    while True:\n        f = force_sensor.force(port.B)\n        if f < 22:\n            motor.run(port.A, 100)\n        if f > 28:\n            motor.stop(port.A)\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "dropped",
+          "eq": false,
+          "fail": {
+            "ru": "Предмет выпал.",
+            "kk": "Зат түсіп қалды.",
+            "en": "The object dropped."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "holdMin",
+          "min": 1.5
+        },
+        {
+          "type": "metric",
+          "metric": "peakN",
+          "max": 4.5,
+          "fail": {
+            "ru": "Пик силы выше 4,5 Н — предмет помят, даже если средняя в норме.",
+            "kk": "Күш шыңы 4,5 Н-нан жоғары — орташа қалыпты болса да, зат мыжылды.",
+            "en": "The peak is over 4.5 N — the object is dented even if the average is fine."
+          }
+        },
+        {
+          "type": "explain",
+          "minWords": 6
+        }
+      ],
+      "explain": {
+        "prompt": {
+          "ru": "По графику силы: какие были наименьшая и наибольшая сила при переносе и почему пиков нет?",
+          "kk": "Күш графигі бойынша: тасымалда ең аз және ең көп күш қандай болды, неге шың жоқ?",
+          "en": "From the force graph: what were the lowest and highest carry forces, and why are there no peaks?"
+        },
+        "rubric": [
+          {
+            "ru": "Названы min и max в окне переноса",
+            "kk": "Тасымал терезесіндегі min және max аталды",
+            "en": "Names the min and max in the carry window"
+          },
+          {
+            "ru": "Медленный дожим и частый опрос",
+            "kk": "Баяу қысу және жиі сұрау",
+            "en": "Slow tightening and frequent polling"
+          },
+          {
+            "ru": "Два порога против дребезга и тряски",
+            "kk": "Дірілдеу мен сілкінуге қарсы екі шек",
+            "en": "Two thresholds against chatter and shaking"
+          }
+        ]
+      },
+      "hints": [
+        {
+          "ru": "Сначала подвод до касания.",
+          "kk": "Алдымен жанасуға дейін жақында.",
+          "en": "First approach to contact."
+        },
+        {
+          "ru": "Дожимай медленно: 30 °/с, опрос 10 мс.",
+          "kk": "Баяу қыс: 30 °/с, сұрау 10 мс.",
+          "en": "Tighten slowly: 30 °/s, poll every 10 ms."
+        },
+        {
+          "ru": "Пороги 22 и 28.",
+          "kk": "22 және 28 шектері.",
+          "en": "Thresholds 22 and 28."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 150)\n    while not force_sensor.pressed(port.B):\n        await runloop.sleep_ms(10)\n    motor.stop(port.A)\n    while True:\n        f = force_sensor.force(port.B)\n        if f < 22:\n            motor.run(port.A, 30)\n        if f > 28:\n            motor.stop(port.A)\n        await runloop.sleep_ms(10)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 150)\n    while not force_sensor.pressed(port.B):\n        await runloop.sleep_ms(10)\n    motor.stop(port.A)\n    while True:\n        f = force_sensor.force(port.B)\n        if f < 22:\n            motor.run(port.A, 30)\n        if f > 28:\n            motor.stop(port.A)\n        await runloop.sleep_ms(10)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "explain": "По графику сила при переносе была от 2,3 до 3,1 Н у бруска и около 2,5 Н у губки — выше 1,5 и ниже 4,5. Пиков нет, потому что дожимаем медленно (30 °/с) с опросом 10 мс, а два порога 22 и 28 не дают дребезга от тряски."
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 300)\n    while force_sensor.force(port.B) < 25:\n        await runloop.sleep_ms(50)\n    motor.run(port.A, -60)\n    while force_sensor.force(port.B) > 28:\n        await runloop.sleep_ms(50)\n    motor.stop(port.A)\n    while True:\n        f = force_sensor.force(port.B)\n        if f < 22:\n            motor.run(port.A, 100)\n        if f > 28:\n            motor.stop(port.A)\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 300)\n    while force_sensor.force(port.B) < 25:\n        await runloop.sleep_ms(50)\n    motor.run(port.A, -60)\n    while force_sensor.force(port.B) > 28:\n        await runloop.sleep_ms(50)\n    motor.stop(port.A)\n    while True:\n        f = force_sensor.force(port.B)\n        if f < 22:\n            motor.run(port.A, 100)\n        if f > 28:\n            motor.stop(port.A)\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "explain": "Средняя сила около 3 Н, значит всё нормально.",
+        "why": {
+          "ru": "Быстрый дожим: на бруске пики выше 4,5 Н, хотя средняя в норме.",
+          "kk": "Жылдам қысу: білеушеде шыңдар 4,5 Н-нан жоғары, орташа қалыпты болса да.",
+          "en": "Fast tightening: the block peaks over 4.5 N although the average is fine."
+        }
+      },
+      "skill": "control",
+      "predict": {
+        "label": {
+          "ru": "Пик силы при дожиме рывком",
+          "kk": "Серпіліп қысқандағы күштің ең үлкен мәні",
+          "en": "Peak force with the jerky squeeze"
+        },
+        "compare": "peakN",
+        "unit": "N"
+      }
+    },
+    {
+      "id": "reflect",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему средняя сила — плохое доказательство бережности?",
+        "kk": "Неге орташа күш — ұқыптылықтың нашар дәлелі?",
+        "en": "Why is the average force poor proof of care?"
+      },
+      "options": [
+        {
+          "ru": "мнёт пик, а не среднее",
+          "kk": "орташа емес, шың мыжиды",
+          "en": "the peak dents, not the average"
+        },
+        {
+          "ru": "среднее всегда больше",
+          "kk": "орташа әрқашан көп",
+          "en": "the average is always larger"
+        },
+        {
+          "ru": "датчик не считает среднее",
+          "kk": "датчик орташаны санамайды",
+          "en": "the sensor cannot average"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Один удар 10 Н портит предмет, даже если в среднем 3 Н.",
+        "kk": "10 Н бір соққы орташа 3 Н болса да затты бүлдіреді.",
+        "en": "One 10 N hit damages it even if the average is 3 N."
+      },
+      "skill": "control"
+    }
+  ]
+}

@@ -1,0 +1,488 @@
+{
+  "id": "s5-01",
+  "track": "spike-lab-s5",
+  "unit": "spike-lab-s5-explore",
+  "minutes": 12,
+  "practiceMinutes": 14,
+  "skills": [
+    "sensor-color"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Различить цвет и отражённый свет",
+    "kk": "Түс пен шағылған жарықты ажырату",
+    "en": "Colour vs reflected light"
+  },
+  "goal": {
+    "ru": "Найти среди образцов самый светлый по отражению — в трёх наборах.",
+    "kk": "Үлгілер арасынан шағылу бойынша ең ашығын үш жиынтықта табу.",
+    "en": "Find the brightest sample by reflection in three sets."
+  },
+  "summary": {
+    "ru": "Цвет — какой свет отражается, отражение — сколько. Жёлтый «светлее» красного, хотя оба яркие.",
+    "kk": "Түс — қай жарық шағылады, шағылу — қанша. Сары қызылдан «ашығырақ», екеуі де жарқын болса да.",
+    "en": "Colour is which light comes back, reflection is how much. Yellow is “brighter” than red though both look vivid."
+  },
+  "steps": [
+    {
+      "id": "two-things",
+      "type": "theory",
+      "title": {
+        "ru": "Два разных вопроса",
+        "kk": "Екі түрлі сұрақ",
+        "en": "Two different questions"
+      },
+      "body": {
+        "ru": "Датчик светит белым и ловит отражённый свет тремя каналами: R, G, B (0…1024).\n\n**Отражение** `color_sensor.reflection(port.C)` — средняя доля света, 0…100 %.\n**Цвет** `color_sensor.color(port.C)` — какой канал сильнее.\n\nПример: жёлтая бумага отражает R = 0,86 и G = 0,80 — отражение около 57 %. Красная: R = 0,78, G = 0,10 — около 32 %. Оба цвета насыщенные, но жёлтый светлее.",
+        "kk": "Датчик ақ жарықпен жарықтандырып, шағылған жарықты үш арнамен ұстайды: R, G, B (0…1024).\n\n**Шағылу** `color_sensor.reflection(port.C)` — жарықтың орташа үлесі, 0…100 %.\n**Түс** `color_sensor.color(port.C)` — қай арна күштірек.\n\nМысал: сары қағаз R = 0,86 және G = 0,80 шағылдырады — шағылу шамамен 57 %. Қызыл: R = 0,78, G = 0,10 — шамамен 32 %. Екі түс те қанық, бірақ сары ашығырақ.",
+        "en": "The sensor shines white and catches the reflected light in three channels: R, G, B (0…1024).\n\n**Reflection** `color_sensor.reflection(port.C)` is the average share of light, 0…100 %.\n**Colour** `color_sensor.color(port.C)` is which channel wins.\n\nExample: yellow paper reflects R = 0.86 and G = 0.80 — about 57 % reflection. Red: R = 0.78, G = 0.10 — about 32 %. Both are vivid, but yellow is brighter."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "brightest",
+      "mode": "explore",
+      "title": {
+        "ru": "Самый светлый образец",
+        "kk": "Ең ашық үлгі",
+        "en": "The brightest sample"
+      },
+      "task": {
+        "ru": "Поставь датчик над каждым образцом (запусти не меньше трёх раз) и выбери тот, у которого больше отражение.",
+        "kk": "Датчикті әр үлгінің үстіне қой (кемінде үш рет іске қос) және шағылуы көбірегін таңда.",
+        "en": "Put the sensor over each sample (run at least three times) and choose the one with the highest reflection."
+      },
+      "scene": {
+        "kind": "optics",
+        "patches": [
+          {
+            "x": 0,
+            "w": 40,
+            "c": "red"
+          }
+        ],
+        "x0": 20,
+        "target": 0,
+        "samples": [
+          "red",
+          "yellow",
+          "blue",
+          "green"
+        ],
+        "duration": 1
+      },
+      "controls": [
+        {
+          "key": "sample",
+          "kind": "select",
+          "label": {
+            "ru": "Образец",
+            "kk": "Үлгі",
+            "en": "Sample"
+          },
+          "options": [
+            {
+              "value": "red",
+              "label": {
+                "ru": "красный",
+                "kk": "қызыл",
+                "en": "red"
+              }
+            },
+            {
+              "value": "yellow",
+              "label": {
+                "ru": "жёлтый",
+                "kk": "сары",
+                "en": "yellow"
+              }
+            },
+            {
+              "value": "blue",
+              "label": {
+                "ru": "синий",
+                "kk": "көк",
+                "en": "blue"
+              }
+            },
+            {
+              "value": "green",
+              "label": {
+                "ru": "зелёный",
+                "kk": "жасыл",
+                "en": "green"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "sample": "red"
+      },
+      "answers": [
+        {
+          "key": "pick",
+          "kind": "choice",
+          "label": {
+            "ru": "Самый светлый",
+            "kk": "Ең ашығы",
+            "en": "The brightest"
+          },
+          "options": [
+            {
+              "value": "red",
+              "label": {
+                "ru": "красный",
+                "kk": "қызыл",
+                "en": "red"
+              }
+            },
+            {
+              "value": "yellow",
+              "label": {
+                "ru": "жёлтый",
+                "kk": "сары",
+                "en": "yellow"
+              }
+            },
+            {
+              "value": "blue",
+              "label": {
+                "ru": "синий",
+                "kk": "көк",
+                "en": "blue"
+              }
+            },
+            {
+              "value": "green",
+              "label": {
+                "ru": "зелёный",
+                "kk": "жасыл",
+                "en": "green"
+              }
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "type": "runs",
+          "key": "sample",
+          "min": 3
+        },
+        {
+          "type": "answer",
+          "key": "pick",
+          "truth": "brightest"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Смотри строку «Отражение», а не на цвет картинки.",
+          "kk": "Түске емес, «Шағылу» жолына қара.",
+          "en": "Look at the “Reflection” row, not the picture’s colour."
+        },
+        {
+          "ru": "Сравни все четыре образца.",
+          "kk": "Төрт үлгіні де салыстыр.",
+          "en": "Compare all four samples."
+        },
+        {
+          "ru": "Больше всего света возвращает тот, у кого высоки сразу два канала.",
+          "kk": "Екі арнасы бірден жоғары үлгі ең көп жарық қайтарады.",
+          "en": "The one with two high channels returns the most light."
+        }
+      ],
+      "reference": {
+        "config": {
+          "sample": "yellow"
+        },
+        "answers": {
+          "0:pick": "yellow"
+        },
+        "history": [
+          {
+            "sample": "red"
+          },
+          {
+            "sample": "blue"
+          },
+          {
+            "sample": "yellow"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "sample": "red"
+        },
+        "answers": {
+          "0:pick": "red"
+        },
+        "history": [
+          {
+            "sample": "red"
+          },
+          {
+            "sample": "blue"
+          },
+          {
+            "sample": "green"
+          }
+        ],
+        "why": {
+          "ru": "Красный кажется ярким, но отражает меньше света, чем жёлтый.",
+          "kk": "Қызыл жарқын көрінеді, бірақ сарыдан аз жарық шағылдырады.",
+          "en": "Red looks vivid but reflects less light than yellow."
+        }
+      },
+      "skill": "sensor-color"
+    },
+    {
+      "type": "lab",
+      "id": "brightest2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Другие наборы",
+        "kk": "Басқа жиынтықтар",
+        "en": "Other sets"
+      },
+      "task": {
+        "ru": "В каждом наборе найди образец с наибольшим отражением.",
+        "kk": "Әр жиынтықта шағылуы ең көп үлгіні тап.",
+        "en": "In each set find the sample with the highest reflection."
+      },
+      "scene": {
+        "kind": "optics",
+        "patches": [
+          {
+            "x": 0,
+            "w": 40,
+            "c": "black"
+          }
+        ],
+        "x0": 20,
+        "target": 0,
+        "samples": [
+          "black",
+          "green",
+          "azure"
+        ],
+        "duration": 1
+      },
+      "variants": [
+        {
+          "samples": [
+            "black",
+            "green",
+            "azure"
+          ]
+        },
+        {
+          "samples": [
+            "magenta",
+            "orange",
+            "brown"
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Набор 1",
+          "kk": "1-жиынтық",
+          "en": "Set 1"
+        },
+        {
+          "ru": "Набор 2",
+          "kk": "2-жиынтық",
+          "en": "Set 2"
+        }
+      ],
+      "controls": [
+        {
+          "key": "sample",
+          "kind": "select",
+          "label": {
+            "ru": "Образец",
+            "kk": "Үлгі",
+            "en": "Sample"
+          },
+          "options": [
+            {
+              "value": "black",
+              "label": {
+                "ru": "чёрный",
+                "kk": "қара",
+                "en": "black"
+              }
+            },
+            {
+              "value": "green",
+              "label": {
+                "ru": "зелёный",
+                "kk": "жасыл",
+                "en": "green"
+              }
+            },
+            {
+              "value": "azure",
+              "label": {
+                "ru": "голубой",
+                "kk": "көгілдір",
+                "en": "azure"
+              }
+            },
+            {
+              "value": "magenta",
+              "label": {
+                "ru": "пурпурный",
+                "kk": "күлгін",
+                "en": "magenta"
+              }
+            },
+            {
+              "value": "orange",
+              "label": {
+                "ru": "оранжевый",
+                "kk": "қызғылт сары",
+                "en": "orange"
+              }
+            },
+            {
+              "value": "brown",
+              "label": {
+                "ru": "коричневый",
+                "kk": "қоңыр",
+                "en": "brown"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "sample": "black"
+      },
+      "answers": [
+        {
+          "key": "pick",
+          "kind": "choice",
+          "label": {
+            "ru": "Самый светлый",
+            "kk": "Ең ашығы",
+            "en": "The brightest"
+          },
+          "options": [
+            {
+              "value": "black",
+              "label": {
+                "ru": "чёрный",
+                "kk": "қара",
+                "en": "black"
+              }
+            },
+            {
+              "value": "green",
+              "label": {
+                "ru": "зелёный",
+                "kk": "жасыл",
+                "en": "green"
+              }
+            },
+            {
+              "value": "azure",
+              "label": {
+                "ru": "голубой",
+                "kk": "көгілдір",
+                "en": "azure"
+              }
+            },
+            {
+              "value": "magenta",
+              "label": {
+                "ru": "пурпурный",
+                "kk": "күлгін",
+                "en": "magenta"
+              }
+            },
+            {
+              "value": "orange",
+              "label": {
+                "ru": "оранжевый",
+                "kk": "қызғылт сары",
+                "en": "orange"
+              }
+            },
+            {
+              "value": "brown",
+              "label": {
+                "ru": "коричневый",
+                "kk": "қоңыр",
+                "en": "brown"
+              }
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "pick",
+          "truth": "brightest"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Измерь каждый образец своего набора.",
+          "kk": "Өз жиынтығыңның әр үлгісін өлше.",
+          "en": "Measure each sample of the set."
+        },
+        {
+          "ru": "Голубой отражает и зелёный, и синий свет.",
+          "kk": "Көгілдір жасыл да, көк те жарықты шағылдырады.",
+          "en": "Azure reflects both green and blue light."
+        },
+        {
+          "ru": "Оранжевый и пурпурный близки — смотри на числа.",
+          "kk": "Қызғылт сары мен күлгін жақын — сандарға қара.",
+          "en": "Orange and magenta are close — trust the numbers."
+        }
+      ],
+      "reference": {
+        "config": {
+          "sample": "black"
+        },
+        "answers": {
+          "0:pick": "azure",
+          "1:pick": "orange"
+        },
+        "history": [
+          {
+            "sample": "black"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "sample": "black"
+        },
+        "answers": {
+          "0:pick": "green",
+          "1:pick": "magenta"
+        },
+        "history": [
+          {
+            "sample": "black"
+          }
+        ],
+        "why": {
+          "ru": "Выбран «самый яркий на вид», а не по отражению.",
+          "kk": "Шағылу бойынша емес, «көрінісі ең жарқын» таңдалған.",
+          "en": "Picked the most vivid-looking, not by reflection."
+        }
+      },
+      "skill": "sensor-color"
+    }
+  ]
+}

@@ -1,0 +1,421 @@
+{
+  "id": "s2-03",
+  "track": "spike-lab-s2",
+  "unit": "spike-lab-s2-explore",
+  "minutes": 12,
+  "practiceMinutes": 16,
+  "skills": [
+    "gyro",
+    "calibration"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Поменять крепление хаба",
+    "kk": "Хаб бекітуін өзгерту",
+    "en": "Change how the hub is mounted"
+  },
+  "goal": {
+    "ru": "Найти, в каком угле хаба виден подъём при каждой установке, и его знак.",
+    "kk": "Әр орнатуда көтерілу хабтың қай бұрышында көрінетінін және оның таңбасын табу.",
+    "en": "Find which hub angle shows the climb for each mounting, and its sign."
+  },
+  "summary": {
+    "ru": "Хаб меряет в своих осях. Повернул хаб — подъём переехал в другой угол или сменил знак.",
+    "kk": "Хаб өз осьтерінде өлшейді. Хабты бұрсаң — көтерілу басқа бұрышқа ауысады немесе таңбасы өзгереді.",
+    "en": "The hub measures in its own axes. Turn the hub — the climb moves to another angle or changes sign."
+  },
+  "steps": [
+    {
+      "id": "own-axes",
+      "type": "theory",
+      "title": {
+        "ru": "Тот же склон — другие числа",
+        "kk": "Сол еңіс — басқа сандар",
+        "en": "Same slope, other numbers"
+      },
+      "body": {
+        "ru": "Хаб не знает, где у тележки нос. Он меряет **в своих осях**.\n\nХаб повёрнут на 90° вправо: подъём тележки он видит как **крен**. Хаб развёрнут назад: подъём — это **отрицательный тангаж**.\n\nПоэтому программа должна знать, как стоит хаб.",
+        "kk": "Хаб арбашаның мұрны қайда екенін білмейді. Ол **өз осьтерінде** өлшейді.\n\nХаб оңға 90° бұрылған: арбашаның көтерілуін ол **крен** деп көреді. Хаб артқа бұрылған: көтерілу — **теріс тангаж**.\n\nСондықтан бағдарлама хабтың қалай тұрғанын білуі керек.",
+        "en": "The hub does not know where the cart’s nose is. It measures **in its own axes**.\n\nHub turned 90° right: it sees the climb as **roll**. Hub facing back: the climb is **negative pitch**.\n\nSo a program must know how the hub is mounted."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "mount",
+      "title": {
+        "ru": "Переставь хаб",
+        "kk": "Хабты ауыстыр",
+        "en": "Move the hub"
+      },
+      "task": {
+        "ru": "Попробуй минимум две установки. Каким углом хаб видит подъём при выбранной?",
+        "kk": "Кемінде екі орнатуды байқа. Таңдалғанда хаб көтерілуді қай бұрышпен көреді?",
+        "en": "Try at least two mountings. Which angle shows the climb for the chosen one?"
+      },
+      "scene": {
+        "kind": "imu",
+        "script": [
+          {
+            "d": 1
+          },
+          {
+            "d": 1,
+            "pitch": "slope"
+          },
+          {
+            "d": 1.5
+          },
+          {
+            "d": 1,
+            "pitch": 0
+          },
+          {
+            "d": 0.5
+          }
+        ],
+        "show": [
+          "pitch",
+          "roll",
+          "yaw"
+        ]
+      },
+      "controls": [
+        {
+          "key": "mount",
+          "kind": "select",
+          "label": {
+            "ru": "Как стоит хаб",
+            "kk": "Хаб қалай тұр",
+            "en": "How the hub is mounted"
+          },
+          "options": [
+            {
+              "value": "flat",
+              "label": {
+                "ru": "ровно",
+                "kk": "тегіс",
+                "en": "flat"
+              }
+            },
+            {
+              "value": "turned",
+              "label": {
+                "ru": "повёрнут на 90° вправо",
+                "kk": "оңға 90° бұрылған",
+                "en": "turned 90° right"
+              }
+            },
+            {
+              "value": "reversed",
+              "label": {
+                "ru": "развёрнут назад",
+                "kk": "артқа бұрылған",
+                "en": "facing back"
+              }
+            },
+            {
+              "value": "side",
+              "label": {
+                "ru": "на боку",
+                "kk": "бүйірімен",
+                "en": "on its side"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "mount": "flat"
+      },
+      "answers": [
+        {
+          "key": "ch",
+          "kind": "choice",
+          "label": {
+            "ru": "Подъём виден как",
+            "kk": "Көтерілу көрінеді",
+            "en": "The climb shows as"
+          },
+          "options": [
+            {
+              "value": "pitch",
+              "label": {
+                "ru": "тангаж",
+                "kk": "тангаж",
+                "en": "pitch"
+              }
+            },
+            {
+              "value": "roll",
+              "label": {
+                "ru": "крен",
+                "kk": "крен",
+                "en": "roll"
+              }
+            },
+            {
+              "value": "yaw",
+              "label": {
+                "ru": "курс",
+                "kk": "бағыт",
+                "en": "heading"
+              }
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "ch",
+          "truth": "slopeAxis"
+        },
+        {
+          "type": "runs",
+          "key": "mount",
+          "min": 2
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сначала ровно, потом повёрнутый хаб.",
+          "kk": "Алдымен тегіс, сосын бұрылған хаб.",
+          "en": "First flat, then a turned hub."
+        },
+        {
+          "ru": "Смотри, какой график вырос на склоне.",
+          "kk": "Еңісте қай график өскеніне қара.",
+          "en": "See which graph grew on the slope."
+        },
+        {
+          "ru": "Повёрнутый на 90° хаб видит подъём как крен.",
+          "kk": "90° бұрылған хаб көтерілуді крен деп көреді.",
+          "en": "A hub turned 90° sees the climb as roll."
+        }
+      ],
+      "reference": {
+        "config": {
+          "mount": "turned"
+        },
+        "answers": {
+          "0:ch": "roll"
+        },
+        "history": [
+          {
+            "mount": "flat"
+          },
+          {
+            "mount": "turned"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "mount": "turned"
+        },
+        "answers": {
+          "0:ch": "pitch"
+        },
+        "history": [
+          {
+            "mount": "flat"
+          },
+          {
+            "mount": "turned"
+          }
+        ],
+        "why": {
+          "ru": "Считается, что подъём — всегда тангаж.",
+          "kk": "Көтерілу әрқашан тангаж деп саналған.",
+          "en": "Assumes the climb is always pitch."
+        }
+      },
+      "skill": "gyro"
+    },
+    {
+      "type": "lab",
+      "id": "mounts",
+      "mode": "transfer",
+      "title": {
+        "ru": "Три тележки",
+        "kk": "Үш арбаша",
+        "en": "Three carts"
+      },
+      "task": {
+        "ru": "У трёх тележек хаб стоит по-разному. Назови угол подъёма и его значение со знаком.",
+        "kk": "Үш арбашада хаб әртүрлі тұр. Көтерілу бұрышын және оның таңбалы мәнін ата.",
+        "en": "Three carts have the hub mounted differently. Name the climb angle and its signed value."
+      },
+      "scene": {
+        "kind": "imu",
+        "script": [
+          {
+            "d": 1
+          },
+          {
+            "d": 1,
+            "pitch": "slope"
+          },
+          {
+            "d": 1.5
+          },
+          {
+            "d": 1,
+            "pitch": 0
+          },
+          {
+            "d": 0.5
+          }
+        ],
+        "show": [
+          "pitch",
+          "roll",
+          "yaw"
+        ]
+      },
+      "variants": [
+        {
+          "mount": "flat",
+          "slope": 9
+        },
+        {
+          "mount": "turned",
+          "slope": 9
+        },
+        {
+          "mount": "reversed",
+          "slope": 9
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Тележка 1",
+          "kk": "1-арбаша",
+          "en": "Cart 1"
+        },
+        {
+          "ru": "Тележка 2",
+          "kk": "2-арбаша",
+          "en": "Cart 2"
+        },
+        {
+          "ru": "Тележка 3",
+          "kk": "3-арбаша",
+          "en": "Cart 3"
+        }
+      ],
+      "answers": [
+        {
+          "key": "ch",
+          "kind": "choice",
+          "label": {
+            "ru": "Подъём виден как",
+            "kk": "Көтерілу көрінеді",
+            "en": "The climb shows as"
+          },
+          "options": [
+            {
+              "value": "pitch",
+              "label": {
+                "ru": "тангаж",
+                "kk": "тангаж",
+                "en": "pitch"
+              }
+            },
+            {
+              "value": "roll",
+              "label": {
+                "ru": "крен",
+                "kk": "крен",
+                "en": "roll"
+              }
+            },
+            {
+              "value": "yaw",
+              "label": {
+                "ru": "курс",
+                "kk": "бағыт",
+                "en": "heading"
+              }
+            }
+          ]
+        },
+        {
+          "key": "val",
+          "kind": "number",
+          "label": {
+            "ru": "Значение на склоне",
+            "kk": "Еңістегі мәні",
+            "en": "Value on the slope"
+          },
+          "unit": "deg"
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "ch",
+          "truth": "slopeAxis"
+        },
+        {
+          "type": "answer",
+          "key": "val",
+          "truth": "slopeValue",
+          "tol": 1
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Знак важен: «вниз» — это минус.",
+          "kk": "Таңба маңызды: «төмен» — бұл минус.",
+          "en": "The sign matters: “down” is minus."
+        },
+        {
+          "ru": "У развёрнутого хаба нос тележки — его хвост.",
+          "kk": "Артқа бұрылған хабта арбашаның мұрны — оның құйрығы.",
+          "en": "For a reversed hub, the cart’s nose is its tail."
+        },
+        {
+          "ru": "Третья тележка: тангаж около −9°.",
+          "kk": "Үшінші арбаша: тангаж шамамен −9°.",
+          "en": "Cart 3: pitch about −9°."
+        }
+      ],
+      "reference": {
+        "config": {},
+        "answers": {
+          "0:ch": "pitch",
+          "1:ch": "roll",
+          "2:ch": "pitch",
+          "0:val": 9,
+          "1:val": 9,
+          "2:val": -9
+        },
+        "history": [
+          {}
+        ]
+      },
+      "wrong": {
+        "config": {},
+        "answers": {
+          "0:ch": "pitch",
+          "1:ch": "roll",
+          "2:ch": "pitch",
+          "0:val": 9,
+          "1:val": 9,
+          "2:val": 9
+        },
+        "history": [
+          {}
+        ],
+        "why": {
+          "ru": "Знак не учтён: развёрнутый хаб даёт минус.",
+          "kk": "Таңба ескерілмеген: артқа бұрылған хаб минус береді.",
+          "en": "Sign ignored: a reversed hub reads minus."
+        }
+      },
+      "skill": "calibration"
+    }
+  ]
+}

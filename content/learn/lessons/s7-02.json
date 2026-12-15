@@ -1,0 +1,279 @@
+{
+  "id": "s7-02",
+  "track": "spike-lab-s7",
+  "unit": "spike-lab-s7-explore",
+  "minutes": 12,
+  "practiceMinutes": 14,
+  "skills": [
+    "sensor-force",
+    "calibration"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Задать ноль без нагрузки",
+    "kk": "Жүксіз нөлді орнату",
+    "en": "Set zero without a load"
+  },
+  "goal": {
+    "ru": "Экран показывает силу груза с ошибкой не больше 1 дН, хотя датчик без груза не показывает ноль.",
+    "kk": "Жүксіз датчик нөл көрсетпесе де, экран жүк күшін 1 дН-нан аспайтын қателікпен көрсетеді.",
+    "en": "The screen shows the load’s force within 1 dN although the empty sensor does not read zero."
+  },
+  "summary": {
+    "ru": "Тарирование: запомнить показание без груза и вычитать его.",
+    "kk": "Тарировка: жүксіз көрсеткішті есте сақтап, оны шегеру.",
+    "en": "Taring: store the empty reading and subtract it."
+  },
+  "steps": [
+    {
+      "id": "tare",
+      "type": "theory",
+      "title": {
+        "ru": "Ноль весов",
+        "kk": "Таразының нөлі",
+        "en": "Zeroing the scale"
+      },
+      "body": {
+        "ru": "На кухонных весах есть кнопка «Tare»: поставил пустую миску — нажал — весы снова 0.\n\nДатчик тоже может показывать не 0 без груза (смещение). Формула: **F = показание − ноль**.\n\nПример: без груза 4 дН, с грузом 24 дН → F = 24 − 4 = 20 дН = 2,0 Н.",
+        "kk": "Ас үй таразысында «Tare» түймесі бар: бос ыдысты қойдың — бастың — тараза қайта 0.\n\nДатчик те жүксіз 0 көрсетпеуі мүмкін (ығысу). Формула: **F = көрсеткіш − нөл**.\n\nМысал: жүксіз 4 дН, жүкпен 24 дН → F = 24 − 4 = 20 дН = 2,0 Н.",
+        "en": "A kitchen scale has a “Tare” button: put the empty bowl — press — the scale reads 0 again.\n\nThe sensor too may not read 0 when empty (an offset). Formula: **F = reading − zero**.\n\nExample: empty 4 dN, with the load 24 dN → F = 24 − 4 = 20 dN = 2.0 N."
+      }
+    },
+    {
+      "id": "predict",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Прогноз: без груза датчик показывает 4. Груз 200 г (≈ 20 дН). Что покажет программа без нуля?",
+        "kk": "Болжам: жүксіз датчик 4 көрсетеді. Жүк 200 г (≈ 20 дН). Нөлсіз бағдарлама не көрсетеді?",
+        "en": "Prediction: empty, the sensor reads 4. A 200 g load (≈ 20 dN). What does a program without zero show?"
+      },
+      "options": [
+        {
+          "ru": "около 24",
+          "kk": "шамамен 24",
+          "en": "about 24"
+        },
+        {
+          "ru": "около 20",
+          "kk": "шамамен 20",
+          "en": "about 20"
+        },
+        {
+          "ru": "около 16",
+          "kk": "шамамен 16",
+          "en": "about 16"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Смещение прибавляется: 20 + 4.",
+        "kk": "Ығысу қосылады: 20 + 4.",
+        "en": "The offset adds: 20 + 4."
+      },
+      "skill": "calibration"
+    },
+    {
+      "type": "lab",
+      "id": "zero",
+      "title": {
+        "ru": "Ноль в программе",
+        "kk": "Бағдарламадағы нөл",
+        "en": "Zero in the program"
+      },
+      "task": {
+        "ru": "Груз ставят через 1,5 с. Сделай, чтобы экран показывал силу только груза (±1 дН).",
+        "kk": "Жүк 1,5 с кейін қойылады. Экран тек жүктің күшін көрсететіндей ет (±1 дН).",
+        "en": "The load goes on after 1.5 s. Make the screen show only the load’s force (±1 dN)."
+      },
+      "scene": {
+        "kind": "grip",
+        "mode": "scale",
+        "duration": 3,
+        "loads": [
+          [
+            1.5,
+            200
+          ]
+        ],
+        "sensor": {
+          "offset": 0.4,
+          "noise": 0.01
+        }
+      },
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    while True:\n        light_matrix.write(str(force_sensor.force(port.B)))\n        await runloop.sleep_ms(100)\n\nrunloop.run(main())\n"
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "shownNum",
+          "truth": "trueDN",
+          "tol": 1,
+          "fail": {
+            "ru": "На экране не сила груза: ноль не учтён.",
+            "kk": "Экранда жүк күші емес: нөл ескерілмеген.",
+            "en": "The screen is not the load force: zero is not handled."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Прочитай датчик в начале, пока груза нет.",
+          "kk": "Жүк жоқта басында датчикті оқы.",
+          "en": "Read the sensor at the start, while empty."
+        },
+        {
+          "ru": "Сохрани в переменную zero.",
+          "kk": "zero айнымалысына сақта.",
+          "en": "Store it in a variable zero."
+        },
+        {
+          "ru": "Показывай force − zero.",
+          "kk": "force − zero көрсет.",
+          "en": "Show force − zero."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    zero = force_sensor.force(port.B)\n    while True:\n        light_matrix.write(str(force_sensor.force(port.B) - zero))\n        await runloop.sleep_ms(100)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    zero = force_sensor.force(port.B)\n    while True:\n        light_matrix.write(str(force_sensor.force(port.B) - zero))\n        await runloop.sleep_ms(100)\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    while True:\n        light_matrix.write(str(force_sensor.force(port.B)))\n        await runloop.sleep_ms(100)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    while True:\n        light_matrix.write(str(force_sensor.force(port.B)))\n        await runloop.sleep_ms(100)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Без нуля экран показывает на 4 дН больше.",
+          "kk": "Нөлсіз экран 4 дН көп көрсетеді.",
+          "en": "Without zero the screen reads 4 dN too much."
+        }
+      },
+      "skill": "calibration"
+    },
+    {
+      "type": "lab",
+      "id": "zero2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Другой датчик",
+        "kk": "Басқа датчик",
+        "en": "Another sensor"
+      },
+      "task": {
+        "ru": "У двух датчиков разное смещение. Одна программа должна работать с обоими.",
+        "kk": "Екі датчиктің ығысуы әртүрлі. Бір бағдарлама екеуімен де жұмыс істеуі керек.",
+        "en": "Two sensors have different offsets. One program must work with both."
+      },
+      "scene": {
+        "kind": "grip",
+        "mode": "scale",
+        "duration": 3,
+        "loads": [
+          [
+            1.5,
+            300
+          ]
+        ]
+      },
+      "variants": [
+        {
+          "sensor": {
+            "offset": 0.4,
+            "noise": 0.01
+          }
+        },
+        {
+          "sensor": {
+            "offset": 0.9,
+            "noise": 0.01
+          }
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Датчик 1",
+          "kk": "1-датчик",
+          "en": "Sensor 1"
+        },
+        {
+          "ru": "Датчик 2",
+          "kk": "2-датчик",
+          "en": "Sensor 2"
+        }
+      ],
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    while True:\n        light_matrix.write(str(force_sensor.force(port.B) - 4))\n        await runloop.sleep_ms(100)\n\nrunloop.run(main())\n"
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "shownNum",
+          "truth": "trueDN",
+          "tol": 1
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Число 4 подходит только первому.",
+          "kk": "4 саны тек біріншісіне жарайды.",
+          "en": "The number 4 fits only the first."
+        },
+        {
+          "ru": "Ноль нужно измерять, а не вписывать.",
+          "kk": "Нөлді жазбай, өлшеу керек.",
+          "en": "Measure zero, do not type it."
+        },
+        {
+          "ru": "zero = force в начале.",
+          "kk": "zero = басындағы force.",
+          "en": "zero = force at the start."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    zero = force_sensor.force(port.B)\n    while True:\n        light_matrix.write(str(force_sensor.force(port.B) - zero))\n        await runloop.sleep_ms(100)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    zero = force_sensor.force(port.B)\n    while True:\n        light_matrix.write(str(force_sensor.force(port.B) - zero))\n        await runloop.sleep_ms(100)\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    while True:\n        light_matrix.write(str(force_sensor.force(port.B) - 4))\n        await runloop.sleep_ms(100)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    while True:\n        light_matrix.write(str(force_sensor.force(port.B) - 4))\n        await runloop.sleep_ms(100)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Вписанный ноль не подходит второму датчику.",
+          "kk": "Жазылған нөл екінші датчикке жарамайды.",
+          "en": "The typed zero does not fit the second sensor."
+        }
+      },
+      "skill": "calibration"
+    }
+  ]
+}

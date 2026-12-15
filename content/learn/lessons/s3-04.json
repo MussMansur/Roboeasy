@@ -1,0 +1,329 @@
+{
+  "id": "s3-04",
+  "track": "spike-lab-s3",
+  "unit": "spike-lab-s3-explore",
+  "minutes": 13,
+  "practiceMinutes": 15,
+  "skills": [
+    "motion"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Проверить влияние массы",
+    "kk": "Массаның әсерін тексеру",
+    "en": "Check how mass matters"
+  },
+  "goal": {
+    "ru": "Показать двумя запусками, что при предельной силе мотора тяжёлая тележка разгоняется медленнее, и предсказать ускорение при ограничении сцеплением.",
+    "kk": "Екі іске қосумен мотордың шекті күшінде ауыр арбаша баяу үдейтінін көрсету және ілінісумен шектелгенде үдеуді болжау.",
+    "en": "Show with two runs that a heavier cart speeds up slower at the motor’s force limit, and predict the acceleration when grip limits."
+  },
+  "summary": {
+    "ru": "Если тянет мотор: a = F/m − g·c, масса важна. Если держит сцепление: a = g(μ − c), масса сокращается.",
+    "kk": "Мотор тартса: a = F/m − g·c, масса маңызды. Ілінісу ұстаса: a = g(μ − c), масса қысқарады.",
+    "en": "If the motor limits: a = F/m − g·c, mass matters. If grip limits: a = g(μ − c), mass cancels."
+  },
+  "steps": [
+    {
+      "id": "mass",
+      "type": "theory",
+      "title": {
+        "ru": "Кто ограничивает разгон",
+        "kk": "Үдеуді не шектейді",
+        "en": "What limits the speed-up"
+      },
+      "body": {
+        "ru": "Сила тяги не больше двух пределов: силы мотора F и сцепления μ·m·g.\n\n**Предел мотора**: a = F/m − g·c, где c — сопротивление качению. Пример: F = 0,6 Н, m = 1 кг, c = 0,02 → a = 0,6 − 0,196 = 0,40 м/с².\n\n**Предел сцепления**: a = (μ·m·g − c·m·g)/m = g(μ − c). Масса сокращается! При μ = 0,15: a = 9,81 · 0,13 = 1,28 м/с² для любой массы.\n\nПоэтому «тяжелее — всегда медленнее» — неверно.",
+        "kk": "Тарту күші екі шектен аспайды: мотор күші F және ілінісу μ·m·g.\n\n**Мотор шегі**: a = F/m − g·c, мұнда c — домалау кедергісі. Мысал: F = 0,6 Н, m = 1 кг, c = 0,02 → a = 0,6 − 0,196 = 0,40 м/с².\n\n**Ілінісу шегі**: a = (μ·m·g − c·m·g)/m = g(μ − c). Масса қысқарады! μ = 0,15 болса: кез келген масса үшін a = 9,81 · 0,13 = 1,28 м/с².\n\nСондықтан «ауырырақ — әрқашан баяу» — дұрыс емес.",
+        "en": "The pulling force is below two limits: the motor force F and grip μ·m·g.\n\n**Motor limit**: a = F/m − g·c, where c is rolling resistance. Example: F = 0.6 N, m = 1 kg, c = 0.02 → a = 0.6 − 0.196 = 0.40 m/s².\n\n**Grip limit**: a = (μ·m·g − c·m·g)/m = g(μ − c). Mass cancels! With μ = 0.15: a = 9.81 · 0.13 = 1.28 m/s² for any mass.\n\nSo “heavier is always slower” is wrong."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "mass-motor",
+      "mode": "experiment",
+      "title": {
+        "ru": "Масса при пределе мотора",
+        "kk": "Мотор шегіндегі масса",
+        "en": "Mass at the motor limit"
+      },
+      "task": {
+        "ru": "Сделай два запуска, меняя только массу. Проверь, как меняется ускорение.",
+        "kk": "Тек массаны өзгертіп, екі рет іске қос. Үдеу қалай өзгеретінін тексер.",
+        "en": "Do two runs changing only the mass. Check how the acceleration changes."
+      },
+      "scene": {
+        "kind": "cart",
+        "mode": "drive",
+        "fmax": 0.6,
+        "mu": 1,
+        "crr": 0.02,
+        "profile": [
+          {
+            "d": 2.5,
+            "v": 0.6
+          },
+          {
+            "d": 2,
+            "v": 0.6
+          },
+          {
+            "d": 1,
+            "v": 0
+          }
+        ],
+        "duration": 6
+      },
+      "controls": [
+        {
+          "key": "m",
+          "kind": "range",
+          "label": {
+            "ru": "Масса тележки",
+            "kk": "Арбаша массасы",
+            "en": "Cart mass"
+          },
+          "min": 0.5,
+          "max": 2,
+          "step": 0.25,
+          "unit": "kg"
+        }
+      ],
+      "start": {
+        "m": 1
+      },
+      "checks": [
+        {
+          "type": "compare",
+          "key": "m",
+          "metric": "accel",
+          "expect": "down",
+          "fail": {
+            "ru": "Нет пары запусков, где менялась только масса и ускорение упало.",
+            "kk": "Тек масса өзгеріп, үдеу төмендеген жұп жоқ.",
+            "en": "No pair of runs where only mass changed and acceleration fell."
+          }
+        },
+        {
+          "type": "runs",
+          "key": "m",
+          "min": 2
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Запусти с 1 кг.",
+          "kk": "1 кг-мен іске қос.",
+          "en": "Run with 1 kg."
+        },
+        {
+          "ru": "Поменяй массу и запусти снова.",
+          "kk": "Массаны өзгертіп, қайта іске қос.",
+          "en": "Change the mass and run again."
+        },
+        {
+          "ru": "Сравни строки «Ускорение по графику».",
+          "kk": "«Графиктен үдеу» жолдарын салыстыр.",
+          "en": "Compare the “Acceleration from the graph” rows."
+        }
+      ],
+      "reference": {
+        "config": {
+          "m": 1.5
+        },
+        "answers": {},
+        "history": [
+          {
+            "m": 1
+          },
+          {
+            "m": 1.5
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "m": 1
+        },
+        "answers": {},
+        "history": [
+          {
+            "m": 1
+          }
+        ],
+        "why": {
+          "ru": "Один запуск — сравнивать не с чем.",
+          "kk": "Бір іске қосу — салыстыратын ештеңе жоқ.",
+          "en": "One run — nothing to compare."
+        }
+      },
+      "skill": "motion",
+      "predict": {
+        "label": {
+          "ru": "Ускорение с текущей массой",
+          "kk": "Қазіргі массамен үдеу",
+          "en": "Acceleration with the current mass"
+        },
+        "compare": "accel",
+        "unit": "m/s2"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "mass-grip",
+      "mode": "transfer",
+      "title": {
+        "ru": "Скользкий пол",
+        "kk": "Тайғақ еден",
+        "en": "A slippery floor"
+      },
+      "task": {
+        "ru": "Мотор теперь сильный, а пол скользкий. Предскажи ускорение тележки 2 кг на каждом полу и проверь запуском.",
+        "kk": "Мотор енді күшті, ал еден тайғақ. Әр еденде 2 кг арбаша үдеуін болжап, іске қосып тексер.",
+        "en": "The motor is strong now and the floor slippery. Predict the 2 kg cart’s acceleration on each floor, then check."
+      },
+      "scene": {
+        "kind": "cart",
+        "mode": "drive",
+        "fmax": 20,
+        "mu": 1,
+        "crr": 0.02,
+        "profile": [
+          {
+            "d": 2.5,
+            "v": 0.6
+          },
+          {
+            "d": 2,
+            "v": 0.6
+          },
+          {
+            "d": 1,
+            "v": 0
+          }
+        ],
+        "duration": 6,
+        "m": 2
+      },
+      "variants": [
+        {
+          "mu": 0.15
+        },
+        {
+          "mu": 0.3
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "μ = 0,15",
+          "kk": "μ = 0,15",
+          "en": "μ = 0.15"
+        },
+        {
+          "ru": "μ = 0,30",
+          "kk": "μ = 0,30",
+          "en": "μ = 0.30"
+        }
+      ],
+      "answers": [
+        {
+          "key": "a",
+          "kind": "number",
+          "label": {
+            "ru": "Ускорение",
+            "kk": "Үдеу",
+            "en": "Acceleration"
+          },
+          "unit": "m/s2"
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "a",
+          "truth": "accel",
+          "rel": 0.1
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Здесь ограничивает сцепление.",
+          "kk": "Мұнда ілінісу шектейді.",
+          "en": "Grip limits here."
+        },
+        {
+          "ru": "a = g(μ − c), c = 0,02.",
+          "kk": "a = g(μ − c), c = 0,02.",
+          "en": "a = g(μ − c), c = 0.02."
+        },
+        {
+          "ru": "Масса 2 кг ответ не меняет.",
+          "kk": "2 кг масса жауапты өзгертпейді.",
+          "en": "The 2 kg mass does not change the answer."
+        }
+      ],
+      "reference": {
+        "config": {},
+        "answers": {
+          "0:a": 1.28,
+          "1:a": 2.75
+        },
+        "history": [
+          {}
+        ]
+      },
+      "wrong": {
+        "config": {},
+        "answers": {
+          "0:a": 0.64,
+          "1:a": 1.38
+        },
+        "history": [
+          {}
+        ],
+        "why": {
+          "ru": "Ответ поделён на массу, хотя при пределе сцепления она сокращается.",
+          "kk": "Жауап массаға бөлінген, бірақ ілінісу шегінде ол қысқарады.",
+          "en": "The answer was divided by the mass, though it cancels at the grip limit."
+        }
+      },
+      "skill": "motion"
+    },
+    {
+      "id": "mini-test",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Мини-тест: мотор тянет с предельной силой 0,6 Н. Массу увеличили с 1 до 2 кг. Ускорение…",
+        "kk": "Шағын тест: мотор 0,6 Н шекті күшпен тартады. Масса 1-ден 2 кг-ға өсті. Үдеу…",
+        "en": "Mini-test: the motor pulls at its 0.6 N limit. Mass grew from 1 to 2 kg. The acceleration…"
+      },
+      "options": [
+        {
+          "ru": "уменьшится больше чем вдвое",
+          "kk": "екі еседен артық азаяды",
+          "en": "drops by more than half"
+        },
+        {
+          "ru": "не изменится",
+          "kk": "өзгермейді",
+          "en": "stays the same"
+        },
+        {
+          "ru": "вырастет",
+          "kk": "өседі",
+          "en": "grows"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "0,6/1 − 0,196 = 0,40; 0,6/2 − 0,196 = 0,10 м/с² — вчетверо меньше: сопротивление качению не уменьшается.",
+        "kk": "0,6/1 − 0,196 = 0,40; 0,6/2 − 0,196 = 0,10 м/с² — төрт есе аз: домалау кедергісі азаймайды.",
+        "en": "0.6/1 − 0.196 = 0.40; 0.6/2 − 0.196 = 0.10 m/s² — four times less: rolling resistance does not shrink."
+      },
+      "skill": "motion"
+    }
+  ]
+}

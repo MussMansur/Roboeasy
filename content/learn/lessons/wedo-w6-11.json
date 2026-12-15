@@ -1,0 +1,323 @@
+{
+  "id": "wedo-w6-11",
+  "track": "wedo-lab-w6",
+  "unit": "wedo-lab-w6-apply",
+  "minutes": 5,
+  "practiceMinutes": 13,
+  "skills": [
+    "sequence",
+    "teamwork"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Исправить неудобный шаг",
+    "kk": "Ыңғайсыз қадамды түзету",
+    "en": "Fix an awkward step"
+  },
+  "goal": {
+    "ru": "Жетон приходит не позже 1,5 секунды после руки.",
+    "kk": "Жетон қолдан кейін 1,5 секундтан кешікпей келеді.",
+    "en": "The token comes within 1.5 seconds of the hand."
+  },
+  "summary": {
+    "ru": "Убираем лишние шаги между рукой и жетоном: каждый звук — полсекунды.",
+    "kk": "Қол мен жетон арасындағы артық қадамдарды алып тастаймыз: әр дыбыс — жарты секунд.",
+    "en": "Remove extra steps between hand and token: each sound is half a second."
+  },
+  "steps": [
+    {
+      "id": "quick",
+      "type": "theory",
+      "title": {
+        "ru": "Не заставляй ждать",
+        "kk": "Күттірме",
+        "en": "Do not make people wait"
+      },
+      "body": {
+        "ru": "Одноклассник сказал: «Долго жду жетон».\n\nВ программе три звука перед мотором. Каждый звук — **0,5 с**: 3 · 0,5 = **1,5 с** ожидания.\n\nОставь звук после жетона или убери.",
+        "kk": "Сыныптас айтты: «Жетонды ұзақ күтемін».\n\nБағдарламада мотордың алдында үш дыбыс. Әр дыбыс — **0,5 с**: 3 · 0,5 = **1,5 с** күту.\n\nДыбысты жетоннан кейін қалдыр немесе алып таста.",
+        "en": "A classmate said: “I wait too long for a token.”\n\nThe program has three sounds before the motor. Each sound is **0.5 s**: 3 · 0.5 = **1.5 s** of waiting.\n\nMove the sound after the token or remove it."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "fast",
+      "title": {
+        "ru": "Быстрее",
+        "kk": "Жылдамырақ",
+        "en": "Faster"
+      },
+      "task": {
+        "ru": "Жетон приходит слишком долго. Убери неудобный шаг.",
+        "kk": "Жетон тым ұзақ келеді. Ыңғайсыз қадамды алып таста.",
+        "en": "The token takes too long. Remove the awkward step."
+      },
+      "scene": {
+        "kind": "workshop",
+        "program": true,
+        "duration": 18,
+        "requests": [
+          {
+            "t": 1,
+            "hold": 1
+          },
+          {
+            "t": 4,
+            "hold": 2.5
+          },
+          {
+            "t": 8,
+            "hold": 0.6
+          },
+          {
+            "t": 11,
+            "hold": 1.5
+          },
+          {
+            "t": 14,
+            "hold": 1
+          }
+        ]
+      },
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"light\",\"color\":\"green\"},{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"sound\",\"sound\":1},{\"op\":\"sound\",\"sound\":2},{\"op\":\"sound\",\"sound\":3},{\"op\":\"motor_on_for\",\"seconds\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]",
+        "palette": [
+          "motor_on_for",
+          "motor_on",
+          "motor_off",
+          "motor_power",
+          "motor_direction",
+          "wait",
+          "wait_motion",
+          "repeat",
+          "sound",
+          "light",
+          "display",
+          "display_add"
+        ]
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "waitMax",
+          "max": 1.5,
+          "fail": {
+            "ru": "Ждать дольше 1,5 секунды.",
+            "kk": "1,5 секундтан ұзақ күту.",
+            "en": "Waiting over 1.5 seconds."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "servedAll",
+          "eq": true
+        },
+        {
+          "type": "metric",
+          "metric": "doubles",
+          "max": 0
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Что между рукой и мотором?",
+          "kk": "Қол мен мотор арасында не бар?",
+          "en": "What is between the hand and the motor?"
+        },
+        {
+          "ru": "Три звука.",
+          "kk": "Үш дыбыс.",
+          "en": "Three sounds."
+        },
+        {
+          "ru": "Убери их.",
+          "kk": "Оларды алып таста.",
+          "en": "Remove them."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"light\",\"color\":\"green\"},{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"motor_on_for\",\"seconds\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"light\",\"color\":\"green\"},{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"motor_on_for\",\"seconds\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"light\",\"color\":\"green\"},{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"sound\",\"sound\":1},{\"op\":\"sound\",\"sound\":2},{\"op\":\"motor_on_for\",\"seconds\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"light\",\"color\":\"green\"},{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"sound\",\"sound\":1},{\"op\":\"sound\",\"sound\":2},{\"op\":\"motor_on_for\",\"seconds\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+          }
+        ],
+        "why": {
+          "ru": "Два звука — всё ещё долго.",
+          "kk": "Екі дыбыс — әлі де ұзақ.",
+          "en": "Two sounds are still slow."
+        }
+      },
+      "skill": "sequence",
+      "predict": {
+        "label": {
+          "ru": "Сколько секунд длится самое долгое ожидание?",
+          "kk": "Ең ұзақ күту неше секунд?",
+          "en": "How many seconds is the longest wait?"
+        },
+        "compare": "waitMax",
+        "unit": "s"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "fast2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Для всех",
+        "kk": "Бәріне",
+        "en": "For everyone"
+      },
+      "task": {
+        "ru": "Проверь быстроту для меня и одноклассника.",
+        "kk": "Маған және сыныптасқа жылдамдықты тексер.",
+        "en": "Check the speed for me and the classmate."
+      },
+      "scene": {
+        "kind": "workshop",
+        "program": true,
+        "duration": 13
+      },
+      "variants": [
+        {
+          "requests": [
+            {
+              "t": 1,
+              "hold": 2
+            },
+            {
+              "t": 5,
+              "hold": 2
+            },
+            {
+              "t": 9,
+              "hold": 2
+            }
+          ]
+        },
+        {
+          "requests": [
+            {
+              "t": 1,
+              "hold": 0.4
+            },
+            {
+              "t": 4,
+              "hold": 0.5
+            },
+            {
+              "t": 7,
+              "hold": 0.3
+            },
+            {
+              "t": 10,
+              "hold": 0.6
+            }
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Я",
+          "kk": "Мен",
+          "en": "Me"
+        },
+        {
+          "ru": "Одноклассник",
+          "kk": "Сыныптас",
+          "en": "Classmate"
+        }
+      ],
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"light\",\"color\":\"green\"},{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"sound\",\"sound\":1},{\"op\":\"sound\",\"sound\":2},{\"op\":\"sound\",\"sound\":3},{\"op\":\"motor_on_for\",\"seconds\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]",
+        "palette": [
+          "motor_on_for",
+          "motor_on",
+          "motor_off",
+          "motor_power",
+          "motor_direction",
+          "wait",
+          "wait_motion",
+          "repeat",
+          "sound",
+          "light",
+          "display",
+          "display_add"
+        ]
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "waitMax",
+          "max": 1.5
+        },
+        {
+          "type": "metric",
+          "metric": "missed",
+          "max": 0
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Звуки задерживают.",
+          "kk": "Дыбыстар кешіктіреді.",
+          "en": "Sounds delay."
+        },
+        {
+          "ru": "Убери.",
+          "kk": "Алып таста.",
+          "en": "Remove them."
+        },
+        {
+          "ru": "Проверь оба.",
+          "kk": "Екеуін де тексер.",
+          "en": "Check both."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"light\",\"color\":\"green\"},{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"motor_on_for\",\"seconds\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"light\",\"color\":\"green\"},{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"motor_on_for\",\"seconds\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"light\",\"color\":\"green\"},{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"sound\",\"sound\":1},{\"op\":\"sound\",\"sound\":2},{\"op\":\"sound\",\"sound\":3},{\"op\":\"motor_on_for\",\"seconds\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"light\",\"color\":\"green\"},{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"sound\",\"sound\":1},{\"op\":\"sound\",\"sound\":2},{\"op\":\"sound\",\"sound\":3},{\"op\":\"motor_on_for\",\"seconds\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+          }
+        ],
+        "why": {
+          "ru": "Полторы секунды звуков.",
+          "kk": "Бір жарым секунд дыбыс.",
+          "en": "A second and a half of sounds."
+        }
+      },
+      "skill": "teamwork"
+    }
+  ]
+}

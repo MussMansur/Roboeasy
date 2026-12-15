@@ -1,0 +1,301 @@
+{
+  "id": "s5-07",
+  "track": "spike-lab-s5",
+  "unit": "spike-lab-s5-experiment",
+  "minutes": 14,
+  "practiceMinutes": 17,
+  "skills": [
+    "sensor-color",
+    "calibration",
+    "python"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Разделить похожие цвета",
+    "kk": "Ұқсас түстерді ажырату",
+    "en": "Separate similar colours"
+  },
+  "goal": {
+    "ru": "По двум эталонам отличать красные метки от розовых при тусклом и ярком свете.",
+    "kk": "Екі эталон бойынша қызыл белгілерді қызғылттан күңгірт және жарқын жарықта ажырату.",
+    "en": "Using two references, tell red marks from pink ones in dim and bright light."
+  },
+  "summary": {
+    "ru": "Порог считай по эталонам, а не задавай числом: отношение G/R посередине между красным и розовым.",
+    "kk": "Шекті санмен берме, эталондар бойынша есепте: G/R қатынасы қызыл мен қызғылттың ортасында.",
+    "en": "Compute the threshold from references, not a fixed number: the G/R ratio midway between red and pink."
+  },
+  "steps": [
+    {
+      "id": "ratio",
+      "type": "theory",
+      "title": {
+        "ru": "Отношение вместо числа",
+        "kk": "Сан орнына қатынас",
+        "en": "A ratio instead of a number"
+      },
+      "body": {
+        "ru": "Встроенная функция называет и красный, и розовый «красным». Различие — в зелёном канале: у розового G/R ≈ 0,5, у красного ≈ 0,16.\n\n**Калибровка по двум образцам**: прочитай эталоны, порог = (k₁ + k₂) / 2.\n\nПример: k₁ = 0,16, k₂ = 0,53 → порог 0,35.\n\nЕсли k₁ ≈ k₂ (|k₁ − k₂| < 0,05), эталоны не различаются — покажи «E» вместо угадывания.",
+        "kk": "Кірістірілген функция қызылды да, қызғылтты да «қызыл» дейді. Айырмашылық — жасыл арнада: қызғылтта G/R ≈ 0,5, қызылда ≈ 0,16.\n\n**Екі үлгі бойынша калибрлеу**: эталондарды оқы, шек = (k₁ + k₂) / 2.\n\nМысал: k₁ = 0,16, k₂ = 0,53 → шек 0,35.\n\nЕгер k₁ ≈ k₂ (|k₁ − k₂| < 0,05), эталондар ажыратылмайды — болжаудың орнына «E» көрсет.",
+        "en": "The built-in function calls both red and pink “red”. The difference is in the green channel: pink has G/R ≈ 0.5, red ≈ 0.16.\n\n**Two-sample calibration**: read the references, threshold = (k₁ + k₂) / 2.\n\nExample: k₁ = 0.16, k₂ = 0.53 → threshold 0.35.\n\nIf k₁ ≈ k₂ (|k₁ − k₂| < 0.05) the references cannot be told apart — show “E” instead of guessing."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "pink",
+      "title": {
+        "ru": "Красный или розовый",
+        "kk": "Қызыл ма, қызғылт па",
+        "en": "Red or pink"
+      },
+      "task": {
+        "ru": "Первые две метки — эталоны (красный, розовый). Перепиши выбор буквы так, чтобы код из остальных меток читался верно.",
+        "kk": "Алғашқы екі белгі — эталондар (қызыл, қызғылт). Қалған белгілердің коды дұрыс оқылатындай әріп таңдауын қайта жаз.",
+        "en": "The first two marks are references (red, pink). Rewrite the letter choice so the code of the other marks reads correctly."
+      },
+      "scene": {
+        "kind": "optics",
+        "program": true,
+        "patches": [
+          {
+            "x": 20,
+            "w": 15,
+            "c": "red"
+          },
+          {
+            "x": 50,
+            "w": 15,
+            "c": "pink"
+          },
+          {
+            "x": 80,
+            "w": 15,
+            "c": "pink"
+          },
+          {
+            "x": 110,
+            "w": 15,
+            "c": "red"
+          },
+          {
+            "x": 140,
+            "w": 15,
+            "c": "pink"
+          },
+          {
+            "x": 170,
+            "w": 15,
+            "c": "red"
+          }
+        ],
+        "length": 200,
+        "x0": 0,
+        "speed": 60,
+        "duration": 3.8333333333333335,
+        "skip": 2
+      },
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport color_sensor\nimport color\nimport runloop\n\ndef letter(c):\n    if c == color.RED:\n        return \"R\"\n    if c == color.ORANGE:\n        return \"O\"\n    if c == color.YELLOW:\n        return \"Y\"\n    if c == color.GREEN:\n        return \"G\"\n    if c == color.BLUE:\n        return \"B\"\n    if c == color.AZURE:\n        return \"A\"\n    if c == color.MAGENTA:\n        return \"M\"\n    if c == color.BLACK:\n        return \"K\"\n    return \"?\"\n\nrefs = [0, 0]\nseen = [0]\n\ndef skip_refs(s):\n    if seen[0] < 2:\n        seen[0] = seen[0] + 1\n        return \"\"\n    return s\n\nasync def main():\n    white = color_sensor.reflection(port.C)\n    out = \"\"\n    run = 0\n    on = False\n    while True:\n        refl = color_sensor.reflection(port.C)\n        if refl < white * 0.85:\n            run = run + 1\n        else:\n            run = 0\n            on = False\n        if run == 8 and not on:\n            on = True\n            v = color_sensor.rgbi(port.C)\n            c = color_sensor.color(port.C)\n            s = skip_refs(letter(c))\n            out = out + s\n            light_matrix.write(out)\n        await runloop.sleep_ms(10)\n\nrunloop.run(main())\n"
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "shown",
+          "truth": "seq",
+          "fail": {
+            "ru": "Код прочитан неверно.",
+            "kk": "Код қате оқылды.",
+            "en": "The code was read wrongly."
+          }
+        },
+        {
+          "type": "noError"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Встроенный цвет у обоих — RED.",
+          "kk": "Екеуінің де кірістірілген түсі — RED.",
+          "en": "The built-in colour of both is RED."
+        },
+        {
+          "ru": "Возьми v = rgbi и посчитай v[1] / v[0].",
+          "kk": "v = rgbi алып, v[1] / v[0] есепте.",
+          "en": "Take v = rgbi and compute v[1] / v[0]."
+        },
+        {
+          "ru": "Запомни k для двух эталонов и сравнивай с серединой.",
+          "kk": "Екі эталонның k-сын есте сақтап, ортасымен салыстыр.",
+          "en": "Remember k of the two references and compare with the middle."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport color_sensor\nimport color\nimport runloop\n\ndef letter(c):\n    if c == color.RED:\n        return \"R\"\n    if c == color.ORANGE:\n        return \"O\"\n    if c == color.YELLOW:\n        return \"Y\"\n    if c == color.GREEN:\n        return \"G\"\n    if c == color.BLUE:\n        return \"B\"\n    if c == color.AZURE:\n        return \"A\"\n    if c == color.MAGENTA:\n        return \"M\"\n    if c == color.BLACK:\n        return \"K\"\n    return \"?\"\n\nrefs = [0, 0]\nseen = [0]\n\ndef pick(v):\n    k = v[1] / max(v[0], 1)\n    if seen[0] < 2:\n        refs[seen[0]] = k\n        seen[0] = seen[0] + 1\n        return \"\"\n    if abs(refs[0] - refs[1]) < 0.05:\n        return \"E\"\n    if k > (refs[0] + refs[1]) / 2:\n        return \"P\"\n    return \"R\"\n\nasync def main():\n    white = color_sensor.reflection(port.C)\n    out = \"\"\n    run = 0\n    on = False\n    while True:\n        refl = color_sensor.reflection(port.C)\n        if refl < white * 0.85:\n            run = run + 1\n        else:\n            run = 0\n            on = False\n        if run == 8 and not on:\n            on = True\n            v = color_sensor.rgbi(port.C)\n            c = color_sensor.color(port.C)\n            s = pick(v)\n            out = out + s\n            light_matrix.write(out)\n        await runloop.sleep_ms(10)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport color_sensor\nimport color\nimport runloop\n\ndef letter(c):\n    if c == color.RED:\n        return \"R\"\n    if c == color.ORANGE:\n        return \"O\"\n    if c == color.YELLOW:\n        return \"Y\"\n    if c == color.GREEN:\n        return \"G\"\n    if c == color.BLUE:\n        return \"B\"\n    if c == color.AZURE:\n        return \"A\"\n    if c == color.MAGENTA:\n        return \"M\"\n    if c == color.BLACK:\n        return \"K\"\n    return \"?\"\n\nrefs = [0, 0]\nseen = [0]\n\ndef pick(v):\n    k = v[1] / max(v[0], 1)\n    if seen[0] < 2:\n        refs[seen[0]] = k\n        seen[0] = seen[0] + 1\n        return \"\"\n    if abs(refs[0] - refs[1]) < 0.05:\n        return \"E\"\n    if k > (refs[0] + refs[1]) / 2:\n        return \"P\"\n    return \"R\"\n\nasync def main():\n    white = color_sensor.reflection(port.C)\n    out = \"\"\n    run = 0\n    on = False\n    while True:\n        refl = color_sensor.reflection(port.C)\n        if refl < white * 0.85:\n            run = run + 1\n        else:\n            run = 0\n            on = False\n        if run == 8 and not on:\n            on = True\n            v = color_sensor.rgbi(port.C)\n            c = color_sensor.color(port.C)\n            s = pick(v)\n            out = out + s\n            light_matrix.write(out)\n        await runloop.sleep_ms(10)\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport color_sensor\nimport color\nimport runloop\n\ndef letter(c):\n    if c == color.RED:\n        return \"R\"\n    if c == color.ORANGE:\n        return \"O\"\n    if c == color.YELLOW:\n        return \"Y\"\n    if c == color.GREEN:\n        return \"G\"\n    if c == color.BLUE:\n        return \"B\"\n    if c == color.AZURE:\n        return \"A\"\n    if c == color.MAGENTA:\n        return \"M\"\n    if c == color.BLACK:\n        return \"K\"\n    return \"?\"\n\nrefs = [0, 0]\nseen = [0]\n\ndef skip_refs(s):\n    if seen[0] < 2:\n        seen[0] = seen[0] + 1\n        return \"\"\n    return s\n\nasync def main():\n    white = color_sensor.reflection(port.C)\n    out = \"\"\n    run = 0\n    on = False\n    while True:\n        refl = color_sensor.reflection(port.C)\n        if refl < white * 0.85:\n            run = run + 1\n        else:\n            run = 0\n            on = False\n        if run == 8 and not on:\n            on = True\n            v = color_sensor.rgbi(port.C)\n            c = color_sensor.color(port.C)\n            s = skip_refs(letter(c))\n            out = out + s\n            light_matrix.write(out)\n        await runloop.sleep_ms(10)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport color_sensor\nimport color\nimport runloop\n\ndef letter(c):\n    if c == color.RED:\n        return \"R\"\n    if c == color.ORANGE:\n        return \"O\"\n    if c == color.YELLOW:\n        return \"Y\"\n    if c == color.GREEN:\n        return \"G\"\n    if c == color.BLUE:\n        return \"B\"\n    if c == color.AZURE:\n        return \"A\"\n    if c == color.MAGENTA:\n        return \"M\"\n    if c == color.BLACK:\n        return \"K\"\n    return \"?\"\n\nrefs = [0, 0]\nseen = [0]\n\ndef skip_refs(s):\n    if seen[0] < 2:\n        seen[0] = seen[0] + 1\n        return \"\"\n    return s\n\nasync def main():\n    white = color_sensor.reflection(port.C)\n    out = \"\"\n    run = 0\n    on = False\n    while True:\n        refl = color_sensor.reflection(port.C)\n        if refl < white * 0.85:\n            run = run + 1\n        else:\n            run = 0\n            on = False\n        if run == 8 and not on:\n            on = True\n            v = color_sensor.rgbi(port.C)\n            c = color_sensor.color(port.C)\n            s = skip_refs(letter(c))\n            out = out + s\n            light_matrix.write(out)\n        await runloop.sleep_ms(10)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Встроенный цвет называет розовый красным.",
+          "kk": "Кірістірілген түс қызғылтты қызыл деп атайды.",
+          "en": "The built-in colour calls pink red."
+        }
+      },
+      "skill": "calibration",
+      "predict": {
+        "label": {
+          "ru": "Сколько меток проедет датчик?",
+          "kk": "Датчик неше белгінің үстінен өтеді?",
+          "en": "How many marks will the sensor pass?"
+        },
+        "compare": "count"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "pink2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Тусклый и яркий класс",
+        "kk": "Күңгірт және жарқын сынып",
+        "en": "Dim and bright room"
+      },
+      "task": {
+        "ru": "Та же лента при двух уровнях света. Программа должна прочитать код в обоих.",
+        "kk": "Сол таспа екі жарық деңгейінде. Бағдарлама екеуінде де кодты оқуы керек.",
+        "en": "The same strip under two light levels. The program must read the code in both."
+      },
+      "scene": {
+        "kind": "optics",
+        "program": true,
+        "patches": [
+          {
+            "x": 20,
+            "w": 15,
+            "c": "red"
+          },
+          {
+            "x": 50,
+            "w": 15,
+            "c": "pink"
+          },
+          {
+            "x": 80,
+            "w": 15,
+            "c": "red"
+          },
+          {
+            "x": 110,
+            "w": 15,
+            "c": "pink"
+          },
+          {
+            "x": 140,
+            "w": 15,
+            "c": "pink"
+          }
+        ],
+        "length": 170,
+        "x0": 0,
+        "speed": 60,
+        "duration": 3.3333333333333335,
+        "skip": 2
+      },
+      "variants": [
+        {
+          "ambient": 20
+        },
+        {
+          "ambient": 100
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Свет 20 %",
+          "kk": "Жарық 20 %",
+          "en": "Light 20 %"
+        },
+        {
+          "ru": "Свет 100 %",
+          "kk": "Жарық 100 %",
+          "en": "Light 100 %"
+        }
+      ],
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport color_sensor\nimport color\nimport runloop\n\ndef letter(c):\n    if c == color.RED:\n        return \"R\"\n    if c == color.ORANGE:\n        return \"O\"\n    if c == color.YELLOW:\n        return \"Y\"\n    if c == color.GREEN:\n        return \"G\"\n    if c == color.BLUE:\n        return \"B\"\n    if c == color.AZURE:\n        return \"A\"\n    if c == color.MAGENTA:\n        return \"M\"\n    if c == color.BLACK:\n        return \"K\"\n    return \"?\"\n\nrefs = [0, 0]\nseen = [0]\n\ndef pick_fixed(v):\n    if seen[0] < 2:\n        seen[0] = seen[0] + 1\n        return \"\"\n    if v[1] > 230:\n        return \"P\"\n    return \"R\"\n\nasync def main():\n    white = color_sensor.reflection(port.C)\n    out = \"\"\n    run = 0\n    on = False\n    while True:\n        refl = color_sensor.reflection(port.C)\n        if refl < white * 0.85:\n            run = run + 1\n        else:\n            run = 0\n            on = False\n        if run == 8 and not on:\n            on = True\n            v = color_sensor.rgbi(port.C)\n            c = color_sensor.color(port.C)\n            s = pick_fixed(v)\n            out = out + s\n            light_matrix.write(out)\n        await runloop.sleep_ms(10)\n\nrunloop.run(main())\n"
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "shown",
+          "truth": "seq"
+        },
+        {
+          "type": "noError"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Порог «G > 230» подобран для тусклого класса.",
+          "kk": "«G > 230» шегі күңгірт сыныпқа таңдалған.",
+          "en": "The “G > 230” threshold was tuned for a dim room."
+        },
+        {
+          "ru": "При ярком свете G растёт у всех меток.",
+          "kk": "Жарқын жарықта барлық белгілерде G өседі.",
+          "en": "In bright light G grows for every mark."
+        },
+        {
+          "ru": "Калибруйся по эталонам на каждой ленте.",
+          "kk": "Әр таспада эталондар бойынша калибрлен.",
+          "en": "Calibrate on the references on each strip."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport color_sensor\nimport color\nimport runloop\n\ndef letter(c):\n    if c == color.RED:\n        return \"R\"\n    if c == color.ORANGE:\n        return \"O\"\n    if c == color.YELLOW:\n        return \"Y\"\n    if c == color.GREEN:\n        return \"G\"\n    if c == color.BLUE:\n        return \"B\"\n    if c == color.AZURE:\n        return \"A\"\n    if c == color.MAGENTA:\n        return \"M\"\n    if c == color.BLACK:\n        return \"K\"\n    return \"?\"\n\nrefs = [0, 0]\nseen = [0]\n\ndef pick(v):\n    k = v[1] / max(v[0], 1)\n    if seen[0] < 2:\n        refs[seen[0]] = k\n        seen[0] = seen[0] + 1\n        return \"\"\n    if abs(refs[0] - refs[1]) < 0.05:\n        return \"E\"\n    if k > (refs[0] + refs[1]) / 2:\n        return \"P\"\n    return \"R\"\n\nasync def main():\n    white = color_sensor.reflection(port.C)\n    out = \"\"\n    run = 0\n    on = False\n    while True:\n        refl = color_sensor.reflection(port.C)\n        if refl < white * 0.85:\n            run = run + 1\n        else:\n            run = 0\n            on = False\n        if run == 8 and not on:\n            on = True\n            v = color_sensor.rgbi(port.C)\n            c = color_sensor.color(port.C)\n            s = pick(v)\n            out = out + s\n            light_matrix.write(out)\n        await runloop.sleep_ms(10)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport color_sensor\nimport color\nimport runloop\n\ndef letter(c):\n    if c == color.RED:\n        return \"R\"\n    if c == color.ORANGE:\n        return \"O\"\n    if c == color.YELLOW:\n        return \"Y\"\n    if c == color.GREEN:\n        return \"G\"\n    if c == color.BLUE:\n        return \"B\"\n    if c == color.AZURE:\n        return \"A\"\n    if c == color.MAGENTA:\n        return \"M\"\n    if c == color.BLACK:\n        return \"K\"\n    return \"?\"\n\nrefs = [0, 0]\nseen = [0]\n\ndef pick(v):\n    k = v[1] / max(v[0], 1)\n    if seen[0] < 2:\n        refs[seen[0]] = k\n        seen[0] = seen[0] + 1\n        return \"\"\n    if abs(refs[0] - refs[1]) < 0.05:\n        return \"E\"\n    if k > (refs[0] + refs[1]) / 2:\n        return \"P\"\n    return \"R\"\n\nasync def main():\n    white = color_sensor.reflection(port.C)\n    out = \"\"\n    run = 0\n    on = False\n    while True:\n        refl = color_sensor.reflection(port.C)\n        if refl < white * 0.85:\n            run = run + 1\n        else:\n            run = 0\n            on = False\n        if run == 8 and not on:\n            on = True\n            v = color_sensor.rgbi(port.C)\n            c = color_sensor.color(port.C)\n            s = pick(v)\n            out = out + s\n            light_matrix.write(out)\n        await runloop.sleep_ms(10)\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport color_sensor\nimport color\nimport runloop\n\ndef letter(c):\n    if c == color.RED:\n        return \"R\"\n    if c == color.ORANGE:\n        return \"O\"\n    if c == color.YELLOW:\n        return \"Y\"\n    if c == color.GREEN:\n        return \"G\"\n    if c == color.BLUE:\n        return \"B\"\n    if c == color.AZURE:\n        return \"A\"\n    if c == color.MAGENTA:\n        return \"M\"\n    if c == color.BLACK:\n        return \"K\"\n    return \"?\"\n\nrefs = [0, 0]\nseen = [0]\n\ndef pick_fixed(v):\n    if seen[0] < 2:\n        seen[0] = seen[0] + 1\n        return \"\"\n    if v[1] > 230:\n        return \"P\"\n    return \"R\"\n\nasync def main():\n    white = color_sensor.reflection(port.C)\n    out = \"\"\n    run = 0\n    on = False\n    while True:\n        refl = color_sensor.reflection(port.C)\n        if refl < white * 0.85:\n            run = run + 1\n        else:\n            run = 0\n            on = False\n        if run == 8 and not on:\n            on = True\n            v = color_sensor.rgbi(port.C)\n            c = color_sensor.color(port.C)\n            s = pick_fixed(v)\n            out = out + s\n            light_matrix.write(out)\n        await runloop.sleep_ms(10)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport color_sensor\nimport color\nimport runloop\n\ndef letter(c):\n    if c == color.RED:\n        return \"R\"\n    if c == color.ORANGE:\n        return \"O\"\n    if c == color.YELLOW:\n        return \"Y\"\n    if c == color.GREEN:\n        return \"G\"\n    if c == color.BLUE:\n        return \"B\"\n    if c == color.AZURE:\n        return \"A\"\n    if c == color.MAGENTA:\n        return \"M\"\n    if c == color.BLACK:\n        return \"K\"\n    return \"?\"\n\nrefs = [0, 0]\nseen = [0]\n\ndef pick_fixed(v):\n    if seen[0] < 2:\n        seen[0] = seen[0] + 1\n        return \"\"\n    if v[1] > 230:\n        return \"P\"\n    return \"R\"\n\nasync def main():\n    white = color_sensor.reflection(port.C)\n    out = \"\"\n    run = 0\n    on = False\n    while True:\n        refl = color_sensor.reflection(port.C)\n        if refl < white * 0.85:\n            run = run + 1\n        else:\n            run = 0\n            on = False\n        if run == 8 and not on:\n            on = True\n            v = color_sensor.rgbi(port.C)\n            c = color_sensor.color(port.C)\n            s = pick_fixed(v)\n            out = out + s\n            light_matrix.write(out)\n        await runloop.sleep_ms(10)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Фиксированный порог ломается при ярком свете.",
+          "kk": "Тұрақты шек жарқын жарықта бұзылады.",
+          "en": "A fixed threshold breaks in bright light."
+        }
+      },
+      "skill": "calibration"
+    }
+  ]
+}

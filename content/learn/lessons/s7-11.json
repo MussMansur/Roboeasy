@@ -1,0 +1,277 @@
+{
+  "id": "s7-11",
+  "track": "spike-lab-s7",
+  "unit": "spike-lab-s7-apply",
+  "minutes": 13,
+  "practiceMinutes": 15,
+  "skills": [
+    "control",
+    "sensor-force"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Остановить привод при заедании",
+    "kk": "Кептелгенде жетекті тоқтату",
+    "en": "Stop the drive on a jam"
+  },
+  "goal": {
+    "ru": "Если губка застряла до касания, мотор выключается не позже 0,5 с упора.",
+    "kk": "Ерін жанасуға дейін кептелсе, мотор тірелгеннен кейін 0,5 с ішінде сөнеді.",
+    "en": "If the jaw jams before contact, the motor stops within 0.5 s of the stall."
+  },
+  "summary": {
+    "ru": "Следим не только за силой, но и за прогрессом: угол не растёт — заедание.",
+    "kk": "Тек күшті емес, прогресті де бақылаймыз: бұрыш өспейді — кептеліс.",
+    "en": "Watch progress, not only force: the angle does not grow — a jam."
+  },
+  "steps": [
+    {
+      "id": "jam-rule",
+      "type": "theory",
+      "title": {
+        "ru": "Заедание",
+        "kk": "Кептеліс",
+        "en": "A jam"
+      },
+      "body": {
+        "ru": "Деталь перекосило, губка упёрлась, а до предмета не дошла. Датчик в губке показывает 0 — программа «ждёт касания» вечно, мотор греется.\n\nПравило: раз в 100 мс сравнить угол. **Прирост < 3° → стоп, «JAM»**.\n\nПример: 100 °/с · 0,1 с = 10° — норма. 1° — застряли.",
+        "kk": "Бөлшек қисайып, ерін тіреліп қалды, затқа жетпеді. Ерін ішіндегі датчик 0 көрсетеді — бағдарлама жанасуды мәңгі «күтеді», мотор қызады.\n\nЕреже: 100 мс сайын бұрышты салыстыр. **Өсім < 3° → тоқта, «JAM»**.\n\nМысал: 100 °/с · 0,1 с = 10° — қалыпты. 1° — кептелдік.",
+        "en": "A part skewed and the jaw hit a stop before reaching the object. The pad sensor reads 0 — the program “waits for contact” forever and the motor heats up.\n\nRule: every 100 ms compare the angle. **Gain < 3° → stop, “JAM”**.\n\nExample: 100 °/s · 0.1 s = 10° — fine. 1° — stuck."
+      }
+    },
+    {
+      "id": "predict",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Прогноз: при заедании force_sensor.pressed…",
+        "kk": "Болжам: кептелгенде force_sensor.pressed…",
+        "en": "Prediction: during a jam force_sensor.pressed…"
+      },
+      "options": [
+        {
+          "ru": "False — губка не дошла",
+          "kk": "False — ерін жетпеді",
+          "en": "False — the jaw did not reach"
+        },
+        {
+          "ru": "True",
+          "kk": "True",
+          "en": "True"
+        },
+        {
+          "ru": "ошибка",
+          "kk": "қате",
+          "en": "an error"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Упор держит механизм, а не губку.",
+        "kk": "Тірек ерінді емес, механизмді ұстайды.",
+        "en": "The stop holds the mechanism, not the pad."
+      },
+      "skill": "sensor-force"
+    },
+    {
+      "type": "lab",
+      "id": "jam",
+      "title": {
+        "ru": "Застряли",
+        "kk": "Кептелдік",
+        "en": "Stuck"
+      },
+      "task": {
+        "ru": "Механизм упирается на 4 мм, а предмет дальше. Останови мотор и выведи «JAM».",
+        "kk": "Механизм 4 мм-де тіреледі, ал зат одан ары. Моторды тоқтатып, «JAM» шығар.",
+        "en": "The mechanism hits a stop at 4 mm; the object is farther. Stop the motor and show “JAM”."
+      },
+      "scene": {
+        "kind": "grip",
+        "mode": "drive",
+        "duration": 5,
+        "gap": 8,
+        "k": 3,
+        "jam": 4
+      },
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 200)\n    while not force_sensor.pressed(port.B):\n        await runloop.sleep_ms(50)\n    motor.stop(port.A)\n    light_matrix.write(\"OK\")\n\nrunloop.run(main())\n"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "stallT",
+          "max": 0.5,
+          "fail": {
+            "ru": "Мотор долго давил в упор.",
+            "kk": "Мотор тірекке ұзақ басты.",
+            "en": "The motor pushed the stop too long."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "shown",
+          "eq": "JAM"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Касания не будет.",
+          "kk": "Жанасу болмайды.",
+          "en": "There will be no contact."
+        },
+        {
+          "ru": "Сравнивай угол раз в 100 мс.",
+          "kk": "Бұрышты 100 мс сайын салыстыр.",
+          "en": "Compare the angle every 100 ms."
+        },
+        {
+          "ru": "Прирост < 3° — стоп.",
+          "kk": "Өсім < 3° — тоқта.",
+          "en": "Gain < 3° — stop."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 100)\n    last = motor.relative_position(port.A)\n    while not force_sensor.pressed(port.B):\n        await runloop.sleep_ms(100)\n        now = motor.relative_position(port.A)\n        if now - last < 3:\n            motor.stop(port.A)\n            light_matrix.write(\"JAM\")\n            return\n        last = now\n    motor.stop(port.A)\n    light_matrix.write(\"OK\")\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 100)\n    last = motor.relative_position(port.A)\n    while not force_sensor.pressed(port.B):\n        await runloop.sleep_ms(100)\n        now = motor.relative_position(port.A)\n        if now - last < 3:\n            motor.stop(port.A)\n            light_matrix.write(\"JAM\")\n            return\n        last = now\n    motor.stop(port.A)\n    light_matrix.write(\"OK\")\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 200)\n    while not force_sensor.pressed(port.B):\n        await runloop.sleep_ms(50)\n    motor.stop(port.A)\n    light_matrix.write(\"OK\")\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 200)\n    while not force_sensor.pressed(port.B):\n        await runloop.sleep_ms(50)\n    motor.stop(port.A)\n    light_matrix.write(\"OK\")\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Программа ждёт касания, а мотор давит в упор.",
+          "kk": "Бағдарлама жанасуды күтеді, мотор тірекке басады.",
+          "en": "The program waits for contact while the motor pushes the stop."
+        }
+      },
+      "skill": "control"
+    },
+    {
+      "type": "lab",
+      "id": "jam2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Заедание или предмет",
+        "kk": "Кептеліс пе, зат па",
+        "en": "Jam or object"
+      },
+      "task": {
+        "ru": "В одном опыте заедание, в другом — нормальный предмет. Программа не должна путать.",
+        "kk": "Бір тәжірибеде кептеліс, екіншісінде — қалыпты зат. Бағдарлама шатастырмауы керек.",
+        "en": "One run has a jam, the other a normal object. The program must not confuse them."
+      },
+      "scene": {
+        "kind": "grip",
+        "mode": "drive",
+        "duration": 5,
+        "k": 3
+      },
+      "variants": [
+        {
+          "gap": 8,
+          "jam": 4
+        },
+        {
+          "gap": 5
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Заедание",
+          "kk": "Кептеліс",
+          "en": "Jam"
+        },
+        {
+          "ru": "Предмет",
+          "kk": "Зат",
+          "en": "Object"
+        }
+      ],
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 200)\n    while not force_sensor.pressed(port.B):\n        await runloop.sleep_ms(50)\n    motor.stop(port.A)\n    light_matrix.write(\"OK\")\n\nrunloop.run(main())\n"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "stallT",
+          "max": 0.5
+        },
+        {
+          "type": "metric",
+          "metric": "shown",
+          "eq": "JAM",
+          "variant": 0
+        },
+        {
+          "type": "metric",
+          "metric": "shown",
+          "eq": "OK",
+          "variant": 1
+        }
+      ],
+      "hints": [
+        {
+          "ru": "С предметом — касание и «OK».",
+          "kk": "Затпен — жанасу және «OK».",
+          "en": "With the object — contact and “OK”."
+        },
+        {
+          "ru": "Без прогресса — «JAM».",
+          "kk": "Прогресссіз — «JAM».",
+          "en": "No progress — “JAM”."
+        },
+        {
+          "ru": "Проверь оба.",
+          "kk": "Екеуін де тексер.",
+          "en": "Check both."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 100)\n    last = motor.relative_position(port.A)\n    while not force_sensor.pressed(port.B):\n        await runloop.sleep_ms(100)\n        now = motor.relative_position(port.A)\n        if now - last < 3:\n            motor.stop(port.A)\n            light_matrix.write(\"JAM\")\n            return\n        last = now\n    motor.stop(port.A)\n    light_matrix.write(\"OK\")\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 100)\n    last = motor.relative_position(port.A)\n    while not force_sensor.pressed(port.B):\n        await runloop.sleep_ms(100)\n        now = motor.relative_position(port.A)\n        if now - last < 3:\n            motor.stop(port.A)\n            light_matrix.write(\"JAM\")\n            return\n        last = now\n    motor.stop(port.A)\n    light_matrix.write(\"OK\")\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 200)\n    while not force_sensor.pressed(port.B):\n        await runloop.sleep_ms(50)\n    motor.stop(port.A)\n    light_matrix.write(\"OK\")\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 200)\n    while not force_sensor.pressed(port.B):\n        await runloop.sleep_ms(50)\n    motor.stop(port.A)\n    light_matrix.write(\"OK\")\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "При заедании мотор стоит под нагрузкой.",
+          "kk": "Кептелгенде мотор жүктемеде тұрады.",
+          "en": "On a jam the motor stalls under load."
+        }
+      },
+      "skill": "control"
+    }
+  ]
+}

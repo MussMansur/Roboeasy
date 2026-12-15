@@ -1,0 +1,276 @@
+{
+  "id": "wedo-w4-12",
+  "track": "wedo-lab-w4",
+  "unit": "wedo-lab-w4-apply",
+  "minutes": 7,
+  "practiceMinutes": 18,
+  "skills": [
+    "sensor-motion",
+    "sequence",
+    "wedo-mechanics"
+  ],
+  "kit": true,
+  "title": {
+    "ru": "Проект «Сад опылителей»",
+    "kk": "«Тозаңдатқыштар бағы» жобасы",
+    "en": "Project “Pollinator garden”"
+  },
+  "goal": {
+    "ru": "Модель насекомого садится на цветок с пыльцой, потом на второй цветок — пыльца перенесена.",
+    "kk": "Жәндік моделі тозаңы бар гүлге, сосын екінші гүлге қонады — тозаң тасымалданды.",
+    "en": "The insect model lands on the pollen flower, then on the second flower — pollen carried."
+  },
+  "summary": {
+    "ru": "Перенос — это две посадки подряд, а не взмахи в воздухе.",
+    "kk": "Тасымалдау — қатарынан екі қону, ауадағы қағу емес.",
+    "en": "Carrying is two landings in a row, not flapping in the air."
+  },
+  "steps": [
+    {
+      "id": "brief",
+      "type": "theory",
+      "title": {
+        "ru": "Задание",
+        "kk": "Тапсырма",
+        "en": "The task"
+      },
+      "body": {
+        "ru": "Карусель несёт насекомое. Цветок **A** с пыльцой, цветок **B** рядом с датчиком.\n\n1. Доехать до A и постоять.\n2. Ехать, пока датчик не увидит B.\n3. Остановиться и постоять.",
+        "kk": "Карусель жәндікті тасиды. **A** гүлінде тозаң бар, **B** гүлі датчиктің жанында.\n\n1. A-ға жетіп, тұру.\n2. Датчик B-ны көргенше жүру.\n3. Тоқтап, тұру.",
+        "en": "A carousel carries the insect. Flower **A** has pollen, flower **B** is by the sensor.\n\n1. Reach A and stay.\n2. Go until the sensor sees B.\n3. Stop and stay."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "garden",
+      "mode": "project",
+      "title": {
+        "ru": "Сад опылителей",
+        "kk": "Тозаңдатқыштар бағы",
+        "en": "Pollinator garden"
+      },
+      "task": {
+        "ru": "Карусель просто крутится. Сделай две посадки: на A, потом на B. Объясни, что похоже на настоящую пчелу, а что упрощено.",
+        "kk": "Карусель жай айналады. Екі қону жаса: A-ға, сосын B-ға. Нағыз араға не ұқсас, не жеңілдетілгенін түсіндір.",
+        "en": "The carousel just spins. Make two landings: on A, then on B. Explain what is like a real bee and what is simplified."
+      },
+      "scene": {
+        "kind": "garden",
+        "drive": "arm",
+        "program": true,
+        "arm": {
+          "start": 0,
+          "flowers": [
+            {
+              "a": 90,
+              "pollen": true,
+              "label": "A"
+            },
+            {
+              "a": 200,
+              "label": "B"
+            }
+          ],
+          "sensorAt": 200
+        },
+        "duration": 14
+      },
+      "variants": [
+        {
+          "arm": {
+            "start": 0,
+            "flowers": [
+              {
+                "a": 90,
+                "pollen": true,
+                "label": "A"
+              },
+              {
+                "a": 200,
+                "label": "B"
+              }
+            ],
+            "sensorAt": 200
+          }
+        },
+        {
+          "arm": {
+            "start": 0,
+            "flowers": [
+              {
+                "a": 90,
+                "pollen": true,
+                "label": "A"
+              },
+              {
+                "a": 260,
+                "label": "B"
+              }
+            ],
+            "sensorAt": 260
+          }
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "B близко",
+          "kk": "B жақын",
+          "en": "B near"
+        },
+        {
+          "ru": "B далеко",
+          "kk": "B алыс",
+          "en": "B far"
+        }
+      ],
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"motor_on_for\",\"seconds\":8}]",
+        "palette": [
+          "motor_on_for",
+          "motor_on",
+          "motor_off",
+          "motor_power",
+          "motor_direction",
+          "wait",
+          "wait_motion",
+          "repeat",
+          "sound",
+          "light",
+          "display"
+        ]
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "transfers",
+          "min": 1,
+          "fail": {
+            "ru": "Пыльца не перенесена: нет двух посадок подряд.",
+            "kk": "Тозаң тасымалданбады: қатарынан екі қону жоқ.",
+            "en": "No pollen carried: no two landings in a row."
+          }
+        },
+        {
+          "type": "explain",
+          "minWords": 6
+        }
+      ],
+      "explain": {
+        "prompt": {
+          "ru": "Что в модели похоже на настоящую пчелу, а что пришлось упростить?",
+          "kk": "Модельде нағыз араға не ұқсас, не жеңілдетілді?",
+          "en": "What in the model is like a real bee and what was simplified?"
+        },
+        "rubric": [
+          {
+            "ru": "Садится на цветок и переносит пыльцу",
+            "kk": "Гүлге қонып, тозаң тасиды",
+            "en": "Lands on a flower and carries pollen"
+          },
+          {
+            "ru": "Летит по кругу, а не свободно",
+            "kk": "Еркін емес, шеңбер бойымен ұшады",
+            "en": "Flies in a circle, not freely"
+          },
+          {
+            "ru": "Пыльца — условная метка",
+            "kk": "Тозаң — шартты белгі",
+            "en": "Pollen is a pretend mark"
+          }
+        ]
+      },
+      "hints": [
+        {
+          "ru": "Сначала мотор 1,8 с и «жди 2 с».",
+          "kk": "Алдымен мотор 1,8 с және «2 с күт».",
+          "en": "First the motor 1.8 s and “wait 2 s”."
+        },
+        {
+          "ru": "Потом «мотор вкл» и «жди близко».",
+          "kk": "Сосын «мотор қосу» және «жақынды күт».",
+          "en": "Then “motor on” and “wait near”."
+        },
+        {
+          "ru": "Выключи мотор и подожди 2 с.",
+          "kk": "Моторды сөндіріп, 2 с күт.",
+          "en": "Turn the motor off and wait 2 s."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"motor_on_for\",\"seconds\":1.8},{\"op\":\"wait\",\"seconds\":2},{\"op\":\"motor_on\"},{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"motor_off\"},{\"op\":\"wait\",\"seconds\":2}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"motor_on_for\",\"seconds\":1.8},{\"op\":\"wait\",\"seconds\":2},{\"op\":\"motor_on\"},{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"motor_off\"},{\"op\":\"wait\",\"seconds\":2}]"
+          }
+        ],
+        "explain": "Похоже: насекомое садится на цветок, берёт пыльцу и садится на другой цветок. Упрощено: летит по кругу на палочке, а пыльца — просто метка."
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"motor_on_for\",\"seconds\":8}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"motor_on_for\",\"seconds\":8}]"
+          }
+        ],
+        "explain": "Карусель быстро крутится и машет мимо цветов.",
+        "why": {
+          "ru": "Карусель пролетает мимо цветов без посадок.",
+          "kk": "Карусель гүлдердің жанынан қонбай өтеді.",
+          "en": "The carousel flies past the flowers without landing."
+        }
+      },
+      "skill": "sequence",
+      "predict": {
+        "label": {
+          "ru": "Сколько раз пыльца попадёт с A на B?",
+          "kk": "Тозаң A-дан B-ға неше рет жетеді?",
+          "en": "How many times will pollen get from A to B?"
+        },
+        "compare": "transfers"
+      }
+    },
+    {
+      "id": "reflect",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему считаем перенос только после посадки?",
+        "kk": "Неге тасымалдауды тек қонғаннан кейін санаймыз?",
+        "en": "Why count carrying only after landing?"
+      },
+      "options": [
+        {
+          "ru": "пыльца прилипает при касании цветка",
+          "kk": "тозаң гүлге тигенде жабысады",
+          "en": "pollen sticks when touching a flower"
+        },
+        {
+          "ru": "так быстрее",
+          "kk": "осылай жылдам",
+          "en": "it is quicker"
+        },
+        {
+          "ru": "чтобы было больше очков",
+          "kk": "ұпай көп болу үшін",
+          "en": "for more points"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Без касания пыльца не переходит.",
+        "kk": "Тиюсіз тозаң ауыспайды.",
+        "en": "Without touching no pollen moves."
+      },
+      "skill": "sensor-motion"
+    }
+  ]
+}

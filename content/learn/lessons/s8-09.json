@@ -1,0 +1,268 @@
+{
+  "id": "s8-09",
+  "track": "spike-lab-s8",
+  "unit": "spike-lab-s8-apply",
+  "minutes": 12,
+  "practiceMinutes": 15,
+  "skills": [
+    "sensor-distance",
+    "variables"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Уточнить положение по стене",
+    "kk": "Қабырға бойынша орынды нақтылау",
+    "en": "Refine the position by a wall"
+  },
+  "goal": {
+    "ru": "После остановки x пересчитан по стене с ошибкой ≤ 10 мм.",
+    "kk": "Тоқтағаннан кейін x қабырға бойынша ≤ 10 мм қателікпен қайта есептелді.",
+    "en": "After stopping, x is recomputed from the wall within 10 mm."
+  },
+  "summary": {
+    "ru": "x = x_стены − d − 80 (датчик впереди оси на 80 мм).",
+    "kk": "x = x_қабырға − d − 80 (датчик осьтен 80 мм алда).",
+    "en": "x = x_wall − d − 80 (the sensor is 80 mm ahead of the axle)."
+  },
+  "steps": [
+    {
+      "id": "wall-rule",
+      "type": "theory",
+      "title": {
+        "ru": "Стена как линейка",
+        "kk": "Қабырға сызғыш ретінде",
+        "en": "A wall as a ruler"
+      },
+      "body": {
+        "ru": "Стена стоит на **x = 1000 мм**. Датчик расстояния меряет d от себя до стены.\n\n**x_оси = 1000 − d − 80**, потому что датчик на 80 мм впереди оси.\n\nПример: d = 70 мм → x = 1000 − 70 − 80 = 850 мм.",
+        "kk": "Қабырға **x = 1000 мм** жерде тұр. Қашықтық датчигі өзінен қабырғаға дейінгі d-ні өлшейді.\n\n**x_ось = 1000 − d − 80**, себебі датчик осьтен 80 мм алда.\n\nМысал: d = 70 мм → x = 1000 − 70 − 80 = 850 мм.",
+        "en": "The wall stands at **x = 1000 mm**. The distance sensor measures d from itself to the wall.\n\n**x_axle = 1000 − d − 80**, because the sensor is 80 mm ahead of the axle.\n\nExample: d = 70 mm → x = 1000 − 70 − 80 = 850 mm."
+      }
+    },
+    {
+      "id": "predict",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Прогноз: d = 120 мм. x оси?",
+        "kk": "Болжам: d = 120 мм. Ось x?",
+        "en": "Prediction: d = 120 mm. Axle x?"
+      },
+      "options": [
+        {
+          "ru": "800",
+          "kk": "800",
+          "en": "800"
+        },
+        {
+          "ru": "880",
+          "kk": "880",
+          "en": "880"
+        },
+        {
+          "ru": "1120",
+          "kk": "1120",
+          "en": "1120"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "1000 − 120 − 80 = 800.",
+        "kk": "1000 − 120 − 80 = 800.",
+        "en": "1000 − 120 − 80 = 800."
+      },
+      "skill": "sensor-distance"
+    },
+    {
+      "type": "lab",
+      "id": "wall",
+      "title": {
+        "ru": "Поправка по стене",
+        "kk": "Қабырға бойынша түзету",
+        "en": "Wall correction"
+      },
+      "task": {
+        "ru": "Робот едет к стене на 1000 мм и останавливается. Пересчитай x по стене так, чтобы ошибка была ≤ 10 мм.",
+        "kk": "Робот 1000 мм-дегі қабырғаға жүріп, тоқтайды. Қате ≤ 10 мм болатындай x-ті қабырға бойынша қайта есепте.",
+        "en": "The robot drives toward the wall at 1000 mm and stops. Recompute x from the wall within 10 mm."
+      },
+      "scene": {
+        "kind": "odo",
+        "duration": 8,
+        "wall": 1000,
+        "slip": [
+          {
+            "x0": 200,
+            "x1": 500,
+            "k": 0.7
+          }
+        ]
+      },
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def track():\n    global x, y, h\n    pl = 0\n    pr = 0\n    gp = 0\n    lost = False\n    seen = False\n    while True:\n        l = motor.relative_position(port.B)\n        r = motor.relative_position(port.C)\n        dl = (l - pl) * K\n        dr = (r - pr) * K\n        pl = l\n        pr = r\n        dhw = (dr - dl) / 112 * 180 / math.pi\n        h = h + dhw\n        ds = (dl + dr) / 2\n        x = x + ds * math.cos(h * math.pi / 180)\n        y = y + ds * math.sin(h * math.pi / 180)\n        await runloop.sleep_ms(20)\n\nasync def drive():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    global x\n    motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n    while x < 850:\n        await runloop.sleep_ms(10)\n    motor_pair.stop(motor_pair.PAIR_1)\n    await runloop.sleep_ms(300)\n    pass\n\nrunloop.run(drive(), track())\n"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "xErr",
+          "max": 10,
+          "fail": {
+            "ru": "Оценка x ошибается больше 10 мм.",
+            "kk": "x бағалауы 10 мм-ден көп қателеседі.",
+            "en": "The x estimate is off by more than 10 mm."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "В конце drive() задай x по датчику.",
+          "kk": "drive() соңында x-ті датчик бойынша орнат.",
+          "en": "At the end of drive() set x from the sensor."
+        },
+        {
+          "ru": "Нужен global x.",
+          "kk": "global x керек.",
+          "en": "You need global x."
+        },
+        {
+          "ru": "1000 − d − 80.",
+          "kk": "1000 − d − 80.",
+          "en": "1000 − d − 80."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def track():\n    global x, y, h\n    pl = 0\n    pr = 0\n    gp = 0\n    lost = False\n    seen = False\n    while True:\n        l = motor.relative_position(port.B)\n        r = motor.relative_position(port.C)\n        dl = (l - pl) * K\n        dr = (r - pr) * K\n        pl = l\n        pr = r\n        dhw = (dr - dl) / 112 * 180 / math.pi\n        h = h + dhw\n        ds = (dl + dr) / 2\n        x = x + ds * math.cos(h * math.pi / 180)\n        y = y + ds * math.sin(h * math.pi / 180)\n        await runloop.sleep_ms(20)\n\nasync def drive():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    global x\n    motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n    while x < 850:\n        await runloop.sleep_ms(10)\n    motor_pair.stop(motor_pair.PAIR_1)\n    await runloop.sleep_ms(300)\n    x = 1000 - distance_sensor.distance(port.D) - 80\n\nrunloop.run(drive(), track())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def track():\n    global x, y, h\n    pl = 0\n    pr = 0\n    gp = 0\n    lost = False\n    seen = False\n    while True:\n        l = motor.relative_position(port.B)\n        r = motor.relative_position(port.C)\n        dl = (l - pl) * K\n        dr = (r - pr) * K\n        pl = l\n        pr = r\n        dhw = (dr - dl) / 112 * 180 / math.pi\n        h = h + dhw\n        ds = (dl + dr) / 2\n        x = x + ds * math.cos(h * math.pi / 180)\n        y = y + ds * math.sin(h * math.pi / 180)\n        await runloop.sleep_ms(20)\n\nasync def drive():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    global x\n    motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n    while x < 850:\n        await runloop.sleep_ms(10)\n    motor_pair.stop(motor_pair.PAIR_1)\n    await runloop.sleep_ms(300)\n    x = 1000 - distance_sensor.distance(port.D) - 80\n\nrunloop.run(drive(), track())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def track():\n    global x, y, h\n    pl = 0\n    pr = 0\n    gp = 0\n    lost = False\n    seen = False\n    while True:\n        l = motor.relative_position(port.B)\n        r = motor.relative_position(port.C)\n        dl = (l - pl) * K\n        dr = (r - pr) * K\n        pl = l\n        pr = r\n        dhw = (dr - dl) / 112 * 180 / math.pi\n        h = h + dhw\n        ds = (dl + dr) / 2\n        x = x + ds * math.cos(h * math.pi / 180)\n        y = y + ds * math.sin(h * math.pi / 180)\n        await runloop.sleep_ms(20)\n\nasync def drive():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    global x\n    motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n    while x < 850:\n        await runloop.sleep_ms(10)\n    motor_pair.stop(motor_pair.PAIR_1)\n    await runloop.sleep_ms(300)\n    x = 1000 - distance_sensor.distance(port.D)\n\nrunloop.run(drive(), track())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def track():\n    global x, y, h\n    pl = 0\n    pr = 0\n    gp = 0\n    lost = False\n    seen = False\n    while True:\n        l = motor.relative_position(port.B)\n        r = motor.relative_position(port.C)\n        dl = (l - pl) * K\n        dr = (r - pr) * K\n        pl = l\n        pr = r\n        dhw = (dr - dl) / 112 * 180 / math.pi\n        h = h + dhw\n        ds = (dl + dr) / 2\n        x = x + ds * math.cos(h * math.pi / 180)\n        y = y + ds * math.sin(h * math.pi / 180)\n        await runloop.sleep_ms(20)\n\nasync def drive():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    global x\n    motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n    while x < 850:\n        await runloop.sleep_ms(10)\n    motor_pair.stop(motor_pair.PAIR_1)\n    await runloop.sleep_ms(300)\n    x = 1000 - distance_sensor.distance(port.D)\n\nrunloop.run(drive(), track())\n"
+          }
+        ],
+        "why": {
+          "ru": "Забыт вынос датчика 80 мм.",
+          "kk": "Датчиктің 80 мм алда тұруы ұмытылды.",
+          "en": "The sensor’s 80 mm offset was forgotten."
+        }
+      },
+      "skill": "sensor-distance"
+    },
+    {
+      "type": "lab",
+      "id": "wall2",
+      "mode": "transfer",
+      "title": {
+        "ru": "С льдом и без",
+        "kk": "Мұзбен және мұзсыз",
+        "en": "With and without ice"
+      },
+      "task": {
+        "ru": "Поправка должна работать на любом полу.",
+        "kk": "Түзету кез келген еденде жұмыс істеуі керек.",
+        "en": "The correction must work on any floor."
+      },
+      "scene": {
+        "kind": "odo",
+        "duration": 8,
+        "wall": 1000
+      },
+      "variants": [
+        {
+          "slip": []
+        },
+        {
+          "slip": [
+            {
+              "x0": 100,
+              "x1": 600,
+              "k": 0.6
+            }
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Без льда",
+          "kk": "Мұзсыз",
+          "en": "No ice"
+        },
+        {
+          "ru": "Лёд",
+          "kk": "Мұз",
+          "en": "Ice"
+        }
+      ],
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def track():\n    global x, y, h\n    pl = 0\n    pr = 0\n    gp = 0\n    lost = False\n    seen = False\n    while True:\n        l = motor.relative_position(port.B)\n        r = motor.relative_position(port.C)\n        dl = (l - pl) * K\n        dr = (r - pr) * K\n        pl = l\n        pr = r\n        dhw = (dr - dl) / 112 * 180 / math.pi\n        h = h + dhw\n        ds = (dl + dr) / 2\n        x = x + ds * math.cos(h * math.pi / 180)\n        y = y + ds * math.sin(h * math.pi / 180)\n        await runloop.sleep_ms(20)\n\nasync def drive():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    global x\n    motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n    while x < 850:\n        await runloop.sleep_ms(10)\n    motor_pair.stop(motor_pair.PAIR_1)\n    await runloop.sleep_ms(300)\n    pass\n\nrunloop.run(drive(), track())\n"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "xErr",
+          "max": 10
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Стена не зависит от льда.",
+          "kk": "Қабырға мұзға тәуелсіз.",
+          "en": "The wall does not care about ice."
+        },
+        {
+          "ru": "Та же формула.",
+          "kk": "Сол формула.",
+          "en": "The same formula."
+        },
+        {
+          "ru": "− 80.",
+          "kk": "− 80.",
+          "en": "− 80."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def track():\n    global x, y, h\n    pl = 0\n    pr = 0\n    gp = 0\n    lost = False\n    seen = False\n    while True:\n        l = motor.relative_position(port.B)\n        r = motor.relative_position(port.C)\n        dl = (l - pl) * K\n        dr = (r - pr) * K\n        pl = l\n        pr = r\n        dhw = (dr - dl) / 112 * 180 / math.pi\n        h = h + dhw\n        ds = (dl + dr) / 2\n        x = x + ds * math.cos(h * math.pi / 180)\n        y = y + ds * math.sin(h * math.pi / 180)\n        await runloop.sleep_ms(20)\n\nasync def drive():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    global x\n    motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n    while x < 850:\n        await runloop.sleep_ms(10)\n    motor_pair.stop(motor_pair.PAIR_1)\n    await runloop.sleep_ms(300)\n    x = 1000 - distance_sensor.distance(port.D) - 80\n\nrunloop.run(drive(), track())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def track():\n    global x, y, h\n    pl = 0\n    pr = 0\n    gp = 0\n    lost = False\n    seen = False\n    while True:\n        l = motor.relative_position(port.B)\n        r = motor.relative_position(port.C)\n        dl = (l - pl) * K\n        dr = (r - pr) * K\n        pl = l\n        pr = r\n        dhw = (dr - dl) / 112 * 180 / math.pi\n        h = h + dhw\n        ds = (dl + dr) / 2\n        x = x + ds * math.cos(h * math.pi / 180)\n        y = y + ds * math.sin(h * math.pi / 180)\n        await runloop.sleep_ms(20)\n\nasync def drive():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    global x\n    motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n    while x < 850:\n        await runloop.sleep_ms(10)\n    motor_pair.stop(motor_pair.PAIR_1)\n    await runloop.sleep_ms(300)\n    x = 1000 - distance_sensor.distance(port.D) - 80\n\nrunloop.run(drive(), track())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def track():\n    global x, y, h\n    pl = 0\n    pr = 0\n    gp = 0\n    lost = False\n    seen = False\n    while True:\n        l = motor.relative_position(port.B)\n        r = motor.relative_position(port.C)\n        dl = (l - pl) * K\n        dr = (r - pr) * K\n        pl = l\n        pr = r\n        dhw = (dr - dl) / 112 * 180 / math.pi\n        h = h + dhw\n        ds = (dl + dr) / 2\n        x = x + ds * math.cos(h * math.pi / 180)\n        y = y + ds * math.sin(h * math.pi / 180)\n        await runloop.sleep_ms(20)\n\nasync def drive():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    global x\n    motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n    while x < 850:\n        await runloop.sleep_ms(10)\n    motor_pair.stop(motor_pair.PAIR_1)\n    await runloop.sleep_ms(300)\n    pass\n\nrunloop.run(drive(), track())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def track():\n    global x, y, h\n    pl = 0\n    pr = 0\n    gp = 0\n    lost = False\n    seen = False\n    while True:\n        l = motor.relative_position(port.B)\n        r = motor.relative_position(port.C)\n        dl = (l - pl) * K\n        dr = (r - pr) * K\n        pl = l\n        pr = r\n        dhw = (dr - dl) / 112 * 180 / math.pi\n        h = h + dhw\n        ds = (dl + dr) / 2\n        x = x + ds * math.cos(h * math.pi / 180)\n        y = y + ds * math.sin(h * math.pi / 180)\n        await runloop.sleep_ms(20)\n\nasync def drive():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    global x\n    motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n    while x < 850:\n        await runloop.sleep_ms(10)\n    motor_pair.stop(motor_pair.PAIR_1)\n    await runloop.sleep_ms(300)\n    pass\n\nrunloop.run(drive(), track())\n"
+          }
+        ],
+        "why": {
+          "ru": "Без поправки на льду x врёт.",
+          "kk": "Түзетусіз мұзда x өтірік.",
+          "en": "Without correction x is wrong on ice."
+        }
+      },
+      "skill": "variables"
+    }
+  ]
+}

@@ -1,0 +1,555 @@
+{
+  "id": "wedo-w3-02",
+  "track": "wedo-lab-w3",
+  "unit": "wedo-lab-w3-explore",
+  "minutes": 6,
+  "practiceMinutes": 10,
+  "skills": [
+    "sensor-tilt",
+    "sequence"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Показать четыре направления",
+    "kk": "Төрт бағытты көрсету",
+    "en": "Show four directions"
+  },
+  "goal": {
+    "ru": "Хаб зажигает свой цвет на каждое из четырёх направлений.",
+    "kk": "Хаб төрт бағыттың әрқайсысына өз түсін жағады.",
+    "en": "The hub lights its own colour for each of four directions."
+  },
+  "summary": {
+    "ru": "Каждое направление — свой блок «жди наклон». Порядок блоков = порядок наклонов.",
+    "kk": "Әр бағыт — өз «еңісті күт» блогы. Блоктар реті = еңістер реті.",
+    "en": "Each direction is its own “wait for tilt” block. Block order = tilt order."
+  },
+  "steps": [
+    {
+      "id": "four-dirs",
+      "type": "theory",
+      "title": {
+        "ru": "Четыре стороны",
+        "kk": "Төрт жақ",
+        "en": "Four sides"
+      },
+      "body": {
+        "ru": "Влево — красный, вправо — зелёный, вверх — синий, вниз — жёлтый.\n\nБлок **«жди наклон»** ждёт своё направление. Потом идёт следующий блок.",
+        "kk": "Солға — қызыл, оңға — жасыл, жоғары — көк, төмен — сары.\n\n**«Еңісті күт»** блогы өз бағытын күтеді. Сосын келесі блок жүреді.",
+        "en": "Left — red, right — green, up — blue, down — yellow.\n\nThe **“wait for tilt”** block waits for its direction. Then the next block runs."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "four",
+      "title": {
+        "ru": "Четыре цвета",
+        "kk": "Төрт түс",
+        "en": "Four colours"
+      },
+      "task": {
+        "ru": "Рука наклоняет влево, вправо, вверх, вниз. Допиши программу: на каждый наклон — свой цвет.",
+        "kk": "Қол солға, оңға, жоғары, төмен еңкейтеді. Бағдарламаны толықтыр: әр еңіске — өз түсі.",
+        "en": "The hand tilts left, right, up, down. Finish the program: a colour for each tilt."
+      },
+      "scene": {
+        "kind": "balance",
+        "program": true,
+        "script": [
+          {
+            "d": 0.5
+          },
+          {
+            "d": 0.4,
+            "roll": -20,
+            "pitch": 0
+          },
+          {
+            "d": 1,
+            "roll": -20,
+            "pitch": 0
+          },
+          {
+            "d": 0.4,
+            "roll": 0,
+            "pitch": 0
+          },
+          {
+            "d": 0.4
+          },
+          {
+            "d": 0.4,
+            "roll": 20,
+            "pitch": 0
+          },
+          {
+            "d": 1,
+            "roll": 20,
+            "pitch": 0
+          },
+          {
+            "d": 0.4,
+            "roll": 0,
+            "pitch": 0
+          },
+          {
+            "d": 0.4
+          },
+          {
+            "d": 0.4,
+            "roll": 0,
+            "pitch": 20
+          },
+          {
+            "d": 1,
+            "roll": 0,
+            "pitch": 20
+          },
+          {
+            "d": 0.4,
+            "roll": 0,
+            "pitch": 0
+          },
+          {
+            "d": 0.4
+          },
+          {
+            "d": 0.4,
+            "roll": 0,
+            "pitch": -20
+          },
+          {
+            "d": 1,
+            "roll": 0,
+            "pitch": -20
+          },
+          {
+            "d": 0.4,
+            "roll": 0,
+            "pitch": 0
+          },
+          {
+            "d": 0.4
+          }
+        ],
+        "duration": 11
+      },
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"wait_tilt\",\"state\":\"left\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"wait_tilt\",\"state\":\"right\"},{\"op\":\"light\",\"color\":\"green\"}]",
+        "palette": [
+          "wait_tilt",
+          "light",
+          "sound",
+          "wait",
+          "repeat",
+          "motor_on",
+          "motor_off",
+          "motor_direction",
+          "display"
+        ]
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "lights",
+          "min": 4,
+          "fail": {
+            "ru": "Зажглось меньше четырёх цветов.",
+            "kk": "Төрт түстен аз жанды.",
+            "en": "Fewer than four colours lit."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сейчас есть только влево и вправо.",
+          "kk": "Қазір тек солға және оңға бар.",
+          "en": "Only left and right are there now."
+        },
+        {
+          "ru": "Добавь «жди вверх» и цвет.",
+          "kk": "«Жоғарыны күт» пен түс қос.",
+          "en": "Add “wait up” and a colour."
+        },
+        {
+          "ru": "И ещё «жди вниз».",
+          "kk": "Тағы «төменді күт».",
+          "en": "And “wait down”."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"wait_tilt\",\"state\":\"left\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"wait_tilt\",\"state\":\"right\"},{\"op\":\"light\",\"color\":\"green\"},{\"op\":\"wait_tilt\",\"state\":\"up\"},{\"op\":\"light\",\"color\":\"blue\"},{\"op\":\"wait_tilt\",\"state\":\"down\"},{\"op\":\"light\",\"color\":\"yellow\"}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"wait_tilt\",\"state\":\"left\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"wait_tilt\",\"state\":\"right\"},{\"op\":\"light\",\"color\":\"green\"},{\"op\":\"wait_tilt\",\"state\":\"up\"},{\"op\":\"light\",\"color\":\"blue\"},{\"op\":\"wait_tilt\",\"state\":\"down\"},{\"op\":\"light\",\"color\":\"yellow\"}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"wait_tilt\",\"state\":\"left\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"wait_tilt\",\"state\":\"right\"},{\"op\":\"light\",\"color\":\"green\"}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"wait_tilt\",\"state\":\"left\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"wait_tilt\",\"state\":\"right\"},{\"op\":\"light\",\"color\":\"green\"}]"
+          }
+        ],
+        "why": {
+          "ru": "Только два направления.",
+          "kk": "Тек екі бағыт.",
+          "en": "Only two directions."
+        }
+      },
+      "skill": "sensor-tilt",
+      "predict": {
+        "label": {
+          "ru": "Сколько раз рука наклонит модель?",
+          "kk": "Қол модельді неше рет еңкейтеді?",
+          "en": "How many times will the hand tilt the model?"
+        },
+        "compare": "steady"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "four2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Быстро и медленно",
+        "kk": "Жылдам және баяу",
+        "en": "Fast and slow"
+      },
+      "task": {
+        "ru": "Рука наклоняет быстро или медленно. Твоя программа должна успеть.",
+        "kk": "Қол жылдам немесе баяу еңкейтеді. Бағдарламаң үлгеруі керек.",
+        "en": "The hand tilts fast or slowly. Your program must keep up."
+      },
+      "scene": {
+        "kind": "balance",
+        "program": true,
+        "script": [
+          {
+            "d": 0.5
+          },
+          {
+            "d": 0.4,
+            "roll": -20,
+            "pitch": 0
+          },
+          {
+            "d": 0.6,
+            "roll": -20,
+            "pitch": 0
+          },
+          {
+            "d": 0.4,
+            "roll": 0,
+            "pitch": 0
+          },
+          {
+            "d": 0.4
+          },
+          {
+            "d": 0.4,
+            "roll": 20,
+            "pitch": 0
+          },
+          {
+            "d": 0.6,
+            "roll": 20,
+            "pitch": 0
+          },
+          {
+            "d": 0.4,
+            "roll": 0,
+            "pitch": 0
+          },
+          {
+            "d": 0.4
+          },
+          {
+            "d": 0.4,
+            "roll": 0,
+            "pitch": 20
+          },
+          {
+            "d": 0.6,
+            "roll": 0,
+            "pitch": 20
+          },
+          {
+            "d": 0.4,
+            "roll": 0,
+            "pitch": 0
+          },
+          {
+            "d": 0.4
+          },
+          {
+            "d": 0.4,
+            "roll": 0,
+            "pitch": -20
+          },
+          {
+            "d": 0.6,
+            "roll": 0,
+            "pitch": -20
+          },
+          {
+            "d": 0.4,
+            "roll": 0,
+            "pitch": 0
+          },
+          {
+            "d": 0.4
+          }
+        ],
+        "duration": 11
+      },
+      "variants": [
+        {
+          "script": [
+            {
+              "d": 0.5
+            },
+            {
+              "d": 0.4,
+              "roll": -20,
+              "pitch": 0
+            },
+            {
+              "d": 0.6,
+              "roll": -20,
+              "pitch": 0
+            },
+            {
+              "d": 0.4,
+              "roll": 0,
+              "pitch": 0
+            },
+            {
+              "d": 0.4
+            },
+            {
+              "d": 0.4,
+              "roll": 20,
+              "pitch": 0
+            },
+            {
+              "d": 0.6,
+              "roll": 20,
+              "pitch": 0
+            },
+            {
+              "d": 0.4,
+              "roll": 0,
+              "pitch": 0
+            },
+            {
+              "d": 0.4
+            },
+            {
+              "d": 0.4,
+              "roll": 0,
+              "pitch": 20
+            },
+            {
+              "d": 0.6,
+              "roll": 0,
+              "pitch": 20
+            },
+            {
+              "d": 0.4,
+              "roll": 0,
+              "pitch": 0
+            },
+            {
+              "d": 0.4
+            },
+            {
+              "d": 0.4,
+              "roll": 0,
+              "pitch": -20
+            },
+            {
+              "d": 0.6,
+              "roll": 0,
+              "pitch": -20
+            },
+            {
+              "d": 0.4,
+              "roll": 0,
+              "pitch": 0
+            },
+            {
+              "d": 0.4
+            }
+          ]
+        },
+        {
+          "script": [
+            {
+              "d": 0.5
+            },
+            {
+              "d": 0.4,
+              "roll": -20,
+              "pitch": 0
+            },
+            {
+              "d": 1.6,
+              "roll": -20,
+              "pitch": 0
+            },
+            {
+              "d": 0.4,
+              "roll": 0,
+              "pitch": 0
+            },
+            {
+              "d": 0.4
+            },
+            {
+              "d": 0.4,
+              "roll": 20,
+              "pitch": 0
+            },
+            {
+              "d": 1.6,
+              "roll": 20,
+              "pitch": 0
+            },
+            {
+              "d": 0.4,
+              "roll": 0,
+              "pitch": 0
+            },
+            {
+              "d": 0.4
+            },
+            {
+              "d": 0.4,
+              "roll": 0,
+              "pitch": 20
+            },
+            {
+              "d": 1.6,
+              "roll": 0,
+              "pitch": 20
+            },
+            {
+              "d": 0.4,
+              "roll": 0,
+              "pitch": 0
+            },
+            {
+              "d": 0.4
+            },
+            {
+              "d": 0.4,
+              "roll": 0,
+              "pitch": -20
+            },
+            {
+              "d": 1.6,
+              "roll": 0,
+              "pitch": -20
+            },
+            {
+              "d": 0.4,
+              "roll": 0,
+              "pitch": 0
+            },
+            {
+              "d": 0.4
+            }
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Быстро",
+          "kk": "Жылдам",
+          "en": "Fast"
+        },
+        {
+          "ru": "Медленно",
+          "kk": "Баяу",
+          "en": "Slow"
+        }
+      ],
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"wait_tilt\",\"state\":\"left\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"wait_tilt\",\"state\":\"right\"},{\"op\":\"light\",\"color\":\"green\"}]",
+        "palette": [
+          "wait_tilt",
+          "light",
+          "sound",
+          "wait",
+          "repeat",
+          "motor_on",
+          "motor_off",
+          "motor_direction",
+          "display"
+        ]
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "lights",
+          "min": 4
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Используй ту же программу.",
+          "kk": "Сол бағдарламаны пайдалан.",
+          "en": "Use the same program."
+        },
+        {
+          "ru": "Блок «жди» ждёт столько, сколько нужно.",
+          "kk": "«Күт» блогы керегінше күтеді.",
+          "en": "The “wait” block waits as long as needed."
+        },
+        {
+          "ru": "Нужны все четыре.",
+          "kk": "Төртеуі де керек.",
+          "en": "All four are needed."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"wait_tilt\",\"state\":\"left\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"wait_tilt\",\"state\":\"right\"},{\"op\":\"light\",\"color\":\"green\"},{\"op\":\"wait_tilt\",\"state\":\"up\"},{\"op\":\"light\",\"color\":\"blue\"},{\"op\":\"wait_tilt\",\"state\":\"down\"},{\"op\":\"light\",\"color\":\"yellow\"}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"wait_tilt\",\"state\":\"left\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"wait_tilt\",\"state\":\"right\"},{\"op\":\"light\",\"color\":\"green\"},{\"op\":\"wait_tilt\",\"state\":\"up\"},{\"op\":\"light\",\"color\":\"blue\"},{\"op\":\"wait_tilt\",\"state\":\"down\"},{\"op\":\"light\",\"color\":\"yellow\"}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"wait_tilt\",\"state\":\"left\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"wait_tilt\",\"state\":\"right\"},{\"op\":\"light\",\"color\":\"green\"}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"wait_tilt\",\"state\":\"left\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"wait_tilt\",\"state\":\"right\"},{\"op\":\"light\",\"color\":\"green\"}]"
+          }
+        ],
+        "why": {
+          "ru": "Вверх и вниз не обработаны.",
+          "kk": "Жоғары мен төмен өңделмеген.",
+          "en": "Up and down are missing."
+        }
+      },
+      "skill": "sensor-tilt"
+    }
+  ]
+}

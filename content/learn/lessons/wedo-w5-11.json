@@ -1,0 +1,307 @@
+{
+  "id": "wedo-w5-11",
+  "track": "wedo-lab-w5",
+  "unit": "wedo-lab-w5-apply",
+  "minutes": 5,
+  "practiceMinutes": 13,
+  "skills": [
+    "sensor-tilt",
+    "loops"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Проверить, что заслонка не дрожит",
+    "kk": "Қақпақтың дірілдемейтінін тексеру",
+    "en": "Check the flap does not jitter"
+  },
+  "goal": {
+    "ru": "В долгий ливень с волнами заслонка двигается не больше 3 раз, город сухой.",
+    "kk": "Толқынды ұзақ нөсерде қақпақ 3 реттен көп қозғалмайды, қала құрғақ.",
+    "en": "In a long downpour with waves the flap moves at most 3 times, the city stays dry."
+  },
+  "summary": {
+    "ru": "После открытия подождать: волна не должна сразу закрыть заслонку.",
+    "kk": "Ашқаннан кейін күту: толқын қақпақты бірден жаппауы керек.",
+    "en": "After opening, wait: a wave must not close the flap at once."
+  },
+  "steps": [
+    {
+      "id": "jitter",
+      "type": "theory",
+      "title": {
+        "ru": "Дрожание",
+        "kk": "Діріл",
+        "en": "Jitter"
+      },
+      "body": {
+        "ru": "Волны качают поплавок: «вверх», «ровно», «вверх»…\n\nЕсли сразу закрывать и открывать — заслонка **дрожит**, мотор устаёт.\n\nПосле открытия **подожди 6 секунд**, потом жди «ровно».",
+        "kk": "Толқындар қалтқыны тербетеді: «жоғары», «тегіс», «жоғары»…\n\nБірден жауып-ашса — қақпақ **дірілдейді**, мотор шаршайды.\n\nАшқаннан кейін **6 секунд күт**, сосын «тегісті» күт.",
+        "en": "Waves rock the float: “up”, “flat”, “up”…\n\nClose and open at once and the flap **jitters** and wears the motor.\n\nAfter opening **wait 6 seconds**, then wait for “flat”."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "calm",
+      "title": {
+        "ru": "Спокойно",
+        "kk": "Сабырлы",
+        "en": "Calm"
+      },
+      "task": {
+        "ru": "Заслонка дрожит от волн. Добавь ожидание после открытия.",
+        "kk": "Қақпақ толқыннан дірілдейді. Ашқаннан кейін күтуді қос.",
+        "en": "The flap jitters with the waves. Add a wait after opening."
+      },
+      "scene": {
+        "kind": "city",
+        "drive": "flood",
+        "program": true,
+        "rain": [
+          [
+            1,
+            1.5
+          ],
+          [
+            14,
+            0
+          ]
+        ],
+        "level0": 2,
+        "floatAt": 6,
+        "floodAt": 12,
+        "duration": 20,
+        "waves": 0.6
+      },
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_tilt\",\"state\":\"up\"},{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_direction\",\"dir\":\"this\"},{\"op\":\"motor_on_for\",\"seconds\":2},{\"op\":\"wait_tilt\",\"state\":\"flat\"},{\"op\":\"motor_direction\",\"dir\":\"that\"},{\"op\":\"motor_on_for\",\"seconds\":2}]}]",
+        "palette": [
+          "motor_on_for",
+          "motor_on",
+          "motor_off",
+          "motor_power",
+          "motor_direction",
+          "wait",
+          "wait_tilt",
+          "repeat",
+          "sound",
+          "light",
+          "display"
+        ]
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "flapMoves",
+          "max": 3,
+          "fail": {
+            "ru": "Заслонка двигалась слишком часто.",
+            "kk": "Қақпақ тым жиі қозғалды.",
+            "en": "The flap moved too often."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "closedHigh",
+          "eq": false,
+          "fail": {
+            "ru": "Волна закрыла заслонку при высокой воде.",
+            "kk": "Толқын биік суда қақпақты жапты.",
+            "en": "A wave shut the flap with high water."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "flooded",
+          "eq": false
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сколько раз двигалась заслонка?",
+          "kk": "Қақпақ неше рет қозғалды?",
+          "en": "How many times did the flap move?"
+        },
+        {
+          "ru": "После открытия — «ждать».",
+          "kk": "Ашқаннан кейін — «күт».",
+          "en": "After opening — “wait”."
+        },
+        {
+          "ru": "6 секунд.",
+          "kk": "6 секунд.",
+          "en": "6 seconds."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_tilt\",\"state\":\"up\"},{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_direction\",\"dir\":\"this\"},{\"op\":\"motor_on_for\",\"seconds\":2},{\"op\":\"wait\",\"seconds\":6},{\"op\":\"wait_tilt\",\"state\":\"flat\"},{\"op\":\"motor_direction\",\"dir\":\"that\"},{\"op\":\"motor_on_for\",\"seconds\":2}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_tilt\",\"state\":\"up\"},{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_direction\",\"dir\":\"this\"},{\"op\":\"motor_on_for\",\"seconds\":2},{\"op\":\"wait\",\"seconds\":6},{\"op\":\"wait_tilt\",\"state\":\"flat\"},{\"op\":\"motor_direction\",\"dir\":\"that\"},{\"op\":\"motor_on_for\",\"seconds\":2}]}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_tilt\",\"state\":\"up\"},{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_direction\",\"dir\":\"this\"},{\"op\":\"motor_on_for\",\"seconds\":2},{\"op\":\"wait_tilt\",\"state\":\"flat\"},{\"op\":\"motor_direction\",\"dir\":\"that\"},{\"op\":\"motor_on_for\",\"seconds\":2}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_tilt\",\"state\":\"up\"},{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_direction\",\"dir\":\"this\"},{\"op\":\"motor_on_for\",\"seconds\":2},{\"op\":\"wait_tilt\",\"state\":\"flat\"},{\"op\":\"motor_direction\",\"dir\":\"that\"},{\"op\":\"motor_on_for\",\"seconds\":2}]}]"
+          }
+        ],
+        "why": {
+          "ru": "Каждая волна двигает заслонку.",
+          "kk": "Әр толқын қақпақты қозғайды.",
+          "en": "Every wave moves the flap."
+        }
+      },
+      "skill": "loops",
+      "predict": {
+        "label": {
+          "ru": "Сколько раз двинется заслонка?",
+          "kk": "Қақпақ неше рет қозғалады?",
+          "en": "How many times will the flap move?"
+        },
+        "compare": "flapMoves"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "calm2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Большие волны",
+        "kk": "Үлкен толқындар",
+        "en": "Big waves"
+      },
+      "task": {
+        "ru": "Волны разной высоты.",
+        "kk": "Әртүрлі биіктіктегі толқындар.",
+        "en": "Waves of different height."
+      },
+      "scene": {
+        "kind": "city",
+        "drive": "flood",
+        "program": true,
+        "rain": [
+          [
+            1,
+            1.5
+          ],
+          [
+            14,
+            0
+          ]
+        ],
+        "level0": 2,
+        "floatAt": 6,
+        "floodAt": 12,
+        "duration": 20
+      },
+      "variants": [
+        {
+          "waves": 0.3
+        },
+        {
+          "waves": 1
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Малые",
+          "kk": "Кіші",
+          "en": "Small"
+        },
+        {
+          "ru": "Большие",
+          "kk": "Үлкен",
+          "en": "Big"
+        }
+      ],
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_tilt\",\"state\":\"up\"},{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_direction\",\"dir\":\"this\"},{\"op\":\"motor_on_for\",\"seconds\":2},{\"op\":\"wait_tilt\",\"state\":\"flat\"},{\"op\":\"motor_direction\",\"dir\":\"that\"},{\"op\":\"motor_on_for\",\"seconds\":2}]}]",
+        "palette": [
+          "motor_on_for",
+          "motor_on",
+          "motor_off",
+          "motor_power",
+          "motor_direction",
+          "wait",
+          "wait_tilt",
+          "repeat",
+          "sound",
+          "light",
+          "display"
+        ]
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "flapMoves",
+          "max": 3
+        },
+        {
+          "type": "metric",
+          "metric": "closedHigh",
+          "eq": false
+        },
+        {
+          "type": "metric",
+          "metric": "flooded",
+          "eq": false
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Ожидание помогает при любых волнах.",
+          "kk": "Күту кез келген толқынға көмектеседі.",
+          "en": "Waiting helps with any waves."
+        },
+        {
+          "ru": "6 секунд.",
+          "kk": "6 секунд.",
+          "en": "6 seconds."
+        },
+        {
+          "ru": "Проверь оба.",
+          "kk": "Екеуін де тексер.",
+          "en": "Check both."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_tilt\",\"state\":\"up\"},{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_direction\",\"dir\":\"this\"},{\"op\":\"motor_on_for\",\"seconds\":2},{\"op\":\"wait\",\"seconds\":6},{\"op\":\"wait_tilt\",\"state\":\"flat\"},{\"op\":\"motor_direction\",\"dir\":\"that\"},{\"op\":\"motor_on_for\",\"seconds\":2}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_tilt\",\"state\":\"up\"},{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_direction\",\"dir\":\"this\"},{\"op\":\"motor_on_for\",\"seconds\":2},{\"op\":\"wait\",\"seconds\":6},{\"op\":\"wait_tilt\",\"state\":\"flat\"},{\"op\":\"motor_direction\",\"dir\":\"that\"},{\"op\":\"motor_on_for\",\"seconds\":2}]}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_tilt\",\"state\":\"up\"},{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_direction\",\"dir\":\"this\"},{\"op\":\"motor_on_for\",\"seconds\":2},{\"op\":\"wait_tilt\",\"state\":\"flat\"},{\"op\":\"motor_direction\",\"dir\":\"that\"},{\"op\":\"motor_on_for\",\"seconds\":2}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_tilt\",\"state\":\"up\"},{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_direction\",\"dir\":\"this\"},{\"op\":\"motor_on_for\",\"seconds\":2},{\"op\":\"wait_tilt\",\"state\":\"flat\"},{\"op\":\"motor_direction\",\"dir\":\"that\"},{\"op\":\"motor_on_for\",\"seconds\":2}]}]"
+          }
+        ],
+        "why": {
+          "ru": "Дрожание.",
+          "kk": "Діріл.",
+          "en": "Jitter."
+        }
+      },
+      "skill": "sensor-tilt"
+    }
+  ]
+}

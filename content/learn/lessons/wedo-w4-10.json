@@ -1,0 +1,408 @@
+{
+  "id": "wedo-w4-10",
+  "track": "wedo-lab-w4",
+  "unit": "wedo-lab-w4-apply",
+  "minutes": 7,
+  "practiceMinutes": 12,
+  "skills": [
+    "wedo-mechanics",
+    "strategy"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Сравнить два способа подхвата",
+    "kk": "Ұстаудың екі тәсілін салыстыру",
+    "en": "Compare two ways to pick up"
+  },
+  "goal": {
+    "ru": "Опытом выяснить, что быстрее берёт маленькое семечко: пинцет или совок.",
+    "kk": "Кішкентай дәнді не жылдам алатынын тәжірибемен анықтау: қысқыш па, қалақ па.",
+    "en": "Find by experiment what picks a small seed faster: tweezers or a scoop."
+  },
+  "summary": {
+    "ru": "Совок быстрее, но берёт только мелкое; пинцет медленнее, но берёт всё.",
+    "kk": "Қалақ жылдам, бірақ тек ұсақты алады; қысқыш баяу, бірақ бәрін алады.",
+    "en": "A scoop is faster but only lifts small seeds; tweezers are slower but take everything."
+  },
+  "steps": [
+    {
+      "id": "tools",
+      "type": "theory",
+      "title": {
+        "ru": "Клювы бывают разные",
+        "kk": "Тұмсықтар әртүрлі",
+        "en": "Beaks differ"
+      },
+      "body": {
+        "ru": "**Пинцет** зажимает семечко — нужно время, чтобы закрыться.\n\n**Совок** зачерпывает — быстро, но крупное не удержит.\n\nСравни время в строке «Взял за».",
+        "kk": "**Қысқыш** дәнді қысады — жабылуға уақыт керек.\n\n**Қалақ** ілеп алады — жылдам, бірақ ірісін ұстамайды.\n\n«Алды» жолындағы уақытты салыстыр.",
+        "en": "**Tweezers** pinch a seed — closing takes time.\n\nA **scoop** scoops — fast, but it will not hold a big one.\n\nCompare the time in “Picked in”."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "which-tool",
+      "mode": "experiment",
+      "title": {
+        "ru": "Что быстрее",
+        "kk": "Не жылдам",
+        "en": "Which is faster"
+      },
+      "task": {
+        "ru": "Испытай оба клюва на семечке 3 мм и выбери более быстрый.",
+        "kk": "Екі тұмсықты 3 мм дәнде сынап, жылдамырағын таңда.",
+        "en": "Test both beaks on a 3 mm seed and pick the faster one."
+      },
+      "scene": {
+        "kind": "garden",
+        "drive": "beak",
+        "program": true,
+        "beak": {
+          "seed": 3
+        },
+        "duration": 3
+      },
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_on_for\",\"seconds\":2}]",
+        "palette": [
+          "motor_on_for",
+          "motor_on",
+          "motor_off",
+          "motor_power",
+          "motor_direction",
+          "wait",
+          "wait_motion",
+          "repeat",
+          "sound",
+          "light",
+          "display"
+        ]
+      },
+      "controls": [
+        {
+          "key": "tool",
+          "kind": "select",
+          "label": {
+            "ru": "Клюв",
+            "kk": "Тұмсық",
+            "en": "Beak"
+          },
+          "options": [
+            {
+              "value": "tweezers",
+              "label": {
+                "ru": "пинцет",
+                "kk": "қысқыш",
+                "en": "tweezers"
+              }
+            },
+            {
+              "value": "scoop",
+              "label": {
+                "ru": "совок",
+                "kk": "қалақ",
+                "en": "scoop"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "tool": "tweezers"
+      },
+      "answers": [
+        {
+          "key": "best",
+          "kind": "choice",
+          "label": {
+            "ru": "Быстрее",
+            "kk": "Жылдамырақ",
+            "en": "Faster"
+          },
+          "options": [
+            {
+              "value": "tweezers",
+              "label": {
+                "ru": "пинцет",
+                "kk": "қысқыш",
+                "en": "tweezers"
+              }
+            },
+            {
+              "value": "scoop",
+              "label": {
+                "ru": "совок",
+                "kk": "қалақ",
+                "en": "scoop"
+              }
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "type": "runs",
+          "key": "tool",
+          "min": 2
+        },
+        {
+          "type": "answer",
+          "key": "best",
+          "truth": "bestTool"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Запусти пинцет, потом совок.",
+          "kk": "Қысқышты, сосын қалақты іске қос.",
+          "en": "Run the tweezers, then the scoop."
+        },
+        {
+          "ru": "Сравни «Взял за».",
+          "kk": "«Алды» жолын салыстыр.",
+          "en": "Compare “Picked in”."
+        },
+        {
+          "ru": "Меньше время — быстрее.",
+          "kk": "Уақыт аз — жылдам.",
+          "en": "Less time — faster."
+        }
+      ],
+      "reference": {
+        "config": {
+          "tool": "scoop",
+          "program": "[{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_on_for\",\"seconds\":2}]"
+        },
+        "answers": {
+          "0:best": "scoop"
+        },
+        "history": [
+          {
+            "tool": "tweezers",
+            "program": "[{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_on_for\",\"seconds\":2}]"
+          },
+          {
+            "tool": "scoop",
+            "program": "[{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_on_for\",\"seconds\":2}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "tool": "tweezers",
+          "program": "[{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_on_for\",\"seconds\":2}]"
+        },
+        "answers": {
+          "0:best": "tweezers"
+        },
+        "history": [
+          {
+            "tool": "tweezers",
+            "program": "[{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_on_for\",\"seconds\":2}]"
+          },
+          {
+            "tool": "scoop",
+            "program": "[{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_on_for\",\"seconds\":2}]"
+          }
+        ],
+        "why": {
+          "ru": "Для мелкого семечка совок быстрее.",
+          "kk": "Ұсақ дәнге қалақ жылдам.",
+          "en": "For a small seed the scoop is faster."
+        }
+      },
+      "skill": "strategy"
+    },
+    {
+      "type": "lab",
+      "id": "which-tool2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Другое семечко",
+        "kk": "Басқа дән",
+        "en": "Another seed"
+      },
+      "task": {
+        "ru": "Какой клюв лучше для каждого семечка?",
+        "kk": "Әр дәнге қай тұмсық жақсы?",
+        "en": "Which beak is better for each seed?"
+      },
+      "scene": {
+        "kind": "garden",
+        "drive": "beak",
+        "program": true,
+        "beak": {
+          "seed": 3
+        },
+        "duration": 3
+      },
+      "variants": [
+        {
+          "beak": {
+            "seed": 4
+          }
+        },
+        {
+          "beak": {
+            "seed": 9
+          }
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "4 мм",
+          "kk": "4 мм",
+          "en": "4 mm"
+        },
+        {
+          "ru": "9 мм",
+          "kk": "9 мм",
+          "en": "9 mm"
+        }
+      ],
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_on_for\",\"seconds\":2}]",
+        "palette": [
+          "motor_on_for",
+          "motor_on",
+          "motor_off",
+          "motor_power",
+          "motor_direction",
+          "wait",
+          "wait_motion",
+          "repeat",
+          "sound",
+          "light",
+          "display"
+        ]
+      },
+      "controls": [
+        {
+          "key": "tool",
+          "kind": "select",
+          "label": {
+            "ru": "Клюв",
+            "kk": "Тұмсық",
+            "en": "Beak"
+          },
+          "options": [
+            {
+              "value": "tweezers",
+              "label": {
+                "ru": "пинцет",
+                "kk": "қысқыш",
+                "en": "tweezers"
+              }
+            },
+            {
+              "value": "scoop",
+              "label": {
+                "ru": "совок",
+                "kk": "қалақ",
+                "en": "scoop"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "tool": "tweezers"
+      },
+      "answers": [
+        {
+          "key": "best",
+          "kind": "choice",
+          "label": {
+            "ru": "Лучше",
+            "kk": "Жақсырақ",
+            "en": "Better"
+          },
+          "options": [
+            {
+              "value": "tweezers",
+              "label": {
+                "ru": "пинцет",
+                "kk": "қысқыш",
+                "en": "tweezers"
+              }
+            },
+            {
+              "value": "scoop",
+              "label": {
+                "ru": "совок",
+                "kk": "қалақ",
+                "en": "scoop"
+              }
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "best",
+          "truth": "bestTool"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Совок не держит крупное.",
+          "kk": "Қалақ ірісін ұстамайды.",
+          "en": "A scoop cannot hold a big one."
+        },
+        {
+          "ru": "Проверь «Держит».",
+          "kk": "«Ұстайды» жолын тексер.",
+          "en": "Check “Holds”."
+        },
+        {
+          "ru": "Ответы разные.",
+          "kk": "Жауаптар әртүрлі.",
+          "en": "The answers differ."
+        }
+      ],
+      "reference": {
+        "config": {
+          "tool": "tweezers",
+          "program": "[{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_on_for\",\"seconds\":2}]"
+        },
+        "answers": {
+          "0:best": "scoop",
+          "1:best": "tweezers"
+        },
+        "history": [
+          {
+            "tool": "tweezers",
+            "program": "[{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_on_for\",\"seconds\":2}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "tool": "tweezers",
+          "program": "[{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_on_for\",\"seconds\":2}]"
+        },
+        "answers": {
+          "0:best": "scoop",
+          "1:best": "scoop"
+        },
+        "history": [
+          {
+            "tool": "tweezers",
+            "program": "[{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_on_for\",\"seconds\":2}]"
+          }
+        ],
+        "why": {
+          "ru": "Крупное семечко из совка выпадает.",
+          "kk": "Ірі дән қалақтан түседі.",
+          "en": "A big seed falls out of the scoop."
+        }
+      },
+      "skill": "strategy"
+    }
+  ]
+}

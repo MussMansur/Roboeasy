@@ -1,0 +1,312 @@
+{
+  "id": "s7-03",
+  "track": "spike-lab-s7",
+  "unit": "spike-lab-s7-explore",
+  "minutes": 13,
+  "practiceMinutes": 15,
+  "skills": [
+    "sensor-force",
+    "calibration"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Составить шкалу в ньютонах",
+    "kk": "Ньютонмен шкала құру",
+    "en": "Build a scale in newtons"
+  },
+  "goal": {
+    "ru": "По известному грузу найти, сколько единиц датчика приходится на 1 Н (±0,4).",
+    "kk": "Белгілі жүк бойынша 1 Н-ға датчиктің неше бірлігі келетінін табу (±0,4).",
+    "en": "From a known load, find how many sensor units make 1 N (±0.4)."
+  },
+  "summary": {
+    "ru": "Чувствительность = (показание − ноль) / F. Потом F = (показание − ноль) / чувствительность.",
+    "kk": "Сезімталдық = (көрсеткіш − нөл) / F. Сосын F = (көрсеткіш − нөл) / сезімталдық.",
+    "en": "Sensitivity = (reading − zero) / F. Then F = (reading − zero) / sensitivity."
+  },
+  "steps": [
+    {
+      "id": "scale",
+      "type": "theory",
+      "title": {
+        "ru": "Шкала по эталону",
+        "kk": "Эталон бойынша шкала",
+        "en": "A scale from a reference"
+      },
+      "body": {
+        "ru": "Датчик может «врать» не только нулём, но и **наклоном**: на 1 Н он даёт не ровно 10 единиц.\n\nЧувствительность **s = (показание − ноль) / F**, единицы на ньютон.\n\nПример: груз 200 г, F = 1,96 Н. Ноль 0, с грузом 23 → s = 23 / 1,96 = 11,7 ед./Н.",
+        "kk": "Датчик тек нөлмен емес, **көлбеумен** де «өтірік» айтуы мүмкін: 1 Н-ға ол дәл 10 бірлік бермейді.\n\nСезімталдық **s = (көрсеткіш − нөл) / F**, ньютонға бірлік.\n\nМысал: жүк 200 г, F = 1,96 Н. Нөл 0, жүкпен 23 → s = 23 / 1,96 = 11,7 бірл./Н.",
+        "en": "A sensor can be off not only at zero but in **slope**: it does not give exactly 10 units per newton.\n\nSensitivity **s = (reading − zero) / F**, units per newton.\n\nExample: a 200 g load, F = 1.96 N. Zero 0, loaded 23 → s = 23 / 1.96 = 11.7 units/N."
+      }
+    },
+    {
+      "id": "predict",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Прогноз: эталон 1,96 Н дал прибавку 22 единицы. Датчик…",
+        "kk": "Болжам: 1,96 Н эталон 22 бірлік қосты. Датчик…",
+        "en": "Prediction: the 1.96 N reference added 22 units. The sensor…"
+      },
+      "options": [
+        {
+          "ru": "завышает",
+          "kk": "асырып көрсетеді",
+          "en": "reads high"
+        },
+        {
+          "ru": "точный",
+          "kk": "дәл",
+          "en": "is exact"
+        },
+        {
+          "ru": "занижает",
+          "kk": "кемітіп көрсетеді",
+          "en": "reads low"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Точный дал бы 19,6.",
+        "kk": "Дәл датчик 19,6 берер еді.",
+        "en": "An exact one would give 19.6."
+      },
+      "skill": "calibration"
+    },
+    {
+      "type": "lab",
+      "id": "sens",
+      "mode": "experiment",
+      "title": {
+        "ru": "Чувствительность",
+        "kk": "Сезімталдық",
+        "en": "Sensitivity"
+      },
+      "task": {
+        "ru": "Через 1,5 с ставят эталон 200 г (1,96 Н). Найди, сколько единиц датчика приходится на 1 Н.",
+        "kk": "1,5 с кейін 200 г (1,96 Н) эталон қойылады. 1 Н-ға датчиктің неше бірлігі келетінін тап.",
+        "en": "After 1.5 s a 200 g (1.96 N) reference goes on. Find the sensor units per 1 N."
+      },
+      "scene": {
+        "kind": "grip",
+        "mode": "scale",
+        "duration": 3,
+        "loads": [
+          [
+            1.5,
+            200
+          ]
+        ],
+        "sensor": {
+          "gain": 1.15,
+          "offset": 0.3,
+          "noise": 0.01
+        }
+      },
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    zero = force_sensor.force(port.B)\n    while True:\n        light_matrix.write(str(force_sensor.force(port.B) - zero))\n        await runloop.sleep_ms(100)\n\nrunloop.run(main())\n"
+      },
+      "answers": [
+        {
+          "key": "s",
+          "kind": "number",
+          "label": {
+            "ru": "Единиц на 1 Н",
+            "kk": "1 Н-ға бірлік",
+            "en": "Units per 1 N"
+          },
+          "unit": ""
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "s",
+          "truth": "perN",
+          "tol": 0.4
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Экран уже показывает прибавку без нуля.",
+          "kk": "Экран қосымшаны нөлсіз көрсетіп тұр.",
+          "en": "The screen already shows the rise above zero."
+        },
+        {
+          "ru": "Раздели прибавку на 1,96.",
+          "kk": "Қосымшаны 1,96-ға бөл.",
+          "en": "Divide the rise by 1.96."
+        },
+        {
+          "ru": "Получится больше 10.",
+          "kk": "10-нан көп шығады.",
+          "en": "It comes out above 10."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    zero = force_sensor.force(port.B)\n    while True:\n        light_matrix.write(str(force_sensor.force(port.B) - zero))\n        await runloop.sleep_ms(100)\n\nrunloop.run(main())\n"
+        },
+        "answers": {
+          "0:s": 11.5
+        },
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    zero = force_sensor.force(port.B)\n    while True:\n        light_matrix.write(str(force_sensor.force(port.B) - zero))\n        await runloop.sleep_ms(100)\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    zero = force_sensor.force(port.B)\n    while True:\n        light_matrix.write(str(force_sensor.force(port.B) - zero))\n        await runloop.sleep_ms(100)\n\nrunloop.run(main())\n"
+        },
+        "answers": {
+          "0:s": 10
+        },
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    zero = force_sensor.force(port.B)\n    while True:\n        light_matrix.write(str(force_sensor.force(port.B) - zero))\n        await runloop.sleep_ms(100)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Взято паспортное 10, без опыта.",
+          "kk": "Тәжірибесіз паспорттағы 10 алынды.",
+          "en": "The nominal 10 was taken without testing."
+        }
+      },
+      "skill": "calibration"
+    },
+    {
+      "type": "lab",
+      "id": "sens2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Два датчика",
+        "kk": "Екі датчик",
+        "en": "Two sensors"
+      },
+      "task": {
+        "ru": "Найди чувствительность каждого датчика.",
+        "kk": "Әр датчиктің сезімталдығын тап.",
+        "en": "Find each sensor’s sensitivity."
+      },
+      "scene": {
+        "kind": "grip",
+        "mode": "scale",
+        "duration": 3,
+        "loads": [
+          [
+            1.5,
+            200
+          ]
+        ]
+      },
+      "variants": [
+        {
+          "sensor": {
+            "gain": 1.15,
+            "offset": 0.3,
+            "noise": 0.01
+          }
+        },
+        {
+          "sensor": {
+            "gain": 0.88,
+            "offset": 0.5,
+            "noise": 0.01
+          }
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Датчик 1",
+          "kk": "1-датчик",
+          "en": "Sensor 1"
+        },
+        {
+          "ru": "Датчик 2",
+          "kk": "2-датчик",
+          "en": "Sensor 2"
+        }
+      ],
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    zero = force_sensor.force(port.B)\n    while True:\n        light_matrix.write(str(force_sensor.force(port.B) - zero))\n        await runloop.sleep_ms(100)\n\nrunloop.run(main())\n"
+      },
+      "answers": [
+        {
+          "key": "s",
+          "kind": "number",
+          "label": {
+            "ru": "Единиц на 1 Н",
+            "kk": "1 Н-ға бірлік",
+            "en": "Units per 1 N"
+          },
+          "unit": ""
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "s",
+          "truth": "perN",
+          "tol": 0.4
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Второй занижает.",
+          "kk": "Екіншісі кемітеді.",
+          "en": "The second reads low."
+        },
+        {
+          "ru": "s = прибавка / 1,96.",
+          "kk": "s = қосымша / 1,96.",
+          "en": "s = rise / 1.96."
+        },
+        {
+          "ru": "Ответы разные.",
+          "kk": "Жауаптар әртүрлі.",
+          "en": "The answers differ."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    zero = force_sensor.force(port.B)\n    while True:\n        light_matrix.write(str(force_sensor.force(port.B) - zero))\n        await runloop.sleep_ms(100)\n\nrunloop.run(main())\n"
+        },
+        "answers": {
+          "0:s": 11.5,
+          "1:s": 8.8
+        },
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    zero = force_sensor.force(port.B)\n    while True:\n        light_matrix.write(str(force_sensor.force(port.B) - zero))\n        await runloop.sleep_ms(100)\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    zero = force_sensor.force(port.B)\n    while True:\n        light_matrix.write(str(force_sensor.force(port.B) - zero))\n        await runloop.sleep_ms(100)\n\nrunloop.run(main())\n"
+        },
+        "answers": {
+          "0:s": 11.5,
+          "1:s": 11.5
+        },
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    zero = force_sensor.force(port.B)\n    while True:\n        light_matrix.write(str(force_sensor.force(port.B) - zero))\n        await runloop.sleep_ms(100)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Одна шкала на разные датчики.",
+          "kk": "Әртүрлі датчиктерге бір шкала.",
+          "en": "One scale for different sensors."
+        }
+      },
+      "skill": "calibration"
+    }
+  ]
+}

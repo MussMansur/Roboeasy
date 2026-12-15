@@ -1,0 +1,329 @@
+{
+  "id": "s6-12",
+  "track": "spike-lab-s6",
+  "unit": "spike-lab-s6-apply",
+  "minutes": 15,
+  "practiceMinutes": 25,
+  "skills": [
+    "sensor-distance",
+    "python",
+    "strategy"
+  ],
+  "kit": true,
+  "title": {
+    "ru": "Проект «Сканер проходов»",
+    "kk": "«Өткел сканері» жобасы",
+    "en": "Project “Gap scanner”"
+  },
+  "goal": {
+    "ru": "Робот сам выбирает проход и проезжает без касаний в трёх залах.",
+    "kk": "Робот өткелді өзі таңдап, үш залда тиіспей өтеді.",
+    "en": "The robot picks a gap itself and drives through without touching in three halls."
+  },
+  "summary": {
+    "ru": "Решение по ширине свободного сектора, а не по одному дальнему лучу, проверено пробным проездом.",
+    "kk": "Бір алыс сәуле бойынша емес, бос сектордың ені бойынша шешім сынақ жүрісімен тексерілді.",
+    "en": "A decision by free-sector width, not one far ray, checked by a trial drive."
+  },
+  "steps": [
+    {
+      "id": "brief",
+      "type": "theory",
+      "title": {
+        "ru": "Задание проекта",
+        "kk": "Жоба тапсырмасы",
+        "en": "The brief"
+      },
+      "body": {
+        "ru": "Робот стоит перед стеной из трёх проходов. Программа:\n1. Сканирует от −90° до 90° шагами по 5°, ждёт свежий импульс на каждом шаге.\n2. Ищет самую длинную серию свободных лучей (−1 или дальше 70 см).\n3. Поворачивает робота на середину серии: колёса проходят 2° на 1° поворота.\n4. Едет вперёд.\n\nПроверка: три зала, касаний нет.",
+        "kk": "Робот үш өткелі бар қабырғаның алдында тұр. Бағдарлама:\n1. −90°-тан 90°-қа дейін 5°-тық қадаммен сканерлейді, әр қадамда жаңа импульсті күтеді.\n2. Бос сәулелердің (−1 немесе 70 см-ден алыс) ең ұзын сериясын іздейді.\n3. Роботты серияның ортасына бұрады: 1° бұрылысқа доңғалақтар 2° өтеді.\n4. Алға жүреді.\n\nТексеру: үш зал, тиісу жоқ.",
+        "en": "The robot faces a wall with three gaps. The program:\n1. Scans −90° to 90° in 5° steps, waiting for a fresh ping at each.\n2. Finds the longest run of free rays (−1 or beyond 70 cm).\n3. Turns the robot to the middle of the run: wheels travel 2° per 1° of turn.\n4. Drives forward.\n\nCheck: three halls, no touching."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "scanner",
+      "mode": "project",
+      "title": {
+        "ru": "Сканер проходов",
+        "kk": "Өткел сканері",
+        "en": "Gap scanner"
+      },
+      "task": {
+        "ru": "Сейчас робот едет туда, где луч дальше всего. Перепиши выбор на самый широкий свободный сектор и объясни, почему так надёжнее.",
+        "kk": "Қазір робот сәуле ең алыс жерге жүреді. Таңдауды ең кең бос секторға қайта жаз және неге бұл сенімдірек екенін түсіндір.",
+        "en": "Now the robot drives where the ray is farthest. Rewrite the choice to the widest free sector and explain why that is safer."
+      },
+      "scene": {
+        "kind": "sonar",
+        "program": true,
+        "drive": true,
+        "start": -90,
+        "fence": {
+          "d": 500,
+          "back": 1200,
+          "openings": [
+            {
+              "a": -40,
+              "w": 320,
+              "label": "A"
+            },
+            {
+              "a": 0,
+              "w": 170,
+              "label": "B",
+              "back": 1900
+            },
+            {
+              "a": 40,
+              "w": 240,
+              "label": "C"
+            }
+          ]
+        },
+        "goalR": 700,
+        "duration": 14
+      },
+      "variants": [
+        {
+          "fence": {
+            "d": 500,
+            "back": 1200,
+            "openings": [
+              {
+                "a": -40,
+                "w": 320,
+                "label": "A"
+              },
+              {
+                "a": 0,
+                "w": 170,
+                "label": "B",
+                "back": 1900
+              },
+              {
+                "a": 40,
+                "w": 240,
+                "label": "C"
+              }
+            ]
+          }
+        },
+        {
+          "fence": {
+            "d": 500,
+            "back": 1200,
+            "openings": [
+              {
+                "a": -45,
+                "w": 160,
+                "label": "A",
+                "back": 1900
+              },
+              {
+                "a": 10,
+                "w": 300,
+                "label": "B"
+              },
+              {
+                "a": 50,
+                "w": 180,
+                "label": "C"
+              }
+            ]
+          }
+        },
+        {
+          "fence": {
+            "d": 500,
+            "back": 1200,
+            "openings": [
+              {
+                "a": -20,
+                "w": 150,
+                "label": "A",
+                "back": 1900
+              },
+              {
+                "a": 25,
+                "w": 340,
+                "label": "B"
+              },
+              {
+                "a": 70,
+                "w": 150,
+                "label": "C"
+              }
+            ]
+          }
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Зал 1",
+          "kk": "1-зал",
+          "en": "Hall 1"
+        },
+        {
+          "ru": "Зал 2",
+          "kk": "2-зал",
+          "en": "Hall 2"
+        },
+        {
+          "ru": "Зал 3",
+          "kk": "3-зал",
+          "en": "Hall 3"
+        }
+      ],
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport distance_sensor\nimport motor\nimport motor_pair\nimport runloop\n\nasync def turn(deg):\n    # колея 112 мм, колесо 56 мм: на 1° робота колёса проходят 2°\n    if deg > 0:\n        await motor_pair.move_for_degrees(motor_pair.PAIR_1, 2 * deg, 100, velocity=200)\n    if deg < 0:\n        await motor_pair.move_for_degrees(motor_pair.PAIR_1, -2 * deg, -100, velocity=200)\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    a = -90\n    run_start = 0\n    run_len = 0\n    best_len = 0\n    best_a = 0\n    far_d = 0\n    far_a = 0\n    while a <= 90:\n        await runloop.sleep_ms(80)\n        d = distance_sensor.distance(port.F)\n        if d == -1:\n            d = 3000\n        if d > far_d:\n            far_d = d\n            far_a = a\n        best_a = far_a\n        if a < 90:\n            await motor.run_for_degrees(port.A, 5, 400)\n        a = a + 5\n    light_matrix.write(str(round(best_a)))\n    await motor.run_for_degrees(port.A, -90, 400)\n    await turn(best_a)\n    await motor_pair.move_for_degrees(motor_pair.PAIR_1, 1600, 0, velocity=400)\n\nrunloop.run(main())\n"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "passed",
+          "eq": true,
+          "fail": {
+            "ru": "Робот не проехал через проход.",
+            "kk": "Робот өткелден өтпеді.",
+            "en": "The robot did not get through."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "crashed",
+          "eq": false,
+          "fail": {
+            "ru": "Робот задел стену.",
+            "kk": "Робот қабырғаға тиді.",
+            "en": "The robot touched the wall."
+          }
+        },
+        {
+          "type": "explain",
+          "minWords": 12
+        },
+        {
+          "type": "noError"
+        }
+      ],
+      "explain": {
+        "prompt": {
+          "ru": "Почему самый дальний луч — плохой выбор и как ширина корпуса влияет на решение?",
+          "kk": "Неге ең алыс сәуле — жаман таңдау және корпус ені шешімге қалай әсер етеді?",
+          "en": "Why is the farthest ray a bad choice and how does body width affect the decision?"
+        },
+        "rubric": [
+          {
+            "ru": "Дальность не говорит о ширине",
+            "kk": "Қашықтық ен туралы айтпайды",
+            "en": "Range says nothing about width"
+          },
+          {
+            "ru": "Корпус 16 см плюс запас",
+            "kk": "16 см корпус пен қор",
+            "en": "A 16 cm body plus margin"
+          },
+          {
+            "ru": "Серия свободных лучей = ширина сектора",
+            "kk": "Бос сәулелер сериясы = сектор ені",
+            "en": "A run of free rays = sector width"
+          }
+        ]
+      },
+      "hints": [
+        {
+          "ru": "Посмотри, куда поворачивает робот и где он касается.",
+          "kk": "Робот қайда бұрылатынын және қайда тиетінін қара.",
+          "en": "See where the robot turns and where it touches."
+        },
+        {
+          "ru": "Считай подряд идущие свободные лучи: run_len.",
+          "kk": "Қатар келетін бос сәулелерді сана: run_len.",
+          "en": "Count free rays in a row: run_len."
+        },
+        {
+          "ru": "Центр серии: run_start + (run_len − 1)·5/2.",
+          "kk": "Серия ортасы: run_start + (run_len − 1)·5/2.",
+          "en": "Run centre: run_start + (run_len − 1)·5/2."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport distance_sensor\nimport motor\nimport motor_pair\nimport runloop\n\nasync def turn(deg):\n    # колея 112 мм, колесо 56 мм: на 1° робота колёса проходят 2°\n    if deg > 0:\n        await motor_pair.move_for_degrees(motor_pair.PAIR_1, 2 * deg, 100, velocity=200)\n    if deg < 0:\n        await motor_pair.move_for_degrees(motor_pair.PAIR_1, -2 * deg, -100, velocity=200)\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    a = -90\n    run_start = 0\n    run_len = 0\n    best_len = 0\n    best_a = 0\n    far_d = 0\n    far_a = 0\n    while a <= 90:\n        await runloop.sleep_ms(80)\n        d = distance_sensor.distance(port.F)\n        if d == -1:\n            d = 3000\n        if d > 700:\n            if run_len == 0:\n                run_start = a\n            run_len = run_len + 1\n            if run_len > best_len:\n                best_len = run_len\n                best_a = run_start + (run_len - 1) * 5 / 2\n        else:\n            run_len = 0\n        if a < 90:\n            await motor.run_for_degrees(port.A, 5, 400)\n        a = a + 5\n    light_matrix.write(str(round(best_a)))\n    await motor.run_for_degrees(port.A, -90, 400)\n    await turn(best_a)\n    await motor_pair.move_for_degrees(motor_pair.PAIR_1, 1600, 0, velocity=400)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport distance_sensor\nimport motor\nimport motor_pair\nimport runloop\n\nasync def turn(deg):\n    # колея 112 мм, колесо 56 мм: на 1° робота колёса проходят 2°\n    if deg > 0:\n        await motor_pair.move_for_degrees(motor_pair.PAIR_1, 2 * deg, 100, velocity=200)\n    if deg < 0:\n        await motor_pair.move_for_degrees(motor_pair.PAIR_1, -2 * deg, -100, velocity=200)\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    a = -90\n    run_start = 0\n    run_len = 0\n    best_len = 0\n    best_a = 0\n    far_d = 0\n    far_a = 0\n    while a <= 90:\n        await runloop.sleep_ms(80)\n        d = distance_sensor.distance(port.F)\n        if d == -1:\n            d = 3000\n        if d > 700:\n            if run_len == 0:\n                run_start = a\n            run_len = run_len + 1\n            if run_len > best_len:\n                best_len = run_len\n                best_a = run_start + (run_len - 1) * 5 / 2\n        else:\n            run_len = 0\n        if a < 90:\n            await motor.run_for_degrees(port.A, 5, 400)\n        a = a + 5\n    light_matrix.write(str(round(best_a)))\n    await motor.run_for_degrees(port.A, -90, 400)\n    await turn(best_a)\n    await motor_pair.move_for_degrees(motor_pair.PAIR_1, 1600, 0, velocity=400)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "explain": "Самый дальний луч проходит в узкую щель, а корпус 16 см с запасом туда не пройдёт. Ширину прохода показывает серия свободных лучей подряд, поэтому выбираю середину самой длинной серии."
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport distance_sensor\nimport motor\nimport motor_pair\nimport runloop\n\nasync def turn(deg):\n    # колея 112 мм, колесо 56 мм: на 1° робота колёса проходят 2°\n    if deg > 0:\n        await motor_pair.move_for_degrees(motor_pair.PAIR_1, 2 * deg, 100, velocity=200)\n    if deg < 0:\n        await motor_pair.move_for_degrees(motor_pair.PAIR_1, -2 * deg, -100, velocity=200)\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    a = -90\n    run_start = 0\n    run_len = 0\n    best_len = 0\n    best_a = 0\n    far_d = 0\n    far_a = 0\n    while a <= 90:\n        await runloop.sleep_ms(80)\n        d = distance_sensor.distance(port.F)\n        if d == -1:\n            d = 3000\n        if d > far_d:\n            far_d = d\n            far_a = a\n        best_a = far_a\n        if a < 90:\n            await motor.run_for_degrees(port.A, 5, 400)\n        a = a + 5\n    light_matrix.write(str(round(best_a)))\n    await motor.run_for_degrees(port.A, -90, 400)\n    await turn(best_a)\n    await motor_pair.move_for_degrees(motor_pair.PAIR_1, 1600, 0, velocity=400)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport distance_sensor\nimport motor\nimport motor_pair\nimport runloop\n\nasync def turn(deg):\n    # колея 112 мм, колесо 56 мм: на 1° робота колёса проходят 2°\n    if deg > 0:\n        await motor_pair.move_for_degrees(motor_pair.PAIR_1, 2 * deg, 100, velocity=200)\n    if deg < 0:\n        await motor_pair.move_for_degrees(motor_pair.PAIR_1, -2 * deg, -100, velocity=200)\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    a = -90\n    run_start = 0\n    run_len = 0\n    best_len = 0\n    best_a = 0\n    far_d = 0\n    far_a = 0\n    while a <= 90:\n        await runloop.sleep_ms(80)\n        d = distance_sensor.distance(port.F)\n        if d == -1:\n            d = 3000\n        if d > far_d:\n            far_d = d\n            far_a = a\n        best_a = far_a\n        if a < 90:\n            await motor.run_for_degrees(port.A, 5, 400)\n        a = a + 5\n    light_matrix.write(str(round(best_a)))\n    await motor.run_for_degrees(port.A, -90, 400)\n    await turn(best_a)\n    await motor_pair.move_for_degrees(motor_pair.PAIR_1, 1600, 0, velocity=400)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "explain": "Робот едет туда, где дальше, потому что там больше места и стена далеко.",
+        "why": {
+          "ru": "Самый дальний луч ведёт в щель уже корпуса.",
+          "kk": "Ең алыс сәуле корпустан тар саңылауға апарады.",
+          "en": "The farthest ray leads into a slit narrower than the body."
+        }
+      },
+      "skill": "strategy",
+      "predict": {
+        "label": {
+          "ru": "Какой угол выберет стартовая программа?",
+          "kk": "Бастапқы бағдарлама қандай бұрышты таңдайды?",
+          "en": "Which angle will the starting program choose?"
+        },
+        "compare": "shownNum",
+        "unit": "deg"
+      }
+    },
+    {
+      "id": "reflect",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Что ещё сделает выбор прохода надёжнее на реальном поле?",
+        "kk": "Нақты алаңда өткел таңдауды тағы не сенімдірек етеді?",
+        "en": "What else makes the gap choice more reliable on a real field?"
+      },
+      "options": [
+        {
+          "ru": "повторить обзор ближе к проходу перед въездом",
+          "kk": "кірер алдында өткелге жақынырақ шолуды қайталау",
+          "en": "repeat the scan closer to the gap before entering"
+        },
+        {
+          "ru": "ехать быстрее, чтобы меньше задевать",
+          "kk": "аз тию үшін жылдамырақ жүру",
+          "en": "drive faster to touch less"
+        },
+        {
+          "ru": "убрать задержку между шагами",
+          "kk": "қадамдар арасындағы кідірісті алып тастау",
+          "en": "remove the wait between steps"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Ближе конус уже, края видны точнее.",
+        "kk": "Жақында конус тар, шеттер дәлірек көрінеді.",
+        "en": "Closer, the cone is narrower and edges are sharper."
+      },
+      "skill": "strategy"
+    }
+  ]
+}

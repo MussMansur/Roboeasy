@@ -1,0 +1,371 @@
+{
+  "id": "s6-11",
+  "track": "spike-lab-s6",
+  "unit": "spike-lab-s6-apply",
+  "minutes": 13,
+  "practiceMinutes": 16,
+  "skills": [
+    "sensor-distance",
+    "strategy"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Учесть ширину корпуса при выборе прохода",
+    "kk": "Өткел таңдағанда корпус енін ескеру",
+    "en": "Account for body width when choosing a gap"
+  },
+  "goal": {
+    "ru": "Выбрать проход, в который робот 16 см проходит с запасом 2 см с каждой стороны, в трёх залах.",
+    "kk": "16 см робот әр жағынан 2 см қормен өтетін өткелді үш залда таңдау.",
+    "en": "Choose a gap a 16 cm robot fits with 2 cm to spare on each side, in three halls."
+  },
+  "summary": {
+    "ru": "Проход годится, если его ширина ≥ корпус + 2·запас = 20 см. Видимый проход уже настоящего на 2·8°.",
+    "kk": "Өткел жарайды, егер оның ені ≥ корпус + 2·қор = 20 см. Көрінетін өткел нақтыдан 2·8°-қа тар.",
+    "en": "A gap fits if its width ≥ body + 2·margin = 20 cm. The apparent gap is 2·8° narrower than the real one."
+  },
+  "steps": [
+    {
+      "id": "body",
+      "type": "theory",
+      "title": {
+        "ru": "Робот не точка",
+        "kk": "Робот нүкте емес",
+        "en": "A robot is not a dot"
+      },
+      "body": {
+        "ru": "Проход виден как ряд «пустых» лучей. Конус съедает по 8° с каждого края: **настоящий угол = видимый + 16°**.\n\nШирина прохода на расстоянии d: **w = 2·d·tg(Δ/2)**.\n\nПример: видимо 21°, d = 500 мм → Δ = 37° → w = 2 · 500 · tg 18,5° = 335 мм ≥ 200 мм — проходит.\n\nЩель: видимо 4° → Δ = 20° → w = 176 мм < 200 мм — нельзя, хотя луч там самый дальний.",
+        "kk": "Өткел «бос» сәулелер қатары ретінде көрінеді. Конус әр шеттен 8° жейді: **нақты бұрыш = көрінетін + 16°**.\n\nd қашықтықтағы өткел ені: **w = 2·d·tg(Δ/2)**.\n\nМысал: көрінетіні 21°, d = 500 мм → Δ = 37° → w = 2 · 500 · tg 18,5° = 335 мм ≥ 200 мм — өтеді.\n\nСаңылау: көрінетіні 4° → Δ = 20° → w = 176 мм < 200 мм — болмайды, сәуле ол жерде ең алыс болса да.",
+        "en": "A gap shows as a row of “empty” rays. The cone eats 8° off each edge: **true angle = apparent + 16°**.\n\nGap width at distance d: **w = 2·d·tan(Δ/2)**.\n\nExample: apparent 21°, d = 500 mm → Δ = 37° → w = 2 · 500 · tan 18.5° = 335 mm ≥ 200 mm — it fits.\n\nA slit: apparent 4° → Δ = 20° → w = 176 mm < 200 mm — no, though its ray is the farthest."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "fit",
+      "mode": "experiment",
+      "title": {
+        "ru": "Какой проход",
+        "kk": "Қай өткел",
+        "en": "Which gap"
+      },
+      "task": {
+        "ru": "Запусти обзор. Выбери проход, куда робот 16 см пройдёт с запасом 2 см с каждой стороны.",
+        "kk": "Шолуды іске қос. 16 см робот әр жағынан 2 см қормен өтетін өткелді таңда.",
+        "en": "Run the scan. Choose the gap a 16 cm robot passes with 2 cm on each side."
+      },
+      "scene": {
+        "kind": "sonar",
+        "fence": {
+          "d": 500,
+          "back": 1200,
+          "openings": [
+            {
+              "a": -40,
+              "w": 320,
+              "label": "A"
+            },
+            {
+              "a": 0,
+              "w": 170,
+              "label": "B",
+              "back": 1900
+            },
+            {
+              "a": 40,
+              "w": 240,
+              "label": "C"
+            }
+          ]
+        },
+        "auto": {
+          "from": -90,
+          "to": 90,
+          "step": 5,
+          "speed": 120
+        },
+        "duration": 20
+      },
+      "answers": [
+        {
+          "key": "gap",
+          "kind": "choice",
+          "label": {
+            "ru": "Проход",
+            "kk": "Өткел",
+            "en": "Gap"
+          },
+          "options": [
+            {
+              "value": "A",
+              "label": {
+                "ru": "проход A",
+                "kk": "A өткел",
+                "en": "gap A"
+              }
+            },
+            {
+              "value": "B",
+              "label": {
+                "ru": "проход B",
+                "kk": "B өткел",
+                "en": "gap B"
+              }
+            },
+            {
+              "value": "C",
+              "label": {
+                "ru": "проход C",
+                "kk": "C өткел",
+                "en": "gap C"
+              }
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "gap",
+          "truth": "passable"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Измерь видимую ширину каждого прохода в градусах.",
+          "kk": "Әр өткелдің көрінетін енін градуспен өлше.",
+          "en": "Measure each gap’s apparent width in degrees."
+        },
+        {
+          "ru": "Прибавь 16° и переведи в миллиметры.",
+          "kk": "16° қосып, миллиметрге айналдыр.",
+          "en": "Add 16° and convert to millimetres."
+        },
+        {
+          "ru": "Нужно не меньше 200 мм.",
+          "kk": "Кемінде 200 мм керек.",
+          "en": "You need at least 200 mm."
+        }
+      ],
+      "reference": {
+        "config": {},
+        "answers": {
+          "0:gap": "A"
+        },
+        "history": [
+          {}
+        ]
+      },
+      "wrong": {
+        "config": {},
+        "answers": {
+          "0:gap": "B"
+        },
+        "history": [
+          {}
+        ],
+        "why": {
+          "ru": "Выбрана щель с самым дальним лучом — корпус туда не пройдёт.",
+          "kk": "Ең алыс сәулесі бар саңылау таңдалған — корпус оған сыймайды.",
+          "en": "The slit with the farthest ray — the body will not fit."
+        }
+      },
+      "skill": "strategy"
+    },
+    {
+      "type": "lab",
+      "id": "fit2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Ещё два зала",
+        "kk": "Тағы екі зал",
+        "en": "Two more halls"
+      },
+      "task": {
+        "ru": "Тот же выбор в двух других залах.",
+        "kk": "Басқа екі залда сол таңдау.",
+        "en": "The same choice in two other halls."
+      },
+      "scene": {
+        "kind": "sonar",
+        "fence": {
+          "d": 500,
+          "back": 1200,
+          "openings": [
+            {
+              "a": -45,
+              "w": 160,
+              "label": "A",
+              "back": 1900
+            },
+            {
+              "a": 10,
+              "w": 300,
+              "label": "B"
+            },
+            {
+              "a": 50,
+              "w": 180,
+              "label": "C"
+            }
+          ]
+        },
+        "auto": {
+          "from": -90,
+          "to": 90,
+          "step": 5,
+          "speed": 120
+        },
+        "duration": 20
+      },
+      "variants": [
+        {
+          "fence": {
+            "d": 500,
+            "back": 1200,
+            "openings": [
+              {
+                "a": -45,
+                "w": 160,
+                "label": "A",
+                "back": 1900
+              },
+              {
+                "a": 10,
+                "w": 300,
+                "label": "B"
+              },
+              {
+                "a": 50,
+                "w": 180,
+                "label": "C"
+              }
+            ]
+          }
+        },
+        {
+          "fence": {
+            "d": 500,
+            "back": 1200,
+            "openings": [
+              {
+                "a": -20,
+                "w": 150,
+                "label": "A",
+                "back": 1900
+              },
+              {
+                "a": 25,
+                "w": 340,
+                "label": "B"
+              },
+              {
+                "a": 70,
+                "w": 150,
+                "label": "C"
+              }
+            ]
+          }
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Зал 1",
+          "kk": "1-зал",
+          "en": "Hall 1"
+        },
+        {
+          "ru": "Зал 2",
+          "kk": "2-зал",
+          "en": "Hall 2"
+        }
+      ],
+      "answers": [
+        {
+          "key": "gap",
+          "kind": "choice",
+          "label": {
+            "ru": "Проход",
+            "kk": "Өткел",
+            "en": "Gap"
+          },
+          "options": [
+            {
+              "value": "A",
+              "label": {
+                "ru": "проход A",
+                "kk": "A өткел",
+                "en": "gap A"
+              }
+            },
+            {
+              "value": "B",
+              "label": {
+                "ru": "проход B",
+                "kk": "B өткел",
+                "en": "gap B"
+              }
+            },
+            {
+              "value": "C",
+              "label": {
+                "ru": "проход C",
+                "kk": "C өткел",
+                "en": "gap C"
+              }
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "gap",
+          "truth": "passable"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Буквы проходов слева направо.",
+          "kk": "Өткел әріптері солдан оңға.",
+          "en": "Gap letters run left to right."
+        },
+        {
+          "ru": "Проверь все три прохода.",
+          "kk": "Үш өткелді де тексер.",
+          "en": "Check all three gaps."
+        },
+        {
+          "ru": "Залы разные.",
+          "kk": "Залдар әртүрлі.",
+          "en": "The halls differ."
+        }
+      ],
+      "reference": {
+        "config": {},
+        "answers": {
+          "0:gap": "B",
+          "1:gap": "B"
+        },
+        "history": [
+          {}
+        ]
+      },
+      "wrong": {
+        "config": {},
+        "answers": {
+          "0:gap": "A",
+          "1:gap": "A"
+        },
+        "history": [
+          {}
+        ],
+        "why": {
+          "ru": "Снова выбран проход с самым дальним лучом.",
+          "kk": "Тағы ең алыс сәулесі бар өткел таңдалды.",
+          "en": "Again the gap with the farthest ray."
+        }
+      },
+      "skill": "strategy"
+    }
+  ]
+}

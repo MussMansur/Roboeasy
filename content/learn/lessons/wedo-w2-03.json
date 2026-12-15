@@ -1,0 +1,346 @@
+{
+  "id": "wedo-w2-03",
+  "track": "wedo-lab-w2",
+  "unit": "wedo-lab-w2-explore",
+  "minutes": 6,
+  "practiceMinutes": 12,
+  "skills": [
+    "sensor-motion"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Большая и маленькая",
+    "kk": "Үлкен және кішкентай",
+    "en": "Big and small"
+  },
+  "goal": {
+    "ru": "Найти дорожку, на которой датчик видит маленькую игрушку.",
+    "kk": "Датчик кішкентай ойыншықты көретін жолды табу.",
+    "en": "Find a lane where the sensor sees a small toy."
+  },
+  "summary": {
+    "ru": "Маленький предмет надо подносить ближе: он отражает меньше света.",
+    "kk": "Кішкентай затты жақынырақ әкелу керек: ол жарықты аз шағылыстырады.",
+    "en": "A small thing must come closer: it reflects less light."
+  },
+  "steps": [
+    {
+      "id": "small",
+      "type": "theory",
+      "title": {
+        "ru": "Маленьких видно хуже",
+        "kk": "Кішкентайлар нашар көрінеді",
+        "en": "Small ones are harder to see"
+      },
+      "body": {
+        "ru": "Датчик светит и ловит отражённый свет.\n\nБольшая игрушка отражает много — её видно издалека.\n\nМаленькая отражает мало. Ей нужно подойти **ближе**.",
+        "kk": "Датчик жарық шашып, шағылысқан жарықты ұстайды.\n\nҮлкен ойыншық көп шағылыстырады — алыстан көрінеді.\n\nКішкентайы аз шағылыстырады. Оған **жақынырақ** келу керек.",
+        "en": "The sensor shines light and catches what bounces back.\n\nA big toy bounces a lot — it is seen from far.\n\nA small one bounces little. It must come **closer**."
+      }
+    },
+    {
+      "id": "guess",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Кого датчик увидит дальше?",
+        "kk": "Датчик кімді алыстан көреді?",
+        "en": "Whom does the sensor see from farther away?"
+      },
+      "options": [
+        {
+          "ru": "большую коробку",
+          "kk": "үлкен қорапты",
+          "en": "a big box"
+        },
+        {
+          "ru": "маленький кубик",
+          "kk": "кішкентай текшені",
+          "en": "a small cube"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Большая коробка отражает больше света.",
+        "kk": "Үлкен қорап жарықты көбірек шағылыстырады.",
+        "en": "The big box bounces more light."
+      },
+      "skill": "sensor-motion"
+    },
+    {
+      "type": "lab",
+      "id": "small-toy",
+      "title": {
+        "ru": "Увидь кубик",
+        "kk": "Текшені көр",
+        "en": "See the cube"
+      },
+      "task": {
+        "ru": "Кубик узкий. Подвинь его дорожку так, чтобы счётчик показал 1.",
+        "kk": "Текше жіңішке. Санауыш 1 көрсететіндей оның жолын жылжыт.",
+        "en": "The cube is narrow. Move its lane so the counter shows 1."
+      },
+      "scene": {
+        "kind": "counter",
+        "toys": [
+          {
+            "w": 12,
+            "v": 120,
+            "at": 0.5
+          }
+        ]
+      },
+      "controls": [
+        {
+          "key": "lane",
+          "kind": "range",
+          "label": {
+            "ru": "Где едут игрушки",
+            "kk": "Ойыншықтар қайдан жүреді",
+            "en": "Where the toys go"
+          },
+          "min": 30,
+          "max": 150,
+          "step": 10,
+          "unit": "mm"
+        }
+      ],
+      "start": {
+        "lane": 90
+      },
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]",
+        "palette": [
+          "wait_motion",
+          "display_add",
+          "display",
+          "light",
+          "sound",
+          "wait",
+          "repeat"
+        ]
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "count",
+          "eq": 1,
+          "fail": {
+            "ru": "Кубик не посчитан.",
+            "kk": "Текше саналмады.",
+            "en": "The cube was not counted."
+          }
+        },
+        {
+          "type": "runs",
+          "key": "lane",
+          "min": 2
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сейчас кубик слишком далеко.",
+          "kk": "Қазір текше тым алыс.",
+          "en": "The cube is too far now."
+        },
+        {
+          "ru": "Двигай дорожку ближе к датчику.",
+          "kk": "Жолды датчикке жақындат.",
+          "en": "Move the lane closer to the sensor."
+        },
+        {
+          "ru": "Попробуй 40 мм.",
+          "kk": "40 мм байқап көр.",
+          "en": "Try 40 mm."
+        }
+      ],
+      "reference": {
+        "config": {
+          "lane": 40,
+          "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "lane": 90,
+            "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+          },
+          {
+            "lane": 40,
+            "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "lane": 80,
+          "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "lane": 90,
+            "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+          },
+          {
+            "lane": 80,
+            "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+          }
+        ],
+        "why": {
+          "ru": "Дорожка всё ещё слишком далеко для кубика.",
+          "kk": "Жол текше үшін әлі де тым алыс.",
+          "en": "The lane is still too far for the cube."
+        }
+      },
+      "skill": "sensor-motion"
+    },
+    {
+      "type": "lab",
+      "id": "both-sizes",
+      "mode": "transfer",
+      "title": {
+        "ru": "Одна дорожка для двух",
+        "kk": "Екеуіне бір жол",
+        "en": "One lane for both"
+      },
+      "task": {
+        "ru": "Найди дорожку, где видно и коробку, и кубик.",
+        "kk": "Қорап та, текше де көрінетін жолды тап.",
+        "en": "Find a lane where both the box and the cube are seen."
+      },
+      "scene": {
+        "kind": "counter",
+        "toys": [
+          {
+            "w": 60,
+            "v": 200,
+            "at": 0.5
+          }
+        ]
+      },
+      "variants": [
+        {
+          "toys": [
+            {
+              "w": 80,
+              "v": 200,
+              "at": 0.5
+            }
+          ]
+        },
+        {
+          "toys": [
+            {
+              "w": 12,
+              "v": 120,
+              "at": 0.5
+            }
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Коробка",
+          "kk": "Қорап",
+          "en": "Box"
+        },
+        {
+          "ru": "Кубик",
+          "kk": "Текше",
+          "en": "Cube"
+        }
+      ],
+      "controls": [
+        {
+          "key": "lane",
+          "kind": "range",
+          "label": {
+            "ru": "Где едут игрушки",
+            "kk": "Ойыншықтар қайдан жүреді",
+            "en": "Where the toys go"
+          },
+          "min": 30,
+          "max": 150,
+          "step": 10,
+          "unit": "mm"
+        }
+      ],
+      "start": {
+        "lane": 90
+      },
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]",
+        "palette": [
+          "wait_motion",
+          "display_add",
+          "display",
+          "light",
+          "sound",
+          "wait",
+          "repeat"
+        ]
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "count",
+          "eq": 1
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Коробку видно почти везде.",
+          "kk": "Қорап барлық жерде дерлік көрінеді.",
+          "en": "The box is seen almost anywhere."
+        },
+        {
+          "ru": "Подбирай дорожку под кубик.",
+          "kk": "Жолды текшеге қарай таңда.",
+          "en": "Choose the lane for the cube."
+        },
+        {
+          "ru": "Подойдёт 40 мм.",
+          "kk": "40 мм сай келеді.",
+          "en": "40 mm works."
+        }
+      ],
+      "reference": {
+        "config": {
+          "lane": 40,
+          "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "lane": 40,
+            "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "lane": 90,
+          "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "lane": 90,
+            "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+          }
+        ],
+        "why": {
+          "ru": "Коробку видно, кубик — нет.",
+          "kk": "Қорап көрінеді, текше — жоқ.",
+          "en": "The box is seen, the cube is not."
+        }
+      },
+      "skill": "sensor-motion"
+    }
+  ]
+}

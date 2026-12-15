@@ -1,0 +1,294 @@
+{
+  "id": "s9-04",
+  "track": "spike-lab-s9",
+  "unit": "spike-lab-s9-explore",
+  "minutes": 12,
+  "practiceMinutes": 15,
+  "skills": [
+    "python",
+    "functions"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Запустить две задачи через runloop",
+    "kk": "runloop арқылы екі тапсырманы іске қосу",
+    "en": "Run two tasks with runloop"
+  },
+  "goal": {
+    "ru": "Во время езды экран показывает расстояние (≥ 20 обновлений), остановка ≤ 60 мс.",
+    "kk": "Жүру кезінде экран қашықтықты көрсетеді (≥ 20 жаңарту), тоқтау ≤ 60 мс.",
+    "en": "While driving the screen shows the distance (≥ 20 updates), stop ≤ 60 ms."
+  },
+  "summary": {
+    "ru": "await screen(); await safety() — по очереди (вторая не начнётся). runloop.run(screen(), safety()) — вместе.",
+    "kk": "await screen(); await safety() — кезекпен (екіншісі басталмайды). runloop.run(screen(), safety()) — бірге.",
+    "en": "await screen(); await safety() run in turn (the second never starts). runloop.run(screen(), safety()) runs them together."
+  },
+  "steps": [
+    {
+      "id": "together",
+      "type": "theory",
+      "title": {
+        "ru": "Вместе, а не по очереди",
+        "kk": "Кезекпен емес, бірге",
+        "en": "Together, not in turn"
+      },
+      "body": {
+        "ru": "`await screen()` ждёт, пока screen() закончится. Но там вечный цикл — до safety() дело не дойдёт.\n\n`runloop.run(screen(), safety())` запускает обе: каждая работает до своего `await`, потом уступает другой.\n\nЭто кооперативная многозадачность: задачи **сами** отдают ход на `await`.",
+        "kk": "`await screen()` screen() аяқталғанша күтеді. Бірақ онда мәңгі цикл — safety()-ге кезек келмейді.\n\n`runloop.run(screen(), safety())` екеуін де қосады: әрқайсысы өз `await`-іне дейін жұмыс істеп, сосын екіншісіне жол береді.\n\nБұл кооперативті көптапсырмалық: тапсырмалар `await`-те кезекті **өздері** береді.",
+        "en": "`await screen()` waits until screen() finishes. But it is an endless loop — safety() never gets a turn.\n\n`runloop.run(screen(), safety())` starts both: each runs until its `await`, then yields to the other.\n\nThis is cooperative multitasking: tasks give up the turn **themselves** at `await`."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "two",
+      "title": {
+        "ru": "Экран и безопасность",
+        "kk": "Экран және қауіпсіздік",
+        "en": "Screen and safety"
+      },
+      "task": {
+        "ru": "Задачи запускаются по очереди, и робот даже не трогается. Запусти их вместе.",
+        "kk": "Тапсырмалар кезекпен қосылады, робот тіпті қозғалмайды. Оларды бірге қос.",
+        "en": "The tasks run in turn and the robot never starts. Run them together."
+      },
+      "scene": {
+        "kind": "tasks",
+        "obstacle": {
+          "x": 900
+        },
+        "duration": 7
+      },
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport motor_pair\nimport distance_sensor\nimport runloop\nimport time\n\nmotor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n\ndef read():\n    return distance_sensor.distance(port.D)\n\ndef decide(d):\n    if d >= 0 and d <= 200:\n        return \"STOP\"\n    return \"GO\"\n\nstopped = False\n\ndef act(cmd):\n    global stopped\n    if cmd == \"STOP\":\n        stopped = True\n    if stopped:\n        motor_pair.stop(motor_pair.PAIR_1)\n    else:\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n\nasync def screen():\n    while True:\n        light_matrix.write(str(read()))\n        await runloop.sleep_ms(100)\n\nasync def safety():\n    while True:\n        act(decide(read()))\n        await runloop.sleep_ms(20)\n\nasync def main():\n    await screen()\n    await safety()\n\nrunloop.run(main())\n"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "writesMoving",
+          "min": 20,
+          "fail": {
+            "ru": "Экран не обновлялся во время езды.",
+            "kk": "Жүру кезінде экран жаңармады.",
+            "en": "The screen did not update while driving."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "stopDelay",
+          "min": 0,
+          "max": 60
+        },
+        {
+          "type": "metric",
+          "metric": "crashed",
+          "eq": false
+        }
+      ],
+      "hints": [
+        {
+          "ru": "main() ждёт screen() вечно.",
+          "kk": "main() screen()-ді мәңгі күтеді.",
+          "en": "main() waits for screen() forever."
+        },
+        {
+          "ru": "Убери main().",
+          "kk": "main()-ді алып таста.",
+          "en": "Remove main()."
+        },
+        {
+          "ru": "runloop.run(screen(), safety()).",
+          "kk": "runloop.run(screen(), safety()).",
+          "en": "runloop.run(screen(), safety())."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor_pair\nimport distance_sensor\nimport runloop\nimport time\n\nmotor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n\ndef read():\n    return distance_sensor.distance(port.D)\n\ndef decide(d):\n    if d >= 0 and d <= 200:\n        return \"STOP\"\n    return \"GO\"\n\nstopped = False\n\ndef act(cmd):\n    global stopped\n    if cmd == \"STOP\":\n        stopped = True\n    if stopped:\n        motor_pair.stop(motor_pair.PAIR_1)\n    else:\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n\nasync def screen():\n    while True:\n        light_matrix.write(str(read()))\n        await runloop.sleep_ms(100)\n\nasync def safety():\n    while True:\n        act(decide(read()))\n        await runloop.sleep_ms(20)\n\nrunloop.run(screen(), safety())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor_pair\nimport distance_sensor\nimport runloop\nimport time\n\nmotor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n\ndef read():\n    return distance_sensor.distance(port.D)\n\ndef decide(d):\n    if d >= 0 and d <= 200:\n        return \"STOP\"\n    return \"GO\"\n\nstopped = False\n\ndef act(cmd):\n    global stopped\n    if cmd == \"STOP\":\n        stopped = True\n    if stopped:\n        motor_pair.stop(motor_pair.PAIR_1)\n    else:\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n\nasync def screen():\n    while True:\n        light_matrix.write(str(read()))\n        await runloop.sleep_ms(100)\n\nasync def safety():\n    while True:\n        act(decide(read()))\n        await runloop.sleep_ms(20)\n\nrunloop.run(screen(), safety())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor_pair\nimport distance_sensor\nimport runloop\nimport time\n\nmotor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n\ndef read():\n    return distance_sensor.distance(port.D)\n\ndef decide(d):\n    if d >= 0 and d <= 200:\n        return \"STOP\"\n    return \"GO\"\n\nstopped = False\n\ndef act(cmd):\n    global stopped\n    if cmd == \"STOP\":\n        stopped = True\n    if stopped:\n        motor_pair.stop(motor_pair.PAIR_1)\n    else:\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n\nasync def screen():\n    while True:\n        light_matrix.write(str(read()))\n        await runloop.sleep_ms(100)\n\nasync def safety():\n    while True:\n        act(decide(read()))\n        await runloop.sleep_ms(20)\n\nasync def main():\n    await screen()\n    await safety()\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor_pair\nimport distance_sensor\nimport runloop\nimport time\n\nmotor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n\ndef read():\n    return distance_sensor.distance(port.D)\n\ndef decide(d):\n    if d >= 0 and d <= 200:\n        return \"STOP\"\n    return \"GO\"\n\nstopped = False\n\ndef act(cmd):\n    global stopped\n    if cmd == \"STOP\":\n        stopped = True\n    if stopped:\n        motor_pair.stop(motor_pair.PAIR_1)\n    else:\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n\nasync def screen():\n    while True:\n        light_matrix.write(str(read()))\n        await runloop.sleep_ms(100)\n\nasync def safety():\n    while True:\n        act(decide(read()))\n        await runloop.sleep_ms(20)\n\nasync def main():\n    await screen()\n    await safety()\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Вторая задача не стартует.",
+          "kk": "Екінші тапсырма басталмайды.",
+          "en": "The second task never starts."
+        }
+      },
+      "skill": "functions",
+      "predict": {
+        "label": {
+          "ru": "Сколько проедет робот, если задачи идут по очереди?",
+          "kk": "Тапсырмалар кезекпен жүрсе, робот қанша жүреді?",
+          "en": "How far will the robot go if the tasks run one after another?"
+        },
+        "compare": "xEnd",
+        "unit": "mm"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "two2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Близко и далеко",
+        "kk": "Жақын және алыс",
+        "en": "Near and far"
+      },
+      "task": {
+        "ru": "Те же задачи для разных препятствий.",
+        "kk": "Әртүрлі кедергілерге сол тапсырмалар.",
+        "en": "The same tasks for different obstacles."
+      },
+      "scene": {
+        "kind": "tasks",
+        "obstacle": {
+          "x": 900
+        },
+        "duration": 7
+      },
+      "variants": [
+        {
+          "obstacle": {
+            "x": 750
+          }
+        },
+        {
+          "obstacle": {
+            "x": 1100
+          }
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Близко",
+          "kk": "Жақын",
+          "en": "Near"
+        },
+        {
+          "ru": "Далеко",
+          "kk": "Алыс",
+          "en": "Far"
+        }
+      ],
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport motor_pair\nimport distance_sensor\nimport runloop\nimport time\n\nmotor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n\ndef read():\n    return distance_sensor.distance(port.D)\n\ndef decide(d):\n    if d >= 0 and d <= 200:\n        return \"STOP\"\n    return \"GO\"\n\nstopped = False\n\ndef act(cmd):\n    global stopped\n    if cmd == \"STOP\":\n        stopped = True\n    if stopped:\n        motor_pair.stop(motor_pair.PAIR_1)\n    else:\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n\nasync def screen():\n    while True:\n        light_matrix.write(str(read()))\n        await runloop.sleep_ms(100)\n\nasync def safety():\n    while True:\n        act(decide(read()))\n        await runloop.sleep_ms(20)\n\nasync def main():\n    await screen()\n    await safety()\n\nrunloop.run(main())\n"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "writesMoving",
+          "min": 20
+        },
+        {
+          "type": "metric",
+          "metric": "stopDelay",
+          "min": 0,
+          "max": 60
+        },
+        {
+          "type": "metric",
+          "metric": "crashed",
+          "eq": false
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Задачи вместе.",
+          "kk": "Тапсырмалар бірге.",
+          "en": "Tasks together."
+        },
+        {
+          "ru": "runloop.run(…, …).",
+          "kk": "runloop.run(…, …).",
+          "en": "runloop.run(…, …)."
+        },
+        {
+          "ru": "Проверь оба.",
+          "kk": "Екеуін де тексер.",
+          "en": "Check both."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor_pair\nimport distance_sensor\nimport runloop\nimport time\n\nmotor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n\ndef read():\n    return distance_sensor.distance(port.D)\n\ndef decide(d):\n    if d >= 0 and d <= 200:\n        return \"STOP\"\n    return \"GO\"\n\nstopped = False\n\ndef act(cmd):\n    global stopped\n    if cmd == \"STOP\":\n        stopped = True\n    if stopped:\n        motor_pair.stop(motor_pair.PAIR_1)\n    else:\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n\nasync def screen():\n    while True:\n        light_matrix.write(str(read()))\n        await runloop.sleep_ms(100)\n\nasync def safety():\n    while True:\n        act(decide(read()))\n        await runloop.sleep_ms(20)\n\nrunloop.run(screen(), safety())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor_pair\nimport distance_sensor\nimport runloop\nimport time\n\nmotor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n\ndef read():\n    return distance_sensor.distance(port.D)\n\ndef decide(d):\n    if d >= 0 and d <= 200:\n        return \"STOP\"\n    return \"GO\"\n\nstopped = False\n\ndef act(cmd):\n    global stopped\n    if cmd == \"STOP\":\n        stopped = True\n    if stopped:\n        motor_pair.stop(motor_pair.PAIR_1)\n    else:\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n\nasync def screen():\n    while True:\n        light_matrix.write(str(read()))\n        await runloop.sleep_ms(100)\n\nasync def safety():\n    while True:\n        act(decide(read()))\n        await runloop.sleep_ms(20)\n\nrunloop.run(screen(), safety())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor_pair\nimport distance_sensor\nimport runloop\nimport time\n\nmotor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n\ndef read():\n    return distance_sensor.distance(port.D)\n\ndef decide(d):\n    if d >= 0 and d <= 200:\n        return \"STOP\"\n    return \"GO\"\n\nstopped = False\n\ndef act(cmd):\n    global stopped\n    if cmd == \"STOP\":\n        stopped = True\n    if stopped:\n        motor_pair.stop(motor_pair.PAIR_1)\n    else:\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n\nasync def screen():\n    while True:\n        light_matrix.write(str(read()))\n        await runloop.sleep_ms(100)\n\nasync def safety():\n    while True:\n        act(decide(read()))\n        await runloop.sleep_ms(20)\n\nasync def main():\n    await screen()\n    await safety()\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor_pair\nimport distance_sensor\nimport runloop\nimport time\n\nmotor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n\ndef read():\n    return distance_sensor.distance(port.D)\n\ndef decide(d):\n    if d >= 0 and d <= 200:\n        return \"STOP\"\n    return \"GO\"\n\nstopped = False\n\ndef act(cmd):\n    global stopped\n    if cmd == \"STOP\":\n        stopped = True\n    if stopped:\n        motor_pair.stop(motor_pair.PAIR_1)\n    else:\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n\nasync def screen():\n    while True:\n        light_matrix.write(str(read()))\n        await runloop.sleep_ms(100)\n\nasync def safety():\n    while True:\n        act(decide(read()))\n        await runloop.sleep_ms(20)\n\nasync def main():\n    await screen()\n    await safety()\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Задачи по очереди.",
+          "kk": "Тапсырмалар кезекпен.",
+          "en": "Tasks in turn."
+        }
+      },
+      "skill": "functions"
+    },
+    {
+      "id": "mini-test",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Мини-тест: что делает await внутри задачи?",
+        "kk": "Шағын тест: тапсырма ішіндегі await не істейді?",
+        "en": "Mini-test: what does await do inside a task?"
+      },
+      "options": [
+        {
+          "ru": "уступает ход другим задачам",
+          "kk": "басқа тапсырмаларға кезек береді",
+          "en": "gives the turn to other tasks"
+        },
+        {
+          "ru": "останавливает программу",
+          "kk": "бағдарламаны тоқтатады",
+          "en": "stops the program"
+        },
+        {
+          "ru": "ускоряет задачу",
+          "kk": "тапсырманы жылдамдатады",
+          "en": "speeds the task up"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Пока задача ждёт, работают другие.",
+        "kk": "Тапсырма күткенде, басқалары жұмыс істейді.",
+        "en": "While a task waits, others run."
+      },
+      "skill": "python"
+    }
+  ]
+}
