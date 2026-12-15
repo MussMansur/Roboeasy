@@ -55,8 +55,16 @@ const DIR = path.join(__dirname, '..', 'content', 'learn', 'lessons')
 const files = fs.readdirSync(DIR).filter((f) => f.endsWith('.json'))
 
 describe('course map', () => {
-  it('has 29 tracks including 10 MATRIX modules with unique ids and known prerequisites', () => {
-    expect(COURSE.tracks).toHaveLength(29)
+  it('has 45 tracks: 29 base (10 MATRIX modules) and 16 advanced lab modules, unique ids, known prerequisites', () => {
+    expect(COURSE.tracks).toHaveLength(45)
+    expect(COURSE.tracks.filter((t) => t.tier !== 'advanced')).toHaveLength(29)
+    const lessonsOf = (family: string, tier?: string) =>
+      COURSE.tracks.filter((t) => t.family === family && (!tier || t.tier === tier)).reduce((n, t) => n + t.units.reduce((m, u) => m + u.lessons.length, 0), 0)
+    expect(COURSE.tracks.filter((t) => t.family === 'spike')).toHaveLength(19)
+    expect(COURSE.tracks.filter((t) => t.family === 'wedo')).toHaveLength(10)
+    expect(lessonsOf('spike')).toBe(255)
+    expect(lessonsOf('wedo')).toBe(107)
+    expect(lessonsOf('spike', 'advanced') + lessonsOf('wedo', 'advanced')).toBe(192)
     const matrix = COURSE.tracks.filter(t => t.family === 'matrix')
     expect(matrix).toHaveLength(10)
     for (const track of matrix) {
@@ -200,7 +208,7 @@ describe.each(files.filter((f) => f.startsWith('wedo-')))('WeDo lesson %s', (fil
         if (s.kind === 'choice') expect(s.options.length, s.id).toBeLessThanOrEqual(3)
       }
     }
-    const handsOn = lesson.steps.some((s) => s.type === 'wedo_code' || s.type === 'wedo_predict' || s.type === 'widget' || s.type === 'quiz')
+    const handsOn = lesson.steps.some((s) => s.type === 'wedo_code' || s.type === 'wedo_predict' || s.type === 'widget' || s.type === 'quiz' || s.type === 'lab')
     expect(handsOn).toBe(true)
   })
 

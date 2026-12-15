@@ -1,0 +1,323 @@
+{
+  "id": "s8-01",
+  "track": "spike-lab-s8",
+  "unit": "spike-lab-s8-explore",
+  "minutes": 12,
+  "practiceMinutes": 14,
+  "skills": [
+    "motion",
+    "variables"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Задать локальную систему координат",
+    "kk": "Жергілікті координаттар жүйесін орнату",
+    "en": "Set a local frame"
+  },
+  "goal": {
+    "ru": "Назвать координаты конца маршрута в системе робота (±25 мм).",
+    "kk": "Маршрут соңының координаттарын робот жүйесінде атау (±25 мм).",
+    "en": "Give the route’s end coordinates in the robot’s frame (±25 mm)."
+  },
+  "summary": {
+    "ru": "Начало — точка старта, x — вперёд, y — влево, курс 0 — вдоль x.",
+    "kk": "Басы — бастау нүктесі, x — алға, y — солға, бағыт 0 — x бойымен.",
+    "en": "Origin at the start, x forward, y to the left, heading 0 along x."
+  },
+  "steps": [
+    {
+      "id": "frame-rule",
+      "type": "theory",
+      "title": {
+        "ru": "Где я?",
+        "kk": "Мен қайдамын?",
+        "en": "Where am I?"
+      },
+      "body": {
+        "ru": "У робота нет GPS. Он считает своё место от **старта**: x — вперёд, y — влево, курс h — против часовой.\n\nПример: 300 мм вперёд, поворот влево на 90°, 200 мм вперёд → x = 300, y = 200.\n\nПуть колеса: 56 мм · π = 175,93 мм за оборот, значит 614° ≈ 300 мм.",
+        "kk": "Роботта GPS жоқ. Ол өз орнын **бастаудан** санайды: x — алға, y — солға, h бағыты — сағат тіліне қарсы.\n\nМысал: 300 мм алға, солға 90° бұрылыс, 200 мм алға → x = 300, y = 200.\n\nДөңгелек жолы: 56 мм · π = айналымға 175,93 мм, демек 614° ≈ 300 мм.",
+        "en": "A robot has no GPS. It counts its place from the **start**: x forward, y left, heading h counter-clockwise.\n\nExample: 300 mm forward, a 90° left turn, 200 mm forward → x = 300, y = 200.\n\nWheel path: 56 mm · π = 175.93 mm per turn, so 614° ≈ 300 mm."
+      }
+    },
+    {
+      "id": "predict",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Прогноз: 200 мм вперёд, поворот направо на 90°, 100 мм вперёд. Где робот?",
+        "kk": "Болжам: 200 мм алға, оңға 90° бұрылыс, 100 мм алға. Робот қайда?",
+        "en": "Prediction: 200 mm forward, 90° right, 100 mm forward. Where is the robot?"
+      },
+      "options": [
+        {
+          "ru": "x = 200, y = −100",
+          "kk": "x = 200, y = −100",
+          "en": "x = 200, y = −100"
+        },
+        {
+          "ru": "x = 200, y = 100",
+          "kk": "x = 200, y = 100",
+          "en": "x = 200, y = 100"
+        },
+        {
+          "ru": "x = 100, y = 200",
+          "kk": "x = 100, y = 200",
+          "en": "x = 100, y = 200"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Направо — отрицательный y.",
+        "kk": "Оңға — теріс y.",
+        "en": "Right is negative y."
+      },
+      "skill": "motion"
+    },
+    {
+      "type": "lab",
+      "id": "frame",
+      "mode": "explore",
+      "title": {
+        "ru": "Буква Г",
+        "kk": "Г әрпі",
+        "en": "An L-shape"
+      },
+      "task": {
+        "ru": "Робот проходит «Г». Запиши x и y конца в мм.",
+        "kk": "Робот «Г» жүреді. Соңының x және y мәнін мм-мен жаз.",
+        "en": "The robot drives an L. Write the end x and y in mm."
+      },
+      "scene": {
+        "kind": "odo",
+        "duration": 7
+      },
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    await motor_pair.move_for_degrees(motor_pair.PAIR_1, 614, 0, velocity=300)\n    await motor_pair.move_for_degrees(motor_pair.PAIR_1, 180, -100, velocity=200)\n    await motor_pair.move_for_degrees(motor_pair.PAIR_1, 409, 0, velocity=300)\n\nrunloop.run(main())\n"
+      },
+      "answers": [
+        {
+          "key": "x",
+          "kind": "number",
+          "label": {
+            "ru": "x",
+            "kk": "x",
+            "en": "x"
+          },
+          "unit": "mm"
+        },
+        {
+          "key": "y",
+          "kind": "number",
+          "label": {
+            "ru": "y",
+            "kk": "y",
+            "en": "y"
+          },
+          "unit": "mm"
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "x",
+          "truth": "xEnd",
+          "tol": 25
+        },
+        {
+          "type": "answer",
+          "key": "y",
+          "truth": "yEnd",
+          "tol": 25
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Первый отрезок идёт по x.",
+          "kk": "Бірінші кесінді x бойымен.",
+          "en": "The first leg is along x."
+        },
+        {
+          "ru": "После поворота влево едем по +y.",
+          "kk": "Солға бұрылғаннан кейін +y бойымен жүреміз.",
+          "en": "After a left turn we go along +y."
+        },
+        {
+          "ru": "614° ≈ 300 мм, 409° ≈ 200 мм.",
+          "kk": "614° ≈ 300 мм, 409° ≈ 200 мм.",
+          "en": "614° ≈ 300 mm, 409° ≈ 200 mm."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    await motor_pair.move_for_degrees(motor_pair.PAIR_1, 614, 0, velocity=300)\n    await motor_pair.move_for_degrees(motor_pair.PAIR_1, 180, -100, velocity=200)\n    await motor_pair.move_for_degrees(motor_pair.PAIR_1, 409, 0, velocity=300)\n\nrunloop.run(main())\n"
+        },
+        "answers": {
+          "0:x": 306,
+          "0:y": 199
+        },
+        "history": [
+          {
+            "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    await motor_pair.move_for_degrees(motor_pair.PAIR_1, 614, 0, velocity=300)\n    await motor_pair.move_for_degrees(motor_pair.PAIR_1, 180, -100, velocity=200)\n    await motor_pair.move_for_degrees(motor_pair.PAIR_1, 409, 0, velocity=300)\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    await motor_pair.move_for_degrees(motor_pair.PAIR_1, 614, 0, velocity=300)\n    await motor_pair.move_for_degrees(motor_pair.PAIR_1, 180, -100, velocity=200)\n    await motor_pair.move_for_degrees(motor_pair.PAIR_1, 409, 0, velocity=300)\n\nrunloop.run(main())\n"
+        },
+        "answers": {
+          "0:x": 199,
+          "0:y": 306
+        },
+        "history": [
+          {
+            "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    await motor_pair.move_for_degrees(motor_pair.PAIR_1, 614, 0, velocity=300)\n    await motor_pair.move_for_degrees(motor_pair.PAIR_1, 180, -100, velocity=200)\n    await motor_pair.move_for_degrees(motor_pair.PAIR_1, 409, 0, velocity=300)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Оси перепутаны.",
+          "kk": "Осьтер шатасқан.",
+          "en": "The axes are swapped."
+        }
+      },
+      "skill": "motion"
+    },
+    {
+      "type": "lab",
+      "id": "frame2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Другие колёса",
+        "kk": "Басқа дөңгелектер",
+        "en": "Other wheels"
+      },
+      "task": {
+        "ru": "Та же программа на роботах с колёсами 56 и 88 мм. Запиши x и y конца.",
+        "kk": "Сол бағдарлама 56 және 88 мм дөңгелекті роботтарда. Соңының x және y мәнін жаз.",
+        "en": "The same program on robots with 56 and 88 mm wheels. Write the end x and y."
+      },
+      "scene": {
+        "kind": "odo",
+        "duration": 7
+      },
+      "variants": [
+        {
+          "wheel": 56
+        },
+        {
+          "wheel": 88
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "56 мм",
+          "kk": "56 мм",
+          "en": "56 mm"
+        },
+        {
+          "ru": "88 мм",
+          "kk": "88 мм",
+          "en": "88 mm"
+        }
+      ],
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    await motor_pair.move_for_degrees(motor_pair.PAIR_1, 614, 0, velocity=300)\n    await motor_pair.move_for_degrees(motor_pair.PAIR_1, 180, -100, velocity=200)\n    await motor_pair.move_for_degrees(motor_pair.PAIR_1, 409, 0, velocity=300)\n\nrunloop.run(main())\n"
+      },
+      "answers": [
+        {
+          "key": "x",
+          "kind": "number",
+          "label": {
+            "ru": "x",
+            "kk": "x",
+            "en": "x"
+          },
+          "unit": "mm"
+        },
+        {
+          "key": "y",
+          "kind": "number",
+          "label": {
+            "ru": "y",
+            "kk": "y",
+            "en": "y"
+          },
+          "unit": "mm"
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "x",
+          "truth": "xEnd",
+          "tol": 25
+        },
+        {
+          "type": "answer",
+          "key": "y",
+          "truth": "yEnd",
+          "tol": 25
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Большое колесо проходит больше за оборот.",
+          "kk": "Үлкен дөңгелек айналымда көп жүреді.",
+          "en": "A big wheel goes farther per turn."
+        },
+        {
+          "ru": "Поворот тоже станет больше 90°.",
+          "kk": "Бұрылыс та 90°-тан көп болады.",
+          "en": "The turn grows past 90° too."
+        },
+        {
+          "ru": "Смотри на карту.",
+          "kk": "Картаға қара.",
+          "en": "Look at the map."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    await motor_pair.move_for_degrees(motor_pair.PAIR_1, 614, 0, velocity=300)\n    await motor_pair.move_for_degrees(motor_pair.PAIR_1, 180, -100, velocity=200)\n    await motor_pair.move_for_degrees(motor_pair.PAIR_1, 409, 0, velocity=300)\n\nrunloop.run(main())\n"
+        },
+        "answers": {
+          "0:x": 306,
+          "1:x": 237,
+          "0:y": 199,
+          "1:y": 188
+        },
+        "history": [
+          {
+            "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    await motor_pair.move_for_degrees(motor_pair.PAIR_1, 614, 0, velocity=300)\n    await motor_pair.move_for_degrees(motor_pair.PAIR_1, 180, -100, velocity=200)\n    await motor_pair.move_for_degrees(motor_pair.PAIR_1, 409, 0, velocity=300)\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    await motor_pair.move_for_degrees(motor_pair.PAIR_1, 614, 0, velocity=300)\n    await motor_pair.move_for_degrees(motor_pair.PAIR_1, 180, -100, velocity=200)\n    await motor_pair.move_for_degrees(motor_pair.PAIR_1, 409, 0, velocity=300)\n\nrunloop.run(main())\n"
+        },
+        "answers": {
+          "0:x": 300,
+          "1:x": 300,
+          "0:y": 200,
+          "1:y": 200
+        },
+        "history": [
+          {
+            "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    await motor_pair.move_for_degrees(motor_pair.PAIR_1, 614, 0, velocity=300)\n    await motor_pair.move_for_degrees(motor_pair.PAIR_1, 180, -100, velocity=200)\n    await motor_pair.move_for_degrees(motor_pair.PAIR_1, 409, 0, velocity=300)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Ответ без учёта размера колеса.",
+          "kk": "Дөңгелек өлшемі ескерілмеген.",
+          "en": "The wheel size was ignored."
+        }
+      },
+      "skill": "motion"
+    }
+  ]
+}

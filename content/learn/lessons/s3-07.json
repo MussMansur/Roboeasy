@@ -1,0 +1,277 @@
+{
+  "id": "s3-07",
+  "track": "spike-lab-s3",
+  "unit": "spike-lab-s3-experiment",
+  "minutes": 12,
+  "practiceMinutes": 15,
+  "skills": [
+    "mechanisms"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Вычислить подъём по высоте",
+    "kk": "Биіктікке көтеруді есептеу",
+    "en": "Compute the lift height"
+  },
+  "goal": {
+    "ru": "Подобрать число оборотов барабана, чтобы поднять груз на 0,50 м ± 2 см напрямую и через блок.",
+    "kk": "Жүкті тікелей және блок арқылы 0,50 м ± 2 см-ге көтеру үшін барабан айналымын таңдау.",
+    "en": "Choose the drum turns to lift the load 0.50 m ± 2 cm directly and with a pulley."
+  },
+  "summary": {
+    "ru": "Один оборот барабана сматывает 2πr = 12,6 см верёвки. Подвижный блок делит высоту пополам.",
+    "kk": "Барабанның бір айналымы 2πr = 12,6 см жіп орайды. Жылжымалы блок биіктікті екіге бөледі.",
+    "en": "One drum turn winds 2πr = 12.6 cm of rope. A moving pulley halves the height."
+  },
+  "steps": [
+    {
+      "id": "drum",
+      "type": "theory",
+      "title": {
+        "ru": "Барабан и блок",
+        "kk": "Барабан және блок",
+        "en": "Drum and pulley"
+      },
+      "body": {
+        "ru": "Барабан радиусом r = 0,02 м за оборот сматывает **2πr = 0,126 м**. Высота h = N · 2πr.\n\nПример: h = 0,50 м → N = 0,50 / 0,126 = 4,0 оборота.\n\n**Подвижный блок 2:1**: груз висит на двух ветвях, поэтому поднимается на половину смотанной верёвки: h = N · 2πr / 2. Нужно вдвое больше оборотов, зато сила на барабане вдвое меньше.",
+        "kk": "Радиусы r = 0,02 м барабан бір айналымда **2πr = 0,126 м** орайды. Биіктік h = N · 2πr.\n\nМысал: h = 0,50 м → N = 0,50 / 0,126 = 4,0 айналым.\n\n**Жылжымалы блок 2:1**: жүк екі тармақта ілулі, сондықтан оралған жіптің жартысына көтеріледі: h = N · 2πr / 2. Айналым екі есе көп керек, бірақ барабандағы күш екі есе аз.",
+        "en": "A drum of radius r = 0.02 m winds **2πr = 0.126 m** per turn. Height h = N · 2πr.\n\nExample: h = 0.50 m → N = 0.50 / 0.126 = 4.0 turns.\n\n**A 2:1 moving pulley**: the load hangs on two strands, so it rises half the wound rope: h = N · 2πr / 2. You need twice the turns, but half the force on the drum."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "lift-direct",
+      "title": {
+        "ru": "Полметра напрямую",
+        "kk": "Тікелей жарты метр",
+        "en": "Half a metre directly"
+      },
+      "task": {
+        "ru": "Задай число оборотов барабана, чтобы груз поднялся на 0,50 м.",
+        "kk": "Жүк 0,50 м-ге көтерілетіндей барабан айналымын бер.",
+        "en": "Set the drum turns so the load rises 0.50 m."
+      },
+      "scene": {
+        "kind": "cart",
+        "mode": "lift",
+        "m": 0.2,
+        "duration": 20
+      },
+      "controls": [
+        {
+          "key": "turnsDirect",
+          "kind": "range",
+          "label": {
+            "ru": "Оборотов барабана",
+            "kk": "Барабан айналымы",
+            "en": "Drum turns"
+          },
+          "min": 1,
+          "max": 12,
+          "step": 0.5,
+          "unit": ""
+        }
+      ],
+      "start": {
+        "turnsDirect": 2
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "liftH",
+          "min": 0.48,
+          "max": 0.52,
+          "fail": {
+            "ru": "Высота не 0,50 м ± 2 см.",
+            "kk": "Биіктік 0,50 м ± 2 см емес.",
+            "en": "The height is not 0.50 m ± 2 cm."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Один оборот — 12,6 см.",
+          "kk": "Бір айналым — 12,6 см.",
+          "en": "One turn is 12.6 cm."
+        },
+        {
+          "ru": "50 / 12,6 = ?",
+          "kk": "50 / 12,6 = ?",
+          "en": "50 / 12.6 = ?"
+        },
+        {
+          "ru": "4 оборота.",
+          "kk": "4 айналым.",
+          "en": "4 turns."
+        }
+      ],
+      "reference": {
+        "config": {
+          "turnsDirect": 4
+        },
+        "answers": {},
+        "history": [
+          {
+            "turnsDirect": 4
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "turnsDirect": 8
+        },
+        "answers": {},
+        "history": [
+          {
+            "turnsDirect": 8
+          }
+        ],
+        "why": {
+          "ru": "Посчитано через радиус πr вместо длины окружности 2πr: груз ушёл на 1 м.",
+          "kk": "2πr шеңбер ұзындығы орнына πr арқылы есептелген: жүк 1 м-ге кетті.",
+          "en": "Computed with πr instead of the circumference 2πr: the load went to 1 m."
+        }
+      },
+      "skill": "mechanisms",
+      "predict": {
+        "label": {
+          "ru": "На какую высоту поднимется груз сейчас?",
+          "kk": "Жүк қазір қандай биіктікке көтеріледі?",
+          "en": "How high will the load rise now?"
+        },
+        "compare": "liftH",
+        "unit": "m"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "lift-both",
+      "mode": "transfer",
+      "title": {
+        "ru": "Напрямую и через блок",
+        "kk": "Тікелей және блок арқылы",
+        "en": "Directly and with a pulley"
+      },
+      "task": {
+        "ru": "Задай обороты для обеих схем, чтобы в каждой груз поднялся на 0,50 м.",
+        "kk": "Әр схемада жүк 0,50 м-ге көтерілетіндей екі схемаға да айналым бер.",
+        "en": "Set turns for both setups so each lifts the load 0.50 m."
+      },
+      "scene": {
+        "kind": "cart",
+        "mode": "lift",
+        "m": 0.2,
+        "duration": 20
+      },
+      "variants": [
+        {
+          "method": "direct"
+        },
+        {
+          "method": "pulley"
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Напрямую",
+          "kk": "Тікелей",
+          "en": "Directly"
+        },
+        {
+          "ru": "Через блок 2:1",
+          "kk": "2:1 блок арқылы",
+          "en": "Pulley 2:1"
+        }
+      ],
+      "controls": [
+        {
+          "key": "turnsDirect",
+          "kind": "range",
+          "label": {
+            "ru": "Обороты (напрямую)",
+            "kk": "Айналым (тікелей)",
+            "en": "Turns (direct)"
+          },
+          "min": 1,
+          "max": 12,
+          "step": 0.5,
+          "unit": ""
+        },
+        {
+          "key": "turnsPulley",
+          "kind": "range",
+          "label": {
+            "ru": "Обороты (через блок)",
+            "kk": "Айналым (блок арқылы)",
+            "en": "Turns (pulley)"
+          },
+          "min": 1,
+          "max": 12,
+          "step": 0.5,
+          "unit": ""
+        }
+      ],
+      "start": {
+        "turnsDirect": 4,
+        "turnsPulley": 4
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "liftH",
+          "min": 0.48,
+          "max": 0.52
+        }
+      ],
+      "hints": [
+        {
+          "ru": "С блоком груз поднимается на половину верёвки.",
+          "kk": "Блокпен жүк жіптің жартысына көтеріледі.",
+          "en": "With the pulley the load rises half the rope."
+        },
+        {
+          "ru": "Оборотов нужно вдвое больше.",
+          "kk": "Айналым екі есе көп керек.",
+          "en": "You need twice the turns."
+        },
+        {
+          "ru": "4 и 8.",
+          "kk": "4 және 8.",
+          "en": "4 and 8."
+        }
+      ],
+      "reference": {
+        "config": {
+          "turnsDirect": 4,
+          "turnsPulley": 8
+        },
+        "answers": {},
+        "history": [
+          {
+            "turnsDirect": 4,
+            "turnsPulley": 8
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "turnsDirect": 4,
+          "turnsPulley": 4
+        },
+        "answers": {},
+        "history": [
+          {
+            "turnsDirect": 4,
+            "turnsPulley": 4
+          }
+        ],
+        "why": {
+          "ru": "Через блок груз поднялся только на 0,25 м.",
+          "kk": "Блок арқылы жүк тек 0,25 м-ге көтерілді.",
+          "en": "With the pulley the load rose only 0.25 m."
+        }
+      },
+      "skill": "mechanisms"
+    }
+  ]
+}

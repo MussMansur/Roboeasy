@@ -1,0 +1,273 @@
+{
+  "id": "s4-04",
+  "track": "spike-lab-s4",
+  "unit": "spike-lab-s4-explore",
+  "minutes": 12,
+  "practiceMinutes": 15,
+  "skills": [
+    "calibration",
+    "python"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Привязать ноль к метке",
+    "kk": "Нөлді белгіге байлау",
+    "en": "Tie zero to a mark"
+  },
+  "goal": {
+    "ru": "Стрелка встаёт на 90° от красной метки (±3°) при любом начальном положении.",
+    "kk": "Тілше кез келген бастапқы қалыпта қызыл белгіден 90°-қа (±3°) тұрады.",
+    "en": "The pointer stops 90° from the red mark (±3°) from any starting position."
+  },
+  "summary": {
+    "ru": "Сначала выйди на метку по абсолютному углу, потом сбрось относительный счётчик в 0.",
+    "kk": "Алдымен абсолютті бұрыш бойынша белгіге шық, сосын салыстырмалы санағышты 0-ге түсір.",
+    "en": "First reach the mark by absolute angle, then reset the relative counter to 0."
+  },
+  "steps": [
+    {
+      "id": "zero",
+      "type": "theory",
+      "title": {
+        "ru": "Свой ноль",
+        "kk": "Өз нөлің",
+        "en": "Your own zero"
+      },
+      "body": {
+        "ru": "Относительный угол начинается с 0 там, где вал стоял при запуске, — каждый раз в разном месте.\n\nЧтобы ноль был всегда у метки:\n1. `await motor.run_to_absolute_position(port.A, метка, 300)`\n2. `motor.reset_relative_position(port.A, 0)`\n3. Дальше считай от метки.\n\nПример: метка на +75°. После шагов 1–2 команда `run_to_relative_position(port.A, 90, 300)` ставит вал на 75 + 90 = 165° по шкале.",
+        "kk": "Салыстырмалы бұрыш іске қосқанда білік тұрған жерден 0-ден басталады — әр жолы әр жерде.\n\nНөл әрқашан белгіде болуы үшін:\n1. `await motor.run_to_absolute_position(port.A, белгі, 300)`\n2. `motor.reset_relative_position(port.A, 0)`\n3. Әрі қарай белгіден сана.\n\nМысал: белгі +75°-та. 1–2 қадамнан кейін `run_to_relative_position(port.A, 90, 300)` командасы білікті шкала бойынша 75 + 90 = 165°-қа қояды.",
+        "en": "The relative angle starts at 0 wherever the shaft was at launch — a different place each time.\n\nTo keep zero at the mark:\n1. `await motor.run_to_absolute_position(port.A, mark, 300)`\n2. `motor.reset_relative_position(port.A, 0)`\n3. Count from the mark.\n\nExample: the mark is at +75°. After steps 1–2, `run_to_relative_position(port.A, 90, 300)` puts the shaft at 75 + 90 = 165° on the dial."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "mark",
+      "title": {
+        "ru": "90° от метки",
+        "kk": "Белгіден 90°",
+        "en": "90° from the mark"
+      },
+      "task": {
+        "ru": "Красная метка стоит на шкале. Впиши в программу её абсолютный угол, чтобы стрелка встала на 90° от метки.",
+        "kk": "Қызыл белгі шкалада тұр. Тілше белгіден 90°-қа тұратындай бағдарламаға оның абсолютті бұрышын жаз.",
+        "en": "The red mark is on the dial. Put its absolute angle into the program so the pointer stops 90° from the mark."
+      },
+      "scene": {
+        "kind": "stand",
+        "duration": 4,
+        "start": 0,
+        "mark": 75
+      },
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    await motor.run_to_absolute_position(port.A, 0, 300)\n    motor.reset_relative_position(port.A, 0)\n    await motor.run_to_relative_position(port.A, 90, 300)\n\nrunloop.run(main())\n"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "dialEnd",
+          "min": 87,
+          "max": 93,
+          "fail": {
+            "ru": "Стрелка не на 90° от метки.",
+            "kk": "Тілше белгіден 90°-та емес.",
+            "en": "The pointer is not 90° from the mark."
+          }
+        },
+        {
+          "type": "noError"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Где метка на шкале?",
+          "kk": "Белгі шкаланың қай жерінде?",
+          "en": "Where is the mark on the dial?"
+        },
+        {
+          "ru": "Подставь этот угол в run_to_absolute_position.",
+          "kk": "Осы бұрышты run_to_absolute_position-ға қой.",
+          "en": "Put that angle into run_to_absolute_position."
+        },
+        {
+          "ru": "Метка на +75°.",
+          "kk": "Белгі +75°-та.",
+          "en": "The mark is at +75°."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    await motor.run_to_absolute_position(port.A, 75, 300)\n    motor.reset_relative_position(port.A, 0)\n    await motor.run_to_relative_position(port.A, 90, 300)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    await motor.run_to_absolute_position(port.A, 75, 300)\n    motor.reset_relative_position(port.A, 0)\n    await motor.run_to_relative_position(port.A, 90, 300)\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    await motor.run_to_absolute_position(port.A, 0, 300)\n    motor.reset_relative_position(port.A, 0)\n    await motor.run_to_relative_position(port.A, 90, 300)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    await motor.run_to_absolute_position(port.A, 0, 300)\n    motor.reset_relative_position(port.A, 0)\n    await motor.run_to_relative_position(port.A, 90, 300)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Ноль сброшен у метки корпуса, а не у красной метки.",
+          "kk": "Нөл қызыл белгіде емес, корпус белгісінде түсірілген.",
+          "en": "Zero was reset at the case mark, not the red mark."
+        }
+      },
+      "skill": "calibration",
+      "predict": {
+        "label": {
+          "ru": "Где на шкале остановится стрелка?",
+          "kk": "Тіл шкаланың қай жерінде тоқтайды?",
+          "en": "Where on the dial will the pointer stop?"
+        },
+        "compare": "dialEnd",
+        "unit": "deg"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "mark2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Вал стоял по-разному",
+        "kk": "Білік әртүрлі тұрды",
+        "en": "The shaft started elsewhere"
+      },
+      "task": {
+        "ru": "Перед запуском вал стоит по-разному. Программа должна в обоих опытах поставить стрелку на 90° от метки.",
+        "kk": "Іске қосар алдында білік әртүрлі тұрады. Бағдарлама екі тәжірибеде де тілшені белгіден 90°-қа қоюы керек.",
+        "en": "Before launch the shaft is in different places. The program must stop the pointer 90° from the mark in both runs."
+      },
+      "scene": {
+        "kind": "stand",
+        "duration": 4,
+        "mark": 75
+      },
+      "variants": [
+        {
+          "start": 0
+        },
+        {
+          "start": 140
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Вал на 0°",
+          "kk": "Білік 0°-та",
+          "en": "Shaft at 0°"
+        },
+        {
+          "ru": "Вал на 140°",
+          "kk": "Білік 140°-та",
+          "en": "Shaft at 140°"
+        }
+      ],
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    motor.reset_relative_position(port.A, 0)\n    await motor.run_to_relative_position(port.A, 165, 300)\n\nrunloop.run(main())\n"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "dialEnd",
+          "min": 87,
+          "max": 93
+        },
+        {
+          "type": "noError"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "В первом опыте всё верно. Почему во втором нет?",
+          "kk": "Бірінші тәжірибеде бәрі дұрыс. Неге екіншісінде жоқ?",
+          "en": "Run one is right. Why not run two?"
+        },
+        {
+          "ru": "Сброс без выхода на метку привязывает ноль к случайному месту.",
+          "kk": "Белгіге шықпай түсіру нөлді кездейсоқ жерге байлайды.",
+          "en": "Resetting without reaching the mark ties zero to a random place."
+        },
+        {
+          "ru": "Сначала run_to_absolute_position(port.A, 75, 300).",
+          "kk": "Алдымен run_to_absolute_position(port.A, 75, 300).",
+          "en": "First run_to_absolute_position(port.A, 75, 300)."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    await motor.run_to_absolute_position(port.A, 75, 300)\n    motor.reset_relative_position(port.A, 0)\n    await motor.run_to_relative_position(port.A, 90, 300)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    await motor.run_to_absolute_position(port.A, 75, 300)\n    motor.reset_relative_position(port.A, 0)\n    await motor.run_to_relative_position(port.A, 90, 300)\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    motor.reset_relative_position(port.A, 0)\n    await motor.run_to_relative_position(port.A, 165, 300)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    motor.reset_relative_position(port.A, 0)\n    await motor.run_to_relative_position(port.A, 165, 300)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Ноль привязан к месту запуска — со старта 140° стрелка уходит мимо.",
+          "kk": "Нөл іске қосу орнына байланған — 140° бастаудан тілше басқа жаққа кетеді.",
+          "en": "Zero is tied to the launch place — from 140° the pointer misses."
+        }
+      },
+      "skill": "calibration"
+    },
+    {
+      "id": "mini-test",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Мини-тест: что делает reset_relative_position(port.A, 0)?",
+        "kk": "Шағын тест: reset_relative_position(port.A, 0) не істейді?",
+        "en": "Mini-test: what does reset_relative_position(port.A, 0) do?"
+      },
+      "options": [
+        {
+          "ru": "объявляет текущее положение нулём относительного счётчика",
+          "kk": "ағымдағы қалыпты салыстырмалы санағыштың нөлі деп жариялайды",
+          "en": "declares the current position zero of the relative counter"
+        },
+        {
+          "ru": "поворачивает вал к метке",
+          "kk": "білікті белгіге бұрады",
+          "en": "turns the shaft to the mark"
+        },
+        {
+          "ru": "меняет абсолютный угол",
+          "kk": "абсолютті бұрышты өзгертеді",
+          "en": "changes the absolute angle"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Вал не двигается; меняется только точка отсчёта относительного угла.",
+        "kk": "Білік қозғалмайды; тек салыстырмалы бұрыштың санақ нүктесі өзгереді.",
+        "en": "The shaft does not move; only the relative counter’s origin changes."
+      },
+      "skill": "calibration"
+    }
+  ]
+}

@@ -1,0 +1,257 @@
+{
+  "id": "s4-05",
+  "track": "spike-lab-s4",
+  "unit": "spike-lab-s4-experiment",
+  "minutes": 12,
+  "practiceMinutes": 14,
+  "skills": [
+    "calibration"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Измерить обороты в минуту",
+    "kk": "Минуттағы айналымды өлшеу",
+    "en": "Measure revolutions per minute"
+  },
+  "goal": {
+    "ru": "По углу за 3 секунды вычислить обороты в минуту с ошибкой не больше 3 об/мин.",
+    "kk": "3 секундтағы бұрыш бойынша минуттағы айналымды 3 айн/мин-тан аспайтын қатемен есептеу.",
+    "en": "From the angle in 3 seconds, compute the rpm within 3 rpm."
+  },
+  "summary": {
+    "ru": "об/мин = градусы / 360 / секунды · 60 = (°/с) / 6.",
+    "kk": "айн/мин = градус / 360 / секунд · 60 = (°/с) / 6.",
+    "en": "rpm = degrees / 360 / seconds · 60 = (°/s) / 6."
+  },
+  "steps": [
+    {
+      "id": "per-minute",
+      "type": "theory",
+      "title": {
+        "ru": "От градусов к оборотам в минуту",
+        "kk": "Градустан минуттағы айналымға",
+        "en": "From degrees to rpm"
+      },
+      "body": {
+        "ru": "Скорость мотора SPIKE задают в **°/с**, а в паспортах пишут **об/мин**.\n\nоб/мин = (градусы / 360) / секунды · 60. Короче: об/мин = (°/с) / 6.\n\nПример: за 3,0 с вал прошёл 1750°. 1750 / 360 = 4,86 оборота; 4,86 / 3,0 · 60 = 97 об/мин.\n\nЗа шестернёй 12:36 выходной вал крутится втрое медленнее: 97 / 3 = 32 об/мин.",
+        "kk": "SPIKE моторының жылдамдығы **°/с**-пен беріледі, ал паспорттарда **айн/мин** жазады.\n\nайн/мин = (градус / 360) / секунд · 60. Қысқасы: айн/мин = (°/с) / 6.\n\nМысал: 3,0 с ішінде білік 1750° жүрді. 1750 / 360 = 4,86 айналым; 4,86 / 3,0 · 60 = 97 айн/мин.\n\n12:36 тісті доңғалақтан кейін шығыс білік үш есе баяу айналады: 97 / 3 = 32 айн/мин.",
+        "en": "SPIKE motor speed is set in **°/s**; datasheets say **rpm**.\n\nrpm = (degrees / 360) / seconds · 60. In short: rpm = (°/s) / 6.\n\nExample: in 3.0 s the shaft turned 1750°. 1750 / 360 = 4.86 turns; 4.86 / 3.0 · 60 = 97 rpm.\n\nBehind a 12:36 gear the output turns three times slower: 97 / 3 = 32 rpm."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "rpm",
+      "mode": "experiment",
+      "title": {
+        "ru": "Сколько оборотов в минуту",
+        "kk": "Минутына неше айналым",
+        "en": "How many rpm"
+      },
+      "task": {
+        "ru": "Мотор крутится 3 секунды, потом экран показывает пройденный угол. Предскажи, запусти и вычисли об/мин.",
+        "kk": "Мотор 3 секунд айналады, сосын экран жүрген бұрышты көрсетеді. Болжа, іске қос және айн/мин есепте.",
+        "en": "The motor runs 3 seconds, then the screen shows the angle turned. Predict, run and compute the rpm."
+      },
+      "scene": {
+        "kind": "stand",
+        "duration": 4
+      },
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 600)\n    await runloop.sleep_ms(3000)\n    light_matrix.write(str(motor.relative_position(port.A)))\n    motor.stop(port.A)\n\nrunloop.run(main())\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Прогноз скорости",
+          "kk": "Жылдамдық болжамы",
+          "en": "Speed guess"
+        },
+        "unit": "deg/s",
+        "compare": "speedAct"
+      },
+      "answers": [
+        {
+          "key": "rpm",
+          "kind": "number",
+          "label": {
+            "ru": "Обороты в минуту",
+            "kk": "Минуттағы айналым",
+            "en": "rpm"
+          },
+          "unit": ""
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "rpm",
+          "truth": "rpm",
+          "tol": 3
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Угол на экране — за 3 секунды.",
+          "kk": "Экрандағы бұрыш — 3 секундтағы.",
+          "en": "The screen angle is for 3 seconds."
+        },
+        {
+          "ru": "Раздели на 360 — получишь обороты.",
+          "kk": "360-қа бөл — айналым шығады.",
+          "en": "Divide by 360 for turns."
+        },
+        {
+          "ru": "Обороты за 3 с умножь на 20.",
+          "kk": "3 с ішіндегі айналымды 20-ға көбейт.",
+          "en": "Multiply the turns in 3 s by 20."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 600)\n    await runloop.sleep_ms(3000)\n    light_matrix.write(str(motor.relative_position(port.A)))\n    motor.stop(port.A)\n\nrunloop.run(main())\n"
+        },
+        "answers": {
+          "0:rpm": 100
+        },
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 600)\n    await runloop.sleep_ms(3000)\n    light_matrix.write(str(motor.relative_position(port.A)))\n    motor.stop(port.A)\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 600)\n    await runloop.sleep_ms(3000)\n    light_matrix.write(str(motor.relative_position(port.A)))\n    motor.stop(port.A)\n\nrunloop.run(main())\n"
+        },
+        "answers": {
+          "0:rpm": 600
+        },
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 600)\n    await runloop.sleep_ms(3000)\n    light_matrix.write(str(motor.relative_position(port.A)))\n    motor.stop(port.A)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "600 — это °/с из программы, а не об/мин.",
+          "kk": "600 — бағдарламадағы °/с, айн/мин емес.",
+          "en": "600 is the °/s from the program, not rpm."
+        }
+      },
+      "skill": "calibration"
+    },
+    {
+      "type": "lab",
+      "id": "rpm-out",
+      "mode": "transfer",
+      "title": {
+        "ru": "За шестернёй",
+        "kk": "Тісті доңғалақтан кейін",
+        "en": "Behind a gear"
+      },
+      "task": {
+        "ru": "Мотор тот же, но стрелка за шестернёй. Найди об/мин стрелки в каждом опыте.",
+        "kk": "Мотор сол, бірақ тілше тісті доңғалақтан кейін. Әр тәжірибеде тілшенің айн/мин-ын тап.",
+        "en": "Same motor, but the pointer is behind a gear. Find the pointer’s rpm in each run."
+      },
+      "scene": {
+        "kind": "stand",
+        "duration": 4
+      },
+      "variants": [
+        {
+          "ratio": 0.3333333333333333
+        },
+        {
+          "ratio": 3
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "12 → 36 зубьев",
+          "kk": "12 → 36 тіс",
+          "en": "12 → 36 teeth"
+        },
+        {
+          "ru": "36 → 12 зубьев",
+          "kk": "36 → 12 тіс",
+          "en": "36 → 12 teeth"
+        }
+      ],
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 600)\n    await runloop.sleep_ms(3000)\n    light_matrix.write(str(motor.relative_position(port.A)))\n    motor.stop(port.A)\n\nrunloop.run(main())\n"
+      },
+      "answers": [
+        {
+          "key": "rpm",
+          "kind": "number",
+          "label": {
+            "ru": "Обороты стрелки в минуту",
+            "kk": "Тілшенің минуттағы айналымы",
+            "en": "Pointer rpm"
+          },
+          "unit": ""
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "rpm",
+          "truth": "outRpm",
+          "tol": 3
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Энкодер считает вал мотора, а не стрелку.",
+          "kk": "Энкодер тілшені емес, мотор білігін санайды.",
+          "en": "The encoder counts the motor shaft, not the pointer."
+        },
+        {
+          "ru": "Маленькая ведёт большую — медленнее; большая ведёт маленькую — быстрее.",
+          "kk": "Кішісі үлкенін жүргізсе — баяу; үлкені кішісін жүргізсе — жылдам.",
+          "en": "Small drives big — slower; big drives small — faster."
+        },
+        {
+          "ru": "Умножь об/мин мотора на 12/36 или 36/12.",
+          "kk": "Мотор айн/мин-ын 12/36 немесе 36/12-ге көбейт.",
+          "en": "Multiply motor rpm by 12/36 or 36/12."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 600)\n    await runloop.sleep_ms(3000)\n    light_matrix.write(str(motor.relative_position(port.A)))\n    motor.stop(port.A)\n\nrunloop.run(main())\n"
+        },
+        "answers": {
+          "0:rpm": 33.3,
+          "1:rpm": 300
+        },
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 600)\n    await runloop.sleep_ms(3000)\n    light_matrix.write(str(motor.relative_position(port.A)))\n    motor.stop(port.A)\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 600)\n    await runloop.sleep_ms(3000)\n    light_matrix.write(str(motor.relative_position(port.A)))\n    motor.stop(port.A)\n\nrunloop.run(main())\n"
+        },
+        "answers": {
+          "0:rpm": 100,
+          "1:rpm": 100
+        },
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 600)\n    await runloop.sleep_ms(3000)\n    light_matrix.write(str(motor.relative_position(port.A)))\n    motor.stop(port.A)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Записаны обороты мотора, передача не учтена.",
+          "kk": "Мотор айналымы жазылған, беріліс ескерілмеген.",
+          "en": "The motor rpm was written; the gear was ignored."
+        }
+      },
+      "skill": "gears"
+    }
+  ]
+}

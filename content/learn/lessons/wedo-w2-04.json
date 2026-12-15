@@ -1,0 +1,325 @@
+{
+  "id": "wedo-w2-04",
+  "track": "wedo-lab-w2",
+  "unit": "wedo-lab-w2-explore",
+  "minutes": 7,
+  "practiceMinutes": 12,
+  "skills": [
+    "sensor-motion"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Зона датчика",
+    "kk": "Датчик аймағы",
+    "en": "The sensor’s zone"
+  },
+  "goal": {
+    "ru": "Измерить, сколько сантиметров игрушка была в зоне «близко».",
+    "kk": "Ойыншық «жақын» аймағында неше сантиметр болғанын өлшеу.",
+    "en": "Measure how many centimetres the toy spent in the “near” zone."
+  },
+  "summary": {
+    "ru": "У датчика есть зона. Чем шире игрушка, тем дольше она в зоне.",
+    "kk": "Датчиктің аймағы бар. Ойыншық неғұрлым кең болса, аймақта соғұрлым ұзақ болады.",
+    "en": "The sensor has a zone. The wider the toy, the longer it stays in it."
+  },
+  "steps": [
+    {
+      "id": "zone",
+      "type": "theory",
+      "title": {
+        "ru": "Где датчик видит",
+        "kk": "Датчик қай жерде көреді",
+        "en": "Where the sensor sees"
+      },
+      "body": {
+        "ru": "Игрушка едет мимо датчика. Сначала далеко, потом близко, потом снова далеко.\n\nНа графике «Где первая игрушка» найди, где она была, когда датчик сказал «близко» и «далеко».\n\nРазница — это ширина зоны.",
+        "kk": "Ойыншық датчиктің жанынан өтеді. Алдымен алыс, сосын жақын, сосын қайтадан алыс.\n\n«Бірінші ойыншық қайда» графигінен датчик «жақын» және «алыс» дегенде ол қайда болғанын тап.\n\nАйырма — аймақтың ені.",
+        "en": "A toy rides past the sensor: far, then near, then far again.\n\nOn the graph “Where the first toy is”, find where it was when the sensor said “near” and “far”.\n\nThe difference is the width of the zone."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "zone-width",
+      "title": {
+        "ru": "Ширина зоны",
+        "kk": "Аймақ ені",
+        "en": "Zone width"
+      },
+      "task": {
+        "ru": "Запусти игрушку. По графику найди, сколько сантиметров она проехала, пока датчик говорил «близко».",
+        "kk": "Ойыншықты жібер. Датчик «жақын» деп тұрғанда ол неше сантиметр жүргенін графиктен тап.",
+        "en": "Run the toy. From the graph, find how many centimetres it went while the sensor said “near”."
+      },
+      "scene": {
+        "kind": "counter",
+        "toys": [
+          {
+            "w": 60,
+            "v": 100,
+            "at": 0.5
+          }
+        ]
+      },
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"wait_motion\",\"event\":\"far\"},{\"op\":\"light\",\"color\":\"green\"}]}]",
+        "palette": [
+          "wait_motion",
+          "display_add",
+          "display",
+          "light",
+          "sound",
+          "wait",
+          "repeat"
+        ]
+      },
+      "answers": [
+        {
+          "key": "zone",
+          "kind": "number",
+          "label": {
+            "ru": "Ширина зоны",
+            "kk": "Аймақ ені",
+            "en": "Zone width"
+          },
+          "unit": "cm"
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "zone",
+          "truth": "zoneCm",
+          "tol": 1.5
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Включи графики «Датчик» и «Где первая игрушка».",
+          "kk": "«Датчик» және «Бірінші ойыншық қайда» графиктерін қос.",
+          "en": "Show the “Sensor” and “Where the first toy is” graphs."
+        },
+        {
+          "ru": "Курсор A — где датчик стал 1, курсор B — где снова 0.",
+          "kk": "A курсоры — датчик 1 болған жер, B курсоры — қайта 0 болған жер.",
+          "en": "Cursor A where the sensor became 1, cursor B where it became 0 again."
+        },
+        {
+          "ru": "Смотри разницу «Где первая игрушка» между курсорами.",
+          "kk": "Курсорлар арасындағы «Бірінші ойыншық қайда» айырмасына қара.",
+          "en": "Read the difference of “Where the first toy is” between the cursors."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"wait_motion\",\"event\":\"far\"},{\"op\":\"light\",\"color\":\"green\"}]}]"
+        },
+        "answers": {
+          "0:zone": 8.1
+        },
+        "history": [
+          {
+            "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"wait_motion\",\"event\":\"far\"},{\"op\":\"light\",\"color\":\"green\"}]}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"wait_motion\",\"event\":\"far\"},{\"op\":\"light\",\"color\":\"green\"}]}]"
+        },
+        "answers": {
+          "0:zone": 10
+        },
+        "history": [
+          {
+            "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"wait_motion\",\"event\":\"far\"},{\"op\":\"light\",\"color\":\"green\"}]}]"
+          }
+        ],
+        "why": {
+          "ru": "Написано расстояние «близко» (10 см), а не ширина зоны.",
+          "kk": "«Жақын» қашықтығы (10 см) жазылған, аймақ ені емес.",
+          "en": "The “near” distance (10 cm) was written, not the zone width."
+        }
+      },
+      "skill": "sensor-motion"
+    },
+    {
+      "type": "lab",
+      "id": "zones",
+      "mode": "transfer",
+      "title": {
+        "ru": "Узкая и широкая",
+        "kk": "Жіңішке және кең",
+        "en": "Narrow and wide"
+      },
+      "task": {
+        "ru": "Измерь зону для узкой и для широкой игрушки.",
+        "kk": "Жіңішке және кең ойыншық үшін аймақты өлше.",
+        "en": "Measure the zone for a narrow and a wide toy."
+      },
+      "scene": {
+        "kind": "counter",
+        "toys": [
+          {
+            "w": 60,
+            "v": 100,
+            "at": 0.5
+          }
+        ]
+      },
+      "variants": [
+        {
+          "toys": [
+            {
+              "w": 30,
+              "v": 100,
+              "at": 0.5
+            }
+          ]
+        },
+        {
+          "toys": [
+            {
+              "w": 100,
+              "v": 100,
+              "at": 0.5
+            }
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Узкая",
+          "kk": "Жіңішке",
+          "en": "Narrow"
+        },
+        {
+          "ru": "Широкая",
+          "kk": "Кең",
+          "en": "Wide"
+        }
+      ],
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"wait_motion\",\"event\":\"far\"},{\"op\":\"light\",\"color\":\"green\"}]}]",
+        "palette": [
+          "wait_motion",
+          "display_add",
+          "display",
+          "light",
+          "sound",
+          "wait",
+          "repeat"
+        ]
+      },
+      "answers": [
+        {
+          "key": "zone",
+          "kind": "number",
+          "label": {
+            "ru": "Ширина зоны",
+            "kk": "Аймақ ені",
+            "en": "Zone width"
+          },
+          "unit": "cm"
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "zone",
+          "truth": "zoneCm",
+          "tol": 1.5
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Измерь так же, как в прошлый раз.",
+          "kk": "Өткендегідей өлше.",
+          "en": "Measure as last time."
+        },
+        {
+          "ru": "У широкой игрушки зона больше.",
+          "kk": "Кең ойыншықтың аймағы үлкен.",
+          "en": "The wide toy has a bigger zone."
+        },
+        {
+          "ru": "Разница примерно равна разнице ширины игрушек.",
+          "kk": "Айырма шамамен ойыншықтар енінің айырмасына тең.",
+          "en": "The difference is about the difference in toy width."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"wait_motion\",\"event\":\"far\"},{\"op\":\"light\",\"color\":\"green\"}]}]"
+        },
+        "answers": {
+          "0:zone": 4.9,
+          "1:zone": 11.9
+        },
+        "history": [
+          {
+            "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"wait_motion\",\"event\":\"far\"},{\"op\":\"light\",\"color\":\"green\"}]}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"wait_motion\",\"event\":\"far\"},{\"op\":\"light\",\"color\":\"green\"}]}]"
+        },
+        "answers": {
+          "0:zone": 4.9,
+          "1:zone": 4.9
+        },
+        "history": [
+          {
+            "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"wait_motion\",\"event\":\"far\"},{\"op\":\"light\",\"color\":\"green\"}]}]"
+          }
+        ],
+        "why": {
+          "ru": "Для широкой игрушки взят ответ узкой.",
+          "kk": "Кең ойыншыққа жіңішкенің жауабы алынған.",
+          "en": "The narrow toy’s answer was reused for the wide one."
+        }
+      },
+      "skill": "sensor-motion"
+    },
+    {
+      "id": "mini-test",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Мини-тест: кубик не виден на дорожке 9 см. Что сделать?",
+        "kk": "Шағын тест: текше 9 см жолда көрінбейді. Не істеу керек?",
+        "en": "Mini-test: the cube is not seen at 9 cm. What do you do?"
+      },
+      "options": [
+        {
+          "ru": "подвинуть дорожку ближе",
+          "kk": "жолды жақындату",
+          "en": "move the lane closer"
+        },
+        {
+          "ru": "ехать быстрее",
+          "kk": "жылдамырақ жүру",
+          "en": "go faster"
+        },
+        {
+          "ru": "поменять цвет лампы",
+          "kk": "шам түсін өзгерту",
+          "en": "change the lamp colour"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Маленькому нужно подойти ближе к датчику.",
+        "kk": "Кішкентайға датчикке жақындау керек.",
+        "en": "A small thing must come closer to the sensor."
+      },
+      "skill": "sensor-motion"
+    }
+  ]
+}

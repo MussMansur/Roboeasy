@@ -1,0 +1,306 @@
+{
+  "id": "s3-12",
+  "track": "spike-lab-s3",
+  "unit": "spike-lab-s3-apply",
+  "minutes": 15,
+  "practiceMinutes": 22,
+  "skills": [
+    "mechanisms",
+    "strategy"
+  ],
+  "kit": true,
+  "title": {
+    "ru": "Проект «Груз на вершине»",
+    "kk": "«Шыңдағы жүк» жобасы",
+    "en": "Project “Load on the top”"
+  },
+  "goal": {
+    "ru": "Поднять груз 0,5 кг на 0,50 м напрямую и через блок, назвать время и энергию от батареи для каждого способа и объяснить разницу.",
+    "kk": "0,5 кг жүкті тікелей және блок арқылы 0,50 м-ге көтеріп, әр тәсіл үшін уақыт пен батарея энергиясын атап, айырмашылықты түсіндіру.",
+    "en": "Lift a 0.5 kg load 0.50 m directly and with a pulley, name the time and battery energy for each, and explain the difference."
+  },
+  "summary": {
+    "ru": "Работа m·g·h одинакова, но через блок дольше, а хаб всё это время тратит энергию — потери больше.",
+    "kk": "m·g·h жұмысы бірдей, бірақ блок арқылы ұзағырақ, ал хаб осы уақыт бойы энергия жұмсайды — шығын көп.",
+    "en": "The work m·g·h is the same, but the pulley takes longer and the hub uses energy all that time — more losses."
+  },
+  "steps": [
+    {
+      "id": "brief",
+      "type": "theory",
+      "title": {
+        "ru": "Задание проекта",
+        "kk": "Жоба тапсырмасы",
+        "en": "The brief"
+      },
+      "body": {
+        "ru": "Груз 0,5 кг надо поднять на 0,50 м ± 2 см двумя способами: барабан напрямую и подвижный блок 2:1.\n\nДля каждого запиши время подъёма (с) и энергию от батареи (Дж). Сравни с работой m·g·h = 0,5 · 9,81 · 0,5 = 2,45 Дж.\n\nКПД = m·g·h / E_бат · 100 %. Объясни, откуда разница во времени и потерях.",
+        "kk": "0,5 кг жүкті екі тәсілмен 0,50 м ± 2 см-ге көтеру керек: тікелей барабан және 2:1 жылжымалы блок.\n\nӘрқайсысы үшін көтеру уақытын (с) және батарея энергиясын (Дж) жаз. m·g·h = 0,5 · 9,81 · 0,5 = 2,45 Дж жұмыспен салыстыр.\n\nПӘК = m·g·h / E_бат · 100 %. Уақыт пен шығын айырмашылығы қайдан екенін түсіндір.",
+        "en": "Lift a 0.5 kg load 0.50 m ± 2 cm in two ways: the drum directly and a 2:1 moving pulley.\n\nFor each, record the lift time (s) and the battery energy (J). Compare with the work m·g·h = 0.5 · 9.81 · 0.5 = 2.45 J.\n\nEfficiency = m·g·h / E_bat · 100 %. Explain where the difference in time and losses comes from."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "top",
+      "mode": "project",
+      "title": {
+        "ru": "Два способа подъёма",
+        "kk": "Көтерудің екі тәсілі",
+        "en": "Two ways to lift"
+      },
+      "task": {
+        "ru": "Настрой обороты для обеих схем, запусти обе и запиши время и энергию от батареи для каждой. Объясни разницу.",
+        "kk": "Екі схемаға да айналымды баптап, екеуін іске қос және әрқайсысының уақыты мен батарея энергиясын жаз. Айырмашылықты түсіндір.",
+        "en": "Set the turns for both setups, run both, and record each one’s time and battery energy. Explain the difference."
+      },
+      "scene": {
+        "kind": "cart",
+        "mode": "lift",
+        "m": 0.5,
+        "duration": 20
+      },
+      "variants": [
+        {
+          "method": "direct"
+        },
+        {
+          "method": "pulley"
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Напрямую",
+          "kk": "Тікелей",
+          "en": "Directly"
+        },
+        {
+          "ru": "Через блок 2:1",
+          "kk": "2:1 блок арқылы",
+          "en": "Pulley 2:1"
+        }
+      ],
+      "controls": [
+        {
+          "key": "turnsDirect",
+          "kind": "range",
+          "label": {
+            "ru": "Обороты (напрямую)",
+            "kk": "Айналым (тікелей)",
+            "en": "Turns (direct)"
+          },
+          "min": 1,
+          "max": 12,
+          "step": 0.5,
+          "unit": ""
+        },
+        {
+          "key": "turnsPulley",
+          "kind": "range",
+          "label": {
+            "ru": "Обороты (через блок)",
+            "kk": "Айналым (блок арқылы)",
+            "en": "Turns (pulley)"
+          },
+          "min": 1,
+          "max": 12,
+          "step": 0.5,
+          "unit": ""
+        },
+        {
+          "key": "speed",
+          "kind": "range",
+          "label": {
+            "ru": "Скорость мотора",
+            "kk": "Мотор жылдамдығы",
+            "en": "Motor speed"
+          },
+          "min": 30,
+          "max": 100,
+          "step": 10,
+          "unit": "pct"
+        }
+      ],
+      "start": {
+        "turnsDirect": 2,
+        "turnsPulley": 2,
+        "speed": 50
+      },
+      "answers": [
+        {
+          "key": "t",
+          "kind": "number",
+          "label": {
+            "ru": "Время подъёма",
+            "kk": "Көтеру уақыты",
+            "en": "Lift time"
+          },
+          "unit": "s"
+        },
+        {
+          "key": "e",
+          "kind": "number",
+          "label": {
+            "ru": "Энергия от батареи",
+            "kk": "Батарея энергиясы",
+            "en": "Battery energy"
+          },
+          "unit": "J"
+        }
+      ],
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "liftH",
+          "min": 0.48,
+          "max": 0.52,
+          "fail": {
+            "ru": "Груз не на высоте 0,50 м ± 2 см.",
+            "kk": "Жүк 0,50 м ± 2 см биіктікте емес.",
+            "en": "The load is not at 0.50 m ± 2 cm."
+          }
+        },
+        {
+          "type": "answer",
+          "key": "t",
+          "truth": "liftT",
+          "tol": 0.5
+        },
+        {
+          "type": "answer",
+          "key": "e",
+          "truth": "energyIn",
+          "rel": 0.1
+        },
+        {
+          "type": "explain",
+          "minWords": 12
+        }
+      ],
+      "explain": {
+        "prompt": {
+          "ru": "Почему через блок дольше и почему энергии от батареи уходит больше, хотя работа m·g·h та же?",
+          "kk": "Неге блок арқылы ұзағырақ және m·g·h жұмысы сол болса да, батареядан энергия неге көп кетеді?",
+          "en": "Why is the pulley slower and why does it take more battery energy though m·g·h is the same?"
+        },
+        "rubric": [
+          {
+            "ru": "Блок требует вдвое больше оборотов",
+            "kk": "Блок екі есе көп айналым талап етеді",
+            "en": "The pulley needs twice the turns"
+          },
+          {
+            "ru": "Хаб и мотор тратят энергию всё время работы",
+            "kk": "Хаб пен мотор жұмыс бойы энергия жұмсайды",
+            "en": "The hub and motor use energy the whole time"
+          },
+          {
+            "ru": "Работа m·g·h одинакова",
+            "kk": "m·g·h жұмысы бірдей",
+            "en": "The work m·g·h is the same"
+          }
+        ]
+      },
+      "hints": [
+        {
+          "ru": "Напрямую 4 оборота, через блок — 8.",
+          "kk": "Тікелей 4 айналым, блок арқылы — 8.",
+          "en": "4 turns directly, 8 with the pulley."
+        },
+        {
+          "ru": "Время и энергию бери из результатов каждой вкладки.",
+          "kk": "Уақыт пен энергияны әр қойындының нәтижелерінен ал.",
+          "en": "Take time and energy from each tab’s results."
+        },
+        {
+          "ru": "Подумай: что хаб делает, пока груз медленно ползёт вверх?",
+          "kk": "Ойлан: жүк баяу жоғары жылжығанда хаб не істейді?",
+          "en": "Think: what does the hub do while the load creeps up?"
+        }
+      ],
+      "reference": {
+        "config": {
+          "turnsDirect": 4,
+          "turnsPulley": 8,
+          "speed": 50
+        },
+        "answers": {
+          "0:t": 6.6,
+          "1:t": 10,
+          "0:e": 6.33,
+          "1:e": 8.31
+        },
+        "history": [
+          {
+            "turnsDirect": 4,
+            "turnsPulley": 8,
+            "speed": 50
+          }
+        ],
+        "explain": "Через блок нужно вдвое больше оборотов, поэтому подъём дольше. Хаб и мотор всё это время тратят энергию батареи, а полезная работа m·g·h та же, поэтому потерь больше."
+      },
+      "wrong": {
+        "config": {
+          "turnsDirect": 4,
+          "turnsPulley": 4,
+          "speed": 50
+        },
+        "answers": {
+          "0:t": 6.6,
+          "1:t": 5,
+          "0:e": 6.33,
+          "1:e": 4.17
+        },
+        "history": [
+          {
+            "turnsDirect": 4,
+            "turnsPulley": 4,
+            "speed": 50
+          }
+        ],
+        "explain": "Через блок легче, поэтому быстрее и энергии меньше, работа тоже меньше в два раза.",
+        "why": {
+          "ru": "Через блок задано 4 оборота — груз только на 0,25 м.",
+          "kk": "Блок арқылы 4 айналым берілген — жүк тек 0,25 м-де.",
+          "en": "Only 4 turns with the pulley — the load is at 0.25 m."
+        }
+      },
+      "skill": "mechanisms"
+    },
+    {
+      "id": "reflect",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Когда блок 2:1 действительно нужен?",
+        "kk": "2:1 блок қашан шынымен керек?",
+        "en": "When is a 2:1 pulley really needed?"
+      },
+      "options": [
+        {
+          "ru": "когда мотор не тянет груз напрямую",
+          "kk": "мотор жүкті тікелей тарта алмағанда",
+          "en": "when the motor cannot pull the load directly"
+        },
+        {
+          "ru": "когда надо сэкономить энергию",
+          "kk": "энергияны үнемдеу керек болғанда",
+          "en": "when you need to save energy"
+        },
+        {
+          "ru": "когда надо поднять быстрее",
+          "kk": "тезірек көтеру керек болғанда",
+          "en": "when you need to lift faster"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Блок уменьшает силу на барабане, но не экономит ни работу, ни время.",
+        "kk": "Блок барабандағы күшті азайтады, бірақ жұмысты да, уақытты да үнемдемейді.",
+        "en": "The pulley reduces force on the drum, but saves neither work nor time."
+      },
+      "skill": "mechanisms"
+    }
+  ]
+}

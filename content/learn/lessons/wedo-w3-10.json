@@ -1,0 +1,318 @@
+{
+  "id": "wedo-w3-10",
+  "track": "wedo-lab-w3",
+  "unit": "wedo-lab-w3-apply",
+  "minutes": 7,
+  "practiceMinutes": 14,
+  "skills": [
+    "sensor-tilt",
+    "control"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Вернуть платформу к середине",
+    "kk": "Платформаны ортаға қайтару",
+    "en": "Bring the platform back to level"
+  },
+  "goal": {
+    "ru": "Мотор двигает противовес, пока поднос снова не станет ровным.",
+    "kk": "Поднос қайта тегіс болғанша мотор қарсы салмақты жылжытады.",
+    "en": "The motor moves a counterweight until the tray is level again."
+  },
+  "summary": {
+    "ru": "Наклон вправо → противовес влево, пока не станет «ровно».",
+    "kk": "Оңға еңіс → «тегіс» болғанша қарсы салмақ солға.",
+    "en": "Tilt right → counterweight left until “flat”."
+  },
+  "steps": [
+    {
+      "id": "counter",
+      "type": "theory",
+      "title": {
+        "ru": "Противовес",
+        "kk": "Қарсы салмақ",
+        "en": "A counterweight"
+      },
+      "body": {
+        "ru": "Тяжёлый груз справа — поднос падает вправо.\n\nМотор везёт **противовес** влево. Когда датчик покажет «ровно» — мотор стоп.\n\nЭто как качели: сядь дальше, чтобы уравновесить.",
+        "kk": "Ауыр жүк оң жақта — поднос оңға құлайды.\n\nМотор **қарсы салмақты** солға апарады. Датчик «тегіс» көрсеткенде — мотор тоқтайды.\n\nБұл әткеншек сияқты: теңестіру үшін алысырақ отыр.",
+        "en": "A heavy load on the right — the tray falls right.\n\nThe motor carries a **counterweight** left. When the sensor says “flat” — motor stop.\n\nLike a seesaw: sit farther out to balance."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "level",
+      "title": {
+        "ru": "Ровно снова",
+        "kk": "Қайтадан тегіс",
+        "en": "Level again"
+      },
+      "task": {
+        "ru": "Поднос упал вправо. Почини программу: противовес должен ехать в нужную сторону и остановиться на «ровно».",
+        "kk": "Поднос оңға құлады. Бағдарламаны түзет: қарсы салмақ қажет жаққа жүріп, «тегіс»-те тоқтауы керек.",
+        "en": "The tray fell right. Fix the program: the counterweight must go the right way and stop on “flat”."
+      },
+      "scene": {
+        "kind": "balance",
+        "program": true,
+        "base": 20,
+        "load": {
+          "m": 200,
+          "x": 90
+        },
+        "cw": {
+          "m": 150,
+          "x": 0,
+          "speed": 40,
+          "range": 120
+        },
+        "duration": 8
+      },
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_tilt\",\"state\":\"right\"},{\"op\":\"motor_direction\",\"dir\":\"this\"},{\"op\":\"motor_on\"},{\"op\":\"wait_tilt\",\"state\":\"flat\"},{\"op\":\"motor_off\"}]}]",
+        "palette": [
+          "wait_tilt",
+          "motor_on",
+          "motor_off",
+          "motor_on_for",
+          "motor_direction",
+          "wait",
+          "repeat",
+          "sound",
+          "light"
+        ]
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "stateEnd",
+          "eq": "flat",
+          "fail": {
+            "ru": "В конце поднос не ровный.",
+            "kk": "Соңында поднос тегіс емес.",
+            "en": "The tray is not level at the end."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Куда едет противовес?",
+          "kk": "Қарсы салмақ қайда жүреді?",
+          "en": "Where does the counterweight go?"
+        },
+        {
+          "ru": "Нужно в сторону, противоположную грузу.",
+          "kk": "Жүкке қарама-қарсы жаққа керек.",
+          "en": "It must go opposite the load."
+        },
+        {
+          "ru": "Поменяй направление мотора.",
+          "kk": "Мотор бағытын ауыстыр.",
+          "en": "Swap the motor direction."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_tilt\",\"state\":\"right\"},{\"op\":\"motor_direction\",\"dir\":\"that\"},{\"op\":\"motor_on\"},{\"op\":\"wait_tilt\",\"state\":\"flat\"},{\"op\":\"motor_off\"}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_tilt\",\"state\":\"right\"},{\"op\":\"motor_direction\",\"dir\":\"that\"},{\"op\":\"motor_on\"},{\"op\":\"wait_tilt\",\"state\":\"flat\"},{\"op\":\"motor_off\"}]}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_tilt\",\"state\":\"right\"},{\"op\":\"motor_direction\",\"dir\":\"this\"},{\"op\":\"motor_on\"},{\"op\":\"wait_tilt\",\"state\":\"flat\"},{\"op\":\"motor_off\"}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_tilt\",\"state\":\"right\"},{\"op\":\"motor_direction\",\"dir\":\"this\"},{\"op\":\"motor_on\"},{\"op\":\"wait_tilt\",\"state\":\"flat\"},{\"op\":\"motor_off\"}]}]"
+          }
+        ],
+        "why": {
+          "ru": "Противовес уехал к грузу — поднос лёг ещё сильнее.",
+          "kk": "Қарсы салмақ жүкке қарай кетті — поднос одан сайын жатып қалды.",
+          "en": "The counterweight went towards the load — worse."
+        }
+      },
+      "skill": "control",
+      "predict": {
+        "label": {
+          "ru": "Сколько раз упадёт поднос?",
+          "kk": "Науа неше рет құлайды?",
+          "en": "How many times will the tray fall?"
+        },
+        "compare": "falls"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "level2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Другой груз",
+        "kk": "Басқа жүк",
+        "en": "Another load"
+      },
+      "task": {
+        "ru": "Груз другой: легче или дальше. Программа должна выровнять поднос в обоих случаях.",
+        "kk": "Жүк басқа: жеңілірек немесе алысырақ. Бағдарлама екі жағдайда да подносты теңестіруі керек.",
+        "en": "The load is different: lighter or farther out. The program must level the tray in both cases."
+      },
+      "scene": {
+        "kind": "balance",
+        "program": true,
+        "base": 20,
+        "load": {
+          "m": 200,
+          "x": 60
+        },
+        "cw": {
+          "m": 150,
+          "x": 0,
+          "speed": 40,
+          "range": 120
+        },
+        "duration": 8
+      },
+      "variants": [
+        {
+          "load": {
+            "m": 200,
+            "x": 60
+          }
+        },
+        {
+          "load": {
+            "m": 150,
+            "x": 110
+          }
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "200 г, 6 см",
+          "kk": "200 г, 6 см",
+          "en": "200 g, 6 cm"
+        },
+        {
+          "ru": "150 г, 11 см",
+          "kk": "150 г, 11 см",
+          "en": "150 g, 11 cm"
+        }
+      ],
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_tilt\",\"state\":\"right\"},{\"op\":\"motor_direction\",\"dir\":\"this\"},{\"op\":\"motor_on\"},{\"op\":\"wait_tilt\",\"state\":\"flat\"},{\"op\":\"motor_off\"}]}]",
+        "palette": [
+          "wait_tilt",
+          "motor_on",
+          "motor_off",
+          "motor_on_for",
+          "motor_direction",
+          "wait",
+          "repeat",
+          "sound",
+          "light"
+        ]
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "stateEnd",
+          "eq": "flat",
+          "fail": {
+            "ru": "В конце поднос не ровный.",
+            "kk": "Соңында поднос тегіс емес.",
+            "en": "The tray is not level at the end."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Груз справа — куда едет противовес?",
+          "kk": "Жүк оң жақта — қарсы салмақ қайда жүреді?",
+          "en": "The load is on the right — where does the counterweight go?"
+        },
+        {
+          "ru": "Противовес едет от груза.",
+          "kk": "Қарсы салмақ жүктен алыс жүреді.",
+          "en": "The counterweight moves away from the load."
+        },
+        {
+          "ru": "Мотор стоп по «ровно», не по времени.",
+          "kk": "Мотор уақытпен емес, «тегіс» бойынша тоқтайды.",
+          "en": "Stop the motor on “flat”, not on time."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_tilt\",\"state\":\"right\"},{\"op\":\"motor_direction\",\"dir\":\"that\"},{\"op\":\"motor_on\"},{\"op\":\"wait_tilt\",\"state\":\"flat\"},{\"op\":\"motor_off\"}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_tilt\",\"state\":\"right\"},{\"op\":\"motor_direction\",\"dir\":\"that\"},{\"op\":\"motor_on\"},{\"op\":\"wait_tilt\",\"state\":\"flat\"},{\"op\":\"motor_off\"}]}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_tilt\",\"state\":\"right\"},{\"op\":\"motor_direction\",\"dir\":\"this\"},{\"op\":\"motor_on\"},{\"op\":\"wait_tilt\",\"state\":\"flat\"},{\"op\":\"motor_off\"}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_tilt\",\"state\":\"right\"},{\"op\":\"motor_direction\",\"dir\":\"this\"},{\"op\":\"motor_on\"},{\"op\":\"wait_tilt\",\"state\":\"flat\"},{\"op\":\"motor_off\"}]}]"
+          }
+        ],
+        "why": {
+          "ru": "Противовес снова уехал к грузу.",
+          "kk": "Қарсы салмақ тағы да жүкке қарай кетті.",
+          "en": "The counterweight went towards the load again."
+        }
+      },
+      "skill": "control"
+    },
+    {
+      "id": "why-flat",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему мотор останавливается по «ровно», а не по времени?",
+        "kk": "Неге мотор уақыт бойынша емес, «тегіс» бойынша тоқтайды?",
+        "en": "Why does the motor stop on “flat”, not on a timer?"
+      },
+      "options": [
+        {
+          "ru": "груз может быть разный",
+          "kk": "жүк әртүрлі болуы мүмкін",
+          "en": "the load can differ"
+        },
+        {
+          "ru": "так быстрее собрать",
+          "kk": "осылай жинау тез",
+          "en": "it is quicker to build"
+        },
+        {
+          "ru": "таймер не работает",
+          "kk": "таймер жұмыс істемейді",
+          "en": "timers do not work"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Датчик видит, когда равновесие найдено, при любом грузе.",
+        "kk": "Датчик кез келген жүкте тепе-теңдік табылғанын көреді.",
+        "en": "The sensor sees when balance is found, for any load."
+      },
+      "skill": "control"
+    }
+  ]
+}

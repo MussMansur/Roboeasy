@@ -1,0 +1,265 @@
+{
+  "id": "wedo-w4-09",
+  "track": "wedo-lab-w4",
+  "unit": "wedo-lab-w4-apply",
+  "minutes": 6,
+  "practiceMinutes": 12,
+  "skills": [
+    "wedo-mechanics"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Смоделировать клюв",
+    "kk": "Тұмсықты модельдеу",
+    "en": "Model a beak"
+  },
+  "goal": {
+    "ru": "Клюв-пинцет закрывается и держит семечко.",
+    "kk": "Қысқыш тұмсық жабылып, дәнді ұстайды.",
+    "en": "The tweezers beak closes and holds a seed."
+  },
+  "summary": {
+    "ru": "Клюв должен закрыться до размера семечка.",
+    "kk": "Тұмсық дән өлшеміне дейін жабылуы керек.",
+    "en": "The beak must close down to the seed’s size."
+  },
+  "steps": [
+    {
+      "id": "beak",
+      "type": "theory",
+      "title": {
+        "ru": "Клюв-пинцет",
+        "kk": "Қысқыш тұмсық",
+        "en": "A tweezers beak"
+      },
+      "body": {
+        "ru": "Птица берёт семечко **клювом**.\n\nМотор закрывает клюв. Маленькое семечко — закрывать дольше.\n\nНе закрыл до конца — семечко выпадет.",
+        "kk": "Құс дәнді **тұмсығымен** алады.\n\nМотор тұмсықты жабады. Кішкентай дән — ұзағырақ жабу керек.\n\nСоңына дейін жаппаса — дән түсіп кетеді.",
+        "en": "A bird takes a seed with its **beak**.\n\nThe motor closes the beak. A small seed — close longer.\n\nNot closed enough — the seed drops."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "grip",
+      "title": {
+        "ru": "Держи семечко",
+        "kk": "Дәнді ұста",
+        "en": "Hold the seed"
+      },
+      "task": {
+        "ru": "Клюв не удерживает семечко 8 мм. Поменяй время мотора.",
+        "kk": "Тұмсық 8 мм дәнді ұстамайды. Мотор уақытын өзгерт.",
+        "en": "The beak does not hold an 8 mm seed. Change the motor time."
+      },
+      "scene": {
+        "kind": "garden",
+        "drive": "beak",
+        "program": true,
+        "beak": {
+          "seed": 8
+        },
+        "duration": 3
+      },
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_on_for\",\"seconds\":1}]",
+        "palette": [
+          "motor_on_for",
+          "motor_on",
+          "motor_off",
+          "motor_power",
+          "motor_direction",
+          "wait",
+          "wait_motion",
+          "repeat",
+          "sound",
+          "light",
+          "display"
+        ]
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "held",
+          "eq": true,
+          "fail": {
+            "ru": "Семечко выпало.",
+            "kk": "Дән түсіп қалды.",
+            "en": "The seed dropped."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Клюв закрылся не до конца.",
+          "kk": "Тұмсық толық жабылмады.",
+          "en": "The beak did not close enough."
+        },
+        {
+          "ru": "Мотору нужно дольше.",
+          "kk": "Моторға ұзағырақ керек.",
+          "en": "The motor needs longer."
+        },
+        {
+          "ru": "Попробуй 1,6 с.",
+          "kk": "1,6 с байқап көр.",
+          "en": "Try 1.6 s."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_on_for\",\"seconds\":1.6}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_on_for\",\"seconds\":1.6}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_on_for\",\"seconds\":1}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_on_for\",\"seconds\":1}]"
+          }
+        ],
+        "why": {
+          "ru": "За 1 с клюв закрылся только до 31°.",
+          "kk": "1 с ішінде тұмсық тек 31°-қа дейін жабылды.",
+          "en": "In 1 s the beak only closed to 31°."
+        }
+      },
+      "skill": "wedo-mechanics",
+      "predict": {
+        "label": {
+          "ru": "Как сомкнётся клюв в конце?",
+          "kk": "Соңында тұмсық қалай жабылады?",
+          "en": "How far will the beak close at the end?"
+        },
+        "compare": "jawEnd",
+        "unit": "deg"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "grip2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Большое и маленькое",
+        "kk": "Үлкен және кішкентай",
+        "en": "Big and small"
+      },
+      "task": {
+        "ru": "Одна программа для маленького и большого семечка.",
+        "kk": "Кішкентай және үлкен дәнге бір бағдарлама.",
+        "en": "One program for a small and a big seed."
+      },
+      "scene": {
+        "kind": "garden",
+        "drive": "beak",
+        "program": true,
+        "beak": {
+          "seed": 4
+        },
+        "duration": 3
+      },
+      "variants": [
+        {
+          "beak": {
+            "seed": 4
+          }
+        },
+        {
+          "beak": {
+            "seed": 12
+          }
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "4 мм",
+          "kk": "4 мм",
+          "en": "4 mm"
+        },
+        {
+          "ru": "12 мм",
+          "kk": "12 мм",
+          "en": "12 mm"
+        }
+      ],
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_on_for\",\"seconds\":1.2}]",
+        "palette": [
+          "motor_on_for",
+          "motor_on",
+          "motor_off",
+          "motor_power",
+          "motor_direction",
+          "wait",
+          "wait_motion",
+          "repeat",
+          "sound",
+          "light",
+          "display"
+        ]
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "held",
+          "eq": true
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Маленькое семечко — закрывать дольше.",
+          "kk": "Кішкентай дән — ұзағырақ жабу.",
+          "en": "A small seed — close longer."
+        },
+        {
+          "ru": "Большое остановит клюв само.",
+          "kk": "Үлкені тұмсықты өзі тоқтатады.",
+          "en": "A big one stops the beak itself."
+        },
+        {
+          "ru": "Попробуй 2 с.",
+          "kk": "2 с байқап көр.",
+          "en": "Try 2 s."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_on_for\",\"seconds\":2}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_on_for\",\"seconds\":2}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_on_for\",\"seconds\":1.2}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_on_for\",\"seconds\":1.2}]"
+          }
+        ],
+        "why": {
+          "ru": "Для 4 мм клюв не закрылся до конца.",
+          "kk": "4 мм үшін тұмсық толық жабылмады.",
+          "en": "For 4 mm the beak did not close enough."
+        }
+      },
+      "skill": "wedo-mechanics"
+    }
+  ]
+}

@@ -1,0 +1,351 @@
+{
+  "id": "wedo-w6-03",
+  "track": "wedo-lab-w6",
+  "unit": "wedo-lab-w6-explore",
+  "minutes": 5,
+  "practiceMinutes": 11,
+  "skills": [
+    "wedo-hub",
+    "sensor-motion"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Выбрать мотор и один датчик",
+    "kk": "Мотор мен бір датчикті таңдау",
+    "en": "Choose a motor and one sensor"
+  },
+  "goal": {
+    "ru": "Раздатчик видит руку и выдаёт жетон.",
+    "kk": "Таратқыш қолды көріп, жетон береді.",
+    "en": "The dispenser sees the hand and gives a token."
+  },
+  "summary": {
+    "ru": "Руку видит датчик движения. Датчик наклона руку не заметит.",
+    "kk": "Қолды қозғалыс датчигі көреді. Көлбеу датчигі қолды байқамайды.",
+    "en": "The motion sensor sees a hand. The tilt sensor will not notice it."
+  },
+  "steps": [
+    {
+      "id": "sensor-rule",
+      "type": "theory",
+      "title": {
+        "ru": "Какой датчик",
+        "kk": "Қай датчик",
+        "en": "Which sensor"
+      },
+      "body": {
+        "ru": "У WeDo два датчика.\n\n**Движения** — видит руку рядом.\n**Наклона** — чувствует, если модель наклонили.\n\nДля раздатчика нужен тот, что видит **руку**.",
+        "kk": "WeDo-да екі датчик бар.\n\n**Қозғалыс** — жақын қолды көреді.\n**Көлбеу** — модельді еңкейткенін сезеді.\n\nТаратқышқа **қолды** көретіні керек.",
+        "en": "WeDo has two sensors.\n\n**Motion** — sees a hand nearby.\n**Tilt** — feels the model being tipped.\n\nThe dispenser needs the one that sees a **hand**."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "sensor",
+      "title": {
+        "ru": "Видит руку",
+        "kk": "Қолды көреді",
+        "en": "Sees the hand"
+      },
+      "task": {
+        "ru": "Выбери датчик, чтобы раздатчик заметил руку.",
+        "kk": "Таратқыш қолды байқайтындай датчик таңда.",
+        "en": "Pick the sensor so the dispenser notices the hand."
+      },
+      "scene": {
+        "kind": "workshop",
+        "program": true,
+        "duration": 8,
+        "requests": [
+          {
+            "t": 2,
+            "hold": 1
+          }
+        ]
+      },
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"motor_on_for\",\"seconds\":1}]",
+        "palette": [
+          "motor_on_for",
+          "motor_on",
+          "motor_off",
+          "motor_power",
+          "motor_direction",
+          "wait",
+          "wait_motion",
+          "repeat",
+          "sound",
+          "light",
+          "display",
+          "display_add"
+        ]
+      },
+      "controls": [
+        {
+          "key": "sensor",
+          "kind": "select",
+          "label": {
+            "ru": "Датчик",
+            "kk": "Датчик",
+            "en": "Sensor"
+          },
+          "options": [
+            {
+              "value": "tilt",
+              "label": {
+                "ru": "наклона",
+                "kk": "көлбеу",
+                "en": "tilt"
+              }
+            },
+            {
+              "value": "motion",
+              "label": {
+                "ru": "движения",
+                "kk": "қозғалыс",
+                "en": "motion"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "sensor": "tilt"
+      },
+      "checks": [
+        {
+          "type": "noError"
+        },
+        {
+          "type": "metric",
+          "metric": "servedAll",
+          "eq": true,
+          "fail": {
+            "ru": "Рука без жетона.",
+            "kk": "Қол жетонсыз.",
+            "en": "The hand got no token."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Наклон не видит руку.",
+          "kk": "Көлбеу қолды көрмейді.",
+          "en": "Tilt does not see a hand."
+        },
+        {
+          "ru": "Нужен датчик движения.",
+          "kk": "Қозғалыс датчигі керек.",
+          "en": "The motion sensor is needed."
+        },
+        {
+          "ru": "Выбери «движения».",
+          "kk": "«Қозғалысты» таңда.",
+          "en": "Choose “motion”."
+        }
+      ],
+      "reference": {
+        "config": {
+          "sensor": "motion",
+          "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"motor_on_for\",\"seconds\":1}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "sensor": "motion",
+            "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"motor_on_for\",\"seconds\":1}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "sensor": "tilt",
+          "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"motor_on_for\",\"seconds\":1}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "sensor": "tilt",
+            "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"motor_on_for\",\"seconds\":1}]"
+          }
+        ],
+        "why": {
+          "ru": "Датчик наклона не видит руку.",
+          "kk": "Көлбеу датчигі қолды көрмейді.",
+          "en": "The tilt sensor does not see a hand."
+        }
+      },
+      "skill": "sensor-motion",
+      "predict": {
+        "label": {
+          "ru": "Сколько жетонов выпадет?",
+          "kk": "Неше жетон түседі?",
+          "en": "How many tokens will drop?"
+        },
+        "compare": "tokens"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "sensor2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Когда подойдут",
+        "kk": "Қашан келеді",
+        "en": "When they come"
+      },
+      "task": {
+        "ru": "Рука приходит в разное время.",
+        "kk": "Қол әр уақытта келеді.",
+        "en": "The hand comes at different times."
+      },
+      "scene": {
+        "kind": "workshop",
+        "program": true,
+        "duration": 8
+      },
+      "variants": [
+        {
+          "requests": [
+            {
+              "t": 1,
+              "hold": 1
+            }
+          ]
+        },
+        {
+          "requests": [
+            {
+              "t": 4,
+              "hold": 1
+            }
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Рано",
+          "kk": "Ерте",
+          "en": "Early"
+        },
+        {
+          "ru": "Поздно",
+          "kk": "Кеш",
+          "en": "Late"
+        }
+      ],
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"motor_on_for\",\"seconds\":1}]",
+        "palette": [
+          "motor_on_for",
+          "motor_on",
+          "motor_off",
+          "motor_power",
+          "motor_direction",
+          "wait",
+          "wait_motion",
+          "repeat",
+          "sound",
+          "light",
+          "display",
+          "display_add"
+        ]
+      },
+      "controls": [
+        {
+          "key": "sensor",
+          "kind": "select",
+          "label": {
+            "ru": "Датчик",
+            "kk": "Датчик",
+            "en": "Sensor"
+          },
+          "options": [
+            {
+              "value": "tilt",
+              "label": {
+                "ru": "наклона",
+                "kk": "көлбеу",
+                "en": "tilt"
+              }
+            },
+            {
+              "value": "motion",
+              "label": {
+                "ru": "движения",
+                "kk": "қозғалыс",
+                "en": "motion"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "sensor": "tilt"
+      },
+      "checks": [
+        {
+          "type": "noError"
+        },
+        {
+          "type": "metric",
+          "metric": "servedAll",
+          "eq": true
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Датчик тот же.",
+          "kk": "Датчик сол.",
+          "en": "The same sensor."
+        },
+        {
+          "ru": "Движения.",
+          "kk": "Қозғалыс.",
+          "en": "Motion."
+        },
+        {
+          "ru": "Проверь оба.",
+          "kk": "Екеуін де тексер.",
+          "en": "Check both."
+        }
+      ],
+      "reference": {
+        "config": {
+          "sensor": "motion",
+          "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"motor_on_for\",\"seconds\":1}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "sensor": "motion",
+            "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"motor_on_for\",\"seconds\":1}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "sensor": "tilt",
+          "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"motor_on_for\",\"seconds\":1}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "sensor": "tilt",
+            "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"motor_on_for\",\"seconds\":1}]"
+          }
+        ],
+        "why": {
+          "ru": "Наклон.",
+          "kk": "Көлбеу.",
+          "en": "Tilt."
+        }
+      },
+      "skill": "wedo-hub"
+    }
+  ]
+}

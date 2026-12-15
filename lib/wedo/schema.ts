@@ -40,6 +40,7 @@ const leaf = z.discriminatedUnion('op', [
       .transform((v) => String(v).slice(0, WEDO_LIMITS.displayChars))
       .pipe(z.string().min(1)),
   }),
+  z.strictObject({ op: z.literal('display_add'), value: int(WEDO_LIMITS.add.min, WEDO_LIMITS.add.max) }),
   z.strictObject({ op: z.literal('wait'), seconds }),
   z.strictObject({ op: z.literal('wait_motion'), event: z.enum(MOTION_EVENTS) }),
   z.strictObject({ op: z.literal('wait_tilt'), state: z.enum(TILT_STATES) }),

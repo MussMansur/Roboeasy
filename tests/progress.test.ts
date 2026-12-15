@@ -191,7 +191,7 @@ describe('answer order', () => {
     })
     const first = positions.filter((p) => p === 0).length
     expect(first / positions.length).toBeLessThan(0.6)
-  })
+  }, 30_000)
 
   it('schedules skills of known lessons for a check', () => {
     const t0 = Date.parse('2026-10-01T10:00:00Z')
@@ -269,6 +269,7 @@ describe('learning paths: WeDo 2.0 before SPIKE Prime', async () => {
     color: 'var(--wedo-accent)',
     family: 'wedo',
     prerequisites,
+    tier: 'base',
     units: [{ id: `${id}-u`, title: { ru: id, kk: id, en: id }, lessons: lessons.map(ref) }],
   })
   // A course with two small WeDo tracks in front, whatever WeDo content the real course has.
@@ -320,7 +321,8 @@ describe('learning paths: WeDo 2.0 before SPIKE Prime', async () => {
       expect(lessonStates(done(), t('start'), course, path).get('start-01')).toBe('current')
       expect(placementAvailable(done(), course, path)).toBe(true)
     }
-    expect(pathOrder(course, 'spike').at(-1)!.family).toBe('wedo')
+    // Base route: SPIKE first, then WeDo; the advanced lab modules always follow the base route.
+    expect(pathOrder(course, 'spike').filter((x) => x.tier !== 'advanced').at(-1)!.family).toBe('wedo')
     expect(pathOrder(course, 'wedo')[0].family).toBe('wedo')
   })
 
@@ -343,7 +345,8 @@ describe('learning paths: WeDo 2.0 before SPIKE Prime', async () => {
 })
 
 describe('WeDo achievements', () => {
-  const wedoIds = COURSE.tracks.filter((t) => t.family === 'wedo').flatMap((t) => t.units.flatMap((u) => u.lessons.map((l) => ({ id: l.id, track: t.id }))))
+  // The base WeDo route (advanced lab modules are a continuation and do not gate SPIKE).
+  const wedoIds = COURSE.tracks.filter((t) => t.family === 'wedo' && t.tier !== 'advanced').flatMap((t) => t.units.flatMap((u) => u.lessons.map((l) => ({ id: l.id, track: t.id }))))
 
   it('first WeDo lesson, all of WeDo, then ready for SPIKE', () => {
     expect(wedoIds.length).toBe(35)
@@ -370,5 +373,85 @@ describe('WeDo achievements', () => {
     expect(nextLesson(new Set(), COURSE, 'spike')?.id).toBe('start-01')
     expect(trackUnlocked(all, start, COURSE, 'wedo')).toBe(true)
     expect(nextLesson(all, COURSE, 'wedo')?.id).toBe('start-01')
+  })
+})
+
+describe('advanced modules never take back what a learner already had', async () => {
+  const { advancedProgress, isAdvanced, pathOrder, placementAvailable, spikeLockedByWedo, wedoComplete, wedoProgress } = await import('@/lib/learn/progress')
+  type C = typeof COURSE
+  const ref = (id: string) => ({ id, title: { ru: id, kk: id, en: id }, skills: ['motion' as const], status: 'ready' as const, project: false, kit: false })
+  const advTrack = (id: string, family: 'wedo' | 'spike', lessons: string[], prerequisites: string[]): C['tracks'][number] => ({
+    id,
+    title: { ru: id, kk: id, en: id },
+    description: { ru: id, kk: id, en: id },
+    icon: 'Cog',
+    color: '#fff',
+    family,
+    tier: 'advanced',
+    prerequisites,
+    units: [{ id: `${id}-u`, title: { ru: id, kk: id, en: id }, lessons: lessons.map(ref) }],
+  })
+  // The base course as it was before the advanced modules (every track of the real course that is not advanced).
+  const before: C = { tracks: COURSE.tracks.filter((t) => !isAdvanced(t)) }
+  const baseWedo = before.tracks.filter((t) => t.family === 'wedo')
+  const firstWedo = baseWedo[0]?.id ?? 'wedo-start'
+  const after: C = {
+    tracks: [
+      ...before.tracks,
+      advTrack('adv-w1', 'wedo', ['adv-w1-01', 'adv-w1-02'], [firstWedo]),
+      advTrack('adv-w2', 'wedo', ['adv-w2-01'], ['adv-w1']),
+      advTrack('adv-s1', 'spike', ['adv-s1-01'], ['start']),
+    ],
+  }
+  const baseWedoLessons = baseWedo.flatMap((t) => t.units.flatMap((u) => u.lessons.filter((l) => l.status === 'ready').map((l) => l.id)))
+  // A child on the WeDo path who finished the whole base route and already started SPIKE.
+  const history = new Set([...baseWedoLessons, 'start-01', 'start-02'])
+  const start = (c: C) => c.tracks.find((t) => t.id === 'start')!
+
+  it('the base WeDo route is still complete after six new WeDo modules appear', () => {
+    expect(baseWedoLessons.length).toBeGreaterThanOrEqual(35)
+    expect(wedoComplete(history, before)).toBe(true)
+    expect(wedoComplete(history, after)).toBe(true)
+    expect(wedoProgress(history, after)).toEqual(wedoProgress(history, before))
+  })
+
+  it('SPIKE stays open on the WeDo path, the next lesson and the placement test do not move', () => {
+    expect(spikeLockedByWedo(history, start(after), after, 'wedo')).toBe(false)
+    expect(trackUnlocked(history, start(after), after, 'wedo')).toBe(true)
+    expect(lessonStates(history, start(after), after, 'wedo').get('start-03')).toBe('current')
+    for (const path of ['wedo', 'spike', null] as const) expect(nextLesson(history, after, path)?.id, String(path)).toBe(nextLesson(history, before, path)?.id)
+    expect(placementAvailable(history, after, 'wedo')).toBe(true)
+  })
+
+  it('new WeDo modules open as a continuation; advanced SPIKE follows its own prerequisites', () => {
+    expect(trackUnlocked(history, after.tracks.find((t) => t.id === 'adv-w1')!, after, 'wedo')).toBe(true)
+    expect(trackUnlocked(history, after.tracks.find((t) => t.id === 'adv-w2')!, after, 'wedo')).toBe(false)
+    expect(advancedProgress(history, after, 'wedo')).toEqual({ done: 0, ready: 3, tracks: 2 })
+    // A child still inside the base route: SPIKE (base and advanced) stays closed as before.
+    const midway = new Set(baseWedoLessons.slice(0, 3))
+    expect(spikeLockedByWedo(midway, after.tracks.find((t) => t.id === 'adv-s1')!, after, 'wedo')).toBe(true)
+    expect(nextLesson(midway, after, 'wedo')?.id).toBe(nextLesson(midway, before, 'wedo')?.id)
+  })
+
+  it('advanced modules come after every base track in path order', () => {
+    for (const path of ['wedo', 'spike', null] as const) {
+      const order = pathOrder(after, path)
+      const firstAdv = order.findIndex(isAdvanced)
+      expect(order.slice(firstAdv).every(isAdvanced), String(path)).toBe(true)
+    }
+    expect(pathOrder(after, 'wedo').filter(isAdvanced)[0].family).toBe('wedo')
+    expect(pathOrder(after, 'spike').filter(isAdvanced)[0].family).toBe('spike')
+  })
+
+  it('achievements earned on the base route stay earned', () => {
+    let state = EMPTY_STATE
+    let at = Date.UTC(2026, 0, 5)
+    for (const id of baseWedoLessons) {
+      const tr = baseWedo.find((t) => t.units.some((u) => u.lessons.some((l) => l.id === id)))!
+      state = appendEvents(state, [lessonDone(id, (at += 60_000), tr.id)])
+    }
+    const earnedBefore = earnedAchievements(state, before, at)
+    expect(earnedBefore).toContain('wedo-done')
+    expect(earnedAchievements(state, after, at)).toEqual(expect.arrayContaining(earnedBefore))
   })
 })

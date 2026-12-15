@@ -1,0 +1,326 @@
+{
+  "id": "wedo-w2-09",
+  "track": "wedo-lab-w2",
+  "unit": "wedo-lab-w2-apply",
+  "minutes": 7,
+  "practiceMinutes": 12,
+  "skills": [
+    "sensor-motion"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Близкие игрушки",
+    "kk": "Жақын ойыншықтар",
+    "en": "Toys close together"
+  },
+  "goal": {
+    "ru": "Найти, какая щель между игрушками нужна, чтобы датчик посчитал их по отдельности.",
+    "kk": "Датчик ойыншықтарды бөлек санауы үшін олардың арасында қандай саңылау керек екенін табу.",
+    "en": "Find the gap between toys the sensor needs to count them one by one."
+  },
+  "summary": {
+    "ru": "Луч датчика имеет ширину: соседей нужно разводить хотя бы на 4–5 см.",
+    "kk": "Датчик сәулесінің ені бар: көршілерді кемінде 4–5 см алшақ қою керек.",
+    "en": "The beam has a width: keep neighbours at least 4–5 cm apart."
+  },
+  "steps": [
+    {
+      "id": "gap",
+      "type": "theory",
+      "title": {
+        "ru": "Слиплись!",
+        "kk": "Жабысып қалды!",
+        "en": "Stuck together!"
+      },
+      "body": {
+        "ru": "Две игрушки едут почти вплотную. Луч не успевает увидеть щель между ними.\n\nДатчик думает, что это одна длинная игрушка.\n\nРаздвинь игрушки: щель должна быть **шире луча**.",
+        "kk": "Екі ойыншық бір-біріне тақау жүреді. Сәуле олардың арасындағы саңылауды көріп үлгермейді.\n\nДатчик мұны бір ұзын ойыншық деп ойлайды.\n\nОйыншықтарды алшақтат: саңылау **сәуледен кең** болуы керек.",
+        "en": "Two toys ride almost touching. The beam misses the gap between them.\n\nThe sensor thinks it is one long toy.\n\nSpread the toys: the gap must be **wider than the beam**."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "separate",
+      "title": {
+        "ru": "Раздели двоих",
+        "kk": "Екеуін ажырат",
+        "en": "Tell the two apart"
+      },
+      "task": {
+        "ru": "Подбери щель между игрушками, чтобы на экране было 2. Попробуй несколько щелей.",
+        "kk": "Экранда 2 болатындай ойыншықтар арасындағы саңылауды таңда. Бірнеше саңылауды байқа.",
+        "en": "Choose the gap between the toys so the screen shows 2. Try a few gaps."
+      },
+      "scene": {
+        "kind": "counter",
+        "toys": [
+          {
+            "w": 60,
+            "v": 150,
+            "at": 0.5
+          },
+          {
+            "w": 60,
+            "v": 150,
+            "at": 1
+          }
+        ]
+      },
+      "controls": [
+        {
+          "key": "spacing",
+          "kind": "range",
+          "label": {
+            "ru": "Щель между игрушками",
+            "kk": "Ойыншықтар арасындағы саңылау",
+            "en": "Gap between the toys"
+          },
+          "min": 0,
+          "max": 100,
+          "step": 10,
+          "unit": "mm"
+        }
+      ],
+      "start": {
+        "spacing": 10
+      },
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]",
+        "palette": [
+          "wait_motion",
+          "display_add",
+          "display",
+          "light",
+          "sound",
+          "wait",
+          "repeat"
+        ]
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "count",
+          "eq": 2
+        },
+        {
+          "type": "runs",
+          "key": "spacing",
+          "min": 2
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сейчас на экране 1.",
+          "kk": "Қазір экранда 1.",
+          "en": "The screen shows 1 now."
+        },
+        {
+          "ru": "Делай щель больше шаг за шагом.",
+          "kk": "Саңылауды біртіндеп үлкейт.",
+          "en": "Make the gap bigger step by step."
+        },
+        {
+          "ru": "Попробуй 50 мм.",
+          "kk": "50 мм байқап көр.",
+          "en": "Try 50 mm."
+        }
+      ],
+      "reference": {
+        "config": {
+          "spacing": 50,
+          "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "spacing": 10,
+            "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+          },
+          {
+            "spacing": 50,
+            "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "spacing": 20,
+          "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "spacing": 10,
+            "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+          },
+          {
+            "spacing": 20,
+            "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+          }
+        ],
+        "why": {
+          "ru": "Щель 2 см уже луча — игрушки слиплись.",
+          "kk": "2 см саңылау сәуледен тар — ойыншықтар жабысып қалды.",
+          "en": "A 2 cm gap is narrower than the beam — the toys merge."
+        }
+      },
+      "skill": "sensor-motion",
+      "predict": {
+        "label": {
+          "ru": "Игрушки едут близко. Что покажет экран?",
+          "kk": "Ойыншықтар жақын жүреді. Экран не көрсетеді?",
+          "en": "The toys ride close together. What will the screen show?"
+        },
+        "compare": "count"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "separate-more",
+      "mode": "transfer",
+      "title": {
+        "ru": "Ближняя и дальняя дорожка",
+        "kk": "Жақын және алыс жол",
+        "en": "Near and far lane"
+      },
+      "task": {
+        "ru": "Найди одну щель, которая работает на ближней и на дальней дорожке.",
+        "kk": "Жақын және алыс жолда жұмыс істейтін бір саңылауды тап.",
+        "en": "Find one gap that works on the near and the far lane."
+      },
+      "scene": {
+        "kind": "counter",
+        "toys": [
+          {
+            "w": 60,
+            "v": 150,
+            "at": 0.5
+          },
+          {
+            "w": 60,
+            "v": 150,
+            "at": 1
+          },
+          {
+            "w": 60,
+            "v": 150,
+            "at": 1.5
+          }
+        ]
+      },
+      "variants": [
+        {
+          "lane": 40
+        },
+        {
+          "lane": 90
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Ближняя",
+          "kk": "Жақын",
+          "en": "Near"
+        },
+        {
+          "ru": "Дальняя",
+          "kk": "Алыс",
+          "en": "Far"
+        }
+      ],
+      "controls": [
+        {
+          "key": "spacing",
+          "kind": "range",
+          "label": {
+            "ru": "Щель между игрушками",
+            "kk": "Ойыншықтар арасындағы саңылау",
+            "en": "Gap between the toys"
+          },
+          "min": 0,
+          "max": 100,
+          "step": 10,
+          "unit": "mm"
+        }
+      ],
+      "start": {
+        "spacing": 10
+      },
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]",
+        "palette": [
+          "wait_motion",
+          "display_add",
+          "display",
+          "light",
+          "sound",
+          "wait",
+          "repeat"
+        ]
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "count",
+          "truth": "passes"
+        },
+        {
+          "type": "metric",
+          "metric": "count",
+          "eq": 3
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Проверь обе дорожки после каждой щели.",
+          "kk": "Әр саңылаудан кейін екі жолды да тексер.",
+          "en": "Check both lanes after each gap."
+        },
+        {
+          "ru": "Вблизи даже краешек игрушки отражает много света — там щель нужна шире.",
+          "kk": "Жақында ойыншықтың шеті де көп жарық шағылыстырады — онда саңылау кеңірек керек.",
+          "en": "Up close even the edge of a toy reflects a lot — the gap must be wider there."
+        },
+        {
+          "ru": "Попробуй 40 мм.",
+          "kk": "40 мм байқап көр.",
+          "en": "Try 40 mm."
+        }
+      ],
+      "reference": {
+        "config": {
+          "spacing": 40,
+          "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "spacing": 40,
+            "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "spacing": 20,
+          "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "spacing": 20,
+            "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+          }
+        ],
+        "why": {
+          "ru": "Щель подобрана только для дальней дорожки.",
+          "kk": "Саңылау тек алыс жолға таңдалған.",
+          "en": "The gap fits only the far lane."
+        }
+      },
+      "skill": "sensor-motion"
+    }
+  ]
+}

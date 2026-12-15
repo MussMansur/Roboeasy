@@ -1,0 +1,279 @@
+{
+  "id": "s6-01",
+  "track": "spike-lab-s6",
+  "unit": "spike-lab-s6-explore",
+  "minutes": 12,
+  "practiceMinutes": 14,
+  "skills": [
+    "sensor-distance"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Изучить отражение звука",
+    "kk": "Дыбыстың шағылуын зерттеу",
+    "en": "Study how sound reflects"
+  },
+  "goal": {
+    "ru": "По расстоянию до стены рассчитать время полёта эха с точностью 0,1 мс.",
+    "kk": "Қабырғаға дейінгі қашықтық бойынша жаңғырықтың ұшу уақытын 0,1 мс дәлдікпен есептеу.",
+    "en": "From the distance to a wall compute the echo’s flight time to 0.1 ms."
+  },
+  "summary": {
+    "ru": "Звук идёт туда и обратно: t = 2d / v, v = 343 м/с.",
+    "kk": "Дыбыс барып-қайтады: t = 2d / v, v = 343 м/с.",
+    "en": "Sound travels there and back: t = 2d / v, v = 343 m/s."
+  },
+  "steps": [
+    {
+      "id": "echo",
+      "type": "theory",
+      "title": {
+        "ru": "Туда и обратно",
+        "kk": "Бару және қайту",
+        "en": "There and back"
+      },
+      "body": {
+        "ru": "Датчик расстояния — это ультразвуковой «рупор»: один глаз издаёт щелчок, другой слушает эхо.\n\nЗвук проходит путь **дважды**: до стены и назад.\n\n**t = 2·d / v**, v = 343 м/с.\n\nПример: d = 0,5 м → t = 2 · 0,5 / 343 = 0,00292 с = 2,92 мс.\n\nДатчик считает наоборот: d = v·t / 2 и выдаёт миллиметры.",
+        "kk": "Қашықтық датчигі — ультрадыбыстық «керней»: бір көз шерту шығарады, екіншісі жаңғырықты тыңдайды.\n\nДыбыс жолды **екі рет** өтеді: қабырғаға дейін және кері.\n\n**t = 2·d / v**, v = 343 м/с.\n\nМысал: d = 0,5 м → t = 2 · 0,5 / 343 = 0,00292 с = 2,92 мс.\n\nДатчик керісінше есептейді: d = v·t / 2 және миллиметр береді.",
+        "en": "The distance sensor is an ultrasonic “horn”: one eye clicks, the other listens for the echo.\n\nSound covers the path **twice**: to the wall and back.\n\n**t = 2·d / v**, v = 343 m/s.\n\nExample: d = 0.5 m → t = 2 · 0.5 / 343 = 0.00292 s = 2.92 ms.\n\nThe sensor works backwards: d = v·t / 2, in millimetres."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "flight",
+      "mode": "explore",
+      "title": {
+        "ru": "Время эха",
+        "kk": "Жаңғырық уақыты",
+        "en": "Echo time"
+      },
+      "task": {
+        "ru": "Подвигай стену (не меньше трёх запусков). Для последнего положения рассчитай время полёта эха в мс.",
+        "kk": "Қабырғаны жылжыт (кемінде үш іске қосу). Соңғы орны үшін жаңғырықтың ұшу уақытын мс-пен есепте.",
+        "en": "Move the wall (at least three runs). For the last position compute the echo flight time in ms."
+      },
+      "scene": {
+        "kind": "sonar",
+        "wall": {
+          "d": 500
+        },
+        "aim": 0,
+        "duration": 0.3
+      },
+      "controls": [
+        {
+          "key": "dist",
+          "kind": "range",
+          "label": {
+            "ru": "Стена",
+            "kk": "Қабырға",
+            "en": "Wall"
+          },
+          "min": 20,
+          "max": 150,
+          "step": 10,
+          "unit": "cm"
+        }
+      ],
+      "start": {
+        "dist": 50
+      },
+      "answers": [
+        {
+          "key": "ms",
+          "kind": "number",
+          "label": {
+            "ru": "Время эха",
+            "kk": "Жаңғырық уақыты",
+            "en": "Echo time"
+          },
+          "unit": "ms"
+        }
+      ],
+      "checks": [
+        {
+          "type": "runs",
+          "key": "dist",
+          "min": 3
+        },
+        {
+          "type": "answer",
+          "key": "ms",
+          "truth": "echoMs",
+          "tol": 0.1
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Возьми расстояние в метрах.",
+          "kk": "Қашықтықты метрмен ал.",
+          "en": "Take the distance in metres."
+        },
+        {
+          "ru": "Путь звука вдвое длиннее.",
+          "kk": "Дыбыс жолы екі есе ұзын.",
+          "en": "The sound path is twice as long."
+        },
+        {
+          "ru": "t = 2·d / 343, потом × 1000.",
+          "kk": "t = 2·d / 343, сосын × 1000.",
+          "en": "t = 2·d / 343, then × 1000."
+        }
+      ],
+      "reference": {
+        "config": {
+          "dist": 80
+        },
+        "answers": {
+          "0:ms": 4.66
+        },
+        "history": [
+          {
+            "dist": 50
+          },
+          {
+            "dist": 120
+          },
+          {
+            "dist": 80
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "dist": 80
+        },
+        "answers": {
+          "0:ms": 2.33
+        },
+        "history": [
+          {
+            "dist": 50
+          },
+          {
+            "dist": 120
+          },
+          {
+            "dist": 80
+          }
+        ],
+        "why": {
+          "ru": "Посчитан путь только в одну сторону.",
+          "kk": "Тек бір жаққа жол есептелген.",
+          "en": "Only one way was counted."
+        }
+      },
+      "skill": "sensor-distance"
+    },
+    {
+      "type": "lab",
+      "id": "flight2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Близко и далеко",
+        "kk": "Жақын және алыс",
+        "en": "Near and far"
+      },
+      "task": {
+        "ru": "Рассчитай время эха для каждой стены.",
+        "kk": "Әр қабырға үшін жаңғырық уақытын есепте.",
+        "en": "Compute the echo time for each wall."
+      },
+      "scene": {
+        "kind": "sonar",
+        "wall": {
+          "d": 300
+        },
+        "aim": 0,
+        "duration": 0.3
+      },
+      "variants": [
+        {
+          "wall": {
+            "d": 300
+          }
+        },
+        {
+          "wall": {
+            "d": 1500
+          }
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Стена 30 см",
+          "kk": "Қабырға 30 см",
+          "en": "Wall 30 cm"
+        },
+        {
+          "ru": "Стена 150 см",
+          "kk": "Қабырға 150 см",
+          "en": "Wall 150 cm"
+        }
+      ],
+      "answers": [
+        {
+          "key": "ms",
+          "kind": "number",
+          "label": {
+            "ru": "Время эха",
+            "kk": "Жаңғырық уақыты",
+            "en": "Echo time"
+          },
+          "unit": "ms"
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "ms",
+          "truth": "echoMs",
+          "tol": 0.1
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Прочитай расстояние на датчике.",
+          "kk": "Датчиктегі қашықтықты оқы.",
+          "en": "Read the distance on the sensor."
+        },
+        {
+          "ru": "Время растёт пропорционально расстоянию.",
+          "kk": "Уақыт қашықтыққа пропорционал өседі.",
+          "en": "Time grows in proportion to distance."
+        },
+        {
+          "ru": "150 см → почти 9 мс.",
+          "kk": "150 см → шамамен 9 мс.",
+          "en": "150 cm → almost 9 ms."
+        }
+      ],
+      "reference": {
+        "config": {},
+        "answers": {
+          "0:ms": 1.75,
+          "1:ms": 8.75
+        },
+        "history": [
+          {}
+        ]
+      },
+      "wrong": {
+        "config": {},
+        "answers": {
+          "0:ms": 1.75,
+          "1:ms": 1.75
+        },
+        "history": [
+          {}
+        ],
+        "why": {
+          "ru": "Одно и то же время для разных расстояний.",
+          "kk": "Әртүрлі қашықтыққа бірдей уақыт.",
+          "en": "The same time for different distances."
+        }
+      },
+      "skill": "sensor-distance"
+    }
+  ]
+}

@@ -1,0 +1,312 @@
+{
+  "id": "s2-04",
+  "track": "spike-lab-s2",
+  "unit": "spike-lab-s2-explore",
+  "minutes": 13,
+  "practiceMinutes": 15,
+  "skills": [
+    "gyro"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Угол или угловая скорость",
+    "kk": "Бұрыш па, бұрыштық жылдамдық па",
+    "en": "Angle or turn rate"
+  },
+  "goal": {
+    "ru": "Отличить скорость поворота (°/с) от угла (°) и найти угол по скорости и времени.",
+    "kk": "Бұрылу жылдамдығын (°/с) бұрыштан (°) ажыратып, бұрышты жылдамдық пен уақыт арқылы табу.",
+    "en": "Tell the turn rate (°/s) from the angle (°) and find an angle from rate and time."
+  },
+  "summary": {
+    "ru": "Угол = скорость × время: 45 °/с × 2 с = 90°. Пока платформа стоит, скорость 0, а угол сохраняется.",
+    "kk": "Бұрыш = жылдамдық × уақыт: 45 °/с × 2 с = 90°. Платформа тұрғанда жылдамдық 0, бұрыш сақталады.",
+    "en": "Angle = rate × time: 45 °/s × 2 s = 90°. While the platform stands, the rate is 0 and the angle stays."
+  },
+  "steps": [
+    {
+      "id": "how-fast",
+      "type": "theory",
+      "title": {
+        "ru": "Сколько и как быстро",
+        "kk": "Қанша және қаншалықты жылдам",
+        "en": "How much and how fast"
+      },
+      "body": {
+        "ru": "Угол отвечает «насколько повернулся», скорость — «как быстро поворачивается».\n\n$$\\theta = \\omega \\cdot t$$\n\nПример: 45 °/с в течение 2 с дают 45 · 2 = **90°**. После остановки скорость падает до 0, а угол остаётся 90°.",
+        "kk": "Бұрыш «қаншалықты бұрылды», жылдамдық «қаншалықты жылдам бұрылады» дегенге жауап береді.\n\n$$\\theta = \\omega \\cdot t$$\n\nМысал: 2 с бойы 45 °/с береді 45 · 2 = **90°**. Тоқтағаннан кейін жылдамдық 0-ге түседі, бұрыш 90° болып қалады.",
+        "en": "The angle answers “how far it turned”, the rate “how fast it turns”.\n\n$$\\theta = \\omega \\cdot t$$\n\nExample: 45 °/s for 2 s gives 45 · 2 = **90°**. After stopping, the rate drops to 0 and the angle stays 90°."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "rate",
+      "title": {
+        "ru": "Поворот на 90°",
+        "kk": "90°-қа бұрылу",
+        "en": "A 90° turn"
+      },
+      "task": {
+        "ru": "Платформа поворачивает с постоянной скоростью. Найди скорость поворота и итоговый угол.",
+        "kk": "Платформа тұрақты жылдамдықпен бұрылады. Бұрылу жылдамдығы мен соңғы бұрышты тап.",
+        "en": "The platform turns at a constant rate. Find the rate and the final angle."
+      },
+      "scene": {
+        "kind": "imu",
+        "script": [
+          {
+            "d": 0.5
+          },
+          {
+            "d": 2,
+            "yaw": 90,
+            "lin": true
+          },
+          {
+            "d": 1
+          }
+        ],
+        "show": [
+          "gz",
+          "yaw"
+        ]
+      },
+      "answers": [
+        {
+          "key": "rate",
+          "kind": "number",
+          "label": {
+            "ru": "Скорость поворота",
+            "kk": "Бұрылу жылдамдығы",
+            "en": "Turn rate"
+          },
+          "unit": "deg/s"
+        },
+        {
+          "key": "turn",
+          "kind": "number",
+          "label": {
+            "ru": "Угол в конце",
+            "kk": "Соңындағы бұрыш",
+            "en": "Final angle"
+          },
+          "unit": "deg"
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "rate",
+          "truth": "peakRate",
+          "tol": 3
+        },
+        {
+          "type": "answer",
+          "key": "turn",
+          "truth": "turn",
+          "tol": 3
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Скорость — на графике Z, угол — на графике курса.",
+          "kk": "Жылдамдық — Z графигінде, бұрыш — бағыт графигінде.",
+          "en": "Rate is on the Z graph, angle on the heading graph."
+        },
+        {
+          "ru": "Скорость ровная — читай середину «полки».",
+          "kk": "Жылдамдық бірқалыпты — «сөренің» ортасын оқы.",
+          "en": "The rate is flat — read the middle of the “shelf”."
+        },
+        {
+          "ru": "Проверь: скорость × 2 с должна дать угол.",
+          "kk": "Тексер: жылдамдық × 2 с бұрышты беруі керек.",
+          "en": "Check: rate × 2 s must give the angle."
+        }
+      ],
+      "reference": {
+        "config": {},
+        "answers": {
+          "0:rate": 45,
+          "0:turn": 90
+        },
+        "history": [
+          {}
+        ]
+      },
+      "wrong": {
+        "config": {},
+        "answers": {
+          "0:rate": 90,
+          "0:turn": 90
+        },
+        "history": [
+          {}
+        ],
+        "why": {
+          "ru": "Угол записан вместо скорости.",
+          "kk": "Жылдамдықтың орнына бұрыш жазылған.",
+          "en": "The angle was written instead of the rate."
+        }
+      },
+      "skill": "gyro"
+    },
+    {
+      "type": "lab",
+      "id": "rates",
+      "mode": "transfer",
+      "title": {
+        "ru": "Медленно и быстро",
+        "kk": "Баяу және жылдам",
+        "en": "Slow and fast"
+      },
+      "task": {
+        "ru": "Два поворота на 90° за разное время. Найди скорость каждого.",
+        "kk": "Әртүрлі уақытта 90°-қа екі бұрылыс. Әрқайсысының жылдамдығын тап.",
+        "en": "Two 90° turns in different times. Find each rate."
+      },
+      "scene": {
+        "kind": "imu",
+        "script": [
+          {
+            "d": 3
+          }
+        ],
+        "show": [
+          "gz",
+          "yaw"
+        ]
+      },
+      "variants": [
+        {
+          "script": [
+            {
+              "d": 0.5
+            },
+            {
+              "d": 3,
+              "yaw": 90,
+              "lin": true
+            },
+            {
+              "d": 0.5
+            }
+          ]
+        },
+        {
+          "script": [
+            {
+              "d": 0.5
+            },
+            {
+              "d": 1.5,
+              "yaw": -90,
+              "lin": true
+            },
+            {
+              "d": 0.5
+            }
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "За 3 с",
+          "kk": "3 с ішінде",
+          "en": "In 3 s"
+        },
+        {
+          "ru": "За 1,5 с",
+          "kk": "1,5 с ішінде",
+          "en": "In 1.5 s"
+        }
+      ],
+      "answers": [
+        {
+          "key": "rate",
+          "kind": "number",
+          "label": {
+            "ru": "Скорость (без знака)",
+            "kk": "Жылдамдық (таңбасыз)",
+            "en": "Rate (no sign)"
+          },
+          "unit": "deg/s"
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "rate",
+          "truth": "peakRate",
+          "tol": 3
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Угол одинаковый, время разное.",
+          "kk": "Бұрыш бірдей, уақыт әртүрлі.",
+          "en": "Same angle, different time."
+        },
+        {
+          "ru": "ω = θ / t.",
+          "kk": "ω = θ / t.",
+          "en": "ω = θ / t."
+        },
+        {
+          "ru": "90 / 3 = 30 °/с, 90 / 1,5 = 60 °/с.",
+          "kk": "90 / 3 = 30 °/с, 90 / 1,5 = 60 °/с.",
+          "en": "90 / 3 = 30 °/s, 90 / 1.5 = 60 °/s."
+        }
+      ],
+      "reference": {
+        "config": {},
+        "answers": {
+          "0:rate": 30,
+          "1:rate": 60
+        },
+        "history": [
+          {}
+        ]
+      },
+      "wrong": {
+        "config": {},
+        "answers": {
+          "0:rate": 45,
+          "1:rate": 45
+        },
+        "history": [
+          {}
+        ],
+        "why": {
+          "ru": "Взята скорость из прошлого опыта.",
+          "kk": "Өткен тәжірибенің жылдамдығы алынған.",
+          "en": "The rate from the last run was reused."
+        }
+      },
+      "skill": "gyro"
+    },
+    {
+      "id": "mini-test",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Мини-тест: хаб поворачивается со скоростью 45 °/с в течение 2 с. На сколько градусов он повернулся?",
+        "kk": "Шағын тест: хаб 2 с бойы 45 °/с жылдамдықпен бұрылады. Ол неше градусқа бұрылды?",
+        "en": "Mini-test: the hub turns at 45 °/s for 2 s. How many degrees did it turn?"
+      },
+      "answer": 90,
+      "tolerance": 0,
+      "unit": {
+        "ru": "°",
+        "kk": "°",
+        "en": "°"
+      },
+      "explanation": {
+        "ru": "θ = ω · t = 45 · 2 = 90°.",
+        "kk": "θ = ω · t = 45 · 2 = 90°.",
+        "en": "θ = ω · t = 45 · 2 = 90°."
+      },
+      "skill": "gyro"
+    }
+  ]
+}

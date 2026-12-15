@@ -1,0 +1,281 @@
+{
+  "id": "wedo-w3-12",
+  "track": "wedo-lab-w3",
+  "unit": "wedo-lab-w3-apply",
+  "minutes": 7,
+  "practiceMinutes": 18,
+  "skills": [
+    "structures",
+    "teamwork"
+  ],
+  "kit": true,
+  "title": {
+    "ru": "Проект «Поднос-неваляшка»",
+    "kk": "«Ауып-түспейтін поднос» жобасы",
+    "en": "Project “Roly-poly tray”"
+  },
+  "goal": {
+    "ru": "Честно сравнить две опоры и выбрать ту, что реже падает.",
+    "kk": "Екі тіректі адал салыстырып, сирек құлайтынын таңдау.",
+    "en": "Fairly compare two bases and pick the one that falls less."
+  },
+  "summary": {
+    "ru": "Один груз, одни толчки, разная опора — и объяснение, почему так.",
+    "kk": "Бір жүк, бір итерулер, әртүрлі тірек — және неге солай екенін түсіндіру.",
+    "en": "One load, the same pushes, a different base — and why."
+  },
+  "steps": [
+    {
+      "id": "brief",
+      "type": "theory",
+      "title": {
+        "ru": "Задание",
+        "kk": "Тапсырма",
+        "en": "The task"
+      },
+      "body": {
+        "ru": "Сделай поднос, который трудно уронить.\n\n1. Испытай узкую опору.\n2. Испытай широкую — **тот же груз, те же толчки**.\n3. Выбери лучшую и объясни.",
+        "kk": "Құлату қиын поднос жаса.\n\n1. Тар тіректі сына.\n2. Кеңін сына — **сол жүк, сол итерулер**.\n3. Ең жақсысын таңдап, түсіндір.",
+        "en": "Make a tray that is hard to knock over.\n\n1. Test a narrow base.\n2. Test a wide one — **the same load, the same pushes**.\n3. Pick the better one and explain."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "roly",
+      "mode": "project",
+      "title": {
+        "ru": "Поднос-неваляшка",
+        "kk": "Ауып-түспейтін поднос",
+        "en": "Roly-poly tray"
+      },
+      "task": {
+        "ru": "Сравни две опоры честно, выбери лучшую и объясни выбор.",
+        "kk": "Екі тіректі адал салыстырып, ең жақсысын таңда және таңдауыңды түсіндір.",
+        "en": "Compare two bases fairly, pick the better one and explain."
+      },
+      "scene": {
+        "kind": "balance",
+        "load": {
+          "m": 100,
+          "x": 0
+        },
+        "pushes": [
+          {
+            "t": 0.5,
+            "w": 260
+          },
+          {
+            "t": 2.5,
+            "w": -280
+          },
+          {
+            "t": 4.5,
+            "w": 300
+          }
+        ],
+        "duration": 6
+      },
+      "controls": [
+        {
+          "key": "base",
+          "kind": "range",
+          "label": {
+            "ru": "Ширина опоры",
+            "kk": "Тірек ені",
+            "en": "Base width"
+          },
+          "min": 40,
+          "max": 80,
+          "step": 40,
+          "unit": "mm"
+        },
+        {
+          "key": "m",
+          "kind": "range",
+          "label": {
+            "ru": "Груз",
+            "kk": "Жүк",
+            "en": "Load"
+          },
+          "min": 100,
+          "max": 200,
+          "step": 100,
+          "unit": "g"
+        }
+      ],
+      "start": {
+        "base": 40,
+        "m": 100
+      },
+      "answers": [
+        {
+          "key": "best",
+          "kind": "choice",
+          "label": {
+            "ru": "Лучшая опора",
+            "kk": "Ең жақсы тірек",
+            "en": "The better base"
+          },
+          "options": [
+            {
+              "value": "narrow",
+              "label": {
+                "ru": "узкая",
+                "kk": "тар",
+                "en": "narrow"
+              }
+            },
+            {
+              "value": "wide",
+              "label": {
+                "ru": "широкая",
+                "kk": "кең",
+                "en": "wide"
+              }
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "type": "compare",
+          "key": "base",
+          "metric": "falls",
+          "expect": "down"
+        },
+        {
+          "type": "answer",
+          "key": "best",
+          "truth": "better"
+        },
+        {
+          "type": "explain",
+          "minWords": 6
+        }
+      ],
+      "explain": {
+        "prompt": {
+          "ru": "Почему эта опора лучше и почему груз был одинаковым?",
+          "kk": "Неге бұл тірек жақсы және неге жүк бірдей болды?",
+          "en": "Why is this base better and why was the load the same?"
+        },
+        "rubric": [
+          {
+            "ru": "Шире опора — дальше до края",
+            "kk": "Тірек кең — жиекке дейін алыс",
+            "en": "Wider base — farther to the edge"
+          },
+          {
+            "ru": "Груз и толчки одинаковые",
+            "kk": "Жүк пен итерулер бірдей",
+            "en": "The same load and pushes"
+          },
+          {
+            "ru": "Сравнили падения",
+            "kk": "Құлауларды салыстырдық",
+            "en": "We compared falls"
+          }
+        ]
+      },
+      "hints": [
+        {
+          "ru": "Запусти узкую, потом широкую.",
+          "kk": "Тарын, сосын кеңін іске қос.",
+          "en": "Run narrow, then wide."
+        },
+        {
+          "ru": "Груз не трогай!",
+          "kk": "Жүкке тиме!",
+          "en": "Do not touch the load!"
+        },
+        {
+          "ru": "Сравни строчку «Падения».",
+          "kk": "«Құлаулар» жолын салыстыр.",
+          "en": "Compare the “Falls” row."
+        }
+      ],
+      "reference": {
+        "config": {
+          "base": 80,
+          "m": 100
+        },
+        "answers": {
+          "0:best": "wide"
+        },
+        "history": [
+          {
+            "base": 40,
+            "m": 100
+          },
+          {
+            "base": 80,
+            "m": 100
+          }
+        ],
+        "explain": "Широкая опора лучше: центр подноса дальше от края, толчок его не роняет. Груз и толчки были одинаковые, менялась только опора."
+      },
+      "wrong": {
+        "config": {
+          "base": 80,
+          "m": 200
+        },
+        "answers": {
+          "0:best": "wide"
+        },
+        "history": [
+          {
+            "base": 40,
+            "m": 100
+          },
+          {
+            "base": 80,
+            "m": 200
+          }
+        ],
+        "explain": "Широкая лучше, потому что так получилось в нашем опыте.",
+        "why": {
+          "ru": "Во втором запуске поменяли и опору, и груз — сравнение нечестное.",
+          "kk": "Екінші іске қосуда тірек те, жүк те өзгерді — салыстыру адал емес.",
+          "en": "Both the base and the load changed — an unfair comparison."
+        }
+      },
+      "skill": "structures"
+    },
+    {
+      "id": "reflect",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Где ещё нужна широкая опора?",
+        "kk": "Кең тірек тағы қайда керек?",
+        "en": "Where else is a wide base needed?"
+      },
+      "options": [
+        {
+          "ru": "у подъёмного крана",
+          "kk": "көтергіш кранда",
+          "en": "on a crane"
+        },
+        {
+          "ru": "у карандаша",
+          "kk": "қарындашта",
+          "en": "on a pencil"
+        },
+        {
+          "ru": "у воздушного шарика",
+          "kk": "әуе шарында",
+          "en": "on a balloon"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Кран раздвигает опоры, чтобы не опрокинуться с грузом.",
+        "kk": "Кран жүкпен аударылмау үшін тіректерін жаяды.",
+        "en": "A crane spreads its legs so it does not tip with a load."
+      },
+      "skill": "structures"
+    }
+  ]
+}

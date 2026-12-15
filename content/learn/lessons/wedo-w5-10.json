@@ -1,0 +1,320 @@
+{
+  "id": "wedo-w5-10",
+  "track": "wedo-lab-w5",
+  "unit": "wedo-lab-w5-apply",
+  "minutes": 5,
+  "practiceMinutes": 13,
+  "skills": [
+    "sensor-tilt",
+    "sequence"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Закрыть после возврата поплавка",
+    "kk": "Қалтқы қайтқаннан кейін жабу",
+    "en": "Close after the float returns"
+  },
+  "goal": {
+    "ru": "Заслонка закрывается, только когда поплавок опустился, и к концу закрыта.",
+    "kk": "Қақпақ тек қалтқы түскенде жабылады және соңында жабық.",
+    "en": "The flap closes only once the float has come down, and is shut at the end."
+  },
+  "summary": {
+    "ru": "Ждать наклон «ровно» → закрыть. Закрыть раньше — вода опять поднимется.",
+    "kk": "«Тегіс» көлбеуді күту → жабу. Ертерек жапса — су қайта көтеріледі.",
+    "en": "Wait for tilt “flat” → close. Closing early lets the water rise again."
+  },
+  "steps": [
+    {
+      "id": "close-rule",
+      "type": "theory",
+      "title": {
+        "ru": "Закрыть",
+        "kk": "Жабу",
+        "en": "Close"
+      },
+      "body": {
+        "ru": "Вода ушла — заслонку надо **закрыть**, иначе пруд опустеет.\n\nКогда поплавок опустился, датчик говорит «**ровно**».\n\nЖдём «ровно», потом мотор в **другую сторону**.",
+        "kk": "Су кетті — қақпақты **жабу** керек, әйтпесе тоған босап қалады.\n\nҚалтқы түскенде датчик «**тегіс**» дейді.\n\n«Тегісті» күтеміз, сосын мотор **басқа жаққа**.",
+        "en": "The water is gone — **close** the flap or the pond empties.\n\nWhen the float comes down the sensor says “**flat**”.\n\nWait for “flat”, then the motor turns **the other way**."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "close",
+      "title": {
+        "ru": "Вовремя закрыть",
+        "kk": "Уақытында жабу",
+        "en": "Close on time"
+      },
+      "task": {
+        "ru": "Заслонка закрывается через 1 секунду, а вода ещё высокая. Закрывай по поплавку.",
+        "kk": "Қақпақ 1 секундтан кейін жабылады, ал су әлі биік. Қалтқы бойынша жап.",
+        "en": "The flap closes after 1 second while the water is still high. Close by the float."
+      },
+      "scene": {
+        "kind": "city",
+        "drive": "flood",
+        "program": true,
+        "rain": [
+          [
+            1,
+            1.5
+          ],
+          [
+            9,
+            0
+          ]
+        ],
+        "level0": 2,
+        "floatAt": 6,
+        "floodAt": 12,
+        "duration": 16
+      },
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"wait_tilt\",\"state\":\"up\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_direction\",\"dir\":\"this\"},{\"op\":\"motor_on_for\",\"seconds\":2},{\"op\":\"wait\",\"seconds\":1},{\"op\":\"light\",\"color\":\"green\"},{\"op\":\"motor_direction\",\"dir\":\"that\"},{\"op\":\"motor_on_for\",\"seconds\":2}]",
+        "palette": [
+          "motor_on_for",
+          "motor_on",
+          "motor_off",
+          "motor_power",
+          "motor_direction",
+          "wait",
+          "wait_tilt",
+          "repeat",
+          "sound",
+          "light",
+          "display"
+        ]
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "closedHigh",
+          "eq": false,
+          "fail": {
+            "ru": "Заслонка закрыта при высокой воде.",
+            "kk": "Су биік кезде қақпақ жабылды.",
+            "en": "The flap closed while the water was high."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "flapEnd",
+          "max": 10
+        },
+        {
+          "type": "metric",
+          "metric": "flooded",
+          "eq": false
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Убери «ждать 1».",
+          "kk": "«1 күт» алып таста.",
+          "en": "Remove “wait 1”."
+        },
+        {
+          "ru": "Ждать наклон «ровно».",
+          "kk": "«Тегіс» көлбеуді күт.",
+          "en": "Wait for tilt “flat”."
+        },
+        {
+          "ru": "Потом закрыть.",
+          "kk": "Сосын жап.",
+          "en": "Then close."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"wait_tilt\",\"state\":\"up\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_direction\",\"dir\":\"this\"},{\"op\":\"motor_on_for\",\"seconds\":2},{\"op\":\"wait_tilt\",\"state\":\"flat\"},{\"op\":\"light\",\"color\":\"green\"},{\"op\":\"motor_direction\",\"dir\":\"that\"},{\"op\":\"motor_on_for\",\"seconds\":2}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"wait_tilt\",\"state\":\"up\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_direction\",\"dir\":\"this\"},{\"op\":\"motor_on_for\",\"seconds\":2},{\"op\":\"wait_tilt\",\"state\":\"flat\"},{\"op\":\"light\",\"color\":\"green\"},{\"op\":\"motor_direction\",\"dir\":\"that\"},{\"op\":\"motor_on_for\",\"seconds\":2}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"wait_tilt\",\"state\":\"up\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_direction\",\"dir\":\"this\"},{\"op\":\"motor_on_for\",\"seconds\":2},{\"op\":\"wait\",\"seconds\":1},{\"op\":\"light\",\"color\":\"green\"},{\"op\":\"motor_direction\",\"dir\":\"that\"},{\"op\":\"motor_on_for\",\"seconds\":2}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"wait_tilt\",\"state\":\"up\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_direction\",\"dir\":\"this\"},{\"op\":\"motor_on_for\",\"seconds\":2},{\"op\":\"wait\",\"seconds\":1},{\"op\":\"light\",\"color\":\"green\"},{\"op\":\"motor_direction\",\"dir\":\"that\"},{\"op\":\"motor_on_for\",\"seconds\":2}]"
+          }
+        ],
+        "why": {
+          "ru": "Закрыли по таймеру при высокой воде.",
+          "kk": "Биік суда таймермен жабылды.",
+          "en": "Closed by timer with high water."
+        }
+      },
+      "skill": "sensor-tilt",
+      "predict": {
+        "label": {
+          "ru": "Как высоко поднимется вода?",
+          "kk": "Су қаншалықты биік көтеріледі?",
+          "en": "How high will the water rise?"
+        },
+        "compare": "peak",
+        "unit": "cm"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "close2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Разные дожди",
+        "kk": "Әртүрлі жаңбырлар",
+        "en": "Different rains"
+      },
+      "task": {
+        "ru": "Тот же порядок для слабого и сильного дождя.",
+        "kk": "Әлсіз және күшті жаңбырға сол тәртіп.",
+        "en": "The same order for light and heavy rain."
+      },
+      "scene": {
+        "kind": "city",
+        "drive": "flood",
+        "program": true,
+        "rain": [
+          [
+            1,
+            1.5
+          ],
+          [
+            9,
+            0
+          ]
+        ],
+        "level0": 2,
+        "floatAt": 6,
+        "floodAt": 12,
+        "duration": 16
+      },
+      "variants": [
+        {
+          "rain": [
+            [
+              1,
+              1.5
+            ],
+            [
+              9,
+              0
+            ]
+          ]
+        },
+        {
+          "rain": [
+            [
+              1,
+              1.1
+            ],
+            [
+              8,
+              0
+            ]
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Сильный",
+          "kk": "Күшті",
+          "en": "Heavy"
+        },
+        {
+          "ru": "Слабый",
+          "kk": "Әлсіз",
+          "en": "Light"
+        }
+      ],
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"wait_tilt\",\"state\":\"up\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_direction\",\"dir\":\"this\"},{\"op\":\"motor_on_for\",\"seconds\":2},{\"op\":\"wait\",\"seconds\":1},{\"op\":\"light\",\"color\":\"green\"},{\"op\":\"motor_direction\",\"dir\":\"that\"},{\"op\":\"motor_on_for\",\"seconds\":2}]",
+        "palette": [
+          "motor_on_for",
+          "motor_on",
+          "motor_off",
+          "motor_power",
+          "motor_direction",
+          "wait",
+          "wait_tilt",
+          "repeat",
+          "sound",
+          "light",
+          "display"
+        ]
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "closedHigh",
+          "eq": false
+        },
+        {
+          "type": "metric",
+          "metric": "flapEnd",
+          "max": 10
+        },
+        {
+          "type": "metric",
+          "metric": "flooded",
+          "eq": false
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Поплавок знает, когда вода ушла.",
+          "kk": "Қалтқы судың кеткенін біледі.",
+          "en": "The float knows when the water is gone."
+        },
+        {
+          "ru": "Ждать «ровно».",
+          "kk": "«Тегісті» күт.",
+          "en": "Wait for “flat”."
+        },
+        {
+          "ru": "Проверь оба.",
+          "kk": "Екеуін де тексер.",
+          "en": "Check both."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"wait_tilt\",\"state\":\"up\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_direction\",\"dir\":\"this\"},{\"op\":\"motor_on_for\",\"seconds\":2},{\"op\":\"wait_tilt\",\"state\":\"flat\"},{\"op\":\"light\",\"color\":\"green\"},{\"op\":\"motor_direction\",\"dir\":\"that\"},{\"op\":\"motor_on_for\",\"seconds\":2}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"wait_tilt\",\"state\":\"up\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_direction\",\"dir\":\"this\"},{\"op\":\"motor_on_for\",\"seconds\":2},{\"op\":\"wait_tilt\",\"state\":\"flat\"},{\"op\":\"light\",\"color\":\"green\"},{\"op\":\"motor_direction\",\"dir\":\"that\"},{\"op\":\"motor_on_for\",\"seconds\":2}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"wait_tilt\",\"state\":\"up\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_direction\",\"dir\":\"this\"},{\"op\":\"motor_on_for\",\"seconds\":2},{\"op\":\"wait\",\"seconds\":1},{\"op\":\"light\",\"color\":\"green\"},{\"op\":\"motor_direction\",\"dir\":\"that\"},{\"op\":\"motor_on_for\",\"seconds\":2}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"wait_tilt\",\"state\":\"up\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_direction\",\"dir\":\"this\"},{\"op\":\"motor_on_for\",\"seconds\":2},{\"op\":\"wait\",\"seconds\":1},{\"op\":\"light\",\"color\":\"green\"},{\"op\":\"motor_direction\",\"dir\":\"that\"},{\"op\":\"motor_on_for\",\"seconds\":2}]"
+          }
+        ],
+        "why": {
+          "ru": "Таймер.",
+          "kk": "Таймер.",
+          "en": "A timer."
+        }
+      },
+      "skill": "sequence"
+    }
+  ]
+}

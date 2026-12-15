@@ -1,0 +1,349 @@
+{
+  "id": "s2-10",
+  "track": "spike-lab-s2",
+  "unit": "spike-lab-s2-apply",
+  "minutes": 13,
+  "practiceMinutes": 17,
+  "skills": [
+    "gyro",
+    "python",
+    "conditions"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Подавить краткий толчок",
+    "kk": "Қысқа түртуді басу",
+    "en": "Ignore a short push"
+  },
+  "goal": {
+    "ru": "Лампа не мигает от толчков короче 0,3 с, но склон отмечает (верно ≥ 90% времени).",
+    "kk": "Шам 0,3 с-тан қысқа түртулерден жыпылықтамайды, бірақ еңісті белгілейді (уақыттың ≥ 90%-ы дұрыс).",
+    "en": "The lamp does not flash on pushes under 0.3 s but marks the slope (right ≥ 90% of the time)."
+  },
+  "summary": {
+    "ru": "Новое состояние принимается, только если держится 0,3 с. Цена — опоздание на 0,3 с.",
+    "kk": "Жаңа күй 0,3 с сақталса ғана қабылданады. Бағасы — 0,3 с кешігу.",
+    "en": "A new state is accepted only if it holds for 0.3 s. The price is a 0.3 s delay."
+  },
+  "steps": [
+    {
+      "id": "hold",
+      "type": "theory",
+      "title": {
+        "ru": "Подожди и проверь снова",
+        "kk": "Күтіп, қайта тексер",
+        "en": "Wait and check again"
+      },
+      "body": {
+        "ru": "Толчок качает хаб на 6° всего на 0,15 с. Лампа мигает красным — водитель зря пугается.\n\nПриём: увидел наклон → подожди **300 мс** → проверь снова. Если наклон остался — это склон.\n\nЗа это лампа загорается на 0,3 с позже.",
+        "kk": "Түрту хабты бар болғаны 0,15 с ішінде 6°-қа тербетеді. Шам қызыл жыпылықтайды — жүргізуші бекер қорқады.\n\nТәсіл: еңісті көрдің → **300 мс** күт → қайта тексер. Еңіс қалса — бұл еңіс.\n\nОсы үшін шам 0,3 с кеш жанады.",
+        "en": "A push rocks the hub by 6° for only 0.15 s. The lamp flashes red — the driver gets scared for nothing.\n\nTrick: tilt seen → wait **300 ms** → check again. If the tilt remains, it is a slope.\n\nThe price: the lamp turns on 0.3 s later."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "debounce",
+      "title": {
+        "ru": "Без ложных вспышек",
+        "kk": "Жалған жыпылықсыз",
+        "en": "No false flashes"
+      },
+      "task": {
+        "ru": "Сделай, чтобы два толчка не зажигали красный, а склон зажигал.",
+        "kk": "Екі түрту қызылды жақпайтындай, ал еңіс жағатындай жаса.",
+        "en": "Make two pushes not turn red, while the slope does."
+      },
+      "scene": {
+        "kind": "imu",
+        "mode": "program",
+        "script": [
+          {
+            "d": 2.5
+          },
+          {
+            "d": 0.8,
+            "pitch": 9
+          },
+          {
+            "d": 2
+          },
+          {
+            "d": 0.8,
+            "pitch": 0
+          },
+          {
+            "d": 1
+          }
+        ],
+        "bumps": [
+          {
+            "t": 1,
+            "d": 0.15,
+            "amp": 7
+          },
+          {
+            "t": 5,
+            "d": 0.2,
+            "amp": -6
+          }
+        ],
+        "show": [
+          "pitch",
+          "lamp"
+        ]
+      },
+      "program": {
+        "lang": "python",
+        "start": "from hub import motion_sensor, light_matrix, light\nimport color\nimport runloop\n\ndef tilted():\n    yaw, pitch, roll = motion_sensor.tilt_angles()\n    return abs(pitch) > 30 or abs(roll) > 30\n\nasync def main():\n    shown = False\n    light.color(light.POWER, color.GREEN)\n    while True:\n        now = tilted()\n        if now != shown:\n            shown = now\n            if shown:\n                light.color(light.POWER, color.RED)\n            else:\n                light.color(light.POWER, color.GREEN)\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "flashes",
+          "eq": 0,
+          "fail": {
+            "ru": "Толчок зажёг красный.",
+            "kk": "Түрту қызылды жақты.",
+            "en": "A push turned the lamp red."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "lampMatch",
+          "min": 0.9
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Найди место, где программа меняет лампу.",
+          "kk": "Бағдарлама шамды өзгертетін жерді тап.",
+          "en": "Find where the program changes the lamp."
+        },
+        {
+          "ru": "Перед сменой подожди 300 мс.",
+          "kk": "Ауыстырар алдында 300 мс күт.",
+          "en": "Wait 300 ms before changing."
+        },
+        {
+          "ru": "После паузы проверь tilted() ещё раз.",
+          "kk": "Үзілістен кейін tilted()-ті тағы тексер.",
+          "en": "After the pause check tilted() again."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import motion_sensor, light_matrix, light\nimport color\nimport runloop\n\ndef tilted():\n    yaw, pitch, roll = motion_sensor.tilt_angles()\n    return abs(pitch) > 30 or abs(roll) > 30\n\nasync def main():\n    shown = False\n    light.color(light.POWER, color.GREEN)\n    while True:\n        now = tilted()\n        if now != shown:\n            await runloop.sleep_ms(300)\n            if tilted() == now:\n                shown = now\n            if shown:\n                light.color(light.POWER, color.RED)\n            else:\n                light.color(light.POWER, color.GREEN)\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import motion_sensor, light_matrix, light\nimport color\nimport runloop\n\ndef tilted():\n    yaw, pitch, roll = motion_sensor.tilt_angles()\n    return abs(pitch) > 30 or abs(roll) > 30\n\nasync def main():\n    shown = False\n    light.color(light.POWER, color.GREEN)\n    while True:\n        now = tilted()\n        if now != shown:\n            await runloop.sleep_ms(300)\n            if tilted() == now:\n                shown = now\n            if shown:\n                light.color(light.POWER, color.RED)\n            else:\n                light.color(light.POWER, color.GREEN)\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import motion_sensor, light_matrix, light\nimport color\nimport runloop\n\ndef tilted():\n    yaw, pitch, roll = motion_sensor.tilt_angles()\n    return abs(pitch) > 30 or abs(roll) > 30\n\nasync def main():\n    shown = False\n    light.color(light.POWER, color.GREEN)\n    while True:\n        now = tilted()\n        if now != shown:\n            shown = now\n            if shown:\n                light.color(light.POWER, color.RED)\n            else:\n                light.color(light.POWER, color.GREEN)\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import motion_sensor, light_matrix, light\nimport color\nimport runloop\n\ndef tilted():\n    yaw, pitch, roll = motion_sensor.tilt_angles()\n    return abs(pitch) > 30 or abs(roll) > 30\n\nasync def main():\n    shown = False\n    light.color(light.POWER, color.GREEN)\n    while True:\n        now = tilted()\n        if now != shown:\n            shown = now\n            if shown:\n                light.color(light.POWER, color.RED)\n            else:\n                light.color(light.POWER, color.GREEN)\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Лампа реагирует мгновенно — каждый толчок мигает.",
+          "kk": "Шам бірден әрекет етеді — әр түрту жыпылықтайды.",
+          "en": "The lamp reacts at once — every push flashes."
+        }
+      },
+      "skill": "conditions",
+      "predict": {
+        "label": {
+          "ru": "Сколько ложных вспышек дадут два толчка?",
+          "kk": "Екі соққы неше жалған жарқыл береді?",
+          "en": "How many false flashes will the two bumps cause?"
+        },
+        "compare": "flashes"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "debounce-more",
+      "mode": "transfer",
+      "title": {
+        "ru": "Толчки вбок",
+        "kk": "Бүйірге түрту",
+        "en": "Side pushes"
+      },
+      "task": {
+        "ru": "Теперь толкают вбок и чаще. Программа должна выдержать. Эта версия программы ошибается — найди причину и исправь.",
+        "kk": "Енді бүйірге және жиі түртеді. Бағдарлама шыдауы керек. Бағдарламаның бұл нұсқасы қателеседі — себебін тауып, түзет.",
+        "en": "Now the pushes are sideways and more often. The program must cope. This version of the program gets it wrong — find why and fix it."
+      },
+      "scene": {
+        "kind": "imu",
+        "mode": "program",
+        "script": [
+          {
+            "d": 1
+          }
+        ],
+        "show": [
+          "roll",
+          "lamp"
+        ]
+      },
+      "variants": [
+        {
+          "script": [
+            {
+              "d": 3
+            },
+            {
+              "d": 0.8,
+              "roll": 8
+            },
+            {
+              "d": 2
+            },
+            {
+              "d": 0.8,
+              "roll": 0
+            },
+            {
+              "d": 1
+            }
+          ],
+          "bumps": [
+            {
+              "t": 0.8,
+              "d": 0.15,
+              "amp": 6,
+              "axis": "roll"
+            },
+            {
+              "t": 1.6,
+              "d": 0.15,
+              "amp": -6,
+              "axis": "roll"
+            },
+            {
+              "t": 2.3,
+              "d": 0.1,
+              "amp": 7,
+              "axis": "roll"
+            }
+          ]
+        },
+        {
+          "script": [
+            {
+              "d": 1.5
+            },
+            {
+              "d": 0.8,
+              "pitch": -8
+            },
+            {
+              "d": 2.5
+            },
+            {
+              "d": 0.8,
+              "pitch": 0
+            },
+            {
+              "d": 1
+            }
+          ],
+          "bumps": [
+            {
+              "t": 3.5,
+              "d": 0.2,
+              "amp": 6,
+              "axis": "roll"
+            },
+            {
+              "t": 6,
+              "d": 0.15,
+              "amp": 6
+            }
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Серия толчков",
+          "kk": "Түрту сериясы",
+          "en": "A series of pushes"
+        },
+        {
+          "ru": "Толчок на склоне",
+          "kk": "Еңістегі түрту",
+          "en": "A push on the slope"
+        }
+      ],
+      "program": {
+        "lang": "python",
+        "start": "from hub import motion_sensor, light_matrix, light\nimport color\nimport runloop\n\ndef tilted():\n    yaw, pitch, roll = motion_sensor.tilt_angles()\n    return abs(pitch) > 30 or abs(roll) > 30\n\nasync def main():\n    shown = False\n    light.color(light.POWER, color.GREEN)\n    while True:\n        now = tilted()\n        if now != shown:\n            await runloop.sleep_ms(40)\n            if tilted() == now:\n                shown = now\n            if shown:\n                light.color(light.POWER, color.RED)\n            else:\n                light.color(light.POWER, color.GREEN)\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "flashes",
+          "eq": 0
+        },
+        {
+          "type": "metric",
+          "metric": "lampMatch",
+          "min": 0.9
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сначала запусти без изменений.",
+          "kk": "Алдымен өзгертусіз іске қос.",
+          "en": "Run it unchanged first."
+        },
+        {
+          "ru": "Пауза 300 мс работает и для крена.",
+          "kk": "300 мс үзіліс кренге де жарайды.",
+          "en": "The 300 ms pause works for roll too."
+        },
+        {
+          "ru": "Не уменьшай паузу ниже 250 мс.",
+          "kk": "Үзілісті 250 мс-тан азайтпа.",
+          "en": "Do not cut the pause below 250 ms."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import motion_sensor, light_matrix, light\nimport color\nimport runloop\n\ndef tilted():\n    yaw, pitch, roll = motion_sensor.tilt_angles()\n    return abs(pitch) > 30 or abs(roll) > 30\n\nasync def main():\n    shown = False\n    light.color(light.POWER, color.GREEN)\n    while True:\n        now = tilted()\n        if now != shown:\n            await runloop.sleep_ms(300)\n            if tilted() == now:\n                shown = now\n            if shown:\n                light.color(light.POWER, color.RED)\n            else:\n                light.color(light.POWER, color.GREEN)\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import motion_sensor, light_matrix, light\nimport color\nimport runloop\n\ndef tilted():\n    yaw, pitch, roll = motion_sensor.tilt_angles()\n    return abs(pitch) > 30 or abs(roll) > 30\n\nasync def main():\n    shown = False\n    light.color(light.POWER, color.GREEN)\n    while True:\n        now = tilted()\n        if now != shown:\n            await runloop.sleep_ms(300)\n            if tilted() == now:\n                shown = now\n            if shown:\n                light.color(light.POWER, color.RED)\n            else:\n                light.color(light.POWER, color.GREEN)\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import motion_sensor, light_matrix, light\nimport color\nimport runloop\n\ndef tilted():\n    yaw, pitch, roll = motion_sensor.tilt_angles()\n    return abs(pitch) > 30 or abs(roll) > 30\n\nasync def main():\n    shown = False\n    light.color(light.POWER, color.GREEN)\n    while True:\n        now = tilted()\n        if now != shown:\n            await runloop.sleep_ms(40)\n            if tilted() == now:\n                shown = now\n            if shown:\n                light.color(light.POWER, color.RED)\n            else:\n                light.color(light.POWER, color.GREEN)\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import motion_sensor, light_matrix, light\nimport color\nimport runloop\n\ndef tilted():\n    yaw, pitch, roll = motion_sensor.tilt_angles()\n    return abs(pitch) > 30 or abs(roll) > 30\n\nasync def main():\n    shown = False\n    light.color(light.POWER, color.GREEN)\n    while True:\n        now = tilted()\n        if now != shown:\n            await runloop.sleep_ms(40)\n            if tilted() == now:\n                shown = now\n            if shown:\n                light.color(light.POWER, color.RED)\n            else:\n                light.color(light.POWER, color.GREEN)\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Пауза 40 мс короче толчка.",
+          "kk": "40 мс үзіліс түртуден қысқа.",
+          "en": "A 40 ms pause is shorter than a push."
+        }
+      },
+      "skill": "conditions"
+    }
+  ]
+}

@@ -1,0 +1,295 @@
+{
+  "id": "wedo-w2-12",
+  "track": "wedo-lab-w2",
+  "unit": "wedo-lab-w2-apply",
+  "minutes": 7,
+  "practiceMinutes": 18,
+  "skills": [
+    "sensor-motion",
+    "loops",
+    "variables"
+  ],
+  "kit": true,
+  "title": {
+    "ru": "Проект «Счётчик посетителей»",
+    "kk": "«Келушілер санауышы» жобасы",
+    "en": "Project “Visitor counter”"
+  },
+  "goal": {
+    "ru": "Пять игрушек с разными паузами — на экране 5, даже если одна задержалась.",
+    "kk": "Әртүрлі үзілісті бес ойыншық — бірі кідірсе де, экранда 5.",
+    "en": "Five toys with different pauses — the screen shows 5 even if one lingers."
+  },
+  "summary": {
+    "ru": "Ты построил счётчик, который не ошибается от пауз, скорости и задержек.",
+    "kk": "Сен үзілістерден, жылдамдықтан және кідірістерден қателеспейтін санауыш құрастырдың.",
+    "en": "You built a counter that pauses, speed and lingering cannot fool."
+  },
+  "steps": [
+    {
+      "id": "museum",
+      "type": "theory",
+      "title": {
+        "ru": "Музей игрушек",
+        "kk": "Ойыншықтар мұражайы",
+        "en": "The toy museum"
+      },
+      "body": {
+        "ru": "Музею нужен счётчик гостей у двери.\n\nГости идут с разными паузами. Один остановится посмотреть.\n\nСчётчик должен показать **5**. В конце включи зелёную лампу.",
+        "kk": "Мұражайға есік алдында қонақ санауышы керек.\n\nҚонақтар әртүрлі үзіліспен жүреді. Біреуі қарау үшін тоқтайды.\n\nСанауыш **5** көрсетуі керек. Соңында жасыл шамды қос.",
+        "en": "The museum needs a guest counter at the door.\n\nGuests come with different pauses. One stops to look.\n\nThe counter must show **5**. Turn the green lamp on as well."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "visitors",
+      "mode": "project",
+      "title": {
+        "ru": "Счётчик у двери",
+        "kk": "Есік алдындағы санауыш",
+        "en": "The door counter"
+      },
+      "task": {
+        "ru": "Собери счётчик. Проверь его в двух днях работы музея.",
+        "kk": "Санауышты құрастыр. Оны мұражайдың екі жұмыс күнінде тексер.",
+        "en": "Build the counter. Test it on two days of the museum."
+      },
+      "scene": {
+        "kind": "counter",
+        "toys": [
+          {
+            "w": 60,
+            "v": 200,
+            "at": 0.5
+          }
+        ]
+      },
+      "variants": [
+        {
+          "toys": [
+            {
+              "w": 60,
+              "v": 200,
+              "at": 0.5
+            },
+            {
+              "w": 40,
+              "v": 200,
+              "at": 2.2
+            },
+            {
+              "w": 60,
+              "v": 200,
+              "at": 3.4,
+              "stop": {
+                "x": 0,
+                "d": 3
+              }
+            },
+            {
+              "w": 60,
+              "v": 120,
+              "at": 9
+            },
+            {
+              "w": 90,
+              "v": 200,
+              "at": 12.5
+            }
+          ],
+          "duration": 17
+        },
+        {
+          "toys": [
+            {
+              "w": 60,
+              "v": 300,
+              "at": 0.5
+            },
+            {
+              "w": 60,
+              "v": 300,
+              "at": 1.5
+            },
+            {
+              "w": 60,
+              "v": 200,
+              "at": 3,
+              "from": "right",
+              "stop": {
+                "x": 0,
+                "d": 2.5
+              }
+            },
+            {
+              "w": 60,
+              "v": 200,
+              "at": 8,
+              "from": "right"
+            },
+            {
+              "w": 60,
+              "v": 150,
+              "at": 10
+            }
+          ],
+          "duration": 15
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Понедельник",
+          "kk": "Дүйсенбі",
+          "en": "Monday"
+        },
+        {
+          "ru": "Вторник",
+          "kk": "Сейсенбі",
+          "en": "Tuesday"
+        }
+      ],
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"light\",\"color\":\"green\"}]",
+        "palette": [
+          "wait_motion",
+          "display_add",
+          "display",
+          "light",
+          "sound",
+          "wait",
+          "repeat"
+        ]
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "count",
+          "eq": 5,
+          "fail": {
+            "ru": "На экране не 5.",
+            "kk": "Экранда 5 емес.",
+            "en": "The screen does not show 5."
+          }
+        },
+        {
+          "type": "match",
+          "metric": "count",
+          "truth": "passes"
+        },
+        {
+          "type": "metric",
+          "metric": "steady",
+          "eq": true
+        }
+      ],
+      "explain": {
+        "prompt": {
+          "ru": "Почему задержавшийся гость не посчитан дважды?",
+          "kk": "Кідірген қонақ неге екі рет саналмады?",
+          "en": "Why was the lingering guest not counted twice?"
+        },
+        "rubric": [
+          {
+            "ru": "Есть «ждать далеко»",
+            "kk": "«Алысты күту» бар",
+            "en": "There is “wait far”"
+          },
+          {
+            "ru": "Сказано, что программа ждёт ухода гостя",
+            "kk": "Бағдарлама қонақтың кетуін күтетіні айтылды",
+            "en": "Said that the program waits for the guest to leave"
+          }
+        ]
+      },
+      "hints": [
+        {
+          "ru": "Начни со счётчика из прошлых уроков.",
+          "kk": "Өткен сабақтардағы санауыштан баста.",
+          "en": "Start from the counter of earlier lessons."
+        },
+        {
+          "ru": "Проверь оба дня.",
+          "kk": "Екі күнді де тексер.",
+          "en": "Check both days."
+        },
+        {
+          "ru": "Зелёная лампа, потом «всегда»: ждать близко, прибавить 1, ждать далеко.",
+          "kk": "Жасыл шам, сосын «үнемі»: жақынды күту, 1 қосу, алысты күту.",
+          "en": "Green lamp, then “forever”: wait near, add 1, wait far."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"light\",\"color\":\"green\"},{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"light\",\"color\":\"green\"},{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"light\",\"color\":\"green\"},{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait\",\"seconds\":1}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"light\",\"color\":\"green\"},{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait\",\"seconds\":1}]}]"
+          }
+        ],
+        "why": {
+          "ru": "Задержавшийся гость увеличил счётчик повторно.",
+          "kk": "Кідірген қонақ санауышты қайта көбейтті.",
+          "en": "The lingering guest raised the count again."
+        }
+      },
+      "skill": "sensor-motion",
+      "predict": {
+        "label": {
+          "ru": "Сколько гостей придёт за день?",
+          "kk": "Бір күнде неше қонақ келеді?",
+          "en": "How many visitors will come in a day?"
+        },
+        "compare": "passes"
+      }
+    },
+    {
+      "id": "reflect",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Что ещё можно посчитать таким счётчиком?",
+        "kk": "Мұндай санауышпен тағы нені санауға болады?",
+        "en": "What else could this counter count?"
+      },
+      "options": [
+        {
+          "ru": "машины у шлагбаума",
+          "kk": "шлагбаумдағы көліктерді",
+          "en": "cars at a barrier"
+        },
+        {
+          "ru": "цвет яблок",
+          "kk": "алмалардың түсін",
+          "en": "the colour of apples"
+        },
+        {
+          "ru": "вес рюкзака",
+          "kk": "рюкзактың салмағын",
+          "en": "the weight of a backpack"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Датчик движения считает проходы — машин, людей, мячей.",
+        "kk": "Қозғалыс датчигі өтулерді санайды — көліктерді, адамдарды, доптарды.",
+        "en": "A motion sensor counts passes — of cars, people, balls."
+      }
+    }
+  ]
+}

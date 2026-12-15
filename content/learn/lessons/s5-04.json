@@ -1,0 +1,339 @@
+{
+  "id": "s5-04",
+  "track": "spike-lab-s5",
+  "unit": "spike-lab-s5-explore",
+  "minutes": 12,
+  "practiceMinutes": 14,
+  "skills": [
+    "sensor-color",
+    "structures"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Сделать защитный кожух",
+    "kk": "Қорғаныс қаптамасын жасау",
+    "en": "Build a shield"
+  },
+  "goal": {
+    "ru": "С кожухом показания на сером при мигающем свете меняются не больше чем на 4 %.",
+    "kk": "Қаптамамен жыпылықтаған жарықта сұр үстіндегі көрсеткіш 4 %-дан артық өзгермейді.",
+    "en": "With a shield the reading on grey under flickering light changes by at most 4 %."
+  },
+  "summary": {
+    "ru": "Кожух закрывает датчик от света комнаты: свет датчика остаётся, чужой — почти исчезает.",
+    "kk": "Қаптама датчикті бөлме жарығынан жабады: датчик жарығы қалады, бөгдесі — дерлік жоғалады.",
+    "en": "A shield hides the sensor from room light: its own light stays, the foreign light almost vanishes."
+  },
+  "steps": [
+    {
+      "id": "shield",
+      "type": "theory",
+      "title": {
+        "ru": "Юбка для датчика",
+        "kk": "Датчикке арналған белдемше",
+        "en": "A skirt for the sensor"
+      },
+      "body": {
+        "ru": "Люди ходят мимо, лампа мигает — свет в комнате меняется, а с ним и показания.\n\n**Кожух** из деталей вокруг датчика пропускает к поверхности свет датчика, но отсекает около 90 % света комнаты.\n\nПример: без кожуха показания скачут на 19 %, с кожухом — на 2 %. Порог «чёрное/белое» перестаёт срабатывать зря.",
+        "kk": "Адамдар өтеді, шам жыпылықтайды — бөлмедегі жарық өзгереді, онымен бірге көрсеткіш те.\n\nДатчик айналасындағы бөлшектерден жасалған **қаптама** бетке датчик жарығын өткізеді, бірақ бөлме жарығының шамамен 90 %-ын кеседі.\n\nМысал: қаптамасыз көрсеткіш 19 %-ға секіреді, қаптамамен — 2 %-ға. «Қара/ақ» шегі бекер іске қосылмайды.",
+        "en": "People walk by, a lamp flickers — the room light changes and so does the reading.\n\nA **shield** of parts around the sensor lets the sensor’s light reach the surface but cuts about 90 % of room light.\n\nExample: without it the reading jumps by 19 %, with it by 2 %. The black/white threshold stops firing by mistake."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "flicker",
+      "title": {
+        "ru": "Мигающий свет",
+        "kk": "Жыпылықтаған жарық",
+        "en": "Flickering light"
+      },
+      "task": {
+        "ru": "Свет в комнате меняется. Добейся, чтобы показания на сером скакали не больше чем на 4 %.",
+        "kk": "Бөлмедегі жарық өзгереді. Сұр үстіндегі көрсеткіш 4 %-дан артық секірмейтіндей ет.",
+        "en": "The room light changes. Make the reading on grey jump by at most 4 %."
+      },
+      "scene": {
+        "kind": "optics",
+        "patches": [
+          {
+            "x": 0,
+            "w": 40,
+            "c": "gray"
+          }
+        ],
+        "x0": 20,
+        "duration": 3,
+        "flicker": [
+          {
+            "d": 0.5,
+            "a": 20
+          },
+          {
+            "d": 0.5,
+            "a": 90
+          },
+          {
+            "d": 0.5,
+            "a": 10
+          },
+          {
+            "d": 1.5,
+            "a": 60
+          }
+        ]
+      },
+      "controls": [
+        {
+          "key": "shield",
+          "kind": "toggle",
+          "label": {
+            "ru": "Кожух надет",
+            "kk": "Қаптама кигізілген",
+            "en": "Shield on"
+          }
+        }
+      ],
+      "start": {
+        "shield": false
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "swing",
+          "max": 4,
+          "fail": {
+            "ru": "Показания скачут больше чем на 4 %.",
+            "kk": "Көрсеткіш 4 %-дан артық секіреді.",
+            "en": "The reading jumps over 4 %."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Посмотри на график отражения.",
+          "kk": "Шағылу графигіне қара.",
+          "en": "Look at the reflection graph."
+        },
+        {
+          "ru": "Скачки совпадают со сменой света.",
+          "kk": "Секірулер жарық ауысуымен сәйкес.",
+          "en": "The jumps match the light changes."
+        },
+        {
+          "ru": "Надень кожух.",
+          "kk": "Қаптаманы киг.",
+          "en": "Put on the shield."
+        }
+      ],
+      "reference": {
+        "config": {
+          "shield": true
+        },
+        "answers": {},
+        "history": [
+          {
+            "shield": true
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "shield": false
+        },
+        "answers": {},
+        "history": [
+          {
+            "shield": false
+          }
+        ],
+        "why": {
+          "ru": "Без кожуха показания скачут на 19 %.",
+          "kk": "Қаптамасыз көрсеткіш 19 %-ға секіреді.",
+          "en": "Without the shield the reading jumps 19 %."
+        }
+      },
+      "skill": "sensor-color",
+      "predict": {
+        "label": {
+          "ru": "На сколько будут скакать показания на сером?",
+          "kk": "Сұр бетте көрсеткіштер қаншаға секіреді?",
+          "en": "How much will the readings over grey jump?"
+        },
+        "compare": "swing",
+        "unit": "pct"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "flicker2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Разные комнаты",
+        "kk": "Әртүрлі бөлмелер",
+        "en": "Different rooms"
+      },
+      "task": {
+        "ru": "Без кожуха измерь, на сколько процентов скачут показания в каждой комнате.",
+        "kk": "Қаптамасыз әр бөлмеде көрсеткіш неше пайызға секіретінін өлше.",
+        "en": "Without a shield measure how many percent the reading jumps in each room."
+      },
+      "scene": {
+        "kind": "optics",
+        "patches": [
+          {
+            "x": 0,
+            "w": 40,
+            "c": "gray"
+          }
+        ],
+        "x0": 20,
+        "duration": 3
+      },
+      "variants": [
+        {
+          "flicker": [
+            {
+              "d": 1,
+              "a": 30
+            },
+            {
+              "d": 1,
+              "a": 50
+            },
+            {
+              "d": 1,
+              "a": 30
+            }
+          ]
+        },
+        {
+          "flicker": [
+            {
+              "d": 1,
+              "a": 10
+            },
+            {
+              "d": 1,
+              "a": 100
+            },
+            {
+              "d": 1,
+              "a": 40
+            }
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Класс",
+          "kk": "Сынып",
+          "en": "Classroom"
+        },
+        {
+          "ru": "У окна",
+          "kk": "Терезе жанында",
+          "en": "By the window"
+        }
+      ],
+      "answers": [
+        {
+          "key": "sw",
+          "kind": "number",
+          "label": {
+            "ru": "Размах",
+            "kk": "Құлаш",
+            "en": "Swing"
+          },
+          "unit": "pct"
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "sw",
+          "truth": "swingT",
+          "tol": 2
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Поставь курсоры на самое высокое и низкое место.",
+          "kk": "Курсорларды ең биік және ең төмен жерге қой.",
+          "en": "Put cursors on the highest and lowest points."
+        },
+        {
+          "ru": "Размах = максимум − минимум.",
+          "kk": "Құлаш = максимум − минимум.",
+          "en": "Swing = max − min."
+        },
+        {
+          "ru": "У окна размах больше.",
+          "kk": "Терезе жанында құлаш үлкен.",
+          "en": "By the window it is bigger."
+        }
+      ],
+      "reference": {
+        "config": {},
+        "answers": {
+          "0:sw": 4,
+          "1:sw": 20
+        },
+        "history": [
+          {}
+        ]
+      },
+      "wrong": {
+        "config": {},
+        "answers": {
+          "0:sw": 19,
+          "1:sw": 19
+        },
+        "history": [
+          {}
+        ],
+        "why": {
+          "ru": "Взят размах из прошлого опыта.",
+          "kk": "Өткен тәжірибедегі құлаш алынған.",
+          "en": "The last run’s swing was used."
+        }
+      },
+      "skill": "sensor-color"
+    },
+    {
+      "id": "mini-test",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Мини-тест: зачем кожуху щель снизу 2–3 мм, а не плотное касание бумаги?",
+        "kk": "Шағын тест: неге қаптаманың астында қағазға тығыз тиюдің орнына 2–3 мм саңылау керек?",
+        "en": "Mini-test: why leave a 2–3 mm gap under the shield instead of touching the paper?"
+      },
+      "options": [
+        {
+          "ru": "чтобы не цеплять поверхность и не тереть метки",
+          "kk": "бетке ілінбеу және белгілерді өшірмеу үшін",
+          "en": "so it does not catch the surface or rub the marks"
+        },
+        {
+          "ru": "чтобы пропустить больше света комнаты",
+          "kk": "бөлме жарығын көбірек өткізу үшін",
+          "en": "to let in more room light"
+        },
+        {
+          "ru": "чтобы датчик видел дальше",
+          "kk": "датчик алысырақ көру үшін",
+          "en": "so the sensor sees farther"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Маленькая щель почти не пропускает свет, но робот едет свободно.",
+        "kk": "Кішкентай саңылау жарықты әрең өткізеді, бірақ робот еркін жүреді.",
+        "en": "A small gap lets in almost no light, and the robot moves freely."
+      },
+      "skill": "structures"
+    }
+  ]
+}

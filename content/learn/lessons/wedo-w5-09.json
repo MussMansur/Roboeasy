@@ -1,0 +1,307 @@
+{
+  "id": "wedo-w5-09",
+  "track": "wedo-lab-w5",
+  "unit": "wedo-lab-w5-apply",
+  "minutes": 5,
+  "practiceMinutes": 13,
+  "skills": [
+    "sensor-tilt",
+    "wedo-mechanics"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Открыть заслонку при подъёме воды",
+    "kk": "Су көтерілгенде қақпақты ашу",
+    "en": "Open the flap when the water rises"
+  },
+  "goal": {
+    "ru": "Заслонка открывается от поплавка — город не затоплен, а в сухую погоду заслонка закрыта.",
+    "kk": "Қақпақ қалтқыдан ашылады — қаланы су баспайды, ал құрғақта қақпақ жабық.",
+    "en": "The flap opens from the float — the city stays dry, and in dry weather the flap stays shut."
+  },
+  "summary": {
+    "ru": "Ждать наклон вверх → мотор открывает заслонку.",
+    "kk": "Жоғары көлбеуді күту → мотор қақпақты ашады.",
+    "en": "Wait for tilt up → the motor opens the flap."
+  },
+  "steps": [
+    {
+      "id": "open-rule",
+      "type": "theory",
+      "title": {
+        "ru": "Открыть",
+        "kk": "Ашу",
+        "en": "Open"
+      },
+      "body": {
+        "ru": "Сигнал есть — теперь **действуем**.\n\nПосле «ждать наклон вверх» мотор крутит червяк, и заслонка открывается за 2 секунды.\n\nВода уходит быстрее, чем льёт дождь.",
+        "kk": "Белгі бар — енді **әрекет етеміз**.\n\n«Жоғары көлбеуді күту»-ден кейін мотор бұраманы айналдырып, қақпақ 2 секундта ашылады.\n\nСу жаңбыр құйғаннан тезірек кетеді.",
+        "en": "There is an alarm — now we **act**.\n\nAfter “wait for tilt up” the motor turns the worm and the flap opens in 2 seconds.\n\nWater leaves faster than the rain pours."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "open",
+      "title": {
+        "ru": "Спасти город",
+        "kk": "Қаланы құтқару",
+        "en": "Save the city"
+      },
+      "task": {
+        "ru": "Сигнал есть, а заслонка не открывается. Добавь открытие.",
+        "kk": "Белгі бар, бірақ қақпақ ашылмайды. Ашуды қос.",
+        "en": "There is an alarm but the flap does not open. Add opening."
+      },
+      "scene": {
+        "kind": "city",
+        "drive": "flood",
+        "program": true,
+        "rain": [
+          [
+            1,
+            1.5
+          ],
+          [
+            9,
+            0
+          ]
+        ],
+        "level0": 2,
+        "floatAt": 6,
+        "floodAt": 12,
+        "duration": 16
+      },
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"wait_tilt\",\"state\":\"up\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"sound\",\"sound\":1}]",
+        "palette": [
+          "motor_on_for",
+          "motor_on",
+          "motor_off",
+          "motor_power",
+          "motor_direction",
+          "wait",
+          "wait_tilt",
+          "repeat",
+          "sound",
+          "light",
+          "display"
+        ]
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "flooded",
+          "eq": false,
+          "fail": {
+            "ru": "Город затоплен.",
+            "kk": "Қаланы су басты.",
+            "en": "The city flooded."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "opened",
+          "eq": true
+        }
+      ],
+      "hints": [
+        {
+          "ru": "После сигнала — мотор.",
+          "kk": "Белгіден кейін — мотор.",
+          "en": "After the alarm — the motor."
+        },
+        {
+          "ru": "Мощность 10, в эту сторону.",
+          "kk": "10 қуат, бұл жаққа.",
+          "en": "Power 10, this way."
+        },
+        {
+          "ru": "Мотор на 2 секунды.",
+          "kk": "2 секундқа мотор.",
+          "en": "The motor for 2 seconds."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"wait_tilt\",\"state\":\"up\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_direction\",\"dir\":\"this\"},{\"op\":\"motor_on_for\",\"seconds\":2}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"wait_tilt\",\"state\":\"up\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_direction\",\"dir\":\"this\"},{\"op\":\"motor_on_for\",\"seconds\":2}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"wait_tilt\",\"state\":\"up\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"sound\",\"sound\":1}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"wait_tilt\",\"state\":\"up\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"sound\",\"sound\":1}]"
+          }
+        ],
+        "why": {
+          "ru": "Только сигнал — вода всё равно поднялась.",
+          "kk": "Тек белгі — су бәрібір көтерілді.",
+          "en": "Only an alarm — the water still rose."
+        }
+      },
+      "skill": "wedo-mechanics",
+      "predict": {
+        "label": {
+          "ru": "Как высоко поднимется вода?",
+          "kk": "Су қаншалықты биік көтеріледі?",
+          "en": "How high will the water rise?"
+        },
+        "compare": "peak",
+        "unit": "cm"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "open2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Ливень и сушь",
+        "kk": "Нөсер және құрғақшылық",
+        "en": "Rain and drought"
+      },
+      "task": {
+        "ru": "Заслонка открывается по таймеру. В сушь воду нельзя выпускать. Исправь.",
+        "kk": "Қақпақ таймермен ашылады. Құрғақшылықта суды жіберуге болмайды. Түзет.",
+        "en": "The flap opens on a timer. In a drought water must not be released. Fix it."
+      },
+      "scene": {
+        "kind": "city",
+        "drive": "flood",
+        "program": true,
+        "rain": [
+          [
+            1,
+            1.5
+          ],
+          [
+            9,
+            0
+          ]
+        ],
+        "level0": 2,
+        "floatAt": 6,
+        "floodAt": 12,
+        "duration": 16
+      },
+      "variants": [
+        {
+          "rain": [
+            [
+              1,
+              1.5
+            ],
+            [
+              9,
+              0
+            ]
+          ]
+        },
+        {
+          "rain": []
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Ливень",
+          "kk": "Нөсер",
+          "en": "Downpour"
+        },
+        {
+          "ru": "Сушь",
+          "kk": "Құрғақшылық",
+          "en": "Drought"
+        }
+      ],
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"wait\",\"seconds\":1},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_direction\",\"dir\":\"this\"},{\"op\":\"motor_on_for\",\"seconds\":2}]",
+        "palette": [
+          "motor_on_for",
+          "motor_on",
+          "motor_off",
+          "motor_power",
+          "motor_direction",
+          "wait",
+          "wait_tilt",
+          "repeat",
+          "sound",
+          "light",
+          "display"
+        ]
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "flooded",
+          "eq": false
+        },
+        {
+          "type": "metric",
+          "metric": "opened",
+          "eq": false,
+          "variant": 1,
+          "fail": {
+            "ru": "В сушь вода выпущена.",
+            "kk": "Құрғақшылықта су жіберілді.",
+            "en": "Water was released in the drought."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Таймер не видит воду.",
+          "kk": "Таймер суды көрмейді.",
+          "en": "A timer does not see water."
+        },
+        {
+          "ru": "Ждать наклон вверх.",
+          "kk": "Жоғары көлбеуді күт.",
+          "en": "Wait for tilt up."
+        },
+        {
+          "ru": "Проверь оба.",
+          "kk": "Екеуін де тексер.",
+          "en": "Check both."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"wait_tilt\",\"state\":\"up\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_direction\",\"dir\":\"this\"},{\"op\":\"motor_on_for\",\"seconds\":2}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"wait_tilt\",\"state\":\"up\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_direction\",\"dir\":\"this\"},{\"op\":\"motor_on_for\",\"seconds\":2}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"wait\",\"seconds\":1},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_direction\",\"dir\":\"this\"},{\"op\":\"motor_on_for\",\"seconds\":2}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"wait\",\"seconds\":1},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_direction\",\"dir\":\"this\"},{\"op\":\"motor_on_for\",\"seconds\":2}]"
+          }
+        ],
+        "why": {
+          "ru": "Таймер открыл заслонку в сушь.",
+          "kk": "Таймер құрғақшылықта қақпақты ашты.",
+          "en": "The timer opened the flap in the drought."
+        }
+      },
+      "skill": "sensor-tilt"
+    }
+  ]
+}

@@ -30,6 +30,8 @@ export type WedoStep =
   | { op: 'light'; color: WedoColor }
   | { op: 'sound'; sound: number }
   | { op: 'display'; kind: 'text' | 'number'; value: string }
+  /** WeDo 2.0 "add to display": the number on the screen grows by `value` (a counter). */
+  | { op: 'display_add'; value: number }
   | { op: 'wait'; seconds: number }
   | { op: 'wait_motion'; event: MotionEvent }
   | { op: 'wait_tilt'; state: TiltState }
@@ -46,6 +48,7 @@ export const WEDO_OPS = [
   'light',
   'sound',
   'display',
+  'display_add',
   'wait',
   'wait_motion',
   'wait_tilt',
@@ -63,6 +66,7 @@ export const OP_CATEGORY: Record<WedoOp, WedoCategory> = {
   light: 'look',
   sound: 'look',
   display: 'look',
+  display_add: 'look',
   wait: 'wait',
   wait_motion: 'wait',
   wait_tilt: 'wait',
@@ -76,6 +80,7 @@ export const WEDO_LIMITS = {
   sound: { min: 1, max: 20 },
   times: { min: 2, max: 10 },
   displayChars: 12,
+  add: { min: -9, max: 9 },
   maxBlocks: 20,
   maxDepth: 2,
 } as const
@@ -95,6 +100,8 @@ export function defaultStep(op: WedoOp): WedoStep {
       return { op, sound: 1 }
     case 'display':
       return { op, kind: 'text', value: 'HI' }
+    case 'display_add':
+      return { op, value: 1 }
     case 'wait':
       return { op, seconds: 1 }
     case 'wait_motion':

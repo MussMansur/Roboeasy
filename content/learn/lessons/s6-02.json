@@ -1,0 +1,298 @@
+{
+  "id": "s6-02",
+  "track": "spike-lab-s6",
+  "unit": "spike-lab-s6-explore",
+  "minutes": 12,
+  "practiceMinutes": 15,
+  "skills": [
+    "sensor-distance"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Сравнить узкую и широкую цель",
+    "kk": "Тар және кең нысананы салыстыру",
+    "en": "Narrow vs wide target"
+  },
+  "goal": {
+    "ru": "Измерить, в каком секторе датчик «видит» тонкий столб, и как это зависит от расстояния (±4°).",
+    "kk": "Датчик жіңішке бағанды қай секторда «көретінін» және оның қашықтыққа тәуелділігін өлшеу (±4°).",
+    "en": "Measure over which sector the sensor “sees” a thin post and how that depends on distance (±4°)."
+  },
+  "summary": {
+    "ru": "Луч — конус ±8°: тонкий столб виден в секторе почти 2·8° и кажется шире, чем есть.",
+    "kk": "Сәуле — ±8° конус: жіңішке баған шамамен 2·8° секторда көрінеді және шын мәнінен кең көрінеді.",
+    "en": "The beam is a ±8° cone: a thin post shows over almost 2·8° and looks wider than it is."
+  },
+  "steps": [
+    {
+      "id": "cone",
+      "type": "theory",
+      "title": {
+        "ru": "Звук — не лазер",
+        "kk": "Дыбыс — лазер емес",
+        "en": "Sound is not a laser"
+      },
+      "body": {
+        "ru": "Ультразвук расходится **конусом** примерно ±8°. Предмет слышен, пока он внутри конуса.\n\nСтолб радиусом r на расстоянии d виден в секторе\n**Δ = 2·(8° + arcsin(r/d))**.\n\nПример: r = 15 мм, d = 400 мм → arcsin(0,0375) = 2,1° → Δ ≈ 20°.\n\nКажущаяся ширина: 2·d·tg(Δ/2) = 2 · 400 · tg 10° ≈ 141 мм — почти в 5 раз шире столба.",
+        "kk": "Ультрадыбыс шамамен ±8° **конуспен** таралады. Зат конус ішінде болғанша естіледі.\n\nd қашықтықтағы радиусы r баған мына секторда көрінеді:\n**Δ = 2·(8° + arcsin(r/d))**.\n\nМысал: r = 15 мм, d = 400 мм → arcsin(0,0375) = 2,1° → Δ ≈ 20°.\n\nКөрінетін ені: 2·d·tg(Δ/2) = 2 · 400 · tg 10° ≈ 141 мм — бағаннан 5 есеге жуық кең.",
+        "en": "Ultrasound spreads in a **cone** of about ±8°. An object is heard while it is inside the cone.\n\nA post of radius r at distance d shows over\n**Δ = 2·(8° + arcsin(r/d))**.\n\nExample: r = 15 mm, d = 400 mm → arcsin(0.0375) = 2.1° → Δ ≈ 20°.\n\nApparent width: 2·d·tan(Δ/2) = 2 · 400 · tan 10° ≈ 141 mm — almost 5 times the post."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "span",
+      "mode": "experiment",
+      "title": {
+        "ru": "Сектор столба",
+        "kk": "Баған секторы",
+        "en": "The post’s sector"
+      },
+      "task": {
+        "ru": "Стойка проходит от −40° до 40° шагами по 2°. Сравни столб и стену, затем запиши сектор (в градусах), где виден столб.",
+        "kk": "Тірек −40°-тан 40°-қа дейін 2°-тық қадаммен өтеді. Баған мен қабырғаны салыстыр, сосын баған көрінетін секторды (градуспен) жаз.",
+        "en": "The turret moves from −40° to 40° in 2° steps. Compare the post and the wall, then write the sector (in degrees) where the post shows."
+      },
+      "scene": {
+        "kind": "sonar",
+        "target": {
+          "d": 400
+        },
+        "auto": {
+          "from": -40,
+          "to": 40,
+          "step": 2,
+          "speed": 90
+        },
+        "duration": 10
+      },
+      "controls": [
+        {
+          "key": "target",
+          "kind": "select",
+          "label": {
+            "ru": "Цель",
+            "kk": "Нысана",
+            "en": "Target"
+          },
+          "options": [
+            {
+              "value": "post",
+              "label": {
+                "ru": "столб 3 см",
+                "kk": "баған 3 см",
+                "en": "post 3 cm"
+              }
+            },
+            {
+              "value": "wall",
+              "label": {
+                "ru": "стена 80 см",
+                "kk": "қабырға 80 см",
+                "en": "wall 80 cm"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "target": "post"
+      },
+      "answers": [
+        {
+          "key": "span",
+          "kind": "number",
+          "label": {
+            "ru": "Сектор",
+            "kk": "Сектор",
+            "en": "Sector"
+          },
+          "unit": "deg"
+        }
+      ],
+      "checks": [
+        {
+          "type": "runs",
+          "key": "target",
+          "min": 2
+        },
+        {
+          "type": "answer",
+          "key": "span",
+          "truth": "span",
+          "tol": 4
+        }
+      ],
+      "hints": [
+        {
+          "ru": "На полярной картинке найди точки около 40 см.",
+          "kk": "Полярлық суреттен 40 см маңындағы нүктелерді тап.",
+          "en": "On the polar picture find the points near 40 cm."
+        },
+        {
+          "ru": "Сектор = крайний правый угол − крайний левый.",
+          "kk": "Сектор = ең оң бұрыш − ең сол бұрыш.",
+          "en": "Sector = rightmost angle − leftmost."
+        },
+        {
+          "ru": "Верни цель «столб» перед проверкой.",
+          "kk": "Тексеру алдында «баған» нысанасын қайтар.",
+          "en": "Switch back to the post before checking."
+        }
+      ],
+      "reference": {
+        "config": {
+          "target": "post"
+        },
+        "answers": {
+          "0:span": 20
+        },
+        "history": [
+          {
+            "target": "wall"
+          },
+          {
+            "target": "post"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "target": "post"
+        },
+        "answers": {
+          "0:span": 4
+        },
+        "history": [
+          {
+            "target": "wall"
+          },
+          {
+            "target": "post"
+          }
+        ],
+        "why": {
+          "ru": "Взят геометрический размер столба без конуса луча.",
+          "kk": "Сәуле конусынсыз бағанның геометриялық өлшемі алынған.",
+          "en": "The post’s geometric size was taken without the beam cone."
+        }
+      },
+      "skill": "sensor-distance"
+    },
+    {
+      "type": "lab",
+      "id": "span2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Кажущаяся ширина",
+        "kk": "Көрінетін ені",
+        "en": "Apparent width"
+      },
+      "task": {
+        "ru": "Тот же столб ближе и дальше. Найди его кажущуюся ширину в сантиметрах.",
+        "kk": "Сол баған жақынырақ және алысырақ. Оның көрінетін енін сантиметрмен тап.",
+        "en": "The same post nearer and farther. Find its apparent width in centimetres."
+      },
+      "scene": {
+        "kind": "sonar",
+        "target": {
+          "d": 200
+        },
+        "auto": {
+          "from": -40,
+          "to": 40,
+          "step": 2,
+          "speed": 90
+        },
+        "duration": 10
+      },
+      "variants": [
+        {
+          "target": {
+            "d": 200
+          }
+        },
+        {
+          "target": {
+            "d": 800
+          }
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "20 см",
+          "kk": "20 см",
+          "en": "20 cm"
+        },
+        {
+          "ru": "80 см",
+          "kk": "80 см",
+          "en": "80 cm"
+        }
+      ],
+      "answers": [
+        {
+          "key": "w",
+          "kind": "number",
+          "label": {
+            "ru": "Кажущаяся ширина",
+            "kk": "Көрінетін ені",
+            "en": "Apparent width"
+          },
+          "unit": "cm"
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "w",
+          "truth": "spanCm",
+          "tol": 2
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сначала найди сектор Δ.",
+          "kk": "Алдымен Δ секторын тап.",
+          "en": "First find the sector Δ."
+        },
+        {
+          "ru": "Ширина = 2·d·tg(Δ/2).",
+          "kk": "Ені = 2·d·tg(Δ/2).",
+          "en": "Width = 2·d·tan(Δ/2)."
+        },
+        {
+          "ru": "Дальний столб кажется шире.",
+          "kk": "Алыстағы баған кеңірек көрінеді.",
+          "en": "The far post looks wider."
+        }
+      ],
+      "reference": {
+        "config": {},
+        "answers": {
+          "0:w": 9,
+          "1:w": 25
+        },
+        "history": [
+          {}
+        ]
+      },
+      "wrong": {
+        "config": {},
+        "answers": {
+          "0:w": 3,
+          "1:w": 3
+        },
+        "history": [
+          {}
+        ],
+        "why": {
+          "ru": "Записан настоящий диаметр, а не то, что видит датчик.",
+          "kk": "Датчик көретін емес, нақты диаметр жазылған.",
+          "en": "The real diameter was written, not what the sensor sees."
+        }
+      },
+      "skill": "sensor-distance"
+    }
+  ]
+}

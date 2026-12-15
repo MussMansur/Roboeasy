@@ -1,0 +1,222 @@
+{
+  "id": "wedo-w3-11",
+  "track": "wedo-lab-w3",
+  "unit": "wedo-lab-w3-apply",
+  "minutes": 7,
+  "practiceMinutes": 14,
+  "skills": [
+    "sensor-tilt",
+    "control"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Проверить три положения груза",
+    "kk": "Жүктің үш қалпын тексеру",
+    "en": "Check three load positions"
+  },
+  "goal": {
+    "ru": "Одна программа выравнивает поднос при трёх положениях груза.",
+    "kk": "Бір бағдарлама жүктің үш қалпында подносты теңестіреді.",
+    "en": "One program levels the tray for three load positions."
+  },
+  "summary": {
+    "ru": "Датчик лучше таймера: он сам знает, когда хватит.",
+    "kk": "Датчик таймерден жақсы: ол қашан жеткенін өзі біледі.",
+    "en": "A sensor beats a timer: it knows when enough is enough."
+  },
+  "steps": [
+    {
+      "id": "three",
+      "type": "theory",
+      "title": {
+        "ru": "Одна программа на всё",
+        "kk": "Бәріне бір бағдарлама",
+        "en": "One program for all"
+      },
+      "body": {
+        "ru": "Мотор на 1 секунду подходит только для одного груза.\n\nЕсли груз дальше — нужно дольше.\n\nПусть датчик скажет, когда стоп.",
+        "kk": "1 секундқа мотор тек бір жүкке жарайды.\n\nЖүк алысырақ болса — ұзағырақ керек.\n\nТоқтауды датчик айтсын.",
+        "en": "Motor for 1 second suits only one load.\n\nA load farther out needs longer.\n\nLet the sensor say when to stop."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "positions",
+      "mode": "transfer",
+      "title": {
+        "ru": "Три груза",
+        "kk": "Үш жүк",
+        "en": "Three loads"
+      },
+      "task": {
+        "ru": "Программа крутит мотор 1 секунду. Сделай так, чтобы поднос выравнивался при любом положении груза.",
+        "kk": "Бағдарлама моторды 1 секунд айналдырады. Жүктің кез келген қалпында поднос теңесетіндей ет.",
+        "en": "The program runs the motor for 1 second. Make the tray level for any load position."
+      },
+      "scene": {
+        "kind": "balance",
+        "program": true,
+        "base": 20,
+        "load": {
+          "m": 200,
+          "x": 60
+        },
+        "cw": {
+          "m": 150,
+          "x": 0,
+          "speed": 40,
+          "range": 120
+        },
+        "duration": 9
+      },
+      "variants": [
+        {
+          "load": {
+            "m": 200,
+            "x": 60
+          }
+        },
+        {
+          "load": {
+            "m": 200,
+            "x": 90
+          }
+        },
+        {
+          "load": {
+            "m": 200,
+            "x": 110
+          }
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "6 см",
+          "kk": "6 см",
+          "en": "6 cm"
+        },
+        {
+          "ru": "9 см",
+          "kk": "9 см",
+          "en": "9 cm"
+        },
+        {
+          "ru": "11 см",
+          "kk": "11 см",
+          "en": "11 cm"
+        }
+      ],
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"wait_tilt\",\"state\":\"right\"},{\"op\":\"motor_direction\",\"dir\":\"that\"},{\"op\":\"motor_on_for\",\"seconds\":1}]",
+        "palette": [
+          "wait_tilt",
+          "motor_on",
+          "motor_off",
+          "motor_on_for",
+          "motor_direction",
+          "wait",
+          "repeat",
+          "sound",
+          "light"
+        ]
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "stateEnd",
+          "eq": "flat"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Где груз дальше, одной секунды мало.",
+          "kk": "Жүк алыс болса, бір секунд аз.",
+          "en": "Farther out, one second is not enough."
+        },
+        {
+          "ru": "Включи мотор и жди «ровно».",
+          "kk": "Моторды қосып, «тегіс» күт.",
+          "en": "Turn the motor on and wait for “flat”."
+        },
+        {
+          "ru": "Потом выключи мотор.",
+          "kk": "Сосын моторды сөндір.",
+          "en": "Then turn it off."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_tilt\",\"state\":\"right\"},{\"op\":\"motor_direction\",\"dir\":\"that\"},{\"op\":\"motor_on\"},{\"op\":\"wait_tilt\",\"state\":\"flat\"},{\"op\":\"motor_off\"}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_tilt\",\"state\":\"right\"},{\"op\":\"motor_direction\",\"dir\":\"that\"},{\"op\":\"motor_on\"},{\"op\":\"wait_tilt\",\"state\":\"flat\"},{\"op\":\"motor_off\"}]}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"wait_tilt\",\"state\":\"right\"},{\"op\":\"motor_direction\",\"dir\":\"that\"},{\"op\":\"motor_on_for\",\"seconds\":1}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"wait_tilt\",\"state\":\"right\"},{\"op\":\"motor_direction\",\"dir\":\"that\"},{\"op\":\"motor_on_for\",\"seconds\":1}]"
+          }
+        ],
+        "why": {
+          "ru": "Фиксированное время подходит не для всех грузов.",
+          "kk": "Тұрақты уақыт барлық жүкке жарамайды.",
+          "en": "A fixed time does not suit every load."
+        }
+      },
+      "skill": "control",
+      "predict": {
+        "label": {
+          "ru": "Сколько раз упадёт поднос?",
+          "kk": "Науа неше рет құлайды?",
+          "en": "How many times will the tray fall?"
+        },
+        "compare": "falls"
+      }
+    },
+    {
+      "id": "which",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Какую программу выбрать для разных грузов?",
+        "kk": "Әртүрлі жүктерге қай бағдарламаны таңдау керек?",
+        "en": "Which program for different loads?"
+      },
+      "options": [
+        {
+          "ru": "мотор до «ровно»",
+          "kk": "«тегіс»-ке дейін мотор",
+          "en": "motor until “flat”"
+        },
+        {
+          "ru": "мотор на 1 секунду",
+          "kk": "мотор 1 секундқа",
+          "en": "motor for 1 second"
+        },
+        {
+          "ru": "мотор на 5 секунд",
+          "kk": "мотор 5 секундқа",
+          "en": "motor for 5 seconds"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Датчик подстраивается под любой груз.",
+        "kk": "Датчик кез келген жүкке бейімделеді.",
+        "en": "The sensor adapts to any load."
+      },
+      "skill": "control"
+    }
+  ]
+}

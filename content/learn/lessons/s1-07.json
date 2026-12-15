@@ -1,0 +1,394 @@
+{
+  "id": "s1-07",
+  "track": "spike-lab-s1",
+  "unit": "spike-lab-s1-experiment",
+  "minutes": 13,
+  "practiceMinutes": 15,
+  "skills": [
+    "calibration",
+    "motion"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Выброс или изменение?",
+    "kk": "Шығанды ма, өзгеріс пе?",
+    "en": "Outlier or change?"
+  },
+  "goal": {
+    "ru": "Отметить на шкале времени одиночный выброс и настоящее изменение скорости (±0,1 с).",
+    "kk": "Уақыт шкаласында жалғыз шығанды және жылдамдықтың шын өзгерісін белгілеу (±0,1 с).",
+    "en": "Mark the single outlier and the real change of speed on the time axis (±0.1 s)."
+  },
+  "summary": {
+    "ru": "Выброс — одна точка, изменение — несколько точек подряд на новом уровне.",
+    "kk": "Шығанды — бір нүкте, өзгеріс — жаңа деңгейдегі қатар бірнеше нүкте.",
+    "en": "An outlier is one point; a change is several points in a row at a new level."
+  },
+  "steps": [
+    {
+      "id": "story",
+      "type": "theory",
+      "title": {
+        "ru": "Скачок на графике",
+        "kk": "Графиктегі секіріс",
+        "en": "A jump on the graph"
+      },
+      "body": {
+        "ru": "На графике скорости два скачка. Один — **выброс**: одна точка подпрыгнула и сразу вернулась (помеха). Другой — **изменение**: скорость выросла и держится.\n\nПравило: если следующие 2–3 отсчёта вернулись к прежнему уровню, это выброс. Пример: 15, 15, 45, 15, 15 — выброс; 15, 15, 22, 28, 30, 30 — разгон.\n\nЦель: две отметки ±0,1 с.",
+        "kk": "Жылдамдық графигінде екі секіріс бар. Біреуі — **шығанды**: бір нүкте секіріп, бірден оралды (кедергі). Екіншісі — **өзгеріс**: жылдамдық өсті де, сақталып тұр.\n\nЕреже: келесі 2–3 өлшем бұрынғы деңгейге оралса, бұл шығанды. Мысалы: 15, 15, 45, 15, 15 — шығанды; 15, 15, 22, 28, 30, 30 — үдеу.\n\nМақсат: ±0,1 с дәлдікпен екі белгі.",
+        "en": "The speed graph jumps twice. One is an **outlier**: one point jumped and came straight back (noise). The other is a **change**: the speed rose and stays.\n\nRule: if the next 2–3 samples return to the old level, it is an outlier. Example: 15, 15, 45, 15, 15 — outlier; 15, 15, 22, 28, 30, 30 — speeding up.\n\nGoal: two marks to ±0.1 s."
+      }
+    },
+    {
+      "id": "predict",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Отсчёты: 10, 10, 10, 31, 10, 10. Что это?",
+        "kk": "Өлшемдер: 10, 10, 10, 31, 10, 10. Бұл не?",
+        "en": "Samples: 10, 10, 10, 31, 10, 10. What is it?"
+      },
+      "options": [
+        {
+          "ru": "выброс",
+          "kk": "шығанды",
+          "en": "an outlier"
+        },
+        {
+          "ru": "разгон",
+          "kk": "үдеу",
+          "en": "speeding up"
+        },
+        {
+          "ru": "остановка",
+          "kk": "тоқтау",
+          "en": "a stop"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Одна точка выскочила и вернулась — помеха.",
+        "kk": "Бір нүкте шығып, қайта оралды — кедергі.",
+        "en": "One point jumped and came back — noise."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "mark-two",
+      "title": {
+        "ru": "Две отметки",
+        "kk": "Екі белгі",
+        "en": "Two marks"
+      },
+      "task": {
+        "ru": "Отметь на графике сначала выброс, потом начало настоящего изменения скорости.",
+        "kk": "Графикте алдымен шығандыны, содан соң жылдамдықтың шын өзгерісінің басын белгіле.",
+        "en": "Mark the outlier first, then the start of the real change of speed."
+      },
+      "scene": {
+        "kind": "trace",
+        "profile": [
+          {
+            "d": 0.5,
+            "v": 15
+          },
+          {
+            "d": 1.5,
+            "v": 15
+          },
+          {
+            "d": 0.6,
+            "v": 30
+          },
+          {
+            "d": 1.4,
+            "v": 30
+          },
+          {
+            "d": 0.5,
+            "v": 0
+          }
+        ],
+        "sampleMs": 50,
+        "outliers": [
+          {
+            "t": 1,
+            "dv": 30
+          }
+        ],
+        "track": 100
+      },
+      "answers": [
+        {
+          "key": "m",
+          "kind": "marks",
+          "label": {
+            "ru": "Отметки",
+            "kk": "Белгілер",
+            "en": "Marks"
+          },
+          "marks": [
+            {
+              "id": "spike",
+              "label": {
+                "ru": "выброс",
+                "kk": "шығанды",
+                "en": "outlier"
+              }
+            },
+            {
+              "id": "change",
+              "label": {
+                "ru": "изменение",
+                "kk": "өзгеріс",
+                "en": "change"
+              }
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "type": "marks",
+          "key": "m",
+          "truth": "marks2",
+          "tol": 0.1
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Включи только скорость: так скачки лучше видны.",
+          "kk": "Тек жылдамдықты қос: секірістер жақсы көрінеді.",
+          "en": "Show only the speed line: the jumps stand out."
+        },
+        {
+          "ru": "Выброс — одна точка, после неё всё как раньше.",
+          "kk": "Шығанды — бір нүкте, одан кейін бәрі бұрынғыдай.",
+          "en": "An outlier is one point; after it all is as before."
+        },
+        {
+          "ru": "Выброс около 1 с, разгон начинается около 2 с.",
+          "kk": "Шығанды шамамен 1 с-та, үдеу шамамен 2 с-та басталады.",
+          "en": "The outlier is near 1 s, speeding up starts near 2 s."
+        }
+      ],
+      "reference": {
+        "config": {},
+        "answers": {
+          "0:m": [
+            1,
+            2
+          ]
+        },
+        "history": [
+          {}
+        ]
+      },
+      "wrong": {
+        "config": {},
+        "answers": {
+          "0:m": [
+            2,
+            1
+          ]
+        },
+        "history": [
+          {}
+        ],
+        "why": {
+          "ru": "Отметки переставлены: разгон назван выбросом.",
+          "kk": "Белгілер ауыстырылған: үдеу шығанды деп аталған.",
+          "en": "The marks are swapped: the speed-up is called an outlier."
+        }
+      },
+      "skill": "calibration"
+    },
+    {
+      "type": "lab",
+      "id": "mark-again",
+      "mode": "transfer",
+      "title": {
+        "ru": "Другие записи",
+        "kk": "Басқа жазбалар",
+        "en": "Other records"
+      },
+      "task": {
+        "ru": "В двух записях снова отметь выброс и начало изменения.",
+        "kk": "Екі жазбада тағы да шығандыны және өзгерістің басын белгіле.",
+        "en": "In two records mark the outlier and the start of the change again."
+      },
+      "scene": {
+        "kind": "trace",
+        "profile": [
+          {
+            "d": 0.5,
+            "v": 15
+          },
+          {
+            "d": 1.5,
+            "v": 15
+          },
+          {
+            "d": 0.6,
+            "v": 30
+          },
+          {
+            "d": 1.4,
+            "v": 30
+          },
+          {
+            "d": 0.5,
+            "v": 0
+          }
+        ],
+        "sampleMs": 50,
+        "outliers": [
+          {
+            "t": 3,
+            "dv": -12
+          }
+        ],
+        "track": 100
+      },
+      "variants": [
+        {},
+        {
+          "profile": [
+            {
+              "d": 0.5,
+              "v": 25
+            },
+            {
+              "d": 2.5,
+              "v": 25
+            },
+            {
+              "d": 0.6,
+              "v": 10
+            },
+            {
+              "d": 1,
+              "v": 10
+            },
+            {
+              "d": 0.4,
+              "v": 0
+            }
+          ],
+          "outliers": [
+            {
+              "t": 1.6,
+              "dv": 25
+            }
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Запись 1",
+          "kk": "1-жазба",
+          "en": "Record 1"
+        },
+        {
+          "ru": "Запись 2",
+          "kk": "2-жазба",
+          "en": "Record 2"
+        }
+      ],
+      "answers": [
+        {
+          "key": "m",
+          "kind": "marks",
+          "label": {
+            "ru": "Отметки",
+            "kk": "Белгілер",
+            "en": "Marks"
+          },
+          "marks": [
+            {
+              "id": "spike",
+              "label": {
+                "ru": "выброс",
+                "kk": "шығанды",
+                "en": "outlier"
+              }
+            },
+            {
+              "id": "change",
+              "label": {
+                "ru": "изменение",
+                "kk": "өзгеріс",
+                "en": "change"
+              }
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "type": "marks",
+          "key": "m",
+          "truth": "marks2",
+          "tol": 0.1
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Выброс может быть вниз, а изменение — замедлением.",
+          "kk": "Шығанды төмен болуы, ал өзгеріс баяулау болуы мүмкін.",
+          "en": "An outlier can point down, and a change can be slowing."
+        },
+        {
+          "ru": "В записи 1 выброс идёт после изменения.",
+          "kk": "1-жазбада шығанды өзгерістен кейін келеді.",
+          "en": "In record 1 the outlier comes after the change."
+        },
+        {
+          "ru": "Метки ставятся в порядке «выброс, изменение», а не по времени.",
+          "kk": "Белгілер уақыт бойынша емес, «шығанды, өзгеріс» ретімен қойылады.",
+          "en": "Marks go in the order “outlier, change”, not by time."
+        }
+      ],
+      "reference": {
+        "config": {},
+        "answers": {
+          "0:m": [
+            3,
+            2
+          ],
+          "1:m": [
+            1.6,
+            3
+          ]
+        },
+        "history": [
+          {}
+        ]
+      },
+      "wrong": {
+        "config": {},
+        "answers": {
+          "0:m": [
+            2,
+            3
+          ],
+          "1:m": [
+            1.6,
+            3
+          ]
+        },
+        "history": [
+          {}
+        ],
+        "why": {
+          "ru": "В записи 1 метки поставлены по времени, а не по смыслу.",
+          "kk": "1-жазбада белгілер мағынасы бойынша емес, уақыт бойынша қойылған.",
+          "en": "In record 1 the marks follow time order, not meaning."
+        }
+      },
+      "skill": "calibration"
+    }
+  ]
+}

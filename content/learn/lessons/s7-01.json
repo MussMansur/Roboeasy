@@ -1,0 +1,308 @@
+{
+  "id": "s7-01",
+  "track": "spike-lab-s7",
+  "unit": "spike-lab-s7-explore",
+  "minutes": 12,
+  "practiceMinutes": 14,
+  "skills": [
+    "sensor-force"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Отличить контакт от измерения силы",
+    "kk": "Жанасуды күшті өлшеуден ажырату",
+    "en": "Contact vs measuring force"
+  },
+  "goal": {
+    "ru": "По датчику назвать силу в ньютонах для двух грузов, когда «нажат» одинаково показывает 1.",
+    "kk": "«Басылған» бірдей 1 көрсеткенде, екі жүк үшін күшті ньютонмен атау.",
+    "en": "Name the force in newtons for two loads while “pressed” shows 1 for both."
+  },
+  "summary": {
+    "ru": "«Нажат» — да/нет. Сила — число: force() даёт децинью­тоны, 1 Н = 10 единиц.",
+    "kk": "«Басылған» — иә/жоқ. Күш — сан: force() децыньютон береді, 1 Н = 10 бірлік.",
+    "en": "“Pressed” is yes/no. Force is a number: force() gives decinewtons, 1 N = 10 units."
+  },
+  "steps": [
+    {
+      "id": "contact",
+      "type": "theory",
+      "title": {
+        "ru": "Кнопка и весы",
+        "kk": "Түйме және таразы",
+        "en": "A button and a scale"
+      },
+      "body": {
+        "ru": "Робот-упаковщик берёт яйцо и кирпич. Ему мало знать «коснулся» — нужно знать **насколько сильно**.\n\n`force_sensor.pressed(port.B)` — контакт: True, если сила больше 0,5 Н.\n`force_sensor.force(port.B)` — сила в **децинью­тонах** (дН): 1 Н = 10 дН.\n\nВес груза: F = m · g, g = 9,81 м/с². Пример: 200 г → 0,2 кг · 9,81 = 1,96 Н → датчик ≈ 20.",
+        "kk": "Қаптаушы робот жұмыртқа мен кірпішті алады. Оған «тиді» деп білу аз — **қаншалықты қатты** екенін білу керек.\n\n`force_sensor.pressed(port.B)` — жанасу: күш 0,5 Н-нан көп болса True.\n`force_sensor.force(port.B)` — **децыньютонмен** (дН) күш: 1 Н = 10 дН.\n\nЖүктің салмағы: F = m · g, g = 9,81 м/с². Мысал: 200 г → 0,2 кг · 9,81 = 1,96 Н → датчик ≈ 20.",
+        "en": "A packing robot picks up an egg and a brick. Knowing “touched” is not enough — it needs **how hard**.\n\n`force_sensor.pressed(port.B)` is contact: True when the force is over 0.5 N.\n`force_sensor.force(port.B)` is the force in **decinewtons** (dN): 1 N = 10 dN.\n\nWeight: F = m · g, g = 9.81 m/s². Example: 200 g → 0.2 kg · 9.81 = 1.96 N → the sensor ≈ 20."
+      }
+    },
+    {
+      "id": "predict",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Прогноз: на датчике 100 г и 400 г. Что покажет pressed?",
+        "kk": "Болжам: датчикте 100 г және 400 г. pressed не көрсетеді?",
+        "en": "Prediction: 100 g and 400 g on the sensor. What does pressed show?"
+      },
+      "options": [
+        {
+          "ru": "True в обоих случаях",
+          "kk": "екеуінде де True",
+          "en": "True both times"
+        },
+        {
+          "ru": "True только для 400 г",
+          "kk": "тек 400 г үшін True",
+          "en": "True only for 400 g"
+        },
+        {
+          "ru": "разные числа",
+          "kk": "әртүрлі сандар",
+          "en": "different numbers"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "0,98 Н и 3,9 Н — обе больше 0,5 Н: контакт есть, но силы разные.",
+        "kk": "0,98 Н және 3,9 Н — екеуі де 0,5 Н-нан көп: жанасу бар, бірақ күштер әртүрлі.",
+        "en": "0.98 N and 3.9 N are both over 0.5 N: contact, but different forces."
+      },
+      "skill": "sensor-force"
+    },
+    {
+      "type": "lab",
+      "id": "pressed",
+      "mode": "explore",
+      "title": {
+        "ru": "Одинаковый контакт",
+        "kk": "Бірдей жанасу",
+        "en": "The same contact"
+      },
+      "task": {
+        "ru": "Программа показывает только pressed. Поменяй её, чтобы видеть силу, и запиши силу в ньютонах.",
+        "kk": "Бағдарлама тек pressed көрсетеді. Күшті көретіндей өзгерт те, күшті ньютонмен жаз.",
+        "en": "The program shows only pressed. Change it to see the force and write the force in newtons."
+      },
+      "scene": {
+        "kind": "grip",
+        "mode": "scale",
+        "duration": 3,
+        "loads": [
+          [
+            0.5,
+            300
+          ]
+        ]
+      },
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    while True:\n        if force_sensor.pressed(port.B):\n            light_matrix.write(\"1\")\n        else:\n            light_matrix.write(\"0\")\n        await runloop.sleep_ms(100)\n\nrunloop.run(main())\n"
+      },
+      "answers": [
+        {
+          "key": "n",
+          "kind": "number",
+          "label": {
+            "ru": "Сила",
+            "kk": "Күш",
+            "en": "Force"
+          },
+          "unit": "N"
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "n",
+          "truth": "readN",
+          "tol": 0.15
+        }
+      ],
+      "hints": [
+        {
+          "ru": "pressed даёт только 0 или 1.",
+          "kk": "pressed тек 0 не 1 береді.",
+          "en": "pressed gives only 0 or 1."
+        },
+        {
+          "ru": "Выведи force_sensor.force(port.B).",
+          "kk": "force_sensor.force(port.B) шығар.",
+          "en": "Show force_sensor.force(port.B)."
+        },
+        {
+          "ru": "Раздели показание на 10: это ньютоны.",
+          "kk": "Көрсеткішті 10-ға бөл: бұл ньютон.",
+          "en": "Divide the reading by 10: newtons."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    while True:\n        light_matrix.write(str(force_sensor.force(port.B)))\n        await runloop.sleep_ms(100)\n\nrunloop.run(main())\n"
+        },
+        "answers": {
+          "0:n": 2.93
+        },
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    while True:\n        light_matrix.write(str(force_sensor.force(port.B)))\n        await runloop.sleep_ms(100)\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    while True:\n        if force_sensor.pressed(port.B):\n            light_matrix.write(\"1\")\n        else:\n            light_matrix.write(\"0\")\n        await runloop.sleep_ms(100)\n\nrunloop.run(main())\n"
+        },
+        "answers": {
+          "0:n": 1
+        },
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    while True:\n        if force_sensor.pressed(port.B):\n            light_matrix.write(\"1\")\n        else:\n            light_matrix.write(\"0\")\n        await runloop.sleep_ms(100)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Записан флаг контакта, а не сила.",
+          "kk": "Күш емес, жанасу белгісі жазылған.",
+          "en": "The contact flag was written, not the force."
+        }
+      },
+      "skill": "sensor-force"
+    },
+    {
+      "type": "lab",
+      "id": "pressed2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Лёгкий и тяжёлый",
+        "kk": "Жеңіл және ауыр",
+        "en": "Light and heavy"
+      },
+      "task": {
+        "ru": "Два груза. Запиши силу каждого в ньютонах.",
+        "kk": "Екі жүк. Әрқайсысының күшін ньютонмен жаз.",
+        "en": "Two loads. Write each force in newtons."
+      },
+      "scene": {
+        "kind": "grip",
+        "mode": "scale",
+        "duration": 3,
+        "loads": [
+          [
+            0.5,
+            100
+          ]
+        ]
+      },
+      "variants": [
+        {
+          "loads": [
+            [
+              0.5,
+              100
+            ]
+          ]
+        },
+        {
+          "loads": [
+            [
+              0.5,
+              450
+            ]
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Груз 1",
+          "kk": "1-жүк",
+          "en": "Load 1"
+        },
+        {
+          "ru": "Груз 2",
+          "kk": "2-жүк",
+          "en": "Load 2"
+        }
+      ],
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    while True:\n        light_matrix.write(str(force_sensor.force(port.B)))\n        await runloop.sleep_ms(100)\n\nrunloop.run(main())\n"
+      },
+      "answers": [
+        {
+          "key": "n",
+          "kind": "number",
+          "label": {
+            "ru": "Сила",
+            "kk": "Күш",
+            "en": "Force"
+          },
+          "unit": "N"
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "n",
+          "truth": "readN",
+          "tol": 0.15
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Запусти оба опыта.",
+          "kk": "Екі тәжірибені де іске қос.",
+          "en": "Run both."
+        },
+        {
+          "ru": "Показание в дН.",
+          "kk": "Көрсеткіш дН-мен.",
+          "en": "The reading is in dN."
+        },
+        {
+          "ru": "Делим на 10.",
+          "kk": "10-ға бөлеміз.",
+          "en": "Divide by 10."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    while True:\n        light_matrix.write(str(force_sensor.force(port.B)))\n        await runloop.sleep_ms(100)\n\nrunloop.run(main())\n"
+        },
+        "answers": {
+          "0:n": 1.01,
+          "1:n": 4.37
+        },
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    while True:\n        light_matrix.write(str(force_sensor.force(port.B)))\n        await runloop.sleep_ms(100)\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    while True:\n        light_matrix.write(str(force_sensor.force(port.B)))\n        await runloop.sleep_ms(100)\n\nrunloop.run(main())\n"
+        },
+        "answers": {
+          "0:n": 10,
+          "1:n": 44
+        },
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    while True:\n        light_matrix.write(str(force_sensor.force(port.B)))\n        await runloop.sleep_ms(100)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Записаны децинью­тоны вместо ньютонов.",
+          "kk": "Ньютон орнына децыньютон жазылған.",
+          "en": "Decinewtons were written instead of newtons."
+        }
+      },
+      "skill": "sensor-force"
+    }
+  ]
+}

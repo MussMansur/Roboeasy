@@ -1,0 +1,321 @@
+{
+  "id": "wedo-w6-07",
+  "track": "wedo-lab-w6",
+  "unit": "wedo-lab-w6-experiment",
+  "minutes": 5,
+  "practiceMinutes": 12,
+  "skills": [
+    "sensor-motion",
+    "loops"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Не допустить повторной выдачи",
+    "kk": "Қайта беруге жол бермеу",
+    "en": "Prevent a repeat dispense"
+  },
+  "goal": {
+    "ru": "Рука держится долго, а жетон всё равно один.",
+    "kk": "Қол ұзақ тұрады, бірақ жетон бәрібір біреу.",
+    "en": "The hand stays long, yet there is still one token."
+  },
+  "summary": {
+    "ru": "После жетона ждём «движение далеко» — рука ушла.",
+    "kk": "Жетоннан кейін «алыс қозғалысты» күтеміз — қол кетті.",
+    "en": "After the token wait for “motion far” — the hand has gone."
+  },
+  "steps": [
+    {
+      "id": "far",
+      "type": "theory",
+      "title": {
+        "ru": "Рука ушла",
+        "kk": "Қол кетті",
+        "en": "The hand left"
+      },
+      "body": {
+        "ru": "В цикле раздатчик снова ждёт руку. А рука ещё **здесь** — выпадет второй жетон.\n\nПосле жетона поставь **«ждать движение далеко»**.\n\nНовый жетон — только новой руке.",
+        "kk": "Циклде таратқыш қолды қайта күтеді. Ал қол әлі **осында** — екінші жетон түседі.\n\nЖетоннан кейін **«алыс қозғалысты күт»** қой.\n\nЖаңа жетон — тек жаңа қолға.",
+        "en": "In the loop the dispenser waits for a hand again. But the hand is still **here** — a second token drops.\n\nAfter the token put **“wait for motion far”**.\n\nA new token — only for a new hand."
+      }
+    },
+    {
+      "id": "predict",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Прогноз: рука 3 секунды рядом, нет «далеко». Сколько жетонов?",
+        "kk": "Болжам: қол 3 секунд жақын, «алыс» жоқ. Неше жетон?",
+        "en": "Prediction: a hand stays 3 seconds, no “far”. How many tokens?"
+      },
+      "options": [
+        {
+          "ru": "несколько",
+          "kk": "бірнеше",
+          "en": "several"
+        },
+        {
+          "ru": "один",
+          "kk": "бір",
+          "en": "one"
+        },
+        {
+          "ru": "ни одного",
+          "kk": "бірде-бір",
+          "en": "none"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Цикл снова видит ту же руку.",
+        "kk": "Цикл сол қолды қайта көреді.",
+        "en": "The loop sees the same hand again."
+      },
+      "skill": "loops"
+    },
+    {
+      "type": "lab",
+      "id": "repeat",
+      "title": {
+        "ru": "Один на руку",
+        "kk": "Қолға біреу",
+        "en": "One per hand"
+      },
+      "task": {
+        "ru": "Долгая рука получает несколько жетонов. Исправь.",
+        "kk": "Ұзақ қол бірнеше жетон алады. Түзет.",
+        "en": "A long hand gets several tokens. Fix it."
+      },
+      "scene": {
+        "kind": "workshop",
+        "program": true,
+        "duration": 8,
+        "requests": [
+          {
+            "t": 1,
+            "hold": 3
+          },
+          {
+            "t": 6,
+            "hold": 1
+          }
+        ]
+      },
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"motor_on_for\",\"seconds\":1}]}]",
+        "palette": [
+          "motor_on_for",
+          "motor_on",
+          "motor_off",
+          "motor_power",
+          "motor_direction",
+          "wait",
+          "wait_motion",
+          "repeat",
+          "sound",
+          "light",
+          "display",
+          "display_add"
+        ]
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "doubles",
+          "max": 0,
+          "fail": {
+            "ru": "Лишний жетон.",
+            "kk": "Артық жетон.",
+            "en": "An extra token."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "missed",
+          "max": 0
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Рука ещё рядом.",
+          "kk": "Қол әлі жақын.",
+          "en": "The hand is still near."
+        },
+        {
+          "ru": "Ждать «далеко».",
+          "kk": "«Алысты» күт.",
+          "en": "Wait for “far”."
+        },
+        {
+          "ru": "После мотора.",
+          "kk": "Мотордан кейін.",
+          "en": "After the motor."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"motor_on_for\",\"seconds\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"motor_on_for\",\"seconds\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"motor_on_for\",\"seconds\":1}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"motor_on_for\",\"seconds\":1}]}]"
+          }
+        ],
+        "why": {
+          "ru": "Нет «далеко» — та же рука снова.",
+          "kk": "«Алыс» жоқ — сол қол қайта.",
+          "en": "No “far” — the same hand again."
+        }
+      },
+      "skill": "sensor-motion"
+    },
+    {
+      "type": "lab",
+      "id": "repeat2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Разные руки",
+        "kk": "Әртүрлі қолдар",
+        "en": "Different hands"
+      },
+      "task": {
+        "ru": "Руки держат по-разному.",
+        "kk": "Қолдар әртүрлі ұстайды.",
+        "en": "Hands hold differently."
+      },
+      "scene": {
+        "kind": "workshop",
+        "program": true,
+        "duration": 10
+      },
+      "variants": [
+        {
+          "requests": [
+            {
+              "t": 1,
+              "hold": 4
+            }
+          ]
+        },
+        {
+          "requests": [
+            {
+              "t": 1,
+              "hold": 0.5
+            },
+            {
+              "t": 3,
+              "hold": 2.5
+            },
+            {
+              "t": 7,
+              "hold": 1
+            }
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Одна долгая",
+          "kk": "Бір ұзақ",
+          "en": "One long"
+        },
+        {
+          "ru": "Три разные",
+          "kk": "Үш әртүрлі",
+          "en": "Three different"
+        }
+      ],
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"motor_on_for\",\"seconds\":1}]}]",
+        "palette": [
+          "motor_on_for",
+          "motor_on",
+          "motor_off",
+          "motor_power",
+          "motor_direction",
+          "wait",
+          "wait_motion",
+          "repeat",
+          "sound",
+          "light",
+          "display",
+          "display_add"
+        ]
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "doubles",
+          "max": 0
+        },
+        {
+          "type": "metric",
+          "metric": "missed",
+          "max": 0
+        }
+      ],
+      "hints": [
+        {
+          "ru": "«Далеко» после жетона.",
+          "kk": "Жетоннан кейін «алыс».",
+          "en": "“Far” after the token."
+        },
+        {
+          "ru": "Работает для любой руки.",
+          "kk": "Кез келген қолға жарайды.",
+          "en": "Works for any hand."
+        },
+        {
+          "ru": "Проверь оба.",
+          "kk": "Екеуін де тексер.",
+          "en": "Check both."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"motor_on_for\",\"seconds\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"motor_on_for\",\"seconds\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"motor_on_for\",\"seconds\":1}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"motor_on_for\",\"seconds\":1}]}]"
+          }
+        ],
+        "why": {
+          "ru": "Повторная выдача.",
+          "kk": "Қайта беру.",
+          "en": "A repeat dispense."
+        }
+      },
+      "skill": "loops"
+    }
+  ]
+}

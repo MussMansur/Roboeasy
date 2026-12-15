@@ -1,0 +1,378 @@
+{
+  "id": "wedo-w1-08",
+  "track": "wedo-lab-w1",
+  "unit": "wedo-lab-w1-experiment",
+  "minutes": 6,
+  "practiceMinutes": 11,
+  "skills": [
+    "wedo-mechanics"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Один и два выступа",
+    "kk": "Бір және екі шығыңқы",
+    "en": "One and two bumps"
+  },
+  "goal": {
+    "ru": "Показать, что больше выступов — больше подъёмов при том же моторе.",
+    "kk": "Сол моторда шығыңқы көп болса, көтерілу көп екенін көрсету.",
+    "en": "Show that more bumps give more lifts with the same motor."
+  },
+  "summary": {
+    "ru": "Подъёмов = выступы × обороты.",
+    "kk": "Көтерілу = шығыңқылар × айналымдар.",
+    "en": "Lifts = bumps × turns."
+  },
+  "steps": [
+    {
+      "id": "lobes",
+      "type": "theory",
+      "title": {
+        "ru": "Два горба",
+        "kk": "Екі өркеш",
+        "en": "Two bumps"
+      },
+      "body": {
+        "ru": "У кулачка может быть **два выступа**. Тогда за один оборот флажок поднимается **дважды**.\n\nМотор тот же, время то же — а подъёмов в 2 раза больше.\n\nПодъёмов = выступы × обороты.",
+        "kk": "Жұдырықшада **екі шығыңқы** болуы мүмкін. Сонда бір айналымда жалауша **екі рет** көтеріледі.\n\nМотор сол, уақыт сол — ал көтерілу 2 есе көп.\n\nКөтерілу = шығыңқылар × айналымдар.",
+        "en": "A cam can have **two bumps**. Then the flag goes up **twice** per turn.\n\nSame motor, same time — twice the lifts.\n\nLifts = bumps × turns."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "compare-lobes",
+      "title": {
+        "ru": "Сравни кулачки",
+        "kk": "Жұдырықшаларды салыстыр",
+        "en": "Compare the cams"
+      },
+      "task": {
+        "ru": "Запусти с одним выступом, потом с двумя. Время мотора не меняй.",
+        "kk": "Бір шығыңқымен, сосын екеуімен іске қос. Мотор уақытын өзгертпе.",
+        "en": "Run with one bump, then with two. Do not change the motor time."
+      },
+      "scene": {
+        "kind": "mech",
+        "mechs": [
+          {
+            "type": "cam",
+            "lobes": 1,
+            "lift": 20
+          }
+        ],
+        "duration": 6
+      },
+      "controls": [
+        {
+          "key": "lobes",
+          "kind": "select",
+          "label": {
+            "ru": "Выступов",
+            "kk": "Шығыңқылар",
+            "en": "Bumps"
+          },
+          "options": [
+            {
+              "value": 1,
+              "label": {
+                "ru": "1",
+                "kk": "1",
+                "en": "1"
+              }
+            },
+            {
+              "value": 2,
+              "label": {
+                "ru": "2",
+                "kk": "2",
+                "en": "2"
+              }
+            },
+            {
+              "value": 3,
+              "label": {
+                "ru": "3",
+                "kk": "3",
+                "en": "3"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "lobes": 1
+      },
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"motor_on_for\",\"seconds\":3}]",
+        "palette": [
+          "motor_on_for",
+          "motor_on",
+          "motor_off",
+          "motor_power",
+          "motor_direction",
+          "wait",
+          "repeat",
+          "display",
+          "sound",
+          "light"
+        ]
+      },
+      "checks": [
+        {
+          "type": "compare",
+          "key": "lobes",
+          "metric": "raises1",
+          "expect": "up"
+        },
+        {
+          "type": "runs",
+          "key": "lobes",
+          "min": 2
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сначала 1 выступ — запусти.",
+          "kk": "Алдымен 1 шығыңқы — іске қос.",
+          "en": "First 1 bump — run."
+        },
+        {
+          "ru": "Потом 2 выступа — запусти ещё раз.",
+          "kk": "Сосын 2 шығыңқы — тағы іске қос.",
+          "en": "Then 2 bumps — run again."
+        },
+        {
+          "ru": "Меняй только выступы.",
+          "kk": "Тек шығыңқыларды өзгерт.",
+          "en": "Change only the bumps."
+        }
+      ],
+      "reference": {
+        "config": {
+          "lobes": 2,
+          "program": "[{\"op\":\"motor_on_for\",\"seconds\":3}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "lobes": 1,
+            "program": "[{\"op\":\"motor_on_for\",\"seconds\":3}]"
+          },
+          {
+            "lobes": 2,
+            "program": "[{\"op\":\"motor_on_for\",\"seconds\":3}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "lobes": 1,
+          "program": "[{\"op\":\"motor_on_for\",\"seconds\":3}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "lobes": 1,
+            "program": "[{\"op\":\"motor_on_for\",\"seconds\":3}]"
+          }
+        ],
+        "why": {
+          "ru": "Запущен только один кулачок — сравнивать не с чем.",
+          "kk": "Тек бір жұдырықша іске қосылды — салыстыратын ештеңе жоқ.",
+          "en": "Only one cam was run — nothing to compare."
+        }
+      },
+      "skill": "wedo-mechanics",
+      "predict": {
+        "label": {
+          "ru": "Сколько подъёмов даст один выступ?",
+          "kk": "Бір шығыңқы неше рет көтереді?",
+          "en": "How many lifts will one bump give?"
+        },
+        "compare": "raises1"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "lobes-count",
+      "mode": "transfer",
+      "title": {
+        "ru": "Посчитай заранее",
+        "kk": "Алдын ала сана",
+        "en": "Count ahead"
+      },
+      "task": {
+        "ru": "Сколько подъёмов у каждого кулачка? Проверь запуском.",
+        "kk": "Әр жұдырықшаның неше көтерілуі бар? Іске қосып тексер.",
+        "en": "How many lifts for each cam? Check by running."
+      },
+      "scene": {
+        "kind": "mech",
+        "mechs": [
+          {
+            "type": "cam",
+            "lobes": 2,
+            "lift": 20
+          }
+        ],
+        "duration": 6
+      },
+      "variants": [
+        {
+          "mechs": [
+            {
+              "type": "cam",
+              "lobes": 2,
+              "lift": 20
+            }
+          ]
+        },
+        {
+          "mechs": [
+            {
+              "type": "cam",
+              "lobes": 3,
+              "lift": 20
+            }
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Два выступа",
+          "kk": "Екі шығыңқы",
+          "en": "Two bumps"
+        },
+        {
+          "ru": "Три выступа",
+          "kk": "Үш шығыңқы",
+          "en": "Three bumps"
+        }
+      ],
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"motor_on_for\",\"seconds\":2}]",
+        "palette": [
+          "motor_on_for",
+          "motor_on",
+          "motor_off",
+          "motor_power",
+          "motor_direction",
+          "wait",
+          "repeat",
+          "display",
+          "sound",
+          "light"
+        ]
+      },
+      "answers": [
+        {
+          "key": "n",
+          "kind": "number",
+          "label": {
+            "ru": "Подъёмов",
+            "kk": "Көтерілу",
+            "en": "Lifts"
+          },
+          "unit": ""
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "n",
+          "truth": "raises1"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Колесо делает около 2 оборотов.",
+          "kk": "Доңғалақ шамамен 2 айналым жасайды.",
+          "en": "The wheel makes about 2 turns."
+        },
+        {
+          "ru": "Подъёмов = выступы × обороты.",
+          "kk": "Көтерілу = шығыңқылар × айналымдар.",
+          "en": "Lifts = bumps × turns."
+        },
+        {
+          "ru": "Сверь с лентой событий.",
+          "kk": "Оқиғалар таспасымен салыстыр.",
+          "en": "Compare with the event list."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"motor_on_for\",\"seconds\":2}]"
+        },
+        "answers": {
+          "0:n": 5,
+          "1:n": 7
+        },
+        "history": [
+          {
+            "program": "[{\"op\":\"motor_on_for\",\"seconds\":2}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"motor_on_for\",\"seconds\":2}]"
+        },
+        "answers": {
+          "0:n": 2,
+          "1:n": 2
+        },
+        "history": [
+          {
+            "program": "[{\"op\":\"motor_on_for\",\"seconds\":2}]"
+          }
+        ],
+        "why": {
+          "ru": "Посчитаны обороты, а не подъёмы.",
+          "kk": "Көтерілу емес, айналым саналған.",
+          "en": "Turns were counted, not lifts."
+        }
+      },
+      "skill": "wedo-mechanics"
+    },
+    {
+      "id": "mini-test",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Мини-тест: кулачок с 2 выступами сделал 4 оборота. Сколько подъёмов?",
+        "kk": "Шағын тест: 2 шығыңқысы бар жұдырықша 4 айналым жасады. Неше көтерілу?",
+        "en": "Mini-test: a 2-bump cam made 4 turns. How many lifts?"
+      },
+      "options": [
+        {
+          "ru": "4",
+          "kk": "4",
+          "en": "4"
+        },
+        {
+          "ru": "8",
+          "kk": "8",
+          "en": "8"
+        },
+        {
+          "ru": "2",
+          "kk": "2",
+          "en": "2"
+        }
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "ru": "2 × 4 = 8.",
+        "kk": "2 × 4 = 8.",
+        "en": "2 × 4 = 8."
+      },
+      "skill": "wedo-mechanics"
+    }
+  ]
+}

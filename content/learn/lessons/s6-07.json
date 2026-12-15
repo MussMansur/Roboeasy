@@ -1,0 +1,299 @@
+{
+  "id": "s6-07",
+  "track": "spike-lab-s6",
+  "unit": "spike-lab-s6-experiment",
+  "minutes": 13,
+  "practiceMinutes": 16,
+  "skills": [
+    "sensor-distance",
+    "python"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Записать пары угол–дальность",
+    "kk": "Бұрыш–қашықтық жұптарын жазу",
+    "en": "Record angle–distance pairs"
+  },
+  "goal": {
+    "ru": "Программа записывает 7 пар через 30° (от −90° до 90°), каждую — на стоящей стойке.",
+    "kk": "Бағдарлама 30° сайын 7 жұп жазады (−90°-тан 90°-қа), әрқайсысын тұрған тіректе.",
+    "en": "The program records 7 pairs every 30° (−90° to 90°), each with the turret still."
+  },
+  "summary": {
+    "ru": "Пара — это угол и расстояние, измеренные в одной позиции. После поворота нужен свежий импульс.",
+    "kk": "Жұп — бір орында өлшенген бұрыш пен қашықтық. Бұрылғаннан кейін жаңа импульс керек.",
+    "en": "A pair is an angle and a distance measured at one position. After a turn you need a fresh ping."
+  },
+  "steps": [
+    {
+      "id": "pairs",
+      "type": "theory",
+      "title": {
+        "ru": "Таблица обзора",
+        "kk": "Шолу кестесі",
+        "en": "A scan table"
+      },
+      "body": {
+        "ru": "Стойка поворачивается на 30°, останавливается, ждёт 100 мс (свежий импульс) и читает расстояние.\n\nПолучается таблица: (−90°, d₁), (−60°, d₂), … (90°, d₇).\n\nПример: «0 512» — прямо впереди 51 см.\n\nЕсли читать сразу после поворота, расстояние может принадлежать предыдущему углу.",
+        "kk": "Тірек 30°-қа бұрылады, тоқтайды, 100 мс күтеді (жаңа импульс) және қашықтықты оқиды.\n\nКесте шығады: (−90°, d₁), (−60°, d₂), … (90°, d₇).\n\nМысал: «0 512» — тура алдында 51 см.\n\nБұрылыстан кейін бірден оқысаң, қашықтық алдыңғы бұрышқа тиесілі болуы мүмкін.",
+        "en": "The turret turns 30°, stops, waits 100 ms (a fresh ping) and reads the distance.\n\nThis gives a table: (−90°, d₁), (−60°, d₂), … (90°, d₇).\n\nExample: “0 512” — 51 cm straight ahead.\n\nRead right after a turn and the distance may belong to the previous angle."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "table",
+      "title": {
+        "ru": "Семь пар",
+        "kk": "Жеті жұп",
+        "en": "Seven pairs"
+      },
+      "task": {
+        "ru": "Программа читает сразу после поворота. Сделай так, чтобы все 7 пар были сняты на стоящей стойке.",
+        "kk": "Бағдарлама бұрылыстан кейін бірден оқиды. Барлық 7 жұп тұрған тіректе алынатындай ет.",
+        "en": "The program reads right after turning. Make all 7 pairs taken with the turret still."
+      },
+      "scene": {
+        "kind": "sonar",
+        "program": true,
+        "start": -90,
+        "boxes": [
+          {
+            "x": -300,
+            "y": 300,
+            "w": 200,
+            "h": 100
+          },
+          {
+            "x": 250,
+            "y": 600,
+            "w": 300,
+            "h": 100
+          }
+        ],
+        "duration": 4
+      },
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport distance_sensor\nimport motor\nimport runloop\n\nasync def main():\n    a = -90\n    while a <= 90:\n        d = distance_sensor.distance(port.F)\n        print(a, d)\n        if a < 90:\n            await motor.run_for_degrees(port.A, 30, 300)\n        a = a + 30\n\nrunloop.run(main())\n"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "pairs",
+          "min": 7,
+          "fail": {
+            "ru": "Меньше 7 пар на стоящей стойке.",
+            "kk": "Тұрған тіректе 7 жұптан аз.",
+            "en": "Fewer than 7 pairs with the turret still."
+          }
+        },
+        {
+          "type": "noError"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сколько времени проходит между поворотом и чтением?",
+          "kk": "Бұрылыс пен оқу арасында қанша уақыт өтеді?",
+          "en": "How much time passes between turning and reading?"
+        },
+        {
+          "ru": "Импульс каждые 40 мс, готов через 30 мс.",
+          "kk": "Импульс әр 40 мс, 30 мс-тан кейін дайын.",
+          "en": "A ping every 40 ms, ready 30 ms later."
+        },
+        {
+          "ru": "await runloop.sleep_ms(100) перед чтением.",
+          "kk": "Оқу алдында await runloop.sleep_ms(100).",
+          "en": "await runloop.sleep_ms(100) before reading."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport distance_sensor\nimport motor\nimport runloop\n\nasync def main():\n    a = -90\n    while a <= 90:\n        # ждём новый импульс, пока стойка стоит\n        await runloop.sleep_ms(100)\n        d = distance_sensor.distance(port.F)\n        print(a, d)\n        if a < 90:\n            await motor.run_for_degrees(port.A, 30, 300)\n        a = a + 30\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport distance_sensor\nimport motor\nimport runloop\n\nasync def main():\n    a = -90\n    while a <= 90:\n        # ждём новый импульс, пока стойка стоит\n        await runloop.sleep_ms(100)\n        d = distance_sensor.distance(port.F)\n        print(a, d)\n        if a < 90:\n            await motor.run_for_degrees(port.A, 30, 300)\n        a = a + 30\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport distance_sensor\nimport motor\nimport runloop\n\nasync def main():\n    a = -90\n    while a <= 90:\n        d = distance_sensor.distance(port.F)\n        print(a, d)\n        if a < 90:\n            await motor.run_for_degrees(port.A, 30, 300)\n        a = a + 30\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport distance_sensor\nimport motor\nimport runloop\n\nasync def main():\n    a = -90\n    while a <= 90:\n        d = distance_sensor.distance(port.F)\n        print(a, d)\n        if a < 90:\n            await motor.run_for_degrees(port.A, 30, 300)\n        a = a + 30\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Чтение сразу после поворота берёт импульс, ушедший в движении.",
+          "kk": "Бұрылыстан кейін бірден оқу қозғалыста кеткен импульсті алады.",
+          "en": "Reading right after a turn takes a ping sent while moving."
+        }
+      },
+      "skill": "python",
+      "predict": {
+        "label": {
+          "ru": "Сколько пар будет снято на стоящей стойке?",
+          "kk": "Тұрған тіректе неше жұп алынады?",
+          "en": "How many pairs will be taken with the turret standing still?"
+        },
+        "compare": "pairs"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "table2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Где ближе всего",
+        "kk": "Ең жақыны қайда",
+        "en": "Where is it nearest"
+      },
+      "task": {
+        "ru": "Сними таблицу в двух комнатах и выбери угол, где препятствие ближе всего.",
+        "kk": "Екі бөлмеде кесте алып, кедергі ең жақын бұрышты таңда.",
+        "en": "Take the table in two rooms and pick the angle with the nearest obstacle."
+      },
+      "scene": {
+        "kind": "sonar",
+        "program": true,
+        "start": -90,
+        "boxes": [
+          {
+            "x": -300,
+            "y": 300,
+            "w": 200,
+            "h": 100
+          }
+        ],
+        "duration": 4
+      },
+      "variants": [
+        {
+          "boxes": [
+            {
+              "x": 350,
+              "y": 200,
+              "w": 160,
+              "h": 100
+            },
+            {
+              "x": 0,
+              "y": 700,
+              "w": 400,
+              "h": 100
+            }
+          ]
+        },
+        {
+          "boxes": [
+            {
+              "x": -350,
+              "y": 200,
+              "w": 160,
+              "h": 100
+            },
+            {
+              "x": 300,
+              "y": 500,
+              "w": 300,
+              "h": 100
+            }
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Комната 1",
+          "kk": "1-бөлме",
+          "en": "Room 1"
+        },
+        {
+          "ru": "Комната 2",
+          "kk": "2-бөлме",
+          "en": "Room 2"
+        }
+      ],
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport distance_sensor\nimport motor\nimport runloop\n\nasync def main():\n    a = -90\n    while a <= 90:\n        # ждём новый импульс, пока стойка стоит\n        await runloop.sleep_ms(100)\n        d = distance_sensor.distance(port.F)\n        print(a, d)\n        if a < 90:\n            await motor.run_for_degrees(port.A, 30, 300)\n        a = a + 30\n\nrunloop.run(main())\n"
+      },
+      "answers": [
+        {
+          "key": "angle",
+          "kind": "number",
+          "label": {
+            "ru": "Угол",
+            "kk": "Бұрыш",
+            "en": "Angle"
+          },
+          "unit": "deg"
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "angle",
+          "truth": "nearestA",
+          "tol": 1
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Найди в журнале наименьшее d, кроме −1.",
+          "kk": "Журналдан −1-ден басқа ең кіші d-ны тап.",
+          "en": "Find the smallest d in the log, except −1."
+        },
+        {
+          "ru": "Полярная картинка тоже помогает.",
+          "kk": "Полярлық сурет те көмектеседі.",
+          "en": "The polar picture helps too."
+        },
+        {
+          "ru": "Ответы в комнатах разные.",
+          "kk": "Бөлмелердегі жауаптар әртүрлі.",
+          "en": "The rooms differ."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport distance_sensor\nimport motor\nimport runloop\n\nasync def main():\n    a = -90\n    while a <= 90:\n        # ждём новый импульс, пока стойка стоит\n        await runloop.sleep_ms(100)\n        d = distance_sensor.distance(port.F)\n        print(a, d)\n        if a < 90:\n            await motor.run_for_degrees(port.A, 30, 300)\n        a = a + 30\n\nrunloop.run(main())\n"
+        },
+        "answers": {
+          "0:angle": 60,
+          "1:angle": -60
+        },
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport distance_sensor\nimport motor\nimport runloop\n\nasync def main():\n    a = -90\n    while a <= 90:\n        # ждём новый импульс, пока стойка стоит\n        await runloop.sleep_ms(100)\n        d = distance_sensor.distance(port.F)\n        print(a, d)\n        if a < 90:\n            await motor.run_for_degrees(port.A, 30, 300)\n        a = a + 30\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport distance_sensor\nimport motor\nimport runloop\n\nasync def main():\n    a = -90\n    while a <= 90:\n        # ждём новый импульс, пока стойка стоит\n        await runloop.sleep_ms(100)\n        d = distance_sensor.distance(port.F)\n        print(a, d)\n        if a < 90:\n            await motor.run_for_degrees(port.A, 30, 300)\n        a = a + 30\n\nrunloop.run(main())\n"
+        },
+        "answers": {
+          "0:angle": 0,
+          "1:angle": 0
+        },
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport distance_sensor\nimport motor\nimport runloop\n\nasync def main():\n    a = -90\n    while a <= 90:\n        # ждём новый импульс, пока стойка стоит\n        await runloop.sleep_ms(100)\n        d = distance_sensor.distance(port.F)\n        print(a, d)\n        if a < 90:\n            await motor.run_for_degrees(port.A, 30, 300)\n        a = a + 30\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Ближайшее препятствие не обязательно впереди.",
+          "kk": "Ең жақын кедергі міндетті түрде алдында емес.",
+          "en": "The nearest obstacle is not always ahead."
+        }
+      },
+      "skill": "sensor-distance"
+    }
+  ]
+}

@@ -1,0 +1,307 @@
+{
+  "id": "s8-05",
+  "track": "spike-lab-s8",
+  "unit": "spike-lab-s8-experiment",
+  "minutes": 12,
+  "practiceMinutes": 15,
+  "skills": [
+    "gyro",
+    "sensor-color"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Сравнить курс по колёсам и гироскопу",
+    "kk": "Дөңгелектер мен гироскоп бойынша бағытты салыстыру",
+    "en": "Wheels vs gyro heading"
+  },
+  "goal": {
+    "ru": "Назвать настоящий курс после проезда по скользкой полосе (±3°).",
+    "kk": "Тайғақ жолақтан өткен соң нақты бағытты атау (±3°).",
+    "en": "Give the real heading after a slippery strip (±3°)."
+  },
+  "summary": {
+    "ru": "Колёса считают свой поворот, а не робота: при проскальзывании врут. Гироскоп меряет поворот корпуса.",
+    "kk": "Дөңгелектер роботтың емес, өз айналымын санайды: сырғығанда өтірік айтады. Гироскоп корпус бұрылысын өлшейді.",
+    "en": "Wheels count their own turning, not the robot’s: slipping makes them lie. The gyro measures the body’s turn."
+  },
+  "steps": [
+    {
+      "id": "compare",
+      "type": "theory",
+      "title": {
+        "ru": "Два свидетеля",
+        "kk": "Екі куә",
+        "en": "Two witnesses"
+      },
+      "body": {
+        "ru": "Левое колесо попало на лёд и буксует: крутится, но едет меньше. Робот уходит влево, а энкодеры говорят «прямо».\n\nГироскоп меряет **поворот корпуса**: h = yaw / 10 (децигра­дусы в градусы).\n\nПример: колёса 0°, гироскоп 14,5° → робот повернул на 14,5°.",
+        "kk": "Сол дөңгелек мұзға түсіп, бос айналады: айналады, бірақ аз жүреді. Робот солға кетеді, ал энкодерлер «тура» дейді.\n\nГироскоп **корпус бұрылысын** өлшейді: h = yaw / 10 (децигра­дустан градусқа).\n\nМысал: дөңгелектер 0°, гироскоп 14,5° → робот 14,5°-қа бұрылды.",
+        "en": "The left wheel hits ice and spins: it turns but moves less. The robot veers left while the encoders say “straight”.\n\nThe gyro measures **the body’s turn**: h = yaw / 10 (decidegrees to degrees).\n\nExample: wheels 0°, gyro 14.5° → the robot turned 14.5°."
+      }
+    },
+    {
+      "id": "predict",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Прогноз: буксует левое колесо. Робот уйдёт…",
+        "kk": "Болжам: сол дөңгелек бос айналады. Робот кетеді…",
+        "en": "Prediction: the left wheel slips. The robot veers…"
+      },
+      "options": [
+        {
+          "ru": "влево",
+          "kk": "солға",
+          "en": "left"
+        },
+        {
+          "ru": "вправо",
+          "kk": "оңға",
+          "en": "right"
+        },
+        {
+          "ru": "никуда",
+          "kk": "ешқайда",
+          "en": "nowhere"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Левая сторона отстаёт — поворот влево.",
+        "kk": "Сол жақ қалып қояды — солға бұрылыс.",
+        "en": "The left side lags — a left turn."
+      },
+      "skill": "gyro"
+    },
+    {
+      "type": "lab",
+      "id": "gyro",
+      "mode": "experiment",
+      "title": {
+        "ru": "Кто прав",
+        "kk": "Кім дұрыс",
+        "en": "Who is right"
+      },
+      "task": {
+        "ru": "Программа печатает курс по колёсам и по гироскопу. Запиши настоящий курс в конце.",
+        "kk": "Бағдарлама дөңгелектер мен гироскоп бойынша бағытты басып шығарады. Соңындағы нақты бағытты жаз.",
+        "en": "The program prints the heading by wheels and by gyro. Write the real heading at the end."
+      },
+      "scene": {
+        "kind": "odo",
+        "duration": 3.6,
+        "slip": [
+          {
+            "x0": 200,
+            "x1": 500,
+            "k": 0.85,
+            "side": "left"
+          }
+        ]
+      },
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n    await runloop.sleep_ms(3000)\n    motor_pair.stop(motor_pair.PAIR_1)\n    sl = motor.relative_position(port.B) * K\n    sr = motor.relative_position(port.C) * K\n    print(\"колёса\", round((sr - sl) / 112 * 180 / math.pi))\n    print(\"гироскоп\", motion_sensor.tilt_angles()[0] / 10)\n\nrunloop.run(main())\n"
+      },
+      "answers": [
+        {
+          "key": "h",
+          "kind": "number",
+          "label": {
+            "ru": "Курс",
+            "kk": "Бағыт",
+            "en": "Heading"
+          },
+          "unit": "deg"
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "h",
+          "truth": "heading",
+          "tol": 3
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Открой журнал печати.",
+          "kk": "Басып шығару журналын аш.",
+          "en": "Open the print log."
+        },
+        {
+          "ru": "Колёса показывают 0.",
+          "kk": "Дөңгелектер 0 көрсетеді.",
+          "en": "The wheels show 0."
+        },
+        {
+          "ru": "Верь гироскопу.",
+          "kk": "Гироскопқа сен.",
+          "en": "Trust the gyro."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n    await runloop.sleep_ms(3000)\n    motor_pair.stop(motor_pair.PAIR_1)\n    sl = motor.relative_position(port.B) * K\n    sr = motor.relative_position(port.C) * K\n    print(\"колёса\", round((sr - sl) / 112 * 180 / math.pi))\n    print(\"гироскоп\", motion_sensor.tilt_angles()[0] / 10)\n\nrunloop.run(main())\n"
+        },
+        "answers": {
+          "0:h": 17.9
+        },
+        "history": [
+          {
+            "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n    await runloop.sleep_ms(3000)\n    motor_pair.stop(motor_pair.PAIR_1)\n    sl = motor.relative_position(port.B) * K\n    sr = motor.relative_position(port.C) * K\n    print(\"колёса\", round((sr - sl) / 112 * 180 / math.pi))\n    print(\"гироскоп\", motion_sensor.tilt_angles()[0] / 10)\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n    await runloop.sleep_ms(3000)\n    motor_pair.stop(motor_pair.PAIR_1)\n    sl = motor.relative_position(port.B) * K\n    sr = motor.relative_position(port.C) * K\n    print(\"колёса\", round((sr - sl) / 112 * 180 / math.pi))\n    print(\"гироскоп\", motion_sensor.tilt_angles()[0] / 10)\n\nrunloop.run(main())\n"
+        },
+        "answers": {
+          "0:h": 0
+        },
+        "history": [
+          {
+            "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n    await runloop.sleep_ms(3000)\n    motor_pair.stop(motor_pair.PAIR_1)\n    sl = motor.relative_position(port.B) * K\n    sr = motor.relative_position(port.C) * K\n    print(\"колёса\", round((sr - sl) / 112 * 180 / math.pi))\n    print(\"гироскоп\", motion_sensor.tilt_angles()[0] / 10)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Взят курс по колёсам, а они буксовали.",
+          "kk": "Дөңгелектер бағыты алынды, ал олар бос айналды.",
+          "en": "The wheel heading was taken, but they slipped."
+        }
+      },
+      "skill": "gyro"
+    },
+    {
+      "type": "lab",
+      "id": "gyro2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Лёд справа",
+        "kk": "Оң жақта мұз",
+        "en": "Ice on the right"
+      },
+      "task": {
+        "ru": "Теперь буксует то левое, то правое колесо. Запиши настоящий курс.",
+        "kk": "Енді біресе сол, біресе оң дөңгелек бос айналады. Нақты бағытты жаз.",
+        "en": "Now the left or the right wheel slips. Write the real heading."
+      },
+      "scene": {
+        "kind": "odo",
+        "duration": 3.6
+      },
+      "variants": [
+        {
+          "slip": [
+            {
+              "x0": 200,
+              "x1": 500,
+              "k": 0.8,
+              "side": "left"
+            }
+          ]
+        },
+        {
+          "slip": [
+            {
+              "x0": 200,
+              "x1": 500,
+              "k": 0.85,
+              "side": "right"
+            }
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Лёд слева",
+          "kk": "Сол жақта мұз",
+          "en": "Ice left"
+        },
+        {
+          "ru": "Лёд справа",
+          "kk": "Оң жақта мұз",
+          "en": "Ice right"
+        }
+      ],
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n    await runloop.sleep_ms(3000)\n    motor_pair.stop(motor_pair.PAIR_1)\n    sl = motor.relative_position(port.B) * K\n    sr = motor.relative_position(port.C) * K\n    print(\"колёса\", round((sr - sl) / 112 * 180 / math.pi))\n    print(\"гироскоп\", motion_sensor.tilt_angles()[0] / 10)\n\nrunloop.run(main())\n"
+      },
+      "answers": [
+        {
+          "key": "h",
+          "kind": "number",
+          "label": {
+            "ru": "Курс",
+            "kk": "Бағыт",
+            "en": "Heading"
+          },
+          "unit": "deg"
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "h",
+          "truth": "heading",
+          "tol": 3
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Справа — минус.",
+          "kk": "Оң жақ — минус.",
+          "en": "Right is minus."
+        },
+        {
+          "ru": "Гироскоп.",
+          "kk": "Гироскоп.",
+          "en": "The gyro."
+        },
+        {
+          "ru": "Ответы разных знаков.",
+          "kk": "Жауаптар әртүрлі таңбалы.",
+          "en": "The answers have different signs."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n    await runloop.sleep_ms(3000)\n    motor_pair.stop(motor_pair.PAIR_1)\n    sl = motor.relative_position(port.B) * K\n    sr = motor.relative_position(port.C) * K\n    print(\"колёса\", round((sr - sl) / 112 * 180 / math.pi))\n    print(\"гироскоп\", motion_sensor.tilt_angles()[0] / 10)\n\nrunloop.run(main())\n"
+        },
+        "answers": {
+          "0:h": 23.8,
+          "1:h": -17.9
+        },
+        "history": [
+          {
+            "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n    await runloop.sleep_ms(3000)\n    motor_pair.stop(motor_pair.PAIR_1)\n    sl = motor.relative_position(port.B) * K\n    sr = motor.relative_position(port.C) * K\n    print(\"колёса\", round((sr - sl) / 112 * 180 / math.pi))\n    print(\"гироскоп\", motion_sensor.tilt_angles()[0] / 10)\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n    await runloop.sleep_ms(3000)\n    motor_pair.stop(motor_pair.PAIR_1)\n    sl = motor.relative_position(port.B) * K\n    sr = motor.relative_position(port.C) * K\n    print(\"колёса\", round((sr - sl) / 112 * 180 / math.pi))\n    print(\"гироскоп\", motion_sensor.tilt_angles()[0] / 10)\n\nrunloop.run(main())\n"
+        },
+        "answers": {
+          "0:h": 0,
+          "1:h": 0
+        },
+        "history": [
+          {
+            "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n    await runloop.sleep_ms(3000)\n    motor_pair.stop(motor_pair.PAIR_1)\n    sl = motor.relative_position(port.B) * K\n    sr = motor.relative_position(port.C) * K\n    print(\"колёса\", round((sr - sl) / 112 * 180 / math.pi))\n    print(\"гироскоп\", motion_sensor.tilt_angles()[0] / 10)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Колёса «не видят» ухода.",
+          "kk": "Дөңгелектер ауытқуды «көрмейді».",
+          "en": "The wheels do not “see” the veer."
+        }
+      },
+      "skill": "gyro"
+    }
+  ]
+}

@@ -1,0 +1,234 @@
+{
+  "id": "s3-10",
+  "track": "spike-lab-s3",
+  "unit": "spike-lab-s3-apply",
+  "minutes": 12,
+  "practiceMinutes": 15,
+  "skills": [
+    "motion"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Оценить потери на спуске",
+    "kk": "Түсудегі шығынды бағалау",
+    "en": "Estimate losses on the way down"
+  },
+  "goal": {
+    "ru": "Найти долю потерянной энергии на рампе в процентах с ошибкой не больше 1,5 %.",
+    "kk": "Рампадағы жоғалған энергия үлесін пайызбен 1,5 %-дан аспайтын қатемен табу.",
+    "en": "Find the share of energy lost on the ramp in percent within 1.5 %."
+  },
+  "summary": {
+    "ru": "Потери = (Eп − Eк)/Eп · 100 %. Пологая рампа длиннее — потерь больше.",
+    "kk": "Шығын = (Eп − Eк)/Eп · 100 %. Жайпақ рампа ұзын — шығын көп.",
+    "en": "Losses = (Ep − Ek)/Ep · 100 %. A gentle ramp is longer — more losses."
+  },
+  "steps": [
+    {
+      "id": "losses",
+      "type": "theory",
+      "title": {
+        "ru": "Куда уходит энергия",
+        "kk": "Энергия қайда кетеді",
+        "en": "Where the energy goes"
+      },
+      "body": {
+        "ru": "Внизу рампы Eк меньше Eп = m·g·h: часть энергии ушла в тепло из-за сопротивления качению.\n\nДоля потерь: **η_п = (Eп − Eк) / Eп · 100 %**.\n\nПример: Eп = 1,47 Дж, Eк = 1,20 Дж: (1,47 − 1,20) / 1,47 · 100 % = 18 %.\n\nНа пологой рампе путь длиннее, а сила сопротивления почти та же — потерь больше.",
+        "kk": "Рампа астында Eк Eп = m·g·h-тан аз: энергияның бір бөлігі домалау кедергісінен жылуға кетті.\n\nШығын үлесі: **η_ш = (Eп − Eк) / Eп · 100 %**.\n\nМысал: Eп = 1,47 Дж, Eк = 1,20 Дж: (1,47 − 1,20) / 1,47 · 100 % = 18 %.\n\nЖайпақ рампада жол ұзын, ал кедергі күші шамамен сол — шығын көп.",
+        "en": "At the ramp bottom Ek is less than Ep = m·g·h: some energy became heat through rolling resistance.\n\nShare of losses: **(Ep − Ek) / Ep · 100 %**.\n\nExample: Ep = 1.47 J, Ek = 1.20 J: (1.47 − 1.20) / 1.47 · 100 % = 18 %.\n\nOn a gentle ramp the path is longer while the resisting force is about the same — more losses."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "loss",
+      "mode": "experiment",
+      "title": {
+        "ru": "Сколько потеряли",
+        "kk": "Қанша жоғалтты",
+        "en": "How much was lost"
+      },
+      "task": {
+        "ru": "Тележка 0,5 кг, высота 0,3 м, уклон 15°. Найди долю потерь по графикам энергии.",
+        "kk": "0,5 кг арбаша, биіктік 0,3 м, еңіс 15°. Энергия графиктерінен шығын үлесін тап.",
+        "en": "A 0.5 kg cart, height 0.3 m, slope 15°. Find the share of losses from the energy graphs."
+      },
+      "scene": {
+        "kind": "cart",
+        "mode": "ramp",
+        "h": 0.3,
+        "slope": 15,
+        "crr": 0.05,
+        "m": 0.5,
+        "duration": 4
+      },
+      "answers": [
+        {
+          "key": "loss",
+          "kind": "number",
+          "label": {
+            "ru": "Потери",
+            "kk": "Шығын",
+            "en": "Losses"
+          },
+          "unit": "pct"
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "loss",
+          "truth": "lossPct",
+          "tol": 1.5
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Eп в начале — на графике «Потенциальная энергия».",
+          "kk": "Бастағы Eп — «Потенциалдық энергия» графигінде.",
+          "en": "Ep at the start is on the “Potential energy” graph."
+        },
+        {
+          "ru": "Eк внизу — там, где Eп стала нулём.",
+          "kk": "Төмендегі Eк — Eп нөлге айналған жерде.",
+          "en": "Ek at the bottom is where Ep became zero."
+        },
+        {
+          "ru": "(Eп − Eк) / Eп · 100.",
+          "kk": "(Eп − Eк) / Eп · 100.",
+          "en": "(Ep − Ek) / Ep · 100."
+        }
+      ],
+      "reference": {
+        "config": {},
+        "answers": {
+          "0:loss": 18.2
+        },
+        "history": [
+          {}
+        ]
+      },
+      "wrong": {
+        "config": {},
+        "answers": {
+          "0:loss": 0
+        },
+        "history": [
+          {}
+        ],
+        "why": {
+          "ru": "Потерь «нет» — но Eк внизу меньше Eп.",
+          "kk": "Шығын «жоқ» — бірақ төмендегі Eк Eп-тан аз.",
+          "en": "No losses — but Ek at the bottom is less than Ep."
+        }
+      },
+      "skill": "motion"
+    },
+    {
+      "type": "lab",
+      "id": "losses2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Пологая и крутая",
+        "kk": "Жайпақ және тік",
+        "en": "Gentle and steep"
+      },
+      "task": {
+        "ru": "Та же высота, разный уклон. Найди долю потерь в каждом опыте.",
+        "kk": "Биіктік сол, еңіс әртүрлі. Әр тәжірибеде шығын үлесін тап.",
+        "en": "Same height, different slope. Find the share of losses in each run."
+      },
+      "scene": {
+        "kind": "cart",
+        "mode": "ramp",
+        "h": 0.3,
+        "slope": 20,
+        "crr": 0.05,
+        "m": 0.5,
+        "duration": 4
+      },
+      "variants": [
+        {
+          "slope": 15
+        },
+        {
+          "slope": 35
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "15°",
+          "kk": "15°",
+          "en": "15°"
+        },
+        {
+          "ru": "35°",
+          "kk": "35°",
+          "en": "35°"
+        }
+      ],
+      "answers": [
+        {
+          "key": "loss",
+          "kind": "number",
+          "label": {
+            "ru": "Потери",
+            "kk": "Шығын",
+            "en": "Losses"
+          },
+          "unit": "pct"
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "loss",
+          "truth": "lossPct",
+          "tol": 1.5
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сначала измерь оба опыта.",
+          "kk": "Алдымен екі тәжірибені де өлше.",
+          "en": "Measure both runs first."
+        },
+        {
+          "ru": "На крутой рампе путь короче.",
+          "kk": "Тік рампада жол қысқа.",
+          "en": "On the steep ramp the path is shorter."
+        },
+        {
+          "ru": "Потери ≈ c / tg α · 100 %.",
+          "kk": "Шығын ≈ c / tg α · 100 %.",
+          "en": "Losses ≈ c / tan α · 100 %."
+        }
+      ],
+      "reference": {
+        "config": {},
+        "answers": {
+          "0:loss": 18.2,
+          "1:loss": 5.8
+        },
+        "history": [
+          {}
+        ]
+      },
+      "wrong": {
+        "config": {},
+        "answers": {
+          "0:loss": 18.2,
+          "1:loss": 18.2
+        },
+        "history": [
+          {}
+        ],
+        "why": {
+          "ru": "Потери крутой рампы взяты такими же, как у пологой.",
+          "kk": "Тік рампа шығыны жайпақтікімен бірдей алынған.",
+          "en": "The steep ramp’s losses were taken equal to the gentle one."
+        }
+      },
+      "skill": "motion"
+    }
+  ]
+}

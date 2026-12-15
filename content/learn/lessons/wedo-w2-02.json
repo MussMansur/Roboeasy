@@ -1,0 +1,338 @@
+{
+  "id": "wedo-w2-02",
+  "track": "wedo-lab-w2",
+  "unit": "wedo-lab-w2-explore",
+  "minutes": 6,
+  "practiceMinutes": 10,
+  "skills": [
+    "sensor-motion"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "С разных сторон",
+    "kk": "Әр жақтан",
+    "en": "From different sides"
+  },
+  "goal": {
+    "ru": "Показать, что датчик видит игрушку и сбоку, и спереди.",
+    "kk": "Датчик ойыншықты бүйірден де, алдынан да көретінін көрсету.",
+    "en": "Show that the sensor sees a toy from the side and from the front."
+  },
+  "summary": {
+    "ru": "Датчик видит всё, что попало в его луч, откуда бы оно ни пришло.",
+    "kk": "Датчик сәулесіне түскеннің бәрін көреді, қайдан келсе де.",
+    "en": "The sensor sees anything in its beam, wherever it comes from."
+  },
+  "steps": [
+    {
+      "id": "beam",
+      "type": "theory",
+      "title": {
+        "ru": "Луч датчика",
+        "kk": "Датчик сәулесі",
+        "en": "The sensor’s beam"
+      },
+      "body": {
+        "ru": "Датчик смотрит вперёд узким лучом, как фонарик.\n\nИгрушка может прийти слева, справа или прямо к датчику.\n\nГлавное — попасть в луч и подойти ближе 10 см.",
+        "kk": "Датчик алға жіңішке сәулемен қарайды, шамшырақ сияқты.\n\nОйыншық сол жақтан, оң жақтан немесе тура датчикке келуі мүмкін.\n\nБастысы — сәулеге түсіп, 10 см-ден жақын келу.",
+        "en": "The sensor looks ahead with a narrow beam, like a torch.\n\nA toy may come from the left, the right or straight at it.\n\nWhat matters: get into the beam and closer than 10 cm."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "two-sides",
+      "title": {
+        "ru": "Сбоку и спереди",
+        "kk": "Бүйірден және алдынан",
+        "en": "Side and front"
+      },
+      "task": {
+        "ru": "Запусти игрушку с двух разных сторон. Счётчик должен показать 1.",
+        "kk": "Ойыншықты екі түрлі жақтан жібер. Санауыш 1 көрсетуі керек.",
+        "en": "Send the toy from two different sides. The counter must show 1."
+      },
+      "scene": {
+        "kind": "counter",
+        "toys": [
+          {
+            "w": 60,
+            "v": 150,
+            "at": 0.5,
+            "stay": 1.2
+          }
+        ]
+      },
+      "controls": [
+        {
+          "key": "from",
+          "kind": "select",
+          "label": {
+            "ru": "Откуда игрушка",
+            "kk": "Ойыншық қайдан",
+            "en": "Where the toy comes from"
+          },
+          "options": [
+            {
+              "value": "left",
+              "label": {
+                "ru": "слева",
+                "kk": "сол жақтан",
+                "en": "from the left"
+              }
+            },
+            {
+              "value": "front",
+              "label": {
+                "ru": "спереди",
+                "kk": "алдынан",
+                "en": "from the front"
+              }
+            },
+            {
+              "value": "right",
+              "label": {
+                "ru": "справа",
+                "kk": "оң жақтан",
+                "en": "from the right"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "from": "left"
+      },
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]",
+        "palette": [
+          "wait_motion",
+          "display_add",
+          "display",
+          "light",
+          "sound",
+          "wait",
+          "repeat"
+        ]
+      },
+      "checks": [
+        {
+          "type": "runs",
+          "key": "from",
+          "min": 2
+        },
+        {
+          "type": "match",
+          "metric": "count",
+          "truth": "passes"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Выбери сторону и запусти.",
+          "kk": "Жақты таңда да, іске қос.",
+          "en": "Pick a side and run."
+        },
+        {
+          "ru": "Потом выбери другую сторону.",
+          "kk": "Сосын басқа жақты таңда.",
+          "en": "Then pick another side."
+        },
+        {
+          "ru": "Слева, потом спереди — два запуска.",
+          "kk": "Сол жақтан, сосын алдынан — екі іске қосу.",
+          "en": "Left, then front — two runs."
+        }
+      ],
+      "reference": {
+        "config": {
+          "from": "front",
+          "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "from": "left",
+            "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+          },
+          {
+            "from": "front",
+            "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "from": "left",
+          "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "from": "left",
+            "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+          }
+        ],
+        "why": {
+          "ru": "Проверена только одна сторона.",
+          "kk": "Тек бір жақ тексерілген.",
+          "en": "Only one side was tried."
+        }
+      },
+      "skill": "sensor-motion",
+      "predict": {
+        "label": {
+          "ru": "Что покажет счётчик после одного прохода?",
+          "kk": "Бір өтуден кейін санауыш не көрсетеді?",
+          "en": "What will the counter show after one pass?"
+        },
+        "compare": "count"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "sides",
+      "mode": "transfer",
+      "title": {
+        "ru": "Справа и спереди",
+        "kk": "Оң жақтан және алдынан",
+        "en": "Right and front"
+      },
+      "task": {
+        "ru": "Сколько покажет счётчик в каждом опыте?",
+        "kk": "Әр тәжірибеде санауыш нешені көрсетеді?",
+        "en": "What does the counter show in each run?"
+      },
+      "scene": {
+        "kind": "counter",
+        "toys": [
+          {
+            "w": 60,
+            "v": 200,
+            "at": 0.5,
+            "from": "right"
+          }
+        ]
+      },
+      "variants": [
+        {
+          "toys": [
+            {
+              "w": 60,
+              "v": 200,
+              "at": 0.5,
+              "from": "right"
+            }
+          ]
+        },
+        {
+          "toys": [
+            {
+              "w": 60,
+              "v": 120,
+              "at": 0.5,
+              "from": "front",
+              "stay": 1
+            }
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Справа",
+          "kk": "Оң жақтан",
+          "en": "Right"
+        },
+        {
+          "ru": "Спереди",
+          "kk": "Алдынан",
+          "en": "Front"
+        }
+      ],
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]",
+        "palette": [
+          "wait_motion",
+          "display_add",
+          "display",
+          "light",
+          "sound",
+          "wait",
+          "repeat"
+        ]
+      },
+      "answers": [
+        {
+          "key": "shown",
+          "kind": "number",
+          "label": {
+            "ru": "Число на экране",
+            "kk": "Экрандағы сан",
+            "en": "Number on the screen"
+          },
+          "unit": ""
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "shown",
+          "truth": "passes"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Смотри на экран хаба.",
+          "kk": "Хаб экранына қара.",
+          "en": "Look at the hub screen."
+        },
+        {
+          "ru": "Одна игрушка — сколько раз её посчитать?",
+          "kk": "Бір ойыншық — оны неше рет санау керек?",
+          "en": "One toy — how many times to count it?"
+        },
+        {
+          "ru": "В обоих опытах на экране 1.",
+          "kk": "Екі тәжірибеде де экранда 1.",
+          "en": "Both runs show 1."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+        },
+        "answers": {
+          "0:shown": 1,
+          "1:shown": 1
+        },
+        "history": [
+          {
+            "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+        },
+        "answers": {
+          "0:shown": 2,
+          "1:shown": 2
+        },
+        "history": [
+          {
+            "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+          }
+        ],
+        "why": {
+          "ru": "Ответ угадан, а не прочитан с экрана.",
+          "kk": "Жауап экраннан оқылмай, болжанған.",
+          "en": "Guessed, not read from the screen."
+        }
+      },
+      "skill": "sensor-motion"
+    }
+  ]
+}

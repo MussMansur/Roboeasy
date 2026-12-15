@@ -1,0 +1,290 @@
+{
+  "id": "s5-10",
+  "track": "spike-lab-s5",
+  "unit": "spike-lab-s5-apply",
+  "minutes": 13,
+  "practiceMinutes": 16,
+  "skills": [
+    "sensor-color",
+    "python"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Убрать двойные чтения",
+    "kk": "Қос оқуды жою",
+    "en": "Remove double reads"
+  },
+  "goal": {
+    "ru": "Программа считает метки без лишних срабатываний на краях — и медленно, и быстро.",
+    "kk": "Бағдарлама белгілерді шеттерде артық іске қосылусыз санайды — баяу да, жылдам да.",
+    "en": "The program counts marks without extra triggers at the edges, slow and fast."
+  },
+  "summary": {
+    "ru": "На краю метки пятно видит смесь, ответ «прыгает». Засчитывай метку после N одинаковых ответов подряд.",
+    "kk": "Белгі шетінде дақ қоспаны көреді, жауап «секіреді». Белгіні қатар N бірдей жауаптан кейін есепте.",
+    "en": "At a mark’s edge the spot sees a mix and the answer jumps. Count a mark after N equal answers in a row."
+  },
+  "steps": [
+    {
+      "id": "debounce",
+      "type": "theory",
+      "title": {
+        "ru": "Дребезг на краю",
+        "kk": "Шеттегі дірілдеу",
+        "en": "Chatter at the edge"
+      },
+      "body": {
+        "ru": "Пятно заходит на метку постепенно: белое → смесь → цвет → смесь → белое. Смесь даёт «неизвестно» или чужой цвет.\n\nНаивный счёт «каждая смена цвета» на одной метке насчитает 2–3.\n\n**Фильтр**: засчитай метку, когда N отсчётов подряд не белые, и жди белого перед следующей.\n\nПример: опрос 10 мс, метка 15 мм, пятно 6 мм, 150 мм/с → 60 мс = 6 отсчётов. N = 3 успевает, N = 8 — нет.",
+        "kk": "Дақ белгіге біртіндеп кіреді: ақ → қоспа → түс → қоспа → ақ. Қоспа «белгісіз» немесе бөгде түс береді.\n\n«Әр түс ауысуы» деп аңғал санау бір белгіде 2–3 санайды.\n\n**Сүзгі**: қатар N санақ ақ емес болғанда белгіні есепте, келесісі алдында ақты күт.\n\nМысал: сұрау 10 мс, белгі 15 мм, дақ 6 мм, 150 мм/с → 60 мс = 6 санақ. N = 3 үлгереді, N = 8 — жоқ.",
+        "en": "The spot enters a mark gradually: white → mix → colour → mix → white. The mix gives “unknown” or a wrong colour.\n\nNaive counting “each colour change” counts 2–3 on one mark.\n\n**Filter**: count a mark when N samples in a row are not white, and wait for white before the next.\n\nExample: polling 10 ms, a 15 mm mark, 6 mm spot, 150 mm/s → 60 ms = 6 samples. N = 3 makes it, N = 8 does not."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "count",
+      "title": {
+        "ru": "Сколько меток",
+        "kk": "Неше белгі",
+        "en": "How many marks"
+      },
+      "task": {
+        "ru": "Программа насчитывает лишнее. Почини счёт: на экране — число меток.",
+        "kk": "Бағдарлама артық санайды. Санауды түзет: экранда — белгілер саны.",
+        "en": "The program over-counts. Fix it: the screen must show the number of marks."
+      },
+      "scene": {
+        "kind": "optics",
+        "program": true,
+        "patches": [
+          {
+            "x": 20,
+            "w": 15,
+            "c": "red"
+          },
+          {
+            "x": 50,
+            "w": 15,
+            "c": "blue"
+          },
+          {
+            "x": 80,
+            "w": 15,
+            "c": "green"
+          },
+          {
+            "x": 110,
+            "w": 15,
+            "c": "yellow"
+          },
+          {
+            "x": 140,
+            "w": 15,
+            "c": "magenta"
+          }
+        ],
+        "length": 170,
+        "x0": 0,
+        "speed": 60,
+        "duration": 3.3333333333333335
+      },
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport color_sensor\nimport color\nimport runloop\n\nasync def main():\n    count = 0\n    last = color_sensor.color(port.C)\n    while True:\n        c = color_sensor.color(port.C)\n        if c != last and c != color.WHITE:\n            count = count + 1\n        last = c\n        light_matrix.write(str(count))\n        await runloop.sleep_ms(10)\n\nrunloop.run(main())\n"
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "shownNum",
+          "truth": "count",
+          "fail": {
+            "ru": "Счёт не совпал с числом меток.",
+            "kk": "Санау белгілер санымен сәйкес емес.",
+            "en": "The count does not match the marks."
+          }
+        },
+        {
+          "type": "noError"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Посмотри ленту событий: на одной метке несколько срабатываний.",
+          "kk": "Оқиғалар таспасына қара: бір белгіде бірнеше іске қосылу.",
+          "en": "See the event list: several triggers per mark."
+        },
+        {
+          "ru": "Считай, только когда цвет держится несколько отсчётов.",
+          "kk": "Түс бірнеше санақ тұрғанда ғана сана.",
+          "en": "Count only when the colour holds for several samples."
+        },
+        {
+          "ru": "N = 3 и ожидание белого.",
+          "kk": "N = 3 және ақты күту.",
+          "en": "N = 3 and wait for white."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport color_sensor\nimport color\nimport runloop\n\nasync def main():\n    count = 0\n    run = 0\n    on = False\n    while True:\n        c = color_sensor.color(port.C)\n        if c != color.WHITE:\n            run = run + 1\n        else:\n            run = 0\n            on = False\n        if run == 3 and not on:\n            on = True\n            count = count + 1\n        light_matrix.write(str(count))\n        await runloop.sleep_ms(10)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport color_sensor\nimport color\nimport runloop\n\nasync def main():\n    count = 0\n    run = 0\n    on = False\n    while True:\n        c = color_sensor.color(port.C)\n        if c != color.WHITE:\n            run = run + 1\n        else:\n            run = 0\n            on = False\n        if run == 3 and not on:\n            on = True\n            count = count + 1\n        light_matrix.write(str(count))\n        await runloop.sleep_ms(10)\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport color_sensor\nimport color\nimport runloop\n\nasync def main():\n    count = 0\n    last = color_sensor.color(port.C)\n    while True:\n        c = color_sensor.color(port.C)\n        if c != last and c != color.WHITE:\n            count = count + 1\n        last = c\n        light_matrix.write(str(count))\n        await runloop.sleep_ms(10)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport color_sensor\nimport color\nimport runloop\n\nasync def main():\n    count = 0\n    last = color_sensor.color(port.C)\n    while True:\n        c = color_sensor.color(port.C)\n        if c != last and c != color.WHITE:\n            count = count + 1\n        last = c\n        light_matrix.write(str(count))\n        await runloop.sleep_ms(10)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Каждая смена цвета на краю засчитана как метка.",
+          "kk": "Шеттегі әр түс ауысуы белгі ретінде есептелген.",
+          "en": "Every colour change at an edge counted as a mark."
+        }
+      },
+      "skill": "python",
+      "predict": {
+        "label": {
+          "ru": "Какое число покажет программа сейчас?",
+          "kk": "Бағдарлама қазір қандай сан көрсетеді?",
+          "en": "What number will the program show now?"
+        },
+        "compare": "shownNum"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "count2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Медленно и быстро",
+        "kk": "Баяу және жылдам",
+        "en": "Slow and fast"
+      },
+      "task": {
+        "ru": "Одна программа для медленной и быстрой ленты.",
+        "kk": "Баяу және жылдам таспаға бір бағдарлама.",
+        "en": "One program for a slow and a fast strip."
+      },
+      "scene": {
+        "kind": "optics",
+        "program": true,
+        "patches": [
+          {
+            "x": 20,
+            "w": 15,
+            "c": "red"
+          },
+          {
+            "x": 50,
+            "w": 15,
+            "c": "blue"
+          },
+          {
+            "x": 80,
+            "w": 15,
+            "c": "green"
+          },
+          {
+            "x": 110,
+            "w": 15,
+            "c": "yellow"
+          }
+        ],
+        "length": 140,
+        "x0": 0,
+        "speed": 30,
+        "duration": 2.8333333333333335
+      },
+      "variants": [
+        {
+          "speed": 30,
+          "duration": 5
+        },
+        {
+          "speed": 300,
+          "duration": 0.9
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "30 мм/с",
+          "kk": "30 мм/с",
+          "en": "30 mm/s"
+        },
+        {
+          "ru": "300 мм/с",
+          "kk": "300 мм/с",
+          "en": "300 mm/s"
+        }
+      ],
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport color_sensor\nimport color\nimport runloop\n\nasync def main():\n    count = 0\n    run = 0\n    on = False\n    while True:\n        c = color_sensor.color(port.C)\n        if c != color.WHITE:\n            run = run + 1\n        else:\n            run = 0\n            on = False\n        if run == 8 and not on:\n            on = True\n            count = count + 1\n        light_matrix.write(str(count))\n        await runloop.sleep_ms(10)\n\nrunloop.run(main())\n"
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "shownNum",
+          "truth": "count"
+        },
+        {
+          "type": "noError"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "На быстрой ленте метка короче по времени.",
+          "kk": "Жылдам таспада белгі уақыт бойынша қысқа.",
+          "en": "On the fast strip a mark is shorter in time."
+        },
+        {
+          "ru": "Сколько отсчётов успевает при 300 мм/с?",
+          "kk": "300 мм/с-та неше санақ үлгереді?",
+          "en": "How many samples fit at 300 mm/s?"
+        },
+        {
+          "ru": "N = 3.",
+          "kk": "N = 3.",
+          "en": "N = 3."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport color_sensor\nimport color\nimport runloop\n\nasync def main():\n    count = 0\n    run = 0\n    on = False\n    while True:\n        c = color_sensor.color(port.C)\n        if c != color.WHITE:\n            run = run + 1\n        else:\n            run = 0\n            on = False\n        if run == 3 and not on:\n            on = True\n            count = count + 1\n        light_matrix.write(str(count))\n        await runloop.sleep_ms(10)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport color_sensor\nimport color\nimport runloop\n\nasync def main():\n    count = 0\n    run = 0\n    on = False\n    while True:\n        c = color_sensor.color(port.C)\n        if c != color.WHITE:\n            run = run + 1\n        else:\n            run = 0\n            on = False\n        if run == 3 and not on:\n            on = True\n            count = count + 1\n        light_matrix.write(str(count))\n        await runloop.sleep_ms(10)\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport color_sensor\nimport color\nimport runloop\n\nasync def main():\n    count = 0\n    run = 0\n    on = False\n    while True:\n        c = color_sensor.color(port.C)\n        if c != color.WHITE:\n            run = run + 1\n        else:\n            run = 0\n            on = False\n        if run == 8 and not on:\n            on = True\n            count = count + 1\n        light_matrix.write(str(count))\n        await runloop.sleep_ms(10)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport color_sensor\nimport color\nimport runloop\n\nasync def main():\n    count = 0\n    run = 0\n    on = False\n    while True:\n        c = color_sensor.color(port.C)\n        if c != color.WHITE:\n            run = run + 1\n        else:\n            run = 0\n            on = False\n        if run == 8 and not on:\n            on = True\n            count = count + 1\n        light_matrix.write(str(count))\n        await runloop.sleep_ms(10)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "N = 8 больше, чем отсчётов на быстрой метке, — метки пропущены.",
+          "kk": "N = 8 жылдам белгідегі санақтан көп — белгілер өткізілді.",
+          "en": "N = 8 is more than the samples on a fast mark — marks are missed."
+        }
+      },
+      "skill": "python"
+    }
+  ]
+}

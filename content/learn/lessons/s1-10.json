@@ -1,0 +1,351 @@
+{
+  "id": "s1-10",
+  "track": "spike-lab-s1",
+  "unit": "spike-lab-s1-apply",
+  "minutes": 12,
+  "practiceMinutes": 15,
+  "skills": [
+    "calibration"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Разброс пяти измерений",
+    "kk": "Бес өлшемнің шашырауы",
+    "en": "Spread of five measurements"
+  },
+  "goal": {
+    "ru": "Найти размах пяти финишей (±0,2 см) и решить, укладываются ли они в допуск ±1 см.",
+    "kk": "Бес мәренің құлашын тауып (±0,2 см), олардың ±1 см рұқсатқа сыятынын шешу.",
+    "en": "Find the range of five finishes (±0.2 cm) and decide whether they fit ±1 cm."
+  },
+  "summary": {
+    "ru": "Размах = максимум − минимум: он показывает, насколько робот повторяет результат.",
+    "kk": "Құлаш = максимум − минимум: ол роботтың нәтижені қаншалықты қайталайтынын көрсетеді.",
+    "en": "Range = max − min: it shows how well the robot repeats a result."
+  },
+  "steps": [
+    {
+      "id": "story",
+      "type": "theory",
+      "title": {
+        "ru": "Повторяемость",
+        "kk": "Қайталанғыштық",
+        "en": "Repeatability"
+      },
+      "body": {
+        "ru": "Робот-доставщик должен останавливаться у окна выдачи. Важна не только средняя точка, но и **разброс**.\n\n**Размах R = max − min.** Пример: 59,6; 60,2; 60,9; 59,9; 60,4 → R = 60,9 − 59,6 = **1,3 см**.\n\nДопуск ±1 см означает: каждый финиш в пределах цель ± 1 см.",
+        "kk": "Жеткізуші робот беру терезесінің алдында тоқтауы керек. Орташа нүкте ғана емес, **шашырау** да маңызды.\n\n**Құлаш R = max − min.** Мысалы: 59,6; 60,2; 60,9; 59,9; 60,4 → R = 60,9 − 59,6 = **1,3 см**.\n\n±1 см рұқсат дегеніміз: әр мәре мақсат ± 1 см шегінде.",
+        "en": "A delivery robot must stop at the pickup window. Not only the average point matters but also the **spread**.\n\n**Range R = max − min.** Example: 59.6; 60.2; 60.9; 59.9; 60.4 → R = 60.9 − 59.6 = **1.3 cm**.\n\nA ±1 cm tolerance means every finish is within target ± 1 cm."
+      }
+    },
+    {
+      "id": "predict",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Финиши 30,2; 29,8; 30,5; 30,0; 29,9 см. Размах?",
+        "kk": "Мәрелер 30,2; 29,8; 30,5; 30,0; 29,9 см. Құлаш?",
+        "en": "Finishes 30.2; 29.8; 30.5; 30.0; 29.9 cm. Range?"
+      },
+      "answer": 0.7,
+      "tolerance": 0.05,
+      "unit": {
+        "ru": "см",
+        "kk": "см",
+        "en": "cm"
+      },
+      "explanation": {
+        "ru": "30,5 − 29,8 = 0,7 см.",
+        "kk": "30,5 − 29,8 = 0,7 см.",
+        "en": "30.5 − 29.8 = 0.7 cm."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "range",
+      "title": {
+        "ru": "Размах и допуск",
+        "kk": "Құлаш және рұқсат",
+        "en": "Range and tolerance"
+      },
+      "task": {
+        "ru": "Цель 60 см. Найди размах пяти финишей и ответь, все ли они в пределах ±1 см.",
+        "kk": "Мақсат 60 см. Бес мәренің құлашын тауып, бәрі ±1 см шегінде ме, жауап бер.",
+        "en": "The target is 60 cm. Find the range of five finishes and say if all are within ±1 cm."
+      },
+      "scene": {
+        "kind": "trace",
+        "mode": "trials",
+        "profile": [
+          {
+            "d": 2.5,
+            "v": 0
+          }
+        ],
+        "trials": {
+          "n": 5,
+          "target": 60,
+          "sd": 0.7
+        },
+        "sampleMs": 50,
+        "track": 70
+      },
+      "seed": 3,
+      "answers": [
+        {
+          "key": "range",
+          "kind": "number",
+          "label": {
+            "ru": "Размах",
+            "kk": "Құлаш",
+            "en": "Range"
+          },
+          "unit": "cm"
+        },
+        {
+          "key": "within",
+          "kind": "choice",
+          "label": {
+            "ru": "Все в допуске ±1 см?",
+            "kk": "Бәрі ±1 см рұқсатта ма?",
+            "en": "All within ±1 cm?"
+          },
+          "options": [
+            {
+              "value": "yes",
+              "label": {
+                "ru": "да",
+                "kk": "иә",
+                "en": "yes"
+              }
+            },
+            {
+              "value": "no",
+              "label": {
+                "ru": "нет",
+                "kk": "жоқ",
+                "en": "no"
+              }
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "range",
+          "truth": "range",
+          "tol": 0.2
+        },
+        {
+          "type": "answer",
+          "key": "within",
+          "truth": "within"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Найди самый дальний и самый ближний финиш.",
+          "kk": "Ең алыс және ең жақын мәрені тап.",
+          "en": "Find the farthest and the nearest finish."
+        },
+        {
+          "ru": "Допуск проверяй для каждого финиша: |x − 60| ≤ 1.",
+          "kk": "Рұқсатты әр мәре үшін тексер: |x − 60| ≤ 1.",
+          "en": "Check each finish: |x − 60| ≤ 1."
+        },
+        {
+          "ru": "Маленький размах ещё не значит «все в допуске»: центр мог уехать.",
+          "kk": "Кіші құлаш «бәрі рұқсатта» дегенді білдірмейді: орта жылжуы мүмкін.",
+          "en": "A small range does not mean all fit: the centre may have moved."
+        }
+      ],
+      "reference": {
+        "config": {},
+        "answers": {
+          "0:range": 1.9,
+          "0:within": "no"
+        },
+        "history": [
+          {}
+        ]
+      },
+      "wrong": {
+        "config": {},
+        "answers": {
+          "0:range": 0.95,
+          "0:within": "no"
+        },
+        "history": [
+          {}
+        ],
+        "why": {
+          "ru": "Посчитана половина размаха.",
+          "kk": "Құлаштың жартысы есептелген.",
+          "en": "Half the range was computed."
+        }
+      },
+      "skill": "calibration"
+    },
+    {
+      "type": "lab",
+      "id": "ranges",
+      "mode": "transfer",
+      "title": {
+        "ru": "Точный и неточный робот",
+        "kk": "Дәл және дәл емес робот",
+        "en": "Precise and imprecise robot"
+      },
+      "task": {
+        "ru": "Проверь два робота: найди размах и реши, все ли финиши в допуске ±1 см.",
+        "kk": "Екі роботты тексер: құлашты тауып, барлық мәре ±1 см рұқсатта ма, шеш.",
+        "en": "Check two robots: find the range and decide whether all finishes are within ±1 cm."
+      },
+      "scene": {
+        "kind": "trace",
+        "mode": "trials",
+        "profile": [
+          {
+            "d": 2.5,
+            "v": 0
+          }
+        ],
+        "trials": {
+          "n": 5,
+          "target": 60,
+          "sd": 0.25
+        },
+        "sampleMs": 50,
+        "track": 70
+      },
+      "seed": 77,
+      "variants": [
+        {
+          "trials": {
+            "n": 5,
+            "target": 60,
+            "sd": 0.25
+          }
+        },
+        {
+          "trials": {
+            "n": 5,
+            "target": 60,
+            "sd": 1.4
+          }
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Робот 1",
+          "kk": "1-робот",
+          "en": "Robot 1"
+        },
+        {
+          "ru": "Робот 2",
+          "kk": "2-робот",
+          "en": "Robot 2"
+        }
+      ],
+      "answers": [
+        {
+          "key": "range",
+          "kind": "number",
+          "label": {
+            "ru": "Размах",
+            "kk": "Құлаш",
+            "en": "Range"
+          },
+          "unit": "cm"
+        },
+        {
+          "key": "within",
+          "kind": "choice",
+          "label": {
+            "ru": "Все в допуске ±1 см?",
+            "kk": "Бәрі ±1 см рұқсатта ма?",
+            "en": "All within ±1 cm?"
+          },
+          "options": [
+            {
+              "value": "yes",
+              "label": {
+                "ru": "да",
+                "kk": "иә",
+                "en": "yes"
+              }
+            },
+            {
+              "value": "no",
+              "label": {
+                "ru": "нет",
+                "kk": "жоқ",
+                "en": "no"
+              }
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "range",
+          "truth": "range",
+          "tol": 0.2
+        },
+        {
+          "type": "answer",
+          "key": "within",
+          "truth": "within"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "У второго робота финиши расходятся заметно.",
+          "kk": "Екінші роботтың мәрелері айтарлықтай алшақ.",
+          "en": "Robot 2’s finishes spread noticeably."
+        },
+        {
+          "ru": "Проверь самый дальний от 60 финиш каждого робота.",
+          "kk": "Әр роботтың 60-тан ең алыс мәресін тексер.",
+          "en": "Check each robot’s finish farthest from 60."
+        },
+        {
+          "ru": "Если хоть один финиш дальше 1 см — ответ «нет».",
+          "kk": "Бір мәре 1 см-ден алыс болса — жауап «жоқ».",
+          "en": "If even one finish is beyond 1 cm, the answer is “no”."
+        }
+      ],
+      "reference": {
+        "config": {},
+        "answers": {
+          "0:range": 0.5,
+          "1:range": 2.1,
+          "0:within": "yes",
+          "1:within": "no"
+        },
+        "history": [
+          {}
+        ]
+      },
+      "wrong": {
+        "config": {},
+        "answers": {
+          "0:range": 0.5,
+          "1:range": 2.1,
+          "0:within": "yes",
+          "1:within": "yes"
+        },
+        "history": [
+          {}
+        ],
+        "why": {
+          "ru": "Второй робот признан точным без проверки каждого финиша.",
+          "kk": "Екінші робот әр мәресі тексерілмей дәл деп танылған.",
+          "en": "Robot 2 was called precise without checking each finish."
+        }
+      },
+      "skill": "calibration"
+    }
+  ]
+}

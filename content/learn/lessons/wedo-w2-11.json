@@ -1,0 +1,365 @@
+{
+  "id": "wedo-w2-11",
+  "track": "wedo-lab-w2",
+  "unit": "wedo-lab-w2-apply",
+  "minutes": 6,
+  "practiceMinutes": 13,
+  "skills": [
+    "sensor-motion",
+    "teamwork"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Сверим счёт",
+    "kk": "Санауды салыстырайық",
+    "en": "Compare the counts"
+  },
+  "goal": {
+    "ru": "Счётчик даёт верный ответ у тебя и у товарища, хотя игрушки ехали по-разному.",
+    "kk": "Ойыншықтар әртүрлі жүрсе де, санауыш сенде де, жолдасыңда да дұрыс жауап береді.",
+    "en": "The counter is right for you and for a friend, though the toys went differently."
+  },
+  "summary": {
+    "ru": "Хороший счётчик даёт тот же ответ при других паузах и скоростях.",
+    "kk": "Жақсы санауыш басқа үзілістер мен жылдамдықтарда да сол жауапты береді.",
+    "en": "A good counter gives the same answer with other pauses and speeds."
+  },
+  "steps": [
+    {
+      "id": "friend",
+      "type": "theory",
+      "title": {
+        "ru": "У друга другие игрушки",
+        "kk": "Досыңда басқа ойыншықтар",
+        "en": "Your friend has other toys"
+      },
+      "body": {
+        "ru": "Ты и товарищ считаете одних и тех же гостей. Но у товарища они идут быстрее и с другими паузами.\n\nЕсли числа не совпали — ищи, где программа ждёт **время**, а не **датчик**.",
+        "kk": "Сен және жолдасың бірдей қонақтарды санайсыңдар. Бірақ жолдасыңда олар жылдамырақ және басқа үзілістермен жүреді.\n\nСандар сәйкес келмесе — бағдарлама қай жерде **датчикті** емес, **уақытты** күтетінін ізде.",
+        "en": "You and a friend count the same guests. At your friend’s they go faster with other pauses.\n\nIf the numbers differ, look where the program waits for **time** instead of **the sensor**."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "friends",
+      "title": {
+        "ru": "Два счёта",
+        "kk": "Екі санау",
+        "en": "Two counts"
+      },
+      "task": {
+        "ru": "Исправь счётчик, чтобы он был верен в обоих опытах.",
+        "kk": "Санауышты екі тәжірибеде де дұрыс болатындай түзет.",
+        "en": "Fix the counter so it is right in both runs."
+      },
+      "scene": {
+        "kind": "counter",
+        "toys": [
+          {
+            "w": 60,
+            "v": 200,
+            "at": 0.5
+          }
+        ]
+      },
+      "variants": [
+        {
+          "toys": [
+            {
+              "w": 60,
+              "v": 200,
+              "at": 0.5
+            },
+            {
+              "w": 60,
+              "v": 200,
+              "at": 3
+            },
+            {
+              "w": 60,
+              "v": 200,
+              "at": 5.5
+            }
+          ]
+        },
+        {
+          "toys": [
+            {
+              "w": 60,
+              "v": 350,
+              "at": 0.5
+            },
+            {
+              "w": 60,
+              "v": 350,
+              "at": 1.4
+            },
+            {
+              "w": 60,
+              "v": 350,
+              "at": 2.2,
+              "stop": {
+                "x": 0,
+                "d": 1.5
+              }
+            }
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Мой опыт",
+          "kk": "Менің тәжірибем",
+          "en": "My run"
+        },
+        {
+          "ru": "Опыт товарища",
+          "kk": "Жолдасымның тәжірибесі",
+          "en": "Friend’s run"
+        }
+      ],
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait\",\"seconds\":1}]}]",
+        "palette": [
+          "wait_motion",
+          "display_add",
+          "display",
+          "light",
+          "sound",
+          "wait",
+          "repeat"
+        ]
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "count",
+          "truth": "passes"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "У меня верно, у товарища — нет.",
+          "kk": "Менде дұрыс, жолдасымда — жоқ.",
+          "en": "Mine is right, my friend’s is not."
+        },
+        {
+          "ru": "Пауза подходит только медленным гостям.",
+          "kk": "Үзіліс тек баяу қонақтарға сай.",
+          "en": "The pause suits only slow guests."
+        },
+        {
+          "ru": "Замени паузу на «ждать далеко».",
+          "kk": "Үзілісті «алысты күтуге» ауыстыр.",
+          "en": "Replace the pause with “wait far”."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait\",\"seconds\":1}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait\",\"seconds\":1}]}]"
+          }
+        ],
+        "why": {
+          "ru": "Программа ждёт время, а не уход гостя.",
+          "kk": "Бағдарлама қонақтың кетуін емес, уақытты күтеді.",
+          "en": "The program waits for time, not for the guest to leave."
+        }
+      },
+      "skill": "sensor-motion",
+      "predict": {
+        "label": {
+          "ru": "Что покажет счётчик сейчас?",
+          "kk": "Санауыш қазір не көрсетеді?",
+          "en": "What will the counter show now?"
+        },
+        "compare": "count"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "friends-three",
+      "mode": "transfer",
+      "title": {
+        "ru": "Три команды",
+        "kk": "Үш команда",
+        "en": "Three teams"
+      },
+      "task": {
+        "ru": "Проверь счётчик у трёх команд. Он ошибается — почини.",
+        "kk": "Санауышты үш командада тексер. Ол қателеседі — түзет.",
+        "en": "Check the counter with three teams. It gets it wrong — fix it."
+      },
+      "scene": {
+        "kind": "counter",
+        "toys": [
+          {
+            "w": 60,
+            "v": 200,
+            "at": 0.5
+          }
+        ]
+      },
+      "variants": [
+        {
+          "toys": [
+            {
+              "w": 60,
+              "v": 200,
+              "at": 0.5
+            },
+            {
+              "w": 60,
+              "v": 200,
+              "at": 2
+            },
+            {
+              "w": 60,
+              "v": 200,
+              "at": 3.5
+            },
+            {
+              "w": 60,
+              "v": 200,
+              "at": 5
+            }
+          ]
+        },
+        {
+          "toys": [
+            {
+              "w": 60,
+              "v": 90,
+              "at": 0.5
+            },
+            {
+              "w": 60,
+              "v": 90,
+              "at": 6
+            }
+          ],
+          "duration": 14
+        },
+        {
+          "toys": [
+            {
+              "w": 60,
+              "v": 150,
+              "at": 0.5,
+              "from": "front",
+              "stay": 2
+            },
+            {
+              "w": 30,
+              "v": 200,
+              "at": 5
+            },
+            {
+              "w": 60,
+              "v": 200,
+              "at": 7
+            }
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Команда 1",
+          "kk": "1-команда",
+          "en": "Team 1"
+        },
+        {
+          "ru": "Команда 2",
+          "kk": "2-команда",
+          "en": "Team 2"
+        },
+        {
+          "ru": "Команда 3",
+          "kk": "3-команда",
+          "en": "Team 3"
+        }
+      ],
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1}]}]",
+        "palette": [
+          "wait_motion",
+          "display_add",
+          "display",
+          "light",
+          "sound",
+          "wait",
+          "repeat"
+        ]
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "count",
+          "truth": "passes"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Запусти каждую команду.",
+          "kk": "Әр команданы іске қос.",
+          "en": "Run each team."
+        },
+        {
+          "ru": "У третьей команды гость подходит спереди.",
+          "kk": "Үшінші командада қонақ алдынан келеді.",
+          "en": "In team 3 a guest comes from the front."
+        },
+        {
+          "ru": "Правильный счётчик не надо менять.",
+          "kk": "Дұрыс санауышты өзгертудің қажеті жоқ.",
+          "en": "A correct counter needs no change."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1}]}]"
+          }
+        ],
+        "why": {
+          "ru": "Без «ждать далеко» гость спереди считается много раз.",
+          "kk": "«Алысты күтусіз» алдынан келген қонақ көп рет саналады.",
+          "en": "Without “wait far” the front guest counts many times."
+        }
+      },
+      "skill": "teamwork"
+    }
+  ]
+}

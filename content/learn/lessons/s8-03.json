@@ -1,0 +1,255 @@
+{
+  "id": "s8-03",
+  "track": "spike-lab-s8",
+  "unit": "spike-lab-s8-explore",
+  "minutes": 13,
+  "practiceMinutes": 15,
+  "skills": [
+    "turns",
+    "variables"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Вычислить угол по разности путей",
+    "kk": "Жолдар айырмасы бойынша бұрышты есептеу",
+    "en": "Heading from the path difference"
+  },
+  "goal": {
+    "ru": "Экран показывает курс в градусах по колёсам (±2°).",
+    "kk": "Экран дөңгелектер бойынша бағытты градуспен көрсетеді (±2°).",
+    "en": "The screen shows the heading in degrees from the wheels (±2°)."
+  },
+  "summary": {
+    "ru": "h = (s_R − s_L) / колея · 180/π. Колея 112 мм.",
+    "kk": "h = (s_R − s_L) / жол ені · 180/π. Ені 112 мм.",
+    "en": "h = (s_R − s_L) / track · 180/π. Track 112 mm."
+  },
+  "steps": [
+    {
+      "id": "dtheta",
+      "type": "theory",
+      "title": {
+        "ru": "Поворот из двух путей",
+        "kk": "Екі жолдан бұрылыс",
+        "en": "A turn from two paths"
+      },
+      "body": {
+        "ru": "Когда правое колесо проходит больше левого, робот поворачивает влево.\n\n**h = (s_R − s_L) / b** — в радианах, b = 112 мм (колея). В градусы: · 180 / π.\n\nПример: s_R − s_L = 88 мм → 88 / 112 = 0,786 рад = 45°.",
+        "kk": "Оң дөңгелек сол жақтағыдан көп жүрсе, робот солға бұрылады.\n\n**h = (s_R − s_L) / b** — радианмен, b = 112 мм (жол ені). Градусқа: · 180 / π.\n\nМысал: s_R − s_L = 88 мм → 88 / 112 = 0,786 рад = 45°.",
+        "en": "When the right wheel travels more than the left, the robot turns left.\n\n**h = (s_R − s_L) / b** in radians, b = 112 mm (the track). To degrees: · 180 / π.\n\nExample: s_R − s_L = 88 mm → 88 / 112 = 0.786 rad = 45°."
+      }
+    },
+    {
+      "id": "predict",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Прогноз: s_R − s_L = 176 мм. Курс?",
+        "kk": "Болжам: s_R − s_L = 176 мм. Бағыт?",
+        "en": "Prediction: s_R − s_L = 176 mm. Heading?"
+      },
+      "options": [
+        {
+          "ru": "90°",
+          "kk": "90°",
+          "en": "90°"
+        },
+        {
+          "ru": "176°",
+          "kk": "176°",
+          "en": "176°"
+        },
+        {
+          "ru": "45°",
+          "kk": "45°",
+          "en": "45°"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "176 / 112 = 1,57 рад = 90°.",
+        "kk": "176 / 112 = 1,57 рад = 90°.",
+        "en": "176 / 112 = 1.57 rad = 90°."
+      },
+      "skill": "turns"
+    },
+    {
+      "type": "lab",
+      "id": "heading",
+      "title": {
+        "ru": "Курс на экране",
+        "kk": "Экрандағы бағыт",
+        "en": "Heading on the screen"
+      },
+      "task": {
+        "ru": "Экран показывает разность путей в мм. Сделай, чтобы он показывал курс в градусах.",
+        "kk": "Экран жолдар айырмасын мм-мен көрсетеді. Бағытты градуспен көрсететіндей ет.",
+        "en": "The screen shows the path difference in mm. Make it show the heading in degrees."
+      },
+      "scene": {
+        "kind": "odo",
+        "duration": 3
+      },
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    motor_pair.move_tank(motor_pair.PAIR_1, 150, 300)\n    await runloop.sleep_ms(2000)\n    motor_pair.stop(motor_pair.PAIR_1)\n    sl = motor.relative_position(port.B) * K\n    sr = motor.relative_position(port.C) * K\n    light_matrix.write(str(round(sr - sl)))\n\nrunloop.run(main())\n"
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "shownNum",
+          "truth": "headWheels",
+          "tol": 2,
+          "fail": {
+            "ru": "На экране не курс в градусах.",
+            "kk": "Экранда градустағы бағыт емес.",
+            "en": "The screen is not the heading in degrees."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Раздели разность на колею 112.",
+          "kk": "Айырманы 112 енге бөл.",
+          "en": "Divide the difference by the 112 track."
+        },
+        {
+          "ru": "Получишь радианы.",
+          "kk": "Радиан аласың.",
+          "en": "You get radians."
+        },
+        {
+          "ru": "· 180 / math.pi.",
+          "kk": "· 180 / math.pi.",
+          "en": "· 180 / math.pi."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    motor_pair.move_tank(motor_pair.PAIR_1, 150, 300)\n    await runloop.sleep_ms(2000)\n    motor_pair.stop(motor_pair.PAIR_1)\n    sl = motor.relative_position(port.B) * K\n    sr = motor.relative_position(port.C) * K\n    light_matrix.write(str(round((sr - sl) / 112 * 180 / math.pi)))\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    motor_pair.move_tank(motor_pair.PAIR_1, 150, 300)\n    await runloop.sleep_ms(2000)\n    motor_pair.stop(motor_pair.PAIR_1)\n    sl = motor.relative_position(port.B) * K\n    sr = motor.relative_position(port.C) * K\n    light_matrix.write(str(round((sr - sl) / 112 * 180 / math.pi)))\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    motor_pair.move_tank(motor_pair.PAIR_1, 150, 300)\n    await runloop.sleep_ms(2000)\n    motor_pair.stop(motor_pair.PAIR_1)\n    sl = motor.relative_position(port.B) * K\n    sr = motor.relative_position(port.C) * K\n    light_matrix.write(str(round(sr - sl)))\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    motor_pair.move_tank(motor_pair.PAIR_1, 150, 300)\n    await runloop.sleep_ms(2000)\n    motor_pair.stop(motor_pair.PAIR_1)\n    sl = motor.relative_position(port.B) * K\n    sr = motor.relative_position(port.C) * K\n    light_matrix.write(str(round(sr - sl)))\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Миллиметры разности — ещё не угол.",
+          "kk": "Айырма миллиметрі — әлі бұрыш емес.",
+          "en": "A difference in mm is not yet an angle."
+        }
+      },
+      "skill": "turns"
+    },
+    {
+      "type": "lab",
+      "id": "heading2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Слабый мотор",
+        "kk": "Әлсіз мотор",
+        "en": "A weak motor"
+      },
+      "task": {
+        "ru": "У второго робота левый мотор слабее. Формула должна работать для обоих.",
+        "kk": "Екінші роботтың сол моторы әлсіз. Формула екеуіне де жұмыс істеуі керек.",
+        "en": "The second robot’s left motor is weaker. The formula must work for both."
+      },
+      "scene": {
+        "kind": "odo",
+        "duration": 3
+      },
+      "variants": [
+        {
+          "trim": 1
+        },
+        {
+          "trim": 0.7
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Обычный",
+          "kk": "Қалыпты",
+          "en": "Normal"
+        },
+        {
+          "ru": "Слабый левый",
+          "kk": "Әлсіз сол",
+          "en": "Weak left"
+        }
+      ],
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    motor_pair.move_tank(motor_pair.PAIR_1, 150, 300)\n    await runloop.sleep_ms(2000)\n    motor_pair.stop(motor_pair.PAIR_1)\n    sl = motor.relative_position(port.B) * K\n    sr = motor.relative_position(port.C) * K\n    light_matrix.write(str(round(sr - sl)))\n\nrunloop.run(main())\n"
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "shownNum",
+          "truth": "headWheels",
+          "tol": 2
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Энкодер измеряет то, что колесо сделало.",
+          "kk": "Энкодер дөңгелектің жасағанын өлшейді.",
+          "en": "The encoder measures what the wheel did."
+        },
+        {
+          "ru": "Формула та же.",
+          "kk": "Формула сол.",
+          "en": "The same formula."
+        },
+        {
+          "ru": "(sr − sl) / 112 · 180 / π.",
+          "kk": "(sr − sl) / 112 · 180 / π.",
+          "en": "(sr − sl) / 112 · 180 / π."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    motor_pair.move_tank(motor_pair.PAIR_1, 150, 300)\n    await runloop.sleep_ms(2000)\n    motor_pair.stop(motor_pair.PAIR_1)\n    sl = motor.relative_position(port.B) * K\n    sr = motor.relative_position(port.C) * K\n    light_matrix.write(str(round((sr - sl) / 112 * 180 / math.pi)))\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    motor_pair.move_tank(motor_pair.PAIR_1, 150, 300)\n    await runloop.sleep_ms(2000)\n    motor_pair.stop(motor_pair.PAIR_1)\n    sl = motor.relative_position(port.B) * K\n    sr = motor.relative_position(port.C) * K\n    light_matrix.write(str(round((sr - sl) / 112 * 180 / math.pi)))\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    motor_pair.move_tank(motor_pair.PAIR_1, 150, 300)\n    await runloop.sleep_ms(2000)\n    motor_pair.stop(motor_pair.PAIR_1)\n    sl = motor.relative_position(port.B) * K\n    sr = motor.relative_position(port.C) * K\n    light_matrix.write(str(round(sr - sl)))\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    motor_pair.move_tank(motor_pair.PAIR_1, 150, 300)\n    await runloop.sleep_ms(2000)\n    motor_pair.stop(motor_pair.PAIR_1)\n    sl = motor.relative_position(port.B) * K\n    sr = motor.relative_position(port.C) * K\n    light_matrix.write(str(round(sr - sl)))\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Показаны мм, а не градусы.",
+          "kk": "Градус емес, мм көрсетілген.",
+          "en": "Millimetres are shown, not degrees."
+        }
+      },
+      "skill": "turns"
+    }
+  ]
+}

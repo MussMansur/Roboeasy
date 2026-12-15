@@ -1,0 +1,295 @@
+{
+  "id": "s9-02",
+  "track": "spike-lab-s9",
+  "unit": "spike-lab-s9-explore",
+  "minutes": 12,
+  "practiceMinutes": 15,
+  "skills": [
+    "python",
+    "loops"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Составить расписание задач",
+    "kk": "Тапсырмалар кестесін құру",
+    "en": "Make a task schedule"
+  },
+  "goal": {
+    "ru": "Датчик читается каждые ~20 мс, экран обновляется каждые ≤ 250 мс.",
+    "kk": "Датчик ~20 мс сайын оқылады, экран ≤ 250 мс сайын жаңарады.",
+    "en": "The sensor is read every ~20 ms and the screen updated every ≤ 250 ms."
+  },
+  "summary": {
+    "ru": "Один цикл 20 мс и счётчик: каждый 10-й шаг — экран.",
+    "kk": "Бір 20 мс цикл және санағыш: әр 10-шы қадам — экран.",
+    "en": "One 20 ms loop and a counter: every 10th step updates the screen."
+  },
+  "steps": [
+    {
+      "id": "schedule",
+      "type": "theory",
+      "title": {
+        "ru": "Расписание",
+        "kk": "Кесте",
+        "en": "A schedule"
+      },
+      "body": {
+        "ru": "Задачам нужна разная частота: датчик — часто (безопасность), экран — реже (человеку хватит 5 раз в секунду).\n\nБазовый тик 20 мс, экран — каждые N тиков: **N = 200 / 20 = 10**.\n\nПроверка: `if i % 10 == 0:` — остаток от деления на 10 равен нулю.",
+        "kk": "Тапсырмаларға әртүрлі жиілік керек: датчик — жиі (қауіпсіздік), экран — сирек (адамға секундына 5 рет жетеді).\n\nНегізгі тик 20 мс, экран — әр N тик сайын: **N = 200 / 20 = 10**.\n\nТексеру: `if i % 10 == 0:` — 10-ға бөлгендегі қалдық нөл.",
+        "en": "Tasks need different rates: the sensor often (safety), the screen less (5 times a second is enough for a person).\n\nBase tick 20 ms, the screen every N ticks: **N = 200 / 20 = 10**.\n\nCheck: `if i % 10 == 0:` — the remainder after dividing by 10 is zero."
+      }
+    },
+    {
+      "id": "predict",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Прогноз: всё в цикле с паузой 200 мс. Что пострадает?",
+        "kk": "Болжам: бәрі 200 мс үзілісті циклде. Не зардап шегеді?",
+        "en": "Prediction: everything in a loop with a 200 ms pause. What suffers?"
+      },
+      "options": [
+        {
+          "ru": "реакция на препятствие",
+          "kk": "кедергіге реакция",
+          "en": "reaction to the obstacle"
+        },
+        {
+          "ru": "экран",
+          "kk": "экран",
+          "en": "the screen"
+        },
+        {
+          "ru": "ничего",
+          "kk": "ештеңе",
+          "en": "nothing"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Датчик читается лишь 5 раз в секунду.",
+        "kk": "Датчик секундына тек 5 рет оқылады.",
+        "en": "The sensor is read only 5 times a second."
+      },
+      "skill": "loops"
+    },
+    {
+      "type": "lab",
+      "id": "sched",
+      "title": {
+        "ru": "Часто и редко",
+        "kk": "Жиі және сирек",
+        "en": "Often and seldom"
+      },
+      "task": {
+        "ru": "Сейчас всё делается раз в 200 мс. Сделай опрос датчика каждые 20 мс, а экран — каждые 200 мс.",
+        "kk": "Қазір бәрі 200 мс сайын. Датчикті 20 мс, экранды 200 мс сайын жаңарт.",
+        "en": "Now everything runs every 200 ms. Poll the sensor every 20 ms and update the screen every 200 ms."
+      },
+      "scene": {
+        "kind": "tasks",
+        "obstacle": {
+          "x": 900
+        },
+        "duration": 7
+      },
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport motor_pair\nimport distance_sensor\nimport runloop\nimport time\n\nmotor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n\ndef read():\n    return distance_sensor.distance(port.D)\n\ndef decide(d):\n    if d >= 0 and d <= 200:\n        return \"STOP\"\n    return \"GO\"\n\nstopped = False\n\ndef act(cmd):\n    global stopped\n    if cmd == \"STOP\":\n        stopped = True\n    if stopped:\n        motor_pair.stop(motor_pair.PAIR_1)\n    else:\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n\nasync def main():\n    while True:\n        d = read()\n        light_matrix.write(str(d))\n        act(decide(d))\n        await runloop.sleep_ms(200)\n\nrunloop.run(main())\n"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "readGap",
+          "max": 30,
+          "fail": {
+            "ru": "Датчик читается слишком редко.",
+            "kk": "Датчик тым сирек оқылады.",
+            "en": "The sensor is read too seldom."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "screenGap",
+          "max": 250,
+          "fail": {
+            "ru": "Экран обновляется реже 250 мс.",
+            "kk": "Экран 250 мс-тен сирек жаңарады.",
+            "en": "The screen updates less often than 250 ms."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "writes",
+          "max": 60,
+          "fail": {
+            "ru": "Экран обновляется слишком часто.",
+            "kk": "Экран тым жиі жаңарады.",
+            "en": "The screen updates too often."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Пауза 20 мс.",
+          "kk": "20 мс үзіліс.",
+          "en": "A 20 ms pause."
+        },
+        {
+          "ru": "Счётчик i.",
+          "kk": "i санағышы.",
+          "en": "A counter i."
+        },
+        {
+          "ru": "if i % 10 == 0: экран.",
+          "kk": "if i % 10 == 0: экран.",
+          "en": "if i % 10 == 0: the screen."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor_pair\nimport distance_sensor\nimport runloop\nimport time\n\nmotor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n\ndef read():\n    return distance_sensor.distance(port.D)\n\ndef decide(d):\n    if d >= 0 and d <= 200:\n        return \"STOP\"\n    return \"GO\"\n\nstopped = False\n\ndef act(cmd):\n    global stopped\n    if cmd == \"STOP\":\n        stopped = True\n    if stopped:\n        motor_pair.stop(motor_pair.PAIR_1)\n    else:\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n\nasync def main():\n    i = 0\n    while True:\n        d = read()\n        act(decide(d))\n        if i % 10 == 0:\n            light_matrix.write(str(d))\n        i = i + 1\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor_pair\nimport distance_sensor\nimport runloop\nimport time\n\nmotor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n\ndef read():\n    return distance_sensor.distance(port.D)\n\ndef decide(d):\n    if d >= 0 and d <= 200:\n        return \"STOP\"\n    return \"GO\"\n\nstopped = False\n\ndef act(cmd):\n    global stopped\n    if cmd == \"STOP\":\n        stopped = True\n    if stopped:\n        motor_pair.stop(motor_pair.PAIR_1)\n    else:\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n\nasync def main():\n    i = 0\n    while True:\n        d = read()\n        act(decide(d))\n        if i % 10 == 0:\n            light_matrix.write(str(d))\n        i = i + 1\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor_pair\nimport distance_sensor\nimport runloop\nimport time\n\nmotor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n\ndef read():\n    return distance_sensor.distance(port.D)\n\ndef decide(d):\n    if d >= 0 and d <= 200:\n        return \"STOP\"\n    return \"GO\"\n\nstopped = False\n\ndef act(cmd):\n    global stopped\n    if cmd == \"STOP\":\n        stopped = True\n    if stopped:\n        motor_pair.stop(motor_pair.PAIR_1)\n    else:\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n\nasync def main():\n    while True:\n        d = read()\n        light_matrix.write(str(d))\n        act(decide(d))\n        await runloop.sleep_ms(200)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor_pair\nimport distance_sensor\nimport runloop\nimport time\n\nmotor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n\ndef read():\n    return distance_sensor.distance(port.D)\n\ndef decide(d):\n    if d >= 0 and d <= 200:\n        return \"STOP\"\n    return \"GO\"\n\nstopped = False\n\ndef act(cmd):\n    global stopped\n    if cmd == \"STOP\":\n        stopped = True\n    if stopped:\n        motor_pair.stop(motor_pair.PAIR_1)\n    else:\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n\nasync def main():\n    while True:\n        d = read()\n        light_matrix.write(str(d))\n        act(decide(d))\n        await runloop.sleep_ms(200)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Опрос раз в 200 мс.",
+          "kk": "200 мс сайын сұрау.",
+          "en": "Polling every 200 ms."
+        }
+      },
+      "skill": "loops"
+    },
+    {
+      "type": "lab",
+      "id": "sched2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Препятствие внезапно",
+        "kk": "Кедергі кенеттен",
+        "en": "A sudden obstacle"
+      },
+      "task": {
+        "ru": "Препятствие появляется перед роботом в разное время.",
+        "kk": "Кедергі роботтың алдында әр уақытта пайда болады.",
+        "en": "The obstacle appears in front of the robot at different times."
+      },
+      "scene": {
+        "kind": "tasks",
+        "obstacle": {
+          "x": 900
+        },
+        "duration": 7
+      },
+      "variants": [
+        {
+          "obstacle": {
+            "x": 600,
+            "t": 2.5
+          }
+        },
+        {
+          "obstacle": {
+            "x": 1000,
+            "t": 5
+          }
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Раньше",
+          "kk": "Ертерек",
+          "en": "Earlier"
+        },
+        {
+          "ru": "Позже",
+          "kk": "Кешірек",
+          "en": "Later"
+        }
+      ],
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport motor_pair\nimport distance_sensor\nimport runloop\nimport time\n\nmotor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n\ndef read():\n    return distance_sensor.distance(port.D)\n\ndef decide(d):\n    if d >= 0 and d <= 200:\n        return \"STOP\"\n    return \"GO\"\n\nstopped = False\n\ndef act(cmd):\n    global stopped\n    if cmd == \"STOP\":\n        stopped = True\n    if stopped:\n        motor_pair.stop(motor_pair.PAIR_1)\n    else:\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n\nasync def main():\n    while True:\n        d = read()\n        light_matrix.write(str(d))\n        act(decide(d))\n        await runloop.sleep_ms(200)\n\nrunloop.run(main())\n"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "readGap",
+          "max": 30
+        },
+        {
+          "type": "metric",
+          "metric": "screenGap",
+          "max": 250
+        },
+        {
+          "type": "metric",
+          "metric": "crashed",
+          "eq": false
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Расписание то же.",
+          "kk": "Кесте сол.",
+          "en": "The same schedule."
+        },
+        {
+          "ru": "20 мс и каждый 10-й.",
+          "kk": "20 мс және әр 10-шы.",
+          "en": "20 ms and every 10th."
+        },
+        {
+          "ru": "Проверь оба.",
+          "kk": "Екеуін де тексер.",
+          "en": "Check both."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor_pair\nimport distance_sensor\nimport runloop\nimport time\n\nmotor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n\ndef read():\n    return distance_sensor.distance(port.D)\n\ndef decide(d):\n    if d >= 0 and d <= 200:\n        return \"STOP\"\n    return \"GO\"\n\nstopped = False\n\ndef act(cmd):\n    global stopped\n    if cmd == \"STOP\":\n        stopped = True\n    if stopped:\n        motor_pair.stop(motor_pair.PAIR_1)\n    else:\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n\nasync def main():\n    i = 0\n    while True:\n        d = read()\n        act(decide(d))\n        if i % 10 == 0:\n            light_matrix.write(str(d))\n        i = i + 1\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor_pair\nimport distance_sensor\nimport runloop\nimport time\n\nmotor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n\ndef read():\n    return distance_sensor.distance(port.D)\n\ndef decide(d):\n    if d >= 0 and d <= 200:\n        return \"STOP\"\n    return \"GO\"\n\nstopped = False\n\ndef act(cmd):\n    global stopped\n    if cmd == \"STOP\":\n        stopped = True\n    if stopped:\n        motor_pair.stop(motor_pair.PAIR_1)\n    else:\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n\nasync def main():\n    i = 0\n    while True:\n        d = read()\n        act(decide(d))\n        if i % 10 == 0:\n            light_matrix.write(str(d))\n        i = i + 1\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor_pair\nimport distance_sensor\nimport runloop\nimport time\n\nmotor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n\ndef read():\n    return distance_sensor.distance(port.D)\n\ndef decide(d):\n    if d >= 0 and d <= 200:\n        return \"STOP\"\n    return \"GO\"\n\nstopped = False\n\ndef act(cmd):\n    global stopped\n    if cmd == \"STOP\":\n        stopped = True\n    if stopped:\n        motor_pair.stop(motor_pair.PAIR_1)\n    else:\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n\nasync def main():\n    while True:\n        d = read()\n        light_matrix.write(str(d))\n        act(decide(d))\n        await runloop.sleep_ms(200)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor_pair\nimport distance_sensor\nimport runloop\nimport time\n\nmotor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n\ndef read():\n    return distance_sensor.distance(port.D)\n\ndef decide(d):\n    if d >= 0 and d <= 200:\n        return \"STOP\"\n    return \"GO\"\n\nstopped = False\n\ndef act(cmd):\n    global stopped\n    if cmd == \"STOP\":\n        stopped = True\n    if stopped:\n        motor_pair.stop(motor_pair.PAIR_1)\n    else:\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n\nasync def main():\n    while True:\n        d = read()\n        light_matrix.write(str(d))\n        act(decide(d))\n        await runloop.sleep_ms(200)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Редкий опрос.",
+          "kk": "Сирек сұрау.",
+          "en": "Polling too seldom."
+        }
+      },
+      "skill": "loops"
+    }
+  ]
+}

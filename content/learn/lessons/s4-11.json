@@ -1,0 +1,246 @@
+{
+  "id": "s4-11",
+  "track": "spike-lab-s4",
+  "unit": "spike-lab-s4-apply",
+  "minutes": 13,
+  "practiceMinutes": 16,
+  "skills": [
+    "control",
+    "python"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Обнаружить остановку по отсутствию прогресса",
+    "kk": "Прогресс болмауы бойынша тоқтауды анықтау",
+    "en": "Detect a stall by lack of progress"
+  },
+  "goal": {
+    "ru": "Программа выключает мотор не позже 0,8 с после упора и ни разу не останавливает его раньше.",
+    "kk": "Бағдарлама моторды тіректен кейін 0,8 с-тан кешіктірмей сөндіреді және ешқашан ерте тоқтатпайды.",
+    "en": "The program stops the motor within 0.8 s after the hard stop and never earlier."
+  },
+  "summary": {
+    "ru": "Сравнивай угол сейчас и 300 мс назад: изменился меньше чем на 10° — вал стоит.",
+    "kk": "Қазіргі және 300 мс бұрынғы бұрышты салыстыр: 10°-тан аз өзгерді — білік тұр.",
+    "en": "Compare the angle now and 300 ms ago: changed less than 10° — the shaft is stuck."
+  },
+  "steps": [
+    {
+      "id": "stuck",
+      "type": "theory",
+      "title": {
+        "ru": "Вал упёрся",
+        "kk": "Білік тірелді",
+        "en": "The shaft is stuck"
+      },
+      "body": {
+        "ru": "Если механизм упёрся, мотор греется и тратит батарею. Скорость в начале разгона тоже мала — проверка «скорость < 400» сработает зря.\n\nНадёжнее **прогресс**: каждые 300 мс сравни угол с прошлым. Изменение < 10° — значит, вал стоит.\n\nПример: 600 °/с за 300 мс дают 180° прогресса; упор — 0°. Реакция: от 0,3 до 0,6 с.",
+        "kk": "Механизм тірелсе, мотор қызады және батареяны жұмсайды. Үдеу басында жылдамдық та аз — «жылдамдық < 400» тексерісі бекер іске қосылады.\n\nСенімдірек — **прогресс**: әр 300 мс сайын бұрышты өткенмен салыстыр. Өзгеріс < 10° — білік тұр.\n\nМысал: 600 °/с 300 мс ішінде 180° прогресс береді; тірек — 0°. Реакция: 0,3-тен 0,6 с-қа дейін.",
+        "en": "If a mechanism is stuck the motor heats up and drains the battery. Speed is low at the start too, so “speed < 400” fires falsely.\n\n**Progress** is safer: every 300 ms compare the angle with the last one. A change < 10° means the shaft is stuck.\n\nExample: 600 °/s gives 180° progress in 300 ms; stuck gives 0°. Reaction: 0.3 to 0.6 s."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "stall",
+      "title": {
+        "ru": "Упор",
+        "kk": "Тірек",
+        "en": "The hard stop"
+      },
+      "task": {
+        "ru": "Вал через 900° упрётся. Допиши программу: мотор должен выключиться не позже 0,8 с после упора.",
+        "kk": "Білік 900°-тан кейін тіреледі. Бағдарламаны толықтыр: мотор тіректен кейін 0,8 с-тан кешіктірмей сөнуі керек.",
+        "en": "After 900° the shaft hits a stop. Complete the program: the motor must stop within 0.8 s after the hit."
+      },
+      "scene": {
+        "kind": "stand",
+        "duration": 6,
+        "wall": 900
+      },
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 600)\n    last = motor.relative_position(port.A)\n    while True:\n        await runloop.sleep_ms(300)\n        now = motor.relative_position(port.A)\n        if False:\n            motor.stop(port.A)\n            light_matrix.write(\"STOP\")\n            break\n        last = now\n\nrunloop.run(main())\n"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "reactT",
+          "min": 0,
+          "max": 0.8,
+          "fail": {
+            "ru": "Мотор не выключен вовремя после упора.",
+            "kk": "Мотор тіректен кейін уақытында сөнбеді.",
+            "en": "The motor was not stopped in time after the hit."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "earlyStop",
+          "eq": false
+        },
+        {
+          "type": "noError"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сейчас условие if False — никогда не сработает.",
+          "kk": "Қазір if False шарты — ешқашан орындалмайды.",
+          "en": "Now the condition is if False — it never fires."
+        },
+        {
+          "ru": "Сравни now и last.",
+          "kk": "now мен last-ты салыстыр.",
+          "en": "Compare now and last."
+        },
+        {
+          "ru": "if abs(now - last) < 10:",
+          "kk": "if abs(now - last) < 10:",
+          "en": "if abs(now - last) < 10:"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 600)\n    last = motor.relative_position(port.A)\n    while True:\n        await runloop.sleep_ms(300)\n        now = motor.relative_position(port.A)\n        if abs(now - last) < 10:\n            motor.stop(port.A)\n            light_matrix.write(\"STOP\")\n            break\n        last = now\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 600)\n    last = motor.relative_position(port.A)\n    while True:\n        await runloop.sleep_ms(300)\n        now = motor.relative_position(port.A)\n        if abs(now - last) < 10:\n            motor.stop(port.A)\n            light_matrix.write(\"STOP\")\n            break\n        last = now\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 600)\n    last = motor.relative_position(port.A)\n    while True:\n        await runloop.sleep_ms(2000)\n        now = motor.relative_position(port.A)\n        if abs(now - last) < 10:\n            motor.stop(port.A)\n            light_matrix.write(\"STOP\")\n            break\n        last = now\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 600)\n    last = motor.relative_position(port.A)\n    while True:\n        await runloop.sleep_ms(2000)\n        now = motor.relative_position(port.A)\n        if abs(now - last) < 10:\n            motor.stop(port.A)\n            light_matrix.write(\"STOP\")\n            break\n        last = now\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Проверка раз в 2 с — мотор упирается больше 2 секунд.",
+          "kk": "2 с сайын тексеру — мотор 2 секундтан көп тіреледі.",
+          "en": "Checking every 2 s — the motor strains for over 2 seconds."
+        }
+      },
+      "skill": "control",
+      "predict": {
+        "label": {
+          "ru": "Сколько градусов насчитает энкодер за весь опыт, если вал упрётся на 900°?",
+          "kk": "Білік 900°-та тірелсе, энкодер бүкіл тәжірибеде неше градус санайды?",
+          "en": "How many degrees will the encoder count in the whole run if the shaft stalls at 900°?"
+        },
+        "compare": "travel",
+        "unit": "deg"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "stall2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Тяжёлый ход",
+        "kk": "Ауыр жүріс",
+        "en": "A heavy run"
+      },
+      "task": {
+        "ru": "Одна программа для лёгкого и тяжёлого механизма: остановка после упора и никаких ложных остановок.",
+        "kk": "Жеңіл және ауыр механизмге бір бағдарлама: тіректен кейін тоқтау және жалған тоқтаусыз.",
+        "en": "One program for a light and a heavy mechanism: stop after the hit and no false stops."
+      },
+      "scene": {
+        "kind": "stand",
+        "duration": 6,
+        "wall": 900
+      },
+      "variants": [
+        {
+          "load": 0
+        },
+        {
+          "load": 0.12
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Лёгкий",
+          "kk": "Жеңіл",
+          "en": "Light"
+        },
+        {
+          "ru": "Тяжёлый",
+          "kk": "Ауыр",
+          "en": "Heavy"
+        }
+      ],
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 600)\n    last = motor.relative_position(port.A)\n    while True:\n        await runloop.sleep_ms(50)\n        now = motor.relative_position(port.A)\n        if abs(motor.velocity(port.A)) < 400:\n            motor.stop(port.A)\n            light_matrix.write(\"STOP\")\n            break\n        last = now\n\nrunloop.run(main())\n"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "reactT",
+          "min": 0,
+          "max": 0.8
+        },
+        {
+          "type": "metric",
+          "metric": "earlyStop",
+          "eq": false
+        },
+        {
+          "type": "noError"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Посмотри на ленту событий: когда сработал стоп?",
+          "kk": "Оқиғалар таспасына қара: стоп қашан іске қосылды?",
+          "en": "See the event list: when did the stop fire?"
+        },
+        {
+          "ru": "Скорость мала в разгоне и под нагрузкой — это не упор.",
+          "kk": "Үдеуде және жүктемеде жылдамдық аз — бұл тірек емес.",
+          "en": "Speed is low while speeding up and under load — not a stall."
+        },
+        {
+          "ru": "Проверяй прогресс угла за 300 мс.",
+          "kk": "300 мс ішіндегі бұрыш прогресін тексер.",
+          "en": "Check angle progress over 300 ms."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 600)\n    last = motor.relative_position(port.A)\n    while True:\n        await runloop.sleep_ms(300)\n        now = motor.relative_position(port.A)\n        if abs(now - last) < 10:\n            motor.stop(port.A)\n            light_matrix.write(\"STOP\")\n            break\n        last = now\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 600)\n    last = motor.relative_position(port.A)\n    while True:\n        await runloop.sleep_ms(300)\n        now = motor.relative_position(port.A)\n        if abs(now - last) < 10:\n            motor.stop(port.A)\n            light_matrix.write(\"STOP\")\n            break\n        last = now\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 600)\n    last = motor.relative_position(port.A)\n    while True:\n        await runloop.sleep_ms(50)\n        now = motor.relative_position(port.A)\n        if abs(motor.velocity(port.A)) < 400:\n            motor.stop(port.A)\n            light_matrix.write(\"STOP\")\n            break\n        last = now\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 600)\n    last = motor.relative_position(port.A)\n    while True:\n        await runloop.sleep_ms(50)\n        now = motor.relative_position(port.A)\n        if abs(motor.velocity(port.A)) < 400:\n            motor.stop(port.A)\n            light_matrix.write(\"STOP\")\n            break\n        last = now\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Проверка скорости срабатывает в начале разгона — ложная остановка.",
+          "kk": "Жылдамдық тексерісі үдеу басында іске қосылады — жалған тоқтау.",
+          "en": "The speed check fires while speeding up — a false stop."
+        }
+      },
+      "skill": "control"
+    }
+  ]
+}

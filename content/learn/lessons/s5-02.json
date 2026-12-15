@@ -1,0 +1,297 @@
+{
+  "id": "s5-02",
+  "track": "spike-lab-s5",
+  "unit": "spike-lab-s5-explore",
+  "minutes": 12,
+  "practiceMinutes": 14,
+  "skills": [
+    "sensor-color",
+    "calibration"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Измерить фоновое освещение",
+    "kk": "Фондық жарықты өлшеу",
+    "en": "Measure the ambient light"
+  },
+  "goal": {
+    "ru": "Показать, что свет в комнате поднимает показания на чёрном, и измерить прибавку с кожухом и без (±2 %).",
+    "kk": "Бөлмедегі жарық қарада көрсеткішті көтеретінін көрсетіп, қаптамамен және қаптамасыз қосылымды өлшеу (±2 %).",
+    "en": "Show that room light raises the reading on black, and measure the rise with and without a shield (±2 %)."
+  },
+  "summary": {
+    "ru": "Отражение = свет датчика + свет комнаты. Прибавку видно на чёрном: свой свет он почти не отражает.",
+    "kk": "Шағылу = датчик жарығы + бөлме жарығы. Қосылым қарада көрінеді: ол өз жарығын әрең шағылдырады.",
+    "en": "Reflection = the sensor’s light + room light. The rise shows on black: it hardly reflects the sensor’s own light."
+  },
+  "steps": [
+    {
+      "id": "ambient",
+      "type": "theory",
+      "title": {
+        "ru": "Чужой свет",
+        "kk": "Бөгде жарық",
+        "en": "Somebody else’s light"
+      },
+      "body": {
+        "ru": "Датчик не знает, чей свет пришёл: от его светодиода или от лампы в комнате.\n\nНа **чёрном** свет датчика почти не возвращается, поэтому прибавка от комнаты видна лучше всего.\n\nПрибавка = отражение(свет включён) − отражение(свет выключен), в процентах.\n\nПример: 19 % − 4 % = 15 %. С кожухом: 6 % − 4 % = 2 %.",
+        "kk": "Датчик жарықтың кімдікі екенін білмейді: өз жарық диодынан ба, әлде бөлмедегі шамнан ба.\n\n**Қарада** датчик жарығы әрең қайтады, сондықтан бөлмеден қосылым жақсы көрінеді.\n\nҚосылым = шағылу(жарық қосулы) − шағылу(жарық сөнулі), пайызбен.\n\nМысал: 19 % − 4 % = 15 %. Қаптамамен: 6 % − 4 % = 2 %.",
+        "en": "The sensor cannot tell whose light arrived: its own LED or the room lamp.\n\nOn **black** the sensor’s own light hardly comes back, so the room’s share shows best.\n\nRise = reflection(lights on) − reflection(lights off), in percent.\n\nExample: 19 % − 4 % = 15 %. With a shield: 6 % − 4 % = 2 %."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "room",
+      "mode": "experiment",
+      "title": {
+        "ru": "Свет в комнате",
+        "kk": "Бөлмедегі жарық",
+        "en": "Room light"
+      },
+      "task": {
+        "ru": "Датчик над чёрным. Сделай два запуска с разным светом в комнате и сравни отражение.",
+        "kk": "Датчик қараның үстінде. Бөлмедегі әртүрлі жарықпен екі рет іске қос және шағылуды салыстыр.",
+        "en": "The sensor is over black. Do two runs with different room light and compare reflection."
+      },
+      "scene": {
+        "kind": "optics",
+        "patches": [
+          {
+            "x": 0,
+            "w": 40,
+            "c": "black"
+          }
+        ],
+        "x0": 20,
+        "target": 0,
+        "duration": 1
+      },
+      "controls": [
+        {
+          "key": "ambient",
+          "kind": "range",
+          "label": {
+            "ru": "Свет в комнате",
+            "kk": "Бөлмедегі жарық",
+            "en": "Room light"
+          },
+          "min": 0,
+          "max": 100,
+          "step": 10,
+          "unit": "pct"
+        }
+      ],
+      "start": {
+        "ambient": 0
+      },
+      "checks": [
+        {
+          "type": "compare",
+          "key": "ambient",
+          "metric": "refl",
+          "expect": "up"
+        },
+        {
+          "type": "runs",
+          "key": "ambient",
+          "min": 2
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сначала выключи свет (0 %).",
+          "kk": "Алдымен жарықты сөндір (0 %).",
+          "en": "First turn the light off (0 %)."
+        },
+        {
+          "ru": "Потом включи ярко и запусти снова.",
+          "kk": "Сосын жарқын қосып, қайта іске қос.",
+          "en": "Then turn it on brightly and run again."
+        },
+        {
+          "ru": "Сравни строки «Отражение».",
+          "kk": "«Шағылу» жолдарын салыстыр.",
+          "en": "Compare the “Reflection” rows."
+        }
+      ],
+      "reference": {
+        "config": {
+          "ambient": 100
+        },
+        "answers": {},
+        "history": [
+          {
+            "ambient": 0
+          },
+          {
+            "ambient": 100
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "ambient": 0
+        },
+        "answers": {},
+        "history": [
+          {
+            "ambient": 0
+          }
+        ],
+        "why": {
+          "ru": "Один запуск — влияние света не видно.",
+          "kk": "Бір іске қосу — жарық әсері көрінбейді.",
+          "en": "One run — the light’s effect is not visible."
+        }
+      },
+      "skill": "sensor-color",
+      "predict": {
+        "label": {
+          "ru": "Какое отражение покажет датчик над чёрным?",
+          "kk": "Қара беттің үстінде датчик қандай шағылысу көрсетеді?",
+          "en": "What reflection will the sensor show over black?"
+        },
+        "compare": "refl",
+        "unit": "pct"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "room-add",
+      "mode": "transfer",
+      "title": {
+        "ru": "С кожухом и без",
+        "kk": "Қаптамамен және қаптамасыз",
+        "en": "With and without a shield"
+      },
+      "task": {
+        "ru": "Свет в комнате 100 %. Найди прибавку от комнатного света на чёрном в каждом опыте.",
+        "kk": "Бөлмедегі жарық 100 %. Әр тәжірибеде қарада бөлме жарығынан қосылымды тап.",
+        "en": "Room light 100 %. Find the room light’s rise on black in each run."
+      },
+      "scene": {
+        "kind": "optics",
+        "patches": [
+          {
+            "x": 0,
+            "w": 40,
+            "c": "black"
+          }
+        ],
+        "x0": 20,
+        "target": 0,
+        "ambient": 100,
+        "duration": 1
+      },
+      "variants": [
+        {
+          "shield": false
+        },
+        {
+          "shield": true
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Без кожуха",
+          "kk": "Қаптамасыз",
+          "en": "No shield"
+        },
+        {
+          "ru": "С кожухом",
+          "kk": "Қаптамамен",
+          "en": "Shield"
+        }
+      ],
+      "controls": [
+        {
+          "key": "ambient",
+          "kind": "range",
+          "label": {
+            "ru": "Свет в комнате",
+            "kk": "Бөлмедегі жарық",
+            "en": "Room light"
+          },
+          "min": 0,
+          "max": 100,
+          "step": 10,
+          "unit": "pct"
+        }
+      ],
+      "start": {
+        "ambient": 100
+      },
+      "answers": [
+        {
+          "key": "add",
+          "kind": "number",
+          "label": {
+            "ru": "Прибавка",
+            "kk": "Қосылым",
+            "en": "Rise"
+          },
+          "unit": "pct"
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "add",
+          "truth": "ambAdd",
+          "tol": 2
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Измерь при 100 % и при 0 %.",
+          "kk": "100 % және 0 %-да өлше.",
+          "en": "Measure at 100 % and at 0 %."
+        },
+        {
+          "ru": "Прибавка — разность.",
+          "kk": "Қосылым — айырма.",
+          "en": "The rise is the difference."
+        },
+        {
+          "ru": "Верни ползунок на 100 % перед проверкой.",
+          "kk": "Тексеру алдында жүгірткіні 100 %-ға қайтар.",
+          "en": "Put the slider back to 100 % before checking."
+        }
+      ],
+      "reference": {
+        "config": {
+          "ambient": 100
+        },
+        "answers": {
+          "0:add": 15,
+          "1:add": 2
+        },
+        "history": [
+          {
+            "ambient": 100
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "ambient": 100
+        },
+        "answers": {
+          "0:add": 15,
+          "1:add": 15
+        },
+        "history": [
+          {
+            "ambient": 100
+          }
+        ],
+        "why": {
+          "ru": "Кожух не учтён: прибавка с ним почти нулевая.",
+          "kk": "Қаптама ескерілмеген: онымен қосылым нөлге жуық.",
+          "en": "The shield was ignored: with it the rise is almost zero."
+        }
+      },
+      "skill": "calibration"
+    }
+  ]
+}

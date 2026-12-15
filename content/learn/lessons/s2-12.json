@@ -1,0 +1,260 @@
+{
+  "id": "s2-12",
+  "track": "spike-lab-s2",
+  "unit": "spike-lab-s2-apply",
+  "minutes": 15,
+  "practiceMinutes": 22,
+  "skills": [
+    "gyro",
+    "python",
+    "calibration"
+  ],
+  "kit": true,
+  "title": {
+    "ru": "Проект «Регистратор уклонов»",
+    "kk": "«Еңіс тіркеуіші» жобасы",
+    "en": "Project “Slope logger”"
+  },
+  "goal": {
+    "ru": "Регистратор верно пишет «подъём — бок — горизонт» на двух тележках, где хаб стоит по-разному.",
+    "kk": "Тіркеуіш хабы әртүрлі тұрған екі арбашада «көтерілу — бүйір — көлденең» дұрыс жазады.",
+    "en": "The logger writes “climb — side — level” right on two carts with the hub mounted differently."
+  },
+  "summary": {
+    "ru": "Программа сама узнаёт, куда смотрит хаб, по толчку при старте — и читает нужный угол.",
+    "kk": "Бағдарлама хабтың қайда қарайтынын старттағы итерілу арқылы өзі біледі — және керекті бұрышты оқиды.",
+    "en": "The program finds where the hub faces from the start push — and reads the right angle."
+  },
+  "steps": [
+    {
+      "id": "order",
+      "type": "theory",
+      "title": {
+        "ru": "Заказ склада",
+        "kk": "Қойма тапсырысы",
+        "en": "The warehouse’s order"
+      },
+      "body": {
+        "ru": "Регистратор поставят на разные тележки. На одной хаб лежит ровно, на другой — повёрнут на 90°.\n\nПодсказка: при старте тележка **трогается вперёд**. Ось, на которой видно этот разгон, — ось «вперёд». Если толчок виден на Y, хаб повёрнут: подъём читаем в крене.\n\n**Сдача:** коды U, S, H верны на обеих тележках.",
+        "kk": "Тіркеуішті әртүрлі арбашаларға қояды. Біреуінде хаб тегіс жатыр, екіншісінде — 90°-қа бұрылған.\n\nКеңес: стартта арбаша **алға қозғалады**. Осы үдеу көрінетін ось — «алға» осі. Түрту Y-те көрінсе, хаб бұрылған: көтерілуді кренде оқимыз.\n\n**Тапсыру:** U, S, H кодтары екі арбашада да дұрыс.",
+        "en": "The logger goes on different carts. On one the hub lies flat, on another it is turned 90°.\n\nHint: at the start the cart **moves off forward**. The axis that shows this push is “forward”. If the push shows on Y, the hub is turned: read the climb in roll.\n\n**Pass:** codes U, S, H right on both carts."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "logger",
+      "mode": "project",
+      "title": {
+        "ru": "Регистратор на двух тележках",
+        "kk": "Екі арбашадағы тіркеуіш",
+        "en": "The logger on two carts"
+      },
+      "task": {
+        "ru": "Сделай программу, которая работает на обеих тележках без правок.",
+        "kk": "Екі арбашада да түзетусіз жұмыс істейтін бағдарлама жаса.",
+        "en": "Make one program that works on both carts unchanged."
+      },
+      "scene": {
+        "kind": "imu",
+        "mode": "program",
+        "script": [
+          {
+            "d": 0.5,
+            "a": 0.6
+          },
+          {
+            "d": 0.5,
+            "a": -0.6
+          },
+          {
+            "d": 0.5
+          },
+          {
+            "d": 1,
+            "pitch": "slope"
+          },
+          {
+            "d": 1.5
+          },
+          {
+            "d": 1,
+            "pitch": 0,
+            "roll": "side"
+          },
+          {
+            "d": 1
+          },
+          {
+            "d": 1,
+            "roll": 0
+          },
+          {
+            "d": 1
+          }
+        ],
+        "show": [
+          "ax",
+          "ay",
+          "pitch",
+          "roll"
+        ]
+      },
+      "variants": [
+        {
+          "mount": "flat"
+        },
+        {
+          "mount": "turned",
+          "slope": 12,
+          "side": 7
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Тележка 1",
+          "kk": "1-арбаша",
+          "en": "Cart 1"
+        },
+        {
+          "ru": "Тележка 2",
+          "kk": "2-арбаша",
+          "en": "Cart 2"
+        }
+      ],
+      "program": {
+        "lang": "python",
+        "start": "from hub import motion_sensor, light_matrix, light\nimport color\nimport runloop\n\ndef state(turned):\n    yaw, pitch, roll = motion_sensor.tilt_angles()\n    forward = pitch\n    side = roll\n    if turned:\n        forward = roll\n        side = pitch\n    if forward > 30:\n        return 'U'\n    if forward < -30:\n        return 'D'\n    if abs(side) > 30:\n        return 'S'\n    return 'H'\n\nasync def main():\n    turned = False\n    last = 'H'\n    while True:\n        s = state(turned)\n        if s != last:\n            await runloop.sleep_ms(300)\n            if state(turned) == s:\n                last = s\n                light_matrix.write(s)\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "codes",
+          "truth": "codes",
+          "fail": {
+            "ru": "Коды не совпадают с наклонами.",
+            "kk": "Кодтар еңістерге сәйкес емес.",
+            "en": "The codes do not match the tilts."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "codeLag",
+          "max": 0.6
+        },
+        {
+          "type": "explain",
+          "minWords": 12
+        }
+      ],
+      "explain": {
+        "prompt": {
+          "ru": "Как программа узнаёт, как стоит хаб, и почему чтение одной оси не годится?",
+          "kk": "Бағдарлама хабтың қалай тұрғанын қалай біледі және неге бір осьті оқу жарамайды?",
+          "en": "How does the program find how the hub is mounted, and why is reading one axis not enough?"
+        },
+        "rubric": [
+          {
+            "ru": "Упомянут разгон при старте",
+            "kk": "Стартта үдеу айтылды",
+            "en": "Mentions the start push"
+          },
+          {
+            "ru": "Сказано, что при повороте хаба подъём виден в другом угле",
+            "kk": "Хаб бұрылғанда көтерілу басқа бұрышта көрінетіні айтылды",
+            "en": "Says the climb shows in another angle when the hub is turned"
+          }
+        ]
+      },
+      "hints": [
+        {
+          "ru": "Сначала узнай, где «вперёд»: сравни ax и ay в начале.",
+          "kk": "Алдымен «алға» қайда екенін біл: басында ax пен ay-ті салыстыр.",
+          "en": "First find “forward”: compare ax and ay at the start."
+        },
+        {
+          "ru": "turned = abs(ay) > abs(ax) после 250 мс.",
+          "kk": "250 мс-тан кейін turned = abs(ay) > abs(ax).",
+          "en": "turned = abs(ay) > abs(ax) after 250 ms."
+        },
+        {
+          "ru": "Если turned, поменяй местами pitch и roll.",
+          "kk": "Егер turned болса, pitch пен roll-ды орнымен ауыстыр.",
+          "en": "If turned, swap pitch and roll."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import motion_sensor, light_matrix, light\nimport color\nimport runloop\n\ndef state(turned):\n    yaw, pitch, roll = motion_sensor.tilt_angles()\n    forward = pitch\n    side = roll\n    if turned:\n        forward = roll\n        side = pitch\n    if forward > 30:\n        return 'U'\n    if forward < -30:\n        return 'D'\n    if abs(side) > 30:\n        return 'S'\n    return 'H'\n\nasync def main():\n    turned = False\n    await runloop.sleep_ms(250)\n    ax, ay, az = motion_sensor.acceleration()\n    turned = abs(ay) > abs(ax)\n    last = 'H'\n    while True:\n        s = state(turned)\n        if s != last:\n            await runloop.sleep_ms(300)\n            if state(turned) == s:\n                last = s\n                light_matrix.write(s)\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import motion_sensor, light_matrix, light\nimport color\nimport runloop\n\ndef state(turned):\n    yaw, pitch, roll = motion_sensor.tilt_angles()\n    forward = pitch\n    side = roll\n    if turned:\n        forward = roll\n        side = pitch\n    if forward > 30:\n        return 'U'\n    if forward < -30:\n        return 'D'\n    if abs(side) > 30:\n        return 'S'\n    return 'H'\n\nasync def main():\n    turned = False\n    await runloop.sleep_ms(250)\n    ax, ay, az = motion_sensor.acceleration()\n    turned = abs(ay) > abs(ax)\n    last = 'H'\n    while True:\n        s = state(turned)\n        if s != last:\n            await runloop.sleep_ms(300)\n            if state(turned) == s:\n                last = s\n                light_matrix.write(s)\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "explain": "При старте тележка разгоняется вперёд, программа смотрит, на какой оси ускорение больше. Если на Y, хаб повёрнут, и подъём читается в крене, а боковой наклон — в тангаже. Чтение одной оси ломается после перестановки хаба."
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import motion_sensor, light_matrix, light\nimport color\nimport runloop\n\ndef state(turned):\n    yaw, pitch, roll = motion_sensor.tilt_angles()\n    forward = pitch\n    side = roll\n    if turned:\n        forward = roll\n        side = pitch\n    if forward > 30:\n        return 'U'\n    if forward < -30:\n        return 'D'\n    if abs(side) > 30:\n        return 'S'\n    return 'H'\n\nasync def main():\n    turned = False\n    last = 'H'\n    while True:\n        s = state(turned)\n        if s != last:\n            await runloop.sleep_ms(300)\n            if state(turned) == s:\n                last = s\n                light_matrix.write(s)\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import motion_sensor, light_matrix, light\nimport color\nimport runloop\n\ndef state(turned):\n    yaw, pitch, roll = motion_sensor.tilt_angles()\n    forward = pitch\n    side = roll\n    if turned:\n        forward = roll\n        side = pitch\n    if forward > 30:\n        return 'U'\n    if forward < -30:\n        return 'D'\n    if abs(side) > 30:\n        return 'S'\n    return 'H'\n\nasync def main():\n    turned = False\n    last = 'H'\n    while True:\n        s = state(turned)\n        if s != last:\n            await runloop.sleep_ms(300)\n            if state(turned) == s:\n                last = s\n                light_matrix.write(s)\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Программа всегда читает тангаж и путается на повёрнутом хабе.",
+          "kk": "Бағдарлама әрқашан тангажды оқиды да, бұрылған хабта шатасады.",
+          "en": "The program always reads pitch and gets lost on the turned hub."
+        }
+      },
+      "skill": "gyro",
+      "predict": {
+        "label": {
+          "ru": "Через сколько секунд после события появится код?",
+          "kk": "Оқиғадан кейін код неше секундта шығады?",
+          "en": "How many seconds after the event will the code appear?"
+        },
+        "compare": "codeLag",
+        "unit": "s"
+      }
+    },
+    {
+      "id": "reflect",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Что ещё может сломать регистратор на настоящей тележке?",
+        "kk": "Нақты арбашада тіркеуішті тағы не бұзуы мүмкін?",
+        "en": "What else could break the logger on a real cart?"
+      },
+      "options": [
+        {
+          "ru": "хаб закреплён под углом",
+          "kk": "хаб бұрышпен бекітілген",
+          "en": "the hub fixed at an angle"
+        },
+        {
+          "ru": "цвет корпуса",
+          "kk": "корпус түсі",
+          "en": "the body colour"
+        },
+        {
+          "ru": "имя программы",
+          "kk": "бағдарлама аты",
+          "en": "the program’s name"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Наклонное крепление сдвигает ноль — его тоже нужно калибровать.",
+        "kk": "Еңіс бекіту нөлді жылжытады — оны да калибрлеу керек.",
+        "en": "A tilted mount shifts zero — that needs calibration too."
+      }
+    }
+  ]
+}

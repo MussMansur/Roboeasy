@@ -1,0 +1,379 @@
+{
+  "id": "wedo-w4-07",
+  "track": "wedo-lab-w4",
+  "unit": "wedo-lab-w4-experiment",
+  "minutes": 6,
+  "practiceMinutes": 12,
+  "skills": [
+    "sensor-motion",
+    "sequence"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Открыть лепестки по сигналу",
+    "kk": "Белгі бойынша күлтелерді ашу",
+    "en": "Open the petals on a signal"
+  },
+  "goal": {
+    "ru": "Цветок закрыт, пока насекомого нет, и открыт, когда оно садится.",
+    "kk": "Жәндік жоқта гүл жабық, ол қонғанда ашық.",
+    "en": "The flower stays shut until the insect comes and is open when it lands."
+  },
+  "summary": {
+    "ru": "Сначала «жди близко», потом мотор.",
+    "kk": "Алдымен «жақынды күт», сосын мотор.",
+    "en": "First “wait near”, then the motor."
+  },
+  "steps": [
+    {
+      "id": "signal",
+      "type": "theory",
+      "title": {
+        "ru": "По сигналу",
+        "kk": "Белгі бойынша",
+        "en": "On a signal"
+      },
+      "body": {
+        "ru": "Цветок не открывается сам по себе.\n\nБлок «**жди близко**» ждёт насекомое. Потом мотор раскрывает лепестки.\n\nПорядок важен!",
+        "kk": "Гүл өздігінен ашылмайды.\n\n«**Жақынды күт**» блогы жәндікті күтеді. Сосын мотор күлтелерді ашады.\n\nРеті маңызды!",
+        "en": "The flower does not open by itself.\n\nThe “**wait near**” block waits for the insect. Then the motor opens the petals.\n\nOrder matters!"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "on-signal",
+      "title": {
+        "ru": "Подожди пчелу",
+        "kk": "Араны күт",
+        "en": "Wait for the bee"
+      },
+      "task": {
+        "ru": "Цветок раскрывается сразу. Сделай, чтобы он ждал насекомое.",
+        "kk": "Гүл бірден ашылады. Жәндікті күтетіндей ет.",
+        "en": "The flower opens at once. Make it wait for the insect."
+      },
+      "scene": {
+        "kind": "garden",
+        "drive": "flower",
+        "program": true,
+        "flower": {
+          "open": 0
+        },
+        "insect": [
+          [
+            0,
+            20
+          ],
+          [
+            3,
+            20
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            6,
+            5
+          ],
+          [
+            6.5,
+            0
+          ],
+          [
+            7,
+            0
+          ]
+        ],
+        "duration": 7.5
+      },
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_on_for\",\"seconds\":1.6}]",
+        "palette": [
+          "motor_on_for",
+          "motor_on",
+          "motor_off",
+          "motor_power",
+          "motor_direction",
+          "wait",
+          "wait_motion",
+          "repeat",
+          "sound",
+          "light",
+          "display"
+        ]
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "openEarly",
+          "max": 10,
+          "fail": {
+            "ru": "Цветок открылся до насекомого.",
+            "kk": "Гүл жәндікке дейін ашылды.",
+            "en": "The flower opened before the insect came."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "touchedOpen",
+          "eq": true,
+          "fail": {
+            "ru": "Насекомое село на закрытый цветок.",
+            "kk": "Жәндік жабық гүлге қонды.",
+            "en": "The insect landed on a closed flower."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Добавь блок «жди близко».",
+          "kk": "«Жақынды күт» блогын қос.",
+          "en": "Add “wait near”."
+        },
+        {
+          "ru": "Поставь его в начало.",
+          "kk": "Оны басына қой.",
+          "en": "Put it first."
+        },
+        {
+          "ru": "Потом мотор на 1,6 с.",
+          "kk": "Сосын мотор 1,6 с.",
+          "en": "Then the motor for 1.6 s."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_on_for\",\"seconds\":1.6}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_on_for\",\"seconds\":1.6}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_on_for\",\"seconds\":1.6}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_on_for\",\"seconds\":1.6}]"
+          }
+        ],
+        "why": {
+          "ru": "Цветок раскрылся задолго до насекомого.",
+          "kk": "Гүл жәндіктен әлдеқайда бұрын ашылды.",
+          "en": "The flower opened long before the insect."
+        }
+      },
+      "skill": "sequence",
+      "predict": {
+        "label": {
+          "ru": "Насколько раскроется цветок до прилёта насекомого?",
+          "kk": "Жәндік келгенге дейін гүл қаншаға ашылады?",
+          "en": "How far will the flower open before the insect comes?"
+        },
+        "compare": "openEarly",
+        "unit": "deg"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "on-signal2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Быстрая и медленная пчела",
+        "kk": "Жылдам және баяу ара",
+        "en": "A fast and a slow bee"
+      },
+      "task": {
+        "ru": "Насекомое прилетает быстрее или медленнее.",
+        "kk": "Жәндік жылдамырақ немесе баяуырақ ұшып келеді.",
+        "en": "The insect comes faster or slower."
+      },
+      "scene": {
+        "kind": "garden",
+        "drive": "flower",
+        "program": true,
+        "flower": {
+          "open": 0
+        },
+        "insect": [
+          [
+            0,
+            20
+          ],
+          [
+            3,
+            20
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            6,
+            5
+          ],
+          [
+            6.5,
+            0
+          ],
+          [
+            7,
+            0
+          ]
+        ],
+        "duration": 8.5
+      },
+      "variants": [
+        {
+          "insect": [
+            [
+              0,
+              20
+            ],
+            [
+              1,
+              20
+            ],
+            [
+              2,
+              5
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              4.5,
+              0
+            ],
+            [
+              5,
+              0
+            ]
+          ]
+        },
+        {
+          "insect": [
+            [
+              0,
+              20
+            ],
+            [
+              4,
+              20
+            ],
+            [
+              5,
+              5
+            ],
+            [
+              7,
+              5
+            ],
+            [
+              7.5,
+              0
+            ],
+            [
+              8,
+              0
+            ]
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Быстрая",
+          "kk": "Жылдам",
+          "en": "Fast"
+        },
+        {
+          "ru": "Медленная",
+          "kk": "Баяу",
+          "en": "Slow"
+        }
+      ],
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_on_for\",\"seconds\":1.6}]",
+        "palette": [
+          "motor_on_for",
+          "motor_on",
+          "motor_off",
+          "motor_power",
+          "motor_direction",
+          "wait",
+          "wait_motion",
+          "repeat",
+          "sound",
+          "light",
+          "display"
+        ]
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "openEarly",
+          "max": 10
+        },
+        {
+          "type": "metric",
+          "metric": "touchedOpen",
+          "eq": true
+        }
+      ],
+      "hints": [
+        {
+          "ru": "«Жди» ждёт столько, сколько нужно.",
+          "kk": "«Күт» керегінше күтеді.",
+          "en": "“Wait” waits as long as needed."
+        },
+        {
+          "ru": "Одна программа на обе пчелы.",
+          "kk": "Екі араға бір бағдарлама.",
+          "en": "One program for both."
+        },
+        {
+          "ru": "«Жди близко» → мотор.",
+          "kk": "«Жақынды күт» → мотор.",
+          "en": "“Wait near” → motor."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_on_for\",\"seconds\":1.6}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_on_for\",\"seconds\":1.6}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_on_for\",\"seconds\":1.6}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_on_for\",\"seconds\":1.6}]"
+          }
+        ],
+        "why": {
+          "ru": "Без ожидания цветок открыт заранее.",
+          "kk": "Күтусіз гүл алдын ала ашық.",
+          "en": "Without waiting the flower is open too early."
+        }
+      },
+      "skill": "sensor-motion"
+    }
+  ]
+}

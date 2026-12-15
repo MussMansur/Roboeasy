@@ -1,0 +1,281 @@
+{
+  "id": "wedo-w6-06",
+  "track": "wedo-lab-w6",
+  "unit": "wedo-lab-w6-experiment",
+  "minutes": 5,
+  "practiceMinutes": 12,
+  "skills": [
+    "sensor-motion",
+    "sequence"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Выдать жетон по запросу",
+    "kk": "Сұрау бойынша жетон беру",
+    "en": "Dispense a token on request"
+  },
+  "goal": {
+    "ru": "Жетон выпадает, только когда поднесли руку.",
+    "kk": "Жетон тек қол апарғанда түседі.",
+    "en": "A token drops only when a hand comes."
+  },
+  "summary": {
+    "ru": "Блок «ждать движение рядом» перед мотором.",
+    "kk": "Мотордың алдында «жақын қозғалысты күту» блогы.",
+    "en": "The “wait for motion near” block before the motor."
+  },
+  "steps": [
+    {
+      "id": "request",
+      "type": "theory",
+      "title": {
+        "ru": "По запросу",
+        "kk": "Сұрау бойынша",
+        "en": "On request"
+      },
+      "body": {
+        "ru": "Сейчас жетон выпадает сразу — никто ещё не просил.\n\nПоставь **«ждать движение рядом»** перед мотором.\n\nТеперь раздатчик ждёт руку.",
+        "kk": "Қазір жетон бірден түседі — әлі ешкім сұраған жоқ.\n\nМотордың алдына **«жақын қозғалысты күт»** қой.\n\nЕнді таратқыш қолды күтеді.",
+        "en": "Now the token drops at once — nobody asked yet.\n\nPut **“wait for motion near”** before the motor.\n\nNow the dispenser waits for a hand."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "wait",
+      "title": {
+        "ru": "Подожди руку",
+        "kk": "Қолды күт",
+        "en": "Wait for the hand"
+      },
+      "task": {
+        "ru": "Жетон выпадает до того, как подошли. Подожди руку.",
+        "kk": "Жетон біреу келгенге дейін түседі. Қолды күт.",
+        "en": "The token drops before anyone comes. Wait for the hand."
+      },
+      "scene": {
+        "kind": "workshop",
+        "program": true,
+        "duration": 8,
+        "requests": [
+          {
+            "t": 2,
+            "hold": 1
+          }
+        ]
+      },
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"motor_on_for\",\"seconds\":1}]",
+        "palette": [
+          "motor_on_for",
+          "motor_on",
+          "motor_off",
+          "motor_power",
+          "motor_direction",
+          "wait",
+          "wait_motion",
+          "repeat",
+          "sound",
+          "light",
+          "display",
+          "display_add"
+        ]
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "strays",
+          "max": 0,
+          "fail": {
+            "ru": "Жетон без запроса.",
+            "kk": "Сұраусыз жетон.",
+            "en": "A token without a request."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "servedAll",
+          "eq": true
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Блок датчика движения.",
+          "kk": "Қозғалыс датчигі блогы.",
+          "en": "The motion sensor block."
+        },
+        {
+          "ru": "«Рядом».",
+          "kk": "«Жақын».",
+          "en": "“Near”."
+        },
+        {
+          "ru": "Перед мотором.",
+          "kk": "Мотордың алдында.",
+          "en": "Before the motor."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"motor_on_for\",\"seconds\":1}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"motor_on_for\",\"seconds\":1}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"motor_on_for\",\"seconds\":1}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"motor_on_for\",\"seconds\":1}]"
+          }
+        ],
+        "why": {
+          "ru": "Жетон выпал без руки.",
+          "kk": "Жетон қолсыз түсті.",
+          "en": "The token dropped with no hand."
+        }
+      },
+      "skill": "sensor-motion",
+      "predict": {
+        "label": {
+          "ru": "Сколько рук останется без жетона?",
+          "kk": "Неше қол жетонсыз қалады?",
+          "en": "How many hands will get no token?"
+        },
+        "compare": "missed"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "wait2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Пришли позже",
+        "kk": "Кешірек келді",
+        "en": "They came later"
+      },
+      "task": {
+        "ru": "Рука приходит в разное время.",
+        "kk": "Қол әр уақытта келеді.",
+        "en": "The hand comes at different times."
+      },
+      "scene": {
+        "kind": "workshop",
+        "program": true,
+        "duration": 8
+      },
+      "variants": [
+        {
+          "requests": [
+            {
+              "t": 1.5,
+              "hold": 1
+            }
+          ]
+        },
+        {
+          "requests": [
+            {
+              "t": 4.5,
+              "hold": 1
+            }
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Рано",
+          "kk": "Ерте",
+          "en": "Early"
+        },
+        {
+          "ru": "Поздно",
+          "kk": "Кеш",
+          "en": "Late"
+        }
+      ],
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"motor_on_for\",\"seconds\":1}]",
+        "palette": [
+          "motor_on_for",
+          "motor_on",
+          "motor_off",
+          "motor_power",
+          "motor_direction",
+          "wait",
+          "wait_motion",
+          "repeat",
+          "sound",
+          "light",
+          "display",
+          "display_add"
+        ]
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "strays",
+          "max": 0
+        },
+        {
+          "type": "metric",
+          "metric": "servedAll",
+          "eq": true
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Ждём руку, а не время.",
+          "kk": "Уақытты емес, қолды күтеміз.",
+          "en": "Wait for the hand, not time."
+        },
+        {
+          "ru": "«Рядом».",
+          "kk": "«Жақын».",
+          "en": "“Near”."
+        },
+        {
+          "ru": "Проверь оба.",
+          "kk": "Екеуін де тексер.",
+          "en": "Check both."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"motor_on_for\",\"seconds\":1}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"motor_on_for\",\"seconds\":1}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"wait\",\"seconds\":1.5},{\"op\":\"motor_on_for\",\"seconds\":1}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"wait\",\"seconds\":1.5},{\"op\":\"motor_on_for\",\"seconds\":1}]"
+          }
+        ],
+        "why": {
+          "ru": "Таймер угадал только раннюю руку.",
+          "kk": "Таймер тек ерте қолды тапты.",
+          "en": "The timer guessed only the early hand."
+        }
+      },
+      "skill": "sequence"
+    }
+  ]
+}

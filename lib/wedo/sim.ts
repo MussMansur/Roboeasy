@@ -246,6 +246,14 @@ export class WedoRunner {
           this.display = s.value
           this.emit({ t: this.t, kind: 'display', mode: s.kind, value: s.value })
           break
+        case 'display_add': {
+          // A screen with no number counts from 0 (like the WeDo 2.0 "add to display" block).
+          const now = Number(this.display)
+          const value = String((Number.isFinite(now) ? now : 0) + s.value)
+          this.display = value
+          this.emit({ t: this.t, kind: 'display', mode: 'number', value })
+          break
+        }
         case 'wait':
           yield* this.sleep(s.seconds)
           break

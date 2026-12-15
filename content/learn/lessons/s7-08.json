@@ -1,0 +1,354 @@
+{
+  "id": "s7-08",
+  "track": "spike-lab-s7",
+  "unit": "spike-lab-s7-experiment",
+  "minutes": 12,
+  "practiceMinutes": 15,
+  "skills": [
+    "mechanisms",
+    "sensor-force"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Сравнить мягкую и жёсткую накладку",
+    "kk": "Жұмсақ және қатты жастықшаны салыстыру",
+    "en": "Compare a soft and a hard pad"
+  },
+  "goal": {
+    "ru": "Губка подходит быстро и останавливается по касанию; пик силы на детали — не больше 3 Н.",
+    "kk": "Ерін тез жақындап, жанасу бойынша тоқтайды; бөлшектегі күш шыңы — 3 Н-нан аспайды.",
+    "en": "The jaw approaches fast and stops at contact; the peak force on the part is at most 3 N."
+  },
+  "summary": {
+    "ru": "Мягкая накладка последовательно с деталью снижает жёсткость: опоздание остановки даёт меньший удар.",
+    "kk": "Жұмсақ жастықша бөлшекпен тізбектей қатаңдықты азайтады: тоқтаудың кешігуі аз соққы береді.",
+    "en": "A soft pad in series lowers stiffness: a late stop gives a smaller hit."
+  },
+  "steps": [
+    {
+      "id": "pad-rule",
+      "type": "theory",
+      "title": {
+        "ru": "Мягкая прокладка",
+        "kk": "Жұмсақ төсем",
+        "en": "A soft pad"
+      },
+      "body": {
+        "ru": "Программа замечает касание с опозданием, и губка успевает дожать.\n\nДве пружины подряд: **1/k = 1/k_детали + 1/k_накладки**.\n\nПример: деталь 10 Н/мм, накладка 1,5 Н/мм → k = 1 / (0,1 + 0,67) = 1,3 Н/мм. Дожим 1 мм даст 1,3 Н вместо 10 Н.",
+        "kk": "Бағдарлама жанасуды кешігіп байқайды, ерін қысып үлгереді.\n\nҚатар екі серіппе: **1/k = 1/k_бөлшек + 1/k_жастықша**.\n\nМысал: бөлшек 10 Н/мм, жастықша 1,5 Н/мм → k = 1 / (0,1 + 0,67) = 1,3 Н/мм. 1 мм артық қысу 10 Н орнына 1,3 Н береді.",
+        "en": "The program notices contact late, and the jaw keeps pressing.\n\nTwo springs in a row: **1/k = 1/k_part + 1/k_pad**.\n\nExample: part 10 N/mm, pad 1.5 N/mm → k = 1 / (0.1 + 0.67) = 1.3 N/mm. 1 mm of over-travel gives 1.3 N instead of 10 N."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "pad",
+      "title": {
+        "ru": "Выбери накладку",
+        "kk": "Жастықшаны таңда",
+        "en": "Choose the pad"
+      },
+      "task": {
+        "ru": "Губка едет быстро и проверяет касание раз в 50 мс. Подбери накладку: пик силы на детали ≤ 3 Н. Испытай обе.",
+        "kk": "Ерін тез жүріп, жанасуды 50 мс сайын тексереді. Жастықшаны таңда: бөлшектегі күш шыңы ≤ 3 Н. Екеуін де сына.",
+        "en": "The jaw moves fast and checks contact every 50 ms. Choose the pad: peak force on the part ≤ 3 N. Test both."
+      },
+      "scene": {
+        "kind": "grip",
+        "mode": "drive",
+        "duration": 3,
+        "gap": 4,
+        "k": 10
+      },
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 400)\n    while not force_sensor.pressed(port.B):\n        await runloop.sleep_ms(50)\n    motor.stop(port.A)\n\nrunloop.run(main())\n"
+      },
+      "controls": [
+        {
+          "key": "pad",
+          "kind": "select",
+          "label": {
+            "ru": "Накладка",
+            "kk": "Жастықша",
+            "en": "Pad"
+          },
+          "options": [
+            {
+              "value": "hard",
+              "label": {
+                "ru": "жёсткая",
+                "kk": "қатты",
+                "en": "hard"
+              }
+            },
+            {
+              "value": "soft",
+              "label": {
+                "ru": "мягкая",
+                "kk": "жұмсақ",
+                "en": "soft"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "pad": "hard"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "peakN",
+          "max": 3,
+          "fail": {
+            "ru": "Пик силы больше 3 Н.",
+            "kk": "Күш шыңы 3 Н-нан көп.",
+            "en": "The peak is over 3 N."
+          }
+        },
+        {
+          "type": "runs",
+          "key": "pad",
+          "min": 2
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Смотри «Пик на детали».",
+          "kk": "«Бөлшектегі шыңға» қара.",
+          "en": "Look at “Peak on the part”."
+        },
+        {
+          "ru": "С жёсткой — удар.",
+          "kk": "Қаттымен — соққы.",
+          "en": "Hard gives a hit."
+        },
+        {
+          "ru": "Поставь мягкую.",
+          "kk": "Жұмсақты қой.",
+          "en": "Use the soft one."
+        }
+      ],
+      "reference": {
+        "config": {
+          "pad": "soft",
+          "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 400)\n    while not force_sensor.pressed(port.B):\n        await runloop.sleep_ms(50)\n    motor.stop(port.A)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "pad": "hard",
+            "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 400)\n    while not force_sensor.pressed(port.B):\n        await runloop.sleep_ms(50)\n    motor.stop(port.A)\n\nrunloop.run(main())\n"
+          },
+          {
+            "pad": "soft",
+            "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 400)\n    while not force_sensor.pressed(port.B):\n        await runloop.sleep_ms(50)\n    motor.stop(port.A)\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "pad": "hard",
+          "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 400)\n    while not force_sensor.pressed(port.B):\n        await runloop.sleep_ms(50)\n    motor.stop(port.A)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "pad": "soft",
+            "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 400)\n    while not force_sensor.pressed(port.B):\n        await runloop.sleep_ms(50)\n    motor.stop(port.A)\n\nrunloop.run(main())\n"
+          },
+          {
+            "pad": "hard",
+            "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 400)\n    while not force_sensor.pressed(port.B):\n        await runloop.sleep_ms(50)\n    motor.stop(port.A)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "С жёсткой накладкой опоздание даёт пик больше 3 Н.",
+          "kk": "Қатты жастықшамен кешігу 3 Н-нан көп шың береді.",
+          "en": "With the hard pad the delay gives a peak over 3 N."
+        }
+      },
+      "skill": "mechanisms",
+      "predict": {
+        "label": {
+          "ru": "Пик силы с жёсткой накладкой",
+          "kk": "Қатты төсеммен күштің ең үлкен мәні",
+          "en": "Peak force with the hard pad"
+        },
+        "compare": "peakN",
+        "unit": "N"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "pad2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Другие детали",
+        "kk": "Басқа бөлшектер",
+        "en": "Other parts"
+      },
+      "task": {
+        "ru": "Та же цель для двух деталей разной жёсткости.",
+        "kk": "Қатаңдығы әртүрлі екі бөлшекке сол мақсат.",
+        "en": "The same goal for two parts of different stiffness."
+      },
+      "scene": {
+        "kind": "grip",
+        "mode": "drive",
+        "duration": 3,
+        "gap": 4
+      },
+      "variants": [
+        {
+          "k": 6
+        },
+        {
+          "k": 20
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Деталь 6 Н/мм",
+          "kk": "Бөлшек 6 Н/мм",
+          "en": "Part 6 N/mm"
+        },
+        {
+          "ru": "Деталь 20 Н/мм",
+          "kk": "Бөлшек 20 Н/мм",
+          "en": "Part 20 N/mm"
+        }
+      ],
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 400)\n    while not force_sensor.pressed(port.B):\n        await runloop.sleep_ms(50)\n    motor.stop(port.A)\n\nrunloop.run(main())\n"
+      },
+      "controls": [
+        {
+          "key": "pad",
+          "kind": "select",
+          "label": {
+            "ru": "Накладка",
+            "kk": "Жастықша",
+            "en": "Pad"
+          },
+          "options": [
+            {
+              "value": "hard",
+              "label": {
+                "ru": "жёсткая",
+                "kk": "қатты",
+                "en": "hard"
+              }
+            },
+            {
+              "value": "soft",
+              "label": {
+                "ru": "мягкая",
+                "kk": "жұмсақ",
+                "en": "soft"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "pad": "hard"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "peakN",
+          "max": 3
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Обе детали жёсткие.",
+          "kk": "Екі бөлшек те қатты.",
+          "en": "Both parts are stiff."
+        },
+        {
+          "ru": "Накладка смягчает обе.",
+          "kk": "Жастықша екеуін де жұмсартады.",
+          "en": "The pad softens both."
+        },
+        {
+          "ru": "Мягкая.",
+          "kk": "Жұмсақ.",
+          "en": "Soft."
+        }
+      ],
+      "reference": {
+        "config": {
+          "pad": "soft",
+          "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 400)\n    while not force_sensor.pressed(port.B):\n        await runloop.sleep_ms(50)\n    motor.stop(port.A)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "pad": "soft",
+            "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 400)\n    while not force_sensor.pressed(port.B):\n        await runloop.sleep_ms(50)\n    motor.stop(port.A)\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "pad": "hard",
+          "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 400)\n    while not force_sensor.pressed(port.B):\n        await runloop.sleep_ms(50)\n    motor.stop(port.A)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "pad": "hard",
+            "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 400)\n    while not force_sensor.pressed(port.B):\n        await runloop.sleep_ms(50)\n    motor.stop(port.A)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Жёсткая накладка: пик больше 3 Н.",
+          "kk": "Қатты жастықша: шың 3 Н-нан көп.",
+          "en": "Hard pad: the peak is over 3 N."
+        }
+      },
+      "skill": "mechanisms"
+    },
+    {
+      "id": "mini-test",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Мини-тест: деталь 10 Н/мм, накладка 10 Н/мм. Общая жёсткость?",
+        "kk": "Шағын тест: бөлшек 10 Н/мм, жастықша 10 Н/мм. Жалпы қатаңдық?",
+        "en": "Mini-test: part 10 N/mm, pad 10 N/mm. Total stiffness?"
+      },
+      "options": [
+        {
+          "ru": "5 Н/мм",
+          "kk": "5 Н/мм",
+          "en": "5 N/mm"
+        },
+        {
+          "ru": "20 Н/мм",
+          "kk": "20 Н/мм",
+          "en": "20 N/mm"
+        },
+        {
+          "ru": "10 Н/мм",
+          "kk": "10 Н/мм",
+          "en": "10 N/mm"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "1/k = 0,1 + 0,1 = 0,2 → k = 5.",
+        "kk": "1/k = 0,1 + 0,1 = 0,2 → k = 5.",
+        "en": "1/k = 0.1 + 0.1 = 0.2 → k = 5."
+      },
+      "skill": "mechanisms"
+    }
+  ]
+}

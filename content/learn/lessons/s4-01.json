@@ -1,0 +1,303 @@
+{
+  "id": "s4-01",
+  "track": "spike-lab-s4",
+  "unit": "spike-lab-s4-explore",
+  "minutes": 12,
+  "practiceMinutes": 14,
+  "skills": [
+    "robot-basics",
+    "calibration"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Повернуть вал рукой и снять показания",
+    "kk": "Білікті қолмен бұрап, көрсеткішті алу",
+    "en": "Turn the shaft by hand and read it"
+  },
+  "goal": {
+    "ru": "По показаниям энкодера назвать, на сколько градусов рука повернула вал, с точностью 3° в трёх опытах.",
+    "kk": "Энкодер көрсеткіші бойынша қолдың білікті неше градусқа бұрағанын үш тәжірибеде 3° дәлдікпен атау.",
+    "en": "From the encoder, say how many degrees the hand turned the shaft, within 3° in three runs."
+  },
+  "summary": {
+    "ru": "Энкодер считает и ручной поворот: относительный угол = накопленные градусы со старта программы.",
+    "kk": "Энкодер қолмен бұруды да санайды: салыстырмалы бұрыш = бағдарлама басталғаннан жинақталған градустар.",
+    "en": "The encoder counts hand turns too: the relative angle is the degrees accumulated since the program started."
+  },
+  "steps": [
+    {
+      "id": "encoder",
+      "type": "theory",
+      "title": {
+        "ru": "Мотор умеет считать",
+        "kk": "Мотор санай алады",
+        "en": "A motor can count"
+      },
+      "body": {
+        "ru": "Внутри мотора SPIKE — **энкодер**: он считает, на сколько градусов повернулся вал, даже когда вал крутят рукой.\n\n`motor.relative_position(port.A)` — накопленный угол в градусах с начала программы (может быть 750 или −400).\n\nПример: вал повернули на 2 полных оборота и ещё на 30°. Относительный угол: 2 · 360 + 30 = 750°.",
+        "kk": "SPIKE моторының ішінде — **энкодер**: ол білік қолмен бұралса да, неше градусқа бұрылғанын санайды.\n\n`motor.relative_position(port.A)` — бағдарлама басынан жинақталған бұрыш, градуспен (750 немесе −400 болуы мүмкін).\n\nМысал: білікті 2 толық айналымға және тағы 30°-қа бұрады. Салыстырмалы бұрыш: 2 · 360 + 30 = 750°.",
+        "en": "Inside a SPIKE motor is an **encoder**: it counts how many degrees the shaft turned, even when a hand turns it.\n\n`motor.relative_position(port.A)` is the accumulated angle in degrees since the program started (it can be 750 or −400).\n\nExample: the shaft turned 2 full turns plus 30°. Relative angle: 2 · 360 + 30 = 750°."
+      }
+    },
+    {
+      "id": "predict",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Прогноз: вал повернули рукой на полтора оборота назад. Относительный угол будет…",
+        "kk": "Болжам: білікті қолмен бір жарым айналым артқа бұрады. Салыстырмалы бұрыш…",
+        "en": "Prediction: a hand turned the shaft one and a half turns backwards. The relative angle will be…"
+      },
+      "options": [
+        {
+          "ru": "−540",
+          "kk": "−540",
+          "en": "−540"
+        },
+        {
+          "ru": "180",
+          "kk": "180",
+          "en": "180"
+        },
+        {
+          "ru": "540",
+          "kk": "540",
+          "en": "540"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "1,5 · 360 = 540, назад — минус.",
+        "kk": "1,5 · 360 = 540, артқа — минус.",
+        "en": "1.5 · 360 = 540, backwards is minus."
+      },
+      "skill": "calibration"
+    },
+    {
+      "type": "lab",
+      "id": "hand",
+      "mode": "explore",
+      "title": {
+        "ru": "Рука на валу",
+        "kk": "Біліктегі қол",
+        "en": "A hand on the shaft"
+      },
+      "task": {
+        "ru": "Программа показывает относительный угол на экране. Запусти и запиши, на сколько градусов рука повернула вал.",
+        "kk": "Бағдарлама экранда салыстырмалы бұрышты көрсетеді. Іске қос және қол білікті неше градусқа бұрағанын жаз.",
+        "en": "The program shows the relative angle on the screen. Run it and write how many degrees the hand turned the shaft."
+      },
+      "scene": {
+        "kind": "stand",
+        "duration": 3,
+        "start": 120,
+        "hand": [
+          {
+            "d": 2,
+            "by": 250
+          }
+        ]
+      },
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    while True:\n        light_matrix.write(str(motor.relative_position(port.A)))\n        await runloop.sleep_ms(200)\n\nrunloop.run(main())\n"
+      },
+      "answers": [
+        {
+          "key": "deg",
+          "kind": "number",
+          "label": {
+            "ru": "Поворот",
+            "kk": "Бұрылыс",
+            "en": "Turn"
+          },
+          "unit": "deg"
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "deg",
+          "truth": "handTurn",
+          "tol": 3
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Смотри на экран хаба в конце опыта.",
+          "kk": "Тәжірибе соңында хаб экранына қара.",
+          "en": "Look at the hub screen at the end."
+        },
+        {
+          "ru": "Стрелка на циферблате показывает абсолютный угол — это другое.",
+          "kk": "Циферблаттағы тілше абсолютті бұрышты көрсетеді — бұл басқа.",
+          "en": "The dial pointer shows the absolute angle — that is different."
+        },
+        {
+          "ru": "Нужно число с экрана, а не со шкалы.",
+          "kk": "Шкаладан емес, экраннан сан керек.",
+          "en": "You need the number from the screen, not the dial."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    while True:\n        light_matrix.write(str(motor.relative_position(port.A)))\n        await runloop.sleep_ms(200)\n\nrunloop.run(main())\n"
+        },
+        "answers": {
+          "0:deg": 250
+        },
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    while True:\n        light_matrix.write(str(motor.relative_position(port.A)))\n        await runloop.sleep_ms(200)\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    while True:\n        light_matrix.write(str(motor.relative_position(port.A)))\n        await runloop.sleep_ms(200)\n\nrunloop.run(main())\n"
+        },
+        "answers": {
+          "0:deg": 10
+        },
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    while True:\n        light_matrix.write(str(motor.relative_position(port.A)))\n        await runloop.sleep_ms(200)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Записан абсолютный угол со шкалы — он «забыл» целый оборот.",
+          "kk": "Шкаладан абсолютті бұрыш жазылған — ол бүтін айналымды «ұмытты».",
+          "en": "The absolute dial angle was written — it “forgot” a full turn."
+        }
+      },
+      "skill": "calibration"
+    },
+    {
+      "type": "lab",
+      "id": "hands",
+      "mode": "transfer",
+      "title": {
+        "ru": "Назад и далеко вперёд",
+        "kk": "Артқа және алысқа алға",
+        "en": "Back and far forward"
+      },
+      "task": {
+        "ru": "В двух опытах рука крутит по-разному. Запиши поворот в каждом.",
+        "kk": "Екі тәжірибеде қол әртүрлі бұрайды. Әрқайсысындағы бұрылысты жаз.",
+        "en": "The hand turns differently in two runs. Write each turn."
+      },
+      "scene": {
+        "kind": "stand",
+        "duration": 3.5,
+        "start": 120
+      },
+      "variants": [
+        {
+          "hand": [
+            {
+              "d": 2.5,
+              "by": -140
+            }
+          ]
+        },
+        {
+          "hand": [
+            {
+              "d": 3,
+              "by": 400
+            }
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Опыт 1",
+          "kk": "1-тәжірибе",
+          "en": "Run 1"
+        },
+        {
+          "ru": "Опыт 2",
+          "kk": "2-тәжірибе",
+          "en": "Run 2"
+        }
+      ],
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    while True:\n        light_matrix.write(str(motor.relative_position(port.A)))\n        await runloop.sleep_ms(200)\n\nrunloop.run(main())\n"
+      },
+      "answers": [
+        {
+          "key": "deg",
+          "kind": "number",
+          "label": {
+            "ru": "Поворот",
+            "kk": "Бұрылыс",
+            "en": "Turn"
+          },
+          "unit": "deg"
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "deg",
+          "truth": "handTurn",
+          "tol": 3
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Знак важен.",
+          "kk": "Таңба маңызды.",
+          "en": "The sign matters."
+        },
+        {
+          "ru": "Во втором опыте больше оборота.",
+          "kk": "Екінші тәжірибеде айналымнан көп.",
+          "en": "Run two is more than a turn."
+        },
+        {
+          "ru": "Бери число с экрана.",
+          "kk": "Санды экраннан ал.",
+          "en": "Take the number from the screen."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    while True:\n        light_matrix.write(str(motor.relative_position(port.A)))\n        await runloop.sleep_ms(200)\n\nrunloop.run(main())\n"
+        },
+        "answers": {
+          "0:deg": -140,
+          "1:deg": 400
+        },
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    while True:\n        light_matrix.write(str(motor.relative_position(port.A)))\n        await runloop.sleep_ms(200)\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    while True:\n        light_matrix.write(str(motor.relative_position(port.A)))\n        await runloop.sleep_ms(200)\n\nrunloop.run(main())\n"
+        },
+        "answers": {
+          "0:deg": -20,
+          "1:deg": 160
+        },
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    while True:\n        light_matrix.write(str(motor.relative_position(port.A)))\n        await runloop.sleep_ms(200)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Взят абсолютный угол вместо накопленного.",
+          "kk": "Жинақталған орнына абсолютті бұрыш алынған.",
+          "en": "The absolute angle was taken instead of the accumulated one."
+        }
+      },
+      "skill": "calibration"
+    }
+  ]
+}

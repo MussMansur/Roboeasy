@@ -1,0 +1,308 @@
+{
+  "id": "s2-07",
+  "track": "spike-lab-s2",
+  "unit": "spike-lab-s2-experiment",
+  "minutes": 12,
+  "practiceMinutes": 16,
+  "skills": [
+    "gyro",
+    "calibration"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Начало подъёма",
+    "kk": "Көтерілудің басы",
+    "en": "Where the climb begins"
+  },
+  "goal": {
+    "ru": "Отметить на записи момент начала подъёма с точностью до 0,1 с и не принять толчок за подъём.",
+    "kk": "Жазбада көтерілудің басталу сәтін 0,1 с дәлдікпен белгілеп, түртуді көтерілу деп қабылдамау.",
+    "en": "Mark when the climb begins to within 0.1 s and not mistake a push for the climb."
+  },
+  "summary": {
+    "ru": "Начало — где график впервые и надолго уходит от нуля. Короткий всплеск, вернувшийся к нулю, — толчок.",
+    "kk": "Басы — график алғаш рет және ұзаққа нөлден кететін жер. Нөлге қайтқан қысқа секіріс — түрту.",
+    "en": "The start is where the graph first leaves zero for good. A short spike back to zero is a push."
+  },
+  "steps": [
+    {
+      "id": "where",
+      "type": "theory",
+      "title": {
+        "ru": "Где началось?",
+        "kk": "Қай жерде басталды?",
+        "en": "Where did it start?"
+      },
+      "body": {
+        "ru": "Регистратор должен записать **время въезда** на склон, а не время, когда тележка уже наверху.\n\nИщи точку, где тангаж начинает расти и больше не возвращается к нулю. Шум ±0,2° — не начало.\n\nДопуск: **0,1 с** — пять отсчётов по 20 мс.",
+        "kk": "Тіркеуіш арбаша жоғарыда болған уақытты емес, еңіске **кіру уақытын** жазуы керек.\n\nТангаж өсе бастайтын және нөлге қайтпайтын нүктені ізде. ±0,2° шу — бастама емес.\n\nРұқсат: **0,1 с** — 20 мс-тан бес санақ.",
+        "en": "The logger must record the **time of entering** the slope, not when the cart is already up.\n\nFind the point where pitch starts rising and never returns to zero. ±0.2° noise is not the start.\n\nTolerance: **0.1 s** — five samples of 20 ms."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "start",
+      "title": {
+        "ru": "Отметь въезд",
+        "kk": "Кіруді белгіле",
+        "en": "Mark the entry"
+      },
+      "task": {
+        "ru": "Поставь метку «начало подъёма» на графике тангажа.",
+        "kk": "Тангаж графигіне «көтерілудің басы» белгісін қой.",
+        "en": "Put the “climb starts” mark on the pitch graph."
+      },
+      "scene": {
+        "kind": "imu",
+        "script": [
+          {
+            "d": 1.3
+          },
+          {
+            "d": 1.2,
+            "pitch": "slope"
+          },
+          {
+            "d": 1.5
+          }
+        ],
+        "show": [
+          "pitch"
+        ],
+        "noise": {
+          "rate": 0.5
+        }
+      },
+      "answers": [
+        {
+          "key": "m",
+          "kind": "marks",
+          "label": {
+            "ru": "Метки",
+            "kk": "Белгілер",
+            "en": "Marks"
+          },
+          "marks": [
+            {
+              "id": "start",
+              "label": {
+                "ru": "начало подъёма",
+                "kk": "көтерілудің басы",
+                "en": "climb starts"
+              }
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "type": "marks",
+          "key": "m",
+          "truth": "rampStartArr",
+          "tol": 0.1
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Увеличь график около места, где он пошёл вверх.",
+          "kk": "Жоғары кеткен жердің маңында графикті үлкейт.",
+          "en": "Zoom in where the graph goes up."
+        },
+        {
+          "ru": "Не ставь метку там, где подъём уже заметен глазом издалека.",
+          "kk": "Көтерілу алыстан көрінетін жерге белгі қойма.",
+          "en": "Do not mark where the climb is already obvious."
+        },
+        {
+          "ru": "Начало около 1,3 с.",
+          "kk": "Басы шамамен 1,3 с.",
+          "en": "The start is near 1.3 s."
+        }
+      ],
+      "reference": {
+        "config": {},
+        "answers": {
+          "0:m": [
+            1.47
+          ]
+        },
+        "history": [
+          {}
+        ]
+      },
+      "wrong": {
+        "config": {},
+        "answers": {
+          "0:m": [
+            1.9
+          ]
+        },
+        "history": [
+          {}
+        ],
+        "why": {
+          "ru": "Отмечена середина подъёма, а не начало.",
+          "kk": "Басы емес, көтерілудің ортасы белгіленген.",
+          "en": "The middle of the climb was marked, not its start."
+        }
+      },
+      "skill": "calibration"
+    },
+    {
+      "type": "lab",
+      "id": "start-push",
+      "mode": "transfer",
+      "title": {
+        "ru": "Толчок перед склоном",
+        "kk": "Еңіс алдындағы түрту",
+        "en": "A push before the slope"
+      },
+      "task": {
+        "ru": "Перед склоном тележку толкнули. Отметь настоящее начало подъёма.",
+        "kk": "Еңіс алдында арбашаны түртті. Көтерілудің нақты басын белгіле.",
+        "en": "The cart was pushed before the slope. Mark the real start of the climb."
+      },
+      "scene": {
+        "kind": "imu",
+        "script": [
+          {
+            "d": 2
+          },
+          {
+            "d": 1.2,
+            "pitch": "slope"
+          },
+          {
+            "d": 1.2
+          }
+        ],
+        "show": [
+          "pitch"
+        ],
+        "bumps": [
+          {
+            "t": 0.7,
+            "d": 0.2,
+            "amp": 5
+          }
+        ]
+      },
+      "variants": [
+        {},
+        {
+          "script": [
+            {
+              "d": 2.6
+            },
+            {
+              "d": 1,
+              "pitch": "slope"
+            },
+            {
+              "d": 1.2
+            }
+          ],
+          "bumps": [
+            {
+              "t": 1.2,
+              "d": 0.15,
+              "amp": 6
+            }
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Запись 1",
+          "kk": "1-жазба",
+          "en": "Record 1"
+        },
+        {
+          "ru": "Запись 2",
+          "kk": "2-жазба",
+          "en": "Record 2"
+        }
+      ],
+      "answers": [
+        {
+          "key": "m",
+          "kind": "marks",
+          "label": {
+            "ru": "Метки",
+            "kk": "Белгілер",
+            "en": "Marks"
+          },
+          "marks": [
+            {
+              "id": "start",
+              "label": {
+                "ru": "начало подъёма",
+                "kk": "көтерілудің басы",
+                "en": "climb starts"
+              }
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "type": "marks",
+          "key": "m",
+          "truth": "rampStartArr",
+          "tol": 0.1
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Толчок короткий и возвращается к нулю.",
+          "kk": "Түрту қысқа және нөлге қайтады.",
+          "en": "A push is short and returns to zero."
+        },
+        {
+          "ru": "Подъём держится, пока тележка на склоне.",
+          "kk": "Арбаша еңісте болғанша көтерілу сақталады.",
+          "en": "The climb stays while the cart is on the slope."
+        },
+        {
+          "ru": "В записи 2 подъём начинается около 2,6 с.",
+          "kk": "2-жазбада көтерілу шамамен 2,6 с басталады.",
+          "en": "In record 2 the climb starts near 2.6 s."
+        }
+      ],
+      "reference": {
+        "config": {},
+        "answers": {
+          "0:m": [
+            2.17
+          ],
+          "1:m": [
+            2.74
+          ]
+        },
+        "history": [
+          {}
+        ]
+      },
+      "wrong": {
+        "config": {},
+        "answers": {
+          "0:m": [
+            0.7
+          ],
+          "1:m": [
+            0.7
+          ]
+        },
+        "history": [
+          {}
+        ],
+        "why": {
+          "ru": "Толчок принят за начало подъёма.",
+          "kk": "Түрту көтерілудің басы деп қабылданған.",
+          "en": "The push was taken for the climb start."
+        }
+      },
+      "skill": "gyro"
+    }
+  ]
+}

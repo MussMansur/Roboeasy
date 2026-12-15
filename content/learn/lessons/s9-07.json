@@ -1,0 +1,286 @@
+{
+  "id": "s9-07",
+  "track": "spike-lab-s9",
+  "unit": "spike-lab-s9-experiment",
+  "minutes": 13,
+  "practiceMinutes": 15,
+  "skills": [
+    "python",
+    "variables"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Управлять общим мотором из одного места",
+    "kk": "Ортақ моторды бір жерден басқару",
+    "en": "Drive a shared motor from one place"
+  },
+  "goal": {
+    "ru": "Мотором командует только одна задача: конфликтов 0, остановка ≤ 60 мс, без столкновения.",
+    "kk": "Моторды тек бір тапсырма басқарады: қақтығыс 0, тоқтау ≤ 60 мс, соқтығыссыз.",
+    "en": "Only one task commands the motor: 0 conflicts, stop ≤ 60 ms, no crash."
+  },
+  "summary": {
+    "ru": "Другие задачи не командуют мотору, а ставят флаг (stop_req); хозяин мотора читает флаг.",
+    "kk": "Басқа тапсырмалар моторға команда бермейді, жалауша қояды (stop_req); мотор иесі жалаушаны оқиды.",
+    "en": "Other tasks do not command the motor; they set a flag (stop_req) that the motor’s owner reads."
+  },
+  "steps": [
+    {
+      "id": "owner-rule",
+      "type": "theory",
+      "title": {
+        "ru": "Один хозяин",
+        "kk": "Бір ие",
+        "en": "One owner"
+      },
+      "body": {
+        "ru": "Две задачи шлют мотору противоположные команды: safety() — «стоп», drive() через 50 мс — «вперёд». Мотор дёргается, робот врезается.\n\n**Правило**: у мотора один хозяин. Остальные пишут в общую переменную: `stop_req = True`.\n\nДля записи в глобальную переменную внутри функции нужно `global stop_req`.",
+        "kk": "Екі тапсырма моторға қарама-қарсы команда жібереді: safety() — «тоқта», drive() 50 мс-тен кейін — «алға». Мотор дірілдеп, робот соғылады.\n\n**Ереже**: моторда бір ие. Басқалары ортақ айнымалыға жазады: `stop_req = True`.\n\nФункция ішінде ғаламдық айнымалыға жазу үшін `global stop_req` керек.",
+        "en": "Two tasks send the motor opposite commands: safety() says “stop”, drive() 50 ms later says “forward”. The motor jerks and the robot crashes.\n\n**Rule**: a motor has one owner. Others write a shared variable: `stop_req = True`.\n\nTo write a global inside a function you need `global stop_req`."
+      }
+    },
+    {
+      "id": "predict",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Прогноз: safety() глушит мотор, drive() каждые 50 мс включает. Итог?",
+        "kk": "Болжам: safety() моторды сөндіреді, drive() әр 50 мс қосады. Нәтиже?",
+        "en": "Prediction: safety() stops the motor, drive() turns it on every 50 ms. Result?"
+      },
+      "options": [
+        {
+          "ru": "робот дёргается и едет дальше",
+          "kk": "робот дірілдеп, ары жүреді",
+          "en": "the robot jerks and keeps going"
+        },
+        {
+          "ru": "робот стоит",
+          "kk": "робот тұрады",
+          "en": "the robot stands"
+        },
+        {
+          "ru": "ошибка Python",
+          "kk": "Python қатесі",
+          "en": "a Python error"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Побеждает последняя команда.",
+        "kk": "Соңғы команда жеңеді.",
+        "en": "The last command wins."
+      },
+      "skill": "variables"
+    },
+    {
+      "type": "lab",
+      "id": "owner",
+      "title": {
+        "ru": "Флаг вместо команды",
+        "kk": "Команда орнына жалауша",
+        "en": "A flag instead of a command"
+      },
+      "task": {
+        "ru": "Две задачи спорят за мотор. Сделай одного хозяина и флаг stop_req.",
+        "kk": "Екі тапсырма мотор үшін таласады. Бір ие және stop_req жалаушасын жаса.",
+        "en": "Two tasks fight over the motor. Make one owner and a stop_req flag."
+      },
+      "scene": {
+        "kind": "tasks",
+        "obstacle": {
+          "x": 900
+        },
+        "duration": 7
+      },
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport motor_pair\nimport distance_sensor\nimport runloop\nimport time\n\nmotor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n\ndef read():\n    return distance_sensor.distance(port.D)\n\ndef decide(d):\n    if d >= 0 and d <= 200:\n        return \"STOP\"\n    return \"GO\"\n\nasync def drive():\n    while True:\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n        await runloop.sleep_ms(50)\n\nasync def safety():\n    while True:\n        if decide(read()) == \"STOP\":\n            motor_pair.stop(motor_pair.PAIR_1)\n        await runloop.sleep_ms(20)\n\nrunloop.run(drive(), safety())\n"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "fights",
+          "max": 0,
+          "fail": {
+            "ru": "Задачи спорят за мотор.",
+            "kk": "Тапсырмалар мотор үшін таласады.",
+            "en": "Tasks fight over the motor."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "crashed",
+          "eq": false
+        },
+        {
+          "type": "metric",
+          "metric": "stopDelay",
+          "min": 0,
+          "max": 60
+        }
+      ],
+      "hints": [
+        {
+          "ru": "safety() не трогает мотор.",
+          "kk": "safety() моторға тимейді.",
+          "en": "safety() does not touch the motor."
+        },
+        {
+          "ru": "stop_req = True в safety().",
+          "kk": "safety()-де stop_req = True.",
+          "en": "stop_req = True in safety()."
+        },
+        {
+          "ru": "drive(): if stop_req: stop.",
+          "kk": "drive(): if stop_req: тоқта.",
+          "en": "drive(): if stop_req: stop."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor_pair\nimport distance_sensor\nimport runloop\nimport time\n\nmotor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n\ndef read():\n    return distance_sensor.distance(port.D)\n\ndef decide(d):\n    if d >= 0 and d <= 200:\n        return \"STOP\"\n    return \"GO\"\n\nstop_req = False\n\nasync def drive():\n    while True:\n        if stop_req:\n            motor_pair.stop(motor_pair.PAIR_1)\n        else:\n            motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n        await runloop.sleep_ms(20)\n\nasync def safety():\n    global stop_req\n    while True:\n        if decide(read()) == \"STOP\":\n            stop_req = True\n        await runloop.sleep_ms(20)\n\nrunloop.run(drive(), safety())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor_pair\nimport distance_sensor\nimport runloop\nimport time\n\nmotor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n\ndef read():\n    return distance_sensor.distance(port.D)\n\ndef decide(d):\n    if d >= 0 and d <= 200:\n        return \"STOP\"\n    return \"GO\"\n\nstop_req = False\n\nasync def drive():\n    while True:\n        if stop_req:\n            motor_pair.stop(motor_pair.PAIR_1)\n        else:\n            motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n        await runloop.sleep_ms(20)\n\nasync def safety():\n    global stop_req\n    while True:\n        if decide(read()) == \"STOP\":\n            stop_req = True\n        await runloop.sleep_ms(20)\n\nrunloop.run(drive(), safety())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor_pair\nimport distance_sensor\nimport runloop\nimport time\n\nmotor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n\ndef read():\n    return distance_sensor.distance(port.D)\n\ndef decide(d):\n    if d >= 0 and d <= 200:\n        return \"STOP\"\n    return \"GO\"\n\nasync def drive():\n    while True:\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n        await runloop.sleep_ms(50)\n\nasync def safety():\n    while True:\n        if decide(read()) == \"STOP\":\n            motor_pair.stop(motor_pair.PAIR_1)\n        await runloop.sleep_ms(20)\n\nrunloop.run(drive(), safety())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor_pair\nimport distance_sensor\nimport runloop\nimport time\n\nmotor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n\ndef read():\n    return distance_sensor.distance(port.D)\n\ndef decide(d):\n    if d >= 0 and d <= 200:\n        return \"STOP\"\n    return \"GO\"\n\nasync def drive():\n    while True:\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n        await runloop.sleep_ms(50)\n\nasync def safety():\n    while True:\n        if decide(read()) == \"STOP\":\n            motor_pair.stop(motor_pair.PAIR_1)\n        await runloop.sleep_ms(20)\n\nrunloop.run(drive(), safety())\n"
+          }
+        ],
+        "why": {
+          "ru": "drive() снова включает мотор после стопа.",
+          "kk": "drive() тоқтаудан кейін моторды қайта қосады.",
+          "en": "drive() turns the motor back on after the stop."
+        }
+      },
+      "skill": "variables"
+    },
+    {
+      "type": "lab",
+      "id": "owner2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Препятствие ближе",
+        "kk": "Кедергі жақын",
+        "en": "A nearer obstacle"
+      },
+      "task": {
+        "ru": "Тот же принцип при разных препятствиях.",
+        "kk": "Әртүрлі кедергілерде сол принцип.",
+        "en": "The same principle with different obstacles."
+      },
+      "scene": {
+        "kind": "tasks",
+        "obstacle": {
+          "x": 900
+        },
+        "duration": 7
+      },
+      "variants": [
+        {
+          "obstacle": {
+            "x": 600
+          }
+        },
+        {
+          "obstacle": {
+            "x": 600,
+            "t": 2
+          }
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Стоит",
+          "kk": "Тұр",
+          "en": "Standing"
+        },
+        {
+          "ru": "Появляется",
+          "kk": "Пайда болады",
+          "en": "Appears"
+        }
+      ],
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport motor_pair\nimport distance_sensor\nimport runloop\nimport time\n\nmotor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n\ndef read():\n    return distance_sensor.distance(port.D)\n\ndef decide(d):\n    if d >= 0 and d <= 200:\n        return \"STOP\"\n    return \"GO\"\n\nasync def drive():\n    while True:\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n        await runloop.sleep_ms(50)\n\nasync def safety():\n    while True:\n        if decide(read()) == \"STOP\":\n            motor_pair.stop(motor_pair.PAIR_1)\n        await runloop.sleep_ms(20)\n\nrunloop.run(drive(), safety())\n"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "fights",
+          "max": 0
+        },
+        {
+          "type": "metric",
+          "metric": "crashed",
+          "eq": false
+        },
+        {
+          "type": "metric",
+          "metric": "stopDelay",
+          "min": 0,
+          "max": 60
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Один хозяин.",
+          "kk": "Бір ие.",
+          "en": "One owner."
+        },
+        {
+          "ru": "Флаг.",
+          "kk": "Жалауша.",
+          "en": "A flag."
+        },
+        {
+          "ru": "Проверь оба.",
+          "kk": "Екеуін де тексер.",
+          "en": "Check both."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor_pair\nimport distance_sensor\nimport runloop\nimport time\n\nmotor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n\ndef read():\n    return distance_sensor.distance(port.D)\n\ndef decide(d):\n    if d >= 0 and d <= 200:\n        return \"STOP\"\n    return \"GO\"\n\nstop_req = False\n\nasync def drive():\n    while True:\n        if stop_req:\n            motor_pair.stop(motor_pair.PAIR_1)\n        else:\n            motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n        await runloop.sleep_ms(20)\n\nasync def safety():\n    global stop_req\n    while True:\n        if decide(read()) == \"STOP\":\n            stop_req = True\n        await runloop.sleep_ms(20)\n\nrunloop.run(drive(), safety())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor_pair\nimport distance_sensor\nimport runloop\nimport time\n\nmotor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n\ndef read():\n    return distance_sensor.distance(port.D)\n\ndef decide(d):\n    if d >= 0 and d <= 200:\n        return \"STOP\"\n    return \"GO\"\n\nstop_req = False\n\nasync def drive():\n    while True:\n        if stop_req:\n            motor_pair.stop(motor_pair.PAIR_1)\n        else:\n            motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n        await runloop.sleep_ms(20)\n\nasync def safety():\n    global stop_req\n    while True:\n        if decide(read()) == \"STOP\":\n            stop_req = True\n        await runloop.sleep_ms(20)\n\nrunloop.run(drive(), safety())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor_pair\nimport distance_sensor\nimport runloop\nimport time\n\nmotor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n\ndef read():\n    return distance_sensor.distance(port.D)\n\ndef decide(d):\n    if d >= 0 and d <= 200:\n        return \"STOP\"\n    return \"GO\"\n\nasync def drive():\n    while True:\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n        await runloop.sleep_ms(50)\n\nasync def safety():\n    while True:\n        if decide(read()) == \"STOP\":\n            motor_pair.stop(motor_pair.PAIR_1)\n        await runloop.sleep_ms(20)\n\nrunloop.run(drive(), safety())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor_pair\nimport distance_sensor\nimport runloop\nimport time\n\nmotor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n\ndef read():\n    return distance_sensor.distance(port.D)\n\ndef decide(d):\n    if d >= 0 and d <= 200:\n        return \"STOP\"\n    return \"GO\"\n\nasync def drive():\n    while True:\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n        await runloop.sleep_ms(50)\n\nasync def safety():\n    while True:\n        if decide(read()) == \"STOP\":\n            motor_pair.stop(motor_pair.PAIR_1)\n        await runloop.sleep_ms(20)\n\nrunloop.run(drive(), safety())\n"
+          }
+        ],
+        "why": {
+          "ru": "Два хозяина мотора.",
+          "kk": "Мотордың екі иесі.",
+          "en": "Two motor owners."
+        }
+      },
+      "skill": "variables"
+    }
+  ]
+}

@@ -1,0 +1,287 @@
+{
+  "id": "s5-09",
+  "track": "spike-lab-s5",
+  "unit": "spike-lab-s5-apply",
+  "minutes": 13,
+  "practiceMinutes": 15,
+  "skills": [
+    "sensor-color",
+    "motion"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Рассчитать время прохода над меткой",
+    "kk": "Белгі үстінен өту уақытын есептеу",
+    "en": "Time over a mark"
+  },
+  "goal": {
+    "ru": "Подобрать наибольшую скорость (не меньше 100 мм/с), при которой пятно целиком над меткой хотя бы в 2 отсчётах.",
+    "kk": "Дақ белгінің үстінде кемінде 2 санақта толық болатын ең үлкен жылдамдықты (кемінде 100 мм/с) таңдау.",
+    "en": "Find the highest speed (at least 100 mm/s) at which the spot is fully on the mark in at least 2 samples."
+  },
+  "summary": {
+    "ru": "Время целиком над меткой t = (w − d) / v. Отсчётов за это время: t / период.",
+    "kk": "Белгі үстіндегі толық уақыт t = (w − d) / v. Осы уақыттағы санақтар: t / период.",
+    "en": "Time fully over the mark t = (w − d) / v. Samples in that time: t / period."
+  },
+  "steps": [
+    {
+      "id": "dwell",
+      "type": "theory",
+      "title": {
+        "ru": "Успеть прочитать",
+        "kk": "Оқып үлгеру",
+        "en": "Read in time"
+      },
+      "body": {
+        "ru": "Пятно диаметром d целиком над меткой шириной w, пока проезжает w − d миллиметров.\n\n**t = (w − d) / v**, где v — скорость в мм/с.\n\nПример: w = 12 мм, d = 6 мм, v = 100 мм/с → t = 6 / 100 = 0,06 с = 60 мс. При опросе каждые 20 мс это 3 отсчёта.\n\nСкорость для двух отсчётов: v ≤ (w − d) / (2 · 0,02) = 150 мм/с.",
+        "kk": "d диаметрлі дақ w енді белгінің үстінде w − d миллиметр өткенше толық тұрады.\n\n**t = (w − d) / v**, мұнда v — мм/с-тағы жылдамдық.\n\nМысал: w = 12 мм, d = 6 мм, v = 100 мм/с → t = 6 / 100 = 0,06 с = 60 мс. Әр 20 мс сайын сұрағанда бұл 3 санақ.\n\nЕкі санаққа жылдамдық: v ≤ (w − d) / (2 · 0,02) = 150 мм/с.",
+        "en": "A spot of diameter d is fully on a mark of width w while travelling w − d millimetres.\n\n**t = (w − d) / v**, v in mm/s.\n\nExample: w = 12 mm, d = 6 mm, v = 100 mm/s → t = 6 / 100 = 0.06 s = 60 ms. Polling every 20 ms that is 3 samples.\n\nSpeed for two samples: v ≤ (w − d) / (2 · 0.02) = 150 mm/s."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "fast",
+      "title": {
+        "ru": "Быстро, но не вслепую",
+        "kk": "Жылдам, бірақ соқыр емес",
+        "en": "Fast but not blind"
+      },
+      "task": {
+        "ru": "Метка 12 мм, опрос каждые 20 мс. Подбери скорость не меньше 100 мм/с, чтобы пятно было целиком над меткой хотя бы в 2 отсчётах.",
+        "kk": "Белгі 12 мм, әр 20 мс сайын сұрау. Дақ белгінің үстінде кемінде 2 санақта толық болатын, кемінде 100 мм/с жылдамдықты таңда.",
+        "en": "A 12 mm mark, polling every 20 ms. Pick a speed of at least 100 mm/s so the spot is fully on the mark in at least 2 samples."
+      },
+      "scene": {
+        "kind": "optics",
+        "patches": [
+          {
+            "x": 30,
+            "w": 12,
+            "c": "red"
+          }
+        ],
+        "x0": 0,
+        "duration": 1.2,
+        "target": 0
+      },
+      "controls": [
+        {
+          "key": "speed",
+          "kind": "range",
+          "label": {
+            "ru": "Скорость каретки, мм/с",
+            "kk": "Арбаша жылдамдығы, мм/с",
+            "en": "Carriage speed, mm/s"
+          },
+          "min": 50,
+          "max": 250,
+          "step": 10,
+          "unit": ""
+        }
+      ],
+      "start": {
+        "speed": 220
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "fullSamples",
+          "min": 2,
+          "fail": {
+            "ru": "Меньше двух полных отсчётов.",
+            "kk": "Екі толық санақтан аз.",
+            "en": "Fewer than two full samples."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "speedSet",
+          "min": 100,
+          "fail": {
+            "ru": "Слишком медленно.",
+            "kk": "Тым баяу.",
+            "en": "Too slow."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Пятно при 8 мм — 6 мм.",
+          "kk": "8 мм-де дақ — 6 мм.",
+          "en": "At 8 mm the spot is 6 mm."
+        },
+        {
+          "ru": "t = (12 − 6) / v.",
+          "kk": "t = (12 − 6) / v.",
+          "en": "t = (12 − 6) / v."
+        },
+        {
+          "ru": "Не быстрее 150 мм/с.",
+          "kk": "150 мм/с-тан жылдам емес.",
+          "en": "No faster than 150 mm/s."
+        }
+      ],
+      "reference": {
+        "config": {
+          "speed": 120
+        },
+        "answers": {},
+        "history": [
+          {
+            "speed": 120
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "speed": 200
+        },
+        "answers": {},
+        "history": [
+          {
+            "speed": 200
+          }
+        ],
+        "why": {
+          "ru": "При 200 мм/с пятно целиком над меткой только в одном отсчёте.",
+          "kk": "200 мм/с-та дақ белгі үстінде тек бір санақта толық.",
+          "en": "At 200 mm/s the spot is fully on the mark in one sample only."
+        }
+      },
+      "skill": "motion",
+      "predict": {
+        "label": {
+          "ru": "В скольких отсчётах пятно будет целиком над меткой на 220 мм/с?",
+          "kk": "220 мм/с жылдамдықта дақ неше өлшемде белгінің үстінде толық болады?",
+          "en": "In how many samples will the spot be fully over the mark at 220 mm/s?"
+        },
+        "compare": "fullSamples"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "dwell2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Рассчитай время",
+        "kk": "Уақытты есепте",
+        "en": "Compute the time"
+      },
+      "task": {
+        "ru": "Скорость 100 мм/с. Сколько миллисекунд пятно целиком над меткой?",
+        "kk": "Жылдамдық 100 мм/с. Дақ белгінің үстінде неше миллисекунд толық тұрады?",
+        "en": "Speed 100 mm/s. How many milliseconds is the spot fully on the mark?"
+      },
+      "scene": {
+        "kind": "optics",
+        "patches": [
+          {
+            "x": 30,
+            "w": 12,
+            "c": "red"
+          }
+        ],
+        "x0": 0,
+        "speed": 100,
+        "duration": 1,
+        "target": 0
+      },
+      "variants": [
+        {
+          "patches": [
+            {
+              "x": 30,
+              "w": 12,
+              "c": "red"
+            }
+          ]
+        },
+        {
+          "patches": [
+            {
+              "x": 30,
+              "w": 20,
+              "c": "blue"
+            }
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Метка 12 мм",
+          "kk": "Белгі 12 мм",
+          "en": "Mark 12 mm"
+        },
+        {
+          "ru": "Метка 20 мм",
+          "kk": "Белгі 20 мм",
+          "en": "Mark 20 mm"
+        }
+      ],
+      "answers": [
+        {
+          "key": "ms",
+          "kind": "number",
+          "label": {
+            "ru": "Время",
+            "kk": "Уақыт",
+            "en": "Time"
+          },
+          "unit": "ms"
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "ms",
+          "truth": "dwellMs",
+          "tol": 5
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Пятно 6 мм.",
+          "kk": "Дақ 6 мм.",
+          "en": "The spot is 6 mm."
+        },
+        {
+          "ru": "t = (w − 6) / 100 с.",
+          "kk": "t = (w − 6) / 100 с.",
+          "en": "t = (w − 6) / 100 s."
+        },
+        {
+          "ru": "Переведи в мс: × 1000.",
+          "kk": "мс-қа айналдыр: × 1000.",
+          "en": "Convert to ms: × 1000."
+        }
+      ],
+      "reference": {
+        "config": {},
+        "answers": {
+          "0:ms": 60,
+          "1:ms": 140
+        },
+        "history": [
+          {}
+        ]
+      },
+      "wrong": {
+        "config": {},
+        "answers": {
+          "0:ms": 120,
+          "1:ms": 200
+        },
+        "history": [
+          {}
+        ],
+        "why": {
+          "ru": "Посчитано w / v без пятна.",
+          "kk": "Дақсыз w / v есептелген.",
+          "en": "w / v was computed without the spot."
+        }
+      },
+      "skill": "motion"
+    }
+  ]
+}

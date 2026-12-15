@@ -1,0 +1,299 @@
+{
+  "id": "s3-03",
+  "track": "spike-lab-s3",
+  "unit": "spike-lab-s3-explore",
+  "minutes": 12,
+  "practiceMinutes": 15,
+  "skills": [
+    "motion"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Сравнить равномерный ход и разгон",
+    "kk": "Бірқалыпты жүріс пен үдеуді салыстыру",
+    "en": "Steady motion vs speeding up"
+  },
+  "goal": {
+    "ru": "Отметить начало и конец равномерного хода с точностью 0,2 с.",
+    "kk": "Бірқалыпты жүрістің басы мен соңын 0,2 с дәлдікпен белгілеу.",
+    "en": "Mark the start and end of steady motion within 0.2 s."
+  },
+  "summary": {
+    "ru": "При равномерном ходе скорость постоянна, график пути — прямая, график скорости — горизонталь.",
+    "kk": "Бірқалыпты жүрісте жылдамдық тұрақты, жол графигі — түзу, жылдамдық графигі — көлденең.",
+    "en": "In steady motion the speed is constant: the path graph is a straight line, the speed graph is flat."
+  },
+  "steps": [
+    {
+      "id": "uniform",
+      "type": "theory",
+      "title": {
+        "ru": "Два вида движения",
+        "kk": "Қозғалыстың екі түрі",
+        "en": "Two kinds of motion"
+      },
+      "body": {
+        "ru": "**Разгон**: скорость растёт, путь за каждую секунду всё больше, график пути изгибается вверх.\n\n**Равномерный ход**: v = const, путь s = v·t, график пути — прямая.\n\nПример: при v = 0,6 м/с за 2,0 с тележка проходит s = 0,6 · 2,0 = 1,2 м.\n\nГраница участков — момент, когда скорость перестала расти (в пределах 2 % от наибольшей).",
+        "kk": "**Үдеу**: жылдамдық өседі, әр секундтағы жол көбейеді, жол графигі жоғары иіледі.\n\n**Бірқалыпты жүріс**: v = const, жол s = v·t, жол графигі — түзу.\n\nМысал: v = 0,6 м/с болса, 2,0 с ішінде арбаша s = 0,6 · 2,0 = 1,2 м жүреді.\n\nБөліктер шекарасы — жылдамдық өсуін тоқтатқан сәт (ең үлкенінің 2 % шегінде).",
+        "en": "**Speeding up**: the speed grows, each second covers more path, the path graph bends upwards.\n\n**Steady motion**: v = const, path s = v·t, the path graph is a straight line.\n\nExample: at v = 0.6 m/s the cart covers s = 0.6 · 2.0 = 1.2 m in 2.0 s.\n\nThe border is the moment the speed stopped growing (within 2 % of the top)."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "steady",
+      "title": {
+        "ru": "Где ровный ход",
+        "kk": "Бірқалыпты жүріс қайда",
+        "en": "Where the motion is steady"
+      },
+      "task": {
+        "ru": "Запусти и найди по графику, когда начался и когда закончился равномерный ход.",
+        "kk": "Іске қос және графиктен бірқалыпты жүріс қашан басталып, қашан аяқталғанын тап.",
+        "en": "Run and find on the graph when steady motion started and ended."
+      },
+      "scene": {
+        "kind": "cart",
+        "mode": "drive",
+        "fmax": 0.6,
+        "mu": 1,
+        "crr": 0.02,
+        "profile": [
+          {
+            "d": 2.5,
+            "v": 0.6
+          },
+          {
+            "d": 2,
+            "v": 0.6
+          },
+          {
+            "d": 1,
+            "v": 0
+          }
+        ],
+        "duration": 6,
+        "m": 1
+      },
+      "answers": [
+        {
+          "key": "from",
+          "kind": "number",
+          "label": {
+            "ru": "Начало",
+            "kk": "Басы",
+            "en": "Start"
+          },
+          "unit": "s"
+        },
+        {
+          "key": "to",
+          "kind": "number",
+          "label": {
+            "ru": "Конец",
+            "kk": "Соңы",
+            "en": "End"
+          },
+          "unit": "s"
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "from",
+          "truth": "uniStart",
+          "tol": 0.2
+        },
+        {
+          "type": "answer",
+          "key": "to",
+          "truth": "uniEnd",
+          "tol": 0.2
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Смотри на канал «Скорость».",
+          "kk": "«Жылдамдық» арнасына қара.",
+          "en": "Look at the “Speed” channel."
+        },
+        {
+          "ru": "Равномерный ход — горизонтальная полка.",
+          "kk": "Бірқалыпты жүріс — көлденең сөре.",
+          "en": "Steady motion is the flat shelf."
+        },
+        {
+          "ru": "Разгон длится около 1,5 с — это ещё не равномерный ход.",
+          "kk": "Үдеу шамамен 1,5 с — бұл әлі бірқалыпты жүріс емес.",
+          "en": "Speeding up lasts about 1.5 s — that is not steady yet."
+        }
+      ],
+      "reference": {
+        "config": {},
+        "answers": {
+          "0:from": 1.45,
+          "0:to": 4.51
+        },
+        "history": [
+          {}
+        ]
+      },
+      "wrong": {
+        "config": {},
+        "answers": {
+          "0:from": 0,
+          "0:to": 4.51
+        },
+        "history": [
+          {}
+        ],
+        "why": {
+          "ru": "Разгон тоже посчитан равномерным ходом.",
+          "kk": "Үдеу де бірқалыпты жүріс деп саналған.",
+          "en": "Speeding up was counted as steady motion."
+        }
+      },
+      "skill": "motion"
+    },
+    {
+      "type": "lab",
+      "id": "steady2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Лёгкая и тяжёлая",
+        "kk": "Жеңіл және ауыр",
+        "en": "Light and heavy"
+      },
+      "task": {
+        "ru": "Найди начало и конец равномерного хода для каждой тележки.",
+        "kk": "Әр арбаша үшін бірқалыпты жүрістің басы мен соңын тап.",
+        "en": "Find the start and end of steady motion for each cart."
+      },
+      "scene": {
+        "kind": "cart",
+        "mode": "drive",
+        "fmax": 0.6,
+        "mu": 1,
+        "crr": 0.02,
+        "profile": [
+          {
+            "d": 2.5,
+            "v": 0.6
+          },
+          {
+            "d": 2,
+            "v": 0.6
+          },
+          {
+            "d": 1,
+            "v": 0
+          }
+        ],
+        "duration": 6,
+        "m": 1
+      },
+      "variants": [
+        {
+          "m": 1
+        },
+        {
+          "m": 1.5
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "1 кг",
+          "kk": "1 кг",
+          "en": "1 kg"
+        },
+        {
+          "ru": "1,5 кг",
+          "kk": "1,5 кг",
+          "en": "1.5 kg"
+        }
+      ],
+      "answers": [
+        {
+          "key": "from",
+          "kind": "number",
+          "label": {
+            "ru": "Начало",
+            "kk": "Басы",
+            "en": "Start"
+          },
+          "unit": "s"
+        },
+        {
+          "key": "to",
+          "kind": "number",
+          "label": {
+            "ru": "Конец",
+            "kk": "Соңы",
+            "en": "End"
+          },
+          "unit": "s"
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "from",
+          "truth": "uniStart",
+          "tol": 0.2
+        },
+        {
+          "type": "answer",
+          "key": "to",
+          "truth": "uniEnd",
+          "tol": 0.2
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Тяжёлая тележка дольше разгоняется.",
+          "kk": "Ауыр арбаша ұзағырақ үдейді.",
+          "en": "The heavy cart speeds up for longer."
+        },
+        {
+          "ru": "Конец хода в обоих опытах примерно одинаков — там мотор начинает тормозить.",
+          "kk": "Жүріс соңы екі тәжірибеде шамамен бірдей — онда мотор тежей бастайды.",
+          "en": "The end is about the same in both — that is where the motor brakes."
+        },
+        {
+          "ru": "Начало у тяжёлой почти вдвое позже.",
+          "kk": "Ауырдың басы екі есеге жуық кеш.",
+          "en": "The heavy one starts nearly twice as late."
+        }
+      ],
+      "reference": {
+        "config": {},
+        "answers": {
+          "0:from": 1.45,
+          "1:from": 2.86,
+          "0:to": 4.51,
+          "1:to": 4.52
+        },
+        "history": [
+          {}
+        ]
+      },
+      "wrong": {
+        "config": {},
+        "answers": {
+          "0:from": 1.45,
+          "1:from": 1.45,
+          "0:to": 4.5,
+          "1:to": 4.5
+        },
+        "history": [
+          {}
+        ],
+        "why": {
+          "ru": "Начало равномерного хода взято с лёгкой тележки для обеих.",
+          "kk": "Бірқалыпты жүріс басы екеуіне де жеңіл арбашадан алынған.",
+          "en": "The light cart’s start was used for both."
+        }
+      },
+      "skill": "motion"
+    }
+  ]
+}

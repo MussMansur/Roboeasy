@@ -1,0 +1,272 @@
+{
+  "id": "s9-09",
+  "track": "spike-lab-s9",
+  "unit": "spike-lab-s9-apply",
+  "minutes": 13,
+  "practiceMinutes": 15,
+  "skills": [
+    "python",
+    "conditions"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Обработать тайм-аут",
+    "kk": "Тайм-аутты өңдеу",
+    "en": "Handle a timeout"
+  },
+  "goal": {
+    "ru": "Если датчик молчит, робот останавливается не позже 500 мс после потери.",
+    "kk": "Датчик үнсіз болса, робот жоғалтудан кейін 500 мс ішінде тоқтайды.",
+    "en": "If the sensor goes silent the robot stops within 500 ms of the loss."
+  },
+  "summary": {
+    "ru": "Запоминаем время последнего верного чтения; больше 300 мс тишины — стоп и «ERR».",
+    "kk": "Соңғы дұрыс оқу уақытын есте сақтаймыз; 300 мс-тен көп үнсіздік — тоқта және «ERR».",
+    "en": "Remember when the last valid reading came; more than 300 ms of silence — stop and “ERR”."
+  },
+  "steps": [
+    {
+      "id": "timeout-rule",
+      "type": "theory",
+      "title": {
+        "ru": "Слишком долго тихо",
+        "kk": "Тым ұзақ тыныш",
+        "en": "Quiet for too long"
+      },
+      "body": {
+        "ru": "«Последнее верное значение» спасает от коротких сбоев. Но если провод выпал, last навсегда покажет «далеко» — робот поедет вслепую.\n\nТайм-аут: `last_ok = time.ticks_ms()` при каждом верном чтении.\n\n`if time.ticks_diff(time.ticks_ms(), last_ok) > 300:` → стоп. Пример: 147 мм/с · 0,3 с = 44 мм вслепую — допустимо.",
+        "kk": "«Соңғы дұрыс мән» қысқа ақаулардан құтқарады. Бірақ сым түсіп қалса, last мәңгі «алыс» көрсетеді — робот соқыр жүреді.\n\nТайм-аут: әр дұрыс оқуда `last_ok = time.ticks_ms()`.\n\n`if time.ticks_diff(time.ticks_ms(), last_ok) > 300:` → тоқта. Мысал: 147 мм/с · 0,3 с = 44 мм соқыр — рұқсат.",
+        "en": "“The last valid value” saves you from short glitches. But if a cable falls out, last will show “far” forever — the robot drives blind.\n\nTimeout: `last_ok = time.ticks_ms()` on every valid reading.\n\n`if time.ticks_diff(time.ticks_ms(), last_ok) > 300:` → stop. Example: 147 mm/s · 0.3 s = 44 mm blind — acceptable."
+      }
+    },
+    {
+      "id": "predict",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Прогноз: датчик выпал, в программе только last. Что будет?",
+        "kk": "Болжам: датчик түсті, бағдарламада тек last. Не болады?",
+        "en": "Prediction: the sensor fell out; the program has only last. What happens?"
+      },
+      "options": [
+        {
+          "ru": "робот едет вслепую",
+          "kk": "робот соқыр жүреді",
+          "en": "the robot drives blind"
+        },
+        {
+          "ru": "робот остановится",
+          "kk": "робот тоқтайды",
+          "en": "the robot stops"
+        },
+        {
+          "ru": "ошибка",
+          "kk": "қате",
+          "en": "an error"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "last хранит старое «далеко».",
+        "kk": "last ескі «алысты» сақтайды.",
+        "en": "last keeps the old “far”."
+      },
+      "skill": "conditions"
+    },
+    {
+      "type": "lab",
+      "id": "timeout",
+      "title": {
+        "ru": "Датчик выпал",
+        "kk": "Датчик түсті",
+        "en": "The sensor fell out"
+      },
+      "task": {
+        "ru": "На 2-й секунде датчик замолкает. Добавь тайм-аут 300 мс.",
+        "kk": "2-ші секундта датчик үнсіз қалады. 300 мс тайм-аут қос.",
+        "en": "At second 2 the sensor goes silent. Add a 300 ms timeout."
+      },
+      "scene": {
+        "kind": "tasks",
+        "obstacle": {
+          "x": 900
+        },
+        "duration": 7,
+        "lostAt": 2
+      },
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport motor_pair\nimport distance_sensor\nimport runloop\nimport time\n\nmotor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n\nlast = 9999\nlast_ok = 0\n\ndef read():\n    global last, last_ok\n    d = distance_sensor.distance(port.D)\n    if d >= 0:\n        last = d\n        last_ok = time.ticks_ms()\n    return last\n\ndef decide(d):\n    if d >= 0 and d <= 200:\n        return \"STOP\"\n    return \"GO\"\n\nstopped = False\n\ndef act(cmd):\n    global stopped\n    if cmd == \"STOP\":\n        stopped = True\n    if stopped:\n        motor_pair.stop(motor_pair.PAIR_1)\n    else:\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n\nasync def main():\n    while True:\n        d = read()\n        act(decide(d))\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "lostStop",
+          "min": 0,
+          "max": 500,
+          "fail": {
+            "ru": "Робот не остановился вовремя после потери датчика.",
+            "kk": "Датчик жоғалғаннан кейін робот уақытында тоқтамады.",
+            "en": "The robot did not stop in time after the loss."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "crashed",
+          "eq": false
+        }
+      ],
+      "hints": [
+        {
+          "ru": "last_ok обновляется только при d >= 0.",
+          "kk": "last_ok тек d >= 0 болғанда жаңарады.",
+          "en": "last_ok updates only when d >= 0."
+        },
+        {
+          "ru": "Сравни с time.ticks_ms().",
+          "kk": "time.ticks_ms()-пен салыстыр.",
+          "en": "Compare with time.ticks_ms()."
+        },
+        {
+          "ru": "> 300 → стоп.",
+          "kk": "> 300 → тоқта.",
+          "en": "> 300 → stop."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor_pair\nimport distance_sensor\nimport runloop\nimport time\n\nmotor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n\nlast = 9999\nlast_ok = 0\n\ndef read():\n    global last, last_ok\n    d = distance_sensor.distance(port.D)\n    if d >= 0:\n        last = d\n        last_ok = time.ticks_ms()\n    return last\n\ndef decide(d):\n    if d >= 0 and d <= 200:\n        return \"STOP\"\n    return \"GO\"\n\nstopped = False\n\ndef act(cmd):\n    global stopped\n    if cmd == \"STOP\":\n        stopped = True\n    if stopped:\n        motor_pair.stop(motor_pair.PAIR_1)\n    else:\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n\nasync def main():\n    while True:\n        d = read()\n        if time.ticks_diff(time.ticks_ms(), last_ok) > 300:\n            motor_pair.stop(motor_pair.PAIR_1)\n            light_matrix.write(\"ERR\")\n            return\n        act(decide(d))\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor_pair\nimport distance_sensor\nimport runloop\nimport time\n\nmotor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n\nlast = 9999\nlast_ok = 0\n\ndef read():\n    global last, last_ok\n    d = distance_sensor.distance(port.D)\n    if d >= 0:\n        last = d\n        last_ok = time.ticks_ms()\n    return last\n\ndef decide(d):\n    if d >= 0 and d <= 200:\n        return \"STOP\"\n    return \"GO\"\n\nstopped = False\n\ndef act(cmd):\n    global stopped\n    if cmd == \"STOP\":\n        stopped = True\n    if stopped:\n        motor_pair.stop(motor_pair.PAIR_1)\n    else:\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n\nasync def main():\n    while True:\n        d = read()\n        if time.ticks_diff(time.ticks_ms(), last_ok) > 300:\n            motor_pair.stop(motor_pair.PAIR_1)\n            light_matrix.write(\"ERR\")\n            return\n        act(decide(d))\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor_pair\nimport distance_sensor\nimport runloop\nimport time\n\nmotor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n\nlast = 9999\nlast_ok = 0\n\ndef read():\n    global last, last_ok\n    d = distance_sensor.distance(port.D)\n    if d >= 0:\n        last = d\n        last_ok = time.ticks_ms()\n    return last\n\ndef decide(d):\n    if d >= 0 and d <= 200:\n        return \"STOP\"\n    return \"GO\"\n\nstopped = False\n\ndef act(cmd):\n    global stopped\n    if cmd == \"STOP\":\n        stopped = True\n    if stopped:\n        motor_pair.stop(motor_pair.PAIR_1)\n    else:\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n\nasync def main():\n    while True:\n        d = read()\n        act(decide(d))\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor_pair\nimport distance_sensor\nimport runloop\nimport time\n\nmotor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n\nlast = 9999\nlast_ok = 0\n\ndef read():\n    global last, last_ok\n    d = distance_sensor.distance(port.D)\n    if d >= 0:\n        last = d\n        last_ok = time.ticks_ms()\n    return last\n\ndef decide(d):\n    if d >= 0 and d <= 200:\n        return \"STOP\"\n    return \"GO\"\n\nstopped = False\n\ndef act(cmd):\n    global stopped\n    if cmd == \"STOP\":\n        stopped = True\n    if stopped:\n        motor_pair.stop(motor_pair.PAIR_1)\n    else:\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n\nasync def main():\n    while True:\n        d = read()\n        act(decide(d))\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Без тайм-аута робот едет вслепую.",
+          "kk": "Тайм-аутсыз робот соқыр жүреді.",
+          "en": "Without a timeout the robot drives blind."
+        }
+      },
+      "skill": "conditions"
+    },
+    {
+      "type": "lab",
+      "id": "timeout2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Рано и поздно",
+        "kk": "Ерте және кеш",
+        "en": "Early and late"
+      },
+      "task": {
+        "ru": "Датчик пропадает в разное время.",
+        "kk": "Датчик әр уақытта жоғалады.",
+        "en": "The sensor drops out at different times."
+      },
+      "scene": {
+        "kind": "tasks",
+        "obstacle": {
+          "x": 900
+        },
+        "duration": 7
+      },
+      "variants": [
+        {
+          "lostAt": 0.8
+        },
+        {
+          "lostAt": 3.5
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Рано",
+          "kk": "Ерте",
+          "en": "Early"
+        },
+        {
+          "ru": "Поздно",
+          "kk": "Кеш",
+          "en": "Late"
+        }
+      ],
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport motor_pair\nimport distance_sensor\nimport runloop\nimport time\n\nmotor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n\nlast = 9999\nlast_ok = 0\n\ndef read():\n    global last, last_ok\n    d = distance_sensor.distance(port.D)\n    if d >= 0:\n        last = d\n        last_ok = time.ticks_ms()\n    return last\n\ndef decide(d):\n    if d >= 0 and d <= 200:\n        return \"STOP\"\n    return \"GO\"\n\nstopped = False\n\ndef act(cmd):\n    global stopped\n    if cmd == \"STOP\":\n        stopped = True\n    if stopped:\n        motor_pair.stop(motor_pair.PAIR_1)\n    else:\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n\nasync def main():\n    while True:\n        d = read()\n        act(decide(d))\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "lostStop",
+          "min": 0,
+          "max": 500
+        },
+        {
+          "type": "metric",
+          "metric": "crashed",
+          "eq": false
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Тайм-аут один на все случаи.",
+          "kk": "Тайм-аут барлық жағдайға бір.",
+          "en": "One timeout for every case."
+        },
+        {
+          "ru": "300 мс.",
+          "kk": "300 мс.",
+          "en": "300 ms."
+        },
+        {
+          "ru": "Проверь оба.",
+          "kk": "Екеуін де тексер.",
+          "en": "Check both."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor_pair\nimport distance_sensor\nimport runloop\nimport time\n\nmotor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n\nlast = 9999\nlast_ok = 0\n\ndef read():\n    global last, last_ok\n    d = distance_sensor.distance(port.D)\n    if d >= 0:\n        last = d\n        last_ok = time.ticks_ms()\n    return last\n\ndef decide(d):\n    if d >= 0 and d <= 200:\n        return \"STOP\"\n    return \"GO\"\n\nstopped = False\n\ndef act(cmd):\n    global stopped\n    if cmd == \"STOP\":\n        stopped = True\n    if stopped:\n        motor_pair.stop(motor_pair.PAIR_1)\n    else:\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n\nasync def main():\n    while True:\n        d = read()\n        if time.ticks_diff(time.ticks_ms(), last_ok) > 300:\n            motor_pair.stop(motor_pair.PAIR_1)\n            light_matrix.write(\"ERR\")\n            return\n        act(decide(d))\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor_pair\nimport distance_sensor\nimport runloop\nimport time\n\nmotor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n\nlast = 9999\nlast_ok = 0\n\ndef read():\n    global last, last_ok\n    d = distance_sensor.distance(port.D)\n    if d >= 0:\n        last = d\n        last_ok = time.ticks_ms()\n    return last\n\ndef decide(d):\n    if d >= 0 and d <= 200:\n        return \"STOP\"\n    return \"GO\"\n\nstopped = False\n\ndef act(cmd):\n    global stopped\n    if cmd == \"STOP\":\n        stopped = True\n    if stopped:\n        motor_pair.stop(motor_pair.PAIR_1)\n    else:\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n\nasync def main():\n    while True:\n        d = read()\n        if time.ticks_diff(time.ticks_ms(), last_ok) > 300:\n            motor_pair.stop(motor_pair.PAIR_1)\n            light_matrix.write(\"ERR\")\n            return\n        act(decide(d))\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor_pair\nimport distance_sensor\nimport runloop\nimport time\n\nmotor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n\nlast = 9999\nlast_ok = 0\n\ndef read():\n    global last, last_ok\n    d = distance_sensor.distance(port.D)\n    if d >= 0:\n        last = d\n        last_ok = time.ticks_ms()\n    return last\n\ndef decide(d):\n    if d >= 0 and d <= 200:\n        return \"STOP\"\n    return \"GO\"\n\nstopped = False\n\ndef act(cmd):\n    global stopped\n    if cmd == \"STOP\":\n        stopped = True\n    if stopped:\n        motor_pair.stop(motor_pair.PAIR_1)\n    else:\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n\nasync def main():\n    while True:\n        d = read()\n        act(decide(d))\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor_pair\nimport distance_sensor\nimport runloop\nimport time\n\nmotor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n\nlast = 9999\nlast_ok = 0\n\ndef read():\n    global last, last_ok\n    d = distance_sensor.distance(port.D)\n    if d >= 0:\n        last = d\n        last_ok = time.ticks_ms()\n    return last\n\ndef decide(d):\n    if d >= 0 and d <= 200:\n        return \"STOP\"\n    return \"GO\"\n\nstopped = False\n\ndef act(cmd):\n    global stopped\n    if cmd == \"STOP\":\n        stopped = True\n    if stopped:\n        motor_pair.stop(motor_pair.PAIR_1)\n    else:\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n\nasync def main():\n    while True:\n        d = read()\n        act(decide(d))\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Езда вслепую.",
+          "kk": "Соқыр жүру.",
+          "en": "Driving blind."
+        }
+      },
+      "skill": "conditions"
+    }
+  ]
+}

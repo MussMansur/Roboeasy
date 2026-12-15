@@ -1,0 +1,237 @@
+{
+  "id": "wedo-w6-10",
+  "track": "wedo-lab-w6",
+  "unit": "wedo-lab-w6-apply",
+  "minutes": 5,
+  "practiceMinutes": 13,
+  "skills": [
+    "sensor-motion",
+    "teamwork"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Дать протестировать однокласснику",
+    "kk": "Сыныптасқа тексертіп көру",
+    "en": "Let a classmate test it"
+  },
+  "goal": {
+    "ru": "Раздатчик работает и для меня, и для одноклассника, который машет быстро.",
+    "kk": "Таратқыш маған да, тез бұлғайтын сыныптасқа да жұмыс істейді.",
+    "en": "The dispenser works for me and for a classmate who waves quickly."
+  },
+  "summary": {
+    "ru": "Автор знает «правильный» жест. Другой человек находит неудобство.",
+    "kk": "Автор «дұрыс» қимылды біледі. Басқа адам ыңғайсыздықты табады.",
+    "en": "The author knows the “right” gesture. Another person finds the awkward part."
+  },
+  "steps": [
+    {
+      "id": "mate-rule",
+      "type": "theory",
+      "title": {
+        "ru": "Чужие руки",
+        "kk": "Бөгде қолдар",
+        "en": "Someone else’s hands"
+      },
+      "body": {
+        "ru": "Ты держишь руку долго — у тебя всё работает.\n\nОдноклассник машет **быстро**. Если раздатчик ждёт 1 секунду и проверяет руку снова, рука уже ушла.\n\nТест другого человека находит такие ошибки.",
+        "kk": "Сен қолыңды ұзақ ұстайсың — саған бәрі жұмыс істейді.\n\nСыныптас **тез** бұлғайды. Таратқыш 1 секунд күтіп, қолды қайта тексерсе, қол кетіп қалған.\n\nБасқа адамның тесті осындай қателерді табады.",
+        "en": "You hold your hand long — it all works for you.\n\nA classmate waves **quickly**. If the dispenser waits 1 second and checks the hand again, the hand is gone.\n\nAnother person’s test finds such bugs."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "mate",
+      "title": {
+        "ru": "Тест одноклассника",
+        "kk": "Сыныптас тесті",
+        "en": "The classmate’s test"
+      },
+      "task": {
+        "ru": "Раздатчик ждёт секунду и проверяет руку снова. Сделай, чтобы работал для обоих.",
+        "kk": "Таратқыш бір секунд күтіп, қолды қайта тексереді. Екеуіне де жұмыс істейтіндей ет.",
+        "en": "The dispenser waits a second and checks the hand again. Make it work for both."
+      },
+      "scene": {
+        "kind": "workshop",
+        "program": true,
+        "duration": 13
+      },
+      "variants": [
+        {
+          "requests": [
+            {
+              "t": 1,
+              "hold": 2
+            },
+            {
+              "t": 5,
+              "hold": 2
+            },
+            {
+              "t": 9,
+              "hold": 2
+            }
+          ]
+        },
+        {
+          "requests": [
+            {
+              "t": 1,
+              "hold": 0.4
+            },
+            {
+              "t": 4,
+              "hold": 0.5
+            },
+            {
+              "t": 7,
+              "hold": 0.3
+            },
+            {
+              "t": 10,
+              "hold": 0.6
+            }
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Я",
+          "kk": "Мен",
+          "en": "Me"
+        },
+        {
+          "ru": "Одноклассник",
+          "kk": "Сыныптас",
+          "en": "Classmate"
+        }
+      ],
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"light\",\"color\":\"green\"},{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"wait\",\"seconds\":1},{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"motor_on_for\",\"seconds\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]",
+        "palette": [
+          "motor_on_for",
+          "motor_on",
+          "motor_off",
+          "motor_power",
+          "motor_direction",
+          "wait",
+          "wait_motion",
+          "repeat",
+          "sound",
+          "light",
+          "display",
+          "display_add"
+        ]
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "missed",
+          "max": 0,
+          "fail": {
+            "ru": "Кто-то остался без жетона.",
+            "kk": "Біреу жетонсыз қалды.",
+            "en": "Someone got no token."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "doubles",
+          "max": 0
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Запусти «Одноклассник».",
+          "kk": "«Сыныптасты» қос.",
+          "en": "Run “Classmate”."
+        },
+        {
+          "ru": "Убери «ждать 1» и второе «рядом».",
+          "kk": "«1 күт» мен екінші «жақынды» алып таста.",
+          "en": "Remove “wait 1” and the second “near”."
+        },
+        {
+          "ru": "Проверь оба.",
+          "kk": "Екеуін де тексер.",
+          "en": "Check both."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"light\",\"color\":\"green\"},{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"motor_on_for\",\"seconds\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"light\",\"color\":\"green\"},{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"motor_on_for\",\"seconds\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"light\",\"color\":\"green\"},{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"wait\",\"seconds\":1},{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"motor_on_for\",\"seconds\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"light\",\"color\":\"green\"},{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"wait\",\"seconds\":1},{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"motor_on_for\",\"seconds\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+          }
+        ],
+        "why": {
+          "ru": "Быстрый взмах проходит без жетона.",
+          "kk": "Тез бұлғау жетонсыз өтеді.",
+          "en": "A quick wave gets no token."
+        }
+      },
+      "skill": "teamwork",
+      "predict": {
+        "label": {
+          "ru": "Сколько секунд длится самое долгое ожидание?",
+          "kk": "Ең ұзақ күту неше секунд?",
+          "en": "How many seconds is the longest wait?"
+        },
+        "compare": "waitMax",
+        "unit": "s"
+      }
+    },
+    {
+      "id": "why",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему тест одноклассника нашёл ошибку, а твой — нет?",
+        "kk": "Неге сыныптастың тесті қатені тапты, ал сенікі жоқ?",
+        "en": "Why did the classmate’s test find the bug while yours did not?"
+      },
+      "options": [
+        {
+          "ru": "он держит руку иначе",
+          "kk": "ол қолын басқаша ұстайды",
+          "en": "they hold their hand differently"
+        },
+        {
+          "ru": "он сильнее",
+          "kk": "ол күштірек",
+          "en": "they are stronger"
+        },
+        {
+          "ru": "ему повезло",
+          "kk": "оның жолы болды",
+          "en": "they were lucky"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Автор привыкает к своему жесту.",
+        "kk": "Автор өз қимылына үйреніп кетеді.",
+        "en": "The author gets used to their own gesture."
+      },
+      "skill": "teamwork"
+    }
+  ]
+}

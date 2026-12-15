@@ -1,0 +1,326 @@
+{
+  "id": "s6-06",
+  "track": "spike-lab-s6",
+  "unit": "spike-lab-s6-experiment",
+  "minutes": 13,
+  "practiceMinutes": 15,
+  "skills": [
+    "sensor-distance"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Согласовать угол и момент чтения",
+    "kk": "Бұрыш пен оқу сәтін келістіру",
+    "en": "Match the angle and the moment of reading"
+  },
+  "goal": {
+    "ru": "Записывать пары так, чтобы угол отличался от направления импульса не больше чем на 1°.",
+    "kk": "Жұптарды бұрыш импульс бағытынан 1°-тан артық айырмашылықсыз болатындай жазу.",
+    "en": "Record pairs so the angle differs from the ping’s direction by at most 1°."
+  },
+  "summary": {
+    "ru": "Импульсу нужно около 0,05 с: если стойка в это время едет, угол «убегает». Останавливайся и жди импульс.",
+    "kk": "Импульске шамамен 0,05 с керек: егер тірек осы уақытта жүрсе, бұрыш «қашады». Тоқтап, импульсті күт.",
+    "en": "A ping needs about 0.05 s: if the turret moves meanwhile the angle “runs away”. Stop and wait for the ping."
+  },
+  "steps": [
+    {
+      "id": "moment",
+      "type": "theory",
+      "title": {
+        "ru": "Опоздавшее эхо",
+        "kk": "Кешіккен жаңғырық",
+        "en": "A late echo"
+      },
+      "body": {
+        "ru": "Датчик щёлкает каждые 40 мс, а результат готов через 30 мс. Читаешь в момент t — получаешь эхо импульса, ушедшего раньше.\n\nЕсли стойка вращается со скоростью ω, ошибка угла ≈ **ω · τ**, τ ≈ 0,05 с.\n\nПример: ω = 60 °/с → 60 · 0,05 = 3°.\n\nВыход: **«шаг — стоп — ждать импульс — читать»**.",
+        "kk": "Датчик әр 40 мс сайын шертеді, ал нәтиже 30 мс-тан кейін дайын. t сәтінде оқысаң — ертерек кеткен импульстің жаңғырығын аласың.\n\nТірек ω жылдамдықпен айналса, бұрыш қатесі ≈ **ω · τ**, τ ≈ 0,05 с.\n\nМысал: ω = 60 °/с → 60 · 0,05 = 3°.\n\nШешім: **«қадам — тоқта — импульсті күт — оқы»**.",
+        "en": "The sensor clicks every 40 ms and a result is ready 30 ms later. Reading at time t gives the echo of a ping that left earlier.\n\nIf the turret turns at ω, the angle error ≈ **ω · τ**, τ ≈ 0.05 s.\n\nExample: ω = 60 °/s → 60 · 0.05 = 3°.\n\nThe fix: **“step — stop — wait for a ping — read”**."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "lag",
+      "mode": "experiment",
+      "title": {
+        "ru": "Плавно или шагами",
+        "kk": "Бірқалыпты ма, қадаммен бе",
+        "en": "Sweep or steps"
+      },
+      "task": {
+        "ru": "Сравни плавный обзор и обзор шагами. Добейся средней ошибки угла не больше 1°.",
+        "kk": "Бірқалыпты және қадамды шолуды салыстыр. Бұрыштың орташа қатесін 1°-тан аспайтындай ет.",
+        "en": "Compare a smooth sweep with steps. Get an average angle error of at most 1°."
+      },
+      "scene": {
+        "kind": "sonar",
+        "posts": [
+          {
+            "x": 0,
+            "y": 400,
+            "r": 15
+          }
+        ],
+        "auto": {
+          "from": -40,
+          "to": 40,
+          "step": 5,
+          "speed": 60
+        },
+        "duration": 12
+      },
+      "controls": [
+        {
+          "key": "mode",
+          "kind": "select",
+          "label": {
+            "ru": "Обзор",
+            "kk": "Шолу",
+            "en": "Scan"
+          },
+          "options": [
+            {
+              "value": "sweep",
+              "label": {
+                "ru": "плавно",
+                "kk": "бірқалыпты",
+                "en": "sweep"
+              }
+            },
+            {
+              "value": "step",
+              "label": {
+                "ru": "шагами",
+                "kk": "қадаммен",
+                "en": "steps"
+              }
+            }
+          ],
+          "unit": ""
+        },
+        {
+          "key": "speed",
+          "kind": "range",
+          "label": {
+            "ru": "Скорость стойки",
+            "kk": "Тірек жылдамдығы",
+            "en": "Turret speed"
+          },
+          "min": 20,
+          "max": 200,
+          "step": 20,
+          "unit": "deg/s"
+        }
+      ],
+      "start": {
+        "mode": "sweep",
+        "speed": 60
+      },
+      "checks": [
+        {
+          "type": "runs",
+          "key": "mode",
+          "min": 2
+        },
+        {
+          "type": "metric",
+          "metric": "angleLag",
+          "max": 1,
+          "fail": {
+            "ru": "Ошибка угла больше 1°.",
+            "kk": "Бұрыш қатесі 1°-тан көп.",
+            "en": "The angle error is over 1°."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Смотри строку «Ошибка угла».",
+          "kk": "«Бұрыш қатесі» жолына қара.",
+          "en": "Look at the “Angle error” row."
+        },
+        {
+          "ru": "Чем быстрее плавный обзор, тем больше ошибка.",
+          "kk": "Бірқалыпты шолу неғұрлым жылдам болса, қате соғұрлым көп.",
+          "en": "The faster the sweep, the bigger the error."
+        },
+        {
+          "ru": "Шагами стойка стоит во время импульса.",
+          "kk": "Қадаммен тірек импульс кезінде тұрады.",
+          "en": "In steps the turret stands still during the ping."
+        }
+      ],
+      "reference": {
+        "config": {
+          "mode": "step",
+          "speed": 60
+        },
+        "answers": {},
+        "history": [
+          {
+            "mode": "sweep",
+            "speed": 60
+          },
+          {
+            "mode": "step",
+            "speed": 60
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "mode": "sweep",
+          "speed": 60
+        },
+        "answers": {},
+        "history": [
+          {
+            "mode": "sweep",
+            "speed": 60
+          },
+          {
+            "mode": "sweep",
+            "speed": 100
+          }
+        ],
+        "why": {
+          "ru": "Плавный обзор при 60 °/с — ошибка около 3°.",
+          "kk": "60 °/с бірқалыпты шолу — қате шамамен 3°.",
+          "en": "A 60 °/s sweep — about 3° error."
+        }
+      },
+      "skill": "sensor-distance",
+      "predict": {
+        "label": {
+          "ru": "Средняя ошибка угла при плавном обзоре",
+          "kk": "Біркелкі шолудағы бұрыштың орташа қатесі",
+          "en": "Mean angle error with a smooth sweep"
+        },
+        "compare": "angleLag",
+        "unit": "deg"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "lag2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Ошибка на скорости",
+        "kk": "Жылдамдықтағы қате",
+        "en": "Error at speed"
+      },
+      "task": {
+        "ru": "Плавный обзор с разной скоростью. Найди ошибку угла.",
+        "kk": "Әртүрлі жылдамдықтағы бірқалыпты шолу. Бұрыш қатесін тап.",
+        "en": "A smooth sweep at different speeds. Find the angle error."
+      },
+      "scene": {
+        "kind": "sonar",
+        "posts": [
+          {
+            "x": 0,
+            "y": 400,
+            "r": 15
+          }
+        ],
+        "auto": {
+          "from": -40,
+          "to": 40,
+          "speed": 100
+        },
+        "duration": 6
+      },
+      "variants": [
+        {
+          "auto": {
+            "from": -40,
+            "to": 40,
+            "speed": 100
+          }
+        },
+        {
+          "auto": {
+            "from": -40,
+            "to": 40,
+            "speed": 200
+          }
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "100 °/с",
+          "kk": "100 °/с",
+          "en": "100 °/s"
+        },
+        {
+          "ru": "200 °/с",
+          "kk": "200 °/с",
+          "en": "200 °/s"
+        }
+      ],
+      "answers": [
+        {
+          "key": "err",
+          "kind": "number",
+          "label": {
+            "ru": "Ошибка угла",
+            "kk": "Бұрыш қатесі",
+            "en": "Angle error"
+          },
+          "unit": "deg"
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "err",
+          "truth": "lagErr",
+          "tol": 0.6
+        }
+      ],
+      "hints": [
+        {
+          "ru": "ω · τ, τ ≈ 0,05 с.",
+          "kk": "ω · τ, τ ≈ 0,05 с.",
+          "en": "ω · τ, τ ≈ 0.05 s."
+        },
+        {
+          "ru": "Проверь по строке «Ошибка угла».",
+          "kk": "«Бұрыш қатесі» жолымен тексер.",
+          "en": "Check with the “Angle error” row."
+        },
+        {
+          "ru": "Вдвое быстрее — вдвое больше.",
+          "kk": "Екі есе жылдам — екі есе көп.",
+          "en": "Twice as fast — twice as much."
+        }
+      ],
+      "reference": {
+        "config": {},
+        "answers": {
+          "0:err": 3,
+          "1:err": 6
+        },
+        "history": [
+          {}
+        ]
+      },
+      "wrong": {
+        "config": {},
+        "answers": {
+          "0:err": 1,
+          "1:err": 1
+        },
+        "history": [
+          {}
+        ],
+        "why": {
+          "ru": "Ошибка не зависит от скорости — неверно.",
+          "kk": "Қате жылдамдыққа тәуелсіз — қате.",
+          "en": "Error independent of speed — wrong."
+        }
+      },
+      "skill": "sensor-distance"
+    }
+  ]
+}

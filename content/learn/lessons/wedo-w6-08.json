@@ -1,0 +1,388 @@
+{
+  "id": "wedo-w6-08",
+  "track": "wedo-lab-w6",
+  "unit": "wedo-lab-w6-experiment",
+  "minutes": 5,
+  "practiceMinutes": 12,
+  "skills": [
+    "wedo-hub",
+    "sequence"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Показать готовность светом",
+    "kk": "Дайындықты жарықпен көрсету",
+    "en": "Show readiness with light"
+  },
+  "goal": {
+    "ru": "Зелёный — можно просить, красный — раздатчик занят.",
+    "kk": "Жасыл — сұрауға болады, қызыл — таратқыш бос емес.",
+    "en": "Green — you may ask, red — the dispenser is busy."
+  },
+  "summary": {
+    "ru": "Зелёный перед ожиданием руки, красный перед мотором.",
+    "kk": "Қолды күтудің алдында жасыл, мотордың алдында қызыл.",
+    "en": "Green before waiting for a hand, red before the motor."
+  },
+  "steps": [
+    {
+      "id": "light",
+      "type": "theory",
+      "title": {
+        "ru": "Светофор",
+        "kk": "Бағдаршам",
+        "en": "A traffic light"
+      },
+      "body": {
+        "ru": "Человек должен понимать, **можно ли** просить.\n\n**Зелёный** — раздатчик ждёт руку.\n**Красный** — идёт выдача, подожди.\n\nСвет ставим в цикле перед нужным шагом.",
+        "kk": "Адам сұрауға **болатынын** түсінуі керек.\n\n**Жасыл** — таратқыш қолды күтеді.\n**Қызыл** — беру жүріп жатыр, күте тұр.\n\nЖарықты циклде қажетті қадамның алдына қоямыз.",
+        "en": "A person must know **whether** they may ask.\n\n**Green** — the dispenser waits for a hand.\n**Red** — dispensing, wait.\n\nSet the light in the loop before the right step."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "ready",
+      "title": {
+        "ru": "Огонёк",
+        "kk": "Шам",
+        "en": "The light"
+      },
+      "task": {
+        "ru": "Огонёк не показывает готовность. Добавь зелёный и красный.",
+        "kk": "Шам дайындықты көрсетпейді. Жасыл мен қызылды қос.",
+        "en": "The light shows no readiness. Add green and red."
+      },
+      "scene": {
+        "kind": "workshop",
+        "program": true,
+        "duration": 8,
+        "requests": [
+          {
+            "t": 1,
+            "hold": 3
+          },
+          {
+            "t": 6,
+            "hold": 1
+          }
+        ]
+      },
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"motor_on_for\",\"seconds\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]",
+        "palette": [
+          "motor_on_for",
+          "motor_on",
+          "motor_off",
+          "motor_power",
+          "motor_direction",
+          "wait",
+          "wait_motion",
+          "repeat",
+          "sound",
+          "light",
+          "display",
+          "display_add"
+        ]
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "lightErrors",
+          "max": 0,
+          "fail": {
+            "ru": "Свет не совпал с готовностью.",
+            "kk": "Жарық дайындыққа сәйкес емес.",
+            "en": "The light did not match readiness."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "doubles",
+          "max": 0
+        },
+        {
+          "type": "metric",
+          "metric": "missed",
+          "max": 0
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Зелёный в начале цикла.",
+          "kk": "Цикл басында жасыл.",
+          "en": "Green at the loop start."
+        },
+        {
+          "ru": "Красный после руки.",
+          "kk": "Қолдан кейін қызыл.",
+          "en": "Red after the hand."
+        },
+        {
+          "ru": "Потом мотор.",
+          "kk": "Сосын мотор.",
+          "en": "Then the motor."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"light\",\"color\":\"green\"},{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"motor_on_for\",\"seconds\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"light\",\"color\":\"green\"},{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"motor_on_for\",\"seconds\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"light\",\"color\":\"green\"},{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"motor_on_for\",\"seconds\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"light\",\"color\":\"green\"},{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"motor_on_for\",\"seconds\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+          }
+        ],
+        "why": {
+          "ru": "Всегда зелёный — и во время выдачи.",
+          "kk": "Әрқашан жасыл — беру кезінде де.",
+          "en": "Always green — even while dispensing."
+        }
+      },
+      "skill": "wedo-hub",
+      "predict": {
+        "label": {
+          "ru": "Сколько раз огонёк ошибётся?",
+          "kk": "Шам неше рет қателеседі?",
+          "en": "How many times will the light be wrong?"
+        },
+        "compare": "lightErrors"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "ready2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Другие люди",
+        "kk": "Басқа адамдар",
+        "en": "Other people"
+      },
+      "task": {
+        "ru": "Теперь руки приходят чаще и держатся по-разному. Огонёк должен быть верным для всех.",
+        "kk": "Енді қолдар жиірек келіп, әртүрлі ұсталады. Шам бәріне дұрыс болуы керек.",
+        "en": "Now hands come more often and stay for different times. The light must be right for everyone."
+      },
+      "scene": {
+        "kind": "workshop",
+        "program": true,
+        "duration": 17,
+        "requests": [
+          {
+            "t": 1,
+            "hold": 1
+          },
+          {
+            "t": 4,
+            "hold": 2.5
+          },
+          {
+            "t": 8,
+            "hold": 0.6
+          },
+          {
+            "t": 11,
+            "hold": 1.5
+          },
+          {
+            "t": 14,
+            "hold": 1
+          }
+        ]
+      },
+      "variants": [
+        {
+          "requests": [
+            {
+              "t": 1,
+              "hold": 1
+            },
+            {
+              "t": 4,
+              "hold": 2.5
+            },
+            {
+              "t": 8,
+              "hold": 0.6
+            },
+            {
+              "t": 11,
+              "hold": 1.5
+            },
+            {
+              "t": 14,
+              "hold": 1
+            }
+          ],
+          "duration": 17
+        },
+        {
+          "requests": [
+            {
+              "t": 1,
+              "hold": 0.4
+            },
+            {
+              "t": 4,
+              "hold": 0.5
+            },
+            {
+              "t": 7,
+              "hold": 0.3
+            },
+            {
+              "t": 10,
+              "hold": 0.6
+            }
+          ],
+          "duration": 12
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Пять человек",
+          "kk": "Бес адам",
+          "en": "Five people"
+        },
+        {
+          "ru": "Быстрый одноклассник",
+          "kk": "Жылдам сыныптас",
+          "en": "A quick classmate"
+        }
+      ],
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"motor_on_for\",\"seconds\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]",
+        "palette": [
+          "motor_on_for",
+          "motor_on",
+          "motor_off",
+          "motor_power",
+          "motor_direction",
+          "wait",
+          "wait_motion",
+          "repeat",
+          "sound",
+          "light",
+          "display",
+          "display_add"
+        ]
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "lightErrors",
+          "max": 0,
+          "fail": {
+            "ru": "Свет не совпал с готовностью.",
+            "kk": "Жарық дайындыққа сәйкес емес.",
+            "en": "The light did not match readiness."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "doubles",
+          "max": 0
+        },
+        {
+          "type": "metric",
+          "metric": "missed",
+          "max": 0
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Смотри на огонёк во время выдачи.",
+          "kk": "Беру кезінде шамға қара.",
+          "en": "Watch the light while dispensing."
+        },
+        {
+          "ru": "Зелёный — перед ожиданием руки.",
+          "kk": "Жасыл — қолды күтудің алдында.",
+          "en": "Green before waiting for a hand."
+        },
+        {
+          "ru": "Красный — сразу после руки.",
+          "kk": "Қызыл — қолдан кейін бірден.",
+          "en": "Red right after the hand."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"light\",\"color\":\"green\"},{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"motor_on_for\",\"seconds\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"light\",\"color\":\"green\"},{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"motor_on_for\",\"seconds\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"light\",\"color\":\"green\"},{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"motor_on_for\",\"seconds\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"light\",\"color\":\"green\"},{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"motor_on_for\",\"seconds\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+          }
+        ],
+        "why": {
+          "ru": "Всегда зелёный — и во время выдачи.",
+          "kk": "Әрқашан жасыл — беру кезінде де.",
+          "en": "Always green — even while dispensing."
+        }
+      },
+      "skill": "wedo-hub"
+    },
+    {
+      "id": "mini-test",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Мини-тест: когда включать красный?",
+        "kk": "Шағын тест: қызылды қашан қосу керек?",
+        "en": "Mini-test: when do you turn on red?"
+      },
+      "options": [
+        {
+          "ru": "перед мотором",
+          "kk": "мотордың алдында",
+          "en": "before the motor"
+        },
+        {
+          "ru": "в самом начале",
+          "kk": "ең басында",
+          "en": "at the very start"
+        },
+        {
+          "ru": "никогда",
+          "kk": "ешқашан",
+          "en": "never"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Красный — пока мотор выдаёт.",
+        "kk": "Қызыл — мотор беріп жатқанда.",
+        "en": "Red while the motor dispenses."
+      },
+      "skill": "sequence"
+    }
+  ]
+}

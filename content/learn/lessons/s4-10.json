@@ -1,0 +1,245 @@
+{
+  "id": "s4-10",
+  "track": "spike-lab-s4",
+  "unit": "spike-lab-s4-apply",
+  "minutes": 14,
+  "practiceMinutes": 17,
+  "skills": [
+    "control",
+    "python"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Синхронизировать два вала",
+    "kk": "Екі білікті синхрондау",
+    "en": "Synchronise two shafts"
+  },
+  "goal": {
+    "ru": "Два вала с разной нагрузкой расходятся не больше чем на 40° за 3 с и проходят не меньше 1200°.",
+    "kk": "Әртүрлі жүктемелі екі білік 3 с ішінде 40°-тан артық алшақтамайды және кемінде 1200° жүреді.",
+    "en": "Two shafts with different loads stay within 40° of each other for 3 s and turn at least 1200°."
+  },
+  "summary": {
+    "ru": "Ошибка = A − B. Быстрому валу убавь, отстающему прибавь: v = 700 ∓ k·ошибка.",
+    "kk": "Қате = A − B. Жылдамға азайт, қалғанға қос: v = 700 ∓ k·қате.",
+    "en": "Error = A − B. Slow the leader, speed the laggard: v = 700 ∓ k·error."
+  },
+  "steps": [
+    {
+      "id": "follow",
+      "type": "theory",
+      "title": {
+        "ru": "Вал следит за валом",
+        "kk": "Білік білікті бақылайды",
+        "en": "A shaft watches a shaft"
+      },
+      "body": {
+        "ru": "Одинаковая команда не даёт одинаковый ход: нагруженный вал отстаёт.\n\nКаждые 20 мс: err = A − B. Потом A = 700 − k·err, B = 700 + k·err.\n\nПример: k = 10, err = 5°: A получает 650 °/с, B — 750 °/с, разрыв закрывается.\n\nЕсли поправлять только один вал, а отстаёт другой — коррекция не поможет.",
+        "kk": "Бірдей команда бірдей жүріс бермейді: жүктелген білік қалады.\n\nӘр 20 мс сайын: err = A − B. Сосын A = 700 − k·err, B = 700 + k·err.\n\nМысал: k = 10, err = 5°: A 650 °/с, B 750 °/с алады, алшақтық жабылады.\n\nТек бір білікті түзетсе, ал басқасы қалса — түзету көмектеспейді.",
+        "en": "The same command does not give the same motion: the loaded shaft lags.\n\nEvery 20 ms: err = A − B. Then A = 700 − k·err, B = 700 + k·err.\n\nExample: k = 10, err = 5°: A gets 650 °/s, B 750 °/s, the gap closes.\n\nIf only one shaft is corrected and the other lags, it won’t help."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "sync",
+      "title": {
+        "ru": "Шаг в шаг",
+        "kk": "Қадамма-қадам",
+        "en": "In step"
+      },
+      "task": {
+        "ru": "Вал B нагружен. Допиши коррекцию, чтобы валы расходились не больше чем на 40°.",
+        "kk": "B білігі жүктелген. Біліктер 40°-тан артық алшақтамайтындай түзетуді жаз.",
+        "en": "Shaft B is loaded. Add the correction so the shafts stay within 40°."
+      },
+      "scene": {
+        "kind": "stand",
+        "duration": 4,
+        "two": true,
+        "loadB": 0.1
+      },
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    for i in range(150):\n        err = motor.relative_position(port.A) - motor.relative_position(port.B)\n        motor.run(port.A, 700 - 0 * err)\n        motor.run(port.B, 700 + 0 * err)\n        await runloop.sleep_ms(20)\n    motor.stop(port.A)\n    motor.stop(port.B)\n\nrunloop.run(main())\n"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "syncErr",
+          "max": 40,
+          "fail": {
+            "ru": "Валы разошлись больше чем на 40°.",
+            "kk": "Біліктер 40°-тан артық алшақтады.",
+            "en": "The shafts drifted over 40° apart."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "turnedMin",
+          "min": 1200
+        },
+        {
+          "type": "noError"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сейчас k = 0 — коррекции нет.",
+          "kk": "Қазір k = 0 — түзету жоқ.",
+          "en": "Now k = 0 — no correction."
+        },
+        {
+          "ru": "k = 3 даёт около 90°. Мало.",
+          "kk": "k = 3 шамамен 90° береді. Аз.",
+          "en": "k = 3 gives about 90°. Not enough."
+        },
+        {
+          "ru": "Попробуй k = 10.",
+          "kk": "k = 10 байқап көр.",
+          "en": "Try k = 10."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    for i in range(150):\n        err = motor.relative_position(port.A) - motor.relative_position(port.B)\n        motor.run(port.A, 700 - 10 * err)\n        motor.run(port.B, 700 + 10 * err)\n        await runloop.sleep_ms(20)\n    motor.stop(port.A)\n    motor.stop(port.B)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    for i in range(150):\n        err = motor.relative_position(port.A) - motor.relative_position(port.B)\n        motor.run(port.A, 700 - 10 * err)\n        motor.run(port.B, 700 + 10 * err)\n        await runloop.sleep_ms(20)\n    motor.stop(port.A)\n    motor.stop(port.B)\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    for i in range(150):\n        err = motor.relative_position(port.A) - motor.relative_position(port.B)\n        motor.run(port.A, 700 - 3 * err)\n        motor.run(port.B, 700 + 3 * err)\n        await runloop.sleep_ms(20)\n    motor.stop(port.A)\n    motor.stop(port.B)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    for i in range(150):\n        err = motor.relative_position(port.A) - motor.relative_position(port.B)\n        motor.run(port.A, 700 - 3 * err)\n        motor.run(port.B, 700 + 3 * err)\n        await runloop.sleep_ms(20)\n    motor.stop(port.A)\n    motor.stop(port.B)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Слабая коррекция: расхождение около 90°.",
+          "kk": "Әлсіз түзету: алшақтық шамамен 90°.",
+          "en": "A weak correction: about 90° apart."
+        }
+      },
+      "skill": "control",
+      "predict": {
+        "label": {
+          "ru": "Насколько разойдутся валы без коррекции?",
+          "kk": "Түзетусіз біліктер қаншаға алшақтайды?",
+          "en": "How far apart will the shafts get without correction?"
+        },
+        "compare": "syncErr",
+        "unit": "deg"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "sync2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Груз на другом валу",
+        "kk": "Жүк басқа білікте",
+        "en": "The load on the other shaft"
+      },
+      "task": {
+        "ru": "Одна программа: в первом опыте нагружен B, во втором — A.",
+        "kk": "Бір бағдарлама: бірінші тәжірибеде B жүктелген, екіншісінде — A.",
+        "en": "One program: B is loaded in run one, A in run two."
+      },
+      "scene": {
+        "kind": "stand",
+        "duration": 4,
+        "two": true
+      },
+      "variants": [
+        {
+          "loadB": 0.1
+        },
+        {
+          "load": 0.1
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Груз на B",
+          "kk": "Жүк B-да",
+          "en": "Load on B"
+        },
+        {
+          "ru": "Груз на A",
+          "kk": "Жүк A-да",
+          "en": "Load on A"
+        }
+      ],
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    for i in range(150):\n        err = motor.relative_position(port.A) - motor.relative_position(port.B)\n        motor.run(port.A, 700 - 10 * err)\n        motor.run(port.B, 700)\n        await runloop.sleep_ms(20)\n    motor.stop(port.A)\n    motor.stop(port.B)\n\nrunloop.run(main())\n"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "syncErr",
+          "max": 40
+        },
+        {
+          "type": "metric",
+          "metric": "turnedMin",
+          "min": 1200
+        },
+        {
+          "type": "noError"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сейчас поправляется только A.",
+          "kk": "Қазір тек A түзетіледі.",
+          "en": "Now only A is corrected."
+        },
+        {
+          "ru": "Если отстаёт A, его некому подогнать.",
+          "kk": "A қалса, оны ешкім асықтырмайды.",
+          "en": "If A lags, nothing speeds it up."
+        },
+        {
+          "ru": "B = 700 + k·err.",
+          "kk": "B = 700 + k·err.",
+          "en": "B = 700 + k·err."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    for i in range(150):\n        err = motor.relative_position(port.A) - motor.relative_position(port.B)\n        motor.run(port.A, 700 - 10 * err)\n        motor.run(port.B, 700 + 10 * err)\n        await runloop.sleep_ms(20)\n    motor.stop(port.A)\n    motor.stop(port.B)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    for i in range(150):\n        err = motor.relative_position(port.A) - motor.relative_position(port.B)\n        motor.run(port.A, 700 - 10 * err)\n        motor.run(port.B, 700 + 10 * err)\n        await runloop.sleep_ms(20)\n    motor.stop(port.A)\n    motor.stop(port.B)\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    for i in range(150):\n        err = motor.relative_position(port.A) - motor.relative_position(port.B)\n        motor.run(port.A, 700 - 10 * err)\n        motor.run(port.B, 700)\n        await runloop.sleep_ms(20)\n    motor.stop(port.A)\n    motor.stop(port.B)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    for i in range(150):\n        err = motor.relative_position(port.A) - motor.relative_position(port.B)\n        motor.run(port.A, 700 - 10 * err)\n        motor.run(port.B, 700)\n        await runloop.sleep_ms(20)\n    motor.stop(port.A)\n    motor.stop(port.B)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Коррекция только для A: при грузе на A валы расходятся на сотни градусов.",
+          "kk": "Тек A үшін түзету: жүк A-да болса, біліктер жүздеген градусқа алшақтайды.",
+          "en": "Correcting A only: with the load on A the shafts drift hundreds of degrees."
+        }
+      },
+      "skill": "control"
+    }
+  ]
+}

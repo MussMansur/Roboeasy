@@ -1,0 +1,255 @@
+{
+  "id": "wedo-w6-05",
+  "track": "wedo-lab-w6",
+  "unit": "wedo-lab-w6-experiment",
+  "minutes": 5,
+  "practiceMinutes": 12,
+  "skills": [
+    "wedo-mechanics",
+    "sequence"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Сделать раздатчик жетонов",
+    "kk": "Жетон таратқыш жасау",
+    "en": "Make a token dispenser"
+  },
+  "goal": {
+    "ru": "Мотор поворачивает колесо ровно на одну прорезь — один жетон.",
+    "kk": "Мотор дөңгелекті дәл бір ойыққа бұрады — бір жетон.",
+    "en": "The motor turns the wheel exactly one slot — one token."
+  },
+  "summary": {
+    "ru": "Мотор 1 секунда на мощности 8 — четверть оборота колеса.",
+    "kk": "8 қуатта 1 секунд мотор — дөңгелектің ширек айналымы.",
+    "en": "The motor for 1 second at power 8 is a quarter turn of the wheel."
+  },
+  "steps": [
+    {
+      "id": "quarter",
+      "type": "theory",
+      "title": {
+        "ru": "Четверть оборота",
+        "kk": "Ширек айналым",
+        "en": "A quarter turn"
+      },
+      "body": {
+        "ru": "У колеса **4** прорези. Одна прорезь — четверть оборота.\n\nМотор крутит колесо через передачу. На мощности 8 четверть оборота — около **1 секунды**.\n\nДольше — может выпасть второй жетон.",
+        "kk": "Дөңгелекте **4** ойық бар. Бір ойық — ширек айналым.\n\nМотор дөңгелекті беріліс арқылы бұрады. 8 қуатта ширек айналым — шамамен **1 секунд**.\n\nҰзағырақ — екінші жетон түсуі мүмкін.",
+        "en": "The wheel has **4** slots. One slot is a quarter turn.\n\nThe motor turns the wheel through a gear. At power 8 a quarter turn is about **1 second**.\n\nLonger and a second token may fall."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "one",
+      "title": {
+        "ru": "Один жетон",
+        "kk": "Бір жетон",
+        "en": "One token"
+      },
+      "task": {
+        "ru": "Мотор работает 2,5 секунды, жетонов больше одного. Сделай один.",
+        "kk": "Мотор 2,5 секунд жұмыс істейді, жетон біреуден көп. Біреу жаса.",
+        "en": "The motor runs 2.5 seconds and gives more than one token. Make it one."
+      },
+      "scene": {
+        "kind": "workshop",
+        "program": true,
+        "duration": 5
+      },
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"motor_on_for\",\"seconds\":2.5}]",
+        "palette": [
+          "motor_on_for",
+          "motor_on",
+          "motor_off",
+          "motor_power",
+          "motor_direction",
+          "wait",
+          "wait_motion",
+          "repeat",
+          "sound",
+          "light",
+          "display",
+          "display_add"
+        ]
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "tokens",
+          "eq": 1,
+          "fail": {
+            "ru": "Не один жетон.",
+            "kk": "Бір жетон емес.",
+            "en": "Not one token."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Уменьши время.",
+          "kk": "Уақытты азайт.",
+          "en": "Shorten the time."
+        },
+        {
+          "ru": "Четверть оборота.",
+          "kk": "Ширек айналым.",
+          "en": "A quarter turn."
+        },
+        {
+          "ru": "1 секунда.",
+          "kk": "1 секунд.",
+          "en": "1 second."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"motor_on_for\",\"seconds\":1}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"motor_on_for\",\"seconds\":1}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"motor_on_for\",\"seconds\":2.5}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"motor_on_for\",\"seconds\":2.5}]"
+          }
+        ],
+        "why": {
+          "ru": "2,5 с — больше одной прорези.",
+          "kk": "2,5 с — бір ойықтан көп.",
+          "en": "2.5 s is more than one slot."
+        }
+      },
+      "skill": "sequence",
+      "predict": {
+        "label": {
+          "ru": "Сколько жетонов выпадет?",
+          "kk": "Неше жетон түседі?",
+          "en": "How many tokens will drop?"
+        },
+        "compare": "tokens"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "one2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Колесо стоит иначе",
+        "kk": "Дөңгелек басқаша тұр",
+        "en": "The wheel sits differently"
+      },
+      "task": {
+        "ru": "Колесо может стоять по-разному. Всегда ли выпадет один?",
+        "kk": "Дөңгелек әртүрлі тұруы мүмкін. Әрқашан біреу түсе ме?",
+        "en": "The wheel may sit differently. Does exactly one always fall?"
+      },
+      "scene": {
+        "kind": "workshop",
+        "program": true,
+        "duration": 5
+      },
+      "variants": [
+        {
+          "phase": 0
+        },
+        {
+          "phase": 40
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Положение 1",
+          "kk": "1-қалып",
+          "en": "Position 1"
+        },
+        {
+          "ru": "Положение 2",
+          "kk": "2-қалып",
+          "en": "Position 2"
+        }
+      ],
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"motor_on_for\",\"seconds\":1.5}]",
+        "palette": [
+          "motor_on_for",
+          "motor_on",
+          "motor_off",
+          "motor_power",
+          "motor_direction",
+          "wait",
+          "wait_motion",
+          "repeat",
+          "sound",
+          "light",
+          "display",
+          "display_add"
+        ]
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "tokens",
+          "eq": 1
+        }
+      ],
+      "hints": [
+        {
+          "ru": "1,5 с — чуть больше прорези.",
+          "kk": "1,5 с — ойықтан сәл көп.",
+          "en": "1.5 s is a bit more than a slot."
+        },
+        {
+          "ru": "Иногда выпадает два.",
+          "kk": "Кейде екеуі түседі.",
+          "en": "Sometimes two fall."
+        },
+        {
+          "ru": "1 секунда.",
+          "kk": "1 секунд.",
+          "en": "1 second."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"motor_on_for\",\"seconds\":1}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"motor_on_for\",\"seconds\":1}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"motor_on_for\",\"seconds\":1.5}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"motor_on_for\",\"seconds\":1.5}]"
+          }
+        ],
+        "why": {
+          "ru": "Во втором положении выпали два.",
+          "kk": "Екінші қалыпта екеуі түсті.",
+          "en": "In position 2 two fell."
+        }
+      },
+      "skill": "wedo-mechanics"
+    }
+  ]
+}

@@ -1,0 +1,241 @@
+{
+  "id": "wedo-w5-08",
+  "track": "wedo-lab-w5",
+  "unit": "wedo-lab-w5-experiment",
+  "minutes": 5,
+  "practiceMinutes": 12,
+  "skills": [
+    "sensor-tilt",
+    "wedo-hub"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Связать поплавок с датчиком наклона",
+    "kk": "Қалтқыны көлбеу датчигімен байланыстыру",
+    "en": "Link the float to the tilt sensor"
+  },
+  "goal": {
+    "ru": "Сигнал включается, только когда вода поднялась.",
+    "kk": "Белгі тек су көтерілгенде қосылады.",
+    "en": "The alarm turns on only when the water has risen."
+  },
+  "summary": {
+    "ru": "Поплавок поднимается с водой и наклоняет датчик «вверх».",
+    "kk": "Қалтқы сумен бірге көтеріліп, датчикті «жоғары» еңкейтеді.",
+    "en": "The float rises with the water and tips the sensor “up”."
+  },
+  "steps": [
+    {
+      "id": "float",
+      "type": "theory",
+      "title": {
+        "ru": "Поплавок",
+        "kk": "Қалтқы",
+        "en": "The float"
+      },
+      "body": {
+        "ru": "**Поплавок** плавает на воде. Он на рычаге с датчиком наклона.\n\nВода поднялась — рычаг наклонился — датчик говорит «**вверх**».\n\nБлок «ждать наклон вверх» ждёт воду, а не время.",
+        "kk": "**Қалтқы** су бетінде жүзеді. Ол көлбеу датчигі бар иінтіректе.\n\nСу көтерілді — иінтірек еңкейді — датчик «**жоғары**» дейді.\n\n«Жоғары көлбеуді күту» блогы уақытты емес, суды күтеді.",
+        "en": "A **float** floats on the water. It sits on a lever with the tilt sensor.\n\nThe water rose — the lever tipped — the sensor says “**up**”.\n\nThe “wait for tilt up” block waits for water, not time."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "alarm",
+      "title": {
+        "ru": "Тревога",
+        "kk": "Дабыл",
+        "en": "Alarm"
+      },
+      "task": {
+        "ru": "Сигнал включается через 3 секунды, даже без дождя. Сделай сигнал от поплавка.",
+        "kk": "Белгі жаңбырсыз да 3 секундтан кейін қосылады. Белгіні қалтқыдан жаса.",
+        "en": "The alarm turns on after 3 seconds even without rain. Make the float trigger it."
+      },
+      "scene": {
+        "kind": "city",
+        "drive": "flood",
+        "program": true,
+        "rain": [
+          [
+            1,
+            1.5
+          ],
+          [
+            9,
+            0
+          ]
+        ],
+        "level0": 2,
+        "floatAt": 6,
+        "floodAt": 12,
+        "duration": 16
+      },
+      "variants": [
+        {
+          "rain": [
+            [
+              1,
+              1.5
+            ],
+            [
+              9,
+              0
+            ]
+          ]
+        },
+        {
+          "rain": []
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Ливень",
+          "kk": "Нөсер",
+          "en": "Downpour"
+        },
+        {
+          "ru": "Сухо",
+          "kk": "Құрғақ",
+          "en": "Dry"
+        }
+      ],
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"wait\",\"seconds\":3},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"sound\",\"sound\":1}]",
+        "palette": [
+          "motor_on_for",
+          "motor_on",
+          "motor_off",
+          "motor_power",
+          "motor_direction",
+          "wait",
+          "wait_tilt",
+          "repeat",
+          "sound",
+          "light",
+          "display"
+        ]
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "falseAlarm",
+          "eq": false,
+          "fail": {
+            "ru": "Сигнал без воды.",
+            "kk": "Сусыз белгі.",
+            "en": "An alarm without water."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "alarmed",
+          "eq": true,
+          "variant": 0,
+          "fail": {
+            "ru": "В ливень сигнала нет.",
+            "kk": "Нөсерде белгі жоқ.",
+            "en": "No alarm in the downpour."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "alarmed",
+          "eq": false,
+          "variant": 1
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Убери «ждать 3».",
+          "kk": "«3 күт» алып таста.",
+          "en": "Remove “wait 3”."
+        },
+        {
+          "ru": "Поставь «ждать наклон вверх».",
+          "kk": "«Жоғары көлбеуді күт» қой.",
+          "en": "Put “wait for tilt up”."
+        },
+        {
+          "ru": "Проверь оба опыта.",
+          "kk": "Екі тәжірибені де тексер.",
+          "en": "Check both runs."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"wait_tilt\",\"state\":\"up\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"sound\",\"sound\":1}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"wait_tilt\",\"state\":\"up\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"sound\",\"sound\":1}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"wait\",\"seconds\":3},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"sound\",\"sound\":1}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"wait\",\"seconds\":3},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"sound\",\"sound\":1}]"
+          }
+        ],
+        "why": {
+          "ru": "Сигнал по таймеру даже в сухую погоду.",
+          "kk": "Құрғақта да таймер бойынша белгі.",
+          "en": "A timer alarm even when dry."
+        }
+      },
+      "skill": "sensor-tilt",
+      "predict": {
+        "label": {
+          "ru": "Через сколько секунд включится сигнал?",
+          "kk": "Дабыл неше секундтан кейін қосылады?",
+          "en": "After how many seconds will the alarm go on?"
+        },
+        "compare": "alarmT",
+        "unit": "s"
+      }
+    },
+    {
+      "id": "mini-test",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Мини-тест: почему таймер плох для сигнала?",
+        "kk": "Шағын тест: неге таймер белгіге жаман?",
+        "en": "Mini-test: why is a timer bad for the alarm?"
+      },
+      "options": [
+        {
+          "ru": "он не знает, где вода",
+          "kk": "ол судың қайда екенін білмейді",
+          "en": "it does not know where the water is"
+        },
+        {
+          "ru": "он медленный",
+          "kk": "ол баяу",
+          "en": "it is slow"
+        },
+        {
+          "ru": "он громкий",
+          "kk": "ол қатты",
+          "en": "it is loud"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Сигнал должен зависеть от воды.",
+        "kk": "Белгі суға тәуелді болуы керек.",
+        "en": "The alarm must depend on the water."
+      },
+      "skill": "sensor-tilt"
+    }
+  ]
+}

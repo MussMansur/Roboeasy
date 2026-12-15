@@ -1,0 +1,295 @@
+{
+  "id": "s7-10",
+  "track": "spike-lab-s7",
+  "unit": "spike-lab-s7-apply",
+  "minutes": 13,
+  "practiceMinutes": 16,
+  "skills": [
+    "control",
+    "sensor-force"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Ввести два порога удержания",
+    "kk": "Ұстаудың екі шегін енгізу",
+    "en": "Two holding thresholds"
+  },
+  "goal": {
+    "ru": "Мягкий предмет удержан 1,5–4 Н всё окно, мотор переключается не больше 30 раз.",
+    "kk": "Жұмсақ зат бүкіл терезеде 1,5–4 Н ұсталады, мотор 30 реттен көп ауыспайды.",
+    "en": "A soft object is held at 1.5–4 N for the whole window with at most 30 motor switches."
+  },
+  "summary": {
+    "ru": "Гистерезис: дожимать ниже нижнего порога, стоять выше верхнего. Между порогами — ничего не делать.",
+    "kk": "Гистерезис: төменгі шектен төмен — қысу, жоғарғыдан жоғары — тұру. Арасында — ештеңе істемеу.",
+    "en": "Hysteresis: tighten below the low threshold, stop above the high one. In between do nothing."
+  },
+  "steps": [
+    {
+      "id": "hyst",
+      "type": "theory",
+      "title": {
+        "ru": "Два порога",
+        "kk": "Екі шек",
+        "en": "Two thresholds"
+      },
+      "body": {
+        "ru": "Мягкий предмет со временем проседает — сила падает. Надо дожимать.\n\nОдин порог: шум датчика ±0,2 дН дёргает мотор «вкл-выкл» десятки раз.\n\n**Два порога**: f < 20 → дожать, f > 30 → стоп. Ширина окна 10 дН = 1 Н больше шума — дребезга нет.",
+        "kk": "Жұмсақ зат уақыт өте шөгеді — күш азаяды. Қысып отыру керек.\n\nБір шек: датчик шуы ±0,2 дН моторды ондаған рет «қос-сөндір» етеді.\n\n**Екі шек**: f < 20 → қысу, f > 30 → тоқта. 10 дН = 1 Н терезе шудан үлкен — дірілдеу жоқ.",
+        "en": "A soft object settles with time — the force drops. You must tighten.\n\nOne threshold: sensor noise of ±0.2 dN flips the motor on and off dozens of times.\n\n**Two thresholds**: f < 20 → tighten, f > 30 → stop. The 10 dN = 1 N window is wider than the noise — no chatter."
+      }
+    },
+    {
+      "id": "predict",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Прогноз: один порог 25 дН. Что будет с мотором?",
+        "kk": "Болжам: бір шек 25 дН. Моторға не болады?",
+        "en": "Prediction: one threshold of 25 dN. What happens to the motor?"
+      },
+      "options": [
+        {
+          "ru": "часто дёргается",
+          "kk": "жиі дірілдейді",
+          "en": "flips often"
+        },
+        {
+          "ru": "стоит ровно",
+          "kk": "тегіс тұрады",
+          "en": "stays still"
+        },
+        {
+          "ru": "крутится всё время",
+          "kk": "үнемі айналады",
+          "en": "runs all the time"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Сила ходит около порога — каждый шум переключает.",
+        "kk": "Күш шек маңында — әр шу ауыстырады.",
+        "en": "The force hovers at the threshold — each noise flips it."
+      },
+      "skill": "control"
+    },
+    {
+      "type": "lab",
+      "id": "hold",
+      "title": {
+        "ru": "Без дребезга",
+        "kk": "Дірілсіз",
+        "en": "No chatter"
+      },
+      "task": {
+        "ru": "Удержи губку 1,5–4 Н с 2-й по 7-ю секунду; переключений мотора не больше 30.",
+        "kk": "Ерінді 2-ші секундтан 7-ші секундқа дейін 1,5–4 Н ұста; мотор ауысулары 30-дан аспасын.",
+        "en": "Hold the sponge at 1.5–4 N from second 2 to 7; at most 30 motor switches."
+      },
+      "scene": {
+        "kind": "grip",
+        "mode": "drive",
+        "duration": 7.5,
+        "gap": 3,
+        "k": 1,
+        "creep": 0.15,
+        "hold": {
+          "from": 2,
+          "to": 7,
+          "minN": 1.5
+        }
+      },
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    while True:\n        if force_sensor.force(port.B) < 25:\n            motor.run(port.A, 100)\n        else:\n            motor.stop(port.A)\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "holdMin",
+          "min": 1.5,
+          "fail": {
+            "ru": "Сила падала ниже 1,5 Н.",
+            "kk": "Күш 1,5 Н-нан төмен түсті.",
+            "en": "The force fell below 1.5 N."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "holdMax",
+          "max": 4
+        },
+        {
+          "type": "metric",
+          "metric": "commands",
+          "max": 30,
+          "fail": {
+            "ru": "Мотор переключался слишком часто.",
+            "kk": "Мотор тым жиі ауысты.",
+            "en": "The motor switched too often."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Смотри «Переключений мотора».",
+          "kk": "«Мотор ауысулары» жолына қара.",
+          "en": "Look at “Motor switches”."
+        },
+        {
+          "ru": "Раздели порог на два.",
+          "kk": "Шекті екіге бөл.",
+          "en": "Split the threshold in two."
+        },
+        {
+          "ru": "f < 20 — дожать, f > 30 — стоп.",
+          "kk": "f < 20 — қысу, f > 30 — тоқта.",
+          "en": "f < 20 tighten, f > 30 stop."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    while True:\n        f = force_sensor.force(port.B)\n        if f < 20:\n            motor.run(port.A, 100)\n        if f > 30:\n            motor.stop(port.A)\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    while True:\n        f = force_sensor.force(port.B)\n        if f < 20:\n            motor.run(port.A, 100)\n        if f > 30:\n            motor.stop(port.A)\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    while True:\n        if force_sensor.force(port.B) < 25:\n            motor.run(port.A, 100)\n        else:\n            motor.stop(port.A)\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    while True:\n        if force_sensor.force(port.B) < 25:\n            motor.run(port.A, 100)\n        else:\n            motor.stop(port.A)\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Один порог: мотор дёргается сотни раз.",
+          "kk": "Бір шек: мотор жүздеген рет дірілдейді.",
+          "en": "One threshold: the motor flips hundreds of times."
+        }
+      },
+      "skill": "control"
+    },
+    {
+      "type": "lab",
+      "id": "hold2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Быстрая и медленная усадка",
+        "kk": "Жылдам және баяу шөгу",
+        "en": "Fast and slow settling"
+      },
+      "task": {
+        "ru": "Два предмета проседают с разной скоростью.",
+        "kk": "Екі зат әртүрлі жылдамдықпен шөгеді.",
+        "en": "Two objects settle at different rates."
+      },
+      "scene": {
+        "kind": "grip",
+        "mode": "drive",
+        "duration": 7.5,
+        "gap": 3,
+        "k": 1,
+        "hold": {
+          "from": 2,
+          "to": 7,
+          "minN": 1.5
+        }
+      },
+      "variants": [
+        {
+          "creep": 0.05
+        },
+        {
+          "creep": 0.3
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Медленная",
+          "kk": "Баяу",
+          "en": "Slow"
+        },
+        {
+          "ru": "Быстрая",
+          "kk": "Жылдам",
+          "en": "Fast"
+        }
+      ],
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    while True:\n        if force_sensor.force(port.B) < 25:\n            motor.run(port.A, 100)\n        else:\n            motor.stop(port.A)\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "holdMin",
+          "min": 1.5
+        },
+        {
+          "type": "metric",
+          "metric": "holdMax",
+          "max": 4
+        },
+        {
+          "type": "metric",
+          "metric": "commands",
+          "max": 30
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Два порога работают для обоих.",
+          "kk": "Екі шек екеуіне де жұмыс істейді.",
+          "en": "Two thresholds work for both."
+        },
+        {
+          "ru": "20 и 30.",
+          "kk": "20 және 30.",
+          "en": "20 and 30."
+        },
+        {
+          "ru": "Проверь оба опыта.",
+          "kk": "Екі тәжірибені де тексер.",
+          "en": "Check both runs."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    while True:\n        f = force_sensor.force(port.B)\n        if f < 20:\n            motor.run(port.A, 100)\n        if f > 30:\n            motor.stop(port.A)\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    while True:\n        f = force_sensor.force(port.B)\n        if f < 20:\n            motor.run(port.A, 100)\n        if f > 30:\n            motor.stop(port.A)\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    while True:\n        if force_sensor.force(port.B) < 25:\n            motor.run(port.A, 100)\n        else:\n            motor.stop(port.A)\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    while True:\n        if force_sensor.force(port.B) < 25:\n            motor.run(port.A, 100)\n        else:\n            motor.stop(port.A)\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Дребезг в обоих опытах.",
+          "kk": "Екі тәжірибеде де дірілдеу.",
+          "en": "Chatter in both runs."
+        }
+      },
+      "skill": "control"
+    }
+  ]
+}

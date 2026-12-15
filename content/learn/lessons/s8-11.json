@@ -1,0 +1,254 @@
+{
+  "id": "s8-11",
+  "track": "spike-lab-s8",
+  "unit": "spike-lab-s8-apply",
+  "minutes": 13,
+  "practiceMinutes": 16,
+  "skills": [
+    "gyro",
+    "conditions"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Продолжить путь при потере одного датчика",
+    "kk": "Бір датчик жоғалғанда жолды жалғастыру",
+    "en": "Go on after losing a sensor"
+  },
+  "goal": {
+    "ru": "Гироскоп «замерзает» на 2,5 с; оценка курса в конце ошибается не больше 5°.",
+    "kk": "Гироскоп 2,5 с-та «қатып» қалады; соңындағы бағыт бағалауы 5°-тан аспайды.",
+    "en": "The gyro freezes at 2.5 s; the heading estimate at the end is within 5°."
+  },
+  "summary": {
+    "ru": "Признак потери: колёса говорят «поворачиваем», а гироскоп не меняется. Тогда курс ведём по колёсам.",
+    "kk": "Жоғалту белгісі: дөңгелектер «бұрыламыз» дейді, ал гироскоп өзгермейді. Сонда бағытты дөңгелектер бойынша жүргіземіз.",
+    "en": "Sign of loss: the wheels say “turning” but the gyro does not change. Then track the heading by the wheels."
+  },
+  "steps": [
+    {
+      "id": "fallback",
+      "type": "theory",
+      "title": {
+        "ru": "Запасной план",
+        "kk": "Қосалқы жоспар",
+        "en": "Plan B"
+      },
+      "body": {
+        "ru": "Датчик может отключиться: провод, удар, сбой. Программа не должна «верить» застывшему числу.\n\n**Если |Δh_колёс| > 0,3° за шаг, а гироскоп не изменился — он потерян.**\n\nДальше: h = h + Δh_колёс. Хуже гироскопа, но лучше, чем стоять на месте.",
+        "kk": "Датчик ажырауы мүмкін: сым, соққы, ақау. Бағдарлама қатып қалған санға «сенбеуі» керек.\n\n**Қадамда |Δh_дөңг| > 0,3°, ал гироскоп өзгермесе — ол жоғалды.**\n\nОдан әрі: h = h + Δh_дөңг. Гироскоптан нашар, бірақ орында тұрғаннан жақсы.",
+        "en": "A sensor can drop out: a cable, a knock, a fault. The program must not trust a frozen number.\n\n**If |Δh_wheels| > 0.3° per step but the gyro did not change — it is lost.**\n\nThen: h = h + Δh_wheels. Worse than the gyro, better than giving up."
+      }
+    },
+    {
+      "id": "predict",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Прогноз: гироскоп застыл, робот повернул на 90°. Курс по гироскопу…",
+        "kk": "Болжам: гироскоп қатты, робот 90°-қа бұрылды. Гироскоп бойынша бағыт…",
+        "en": "Prediction: the gyro froze; the robot turned 90°. The gyro heading…"
+      },
+      "options": [
+        {
+          "ru": "остался прежним",
+          "kk": "бұрынғыдай қалды",
+          "en": "stayed the same"
+        },
+        {
+          "ru": "стал 90°",
+          "kk": "90° болды",
+          "en": "became 90°"
+        },
+        {
+          "ru": "стал ошибкой",
+          "kk": "қате болды",
+          "en": "became an error"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Застывший датчик повторяет последнее число.",
+        "kk": "Қатқан датчик соңғы санды қайталайды.",
+        "en": "A frozen sensor repeats its last number."
+      },
+      "skill": "gyro"
+    },
+    {
+      "type": "lab",
+      "id": "lost",
+      "title": {
+        "ru": "Гироскоп пропал",
+        "kk": "Гироскоп жоғалды",
+        "en": "The gyro is gone"
+      },
+      "task": {
+        "ru": "Трекер берёт курс только с гироскопа. Добавь распознавание потери и переход на колёса.",
+        "kk": "Трекер бағытты тек гироскоптан алады. Жоғалтуды тану және дөңгелектерге көшуді қос.",
+        "en": "The tracker takes the heading only from the gyro. Add loss detection and a switch to the wheels."
+      },
+      "scene": {
+        "kind": "odo",
+        "duration": 6,
+        "gyroLost": 2.5
+      },
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def track():\n    global x, y, h\n    pl = 0\n    pr = 0\n    gp = 0\n    lost = False\n    seen = False\n    while True:\n        l = motor.relative_position(port.B)\n        r = motor.relative_position(port.C)\n        dl = (l - pl) * K\n        dr = (r - pr) * K\n        pl = l\n        pr = r\n        dhw = (dr - dl) / 112 * 180 / math.pi\n        h = motion_sensor.tilt_angles()[0] / 10\n        ds = (dl + dr) / 2\n        x = x + ds * math.cos(h * math.pi / 180)\n        y = y + ds * math.sin(h * math.pi / 180)\n        await runloop.sleep_ms(20)\n\nasync def drive():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    await motor_pair.move_for_time(motor_pair.PAIR_1, 2000, 0, velocity=300)\n    await motor_pair.move_for_time(motor_pair.PAIR_1, 1150, -100, velocity=150)\n    await motor_pair.move_for_time(motor_pair.PAIR_1, 2000, 0, velocity=300)\n\nrunloop.run(drive(), track())\n"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "headErr",
+          "max": 5,
+          "fail": {
+            "ru": "Курс оценки ошибается больше 5°.",
+            "kk": "Бағалау бағыты 5°-тан көп қателеседі.",
+            "en": "The estimated heading is off by more than 5°."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сравнивай гироскоп с прошлым значением.",
+          "kk": "Гироскопты алдыңғы мәнмен салыстыр.",
+          "en": "Compare the gyro with its last value."
+        },
+        {
+          "ru": "Нужен флаг lost.",
+          "kk": "lost жалаушасы керек.",
+          "en": "You need a lost flag."
+        },
+        {
+          "ru": "После потери: h = h + dhw.",
+          "kk": "Жоғалғаннан кейін: h = h + dhw.",
+          "en": "After the loss: h = h + dhw."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def track():\n    global x, y, h\n    pl = 0\n    pr = 0\n    gp = 0\n    lost = False\n    seen = False\n    while True:\n        l = motor.relative_position(port.B)\n        r = motor.relative_position(port.C)\n        dl = (l - pl) * K\n        dr = (r - pr) * K\n        pl = l\n        pr = r\n        dhw = (dr - dl) / 112 * 180 / math.pi\n        g = motion_sensor.tilt_angles()[0] / 10\n        if g == gp and abs(dhw) > 0.3:\n            lost = True\n        if lost:\n            h = h + dhw\n        else:\n            h = g\n        gp = g\n        ds = (dl + dr) / 2\n        x = x + ds * math.cos(h * math.pi / 180)\n        y = y + ds * math.sin(h * math.pi / 180)\n        await runloop.sleep_ms(20)\n\nasync def drive():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    await motor_pair.move_for_time(motor_pair.PAIR_1, 2000, 0, velocity=300)\n    await motor_pair.move_for_time(motor_pair.PAIR_1, 1150, -100, velocity=150)\n    await motor_pair.move_for_time(motor_pair.PAIR_1, 2000, 0, velocity=300)\n\nrunloop.run(drive(), track())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def track():\n    global x, y, h\n    pl = 0\n    pr = 0\n    gp = 0\n    lost = False\n    seen = False\n    while True:\n        l = motor.relative_position(port.B)\n        r = motor.relative_position(port.C)\n        dl = (l - pl) * K\n        dr = (r - pr) * K\n        pl = l\n        pr = r\n        dhw = (dr - dl) / 112 * 180 / math.pi\n        g = motion_sensor.tilt_angles()[0] / 10\n        if g == gp and abs(dhw) > 0.3:\n            lost = True\n        if lost:\n            h = h + dhw\n        else:\n            h = g\n        gp = g\n        ds = (dl + dr) / 2\n        x = x + ds * math.cos(h * math.pi / 180)\n        y = y + ds * math.sin(h * math.pi / 180)\n        await runloop.sleep_ms(20)\n\nasync def drive():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    await motor_pair.move_for_time(motor_pair.PAIR_1, 2000, 0, velocity=300)\n    await motor_pair.move_for_time(motor_pair.PAIR_1, 1150, -100, velocity=150)\n    await motor_pair.move_for_time(motor_pair.PAIR_1, 2000, 0, velocity=300)\n\nrunloop.run(drive(), track())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def track():\n    global x, y, h\n    pl = 0\n    pr = 0\n    gp = 0\n    lost = False\n    seen = False\n    while True:\n        l = motor.relative_position(port.B)\n        r = motor.relative_position(port.C)\n        dl = (l - pl) * K\n        dr = (r - pr) * K\n        pl = l\n        pr = r\n        dhw = (dr - dl) / 112 * 180 / math.pi\n        h = motion_sensor.tilt_angles()[0] / 10\n        ds = (dl + dr) / 2\n        x = x + ds * math.cos(h * math.pi / 180)\n        y = y + ds * math.sin(h * math.pi / 180)\n        await runloop.sleep_ms(20)\n\nasync def drive():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    await motor_pair.move_for_time(motor_pair.PAIR_1, 2000, 0, velocity=300)\n    await motor_pair.move_for_time(motor_pair.PAIR_1, 1150, -100, velocity=150)\n    await motor_pair.move_for_time(motor_pair.PAIR_1, 2000, 0, velocity=300)\n\nrunloop.run(drive(), track())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def track():\n    global x, y, h\n    pl = 0\n    pr = 0\n    gp = 0\n    lost = False\n    seen = False\n    while True:\n        l = motor.relative_position(port.B)\n        r = motor.relative_position(port.C)\n        dl = (l - pl) * K\n        dr = (r - pr) * K\n        pl = l\n        pr = r\n        dhw = (dr - dl) / 112 * 180 / math.pi\n        h = motion_sensor.tilt_angles()[0] / 10\n        ds = (dl + dr) / 2\n        x = x + ds * math.cos(h * math.pi / 180)\n        y = y + ds * math.sin(h * math.pi / 180)\n        await runloop.sleep_ms(20)\n\nasync def drive():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    await motor_pair.move_for_time(motor_pair.PAIR_1, 2000, 0, velocity=300)\n    await motor_pair.move_for_time(motor_pair.PAIR_1, 1150, -100, velocity=150)\n    await motor_pair.move_for_time(motor_pair.PAIR_1, 2000, 0, velocity=300)\n\nrunloop.run(drive(), track())\n"
+          }
+        ],
+        "why": {
+          "ru": "Курс застыл вместе с гироскопом: поворот не учтён.",
+          "kk": "Бағыт гироскоппен бірге қатты: бұрылыс ескерілмеді.",
+          "en": "The heading froze with the gyro: the turn is missed."
+        }
+      },
+      "skill": "conditions"
+    },
+    {
+      "type": "lab",
+      "id": "lost2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Рано и поздно",
+        "kk": "Ерте және кеш",
+        "en": "Early and late"
+      },
+      "task": {
+        "ru": "Гироскоп пропадает в разное время — или не пропадает совсем.",
+        "kk": "Гироскоп әр уақытта жоғалады — немесе мүлде жоғалмайды.",
+        "en": "The gyro drops out at different times — or not at all."
+      },
+      "scene": {
+        "kind": "odo",
+        "duration": 6
+      },
+      "variants": [
+        {
+          "gyroLost": 1
+        },
+        {
+          "gyroLost": 99
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Рано",
+          "kk": "Ерте",
+          "en": "Early"
+        },
+        {
+          "ru": "Не пропал",
+          "kk": "Жоғалмады",
+          "en": "Never lost"
+        }
+      ],
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def track():\n    global x, y, h\n    pl = 0\n    pr = 0\n    gp = 0\n    lost = False\n    seen = False\n    while True:\n        l = motor.relative_position(port.B)\n        r = motor.relative_position(port.C)\n        dl = (l - pl) * K\n        dr = (r - pr) * K\n        pl = l\n        pr = r\n        dhw = (dr - dl) / 112 * 180 / math.pi\n        h = motion_sensor.tilt_angles()[0] / 10\n        ds = (dl + dr) / 2\n        x = x + ds * math.cos(h * math.pi / 180)\n        y = y + ds * math.sin(h * math.pi / 180)\n        await runloop.sleep_ms(20)\n\nasync def drive():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    await motor_pair.move_for_time(motor_pair.PAIR_1, 2000, 0, velocity=300)\n    await motor_pair.move_for_time(motor_pair.PAIR_1, 1150, -100, velocity=150)\n    await motor_pair.move_for_time(motor_pair.PAIR_1, 2000, 0, velocity=300)\n\nrunloop.run(drive(), track())\n"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "headErr",
+          "max": 5
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Без потери верь гироскопу.",
+          "kk": "Жоғалмаса гироскопқа сен.",
+          "en": "Without a loss trust the gyro."
+        },
+        {
+          "ru": "Переход только по признаку.",
+          "kk": "Тек белгі бойынша көшу.",
+          "en": "Switch only on the sign."
+        },
+        {
+          "ru": "Проверь оба.",
+          "kk": "Екеуін де тексер.",
+          "en": "Check both."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def track():\n    global x, y, h\n    pl = 0\n    pr = 0\n    gp = 0\n    lost = False\n    seen = False\n    while True:\n        l = motor.relative_position(port.B)\n        r = motor.relative_position(port.C)\n        dl = (l - pl) * K\n        dr = (r - pr) * K\n        pl = l\n        pr = r\n        dhw = (dr - dl) / 112 * 180 / math.pi\n        g = motion_sensor.tilt_angles()[0] / 10\n        if g == gp and abs(dhw) > 0.3:\n            lost = True\n        if lost:\n            h = h + dhw\n        else:\n            h = g\n        gp = g\n        ds = (dl + dr) / 2\n        x = x + ds * math.cos(h * math.pi / 180)\n        y = y + ds * math.sin(h * math.pi / 180)\n        await runloop.sleep_ms(20)\n\nasync def drive():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    await motor_pair.move_for_time(motor_pair.PAIR_1, 2000, 0, velocity=300)\n    await motor_pair.move_for_time(motor_pair.PAIR_1, 1150, -100, velocity=150)\n    await motor_pair.move_for_time(motor_pair.PAIR_1, 2000, 0, velocity=300)\n\nrunloop.run(drive(), track())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def track():\n    global x, y, h\n    pl = 0\n    pr = 0\n    gp = 0\n    lost = False\n    seen = False\n    while True:\n        l = motor.relative_position(port.B)\n        r = motor.relative_position(port.C)\n        dl = (l - pl) * K\n        dr = (r - pr) * K\n        pl = l\n        pr = r\n        dhw = (dr - dl) / 112 * 180 / math.pi\n        g = motion_sensor.tilt_angles()[0] / 10\n        if g == gp and abs(dhw) > 0.3:\n            lost = True\n        if lost:\n            h = h + dhw\n        else:\n            h = g\n        gp = g\n        ds = (dl + dr) / 2\n        x = x + ds * math.cos(h * math.pi / 180)\n        y = y + ds * math.sin(h * math.pi / 180)\n        await runloop.sleep_ms(20)\n\nasync def drive():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    await motor_pair.move_for_time(motor_pair.PAIR_1, 2000, 0, velocity=300)\n    await motor_pair.move_for_time(motor_pair.PAIR_1, 1150, -100, velocity=150)\n    await motor_pair.move_for_time(motor_pair.PAIR_1, 2000, 0, velocity=300)\n\nrunloop.run(drive(), track())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def track():\n    global x, y, h\n    pl = 0\n    pr = 0\n    gp = 0\n    lost = False\n    seen = False\n    while True:\n        l = motor.relative_position(port.B)\n        r = motor.relative_position(port.C)\n        dl = (l - pl) * K\n        dr = (r - pr) * K\n        pl = l\n        pr = r\n        dhw = (dr - dl) / 112 * 180 / math.pi\n        h = motion_sensor.tilt_angles()[0] / 10\n        ds = (dl + dr) / 2\n        x = x + ds * math.cos(h * math.pi / 180)\n        y = y + ds * math.sin(h * math.pi / 180)\n        await runloop.sleep_ms(20)\n\nasync def drive():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    await motor_pair.move_for_time(motor_pair.PAIR_1, 2000, 0, velocity=300)\n    await motor_pair.move_for_time(motor_pair.PAIR_1, 1150, -100, velocity=150)\n    await motor_pair.move_for_time(motor_pair.PAIR_1, 2000, 0, velocity=300)\n\nrunloop.run(drive(), track())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def track():\n    global x, y, h\n    pl = 0\n    pr = 0\n    gp = 0\n    lost = False\n    seen = False\n    while True:\n        l = motor.relative_position(port.B)\n        r = motor.relative_position(port.C)\n        dl = (l - pl) * K\n        dr = (r - pr) * K\n        pl = l\n        pr = r\n        dhw = (dr - dl) / 112 * 180 / math.pi\n        h = motion_sensor.tilt_angles()[0] / 10\n        ds = (dl + dr) / 2\n        x = x + ds * math.cos(h * math.pi / 180)\n        y = y + ds * math.sin(h * math.pi / 180)\n        await runloop.sleep_ms(20)\n\nasync def drive():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    await motor_pair.move_for_time(motor_pair.PAIR_1, 2000, 0, velocity=300)\n    await motor_pair.move_for_time(motor_pair.PAIR_1, 1150, -100, velocity=150)\n    await motor_pair.move_for_time(motor_pair.PAIR_1, 2000, 0, velocity=300)\n\nrunloop.run(drive(), track())\n"
+          }
+        ],
+        "why": {
+          "ru": "Ранняя потеря не замечена.",
+          "kk": "Ерте жоғалту байқалмады.",
+          "en": "The early loss went unnoticed."
+        }
+      },
+      "skill": "gyro"
+    }
+  ]
+}

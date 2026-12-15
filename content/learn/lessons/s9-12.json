@@ -1,0 +1,264 @@
+{
+  "id": "s9-12",
+  "track": "spike-lab-s9",
+  "unit": "spike-lab-s9-apply",
+  "minutes": 14,
+  "practiceMinutes": 22,
+  "skills": [
+    "python",
+    "control",
+    "functions"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Проект «Робот-диспетчер»",
+    "kk": "«Робот-диспетчер» жобасы",
+    "en": "Project “Dispatcher robot”"
+  },
+  "goal": {
+    "ru": "Во время езды экран обновляется (паузы ≤ 300 мс), стоп ≤ 60 мс после обнаружения, без столкновения и конфликтов; задержка измерена по журналу.",
+    "kk": "Жүру кезінде экран жаңарады (үзіліс ≤ 300 мс), табылғаннан кейін тоқтау ≤ 60 мс, соқтығыссыз және қақтығыссыз; кешігу журнал бойынша өлшенді.",
+    "en": "While driving the screen updates (gaps ≤ 300 ms), stop ≤ 60 ms after detection, no crash, no conflicts; the delay measured from the log."
+  },
+  "summary": {
+    "ru": "Три задачи: экран, безопасность с приоритетом стопа, езда с одним хозяином мотора.",
+    "kk": "Үш тапсырма: экран, тоқтау басымдығы бар қауіпсіздік, мотордың бір иесі бар жүру.",
+    "en": "Three tasks: the screen, safety with stop priority, and driving with one motor owner."
+  },
+  "steps": [
+    {
+      "id": "brief",
+      "type": "theory",
+      "title": {
+        "ru": "Задание диспетчеру",
+        "kk": "Диспетчерге тапсырма",
+        "en": "The dispatcher’s task"
+      },
+      "body": {
+        "ru": "Робот везёт груз по коридору. На экране — расстояние до препятствия, человек может выйти в коридор в любой момент.\n\n**Нужно**: экран живёт во время езды, стоп ≤ 60 мс после d ≤ 200 мм, ни одного столкновения.\n\nЗадержку измеряй по журналу: время print(\"stop\", …) минус время обнаружения на диаграмме.",
+        "kk": "Робот дәлізбен жүк тасиды. Экранда — кедергіге дейінгі қашықтық, адам дәлізге кез келген сәтте шығуы мүмкін.\n\n**Керек**: жүру кезінде экран тірі, d ≤ 200 мм-ден кейін тоқтау ≤ 60 мс, бір де соқтығыс жоқ.\n\nКешігуді журнал бойынша өлше: print(\"stop\", …) уақыты минус диаграммадағы табылу уақыты.",
+        "en": "The robot carries a load down a corridor. The screen shows the distance; a person may step into the corridor at any moment.\n\n**Needed**: the screen stays alive while driving, a stop ≤ 60 ms after d ≤ 200 mm, no crash.\n\nMeasure the delay from the log: the time of print(\"stop\", …) minus the detection time on the diagram."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "dispatch",
+      "mode": "project",
+      "title": {
+        "ru": "Робот-диспетчер",
+        "kk": "Диспетчер робот",
+        "en": "Dispatcher robot"
+      },
+      "task": {
+        "ru": "Сейчас всё в одном цикле с паузой 500 мс. Перепиши на задачи, измерь задержку стопа и объясни.",
+        "kk": "Қазір бәрі 500 мс үзілісті бір циклде. Тапсырмаларға қайта жаз, тоқтау кешігуін өлше және түсіндір.",
+        "en": "Everything is in one loop with a 500 ms pause now. Rewrite it as tasks, measure the stop delay and explain."
+      },
+      "scene": {
+        "kind": "tasks",
+        "obstacle": {
+          "x": 900
+        },
+        "duration": 8
+      },
+      "variants": [
+        {
+          "obstacle": {
+            "x": 760,
+            "t": 2.5
+          }
+        },
+        {
+          "obstacle": {
+            "x": 980,
+            "t": 4
+          }
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Человек вышел рано",
+          "kk": "Адам ерте шықты",
+          "en": "Person steps out early"
+        },
+        {
+          "ru": "Человек вышел поздно",
+          "kk": "Адам кеш шықты",
+          "en": "Person steps out late"
+        }
+      ],
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport motor_pair\nimport distance_sensor\nimport runloop\nimport time\n\nmotor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n\nlast = 9999\n\ndef read():\n    global last\n    d = distance_sensor.distance(port.D)\n    if d >= 0:\n        last = d\n    return last\n\ndef decide(d):\n    if d >= 0 and d <= 200:\n        return \"STOP\"\n    return \"GO\"\n\nstopped = False\n\ndef act(cmd):\n    global stopped\n    if cmd == \"STOP\":\n        stopped = True\n    if stopped:\n        motor_pair.stop(motor_pair.PAIR_1)\n    else:\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n\nasync def main():\n    while True:\n        act(decide(read()))\n        light_matrix.write(str(last))\n        await runloop.sleep_ms(500)\n\nrunloop.run(main())\n"
+      },
+      "answers": [
+        {
+          "key": "ms",
+          "kind": "number",
+          "label": {
+            "ru": "Задержка стопа",
+            "kk": "Тоқтау кешігуі",
+            "en": "Stop delay"
+          },
+          "unit": "ms"
+        }
+      ],
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "writesMoving",
+          "min": 10
+        },
+        {
+          "type": "metric",
+          "metric": "screenGap",
+          "max": 300
+        },
+        {
+          "type": "metric",
+          "metric": "stopDelay",
+          "min": 0,
+          "max": 60,
+          "fail": {
+            "ru": "Стоп опоздал: длинное ожидание мешает датчику.",
+            "kk": "Тоқтау кешікті: ұзақ күту датчикке кедергі.",
+            "en": "The stop was late: a long wait blocks the sensor."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "crashed",
+          "eq": false
+        },
+        {
+          "type": "metric",
+          "metric": "fights",
+          "max": 0
+        },
+        {
+          "type": "answer",
+          "key": "ms",
+          "truth": "stopDelay",
+          "tol": 30
+        },
+        {
+          "type": "explain",
+          "minWords": 6
+        }
+      ],
+      "explain": {
+        "prompt": {
+          "ru": "Какая задержка стопа получилась и почему длинное ожидание её портит?",
+          "kk": "Тоқтау кешігуі қандай болды, ұзақ күту оны неге бұзады?",
+          "en": "What stop delay did you get, and why does a long wait spoil it?"
+        },
+        "rubric": [
+          {
+            "ru": "Названа задержка в мс по журналу",
+            "kk": "Журнал бойынша мс-тегі кешігу аталды",
+            "en": "Names the delay in ms from the log"
+          },
+          {
+            "ru": "Безопасность опрашивает часто, отдельно от экрана",
+            "kk": "Қауіпсіздік экраннан бөлек, жиі сұрайды",
+            "en": "Safety polls often, apart from the screen"
+          },
+          {
+            "ru": "Стоп важнее остальных задач",
+            "kk": "Тоқтау басқа тапсырмалардан маңызды",
+            "en": "The stop outranks other tasks"
+          }
+        ]
+      },
+      "hints": [
+        {
+          "ru": "Три async def: screen, safety, drive.",
+          "kk": "Үш async def: screen, safety, drive.",
+          "en": "Three async defs: screen, safety, drive."
+        },
+        {
+          "ru": "safety() каждые 20 мс, сразу stop.",
+          "kk": "safety() әр 20 мс, бірден stop.",
+          "en": "safety() every 20 ms, stop at once."
+        },
+        {
+          "ru": "print(\"stop\", time.ticks_ms()) — для журнала.",
+          "kk": "print(\"stop\", time.ticks_ms()) — журнал үшін.",
+          "en": "print(\"stop\", time.ticks_ms()) for the log."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor_pair\nimport distance_sensor\nimport runloop\nimport time\n\nmotor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n\nlast = 9999\n\ndef read():\n    global last\n    d = distance_sensor.distance(port.D)\n    if d >= 0:\n        last = d\n    return last\n\ndef decide(d):\n    if d >= 0 and d <= 200:\n        return \"STOP\"\n    return \"GO\"\n\nstop_req = False\n\nasync def screen():\n    while True:\n        light_matrix.write(str(last))\n        await runloop.sleep_ms(200)\n\nasync def safety():\n    global stop_req\n    while True:\n        if decide(read()) == \"STOP\" and not stop_req:\n            stop_req = True\n            motor_pair.stop(motor_pair.PAIR_1)\n            print(\"stop\", time.ticks_ms())\n        await runloop.sleep_ms(20)\n\nasync def drive():\n    while not stop_req:\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n        await runloop.sleep_ms(50)\n\nrunloop.run(screen(), safety(), drive())\n"
+        },
+        "answers": {
+          "0:ms": 30,
+          "1:ms": 30
+        },
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor_pair\nimport distance_sensor\nimport runloop\nimport time\n\nmotor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n\nlast = 9999\n\ndef read():\n    global last\n    d = distance_sensor.distance(port.D)\n    if d >= 0:\n        last = d\n    return last\n\ndef decide(d):\n    if d >= 0 and d <= 200:\n        return \"STOP\"\n    return \"GO\"\n\nstop_req = False\n\nasync def screen():\n    while True:\n        light_matrix.write(str(last))\n        await runloop.sleep_ms(200)\n\nasync def safety():\n    global stop_req\n    while True:\n        if decide(read()) == \"STOP\" and not stop_req:\n            stop_req = True\n            motor_pair.stop(motor_pair.PAIR_1)\n            print(\"stop\", time.ticks_ms())\n        await runloop.sleep_ms(20)\n\nasync def drive():\n    while not stop_req:\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n        await runloop.sleep_ms(50)\n\nrunloop.run(screen(), safety(), drive())\n"
+          }
+        ],
+        "explain": "Задержка около 10–20 мс: безопасность читает датчик каждые 20 мс в своей задаче и сразу глушит моторы. С ожиданием 500 мс в общем цикле датчик молчал полсекунды и стоп опаздывал на сотни миллисекунд."
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor_pair\nimport distance_sensor\nimport runloop\nimport time\n\nmotor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n\nlast = 9999\n\ndef read():\n    global last\n    d = distance_sensor.distance(port.D)\n    if d >= 0:\n        last = d\n    return last\n\ndef decide(d):\n    if d >= 0 and d <= 200:\n        return \"STOP\"\n    return \"GO\"\n\nstopped = False\n\ndef act(cmd):\n    global stopped\n    if cmd == \"STOP\":\n        stopped = True\n    if stopped:\n        motor_pair.stop(motor_pair.PAIR_1)\n    else:\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n\nasync def main():\n    while True:\n        act(decide(read()))\n        light_matrix.write(str(last))\n        await runloop.sleep_ms(500)\n\nrunloop.run(main())\n"
+        },
+        "answers": {
+          "0:ms": 20,
+          "1:ms": 20
+        },
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor_pair\nimport distance_sensor\nimport runloop\nimport time\n\nmotor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n\nlast = 9999\n\ndef read():\n    global last\n    d = distance_sensor.distance(port.D)\n    if d >= 0:\n        last = d\n    return last\n\ndef decide(d):\n    if d >= 0 and d <= 200:\n        return \"STOP\"\n    return \"GO\"\n\nstopped = False\n\ndef act(cmd):\n    global stopped\n    if cmd == \"STOP\":\n        stopped = True\n    if stopped:\n        motor_pair.stop(motor_pair.PAIR_1)\n    else:\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n\nasync def main():\n    while True:\n        act(decide(read()))\n        light_matrix.write(str(last))\n        await runloop.sleep_ms(500)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "explain": "Экран обновляется, значит всё работает.",
+        "why": {
+          "ru": "Пауза 500 мс: экран жив, но стоп опаздывает.",
+          "kk": "500 мс үзіліс: экран тірі, бірақ тоқтау кешігеді.",
+          "en": "A 500 ms pause: the screen lives, but the stop is late."
+        }
+      },
+      "skill": "control"
+    },
+    {
+      "id": "reflect",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему «экран обновляется» — не доказательство безопасности?",
+        "kk": "Неге «экран жаңарады» — қауіпсіздіктің дәлелі емес?",
+        "en": "Why is “the screen updates” no proof of safety?"
+      },
+      "options": [
+        {
+          "ru": "безопасность зависит от частоты опроса датчика",
+          "kk": "қауіпсіздік датчикті сұрау жиілігіне тәуелді",
+          "en": "safety depends on how often the sensor is polled"
+        },
+        {
+          "ru": "экран может сломаться",
+          "kk": "экран бұзылуы мүмкін",
+          "en": "the screen may break"
+        },
+        {
+          "ru": "экран медленнее моторов",
+          "kk": "экран моторлардан баяу",
+          "en": "the screen is slower than the motors"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Экран раз в 0,5 с и датчик раз в 0,5 с — это разные требования.",
+        "kk": "Экран 0,5 с сайын және датчик 0,5 с сайын — әртүрлі талаптар.",
+        "en": "Screen every 0.5 s and sensor every 0.5 s are different requirements."
+      },
+      "skill": "control"
+    }
+  ]
+}

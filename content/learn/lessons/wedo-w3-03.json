@@ -1,0 +1,345 @@
+{
+  "id": "wedo-w3-03",
+  "track": "wedo-lab-w3",
+  "unit": "wedo-lab-w3-explore",
+  "minutes": 6,
+  "practiceMinutes": 10,
+  "skills": [
+    "sensor-tilt"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Повернуть крепление датчика",
+    "kk": "Датчик бекітпесін бұру",
+    "en": "Turn the sensor mount"
+  },
+  "goal": {
+    "ru": "Поставить датчик так, чтобы наклон вправо читался как «вправо».",
+    "kk": "Оңға еңіс «оңға» болып оқылатындай датчикті қою.",
+    "en": "Mount the sensor so a right tilt reads “right”."
+  },
+  "summary": {
+    "ru": "Повернул датчик — повернулись и его стороны.",
+    "kk": "Датчикті бұрдың — оның жақтары да бұрылды.",
+    "en": "Turn the sensor and its sides turn too."
+  },
+  "steps": [
+    {
+      "id": "front",
+      "type": "theory",
+      "title": {
+        "ru": "Куда смотрит датчик",
+        "kk": "Датчик қайда қарайды",
+        "en": "Where the sensor faces"
+      },
+      "body": {
+        "ru": "У датчика есть **перед**. Если повернуть его на четверть круга, «вправо» станет «вниз».\n\nПоставь датчик правильно — и стороны совпадут.",
+        "kk": "Датчиктің **алды** бар. Оны ширек шеңберге бұрсаң, «оңға» «төмен» болады.\n\nДатчикті дұрыс қой — жақтар сәйкес келеді.",
+        "en": "The sensor has a **front**. Turn it a quarter turn and “right” becomes “down”.\n\nMount it right and the sides match."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "mount",
+      "title": {
+        "ru": "Правильно поставить",
+        "kk": "Дұрыс қою",
+        "en": "Mount it right"
+      },
+      "task": {
+        "ru": "Рука наклоняет вправо. Поверни крепление, чтобы датчик показал «вправо».",
+        "kk": "Қол оңға еңкейтеді. Датчик «оңға» көрсететіндей бекітпені бұр.",
+        "en": "The hand tilts right. Turn the mount so the sensor shows “right”."
+      },
+      "scene": {
+        "kind": "balance",
+        "script": [
+          {
+            "d": 0.5
+          },
+          {
+            "d": 0.5,
+            "roll": 20
+          },
+          {
+            "d": 1.5,
+            "roll": 20
+          }
+        ],
+        "duration": 2.5
+      },
+      "controls": [
+        {
+          "key": "mount",
+          "kind": "select",
+          "label": {
+            "ru": "Крепление",
+            "kk": "Бекітпе",
+            "en": "Mount"
+          },
+          "options": [
+            {
+              "value": 0,
+              "label": {
+                "ru": "0°",
+                "kk": "0°",
+                "en": "0°"
+              }
+            },
+            {
+              "value": 90,
+              "label": {
+                "ru": "90°",
+                "kk": "90°",
+                "en": "90°"
+              }
+            },
+            {
+              "value": 180,
+              "label": {
+                "ru": "180°",
+                "kk": "180°",
+                "en": "180°"
+              }
+            },
+            {
+              "value": 270,
+              "label": {
+                "ru": "270°",
+                "kk": "270°",
+                "en": "270°"
+              }
+            }
+          ],
+          "unit": "deg"
+        }
+      ],
+      "start": {
+        "mount": 90
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "stateEnd",
+          "truth": "handState",
+          "fail": {
+            "ru": "Датчик показывает другую сторону.",
+            "kk": "Датчик басқа жақты көрсетеді.",
+            "en": "The sensor shows another side."
+          }
+        },
+        {
+          "type": "runs",
+          "key": "mount",
+          "min": 2
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сейчас датчик повёрнут.",
+          "kk": "Қазір датчик бұрылған.",
+          "en": "The sensor is turned now."
+        },
+        {
+          "ru": "Попробуй разные положения.",
+          "kk": "Әртүрлі қалыптарды байқап көр.",
+          "en": "Try different positions."
+        },
+        {
+          "ru": "Поставь 0°.",
+          "kk": "0° қой.",
+          "en": "Set 0°."
+        }
+      ],
+      "reference": {
+        "config": {
+          "mount": 0
+        },
+        "answers": {},
+        "history": [
+          {
+            "mount": 90
+          },
+          {
+            "mount": 0
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "mount": 180
+        },
+        "answers": {},
+        "history": [
+          {
+            "mount": 90
+          },
+          {
+            "mount": 180
+          }
+        ],
+        "why": {
+          "ru": "Датчик перевёрнут: вправо читается как влево.",
+          "kk": "Датчик төңкерілген: оңға солға болып оқылады.",
+          "en": "Upside down: right reads as left."
+        }
+      },
+      "skill": "sensor-tilt",
+      "predict": {
+        "label": {
+          "ru": "Сколько раз датчик скажет «влево»?",
+          "kk": "Датчик неше рет «солға» дейді?",
+          "en": "How many times will the sensor say “left”?"
+        },
+        "compare": "countLeft"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "mount2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Что покажет?",
+        "kk": "Не көрсетеді?",
+        "en": "What will it show?"
+      },
+      "task": {
+        "ru": "Датчик повёрнут. Рука наклоняет вправо. Что он покажет?",
+        "kk": "Датчик бұрылған. Қол оңға еңкейтеді. Ол не көрсетеді?",
+        "en": "The sensor is turned. The hand tilts right. What will it show?"
+      },
+      "scene": {
+        "kind": "balance",
+        "script": [
+          {
+            "d": 0.5
+          },
+          {
+            "d": 0.5,
+            "roll": 20
+          },
+          {
+            "d": 1.5,
+            "roll": 20
+          }
+        ],
+        "duration": 2.5
+      },
+      "variants": [
+        {
+          "mount": 180
+        },
+        {
+          "mount": 90
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Перевёрнут",
+          "kk": "Төңкерілген",
+          "en": "Upside down"
+        },
+        {
+          "ru": "Четверть",
+          "kk": "Ширек",
+          "en": "A quarter"
+        }
+      ],
+      "answers": [
+        {
+          "key": "state",
+          "kind": "choice",
+          "label": {
+            "ru": "Датчик",
+            "kk": "Датчик",
+            "en": "Sensor"
+          },
+          "options": [
+            {
+              "value": "left",
+              "label": {
+                "ru": "влево",
+                "kk": "солға",
+                "en": "left"
+              }
+            },
+            {
+              "value": "right",
+              "label": {
+                "ru": "вправо",
+                "kk": "оңға",
+                "en": "right"
+              }
+            },
+            {
+              "value": "up",
+              "label": {
+                "ru": "вверх",
+                "kk": "жоғары",
+                "en": "up"
+              }
+            },
+            {
+              "value": "down",
+              "label": {
+                "ru": "вниз",
+                "kk": "төмен",
+                "en": "down"
+              }
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "state",
+          "truth": "stateEnd"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Запусти и посмотри.",
+          "kk": "Іске қосып, қара.",
+          "en": "Run and look."
+        },
+        {
+          "ru": "Перевёрнутый путает лево и право.",
+          "kk": "Төңкерілген сол мен оңды шатастырады.",
+          "en": "Upside down swaps left and right."
+        },
+        {
+          "ru": "Четверть круга — вверх или вниз.",
+          "kk": "Ширек шеңбер — жоғары немесе төмен.",
+          "en": "A quarter turn — up or down."
+        }
+      ],
+      "reference": {
+        "config": {},
+        "answers": {
+          "0:state": "left",
+          "1:state": "down"
+        },
+        "history": [
+          {}
+        ]
+      },
+      "wrong": {
+        "config": {},
+        "answers": {
+          "0:state": "right",
+          "1:state": "right"
+        },
+        "history": [
+          {}
+        ],
+        "why": {
+          "ru": "Поворот датчика не учтён.",
+          "kk": "Датчик бұрылысы ескерілмеген.",
+          "en": "The turn was ignored."
+        }
+      },
+      "skill": "sensor-tilt"
+    }
+  ]
+}

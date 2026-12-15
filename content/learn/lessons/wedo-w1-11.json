@@ -1,0 +1,346 @@
+{
+  "id": "wedo-w1-11",
+  "track": "wedo-lab-w1",
+  "unit": "wedo-lab-w1-apply",
+  "minutes": 6,
+  "practiceMinutes": 13,
+  "skills": [
+    "wedo-mechanics"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Где заедает",
+    "kk": "Қайда кептеледі",
+    "en": "Where it jams"
+  },
+  "goal": {
+    "ru": "Найти самое большое смещение, при котором ползунок не заедает.",
+    "kk": "Жүгіртпе кептелмейтін ең үлкен ығысуды табу.",
+    "en": "Find the largest offset that does not jam the slider."
+  },
+  "summary": {
+    "ru": "Наибольшее смещение = половина длины направляющей.",
+    "kk": "Ең үлкен ығысу = бағыттауыш ұзындығының жартысы.",
+    "en": "The largest offset = half the guide length."
+  },
+  "steps": [
+    {
+      "id": "jam",
+      "type": "theory",
+      "title": {
+        "ru": "Ищем предел",
+        "kk": "Шекті іздейміз",
+        "en": "Finding the limit"
+      },
+      "body": {
+        "ru": "Инженеры ищут, **где механизм ломается**, чтобы он не ломался.\n\nДвигай ручку шаг за шагом. Заело — шаг назад.\n\nПредел: смещение = половина направляющей.",
+        "kk": "Инженерлер механизм бұзылмас үшін, оның **қай жерде бұзылатынын** іздейді.\n\nТұтқаны қадам-қадаммен жылжыт. Кептелді — бір қадам артқа.\n\nШек: ығысу = бағыттауыштың жартысы.",
+        "en": "Engineers look for **where a machine breaks**, so it does not.\n\nMove the pin step by step. Jammed — one step back.\n\nThe limit: offset = half the guide."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "limit",
+      "title": {
+        "ru": "Предел без заедания",
+        "kk": "Кептелусіз шек",
+        "en": "The limit without a jam"
+      },
+      "task": {
+        "ru": "Направляющая 5,4 см. Найди самое большое смещение без заедания.",
+        "kk": "Бағыттауыш 5,4 см. Кептелусіз ең үлкен ығысуды тап.",
+        "en": "The guide is 5.4 cm. Find the largest offset without a jam."
+      },
+      "scene": {
+        "kind": "mech",
+        "mechs": [
+          {
+            "type": "slider",
+            "r": 15,
+            "rod": 90,
+            "guide": 54
+          }
+        ],
+        "duration": 4
+      },
+      "controls": [
+        {
+          "key": "r",
+          "kind": "range",
+          "label": {
+            "ru": "Где ручка (смещение)",
+            "kk": "Тұтқа қайда (ығысу)",
+            "en": "Where the pin is (offset)"
+          },
+          "min": 12,
+          "max": 36,
+          "step": 3,
+          "unit": "mm"
+        }
+      ],
+      "start": {
+        "r": 15
+      },
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"motor_on_for\",\"seconds\":2}]",
+        "palette": [
+          "motor_on_for",
+          "motor_on",
+          "motor_off",
+          "motor_power",
+          "motor_direction",
+          "wait",
+          "repeat",
+          "display",
+          "sound",
+          "light"
+        ]
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "jams",
+          "eq": 0
+        },
+        {
+          "type": "metric",
+          "metric": "stroke",
+          "min": 52,
+          "fail": {
+            "ru": "Можно ещё больше.",
+            "kk": "Тағы да үлкен болады.",
+            "en": "You can go further."
+          }
+        },
+        {
+          "type": "runs",
+          "key": "r",
+          "min": 3
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Увеличивай смещение по шагу.",
+          "kk": "Ығысуды қадаммен үлкейт.",
+          "en": "Increase the offset step by step."
+        },
+        {
+          "ru": "Заело — вернись на шаг.",
+          "kk": "Кептелді — бір қадам қайт.",
+          "en": "Jammed — go back a step."
+        },
+        {
+          "ru": "Половина от 54 мм — 27 мм.",
+          "kk": "54 мм-нің жартысы — 27 мм.",
+          "en": "Half of 54 mm is 27 mm."
+        }
+      ],
+      "reference": {
+        "config": {
+          "r": 27,
+          "program": "[{\"op\":\"motor_on_for\",\"seconds\":2}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "r": 15,
+            "program": "[{\"op\":\"motor_on_for\",\"seconds\":2}]"
+          },
+          {
+            "r": 30,
+            "program": "[{\"op\":\"motor_on_for\",\"seconds\":2}]"
+          },
+          {
+            "r": 27,
+            "program": "[{\"op\":\"motor_on_for\",\"seconds\":2}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "r": 30,
+          "program": "[{\"op\":\"motor_on_for\",\"seconds\":2}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "r": 15,
+            "program": "[{\"op\":\"motor_on_for\",\"seconds\":2}]"
+          },
+          {
+            "r": 24,
+            "program": "[{\"op\":\"motor_on_for\",\"seconds\":2}]"
+          },
+          {
+            "r": 30,
+            "program": "[{\"op\":\"motor_on_for\",\"seconds\":2}]"
+          }
+        ],
+        "why": {
+          "ru": "Остановились на смещении, которое заедает.",
+          "kk": "Кептелетін ығысуда тоқтады.",
+          "en": "Stopped at an offset that jams."
+        }
+      },
+      "skill": "wedo-mechanics",
+      "predict": {
+        "label": {
+          "ru": "Какой ход сейчас?",
+          "kk": "Қазір жүріс қанша?",
+          "en": "How long is the stroke now?"
+        },
+        "compare": "strokeCm",
+        "unit": "cm"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "limits",
+      "mode": "transfer",
+      "title": {
+        "ru": "Другие направляющие",
+        "kk": "Басқа бағыттауыштар",
+        "en": "Other guides"
+      },
+      "task": {
+        "ru": "Какое самое большое смещение для каждой направляющей?",
+        "kk": "Әр бағыттауыш үшін ең үлкен ығысу қандай?",
+        "en": "What is the largest offset for each guide?"
+      },
+      "scene": {
+        "kind": "mech",
+        "mechs": [
+          {
+            "type": "slider",
+            "r": 15,
+            "rod": 90,
+            "guide": 48
+          }
+        ],
+        "duration": 4
+      },
+      "variants": [
+        {
+          "mechs": [
+            {
+              "type": "slider",
+              "r": 15,
+              "rod": 90,
+              "guide": 48
+            }
+          ]
+        },
+        {
+          "mechs": [
+            {
+              "type": "slider",
+              "r": 15,
+              "rod": 90,
+              "guide": 66
+            }
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "4,8 см",
+          "kk": "4,8 см",
+          "en": "4.8 cm"
+        },
+        {
+          "ru": "6,6 см",
+          "kk": "6,6 см",
+          "en": "6.6 cm"
+        }
+      ],
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"motor_on_for\",\"seconds\":2}]",
+        "palette": [
+          "motor_on_for",
+          "motor_on",
+          "motor_off",
+          "motor_power",
+          "motor_direction",
+          "wait",
+          "repeat",
+          "display",
+          "sound",
+          "light"
+        ]
+      },
+      "answers": [
+        {
+          "key": "r",
+          "kind": "number",
+          "label": {
+            "ru": "Наибольшее смещение",
+            "kk": "Ең үлкен ығысу",
+            "en": "Largest offset"
+          },
+          "unit": "mm"
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "r",
+          "truth": "maxR",
+          "tol": 2
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Длина направляющей подписана на вкладке.",
+          "kk": "Бағыттауыш ұзындығы қойындыда жазылған.",
+          "en": "The guide length is on the tab."
+        },
+        {
+          "ru": "Смещение = половина направляющей.",
+          "kk": "Ығысу = бағыттауыштың жартысы.",
+          "en": "Offset = half the guide."
+        },
+        {
+          "ru": "48 мм → 24 мм.",
+          "kk": "48 мм → 24 мм.",
+          "en": "48 mm → 24 mm."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"motor_on_for\",\"seconds\":2}]"
+        },
+        "answers": {
+          "0:r": 24,
+          "1:r": 33
+        },
+        "history": [
+          {
+            "program": "[{\"op\":\"motor_on_for\",\"seconds\":2}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"motor_on_for\",\"seconds\":2}]"
+        },
+        "answers": {
+          "0:r": 27,
+          "1:r": 27
+        },
+        "history": [
+          {
+            "program": "[{\"op\":\"motor_on_for\",\"seconds\":2}]"
+          }
+        ],
+        "why": {
+          "ru": "Ответ из прошлого опыта.",
+          "kk": "Өткен тәжірибенің жауабы.",
+          "en": "The answer from the last run."
+        }
+      },
+      "skill": "wedo-mechanics"
+    }
+  ]
+}
