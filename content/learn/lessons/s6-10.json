@@ -1,0 +1,285 @@
+{
+  "id": "s6-10",
+  "track": "spike-lab-s6",
+  "unit": "spike-lab-s6-apply",
+  "minutes": 13,
+  "practiceMinutes": 16,
+  "skills": [
+    "sensor-distance",
+    "calibration"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Найти края препятствия",
+    "kk": "Кедергі шеттерін табу",
+    "en": "Find an obstacle’s edges"
+  },
+  "goal": {
+    "ru": "По обзору найти настоящие углы левого и правого края ящика (±3°) и его ширину (±3 см).",
+    "kk": "Шолу бойынша жәшіктің сол және оң шетінің нақты бұрыштарын (±3°) және енін (±3 см) табу.",
+    "en": "From a scan find the true angles of a box’s left and right edges (±3°) and its width (±3 cm)."
+  },
+  "summary": {
+    "ru": "Конус расширяет предмет на 8° с каждой стороны: настоящий край = видимый край, сдвинутый внутрь на 8°.",
+    "kk": "Конус затты әр жағынан 8°-қа кеңейтеді: нақты шет = ішке 8°-қа жылжытылған көрінетін шет.",
+    "en": "The cone widens an object by 8° on each side: the true edge = the apparent edge moved 8° inward."
+  },
+  "steps": [
+    {
+      "id": "edge-rule",
+      "type": "theory",
+      "title": {
+        "ru": "Видимый и настоящий край",
+        "kk": "Көрінетін және нақты шет",
+        "en": "Apparent and true edge"
+      },
+      "body": {
+        "ru": "Ящик слышен, как только **край конуса** задел его угол. Поэтому видимый левый край на 8° левее настоящего, правый — на 8° правее.\n\nНастоящие края: a_L = видимый_L + 8°, a_R = видимый_R − 8°.\n\nШирина на расстоянии d: **w = d·(tg a_R − tg a_L)**.\n\nПример: видимые −20° и 20°, d = 600 мм → −12° и 12° → w = 600 · (0,213 + 0,213) = 255 мм.",
+        "kk": "Жәшік **конус шеті** оның бұрышына тиген бойда естіледі. Сондықтан көрінетін сол шет нақтыдан 8° солға, оң шет 8° оңға.\n\nНақты шеттер: a_L = көрінетін_L + 8°, a_R = көрінетін_R − 8°.\n\nd қашықтықтағы ені: **w = d·(tg a_R − tg a_L)**.\n\nМысал: көрінетін −20° және 20°, d = 600 мм → −12° және 12° → w = 600 · (0,213 + 0,213) = 255 мм.",
+        "en": "A box is heard as soon as the **edge of the cone** touches its corner. So the apparent left edge is 8° left of the true one, the right 8° right.\n\nTrue edges: a_L = apparent_L + 8°, a_R = apparent_R − 8°.\n\nWidth at distance d: **w = d·(tan a_R − tan a_L)**.\n\nExample: apparent −20° and 20°, d = 600 mm → −12° and 12° → w = 600 · (0.213 + 0.213) = 255 mm."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "edges",
+      "mode": "experiment",
+      "title": {
+        "ru": "Края ящика",
+        "kk": "Жәшік шеттері",
+        "en": "The box’s edges"
+      },
+      "task": {
+        "ru": "Обзор шагами по 2°. Запиши настоящие углы левого и правого края.",
+        "kk": "2°-тық қадаммен шолу. Сол және оң шеттің нақты бұрыштарын жаз.",
+        "en": "A scan in 2° steps. Write the true angles of the left and right edges."
+      },
+      "scene": {
+        "kind": "sonar",
+        "boxes": [
+          {
+            "x": 40,
+            "y": 600,
+            "w": 240,
+            "h": 100
+          }
+        ],
+        "auto": {
+          "from": -40,
+          "to": 40,
+          "step": 2,
+          "speed": 90
+        },
+        "duration": 14
+      },
+      "answers": [
+        {
+          "key": "left",
+          "kind": "number",
+          "label": {
+            "ru": "Левый край",
+            "kk": "Сол шет",
+            "en": "Left edge"
+          },
+          "unit": "deg"
+        },
+        {
+          "key": "right",
+          "kind": "number",
+          "label": {
+            "ru": "Правый край",
+            "kk": "Оң шет",
+            "en": "Right edge"
+          },
+          "unit": "deg"
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "left",
+          "truth": "edgeL",
+          "tol": 3
+        },
+        {
+          "type": "answer",
+          "key": "right",
+          "truth": "edgeR",
+          "tol": 3
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Найди первый и последний угол с точками около 60 см.",
+          "kk": "60 см маңындағы нүктелері бар бірінші және соңғы бұрышты тап.",
+          "en": "Find the first and last angle with points near 60 cm."
+        },
+        {
+          "ru": "Это видимые края.",
+          "kk": "Бұл көрінетін шеттер.",
+          "en": "Those are the apparent edges."
+        },
+        {
+          "ru": "Сдвинь каждый на 8° внутрь.",
+          "kk": "Әрқайсысын ішке 8°-қа жылжыт.",
+          "en": "Move each 8° inward."
+        }
+      ],
+      "reference": {
+        "config": {},
+        "answers": {
+          "0:left": -8,
+          "0:right": 15
+        },
+        "history": [
+          {}
+        ]
+      },
+      "wrong": {
+        "config": {},
+        "answers": {
+          "0:left": -16,
+          "0:right": 23
+        },
+        "history": [
+          {}
+        ],
+        "why": {
+          "ru": "Записаны видимые края без поправки на конус.",
+          "kk": "Конусқа түзетусіз көрінетін шеттер жазылған.",
+          "en": "The apparent edges were written without the cone correction."
+        }
+      },
+      "skill": "calibration"
+    },
+    {
+      "type": "lab",
+      "id": "edges2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Ширина ящика",
+        "kk": "Жәшік ені",
+        "en": "The box’s width"
+      },
+      "task": {
+        "ru": "Найди ширину ящика в сантиметрах.",
+        "kk": "Жәшіктің енін сантиметрмен тап.",
+        "en": "Find the box’s width in centimetres."
+      },
+      "scene": {
+        "kind": "sonar",
+        "boxes": [
+          {
+            "x": 0,
+            "y": 400,
+            "w": 200,
+            "h": 100
+          }
+        ],
+        "auto": {
+          "from": -40,
+          "to": 40,
+          "step": 2,
+          "speed": 90
+        },
+        "duration": 14
+      },
+      "variants": [
+        {
+          "boxes": [
+            {
+              "x": 0,
+              "y": 400,
+              "w": 200,
+              "h": 100
+            }
+          ]
+        },
+        {
+          "boxes": [
+            {
+              "x": -30,
+              "y": 800,
+              "w": 300,
+              "h": 100
+            }
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Ящик 1",
+          "kk": "1-жәшік",
+          "en": "Box 1"
+        },
+        {
+          "ru": "Ящик 2",
+          "kk": "2-жәшік",
+          "en": "Box 2"
+        }
+      ],
+      "answers": [
+        {
+          "key": "w",
+          "kind": "number",
+          "label": {
+            "ru": "Ширина",
+            "kk": "Ені",
+            "en": "Width"
+          },
+          "unit": "cm"
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "w",
+          "truth": "boxCm",
+          "tol": 3
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сначала настоящие края.",
+          "kk": "Алдымен нақты шеттер.",
+          "en": "First the true edges."
+        },
+        {
+          "ru": "d — расстояние до передней стенки.",
+          "kk": "d — алдыңғы қабырғаға дейінгі қашықтық.",
+          "en": "d is the distance to the front face."
+        },
+        {
+          "ru": "w = d·(tg a_R − tg a_L).",
+          "kk": "w = d·(tg a_R − tg a_L).",
+          "en": "w = d·(tan a_R − tan a_L)."
+        }
+      ],
+      "reference": {
+        "config": {},
+        "answers": {
+          "0:w": 20,
+          "1:w": 30
+        },
+        "history": [
+          {}
+        ]
+      },
+      "wrong": {
+        "config": {},
+        "answers": {
+          "0:w": 36,
+          "1:w": 52
+        },
+        "history": [
+          {}
+        ],
+        "why": {
+          "ru": "Ширина посчитана по видимым краям — завышена.",
+          "kk": "Ені көрінетін шеттер бойынша есептелген — асыра.",
+          "en": "The width from apparent edges is too big."
+        }
+      },
+      "skill": "calibration"
+    }
+  ]
+}

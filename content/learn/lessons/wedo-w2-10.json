@@ -1,0 +1,390 @@
+{
+  "id": "wedo-w2-10",
+  "track": "wedo-lab-w2",
+  "unit": "wedo-lab-w2-apply",
+  "minutes": 7,
+  "practiceMinutes": 13,
+  "skills": [
+    "loops",
+    "sensor-motion"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Звук на каждый третий",
+    "kk": "Әр үшіншіге дыбыс",
+    "en": "A beep every third"
+  },
+  "goal": {
+    "ru": "Считать проходы и подавать звук после каждого третьего.",
+    "kk": "Өтулерді санап, әр үшіншіден кейін дыбыс беру.",
+    "en": "Count passes and beep after every third one."
+  },
+  "summary": {
+    "ru": "Повтор внутри повтора: внутренний считает три прохода, внешний подаёт звук.",
+    "kk": "Қайталау ішіндегі қайталау: ішкісі үш өтуді санайды, сыртқысы дыбыс береді.",
+    "en": "A repeat inside a repeat: the inner counts three passes, the outer beeps."
+  },
+  "steps": [
+    {
+      "id": "nested",
+      "type": "theory",
+      "title": {
+        "ru": "Каждый третий",
+        "kk": "Әр үшінші",
+        "en": "Every third"
+      },
+      "body": {
+        "ru": "Повтори **3 раза**: ждать близко, прибавить 1, ждать далеко.\n\nПотом — звук.\n\nИ всё это повторяй **всегда**. Шесть гостей — два звука.",
+        "kk": "**3 рет** қайтала: жақынды күту, 1 қосу, алысты күту.\n\nСосын — дыбыс.\n\nОсының бәрін **үнемі** қайтала. Алты қонақ — екі дыбыс.",
+        "en": "Repeat **3 times**: wait near, add 1, wait far.\n\nThen a beep.\n\nRepeat all of it **forever**. Six guests — two beeps."
+      }
+    },
+    {
+      "id": "guess",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Прошли 7 игрушек. Сколько звуков?",
+        "kk": "7 ойыншық өтті. Неше дыбыс?",
+        "en": "7 toys passed. How many beeps?"
+      },
+      "options": [
+        {
+          "ru": "2",
+          "kk": "2",
+          "en": "2"
+        },
+        {
+          "ru": "3",
+          "kk": "3",
+          "en": "3"
+        },
+        {
+          "ru": "7",
+          "kk": "7",
+          "en": "7"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Звук после 3-й и 6-й. Седьмая ждёт ещё двоих.",
+        "kk": "Дыбыс 3-тен және 6-дан кейін. Жетіншісі тағы екеуін күтеді.",
+        "en": "Beeps after the 3rd and the 6th. The 7th waits for two more."
+      },
+      "skill": "loops"
+    },
+    {
+      "type": "lab",
+      "id": "every-third",
+      "title": {
+        "ru": "Каждый третий",
+        "kk": "Әр үшінші",
+        "en": "Every third"
+      },
+      "task": {
+        "ru": "Мимо проедут 6 игрушек. Счёт на экране и звук после каждой третьей.",
+        "kk": "Жанынан 6 ойыншық өтеді. Экранда санау және әр үшіншіден кейін дыбыс.",
+        "en": "Six toys pass. Count on the screen and beep after every third."
+      },
+      "scene": {
+        "kind": "counter",
+        "toys": [
+          {
+            "w": 60,
+            "v": 200,
+            "at": 0.5
+          },
+          {
+            "w": 60,
+            "v": 200,
+            "at": 2
+          },
+          {
+            "w": 60,
+            "v": 200,
+            "at": 3.5
+          },
+          {
+            "w": 60,
+            "v": 200,
+            "at": 5
+          },
+          {
+            "w": 60,
+            "v": 200,
+            "at": 6.5
+          },
+          {
+            "w": 60,
+            "v": 200,
+            "at": 8
+          }
+        ]
+      },
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait_motion\",\"event\":\"far\"},{\"op\":\"sound\",\"sound\":2}]}]",
+        "palette": [
+          "wait_motion",
+          "display_add",
+          "display",
+          "light",
+          "sound",
+          "wait",
+          "repeat"
+        ]
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "count",
+          "truth": "passes"
+        },
+        {
+          "type": "match",
+          "metric": "beeps",
+          "truth": "thirds",
+          "fail": {
+            "ru": "Звуков не столько, сколько троек.",
+            "kk": "Дыбыс үштіктер санындай емес.",
+            "en": "The beeps do not match the threes."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сейчас звук после каждой игрушки.",
+          "kk": "Қазір дыбыс әр ойыншықтан кейін.",
+          "en": "Now it beeps after every toy."
+        },
+        {
+          "ru": "Нужен повтор 3 раза внутри «всегда».",
+          "kk": "«Үнемі» ішінде 3 рет қайталау керек.",
+          "en": "You need a repeat-3 inside “forever”."
+        },
+        {
+          "ru": "Внутри «3 раза» — счётчик. После него — звук.",
+          "kk": "«3 рет» ішінде — санауыш. Одан кейін — дыбыс.",
+          "en": "Inside “3 times” put the counter. After it, the beep."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"repeat\",\"times\":3,\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]},{\"op\":\"sound\",\"sound\":2}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"repeat\",\"times\":3,\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]},{\"op\":\"sound\",\"sound\":2}]}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"repeat\",\"times\":3,\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait_motion\",\"event\":\"far\"},{\"op\":\"sound\",\"sound\":2}]}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"repeat\",\"times\":3,\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait_motion\",\"event\":\"far\"},{\"op\":\"sound\",\"sound\":2}]}]}]"
+          }
+        ],
+        "why": {
+          "ru": "Звук внутри «3 раза» — пищит каждый раз.",
+          "kk": "Дыбыс «3 рет» ішінде — әр жолы шиқылдайды.",
+          "en": "The beep is inside “3 times” — it beeps every time."
+        }
+      },
+      "skill": "loops"
+    },
+    {
+      "type": "lab",
+      "id": "thirds",
+      "mode": "transfer",
+      "title": {
+        "ru": "Пять и девять",
+        "kk": "Бес және тоғыз",
+        "en": "Five and nine"
+      },
+      "task": {
+        "ru": "Проверь программу на 5 и на 9 игрушках. Она ошибается — почини.",
+        "kk": "Бағдарламаны 5 және 9 ойыншықта тексер. Ол қателеседі — түзет.",
+        "en": "Check the program with 5 and 9 toys. It gets it wrong — fix it."
+      },
+      "scene": {
+        "kind": "counter",
+        "toys": [
+          {
+            "w": 60,
+            "v": 200,
+            "at": 0.5
+          }
+        ]
+      },
+      "variants": [
+        {
+          "toys": [
+            {
+              "w": 60,
+              "v": 200,
+              "at": 0.5
+            },
+            {
+              "w": 60,
+              "v": 200,
+              "at": 2
+            },
+            {
+              "w": 60,
+              "v": 200,
+              "at": 3.5
+            },
+            {
+              "w": 60,
+              "v": 200,
+              "at": 5
+            },
+            {
+              "w": 60,
+              "v": 200,
+              "at": 6.5
+            }
+          ]
+        },
+        {
+          "toys": [
+            {
+              "w": 60,
+              "v": 260,
+              "at": 0.5
+            },
+            {
+              "w": 60,
+              "v": 260,
+              "at": 1.7
+            },
+            {
+              "w": 60,
+              "v": 260,
+              "at": 2.9
+            },
+            {
+              "w": 60,
+              "v": 260,
+              "at": 4.1
+            },
+            {
+              "w": 60,
+              "v": 260,
+              "at": 5.3
+            },
+            {
+              "w": 60,
+              "v": 260,
+              "at": 6.5
+            },
+            {
+              "w": 60,
+              "v": 260,
+              "at": 7.7
+            },
+            {
+              "w": 60,
+              "v": 260,
+              "at": 8.9
+            },
+            {
+              "w": 60,
+              "v": 260,
+              "at": 10.1
+            }
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Пять",
+          "kk": "Бес",
+          "en": "Five"
+        },
+        {
+          "ru": "Девять",
+          "kk": "Тоғыз",
+          "en": "Nine"
+        }
+      ],
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"repeat\",\"times\":3,\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]},{\"op\":\"sound\",\"sound\":2},{\"op\":\"wait\",\"seconds\":2}]}]",
+        "palette": [
+          "wait_motion",
+          "display_add",
+          "display",
+          "light",
+          "sound",
+          "wait",
+          "repeat"
+        ]
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "count",
+          "truth": "passes"
+        },
+        {
+          "type": "match",
+          "metric": "beeps",
+          "truth": "thirds"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Пять — один звук, девять — три.",
+          "kk": "Бес — бір дыбыс, тоғыз — үш.",
+          "en": "Five — one beep, nine — three."
+        },
+        {
+          "ru": "Игрушки во втором опыте быстрые.",
+          "kk": "Екінші тәжірибедегі ойыншықтар жылдам.",
+          "en": "The toys in run two are fast."
+        },
+        {
+          "ru": "Звук длится полсекунды — счётчик не должен его ждать дольше.",
+          "kk": "Дыбыс жарты секунд созылады — санауыш оны ұзақ күтпеуі керек.",
+          "en": "A beep takes half a second — the counter must not wait longer."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"repeat\",\"times\":3,\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]},{\"op\":\"sound\",\"sound\":2}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"repeat\",\"times\":3,\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]},{\"op\":\"sound\",\"sound\":2}]}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"repeat\",\"times\":3,\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]},{\"op\":\"sound\",\"sound\":2},{\"op\":\"wait\",\"seconds\":2}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"repeat\",\"times\":3,\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]},{\"op\":\"sound\",\"sound\":2},{\"op\":\"wait\",\"seconds\":2}]}]"
+          }
+        ],
+        "why": {
+          "ru": "Пауза после звука пропускает быстрых гостей.",
+          "kk": "Дыбыстан кейінгі үзіліс жылдам қонақтарды өткізіп жібереді.",
+          "en": "A pause after the beep misses fast guests."
+        }
+      },
+      "skill": "loops"
+    }
+  ]
+}

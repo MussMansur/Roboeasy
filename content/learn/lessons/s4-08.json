@@ -1,0 +1,285 @@
+{
+  "id": "s4-08",
+  "track": "spike-lab-s4",
+  "unit": "spike-lab-s4-experiment",
+  "minutes": 12,
+  "practiceMinutes": 14,
+  "skills": [
+    "gears",
+    "calibration"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Оценить люфт после реверса",
+    "kk": "Реверстен кейінгі саңылауды бағалау",
+    "en": "Estimate backlash after reversing"
+  },
+  "goal": {
+    "ru": "По графикам вала и стрелки измерить люфт передачи с точностью 1,5° для двух передач.",
+    "kk": "Білік пен тілше графиктері бойынша екі берілістің саңылауын 1,5° дәлдікпен өлшеу.",
+    "en": "From the shaft and pointer graphs, measure the gear backlash within 1.5° for two gears."
+  },
+  "summary": {
+    "ru": "После реверса вал проходит «пустые» градусы, пока зубья не коснутся с другой стороны, — это люфт.",
+    "kk": "Реверстен кейін білік тістер екінші жағынан тигенше «бос» градустар жүреді — бұл саңылау.",
+    "en": "After reversing, the shaft turns “empty” degrees until the teeth touch on the other side — that is backlash."
+  },
+  "steps": [
+    {
+      "id": "backlash",
+      "type": "theory",
+      "title": {
+        "ru": "Зазор между зубьями",
+        "kk": "Тістер арасындағы саңылау",
+        "en": "The gap between teeth"
+      },
+      "body": {
+        "ru": "Между зубьями шестерён есть зазор. Пока вал крутится в одну сторону, зазор выбран и стрелка идёт следом.\n\nПосле **реверса** вал сначала проходит зазор вхолостую — стрелка стоит. Этот угол и есть **люфт**.\n\nПример: вал +90° и обратно −90°. Стрелка была на −3°, стала +3°: люфт 3 − (−3) = 6°.",
+        "kk": "Тісті доңғалақтар тістері арасында саңылау бар. Білік бір жаққа айналғанда саңылау таңдалған, тілше соңынан жүреді.\n\n**Реверстен** кейін білік алдымен саңылауды бос өтеді — тілше тұрады. Осы бұрыш — **саңылау (люфт)**.\n\nМысал: білік +90° және қайта −90°. Тілше −3°-та болды, +3° болды: саңылау 3 − (−3) = 6°.",
+        "en": "There is a gap between gear teeth. While the shaft turns one way the gap is taken up and the pointer follows.\n\nAfter **reversing**, the shaft first crosses the gap idly — the pointer stands still. That angle is the **backlash**.\n\nExample: shaft +90° and back −90°. The pointer was at −3°, now +3°: backlash 3 − (−3) = 6°."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "gap",
+      "title": {
+        "ru": "Измерь люфт",
+        "kk": "Саңылауды өлше",
+        "en": "Measure the backlash"
+      },
+      "task": {
+        "ru": "Вал уходит на +90° и возвращается. Сравни графики вала и стрелки и найди люфт.",
+        "kk": "Білік +90°-қа кетіп, қайтады. Білік пен тілше графиктерін салыстырып, саңылауды тап.",
+        "en": "The shaft goes +90° and back. Compare the shaft and pointer graphs and find the backlash."
+      },
+      "scene": {
+        "kind": "stand",
+        "duration": 3,
+        "backlash": 6
+      },
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    await motor.run_for_degrees(port.A, 90, 200)\n    await runloop.sleep_ms(300)\n    await motor.run_for_degrees(port.A, -90, 200)\n    await runloop.sleep_ms(300)\n\nrunloop.run(main())\n"
+      },
+      "answers": [
+        {
+          "key": "gap",
+          "kind": "number",
+          "label": {
+            "ru": "Люфт",
+            "kk": "Саңылау",
+            "en": "Backlash"
+          },
+          "unit": "deg"
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "gap",
+          "truth": "backlash",
+          "tol": 1.5
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Включи каналы «Относительный угол A» и «Стрелка за шестернёй».",
+          "kk": "«A салыстырмалы бұрышы» және «Тісті доңғалақтан кейінгі тілше» арналарын қос.",
+          "en": "Turn on “Relative angle A” and “Pointer after the gear”."
+        },
+        {
+          "ru": "Найди, где вал уже идёт назад, а стрелка стоит.",
+          "kk": "Білік артқа жүріп, тілше тұрған жерді тап.",
+          "en": "Find where the shaft goes back but the pointer stands."
+        },
+        {
+          "ru": "Или сравни стрелку в начале и в конце.",
+          "kk": "Немесе тілшені басында және соңында салыстыр.",
+          "en": "Or compare the pointer at the start and the end."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    await motor.run_for_degrees(port.A, 90, 200)\n    await runloop.sleep_ms(300)\n    await motor.run_for_degrees(port.A, -90, 200)\n    await runloop.sleep_ms(300)\n\nrunloop.run(main())\n"
+        },
+        "answers": {
+          "0:gap": 6
+        },
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    await motor.run_for_degrees(port.A, 90, 200)\n    await runloop.sleep_ms(300)\n    await motor.run_for_degrees(port.A, -90, 200)\n    await runloop.sleep_ms(300)\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    await motor.run_for_degrees(port.A, 90, 200)\n    await runloop.sleep_ms(300)\n    await motor.run_for_degrees(port.A, -90, 200)\n    await runloop.sleep_ms(300)\n\nrunloop.run(main())\n"
+        },
+        "answers": {
+          "0:gap": 3
+        },
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    await motor.run_for_degrees(port.A, 90, 200)\n    await runloop.sleep_ms(300)\n    await motor.run_for_degrees(port.A, -90, 200)\n    await runloop.sleep_ms(300)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Взят конечный угол стрелки, а не разница начала и конца.",
+          "kk": "Басы мен соңының айырмасы емес, тілшенің соңғы бұрышы алынған.",
+          "en": "The pointer’s end angle was taken, not the start–end difference."
+        }
+      },
+      "skill": "gears"
+    },
+    {
+      "type": "lab",
+      "id": "gaps",
+      "mode": "transfer",
+      "title": {
+        "ru": "Новая и старая передача",
+        "kk": "Жаңа және ескі беріліс",
+        "en": "New and worn gears"
+      },
+      "task": {
+        "ru": "Измерь люфт каждой передачи.",
+        "kk": "Әр берілістің саңылауын өлше.",
+        "en": "Measure each gear’s backlash."
+      },
+      "scene": {
+        "kind": "stand",
+        "duration": 3
+      },
+      "variants": [
+        {
+          "backlash": 4
+        },
+        {
+          "backlash": 10
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Новая",
+          "kk": "Жаңа",
+          "en": "New"
+        },
+        {
+          "ru": "Изношенная",
+          "kk": "Тозған",
+          "en": "Worn"
+        }
+      ],
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    await motor.run_for_degrees(port.A, 90, 200)\n    await runloop.sleep_ms(300)\n    await motor.run_for_degrees(port.A, -90, 200)\n    await runloop.sleep_ms(300)\n\nrunloop.run(main())\n"
+      },
+      "answers": [
+        {
+          "key": "gap",
+          "kind": "number",
+          "label": {
+            "ru": "Люфт",
+            "kk": "Саңылау",
+            "en": "Backlash"
+          },
+          "unit": "deg"
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "gap",
+          "truth": "backlash",
+          "tol": 1.5
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Тот же способ, что в прошлом опыте.",
+          "kk": "Өткен тәжірибедегі тәсіл.",
+          "en": "Same method as before."
+        },
+        {
+          "ru": "Изношенная передача болтается сильнее.",
+          "kk": "Тозған беріліс көбірек солқылдайды.",
+          "en": "The worn gear is looser."
+        },
+        {
+          "ru": "Стрелка конец − начало.",
+          "kk": "Тілше соңы − басы.",
+          "en": "Pointer end − start."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    await motor.run_for_degrees(port.A, 90, 200)\n    await runloop.sleep_ms(300)\n    await motor.run_for_degrees(port.A, -90, 200)\n    await runloop.sleep_ms(300)\n\nrunloop.run(main())\n"
+        },
+        "answers": {
+          "0:gap": 4,
+          "1:gap": 10
+        },
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    await motor.run_for_degrees(port.A, 90, 200)\n    await runloop.sleep_ms(300)\n    await motor.run_for_degrees(port.A, -90, 200)\n    await runloop.sleep_ms(300)\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    await motor.run_for_degrees(port.A, 90, 200)\n    await runloop.sleep_ms(300)\n    await motor.run_for_degrees(port.A, -90, 200)\n    await runloop.sleep_ms(300)\n\nrunloop.run(main())\n"
+        },
+        "answers": {
+          "0:gap": 6,
+          "1:gap": 6
+        },
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    await motor.run_for_degrees(port.A, 90, 200)\n    await runloop.sleep_ms(300)\n    await motor.run_for_degrees(port.A, -90, 200)\n    await runloop.sleep_ms(300)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Люфт прошлой передачи перенесён на новые.",
+          "kk": "Өткен берілістің саңылауы жаңаларына көшірілген.",
+          "en": "The last gear’s backlash was copied."
+        }
+      },
+      "skill": "gears"
+    },
+    {
+      "id": "mini-test",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Мини-тест: как уменьшить влияние люфта на точность позиции?",
+        "kk": "Шағын тест: саңылаудың позиция дәлдігіне әсерін қалай азайтуға болады?",
+        "en": "Mini-test: how to reduce backlash’s effect on position accuracy?"
+      },
+      "options": [
+        {
+          "ru": "всегда подходить к позиции с одной стороны",
+          "kk": "позицияға әрқашан бір жақтан келу",
+          "en": "always approach the position from one side"
+        },
+        {
+          "ru": "крутить быстрее",
+          "kk": "жылдамырақ айналдыру",
+          "en": "spin faster"
+        },
+        {
+          "ru": "чаще сбрасывать абсолютный угол",
+          "kk": "абсолютті бұрышты жиі түсіру",
+          "en": "reset the absolute angle more often"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "С одной стороны зазор всегда выбран одинаково — ошибка повторяется и не скачет.",
+        "kk": "Бір жақтан саңылау әрқашан бірдей таңдалады — қате қайталанады және секірмейді.",
+        "en": "From one side the gap is always taken up the same way — the error repeats instead of jumping."
+      },
+      "skill": "gears"
+    }
+  ]
+}

@@ -1,0 +1,526 @@
+{
+  "id": "wedo-w4-08",
+  "track": "wedo-lab-w4",
+  "unit": "wedo-lab-w4-experiment",
+  "minutes": 7,
+  "practiceMinutes": 12,
+  "skills": [
+    "sensor-motion",
+    "loops"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Перенести метку пыльцы",
+    "kk": "Тозаң белгісін тасымалдау",
+    "en": "Carry the pollen mark"
+  },
+  "goal": {
+    "ru": "Цветок открывается к каждому прилёту насекомого — оба раза пыльца перенесена.",
+    "kk": "Гүл жәндіктің әр келуіне ашылады — екі рет те тозаң тасымалданды.",
+    "en": "The flower opens for each visit — pollen is carried both times."
+  },
+  "summary": {
+    "ru": "Повтори: жди близко → открыть → жди далеко → закрыть.",
+    "kk": "Қайтала: жақынды күт → аш → алысты күт → жап.",
+    "en": "Repeat: wait near → open → wait far → close."
+  },
+  "steps": [
+    {
+      "id": "pollen",
+      "type": "theory",
+      "title": {
+        "ru": "Пыльца",
+        "kk": "Тозаң",
+        "en": "Pollen"
+      },
+      "body": {
+        "ru": "Насекомое уносит **пыльцу**, только если цветок открыт.\n\nПрилетело — открыть. Улетело — закрыть.\n\nПрилетит снова — нужен **повтор**.",
+        "kk": "Жәндік **тозаңды** гүл ашық болса ғана алып кетеді.\n\nКелді — аш. Кетті — жап.\n\nҚайта келеді — **қайталау** керек.",
+        "en": "An insect takes **pollen** only if the flower is open.\n\nIt came — open. It left — close.\n\nIt comes again — you need a **repeat**."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "two-visits",
+      "title": {
+        "ru": "Два прилёта",
+        "kk": "Екі келу",
+        "en": "Two visits"
+      },
+      "task": {
+        "ru": "Насекомое прилетает два раза. Пыльца должна перенестись оба раза.",
+        "kk": "Жәндік екі рет келеді. Тозаң екі рет те тасымалдануы керек.",
+        "en": "The insect comes twice. Pollen must be carried both times."
+      },
+      "scene": {
+        "kind": "garden",
+        "drive": "flower",
+        "program": true,
+        "flower": {
+          "open": 0
+        },
+        "insect": [
+          [
+            0,
+            20
+          ],
+          [
+            1,
+            20
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            4.5,
+            0
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            5.5,
+            20
+          ],
+          [
+            7,
+            20
+          ],
+          [
+            8,
+            5
+          ],
+          [
+            10,
+            5
+          ],
+          [
+            10.5,
+            0
+          ],
+          [
+            11,
+            0
+          ]
+        ],
+        "duration": 11.5
+      },
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"motor_power\",\"power\":10},{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"motor_direction\",\"dir\":\"this\"},{\"op\":\"motor_on_for\",\"seconds\":1.6},{\"op\":\"wait_motion\",\"event\":\"far\"},{\"op\":\"motor_direction\",\"dir\":\"that\"},{\"op\":\"motor_on_for\",\"seconds\":1.6}]",
+        "palette": [
+          "motor_on_for",
+          "motor_on",
+          "motor_off",
+          "motor_power",
+          "motor_direction",
+          "wait",
+          "wait_motion",
+          "repeat",
+          "sound",
+          "light",
+          "display"
+        ]
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "pollenCount",
+          "truth": "touches",
+          "fail": {
+            "ru": "Не каждый прилёт застал цветок открытым.",
+            "kk": "Әр келу гүлді ашық күйде таппады.",
+            "en": "Not every visit found the flower open."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Программа работает один раз.",
+          "kk": "Бағдарлама бір рет жұмыс істейді.",
+          "en": "The program runs once."
+        },
+        {
+          "ru": "Поставь блок «повтор».",
+          "kk": "«Қайталау» блогын қой.",
+          "en": "Use the “repeat” block."
+        },
+        {
+          "ru": "Повтор 2 раза.",
+          "kk": "2 рет қайтала.",
+          "en": "Repeat 2 times."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"motor_power\",\"power\":10},{\"op\":\"repeat\",\"times\":2,\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"motor_direction\",\"dir\":\"this\"},{\"op\":\"motor_on_for\",\"seconds\":1.6},{\"op\":\"wait_motion\",\"event\":\"far\"},{\"op\":\"motor_direction\",\"dir\":\"that\"},{\"op\":\"motor_on_for\",\"seconds\":1.6}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"motor_power\",\"power\":10},{\"op\":\"repeat\",\"times\":2,\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"motor_direction\",\"dir\":\"this\"},{\"op\":\"motor_on_for\",\"seconds\":1.6},{\"op\":\"wait_motion\",\"event\":\"far\"},{\"op\":\"motor_direction\",\"dir\":\"that\"},{\"op\":\"motor_on_for\",\"seconds\":1.6}]}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"motor_power\",\"power\":10},{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"motor_direction\",\"dir\":\"this\"},{\"op\":\"motor_on_for\",\"seconds\":1.6},{\"op\":\"wait_motion\",\"event\":\"far\"},{\"op\":\"motor_direction\",\"dir\":\"that\"},{\"op\":\"motor_on_for\",\"seconds\":1.6}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"motor_power\",\"power\":10},{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"motor_direction\",\"dir\":\"this\"},{\"op\":\"motor_on_for\",\"seconds\":1.6},{\"op\":\"wait_motion\",\"event\":\"far\"},{\"op\":\"motor_direction\",\"dir\":\"that\"},{\"op\":\"motor_on_for\",\"seconds\":1.6}]"
+          }
+        ],
+        "why": {
+          "ru": "Второй раз цветок остался закрытым.",
+          "kk": "Екінші рет гүл жабық қалды.",
+          "en": "The second time the flower stayed closed."
+        }
+      },
+      "skill": "loops",
+      "predict": {
+        "label": {
+          "ru": "Сколько раз перенесётся пыльца?",
+          "kk": "Тозаң неше рет тасымалданады?",
+          "en": "How many times will pollen be carried?"
+        },
+        "compare": "pollenCount"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "visits2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Сколько угодно раз",
+        "kk": "Қанша рет болса да",
+        "en": "Any number of times"
+      },
+      "task": {
+        "ru": "Иногда насекомое прилетает три раза. Сделай, чтобы цветок раскрывался к каждому прилёту.",
+        "kk": "Кейде жәндік үш рет келеді. Гүл әр келуге ашылатындай ет.",
+        "en": "Sometimes the insect comes three times. Make the flower open for every visit."
+      },
+      "scene": {
+        "kind": "garden",
+        "drive": "flower",
+        "program": true,
+        "flower": {
+          "open": 0
+        },
+        "insect": [
+          [
+            0,
+            20
+          ],
+          [
+            1,
+            20
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            4.5,
+            0
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            5.5,
+            20
+          ],
+          [
+            7,
+            20
+          ],
+          [
+            8,
+            5
+          ],
+          [
+            10,
+            5
+          ],
+          [
+            10.5,
+            0
+          ],
+          [
+            11,
+            0
+          ]
+        ],
+        "duration": 11.5
+      },
+      "variants": [
+        {
+          "insect": [
+            [
+              0,
+              20
+            ],
+            [
+              1,
+              20
+            ],
+            [
+              2,
+              5
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              4.5,
+              0
+            ],
+            [
+              5,
+              0
+            ],
+            [
+              5.5,
+              20
+            ],
+            [
+              7,
+              20
+            ],
+            [
+              8,
+              5
+            ],
+            [
+              10,
+              5
+            ],
+            [
+              10.5,
+              0
+            ],
+            [
+              11,
+              0
+            ]
+          ],
+          "duration": 11.5
+        },
+        {
+          "insect": [
+            [
+              0,
+              20
+            ],
+            [
+              1,
+              20
+            ],
+            [
+              2,
+              5
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              4.5,
+              0
+            ],
+            [
+              5,
+              0
+            ],
+            [
+              5.5,
+              20
+            ],
+            [
+              7,
+              20
+            ],
+            [
+              8,
+              5
+            ],
+            [
+              10,
+              5
+            ],
+            [
+              10.5,
+              0
+            ],
+            [
+              11,
+              0
+            ],
+            [
+              11.5,
+              20
+            ],
+            [
+              13,
+              20
+            ],
+            [
+              14,
+              5
+            ],
+            [
+              16,
+              5
+            ],
+            [
+              16.5,
+              0
+            ],
+            [
+              17,
+              0
+            ]
+          ],
+          "duration": 17.5
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Два прилёта",
+          "kk": "Екі келу",
+          "en": "Two visits"
+        },
+        {
+          "ru": "Три прилёта",
+          "kk": "Үш келу",
+          "en": "Three visits"
+        }
+      ],
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"motor_power\",\"power\":10},{\"op\":\"repeat\",\"times\":2,\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"motor_direction\",\"dir\":\"this\"},{\"op\":\"motor_on_for\",\"seconds\":1.6},{\"op\":\"wait_motion\",\"event\":\"far\"},{\"op\":\"motor_direction\",\"dir\":\"that\"},{\"op\":\"motor_on_for\",\"seconds\":1.6}]}]",
+        "palette": [
+          "motor_on_for",
+          "motor_on",
+          "motor_off",
+          "motor_power",
+          "motor_direction",
+          "wait",
+          "wait_motion",
+          "repeat",
+          "sound",
+          "light",
+          "display"
+        ]
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "pollenCount",
+          "truth": "touches",
+          "fail": {
+            "ru": "Не каждый прилёт застал цветок открытым.",
+            "kk": "Әр келу гүлді ашық күйде таппады.",
+            "en": "Not every visit found the flower open."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сейчас повтор ровно 2 раза.",
+          "kk": "Қазір дәл 2 рет қайталанады.",
+          "en": "Now it repeats exactly 2 times."
+        },
+        {
+          "ru": "Сколько раз прилетит — заранее неизвестно.",
+          "kk": "Неше рет келетіні алдын ала белгісіз.",
+          "en": "You do not know in advance how many visits."
+        },
+        {
+          "ru": "Поставь повтор «всегда».",
+          "kk": "«Әрқашан» қайталауын қой.",
+          "en": "Use “repeat forever”."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"motor_power\",\"power\":10},{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"motor_direction\",\"dir\":\"this\"},{\"op\":\"motor_on_for\",\"seconds\":1.6},{\"op\":\"wait_motion\",\"event\":\"far\"},{\"op\":\"motor_direction\",\"dir\":\"that\"},{\"op\":\"motor_on_for\",\"seconds\":1.6}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"motor_power\",\"power\":10},{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"motor_direction\",\"dir\":\"this\"},{\"op\":\"motor_on_for\",\"seconds\":1.6},{\"op\":\"wait_motion\",\"event\":\"far\"},{\"op\":\"motor_direction\",\"dir\":\"that\"},{\"op\":\"motor_on_for\",\"seconds\":1.6}]}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"motor_power\",\"power\":10},{\"op\":\"repeat\",\"times\":2,\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"motor_direction\",\"dir\":\"this\"},{\"op\":\"motor_on_for\",\"seconds\":1.6},{\"op\":\"wait_motion\",\"event\":\"far\"},{\"op\":\"motor_direction\",\"dir\":\"that\"},{\"op\":\"motor_on_for\",\"seconds\":1.6}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"motor_power\",\"power\":10},{\"op\":\"repeat\",\"times\":2,\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"motor_direction\",\"dir\":\"this\"},{\"op\":\"motor_on_for\",\"seconds\":1.6},{\"op\":\"wait_motion\",\"event\":\"far\"},{\"op\":\"motor_direction\",\"dir\":\"that\"},{\"op\":\"motor_on_for\",\"seconds\":1.6}]}]"
+          }
+        ],
+        "why": {
+          "ru": "На третий прилёт цветок не открылся.",
+          "kk": "Үшінші келуде гүл ашылмады.",
+          "en": "The flower did not open for the third visit."
+        }
+      },
+      "skill": "loops"
+    },
+    {
+      "id": "mini-test",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Мини-тест: когда пыльца переносится?",
+        "kk": "Шағын тест: тозаң қашан тасымалданады?",
+        "en": "Mini-test: when is pollen carried?"
+      },
+      "options": [
+        {
+          "ru": "насекомое село на открытый цветок",
+          "kk": "жәндік ашық гүлге қонды",
+          "en": "the insect lands on an open flower"
+        },
+        {
+          "ru": "крылья машут вдали",
+          "kk": "қанаттар алыста қағады",
+          "en": "wings flap far away"
+        },
+        {
+          "ru": "цветок закрыт",
+          "kk": "гүл жабық",
+          "en": "the flower is closed"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Только касание открытого цветка.",
+        "kk": "Тек ашық гүлге тию.",
+        "en": "Only touching an open flower."
+      },
+      "skill": "sensor-motion"
+    }
+  ]
+}

@@ -19,6 +19,7 @@ import {
   Lightbulb,
   Minus,
   Play,
+  PlusCircle,
   Repeat,
   RotateCcw,
   RotateCw,
@@ -89,6 +90,8 @@ export function blockIcons(step: WedoStep): { main: Icon; badge?: Icon } {
       return { main: Volume2 }
     case 'display':
       return { main: Tablet }
+    case 'display_add':
+      return { main: Tablet, badge: PlusCircle }
     case 'wait':
       return { main: Hourglass }
     case 'wait_motion':
@@ -116,6 +119,8 @@ export function blockValue(step: WedoStep, t: WedoText): string {
       return String(step.sound)
     case 'display':
       return step.value
+    case 'display_add':
+      return step.value >= 0 ? `+${step.value}` : String(step.value)
     case 'wait_motion':
       return t.motion[step.event]
     case 'wait_tilt':

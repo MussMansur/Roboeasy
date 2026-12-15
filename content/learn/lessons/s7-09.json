@@ -1,0 +1,273 @@
+{
+  "id": "s7-09",
+  "track": "spike-lab-s7",
+  "unit": "spike-lab-s7-apply",
+  "minutes": 12,
+  "practiceMinutes": 15,
+  "skills": [
+    "sensor-force",
+    "control"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Подводить губку до контакта",
+    "kk": "Еріннің жанасуға дейін жақындауы",
+    "en": "Bring the jaw to contact"
+  },
+  "goal": {
+    "ru": "Губка находит предмет на любом расстоянии и касается с силой не больше 2 Н.",
+    "kk": "Ерін затты кез келген қашықтықта тауып, 2 Н-нан аспайтын күшпен жанасады.",
+    "en": "The jaw finds the object at any distance and touches with at most 2 N."
+  },
+  "summary": {
+    "ru": "Не «повернуть на N градусов», а «ехать, пока не коснёшься».",
+    "kk": "«N градусқа бұру» емес, «жанасқанша жүру».",
+    "en": "Not “turn N degrees” but “move until you touch”."
+  },
+  "steps": [
+    {
+      "id": "approach",
+      "type": "theory",
+      "title": {
+        "ru": "До касания",
+        "kk": "Жанасуға дейін",
+        "en": "Until contact"
+      },
+      "body": {
+        "ru": "Предметы бывают разного размера. Фиксированный угол то не дотянется, то раздавит.\n\nПравило: **ехать медленно, пока pressed не станет True, и сразу стоп**.\n\nДожим за опоздание: **ΔF ≈ k · v · t**. Пример: 3 Н/мм · 6 мм/с · 0,02 с = 0,36 Н.",
+        "kk": "Заттар әртүрлі өлшемде болады. Тұрақты бұрыш не жетпейді, не жаншып тастайды.\n\nЕреже: **pressed True болғанша баяу жүру, бірден тоқта**.\n\nКешігуден артық қысу: **ΔF ≈ k · v · t**. Мысал: 3 Н/мм · 6 мм/с · 0,02 с = 0,36 Н.",
+        "en": "Objects come in different sizes. A fixed angle either falls short or crushes.\n\nRule: **move slowly until pressed is True, then stop at once**.\n\nOver-press from the delay: **ΔF ≈ k · v · t**. Example: 3 N/mm · 6 mm/s · 0.02 s = 0.36 N."
+      }
+    },
+    {
+      "id": "predict",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Прогноз: run_for_degrees(150) для предмета на 4 мм…",
+        "kk": "Болжам: 4 мм-дегі затқа run_for_degrees(150)…",
+        "en": "Prediction: run_for_degrees(150) for an object at 4 mm…"
+      },
+      "options": [
+        {
+          "ru": "раздавит его",
+          "kk": "оны жаншып тастайды",
+          "en": "crushes it"
+        },
+        {
+          "ru": "аккуратно коснётся",
+          "kk": "ұқыпты жанасады",
+          "en": "touches gently"
+        },
+        {
+          "ru": "не дотянется",
+          "kk": "жетпейді",
+          "en": "falls short"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "150 · 0,06 = 9 мм — на 5 мм дальше предмета.",
+        "kk": "150 · 0,06 = 9 мм — заттан 5 мм ары.",
+        "en": "150 · 0.06 = 9 mm — 5 mm past the object."
+      },
+      "skill": "control"
+    },
+    {
+      "type": "lab",
+      "id": "touch",
+      "title": {
+        "ru": "Только касание",
+        "kk": "Тек жанасу",
+        "en": "Just a touch"
+      },
+      "task": {
+        "ru": "Сейчас губка поворачивается на 150°. Сделай подвод до касания: контакт есть, пик ≤ 2 Н.",
+        "kk": "Қазір ерін 150°-қа бұрылады. Жанасуға дейін жақында: жанасу бар, шың ≤ 2 Н.",
+        "en": "Now the jaw turns 150°. Approach until contact: contact made, peak ≤ 2 N."
+      },
+      "scene": {
+        "kind": "grip",
+        "mode": "drive",
+        "duration": 4,
+        "gap": 6,
+        "k": 3
+      },
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    await motor.run_for_degrees(port.A, 150, 300)\n\nrunloop.run(main())\n"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "contact",
+          "eq": true,
+          "fail": {
+            "ru": "Губка не коснулась предмета.",
+            "kk": "Ерін затқа тимеді.",
+            "en": "The jaw did not touch the object."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "peakN",
+          "max": 2,
+          "fail": {
+            "ru": "Пик больше 2 Н — предмет сдавлен.",
+            "kk": "Шың 2 Н-нан көп — зат қысылды.",
+            "en": "Peak over 2 N — the object is squeezed."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Используй motor.run и pressed.",
+          "kk": "motor.run және pressed қолдан.",
+          "en": "Use motor.run and pressed."
+        },
+        {
+          "ru": "Проверяй каждые 10 мс.",
+          "kk": "10 мс сайын тексер.",
+          "en": "Check every 10 ms."
+        },
+        {
+          "ru": "Скорость 100 °/с.",
+          "kk": "Жылдамдық 100 °/с.",
+          "en": "Speed 100 °/s."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 100)\n    while not force_sensor.pressed(port.B):\n        await runloop.sleep_ms(10)\n    motor.stop(port.A)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 100)\n    while not force_sensor.pressed(port.B):\n        await runloop.sleep_ms(10)\n    motor.stop(port.A)\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    await motor.run_for_degrees(port.A, 150, 300)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    await motor.run_for_degrees(port.A, 150, 300)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Фиксированный угол раздавил предмет.",
+          "kk": "Тұрақты бұрыш затты жаншыды.",
+          "en": "The fixed angle crushed the object."
+        }
+      },
+      "skill": "control"
+    },
+    {
+      "type": "lab",
+      "id": "touch2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Близко и далеко",
+        "kk": "Жақын және алыс",
+        "en": "Near and far"
+      },
+      "task": {
+        "ru": "Предмет то ближе, то дальше. Одна программа для обоих.",
+        "kk": "Зат біресе жақын, біресе алыс. Екеуіне бір бағдарлама.",
+        "en": "The object is nearer or farther. One program for both."
+      },
+      "scene": {
+        "kind": "grip",
+        "mode": "drive",
+        "duration": 4.5,
+        "k": 3
+      },
+      "variants": [
+        {
+          "gap": 3
+        },
+        {
+          "gap": 10
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "3 мм",
+          "kk": "3 мм",
+          "en": "3 mm"
+        },
+        {
+          "ru": "10 мм",
+          "kk": "10 мм",
+          "en": "10 mm"
+        }
+      ],
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    await motor.run_for_degrees(port.A, 110, 300)\n\nrunloop.run(main())\n"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "contact",
+          "eq": true
+        },
+        {
+          "type": "metric",
+          "metric": "peakN",
+          "max": 2
+        }
+      ],
+      "hints": [
+        {
+          "ru": "110° — это 6,6 мм.",
+          "kk": "110° — бұл 6,6 мм.",
+          "en": "110° is 6.6 mm."
+        },
+        {
+          "ru": "Близкий раздавит, до дальнего не дотянется.",
+          "kk": "Жақынын жаншиды, алысына жетпейді.",
+          "en": "It crushes the near one and misses the far one."
+        },
+        {
+          "ru": "До касания.",
+          "kk": "Жанасуға дейін.",
+          "en": "Until contact."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 100)\n    while not force_sensor.pressed(port.B):\n        await runloop.sleep_ms(10)\n    motor.stop(port.A)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 100)\n    while not force_sensor.pressed(port.B):\n        await runloop.sleep_ms(10)\n    motor.stop(port.A)\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    await motor.run_for_degrees(port.A, 110, 300)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    await motor.run_for_degrees(port.A, 110, 300)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Фиксированный угол подходит только одному размеру.",
+          "kk": "Тұрақты бұрыш тек бір өлшемге жарайды.",
+          "en": "A fixed angle fits only one size."
+        }
+      },
+      "skill": "control"
+    }
+  ]
+}

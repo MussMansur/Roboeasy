@@ -1,0 +1,266 @@
+{
+  "id": "s4-02",
+  "track": "spike-lab-s4",
+  "unit": "spike-lab-s4-explore",
+  "minutes": 12,
+  "practiceMinutes": 15,
+  "skills": [
+    "calibration"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Сравнить абсолютный и относительный угол",
+    "kk": "Абсолютті және салыстырмалы бұрышты салыстыру",
+    "en": "Absolute vs relative angle"
+  },
+  "goal": {
+    "ru": "По известному началу и повороту вычислить оба угла с точностью 3°.",
+    "kk": "Белгілі бастау мен бұрылыс бойынша екі бұрышты да 3° дәлдікпен есептеу.",
+    "en": "From a known start and turn, compute both angles within 3°."
+  },
+  "summary": {
+    "ru": "Абсолютный = (старт + поворот), приведённый в −180…179. Относительный не приводится.",
+    "kk": "Абсолютті = (бастау + бұрылыс), −180…179-ға келтірілген. Салыстырмалы келтірілмейді.",
+    "en": "Absolute = (start + turn) brought into −180…179. Relative is not wrapped."
+  },
+  "steps": [
+    {
+      "id": "abs-rel",
+      "type": "theory",
+      "title": {
+        "ru": "Два счётчика",
+        "kk": "Екі санағыш",
+        "en": "Two counters"
+      },
+      "body": {
+        "ru": "**Абсолютный угол** `motor.absolute_position` — положение вала относительно метки на корпусе, всегда от −180 до 179°.\n\n**Относительный угол** — сколько вал прошёл с начала программы, без ограничений.\n\nПример: старт +60°, повернули на 500°. Относительный: 500. Абсолютный: 60 + 500 = 560 → 560 − 720 = −160°.\n\nПравило: прибавляй или вычитай 360, пока не попадёшь в −180…179.",
+        "kk": "**Абсолютті бұрыш** `motor.absolute_position` — корпустағы белгіге қатысты білік қалпы, әрқашан −180-ден 179°-қа дейін.\n\n**Салыстырмалы бұрыш** — бағдарлама басынан білік қанша жүрді, шектеусіз.\n\nМысал: бастау +60°, 500°-қа бұрады. Салыстырмалы: 500. Абсолютті: 60 + 500 = 560 → 560 − 720 = −160°.\n\nЕреже: −180…179-ға түскенше 360-ты қос немесе ал.",
+        "en": "The **absolute angle** `motor.absolute_position` is the shaft position against the mark on the case, always −180 to 179°.\n\nThe **relative angle** is how far the shaft went since the program started, without limits.\n\nExample: start +60°, turned 500°. Relative: 500. Absolute: 60 + 500 = 560 → 560 − 720 = −160°.\n\nRule: add or subtract 360 until you land in −180…179."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "both",
+      "title": {
+        "ru": "Оба угла",
+        "kk": "Екі бұрыш",
+        "en": "Both angles"
+      },
+      "task": {
+        "ru": "Абсолютный угол в начале +60°. Мотор поворачивается на 500°. Запиши оба угла в конце, потом проверь по шкале.",
+        "kk": "Бастағы абсолютті бұрыш +60°. Мотор 500°-қа бұрылады. Соңындағы екі бұрышты да жаз, сосын шкаладан тексер.",
+        "en": "The absolute angle at the start is +60°. The motor turns 500°. Write both end angles, then check on the dial."
+      },
+      "scene": {
+        "kind": "stand",
+        "duration": 3,
+        "start": 60
+      },
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    await motor.run_for_degrees(port.A, 500, 500)\n    light_matrix.write(str(motor.relative_position(port.A)))\n\nrunloop.run(main())\n"
+      },
+      "answers": [
+        {
+          "key": "rel",
+          "kind": "number",
+          "label": {
+            "ru": "Относительный",
+            "kk": "Салыстырмалы",
+            "en": "Relative"
+          },
+          "unit": "deg"
+        },
+        {
+          "key": "abs",
+          "kind": "number",
+          "label": {
+            "ru": "Абсолютный",
+            "kk": "Абсолютті",
+            "en": "Absolute"
+          },
+          "unit": "deg"
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "rel",
+          "truth": "relEnd",
+          "tol": 3
+        },
+        {
+          "type": "answer",
+          "key": "abs",
+          "truth": "absEnd",
+          "tol": 3
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Относительный — то, что на экране.",
+          "kk": "Салыстырмалы — экрандағы сан.",
+          "en": "Relative is what the screen shows."
+        },
+        {
+          "ru": "60 + 500 = 560.",
+          "kk": "60 + 500 = 560.",
+          "en": "60 + 500 = 560."
+        },
+        {
+          "ru": "Вычитай 360, пока не станет меньше 180.",
+          "kk": "180-нен кіші болғанша 360-ты ал.",
+          "en": "Subtract 360 until it is below 180."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    await motor.run_for_degrees(port.A, 500, 500)\n    light_matrix.write(str(motor.relative_position(port.A)))\n\nrunloop.run(main())\n"
+        },
+        "answers": {
+          "0:rel": 500,
+          "0:abs": -160
+        },
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    await motor.run_for_degrees(port.A, 500, 500)\n    light_matrix.write(str(motor.relative_position(port.A)))\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    await motor.run_for_degrees(port.A, 500, 500)\n    light_matrix.write(str(motor.relative_position(port.A)))\n\nrunloop.run(main())\n"
+        },
+        "answers": {
+          "0:rel": 500,
+          "0:abs": 140
+        },
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    await motor.run_for_degrees(port.A, 500, 500)\n    light_matrix.write(str(motor.relative_position(port.A)))\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "500 − 360 = 140: забыт старт +60°.",
+          "kk": "500 − 360 = 140: +60° бастау ұмытылған.",
+          "en": "500 − 360 = 140: the +60° start was forgotten."
+        }
+      },
+      "skill": "calibration"
+    },
+    {
+      "type": "lab",
+      "id": "both2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Другие старты",
+        "kk": "Басқа бастаулар",
+        "en": "Other starts"
+      },
+      "task": {
+        "ru": "Старт подписан на вкладке, поворот тот же — 500°. Вычисли абсолютный угол в конце.",
+        "kk": "Бастау қойындыда жазылған, бұрылыс сол — 500°. Соңындағы абсолютті бұрышты есепте.",
+        "en": "The start is on the tab, the turn is the same 500°. Compute the end absolute angle."
+      },
+      "scene": {
+        "kind": "stand",
+        "duration": 3
+      },
+      "variants": [
+        {
+          "start": -120
+        },
+        {
+          "start": 170
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Старт −120°",
+          "kk": "Бастау −120°",
+          "en": "Start −120°"
+        },
+        {
+          "ru": "Старт +170°",
+          "kk": "Бастау +170°",
+          "en": "Start +170°"
+        }
+      ],
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    await motor.run_for_degrees(port.A, 500, 500)\n    light_matrix.write(str(motor.relative_position(port.A)))\n\nrunloop.run(main())\n"
+      },
+      "answers": [
+        {
+          "key": "abs",
+          "kind": "number",
+          "label": {
+            "ru": "Абсолютный",
+            "kk": "Абсолютті",
+            "en": "Absolute"
+          },
+          "unit": "deg"
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "abs",
+          "truth": "absEnd",
+          "tol": 3
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сложи старт и 500.",
+          "kk": "Бастау мен 500-ді қос.",
+          "en": "Add the start and 500."
+        },
+        {
+          "ru": "380 и 670 — больше 179.",
+          "kk": "380 және 670 — 179-дан көп.",
+          "en": "380 and 670 are above 179."
+        },
+        {
+          "ru": "380 − 360 = 20; 670 − 720 = −50.",
+          "kk": "380 − 360 = 20; 670 − 720 = −50.",
+          "en": "380 − 360 = 20; 670 − 720 = −50."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    await motor.run_for_degrees(port.A, 500, 500)\n    light_matrix.write(str(motor.relative_position(port.A)))\n\nrunloop.run(main())\n"
+        },
+        "answers": {
+          "0:abs": 20,
+          "1:abs": -50
+        },
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    await motor.run_for_degrees(port.A, 500, 500)\n    light_matrix.write(str(motor.relative_position(port.A)))\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    await motor.run_for_degrees(port.A, 500, 500)\n    light_matrix.write(str(motor.relative_position(port.A)))\n\nrunloop.run(main())\n"
+        },
+        "answers": {
+          "0:abs": 380,
+          "1:abs": 670
+        },
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    await motor.run_for_degrees(port.A, 500, 500)\n    light_matrix.write(str(motor.relative_position(port.A)))\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Сумма не приведена в −180…179.",
+          "kk": "Қосынды −180…179-ға келтірілмеген.",
+          "en": "The sum was not brought into −180…179."
+        }
+      },
+      "skill": "calibration"
+    }
+  ]
+}

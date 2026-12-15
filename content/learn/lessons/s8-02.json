@@ -1,0 +1,273 @@
+{
+  "id": "s8-02",
+  "track": "spike-lab-s8",
+  "unit": "spike-lab-s8-explore",
+  "minutes": 12,
+  "practiceMinutes": 14,
+  "skills": [
+    "motion",
+    "variables"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Перевести вращение колёс в путь",
+    "kk": "Дөңгелек айналымын жолға аудару",
+    "en": "Turn wheel rotation into distance"
+  },
+  "goal": {
+    "ru": "Экран показывает пройденный путь в мм (±3 мм).",
+    "kk": "Экран жүрілген жолды мм-мен көрсетеді (±3 мм).",
+    "en": "The screen shows the distance in mm (±3 mm)."
+  },
+  "summary": {
+    "ru": "s = θ / 360 · π · D. Для 56 мм: 175,93 мм за оборот.",
+    "kk": "s = θ / 360 · π · D. 56 мм үшін: айналымға 175,93 мм.",
+    "en": "s = θ / 360 · π · D. For 56 mm: 175.93 mm per turn."
+  },
+  "steps": [
+    {
+      "id": "arc",
+      "type": "theory",
+      "title": {
+        "ru": "Градусы в миллиметры",
+        "kk": "Градустан миллиметрге",
+        "en": "Degrees to millimetres"
+      },
+      "body": {
+        "ru": "Колесо за оборот проходит длину окружности: **C = π · D**.\n\n**s = θ / 360 · π · D**, где θ — градусы энкодера, D — диаметр в мм.\n\nПример: D = 56 мм, θ = 720° → 720 / 360 · 175,93 = 351,9 мм.",
+        "kk": "Дөңгелек бір айналымда шеңбер ұзындығын жүреді: **C = π · D**.\n\n**s = θ / 360 · π · D**, мұнда θ — энкодер градусы, D — мм-дегі диаметр.\n\nМысал: D = 56 мм, θ = 720° → 720 / 360 · 175,93 = 351,9 мм.",
+        "en": "A wheel travels its circumference per turn: **C = π · D**.\n\n**s = θ / 360 · π · D**, θ the encoder degrees, D the diameter in mm.\n\nExample: D = 56 mm, θ = 720° → 720 / 360 · 175.93 = 351.9 mm."
+      }
+    },
+    {
+      "id": "predict",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Прогноз: 2 оборота колеса 56 мм — это…",
+        "kk": "Болжам: 56 мм дөңгелектің 2 айналымы — бұл…",
+        "en": "Prediction: 2 turns of a 56 mm wheel are…"
+      },
+      "options": [
+        {
+          "ru": "≈ 352 мм",
+          "kk": "≈ 352 мм",
+          "en": "≈ 352 mm"
+        },
+        {
+          "ru": "112 мм",
+          "kk": "112 мм",
+          "en": "112 mm"
+        },
+        {
+          "ru": "720 мм",
+          "kk": "720 мм",
+          "en": "720 mm"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "2 · 175,93 = 351,9.",
+        "kk": "2 · 175,93 = 351,9.",
+        "en": "2 · 175.93 = 351.9."
+      },
+      "skill": "motion"
+    },
+    {
+      "type": "lab",
+      "id": "mm",
+      "title": {
+        "ru": "Путь на экране",
+        "kk": "Экрандағы жол",
+        "en": "Distance on the screen"
+      },
+      "task": {
+        "ru": "Сейчас экран показывает градусы. Сделай, чтобы он показывал миллиметры.",
+        "kk": "Қазір экран градус көрсетеді. Миллиметр көрсететіндей ет.",
+        "en": "The screen shows degrees now. Make it show millimetres."
+      },
+      "scene": {
+        "kind": "odo",
+        "duration": 4
+      },
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    await motor_pair.move_for_degrees(motor_pair.PAIR_1, 720, 0, velocity=300)\n    light_matrix.write(str(motor.relative_position(port.B)))\n\nrunloop.run(main())\n"
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "shownNum",
+          "truth": "wheelMm",
+          "tol": 3,
+          "fail": {
+            "ru": "На экране не миллиметры пути.",
+            "kk": "Экранда жол миллиметрі емес.",
+            "en": "The screen is not the distance in mm."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Умножь градусы на длину окружности.",
+          "kk": "Градусты шеңбер ұзындығына көбейт.",
+          "en": "Multiply degrees by the circumference."
+        },
+        {
+          "ru": "И раздели на 360.",
+          "kk": "Және 360-қа бөл.",
+          "en": "And divide by 360."
+        },
+        {
+          "ru": "· 175,93 / 360.",
+          "kk": "· 175,93 / 360.",
+          "en": "· 175.93 / 360."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    await motor_pair.move_for_degrees(motor_pair.PAIR_1, 720, 0, velocity=300)\n    light_matrix.write(str(round(motor.relative_position(port.B) * 175.93 / 360)))\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    await motor_pair.move_for_degrees(motor_pair.PAIR_1, 720, 0, velocity=300)\n    light_matrix.write(str(round(motor.relative_position(port.B) * 175.93 / 360)))\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    await motor_pair.move_for_degrees(motor_pair.PAIR_1, 720, 0, velocity=300)\n    light_matrix.write(str(motor.relative_position(port.B)))\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    await motor_pair.move_for_degrees(motor_pair.PAIR_1, 720, 0, velocity=300)\n    light_matrix.write(str(motor.relative_position(port.B)))\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Градусы — это не миллиметры.",
+          "kk": "Градус — миллиметр емес.",
+          "en": "Degrees are not millimetres."
+        }
+      },
+      "skill": "variables"
+    },
+    {
+      "type": "lab",
+      "id": "mm2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Длина оборота",
+        "kk": "Айналым ұзындығы",
+        "en": "Length of a turn"
+      },
+      "task": {
+        "ru": "Сколько миллиметров проходит колесо за один оборот?",
+        "kk": "Дөңгелек бір айналымда неше миллиметр жүреді?",
+        "en": "How many millimetres does the wheel travel in one turn?"
+      },
+      "scene": {
+        "kind": "odo",
+        "duration": 4
+      },
+      "variants": [
+        {
+          "wheel": 56
+        },
+        {
+          "wheel": 88
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Колесо 56 мм",
+          "kk": "Дөңгелек 56 мм",
+          "en": "Wheel 56 mm"
+        },
+        {
+          "ru": "Колесо 88 мм",
+          "kk": "Дөңгелек 88 мм",
+          "en": "Wheel 88 mm"
+        }
+      ],
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    await motor_pair.move_for_degrees(motor_pair.PAIR_1, 720, 0, velocity=300)\n    light_matrix.write(str(round(motor.relative_position(port.B) * 175.93 / 360)))\n\nrunloop.run(main())\n"
+      },
+      "answers": [
+        {
+          "key": "c",
+          "kind": "number",
+          "label": {
+            "ru": "За оборот",
+            "kk": "Айналымға",
+            "en": "Per turn"
+          },
+          "unit": "mm"
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "c",
+          "truth": "perTurn",
+          "tol": 0.5
+        }
+      ],
+      "hints": [
+        {
+          "ru": "C = π · D.",
+          "kk": "C = π · D.",
+          "en": "C = π · D."
+        },
+        {
+          "ru": "π ≈ 3,1416.",
+          "kk": "π ≈ 3,1416.",
+          "en": "π ≈ 3.1416."
+        },
+        {
+          "ru": "Ответы разные.",
+          "kk": "Жауаптар әртүрлі.",
+          "en": "The answers differ."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    await motor_pair.move_for_degrees(motor_pair.PAIR_1, 720, 0, velocity=300)\n    light_matrix.write(str(round(motor.relative_position(port.B) * 175.93 / 360)))\n\nrunloop.run(main())\n"
+        },
+        "answers": {
+          "0:c": 175.93,
+          "1:c": 276.46
+        },
+        "history": [
+          {
+            "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    await motor_pair.move_for_degrees(motor_pair.PAIR_1, 720, 0, velocity=300)\n    light_matrix.write(str(round(motor.relative_position(port.B) * 175.93 / 360)))\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    await motor_pair.move_for_degrees(motor_pair.PAIR_1, 720, 0, velocity=300)\n    light_matrix.write(str(round(motor.relative_position(port.B) * 175.93 / 360)))\n\nrunloop.run(main())\n"
+        },
+        "answers": {
+          "0:c": 56,
+          "1:c": 88
+        },
+        "history": [
+          {
+            "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    await motor_pair.move_for_degrees(motor_pair.PAIR_1, 720, 0, velocity=300)\n    light_matrix.write(str(round(motor.relative_position(port.B) * 175.93 / 360)))\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Записан диаметр, а не длина окружности.",
+          "kk": "Шеңбер ұзындығы емес, диаметр жазылған.",
+          "en": "The diameter was written, not the circumference."
+        }
+      },
+      "skill": "motion"
+    }
+  ]
+}

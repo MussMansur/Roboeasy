@@ -1,0 +1,273 @@
+{
+  "id": "s1-11",
+  "track": "spike-lab-s1",
+  "unit": "spike-lab-s1-apply",
+  "minutes": 15,
+  "practiceMinutes": 20,
+  "skills": [
+    "python",
+    "motion"
+  ],
+  "kit": true,
+  "title": {
+    "ru": "Программа по графику",
+    "kk": "График бойынша бағдарлама",
+    "en": "A program from a graph"
+  },
+  "goal": {
+    "ru": "Написать программу на Python, которая повторит график скорости со средней ошибкой не больше 2 см/с.",
+    "kk": "Жылдамдық графигін орташа қатесі 2 см/с-тан аспайтындай қайталайтын Python бағдарламасын жазу.",
+    "en": "Write a Python program that reproduces the speed graph with an RMS error of at most 2 cm/s."
+  },
+  "summary": {
+    "ru": "По графику восстанавливают команды: уровень — скорость, длина ступени — время.",
+    "kk": "График бойынша командалар қалпына келтіріледі: деңгей — жылдамдық, саты ұзындығы — уақыт.",
+    "en": "A graph gives back the commands: the level is the speed, the length of a step is the time."
+  },
+  "steps": [
+    {
+      "id": "story",
+      "type": "theory",
+      "title": {
+        "ru": "Восстанови команды",
+        "kk": "Командаларды қалпына келтір",
+        "en": "Rebuild the commands"
+      },
+      "body": {
+        "ru": "Записан график скорости робота. Нужно написать программу, которая повторит его.\n\nСкорость колёс в SPIKE задают в **градусах в секунду**. Колесо 56 мм за оборот проходит **π · 5,6 ≈ 17,59 см**, значит 1° ≈ 0,0489 см. Пример: 15 см/с ÷ 0,0489 ≈ **307 °/с**.\n\nДлина ступени на графике — это время команды в мс.",
+        "kk": "Робот жылдамдығының графигі жазылды. Оны қайталайтын бағдарлама жазу керек.\n\nSPIKE-та дөңгелек жылдамдығы **секундына градуспен** беріледі. 56 мм дөңгелек бір айналымда **π · 5,6 ≈ 17,59 см** жүреді, яғни 1° ≈ 0,0489 см. Мысалы: 15 см/с ÷ 0,0489 ≈ **307 °/с**.\n\nГрафиктегі саты ұзындығы — команданың мс-тағы уақыты.",
+        "en": "A robot’s speed graph was recorded. Write a program that reproduces it.\n\nSPIKE sets wheel speed in **degrees per second**. A 56 mm wheel goes **π · 5.6 ≈ 17.59 cm** per turn, so 1° ≈ 0.0489 cm. Example: 15 cm/s ÷ 0.0489 ≈ **307 °/s**.\n\nThe length of a step on the graph is the command’s time in ms."
+      },
+      "code": "from hub import port\nimport motor_pair\nimport runloop\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.A, port.B)\n    motor_pair.move(motor_pair.PAIR_1, 0, velocity=307)\n    await runloop.sleep_ms(2000)\n    motor_pair.stop(motor_pair.PAIR_1)\n\nrunloop.run(main())"
+    },
+    {
+      "type": "lab",
+      "id": "match-profile",
+      "title": {
+        "ru": "Повтори график",
+        "kk": "Графикті қайтала",
+        "en": "Reproduce the graph"
+      },
+      "task": {
+        "ru": "Синяя линия — нужный профиль скорости. Исправь числа в программе, чтобы твоя линия легла на неё (средняя ошибка ≤ 2 см/с).",
+        "kk": "Көк сызық — керекті жылдамдық профилі. Бағдарламадағы сандарды өзгерт, сонда сенің сызығың оған түседі (орташа қате ≤ 2 см/с).",
+        "en": "The blue line is the required speed profile. Fix the numbers in the program so your line lies on it (RMS error ≤ 2 cm/s)."
+      },
+      "scene": {
+        "kind": "trace",
+        "mode": "program",
+        "target": [
+          {
+            "d": 0.3,
+            "v": 15
+          },
+          {
+            "d": 1.7,
+            "v": 15
+          },
+          {
+            "d": 0.3,
+            "v": 25
+          },
+          {
+            "d": 1.2,
+            "v": 25
+          },
+          {
+            "d": 0.3,
+            "v": 0
+          },
+          {
+            "d": 0.4,
+            "v": 0
+          }
+        ],
+        "sampleMs": 50,
+        "track": 100
+      },
+      "program": {
+        "lang": "python",
+        "start": "from hub import port\nimport motor_pair\nimport runloop\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.A, port.B)\n    motor_pair.move(motor_pair.PAIR_1, 0, velocity=600)\n    await runloop.sleep_ms(1000)\n    motor_pair.stop(motor_pair.PAIR_1)\n\nrunloop.run(main())\n"
+      },
+      "checks": [
+        {
+          "type": "noError"
+        },
+        {
+          "type": "metric",
+          "metric": "rmsError",
+          "max": 2,
+          "fail": {
+            "ru": "Линия ещё далеко от профиля.",
+            "kk": "Сызық әлі профильден алыс.",
+            "en": "The line is still far from the profile."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Профиль из двух ступеней: нужны две команды move.",
+          "kk": "Профиль екі сатылы: екі move командасы керек.",
+          "en": "The profile has two steps: you need two move commands."
+        },
+        {
+          "ru": "15 см/с ≈ 307 °/с, 25 см/с ≈ 512 °/с.",
+          "kk": "15 см/с ≈ 307 °/с, 25 см/с ≈ 512 °/с.",
+          "en": "15 cm/s ≈ 307 °/s, 25 cm/s ≈ 512 °/s."
+        },
+        {
+          "ru": "Первая ступень длится около 2000 мс, вторая — около 1500 мс.",
+          "kk": "Бірінші саты шамамен 2000 мс, екіншісі шамамен 1500 мс.",
+          "en": "The first step lasts about 2000 ms, the second about 1500 ms."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port\nimport motor_pair\nimport runloop\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.A, port.B)\n    motor_pair.move(motor_pair.PAIR_1, 0, velocity=307)\n    await runloop.sleep_ms(2050)\n    motor_pair.move(motor_pair.PAIR_1, 0, velocity=512)\n    await runloop.sleep_ms(1400)\n    motor_pair.stop(motor_pair.PAIR_1)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port\nimport motor_pair\nimport runloop\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.A, port.B)\n    motor_pair.move(motor_pair.PAIR_1, 0, velocity=307)\n    await runloop.sleep_ms(2050)\n    motor_pair.move(motor_pair.PAIR_1, 0, velocity=512)\n    await runloop.sleep_ms(1400)\n    motor_pair.stop(motor_pair.PAIR_1)\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port\nimport motor_pair\nimport runloop\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.A, port.B)\n    motor_pair.move(motor_pair.PAIR_1, 0, velocity=15)\n    await runloop.sleep_ms(2050)\n    motor_pair.move(motor_pair.PAIR_1, 0, velocity=25)\n    await runloop.sleep_ms(1400)\n    motor_pair.stop(motor_pair.PAIR_1)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port\nimport motor_pair\nimport runloop\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.A, port.B)\n    motor_pair.move(motor_pair.PAIR_1, 0, velocity=15)\n    await runloop.sleep_ms(2050)\n    motor_pair.move(motor_pair.PAIR_1, 0, velocity=25)\n    await runloop.sleep_ms(1400)\n    motor_pair.stop(motor_pair.PAIR_1)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Скорость указана в см/с, а SPIKE ждёт градусы в секунду.",
+          "kk": "Жылдамдық см/с-пен берілген, ал SPIKE секундына градус күтеді.",
+          "en": "The speed is given in cm/s, but SPIKE expects degrees per second."
+        }
+      },
+      "skill": "python",
+      "predict": {
+        "label": {
+          "ru": "Средняя ошибка стартовой программы",
+          "kk": "Бастапқы бағдарламаның орташа қатесі",
+          "en": "Mean error of the starting program"
+        },
+        "compare": "rmsError",
+        "unit": "cm/s"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "match-another",
+      "mode": "transfer",
+      "title": {
+        "ru": "Другой профиль",
+        "kk": "Басқа профиль",
+        "en": "Another profile"
+      },
+      "task": {
+        "ru": "Теперь профиль с остановкой посередине. Повтори и его.",
+        "kk": "Енді ортасында тоқтауы бар профиль. Оны да қайтала.",
+        "en": "Now the profile has a stop in the middle. Reproduce it too."
+      },
+      "scene": {
+        "kind": "trace",
+        "mode": "program",
+        "target": [
+          {
+            "d": 0.3,
+            "v": 20
+          },
+          {
+            "d": 1.2,
+            "v": 20
+          },
+          {
+            "d": 0.3,
+            "v": 0
+          },
+          {
+            "d": 0.7,
+            "v": 0
+          },
+          {
+            "d": 0.3,
+            "v": 10
+          },
+          {
+            "d": 1.2,
+            "v": 10
+          },
+          {
+            "d": 0.3,
+            "v": 0
+          }
+        ],
+        "sampleMs": 50,
+        "track": 100
+      },
+      "program": {
+        "lang": "python",
+        "start": "from hub import port\nimport motor_pair\nimport runloop\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.A, port.B)\n    motor_pair.move(motor_pair.PAIR_1, 0, velocity=409)\n    await runloop.sleep_ms(1500)\n    motor_pair.stop(motor_pair.PAIR_1)\n\nrunloop.run(main())\n"
+      },
+      "checks": [
+        {
+          "type": "noError"
+        },
+        {
+          "type": "metric",
+          "metric": "rmsError",
+          "max": 2
+        }
+      ],
+      "hints": [
+        {
+          "ru": "После остановки нужна пауза: await runloop.sleep_ms(...).",
+          "kk": "Тоқтағаннан кейін үзіліс керек: await runloop.sleep_ms(...).",
+          "en": "After the stop you need a pause: await runloop.sleep_ms(...)."
+        },
+        {
+          "ru": "10 см/с ≈ 205 °/с.",
+          "kk": "10 см/с ≈ 205 °/с.",
+          "en": "10 cm/s ≈ 205 °/s."
+        },
+        {
+          "ru": "Стоянка длится около 900 мс, третья ступень — около 1500 мс.",
+          "kk": "Тұрақ шамамен 900 мс, үшінші саты шамамен 1500 мс.",
+          "en": "The stop lasts about 900 ms, the last step about 1500 ms."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port\nimport motor_pair\nimport runloop\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.A, port.B)\n    motor_pair.move(motor_pair.PAIR_1, 0, velocity=409)\n    await runloop.sleep_ms(1550)\n    motor_pair.stop(motor_pair.PAIR_1)\n    await runloop.sleep_ms(850)\n    motor_pair.move(motor_pair.PAIR_1, 0, velocity=205)\n    await runloop.sleep_ms(1550)\n    motor_pair.stop(motor_pair.PAIR_1)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port\nimport motor_pair\nimport runloop\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.A, port.B)\n    motor_pair.move(motor_pair.PAIR_1, 0, velocity=409)\n    await runloop.sleep_ms(1550)\n    motor_pair.stop(motor_pair.PAIR_1)\n    await runloop.sleep_ms(850)\n    motor_pair.move(motor_pair.PAIR_1, 0, velocity=205)\n    await runloop.sleep_ms(1550)\n    motor_pair.stop(motor_pair.PAIR_1)\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port\nimport motor_pair\nimport runloop\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.A, port.B)\n    motor_pair.move(motor_pair.PAIR_1, 0, velocity=409)\n    await runloop.sleep_ms(1550)\n    motor_pair.move(motor_pair.PAIR_1, 0, velocity=205)\n    await runloop.sleep_ms(1550)\n    motor_pair.stop(motor_pair.PAIR_1)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port\nimport motor_pair\nimport runloop\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.A, port.B)\n    motor_pair.move(motor_pair.PAIR_1, 0, velocity=409)\n    await runloop.sleep_ms(1550)\n    motor_pair.move(motor_pair.PAIR_1, 0, velocity=205)\n    await runloop.sleep_ms(1550)\n    motor_pair.stop(motor_pair.PAIR_1)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Пропущена остановка посередине.",
+          "kk": "Ортадағы тоқтау өткізіліп кеткен.",
+          "en": "The stop in the middle is missing."
+        }
+      },
+      "skill": "python"
+    }
+  ]
+}

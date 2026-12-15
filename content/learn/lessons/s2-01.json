@@ -1,0 +1,397 @@
+{
+  "id": "s2-01",
+  "track": "spike-lab-s2",
+  "unit": "spike-lab-s2-explore",
+  "minutes": 12,
+  "practiceMinutes": 15,
+  "skills": [
+    "gyro"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Найти оси хаба",
+    "kk": "Хаб осьтерін табу",
+    "en": "Find the hub’s axes"
+  },
+  "goal": {
+    "ru": "По записи гироскопа назвать ось, вокруг которой поворачивалась платформа, в трёх опытах.",
+    "kk": "Гироскоп жазбасы бойынша үш тәжірибеде платформа айналған осьті атау.",
+    "en": "From the gyro record, name the axis the platform turned about, in three runs."
+  },
+  "summary": {
+    "ru": "Каждый поворот виден на «своей» оси: X — крен, Y — тангаж, Z — курс у ровно лежащего хаба.",
+    "kk": "Әр бұрылыс «өз» осінде көрінеді: тегіс жатқан хабта X — крен, Y — тангаж, Z — бағыт.",
+    "en": "Each turn shows on its own axis: X roll, Y pitch, Z heading for a flat hub."
+  },
+  "steps": [
+    {
+      "id": "axes",
+      "type": "theory",
+      "title": {
+        "ru": "Три оси",
+        "kk": "Үш ось",
+        "en": "Three axes"
+      },
+      "body": {
+        "ru": "Склад просит робота-тележку сообщать, как её качает. Сначала надо знать оси хаба.\n\nВ этой модели **X** смотрит вперёд, **Y** — вправо, **Z** — вниз. Гироскоп меряет скорость поворота вокруг каждой оси в °/с.\n\nПравило правой руки: большой палец по оси — пальцы показывают положительный поворот.\n\n**Цель:** в трёх опытах верно назвать ось поворота.",
+        "kk": "Қойма арбаша-роботтан оның қалай тербелетінін хабарлауды сұрайды. Алдымен хаб осьтерін білу керек.\n\nБұл модельде **X** алға, **Y** оңға, **Z** төмен қарайды. Гироскоп әр ось бойынша бұрылу жылдамдығын °/с-пен өлшейді.\n\nОң қол ережесі: бас бармақ ось бойымен — саусақтар оң бұрылысты көрсетеді.\n\n**Мақсат:** үш тәжірибеде бұрылыс осін дұрыс атау.",
+        "en": "A warehouse wants its cart robot to report how it rocks. First, know the hub’s axes.\n\nIn this model **X** points forward, **Y** right, **Z** down. The gyro measures the turn rate about each axis in °/s.\n\nRight-hand rule: thumb along the axis — fingers show the positive turn.\n\n**Goal:** name the turn axis right in three runs."
+      }
+    },
+    {
+      "id": "guess",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Платформа разворачивается на месте вправо. Вокруг какой оси хаба поворот?",
+        "kk": "Платформа орнында оңға бұрылады. Хабтың қай осі бойынша бұрылыс?",
+        "en": "The platform turns right on the spot. About which hub axis?"
+      },
+      "options": [
+        {
+          "ru": "X",
+          "kk": "X",
+          "en": "X"
+        },
+        {
+          "ru": "Y",
+          "kk": "Y",
+          "en": "Y"
+        },
+        {
+          "ru": "Z",
+          "kk": "Z",
+          "en": "Z"
+        }
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "ru": "Поворот на месте — вокруг вертикальной оси Z.",
+        "kk": "Орнында бұрылу — тік Z осі бойынша.",
+        "en": "Turning on the spot is about the vertical Z axis."
+      },
+      "skill": "gyro"
+    },
+    {
+      "type": "lab",
+      "id": "axis",
+      "mode": "explore",
+      "title": {
+        "ru": "Какая ось?",
+        "kk": "Қай ось?",
+        "en": "Which axis?"
+      },
+      "task": {
+        "ru": "Запусти опыт и посмотри на три канала гироскопа. Вокруг какой оси качнулась платформа?",
+        "kk": "Тәжірибені іске қосып, гироскоптың үш арнасына қара. Платформа қай ось бойынша тербелді?",
+        "en": "Run it and look at the three gyro channels. About which axis did the platform rock?"
+      },
+      "scene": {
+        "kind": "imu",
+        "script": [
+          {
+            "d": 0.5
+          },
+          {
+            "d": 1.2,
+            "roll": 25
+          },
+          {
+            "d": 0.8
+          },
+          {
+            "d": 1.2,
+            "roll": 0
+          },
+          {
+            "d": 0.5
+          }
+        ],
+        "show": [
+          "gx",
+          "gy",
+          "gz"
+        ]
+      },
+      "answers": [
+        {
+          "key": "axis",
+          "kind": "choice",
+          "label": {
+            "ru": "Ось поворота",
+            "kk": "Бұрылыс осі",
+            "en": "Turn axis"
+          },
+          "options": [
+            {
+              "value": "x",
+              "label": {
+                "ru": "X",
+                "kk": "X",
+                "en": "X"
+              }
+            },
+            {
+              "value": "y",
+              "label": {
+                "ru": "Y",
+                "kk": "Y",
+                "en": "Y"
+              }
+            },
+            {
+              "value": "z",
+              "label": {
+                "ru": "Z",
+                "kk": "Z",
+                "en": "Z"
+              }
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "axis",
+          "truth": "mainAxis"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Включи по очереди каналы X, Y, Z.",
+          "kk": "X, Y, Z арналарын кезекпен қос.",
+          "en": "Show X, Y, Z one at a time."
+        },
+        {
+          "ru": "Ищи канал, который заметно ушёл от нуля и вернулся.",
+          "kk": "Нөлден айқын ауытқып, қайта оралған арнаны ізде.",
+          "en": "Look for the channel that clearly left zero and came back."
+        },
+        {
+          "ru": "Платформа наклонилась вбок — это крен, ось X.",
+          "kk": "Платформа бүйірге еңкейді — бұл крен, X осі.",
+          "en": "The platform leaned sideways — that is roll, axis X."
+        }
+      ],
+      "reference": {
+        "config": {},
+        "answers": {
+          "0:axis": "x"
+        },
+        "history": [
+          {}
+        ]
+      },
+      "wrong": {
+        "config": {},
+        "answers": {
+          "0:axis": "z"
+        },
+        "history": [
+          {}
+        ],
+        "why": {
+          "ru": "Названа ось «по привычке», без записи.",
+          "kk": "Ось жазбасыз, «әдетпен» аталған.",
+          "en": "An axis named out of habit, not from the record."
+        }
+      },
+      "skill": "gyro"
+    },
+    {
+      "type": "lab",
+      "id": "axes3",
+      "mode": "transfer",
+      "title": {
+        "ru": "Три поворота",
+        "kk": "Үш бұрылыс",
+        "en": "Three turns"
+      },
+      "task": {
+        "ru": "Три опыта — три разных поворота. Назови ось в каждом.",
+        "kk": "Үш тәжірибе — үш түрлі бұрылыс. Әрқайсысында осьті ата.",
+        "en": "Three runs, three different turns. Name the axis in each."
+      },
+      "scene": {
+        "kind": "imu",
+        "script": [
+          {
+            "d": 3
+          }
+        ],
+        "show": [
+          "gx",
+          "gy",
+          "gz"
+        ]
+      },
+      "variants": [
+        {
+          "script": [
+            {
+              "d": 0.5
+            },
+            {
+              "d": 1.2,
+              "pitch": 18
+            },
+            {
+              "d": 0.8
+            },
+            {
+              "d": 1.2,
+              "pitch": 0
+            },
+            {
+              "d": 0.5
+            }
+          ]
+        },
+        {
+          "script": [
+            {
+              "d": 0.5
+            },
+            {
+              "d": 2,
+              "yaw": 90
+            },
+            {
+              "d": 0.5
+            }
+          ]
+        },
+        {
+          "script": [
+            {
+              "d": 0.5
+            },
+            {
+              "d": 1.2,
+              "roll": -20
+            },
+            {
+              "d": 0.8
+            },
+            {
+              "d": 1.2,
+              "roll": 0
+            },
+            {
+              "d": 0.5
+            }
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Опыт 1",
+          "kk": "1-тәжірибе",
+          "en": "Run 1"
+        },
+        {
+          "ru": "Опыт 2",
+          "kk": "2-тәжірибе",
+          "en": "Run 2"
+        },
+        {
+          "ru": "Опыт 3",
+          "kk": "3-тәжірибе",
+          "en": "Run 3"
+        }
+      ],
+      "answers": [
+        {
+          "key": "axis",
+          "kind": "choice",
+          "label": {
+            "ru": "Ось поворота",
+            "kk": "Бұрылыс осі",
+            "en": "Turn axis"
+          },
+          "options": [
+            {
+              "value": "x",
+              "label": {
+                "ru": "X",
+                "kk": "X",
+                "en": "X"
+              }
+            },
+            {
+              "value": "y",
+              "label": {
+                "ru": "Y",
+                "kk": "Y",
+                "en": "Y"
+              }
+            },
+            {
+              "value": "z",
+              "label": {
+                "ru": "Z",
+                "kk": "Z",
+                "en": "Z"
+              }
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "axis",
+          "truth": "mainAxis"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Ответ свой для каждого опыта.",
+          "kk": "Әр тәжірибенің жауабы өзінікі.",
+          "en": "Each run has its own answer."
+        },
+        {
+          "ru": "Знак не важен — важно, какой канал изменился.",
+          "kk": "Таңба маңызды емес — қай арна өзгергені маңызды.",
+          "en": "The sign does not matter — which channel changed does."
+        },
+        {
+          "ru": "Нос вверх — Y, разворот — Z, бок — X.",
+          "kk": "Мұрын жоғары — Y, бұрылу — Z, бүйір — X.",
+          "en": "Nose up — Y, turn — Z, side — X."
+        }
+      ],
+      "reference": {
+        "config": {},
+        "answers": {
+          "0:axis": "y",
+          "1:axis": "z",
+          "2:axis": "x"
+        },
+        "history": [
+          {}
+        ]
+      },
+      "wrong": {
+        "config": {},
+        "answers": {
+          "0:axis": "y",
+          "1:axis": "y",
+          "2:axis": "y"
+        },
+        "history": [
+          {}
+        ],
+        "why": {
+          "ru": "Один ответ на все опыты.",
+          "kk": "Барлық тәжірибеге бір жауап.",
+          "en": "One answer for all runs."
+        }
+      },
+      "skill": "gyro"
+    }
+  ]
+}

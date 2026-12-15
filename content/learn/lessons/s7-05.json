@@ -1,0 +1,290 @@
+{
+  "id": "s7-05",
+  "track": "spike-lab-s7",
+  "unit": "spike-lab-s7-experiment",
+  "minutes": 13,
+  "practiceMinutes": 15,
+  "skills": [
+    "sensor-force",
+    "mechanisms"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Измерить сжатие упругой детали",
+    "kk": "Серпімді бөлшектің қысылуын өлшеу",
+    "en": "Measure how an elastic part squeezes"
+  },
+  "goal": {
+    "ru": "По углу мотора найти сжатие детали в миллиметрах (±0,3 мм).",
+    "kk": "Мотор бұрышы бойынша бөлшектің қысылуын миллиметрмен табу (±0,3 мм).",
+    "en": "From the motor angle find the part’s squeeze in millimetres (±0.3 mm)."
+  },
+  "summary": {
+    "ru": "Червяк: 0,06 мм на градус. Сжатие = (угол после касания) · 0,06 мм/°.",
+    "kk": "Бұрама: градусқа 0,06 мм. Қысылу = (жанасудан кейінгі бұрыш) · 0,06 мм/°.",
+    "en": "The worm: 0.06 mm per degree. Squeeze = (angle after contact) · 0.06 mm/°."
+  },
+  "steps": [
+    {
+      "id": "squeeze-rule",
+      "type": "theory",
+      "title": {
+        "ru": "Сколько сжали",
+        "kk": "Қанша қысылды",
+        "en": "How far it squeezed"
+      },
+      "body": {
+        "ru": "Мотор крутит червяк, и толкатель движется: **x = θ · 0,06 мм/°**.\n\nСжатие считают от момента касания: **Δx = (θ − θ_касания) · 0,06**.\n\nПример: после касания мотор повернулся на 25° → 25 · 0,06 = 1,5 мм.",
+        "kk": "Мотор бұраманы айналдырады, итергіш қозғалады: **x = θ · 0,06 мм/°**.\n\nҚысылуды жанасу сәтінен санайды: **Δx = (θ − θ_жанасу) · 0,06**.\n\nМысал: жанасудан кейін мотор 25°-қа бұрылды → 25 · 0,06 = 1,5 мм.",
+        "en": "The motor turns a worm and the plunger moves: **x = θ · 0.06 mm/°**.\n\nSqueeze counts from contact: **Δx = (θ − θ_contact) · 0.06**.\n\nExample: after contact the motor turned 25° → 25 · 0.06 = 1.5 mm."
+      }
+    },
+    {
+      "id": "predict",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Прогноз: после касания 50°. Сжатие?",
+        "kk": "Болжам: жанасудан кейін 50°. Қысылу?",
+        "en": "Prediction: 50° after contact. Squeeze?"
+      },
+      "options": [
+        {
+          "ru": "3 мм",
+          "kk": "3 мм",
+          "en": "3 mm"
+        },
+        {
+          "ru": "50 мм",
+          "kk": "50 мм",
+          "en": "50 mm"
+        },
+        {
+          "ru": "0,6 мм",
+          "kk": "0,6 мм",
+          "en": "0.6 mm"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "50 · 0,06 = 3 мм.",
+        "kk": "50 · 0,06 = 3 мм.",
+        "en": "50 · 0.06 = 3 mm."
+      },
+      "skill": "mechanisms"
+    },
+    {
+      "type": "lab",
+      "id": "squeeze",
+      "mode": "experiment",
+      "title": {
+        "ru": "До 3 Н",
+        "kk": "3 Н-ға дейін",
+        "en": "Up to 3 N"
+      },
+      "task": {
+        "ru": "Программа жмёт до 3 Н и показывает градусы после касания. Найди сжатие в мм.",
+        "kk": "Бағдарлама 3 Н-ға дейін басып, жанасудан кейінгі градусты көрсетеді. Қысылуды мм-мен тап.",
+        "en": "The program presses to 3 N and shows degrees after contact. Find the squeeze in mm."
+      },
+      "scene": {
+        "kind": "grip",
+        "mode": "drive",
+        "duration": 4,
+        "gap": 3,
+        "k": 2
+      },
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 150)\n    while not force_sensor.pressed(port.B):\n        await runloop.sleep_ms(10)\n    start = motor.relative_position(port.A)\n    while force_sensor.force(port.B) < 30:\n        await runloop.sleep_ms(10)\n    motor.stop(port.A)\n    light_matrix.write(str(motor.relative_position(port.A) - start))\n\nrunloop.run(main())\n"
+      },
+      "answers": [
+        {
+          "key": "mm",
+          "kind": "number",
+          "label": {
+            "ru": "Сжатие",
+            "kk": "Қысылу",
+            "en": "Squeeze"
+          },
+          "unit": "mm"
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "mm",
+          "truth": "compMm",
+          "tol": 0.3
+        }
+      ],
+      "hints": [
+        {
+          "ru": "На экране градусы.",
+          "kk": "Экранда градус.",
+          "en": "The screen shows degrees."
+        },
+        {
+          "ru": "Умножь на 0,06.",
+          "kk": "0,06-ға көбейт.",
+          "en": "Multiply by 0.06."
+        },
+        {
+          "ru": "Около полутора миллиметров.",
+          "kk": "Шамамен бір жарым миллиметр.",
+          "en": "About one and a half millimetres."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 150)\n    while not force_sensor.pressed(port.B):\n        await runloop.sleep_ms(10)\n    start = motor.relative_position(port.A)\n    while force_sensor.force(port.B) < 30:\n        await runloop.sleep_ms(10)\n    motor.stop(port.A)\n    light_matrix.write(str(motor.relative_position(port.A) - start))\n\nrunloop.run(main())\n"
+        },
+        "answers": {
+          "0:mm": 1.56
+        },
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 150)\n    while not force_sensor.pressed(port.B):\n        await runloop.sleep_ms(10)\n    start = motor.relative_position(port.A)\n    while force_sensor.force(port.B) < 30:\n        await runloop.sleep_ms(10)\n    motor.stop(port.A)\n    light_matrix.write(str(motor.relative_position(port.A) - start))\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 150)\n    while not force_sensor.pressed(port.B):\n        await runloop.sleep_ms(10)\n    start = motor.relative_position(port.A)\n    while force_sensor.force(port.B) < 30:\n        await runloop.sleep_ms(10)\n    motor.stop(port.A)\n    light_matrix.write(str(motor.relative_position(port.A) - start))\n\nrunloop.run(main())\n"
+        },
+        "answers": {
+          "0:mm": 25
+        },
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 150)\n    while not force_sensor.pressed(port.B):\n        await runloop.sleep_ms(10)\n    start = motor.relative_position(port.A)\n    while force_sensor.force(port.B) < 30:\n        await runloop.sleep_ms(10)\n    motor.stop(port.A)\n    light_matrix.write(str(motor.relative_position(port.A) - start))\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Записаны градусы, а не миллиметры.",
+          "kk": "Миллиметр емес, градус жазылған.",
+          "en": "Degrees were written, not millimetres."
+        }
+      },
+      "skill": "mechanisms"
+    },
+    {
+      "type": "lab",
+      "id": "squeeze2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Мягкая и твёрдая",
+        "kk": "Жұмсақ және қатты",
+        "en": "Soft and stiff"
+      },
+      "task": {
+        "ru": "Две детали разной упругости. Найди сжатие каждой при 3 Н.",
+        "kk": "Серпімділігі әртүрлі екі бөлшек. 3 Н-да әрқайсысының қысылуын тап.",
+        "en": "Two parts of different stiffness. Find each squeeze at 3 N."
+      },
+      "scene": {
+        "kind": "grip",
+        "mode": "drive",
+        "duration": 5,
+        "gap": 3
+      },
+      "variants": [
+        {
+          "k": 4
+        },
+        {
+          "k": 1
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Твёрдая",
+          "kk": "Қатты",
+          "en": "Stiff"
+        },
+        {
+          "ru": "Мягкая",
+          "kk": "Жұмсақ",
+          "en": "Soft"
+        }
+      ],
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 150)\n    while not force_sensor.pressed(port.B):\n        await runloop.sleep_ms(10)\n    start = motor.relative_position(port.A)\n    while force_sensor.force(port.B) < 30:\n        await runloop.sleep_ms(10)\n    motor.stop(port.A)\n    light_matrix.write(str(motor.relative_position(port.A) - start))\n\nrunloop.run(main())\n"
+      },
+      "answers": [
+        {
+          "key": "mm",
+          "kind": "number",
+          "label": {
+            "ru": "Сжатие",
+            "kk": "Қысылу",
+            "en": "Squeeze"
+          },
+          "unit": "mm"
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "mm",
+          "truth": "compMm",
+          "tol": 0.3
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Мягкая сжимается сильнее.",
+          "kk": "Жұмсақ көбірек қысылады.",
+          "en": "The soft one squeezes more."
+        },
+        {
+          "ru": "Градусы · 0,06.",
+          "kk": "Градус · 0,06.",
+          "en": "Degrees · 0.06."
+        },
+        {
+          "ru": "Ответы разные.",
+          "kk": "Жауаптар әртүрлі.",
+          "en": "The answers differ."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 150)\n    while not force_sensor.pressed(port.B):\n        await runloop.sleep_ms(10)\n    start = motor.relative_position(port.A)\n    while force_sensor.force(port.B) < 30:\n        await runloop.sleep_ms(10)\n    motor.stop(port.A)\n    light_matrix.write(str(motor.relative_position(port.A) - start))\n\nrunloop.run(main())\n"
+        },
+        "answers": {
+          "0:mm": 0.84,
+          "1:mm": 3
+        },
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 150)\n    while not force_sensor.pressed(port.B):\n        await runloop.sleep_ms(10)\n    start = motor.relative_position(port.A)\n    while force_sensor.force(port.B) < 30:\n        await runloop.sleep_ms(10)\n    motor.stop(port.A)\n    light_matrix.write(str(motor.relative_position(port.A) - start))\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 150)\n    while not force_sensor.pressed(port.B):\n        await runloop.sleep_ms(10)\n    start = motor.relative_position(port.A)\n    while force_sensor.force(port.B) < 30:\n        await runloop.sleep_ms(10)\n    motor.stop(port.A)\n    light_matrix.write(str(motor.relative_position(port.A) - start))\n\nrunloop.run(main())\n"
+        },
+        "answers": {
+          "0:mm": 1.5,
+          "1:mm": 1.5
+        },
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 150)\n    while not force_sensor.pressed(port.B):\n        await runloop.sleep_ms(10)\n    start = motor.relative_position(port.A)\n    while force_sensor.force(port.B) < 30:\n        await runloop.sleep_ms(10)\n    motor.stop(port.A)\n    light_matrix.write(str(motor.relative_position(port.A) - start))\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Одинаковый ответ для разной упругости.",
+          "kk": "Әртүрлі серпімділікке бірдей жауап.",
+          "en": "The same answer for different stiffness."
+        }
+      },
+      "skill": "mechanisms"
+    }
+  ]
+}

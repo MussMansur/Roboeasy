@@ -1,0 +1,311 @@
+{
+  "id": "wedo-w4-04",
+  "track": "wedo-lab-w4",
+  "unit": "wedo-lab-w4-explore",
+  "minutes": 6,
+  "practiceMinutes": 10,
+  "skills": [
+    "wedo-mechanics",
+    "motion"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Изменить ритм взмахов",
+    "kk": "Қағу ырғағын өзгерту",
+    "en": "Change the flapping rhythm"
+  },
+  "goal": {
+    "ru": "Крылья делают около одного взмаха в секунду (0,8–1,2).",
+    "kk": "Қанаттар секундына шамамен бір қағу жасайды (0,8–1,2).",
+    "en": "The wings beat about once a second (0.8–1.2)."
+  },
+  "summary": {
+    "ru": "Мощность мотора задаёт частоту взмахов.",
+    "kk": "Мотор қуаты қағу жиілігін береді.",
+    "en": "Motor power sets the beat rate."
+  },
+  "steps": [
+    {
+      "id": "rhythm",
+      "type": "theory",
+      "title": {
+        "ru": "Быстрее или медленнее",
+        "kk": "Жылдамырақ па, баяуырақ па",
+        "en": "Faster or slower"
+      },
+      "body": {
+        "ru": "Блок **мощность** меняет скорость мотора: 1 — медленно, 10 — быстро.\n\nБольшая птица машет медленно, колибри — очень быстро.",
+        "kk": "**Қуат** блогы мотор жылдамдығын өзгертеді: 1 — баяу, 10 — жылдам.\n\nҮлкен құс баяу қағады, колибри — өте жылдам.",
+        "en": "The **power** block changes motor speed: 1 — slow, 10 — fast.\n\nA big bird flaps slowly, a hummingbird very fast."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "rate",
+      "title": {
+        "ru": "Раз в секунду",
+        "kk": "Секундына бір рет",
+        "en": "Once a second"
+      },
+      "task": {
+        "ru": "Поменяй мощность: около одного взмаха в секунду.",
+        "kk": "Қуатты өзгерт: секундына шамамен бір қағу.",
+        "en": "Change the power: about one beat a second."
+      },
+      "scene": {
+        "kind": "garden",
+        "drive": "wings",
+        "program": true,
+        "wing": {
+          "r": 20,
+          "rod": 60,
+          "ratio": 1
+        },
+        "duration": 5
+      },
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"motor_power\",\"power\":3},{\"op\":\"motor_on_for\",\"seconds\":4}]",
+        "palette": [
+          "motor_on_for",
+          "motor_on",
+          "motor_off",
+          "motor_power",
+          "motor_direction",
+          "wait",
+          "wait_motion",
+          "repeat",
+          "sound",
+          "light",
+          "display"
+        ]
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "flapHz",
+          "min": 0.8,
+          "max": 1.2,
+          "fail": {
+            "ru": "Частота не около 1 взмаха в секунду.",
+            "kk": "Жиілік секундына 1 қағу емес.",
+            "en": "Not about one beat a second."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сейчас мощность 3 — медленно.",
+          "kk": "Қазір қуат 3 — баяу.",
+          "en": "Power is 3 now — slow."
+        },
+        {
+          "ru": "Смотри строку «Взмахов в секунду».",
+          "kk": "«Секундтағы қағу» жолына қара.",
+          "en": "Look at “Beats per second”."
+        },
+        {
+          "ru": "Попробуй 8.",
+          "kk": "8 байқап көр.",
+          "en": "Try 8."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"motor_on_for\",\"seconds\":4}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"motor_on_for\",\"seconds\":4}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_on_for\",\"seconds\":4}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_on_for\",\"seconds\":4}]"
+          }
+        ],
+        "why": {
+          "ru": "Мощность 10 — больше 1,2 взмаха в секунду.",
+          "kk": "10 қуат — секундына 1,2 қағудан көп.",
+          "en": "Power 10 — over 1.2 beats a second."
+        }
+      },
+      "skill": "motion",
+      "predict": {
+        "label": {
+          "ru": "Сколько взмахов сделает бабочка?",
+          "kk": "Көбелек неше рет сермейді?",
+          "en": "How many flaps will the butterfly make?"
+        },
+        "compare": "flaps"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "rate2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Другая птица",
+        "kk": "Басқа құс",
+        "en": "Another bird"
+      },
+      "task": {
+        "ru": "Та же цель для двух моделей с разными шестернями.",
+        "kk": "Әртүрлі тісті доңғалақты екі модельге сол мақсат.",
+        "en": "The same goal for two models with different gears."
+      },
+      "scene": {
+        "kind": "garden",
+        "drive": "wings",
+        "program": true,
+        "wing": {
+          "r": 20,
+          "rod": 60,
+          "ratio": 1
+        },
+        "duration": 5
+      },
+      "variants": [
+        {
+          "wing": {
+            "r": 20,
+            "rod": 60,
+            "ratio": 1
+          }
+        },
+        {
+          "wing": {
+            "r": 20,
+            "rod": 60,
+            "ratio": 0.8
+          }
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Модель 1",
+          "kk": "1-модель",
+          "en": "Model 1"
+        },
+        {
+          "ru": "Модель 2",
+          "kk": "2-модель",
+          "en": "Model 2"
+        }
+      ],
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_on_for\",\"seconds\":4}]",
+        "palette": [
+          "motor_on_for",
+          "motor_on",
+          "motor_off",
+          "motor_power",
+          "motor_direction",
+          "wait",
+          "wait_motion",
+          "repeat",
+          "sound",
+          "light",
+          "display"
+        ]
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "flapHz",
+          "min": 0.8,
+          "max": 1.2
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Проверь обе модели.",
+          "kk": "Екі модельді де тексер.",
+          "en": "Check both models."
+        },
+        {
+          "ru": "Мощность 10 — слишком быстро для первой.",
+          "kk": "10 қуат — біріншісіне тым жылдам.",
+          "en": "Power 10 is too fast for the first."
+        },
+        {
+          "ru": "Найди мощность для обеих.",
+          "kk": "Екеуіне де қуат тап.",
+          "en": "Find a power for both."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"motor_on_for\",\"seconds\":4}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"motor_power\",\"power\":8},{\"op\":\"motor_on_for\",\"seconds\":4}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_on_for\",\"seconds\":4}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_on_for\",\"seconds\":4}]"
+          }
+        ],
+        "why": {
+          "ru": "Первая модель машет слишком часто.",
+          "kk": "Бірінші модель тым жиі қағады.",
+          "en": "Model 1 beats too fast."
+        }
+      },
+      "skill": "motion"
+    },
+    {
+      "id": "mini-test",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Мини-тест: как сделать взмахи реже?",
+        "kk": "Шағын тест: қағуларды қалай сиретуге болады?",
+        "en": "Mini-test: how to make the beats slower?"
+      },
+      "options": [
+        {
+          "ru": "уменьшить мощность",
+          "kk": "қуатты азайту",
+          "en": "lower the power"
+        },
+        {
+          "ru": "увеличить мощность",
+          "kk": "қуатты арттыру",
+          "en": "raise the power"
+        },
+        {
+          "ru": "добавить звук",
+          "kk": "дыбыс қосу",
+          "en": "add a sound"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Меньше мощность — медленнее вал — реже взмахи.",
+        "kk": "Қуат аз — білік баяу — қағу сирек.",
+        "en": "Less power — slower shaft — fewer beats."
+      },
+      "skill": "motion"
+    }
+  ]
+}

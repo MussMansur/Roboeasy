@@ -1,0 +1,222 @@
+{
+  "id": "wedo-w3-05",
+  "track": "wedo-lab-w3",
+  "unit": "wedo-lab-w3-experiment",
+  "minutes": 6,
+  "practiceMinutes": 12,
+  "skills": [
+    "structures",
+    "sensor-tilt"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Собрать качающуюся платформу",
+    "kk": "Тербелмелі платформа жинау",
+    "en": "Build a rocking platform"
+  },
+  "goal": {
+    "ru": "С грузом в центре поднос стоит, с грузом у края — наклоняется.",
+    "kk": "Жүк ортада болса поднос тұрады, жиекте болса — еңкейеді.",
+    "en": "With the load in the middle the tray stands; at the edge it tips."
+  },
+  "summary": {
+    "ru": "Узкая опора чутко качается, широкая — держит.",
+    "kk": "Тар тірек сезімтал тербеледі, кең тірек — ұстайды.",
+    "en": "A narrow base rocks easily, a wide one holds."
+  },
+  "steps": [
+    {
+      "id": "rock",
+      "type": "theory",
+      "title": {
+        "ru": "Поднос на опоре",
+        "kk": "Тіректегі поднос",
+        "en": "A tray on a base"
+      },
+      "body": {
+        "ru": "Поднос стоит на опоре. Пока груз над опорой — поднос ровный.\n\nГруз ушёл дальше края опоры — поднос **наклоняется**.\n\nУзкая опора — качается легче.",
+        "kk": "Поднос тіректе тұр. Жүк тіректің үстінде болғанша — поднос тегіс.\n\nЖүк тірек жиегінен әрі кетті — поднос **еңкейеді**.\n\nТар тірек — оңай тербеледі.",
+        "en": "The tray stands on a base. While the load is over the base the tray is level.\n\nPast the base edge — the tray **tips**.\n\nA narrow base rocks more easily."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "rocker",
+      "title": {
+        "ru": "Чуткая платформа",
+        "kk": "Сезімтал платформа",
+        "en": "A sensitive platform"
+      },
+      "task": {
+        "ru": "Подбери ширину опоры: груз в центре — ровно, груз у края (10 см) — наклон.",
+        "kk": "Тірек енін таңда: жүк ортада — тегіс, жүк жиекте (10 см) — еңіс.",
+        "en": "Pick the base width: load in the middle — flat, load at the edge (10 cm) — tilt."
+      },
+      "scene": {
+        "kind": "balance",
+        "load": {
+          "m": 100,
+          "x": 0
+        },
+        "duration": 3
+      },
+      "variants": [
+        {
+          "load": {
+            "m": 100,
+            "x": 0
+          }
+        },
+        {
+          "load": {
+            "m": 100,
+            "x": 100
+          }
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Груз в центре",
+          "kk": "Жүк ортада",
+          "en": "Load in the middle"
+        },
+        {
+          "ru": "Груз у края",
+          "kk": "Жүк жиекте",
+          "en": "Load at the edge"
+        }
+      ],
+      "controls": [
+        {
+          "key": "base",
+          "kind": "range",
+          "label": {
+            "ru": "Ширина опоры",
+            "kk": "Тірек ені",
+            "en": "Base width"
+          },
+          "min": 20,
+          "max": 120,
+          "step": 20,
+          "unit": "mm"
+        }
+      ],
+      "start": {
+        "base": 120
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "stateEnd",
+          "eq": "flat",
+          "variant": 0,
+          "fail": {
+            "ru": "С грузом в центре поднос не ровный.",
+            "kk": "Жүк ортада болғанда поднос тегіс емес.",
+            "en": "With the load in the middle the tray is not level."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "falls",
+          "min": 1,
+          "variant": 1,
+          "fail": {
+            "ru": "С грузом у края поднос не наклонился.",
+            "kk": "Жүк жиекте болғанда поднос еңкеймеді.",
+            "en": "With the load at the edge the tray did not tip."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Широкая опора держит всё.",
+          "kk": "Кең тірек бәрін ұстайды.",
+          "en": "A wide base holds everything."
+        },
+        {
+          "ru": "Сделай опору уже.",
+          "kk": "Тіректі тарылт.",
+          "en": "Make the base narrower."
+        },
+        {
+          "ru": "Попробуй 40 мм.",
+          "kk": "40 мм байқап көр.",
+          "en": "Try 40 mm."
+        }
+      ],
+      "reference": {
+        "config": {
+          "base": 40
+        },
+        "answers": {},
+        "history": [
+          {
+            "base": 40
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "base": 120
+        },
+        "answers": {},
+        "history": [
+          {
+            "base": 120
+          }
+        ],
+        "why": {
+          "ru": "Слишком широкая опора: поднос не реагирует на груз.",
+          "kk": "Тым кең тірек: поднос жүкке әсер етпейді.",
+          "en": "Too wide a base: the tray ignores the load."
+        }
+      },
+      "skill": "structures",
+      "predict": {
+        "label": {
+          "ru": "Сколько раз упадёт поднос?",
+          "kk": "Науа неше рет құлайды?",
+          "en": "How many times will the tray fall?"
+        },
+        "compare": "falls"
+      }
+    },
+    {
+      "id": "why-rock",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему поднос наклонился?",
+        "kk": "Поднос неге еңкейді?",
+        "en": "Why did the tray tip?"
+      },
+      "options": [
+        {
+          "ru": "груз дальше края опоры",
+          "kk": "жүк тірек жиегінен әрі",
+          "en": "the load is past the base edge"
+        },
+        {
+          "ru": "груз лёгкий",
+          "kk": "жүк жеңіл",
+          "en": "the load is light"
+        },
+        {
+          "ru": "опора широкая",
+          "kk": "тірек кең",
+          "en": "the base is wide"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Груз за краем опоры тянет поднос вниз.",
+        "kk": "Тірек жиегінен тыс жүк подносты төмен тартады.",
+        "en": "A load past the edge pulls the tray down."
+      },
+      "skill": "structures"
+    }
+  ]
+}

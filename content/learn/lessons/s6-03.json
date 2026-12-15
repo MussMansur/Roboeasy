@@ -1,0 +1,298 @@
+{
+  "id": "s6-03",
+  "track": "spike-lab-s6",
+  "unit": "spike-lab-s6-explore",
+  "minutes": 12,
+  "practiceMinutes": 14,
+  "skills": [
+    "sensor-distance"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Исследовать наклонную стенку",
+    "kk": "Көлбеу қабырғаны зерттеу",
+    "en": "Investigate a tilted wall"
+  },
+  "goal": {
+    "ru": "Найти наибольший наклон гладкой стены, при котором эхо ещё возвращается (±5°).",
+    "kk": "Тегіс қабырғаның жаңғырық әлі қайтатын ең үлкен еңісін табу (±5°).",
+    "en": "Find the largest tilt of a smooth wall at which the echo still returns (±5°)."
+  },
+  "summary": {
+    "ru": "Гладкая стена отражает звук как зеркало: при сильном наклоне эхо уходит в сторону.",
+    "kk": "Тегіс қабырға дыбысты айнадай шағылдырады: қатты еңісте жаңғырық бір жаққа кетеді.",
+    "en": "A smooth wall mirrors sound: tilted too much, the echo goes elsewhere."
+  },
+  "steps": [
+    {
+      "id": "mirror",
+      "type": "theory",
+      "title": {
+        "ru": "Звуковое зеркало",
+        "kk": "Дыбыс айнасы",
+        "en": "A sound mirror"
+      },
+      "body": {
+        "ru": "Длина ультразвуковой волны около 8 мм — гладкая стена для неё зеркало: **угол падения = углу отражения**.\n\nЕсли стена повёрнута на τ, эхо уходит на 2τ в сторону. Пока в конусе ±8° есть луч, падающий почти перпендикулярно (до 12°), эхо слышно.\n\nОценка: τ_max ≈ 8° + 12° = 20°.\n\nДатчик без эха выдаёт **−1**.",
+        "kk": "Ультрадыбыс толқынының ұзындығы шамамен 8 мм — тегіс қабырға ол үшін айна: **түсу бұрышы = шағылу бұрышы**.\n\nҚабырға τ-ға бұрылса, жаңғырық 2τ-ға бір жаққа кетеді. ±8° конуста перпендикулярға жақын (12°-қа дейін) түсетін сәуле болғанша жаңғырық естіледі.\n\nБағалау: τ_max ≈ 8° + 12° = 20°.\n\nЖаңғырықсыз датчик **−1** береді.",
+        "en": "An ultrasonic wave is about 8 mm long, so a smooth wall is a mirror: **angle in = angle out**.\n\nIf the wall is turned by τ, the echo goes 2τ to the side. As long as some ray in the ±8° cone hits almost square-on (within 12°), the echo is heard.\n\nEstimate: τ_max ≈ 8° + 12° = 20°.\n\nWithout an echo the sensor gives **−1**."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "tilt",
+      "mode": "experiment",
+      "title": {
+        "ru": "Поворот стены",
+        "kk": "Қабырғаны бұру",
+        "en": "Turning the wall"
+      },
+      "task": {
+        "ru": "Поворачивай стену (не меньше трёх запусков) и найди наибольший наклон, при котором датчик ещё видит её.",
+        "kk": "Қабырғаны бұра (кемінде үш іске қосу) және датчик оны әлі көретін ең үлкен еңісті тап.",
+        "en": "Turn the wall (at least three runs) and find the largest tilt the sensor still sees."
+      },
+      "scene": {
+        "kind": "sonar",
+        "wall": {
+          "d": 500
+        },
+        "aim": 0,
+        "duration": 0.3
+      },
+      "controls": [
+        {
+          "key": "tilt",
+          "kind": "range",
+          "label": {
+            "ru": "Наклон стены",
+            "kk": "Қабырға еңісі",
+            "en": "Wall tilt"
+          },
+          "min": 0,
+          "max": 60,
+          "step": 5,
+          "unit": "deg"
+        }
+      ],
+      "start": {
+        "tilt": 0
+      },
+      "answers": [
+        {
+          "key": "max",
+          "kind": "number",
+          "label": {
+            "ru": "Наибольший наклон",
+            "kk": "Ең үлкен еңіс",
+            "en": "Largest tilt"
+          },
+          "unit": "deg"
+        }
+      ],
+      "checks": [
+        {
+          "type": "runs",
+          "key": "tilt",
+          "min": 3
+        },
+        {
+          "type": "answer",
+          "key": "max",
+          "truth": "maxTilt",
+          "tol": 5
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Следи, когда расстояние сменится на −1.",
+          "kk": "Қашықтық −1-ге ауысатын сәтті бақыла.",
+          "en": "Watch when the distance turns into −1."
+        },
+        {
+          "ru": "Подходи к границе шагами по 5°.",
+          "kk": "Шекараға 5°-тық қадаммен жақында.",
+          "en": "Approach the limit in 5° steps."
+        },
+        {
+          "ru": "Граница около 20°.",
+          "kk": "Шекара шамамен 20°.",
+          "en": "The limit is about 20°."
+        }
+      ],
+      "reference": {
+        "config": {
+          "tilt": 20
+        },
+        "answers": {
+          "0:max": 20
+        },
+        "history": [
+          {
+            "tilt": 0
+          },
+          {
+            "tilt": 30
+          },
+          {
+            "tilt": 20
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "tilt": 20
+        },
+        "answers": {
+          "0:max": 45
+        },
+        "history": [
+          {
+            "tilt": 0
+          },
+          {
+            "tilt": 30
+          },
+          {
+            "tilt": 20
+          }
+        ],
+        "why": {
+          "ru": "Кажется, что эхо есть до 45°, но датчик выдаёт −1 уже после 20°.",
+          "kk": "Жаңғырық 45°-қа дейін бар сияқты, бірақ датчик 20°-тан кейін −1 береді.",
+          "en": "It seems the echo lasts to 45°, but the sensor gives −1 after 20°."
+        }
+      },
+      "skill": "sensor-distance"
+    },
+    {
+      "type": "lab",
+      "id": "tilt2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Вернётся ли эхо?",
+        "kk": "Жаңғырық қайта ма?",
+        "en": "Will the echo return?"
+      },
+      "task": {
+        "ru": "Для каждой стены реши, вернётся ли эхо, и проверь.",
+        "kk": "Әр қабырға үшін жаңғырық қайтатынын шеш және тексер.",
+        "en": "For each wall decide whether the echo returns, and check."
+      },
+      "scene": {
+        "kind": "sonar",
+        "wall": {
+          "d": 600,
+          "tilt": 10
+        },
+        "aim": 0,
+        "duration": 0.3
+      },
+      "variants": [
+        {
+          "wall": {
+            "d": 600,
+            "tilt": 10
+          }
+        },
+        {
+          "wall": {
+            "d": 600,
+            "tilt": 35
+          }
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Наклон 10°",
+          "kk": "Еңіс 10°",
+          "en": "Tilt 10°"
+        },
+        {
+          "ru": "Наклон 35°",
+          "kk": "Еңіс 35°",
+          "en": "Tilt 35°"
+        }
+      ],
+      "answers": [
+        {
+          "key": "echo",
+          "kind": "choice",
+          "label": {
+            "ru": "Эхо вернётся?",
+            "kk": "Жаңғырық қайта ма?",
+            "en": "Does the echo return?"
+          },
+          "options": [
+            {
+              "value": "yes",
+              "label": {
+                "ru": "да",
+                "kk": "иә",
+                "en": "yes"
+              }
+            },
+            {
+              "value": "no",
+              "label": {
+                "ru": "нет, −1",
+                "kk": "жоқ, −1",
+                "en": "no, −1"
+              }
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "echo",
+          "truth": "echo"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сравни наклон с границей 20°.",
+          "kk": "Еңісті 20° шекарамен салыстыр.",
+          "en": "Compare the tilt with the 20° limit."
+        },
+        {
+          "ru": "Расстояние здесь не важно.",
+          "kk": "Мұнда қашықтық маңызды емес.",
+          "en": "Distance does not matter here."
+        },
+        {
+          "ru": "Ответы разные.",
+          "kk": "Жауаптар әртүрлі.",
+          "en": "The answers differ."
+        }
+      ],
+      "reference": {
+        "config": {},
+        "answers": {
+          "0:echo": "yes",
+          "1:echo": "no"
+        },
+        "history": [
+          {}
+        ]
+      },
+      "wrong": {
+        "config": {},
+        "answers": {
+          "0:echo": "yes",
+          "1:echo": "yes"
+        },
+        "history": [
+          {}
+        ],
+        "why": {
+          "ru": "Считается, что стена всегда отвечает.",
+          "kk": "Қабырға әрқашан жауап береді деп саналады.",
+          "en": "It assumes a wall always answers."
+        }
+      },
+      "skill": "sensor-distance"
+    }
+  ]
+}

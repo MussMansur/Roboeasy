@@ -1,0 +1,276 @@
+{
+  "id": "wedo-w2-06",
+  "track": "wedo-lab-w2",
+  "unit": "wedo-lab-w2-experiment",
+  "minutes": 6,
+  "practiceMinutes": 12,
+  "skills": [
+    "sensor-motion",
+    "loops"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Дождаться ухода",
+    "kk": "Кетуін күту",
+    "en": "Wait until it leaves"
+  },
+  "goal": {
+    "ru": "Лампа красная, пока игрушка рядом, и зелёная, когда ушла.",
+    "kk": "Ойыншық жанында тұрғанда шам қызыл, кеткенде жасыл.",
+    "en": "The lamp is red while the toy is near and green when it has left."
+  },
+  "summary": {
+    "ru": "«Ждать далеко» ловит момент ухода.",
+    "kk": "«Алысты күту» кету сәтін ұстайды.",
+    "en": "“Wait far” catches the moment of leaving."
+  },
+  "steps": [
+    {
+      "id": "leave",
+      "type": "theory",
+      "title": {
+        "ru": "Ушёл — значит далеко",
+        "kk": "Кетті — демек алыс",
+        "en": "Gone means far"
+      },
+      "body": {
+        "ru": "Светофор у двери: красный, пока кто-то в проходе.\n\nКогда человек уходит, датчик говорит «далеко». Тогда можно включить зелёный.\n\nНе угадывай время — **жди датчик**.",
+        "kk": "Есік алдындағы бағдаршам: өтетін жерде біреу тұрғанда қызыл.\n\nАдам кеткенде датчик «алыс» дейді. Сонда жасылды қосуға болады.\n\nУақытты болжама — **датчикті күт**.",
+        "en": "A traffic light at a door: red while someone is in the way.\n\nWhen they leave, the sensor says “far”. Then green can go on.\n\nDo not guess the time — **wait for the sensor**."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "lamp",
+      "title": {
+        "ru": "Светофор",
+        "kk": "Бағдаршам",
+        "en": "Traffic light"
+      },
+      "task": {
+        "ru": "Сделай: рядом — красный, ушла — зелёный. Игрушка стоит рядом 2 секунды.",
+        "kk": "Жаса: жанында — қызыл, кетті — жасыл. Ойыншық жанында 2 секунд тұрады.",
+        "en": "Make it: near — red, gone — green. The toy stays near for 2 seconds."
+      },
+      "scene": {
+        "kind": "counter",
+        "toys": [
+          {
+            "w": 60,
+            "v": 200,
+            "at": 0.5,
+            "stop": {
+              "x": 0,
+              "d": 2
+            }
+          },
+          {
+            "w": 60,
+            "v": 200,
+            "at": 5
+          }
+        ]
+      },
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"light\",\"color\":\"green\"},{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"wait\",\"seconds\":1},{\"op\":\"light\",\"color\":\"green\"}]}]",
+        "palette": [
+          "wait_motion",
+          "display_add",
+          "display",
+          "light",
+          "sound",
+          "wait",
+          "repeat"
+        ]
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "lampMatch",
+          "min": 0.97,
+          "fail": {
+            "ru": "Лампа зелёная, хотя игрушка ещё рядом.",
+            "kk": "Ойыншық әлі жанында, бірақ шам жасыл.",
+            "en": "The lamp is green while the toy is still near."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Смотри: когда загорается зелёный?",
+          "kk": "Қара: жасыл қашан жанады?",
+          "en": "Watch: when does green come on?"
+        },
+        {
+          "ru": "Пауза 1 с короче стоянки.",
+          "kk": "1 с үзіліс тұрақтан қысқа.",
+          "en": "The 1 s pause is shorter than the stop."
+        },
+        {
+          "ru": "Вместо паузы поставь «ждать далеко».",
+          "kk": "Үзілістің орнына «алысты күту» қой.",
+          "en": "Put “wait far” instead of the pause."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"light\",\"color\":\"green\"},{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"wait_motion\",\"event\":\"far\"},{\"op\":\"light\",\"color\":\"green\"}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"light\",\"color\":\"green\"},{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"wait_motion\",\"event\":\"far\"},{\"op\":\"light\",\"color\":\"green\"}]}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"light\",\"color\":\"green\"},{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"wait\",\"seconds\":2.5},{\"op\":\"light\",\"color\":\"green\"}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"light\",\"color\":\"green\"},{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"wait\",\"seconds\":2.5},{\"op\":\"light\",\"color\":\"green\"}]}]"
+          }
+        ],
+        "why": {
+          "ru": "Пауза подобрана под одну игрушку и не следит за датчиком.",
+          "kk": "Үзіліс бір ойыншыққа сай таңдалған, датчикті бақыламайды.",
+          "en": "The pause fits one toy and ignores the sensor."
+        }
+      },
+      "skill": "sensor-motion",
+      "predict": {
+        "label": {
+          "ru": "Сколько раз игрушка подойдёт к датчику?",
+          "kk": "Ойыншық датчикке неше рет жақындайды?",
+          "en": "How many times will the toy come close to the sensor?"
+        },
+        "compare": "nearEvents"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "lamps",
+      "mode": "transfer",
+      "title": {
+        "ru": "Быстрый и медленный гость",
+        "kk": "Жылдам және баяу қонақ",
+        "en": "Fast and slow guest"
+      },
+      "task": {
+        "ru": "Проверь светофор с быстрой и медленной игрушкой.",
+        "kk": "Бағдаршамды жылдам және баяу ойыншықпен тексер.",
+        "en": "Check the light with a fast and a slow toy."
+      },
+      "scene": {
+        "kind": "counter",
+        "toys": [
+          {
+            "w": 60,
+            "v": 200,
+            "at": 0.5
+          }
+        ]
+      },
+      "variants": [
+        {
+          "toys": [
+            {
+              "w": 60,
+              "v": 300,
+              "at": 0.5
+            }
+          ]
+        },
+        {
+          "toys": [
+            {
+              "w": 60,
+              "v": 60,
+              "at": 0.5
+            }
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Быстрая",
+          "kk": "Жылдам",
+          "en": "Fast"
+        },
+        {
+          "ru": "Медленная",
+          "kk": "Баяу",
+          "en": "Slow"
+        }
+      ],
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"light\",\"color\":\"green\"},{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"wait\",\"seconds\":0.5},{\"op\":\"light\",\"color\":\"green\"}]}]",
+        "palette": [
+          "wait_motion",
+          "display_add",
+          "display",
+          "light",
+          "sound",
+          "wait",
+          "repeat"
+        ]
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "lampMatch",
+          "min": 0.97
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Медленная игрушка дольше в зоне.",
+          "kk": "Баяу ойыншық аймақта ұзағырақ.",
+          "en": "The slow toy stays longer in the zone."
+        },
+        {
+          "ru": "Время зависит от игрушки. Датчик знает точно.",
+          "kk": "Уақыт ойыншыққа байланысты. Датчик нақты біледі.",
+          "en": "The time depends on the toy. The sensor knows exactly."
+        },
+        {
+          "ru": "Нужно «ждать далеко».",
+          "kk": "«Алысты күту» керек.",
+          "en": "You need “wait far”."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"light\",\"color\":\"green\"},{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"wait_motion\",\"event\":\"far\"},{\"op\":\"light\",\"color\":\"green\"}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"light\",\"color\":\"green\"},{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"wait_motion\",\"event\":\"far\"},{\"op\":\"light\",\"color\":\"green\"}]}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"light\",\"color\":\"green\"},{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"wait\",\"seconds\":0.5},{\"op\":\"light\",\"color\":\"green\"}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"light\",\"color\":\"green\"},{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"light\",\"color\":\"red\"},{\"op\":\"wait\",\"seconds\":0.5},{\"op\":\"light\",\"color\":\"green\"}]}]"
+          }
+        ],
+        "why": {
+          "ru": "С медленной игрушкой зелёный загорается слишком рано.",
+          "kk": "Баяу ойыншықта жасыл тым ерте жанады.",
+          "en": "With the slow toy green comes on too early."
+        }
+      },
+      "skill": "sensor-motion"
+    }
+  ]
+}

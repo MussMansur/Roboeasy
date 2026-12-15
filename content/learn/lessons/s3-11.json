@@ -1,0 +1,259 @@
+{
+  "id": "s3-11",
+  "track": "spike-lab-s3",
+  "unit": "spike-lab-s3-apply",
+  "minutes": 14,
+  "practiceMinutes": 18,
+  "skills": [
+    "python",
+    "control"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Сравнить два профиля движения",
+    "kk": "Қозғалыстың екі профилін салыстыру",
+    "en": "Compare two motion profiles"
+  },
+  "goal": {
+    "ru": "Провезти «стакан» не меньше 1 м так, чтобы ускорение ни разу не превысило 1 м/с².",
+    "kk": "«Стақанды» кемінде 1 м-ге үдеу бір рет те 1 м/с²-тан аспайтындай тасу.",
+    "en": "Carry a “cup” at least 1 m with the acceleration never above 1 m/s²."
+  },
+  "summary": {
+    "ru": "Плавный профиль: скорость меняется маленькими шагами и при разгоне, и при остановке.",
+    "kk": "Біркелкі профиль: жылдамдық үдеуде де, тоқтауда да кішкентай қадаммен өзгереді.",
+    "en": "A smooth profile changes speed in small steps both when starting and stopping."
+  },
+  "steps": [
+    {
+      "id": "profile",
+      "type": "theory",
+      "title": {
+        "ru": "Рывок и плавность",
+        "kk": "Серпіліс пен біркелкілік",
+        "en": "Jerk and smoothness"
+      },
+      "body": {
+        "ru": "Команда «сразу 1000 °/с» даёт рывок: мотор тянет с предельной силой, ускорение около 2 м/с². Резкая остановка — такой же рывок назад.\n\n**Плавный профиль**: скорость меняется ступеньками по 20 °/с каждые 20 мс. Это 1000 °/с за 1 с, то есть для колеса 56 мм около 0,49 м/с за 1 с — a ≈ 0,5 м/с².\n\nПуть: разгон 0,24 м + ход 1,2 с · 0,49 м/с = 0,59 м + торможение 0,24 м = 1,07 м.",
+        "kk": "«Бірден 1000 °/с» командасы серпіліс береді: мотор шекті күшпен тартады, үдеу шамамен 2 м/с². Кенет тоқтау — артқа сондай серпіліс.\n\n**Біркелкі профиль**: жылдамдық әр 20 мс сайын 20 °/с сатымен өзгереді. Бұл 1 с ішінде 1000 °/с, 56 мм доңғалақ үшін 1 с ішінде шамамен 0,49 м/с — a ≈ 0,5 м/с².\n\nЖол: үдеу 0,24 м + жүріс 1,2 с · 0,49 м/с = 0,59 м + тежеу 0,24 м = 1,07 м.",
+        "en": "The command “1000 °/s at once” jerks: the motor pulls at its force limit, about 2 m/s². A sudden stop is the same jerk backwards.\n\n**A smooth profile** changes speed in steps of 20 °/s every 20 ms. That is 1000 °/s in 1 s, i.e. about 0.49 m/s in 1 s for a 56 mm wheel — a ≈ 0.5 m/s².\n\nPath: speed-up 0.24 m + cruise 1.2 s · 0.49 m/s = 0.59 m + slow-down 0.24 m = 1.07 m."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "smooth",
+      "title": {
+        "ru": "Не расплескать",
+        "kk": "Төгіп алмау",
+        "en": "Don’t spill"
+      },
+      "task": {
+        "ru": "Перепиши программу: тележка проезжает не меньше 1 м, а наибольший рывок не больше 1 м/с².",
+        "kk": "Бағдарламаны қайта жаз: арбаша кемінде 1 м жүреді, ал ең үлкен серпіліс 1 м/с²-тан аспайды.",
+        "en": "Rewrite the program: the cart travels at least 1 m and the largest jerk is at most 1 m/s²."
+      },
+      "scene": {
+        "kind": "cart",
+        "mode": "drive",
+        "fmax": 2,
+        "mu": 1,
+        "crr": 0.02,
+        "m": 1,
+        "program": true,
+        "duration": 4.5
+      },
+      "program": {
+        "lang": "python",
+        "start": "from hub import port\nimport motor_pair\nimport runloop\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.A, port.B)\n    motor_pair.move(motor_pair.PAIR_1, 0, velocity=1000)\n    await runloop.sleep_ms(1000)\n    await runloop.sleep_ms(1200)\n    motor_pair.stop(motor_pair.PAIR_1)\n\nrunloop.run(main())\n"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "aMax",
+          "max": 1,
+          "fail": {
+            "ru": "Рывок больше 1 м/с² — стакан расплескался.",
+            "kk": "Серпіліс 1 м/с²-тан көп — стақан төгілді.",
+            "en": "The jerk is above 1 m/s² — the cup spilled."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "xEnd",
+          "min": 1,
+          "fail": {
+            "ru": "Тележка не доехала до 1 м.",
+            "kk": "Арбаша 1 м-ге жетпеді.",
+            "en": "The cart did not reach 1 m."
+          }
+        },
+        {
+          "type": "noError"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Посмотри на график скорости: где вертикальные скачки?",
+          "kk": "Жылдамдық графигіне қара: тік секірулер қайда?",
+          "en": "Look at the speed graph: where are the vertical jumps?"
+        },
+        {
+          "ru": "Разгоняйся в цикле: for i in range(1, 51) и velocity=i * 20.",
+          "kk": "Циклде үде: for i in range(1, 51) және velocity=i * 20.",
+          "en": "Speed up in a loop: for i in range(1, 51) and velocity=i * 20."
+        },
+        {
+          "ru": "Тормози тоже в цикле — от 49 до 0.",
+          "kk": "Тежеуді де циклде жаса — 49-дан 0-ге дейін.",
+          "en": "Slow down in a loop too — from 49 to 0."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port\nimport motor_pair\nimport runloop\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.A, port.B)\n    # плавный разгон: 50 шагов по 20 °/с\n    for i in range(1, 51):\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=i * 20)\n        await runloop.sleep_ms(20)\n    await runloop.sleep_ms(1200)\n    for i in range(49, -1, -1):\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=i * 20)\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port\nimport motor_pair\nimport runloop\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.A, port.B)\n    # плавный разгон: 50 шагов по 20 °/с\n    for i in range(1, 51):\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=i * 20)\n        await runloop.sleep_ms(20)\n    await runloop.sleep_ms(1200)\n    for i in range(49, -1, -1):\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=i * 20)\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port\nimport motor_pair\nimport runloop\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.A, port.B)\n    # плавный разгон: 50 шагов по 20 °/с\n    for i in range(1, 51):\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=i * 20)\n        await runloop.sleep_ms(20)\n    await runloop.sleep_ms(1200)\n    motor_pair.stop(motor_pair.PAIR_1)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port\nimport motor_pair\nimport runloop\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.A, port.B)\n    # плавный разгон: 50 шагов по 20 °/с\n    for i in range(1, 51):\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=i * 20)\n        await runloop.sleep_ms(20)\n    await runloop.sleep_ms(1200)\n    motor_pair.stop(motor_pair.PAIR_1)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Разгон плавный, но остановка резкая — рывок 2,2 м/с².",
+          "kk": "Үдеу біркелкі, бірақ тоқтау кенет — серпіліс 2,2 м/с².",
+          "en": "Smooth start but a sudden stop — a 2.2 m/s² jerk."
+        }
+      },
+      "skill": "python",
+      "predict": {
+        "label": {
+          "ru": "Наибольший рывок стартовой программы",
+          "kk": "Бастапқы бағдарламаның ең үлкен үдеуі",
+          "en": "Peak acceleration of the starting program"
+        },
+        "compare": "aMax",
+        "unit": "m/s2"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "smooth2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Пустая и гружёная",
+        "kk": "Бос және жүкті",
+        "en": "Empty and loaded"
+      },
+      "task": {
+        "ru": "Одна программа для пустой (1 кг) и гружёной (1,6 кг) тележки: путь не меньше 1 м, рывок не больше 1 м/с².",
+        "kk": "Бос (1 кг) және жүкті (1,6 кг) арбашаға бір бағдарлама: жол кемінде 1 м, серпіліс 1 м/с²-тан аспайды.",
+        "en": "One program for an empty (1 kg) and loaded (1.6 kg) cart: at least 1 m, jerk at most 1 m/s²."
+      },
+      "scene": {
+        "kind": "cart",
+        "mode": "drive",
+        "fmax": 2,
+        "mu": 1,
+        "crr": 0.02,
+        "m": 1,
+        "program": true,
+        "duration": 4.5
+      },
+      "variants": [
+        {
+          "m": 1
+        },
+        {
+          "m": 1.6
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "1 кг",
+          "kk": "1 кг",
+          "en": "1 kg"
+        },
+        {
+          "ru": "1,6 кг",
+          "kk": "1,6 кг",
+          "en": "1.6 kg"
+        }
+      ],
+      "program": {
+        "lang": "python",
+        "start": "from hub import port\nimport motor_pair\nimport runloop\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.A, port.B)\n    motor_pair.move(motor_pair.PAIR_1, 0, velocity=1000)\n    await runloop.sleep_ms(1000)\n    await runloop.sleep_ms(1200)\n    for i in range(49, -1, -1):\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=i * 20)\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "aMax",
+          "max": 1
+        },
+        {
+          "type": "metric",
+          "metric": "xEnd",
+          "min": 1
+        },
+        {
+          "type": "noError"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Тяжёлая тележка сама дёргается слабее — проверь лёгкую.",
+          "kk": "Ауыр арбаша өзі әлсіз серпіледі — жеңілін тексер.",
+          "en": "The heavy cart jerks less by itself — check the light one."
+        },
+        {
+          "ru": "Рывок здесь в начале.",
+          "kk": "Серпіліс мұнда басында.",
+          "en": "The jerk is at the start here."
+        },
+        {
+          "ru": "Добавь плавный разгон циклом.",
+          "kk": "Циклмен біркелкі үдеу қос.",
+          "en": "Add a smooth speed-up loop."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port\nimport motor_pair\nimport runloop\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.A, port.B)\n    # плавный разгон: 50 шагов по 20 °/с\n    for i in range(1, 51):\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=i * 20)\n        await runloop.sleep_ms(20)\n    await runloop.sleep_ms(1200)\n    for i in range(49, -1, -1):\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=i * 20)\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port\nimport motor_pair\nimport runloop\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.A, port.B)\n    # плавный разгон: 50 шагов по 20 °/с\n    for i in range(1, 51):\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=i * 20)\n        await runloop.sleep_ms(20)\n    await runloop.sleep_ms(1200)\n    for i in range(49, -1, -1):\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=i * 20)\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port\nimport motor_pair\nimport runloop\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.A, port.B)\n    motor_pair.move(motor_pair.PAIR_1, 0, velocity=1000)\n    await runloop.sleep_ms(1000)\n    await runloop.sleep_ms(1200)\n    for i in range(49, -1, -1):\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=i * 20)\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port\nimport motor_pair\nimport runloop\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.A, port.B)\n    motor_pair.move(motor_pair.PAIR_1, 0, velocity=1000)\n    await runloop.sleep_ms(1000)\n    await runloop.sleep_ms(1200)\n    for i in range(49, -1, -1):\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=i * 20)\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Старт рывком: для пустой тележки 2 м/с².",
+          "kk": "Серпілісті старт: бос арбаша үшін 2 м/с².",
+          "en": "A jerky start: 2 m/s² for the empty cart."
+        }
+      },
+      "skill": "control"
+    }
+  ]
+}

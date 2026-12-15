@@ -1,0 +1,326 @@
+{
+  "id": "s5-05",
+  "track": "spike-lab-s5",
+  "unit": "spike-lab-s5-experiment",
+  "minutes": 12,
+  "practiceMinutes": 14,
+  "skills": [
+    "sensor-color"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Исследовать блики",
+    "kk": "Жылтырды зерттеу",
+    "en": "Investigate glare"
+  },
+  "goal": {
+    "ru": "Наклонить датчик так, чтобы глянцевые метки распознавались верно в трёх цветах.",
+    "kk": "Жылтыр белгілер үш түсте дұрыс танылатындай датчикті еңкейту.",
+    "en": "Tilt the sensor so glossy marks are recognised correctly in three colours."
+  },
+  "summary": {
+    "ru": "Глянец отражает свет датчика зеркально прямо назад; наклон на 15° отводит блик в сторону.",
+    "kk": "Жылтыр датчик жарығын айнадай тура кері шағылдырады; 15° еңкейту жылтырды бір жаққа бұрады.",
+    "en": "Gloss mirrors the sensor’s light straight back; a 15° tilt sends the glare aside."
+  },
+  "steps": [
+    {
+      "id": "glare",
+      "type": "theory",
+      "title": {
+        "ru": "Зеркальце на бумаге",
+        "kk": "Қағаздағы айна",
+        "en": "A mirror on paper"
+      },
+      "body": {
+        "ru": "Глянцевая плёнка работает как зеркало: белый свет светодиода отражается назад **белым**, поверх цвета.\n\nДатчик видит «бледный» цвет — насыщенность падает, и встроенная функция отвечает −1 (неизвестно).\n\nУгол падения = углу отражения. Наклони датчик на 15° — блик уйдёт мимо окна, останется рассеянный цвет.",
+        "kk": "Жылтыр пленка айна сияқты: жарық диодының ақ жарығы түстің үстінен **ақ** болып кері шағылады.\n\nДатчик «солғын» түсті көреді — қанықтық түседі, ал кірістірілген функция −1 (белгісіз) деп жауап береді.\n\nТүсу бұрышы = шағылу бұрышы. Датчикті 15°-қа еңкейт — жылтыр терезеден өтіп кетеді, шашыраңқы түс қалады.",
+        "en": "A glossy film works like a mirror: the LED’s white light bounces straight back **white**, on top of the colour.\n\nThe sensor sees a “pale” colour — saturation falls and the built-in function answers −1 (unknown).\n\nAngle in = angle out. Tilt the sensor 15° and the glare misses the window, leaving the diffuse colour."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "tilt",
+      "mode": "experiment",
+      "title": {
+        "ru": "Глянцевая красная",
+        "kk": "Жылтыр қызыл",
+        "en": "Glossy red"
+      },
+      "task": {
+        "ru": "Над глянцевой красной меткой датчик отвечает «неизвестно». Попробуй оба положения и добейся ответа «красный».",
+        "kk": "Жылтыр қызыл белгінің үстінде датчик «белгісіз» деп жауап береді. Екі қалыпты да байқап, «қызыл» жауабына жет.",
+        "en": "Over a glossy red mark the sensor answers “unknown”. Try both positions and get “red”."
+      },
+      "scene": {
+        "kind": "optics",
+        "patches": [
+          {
+            "x": 0,
+            "w": 40,
+            "c": "red",
+            "gloss": true
+          }
+        ],
+        "x0": 20,
+        "target": 0,
+        "duration": 1
+      },
+      "controls": [
+        {
+          "key": "tilt",
+          "kind": "select",
+          "label": {
+            "ru": "Наклон датчика",
+            "kk": "Датчик еңісі",
+            "en": "Sensor tilt"
+          },
+          "options": [
+            {
+              "value": 0,
+              "label": {
+                "ru": "0°",
+                "kk": "0°",
+                "en": "0°"
+              }
+            },
+            {
+              "value": 15,
+              "label": {
+                "ru": "15°",
+                "kk": "15°",
+                "en": "15°"
+              }
+            }
+          ],
+          "unit": "deg"
+        }
+      ],
+      "start": {
+        "tilt": 0
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "colorEnd",
+          "truth": "colorTrue",
+          "fail": {
+            "ru": "Цвет распознан неверно.",
+            "kk": "Түс қате танылды.",
+            "en": "Wrong colour."
+          }
+        },
+        {
+          "type": "runs",
+          "key": "tilt",
+          "min": 2
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сравни отражение при 0° и 15°.",
+          "kk": "0° және 15°-тағы шағылуды салыстыр.",
+          "en": "Compare reflection at 0° and 15°."
+        },
+        {
+          "ru": "При 0° отражение подозрительно большое — это блик.",
+          "kk": "0°-та шағылу күдікті үлкен — бұл жылтыр.",
+          "en": "At 0° reflection is suspiciously high — that is glare."
+        },
+        {
+          "ru": "Выбери 15°.",
+          "kk": "15° таңда.",
+          "en": "Choose 15°."
+        }
+      ],
+      "reference": {
+        "config": {
+          "tilt": 15
+        },
+        "answers": {},
+        "history": [
+          {
+            "tilt": 0
+          },
+          {
+            "tilt": 15
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "tilt": 0
+        },
+        "answers": {},
+        "history": [
+          {
+            "tilt": 0
+          }
+        ],
+        "why": {
+          "ru": "Прямо вниз блик забивает цвет.",
+          "kk": "Тура төмен жылтыр түсті басады.",
+          "en": "Straight down the glare drowns the colour."
+        }
+      },
+      "skill": "sensor-color",
+      "predict": {
+        "label": {
+          "ru": "Какое отражение будет над глянцевой меткой?",
+          "kk": "Жылтыр белгінің үстінде шағылысу қандай болады?",
+          "en": "What reflection will the glossy mark give?"
+        },
+        "compare": "refl",
+        "unit": "pct"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "tilt2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Синяя и зелёная плёнка",
+        "kk": "Көк және жасыл пленка",
+        "en": "Blue and green film"
+      },
+      "task": {
+        "ru": "Одно положение датчика для обеих глянцевых меток.",
+        "kk": "Екі жылтыр белгіге датчиктің бір қалпы.",
+        "en": "One sensor position for both glossy marks."
+      },
+      "scene": {
+        "kind": "optics",
+        "patches": [
+          {
+            "x": 0,
+            "w": 40,
+            "c": "blue",
+            "gloss": true
+          }
+        ],
+        "x0": 20,
+        "target": 0,
+        "duration": 1
+      },
+      "variants": [
+        {
+          "patches": [
+            {
+              "x": 0,
+              "w": 40,
+              "c": "blue",
+              "gloss": true
+            }
+          ]
+        },
+        {
+          "patches": [
+            {
+              "x": 0,
+              "w": 40,
+              "c": "green",
+              "gloss": true
+            }
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Синяя",
+          "kk": "Көк",
+          "en": "Blue"
+        },
+        {
+          "ru": "Зелёная",
+          "kk": "Жасыл",
+          "en": "Green"
+        }
+      ],
+      "controls": [
+        {
+          "key": "tilt",
+          "kind": "select",
+          "label": {
+            "ru": "Наклон датчика",
+            "kk": "Датчик еңісі",
+            "en": "Sensor tilt"
+          },
+          "options": [
+            {
+              "value": 0,
+              "label": {
+                "ru": "0°",
+                "kk": "0°",
+                "en": "0°"
+              }
+            },
+            {
+              "value": 15,
+              "label": {
+                "ru": "15°",
+                "kk": "15°",
+                "en": "15°"
+              }
+            }
+          ],
+          "unit": "deg"
+        }
+      ],
+      "start": {
+        "tilt": 0
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "colorEnd",
+          "truth": "colorTrue"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Блик не зависит от цвета.",
+          "kk": "Жылтыр түске байланысты емес.",
+          "en": "Glare does not depend on colour."
+        },
+        {
+          "ru": "Проверь обе метки.",
+          "kk": "Екі белгіні де тексер.",
+          "en": "Check both marks."
+        },
+        {
+          "ru": "15° работает для любого глянца.",
+          "kk": "15° кез келген жылтырға жарайды.",
+          "en": "15° works for any gloss."
+        }
+      ],
+      "reference": {
+        "config": {
+          "tilt": 15
+        },
+        "answers": {},
+        "history": [
+          {
+            "tilt": 15
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "tilt": 0
+        },
+        "answers": {},
+        "history": [
+          {
+            "tilt": 0
+          }
+        ],
+        "why": {
+          "ru": "Без наклона обе метки читаются как «неизвестно».",
+          "kk": "Еңкейтусіз екі белгі де «белгісіз» болып оқылады.",
+          "en": "Without tilt both read “unknown”."
+        }
+      },
+      "skill": "sensor-color"
+    }
+  ]
+}

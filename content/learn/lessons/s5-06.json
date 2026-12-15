@@ -1,0 +1,351 @@
+{
+  "id": "s5-06",
+  "track": "spike-lab-s5",
+  "unit": "spike-lab-s5-experiment",
+  "minutes": 12,
+  "practiceMinutes": 14,
+  "skills": [
+    "sensor-color"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Сравнить матовые и глянцевые образцы",
+    "kk": "Күңгірт және жылтыр үлгілерді салыстыру",
+    "en": "Matte vs glossy samples"
+  },
+  "goal": {
+    "ru": "Измерить, на сколько процентов глянец поднимает отражение, для трёх цветов (±3 %).",
+    "kk": "Жылтыр шағылуды неше пайызға көтеретінін үш түс үшін өлшеу (±3 %).",
+    "en": "Measure how many percent gloss adds to reflection for three colours (±3 %)."
+  },
+  "summary": {
+    "ru": "Прибавка блика почти одинакова по величине, но тёмному образцу она меняет показания сильнее всего.",
+    "kk": "Жылтыр қосылымы шамасы бойынша бірдей дерлік, бірақ қараңғы үлгіде көрсеткішті ең қатты өзгертеді.",
+    "en": "The glare adds about the same amount, but changes a dark sample’s reading the most."
+  },
+  "steps": [
+    {
+      "id": "matte",
+      "type": "theory",
+      "title": {
+        "ru": "Матовое рассеивает",
+        "kk": "Күңгірт шашыратады",
+        "en": "Matte scatters"
+      },
+      "body": {
+        "ru": "**Матовая** бумага рассеивает свет во все стороны — в окно датчика попадает его небольшая часть, зато с цветом.\n\n**Глянец** добавляет зеркальный белый свет. Прибавка = отражение(глянец) − отражение(мат).\n\nПример: чёрный мат 7 %, чёрный глянец 58 % — прибавка 51 %. Белый уже близок к 100 %, и прибавка упирается в потолок.",
+        "kk": "**Күңгірт** қағаз жарықты барлық жаққа шашыратады — датчик терезесіне оның аз бөлігі түседі, бірақ түсімен.\n\n**Жылтыр** айналы ақ жарық қосады. Қосылым = шағылу(жылтыр) − шағылу(күңгірт).\n\nМысал: қара күңгірт 7 %, қара жылтыр 58 % — қосылым 51 %. Ақ 100 %-ға жақын, қосылым шекке тіреледі.",
+        "en": "**Matte** paper scatters light everywhere — only a little reaches the sensor window, but with colour.\n\n**Gloss** adds mirrored white light. Gain = reflection(gloss) − reflection(matte).\n\nExample: black matte 7 %, black gloss 58 % — a 51 % gain. White is already near 100 %, so its gain hits the ceiling."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "gloss-gain",
+      "mode": "experiment",
+      "title": {
+        "ru": "Прибавка блика",
+        "kk": "Жылтыр қосылымы",
+        "en": "The glare gain"
+      },
+      "task": {
+        "ru": "Датчик смотрит прямо вниз. Сравни глянцевую и матовую красную и запиши прибавку в процентах.",
+        "kk": "Датчик тура төмен қарайды. Жылтыр және күңгірт қызылды салыстырып, қосылымды пайызбен жаз.",
+        "en": "The sensor looks straight down. Compare glossy and matte red and write the gain in percent."
+      },
+      "scene": {
+        "kind": "optics",
+        "patches": [
+          {
+            "x": 0,
+            "w": 40,
+            "c": "red",
+            "gloss": true
+          }
+        ],
+        "x0": 20,
+        "target": 0,
+        "duration": 1
+      },
+      "controls": [
+        {
+          "key": "finish",
+          "kind": "select",
+          "label": {
+            "ru": "Поверхность",
+            "kk": "Бет",
+            "en": "Surface"
+          },
+          "options": [
+            {
+              "value": "gloss",
+              "label": {
+                "ru": "глянец",
+                "kk": "жылтыр",
+                "en": "gloss"
+              }
+            },
+            {
+              "value": "matte",
+              "label": {
+                "ru": "мат",
+                "kk": "күңгірт",
+                "en": "matte"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "finish": "gloss"
+      },
+      "answers": [
+        {
+          "key": "gain",
+          "kind": "number",
+          "label": {
+            "ru": "Прибавка",
+            "kk": "Қосылым",
+            "en": "Gain"
+          },
+          "unit": "pct"
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "gain",
+          "truth": "glossGain",
+          "tol": 3
+        },
+        {
+          "type": "runs",
+          "key": "finish",
+          "min": 2
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Запусти с глянцем, потом с матом.",
+          "kk": "Жылтырмен, сосын күңгіртпен іске қос.",
+          "en": "Run with gloss, then with matte."
+        },
+        {
+          "ru": "Прибавка = глянец − мат.",
+          "kk": "Қосылым = жылтыр − күңгірт.",
+          "en": "Gain = gloss − matte."
+        },
+        {
+          "ru": "Около 40 %.",
+          "kk": "Шамамен 40 %.",
+          "en": "About 40 %."
+        }
+      ],
+      "reference": {
+        "config": {
+          "finish": "gloss"
+        },
+        "answers": {
+          "0:gain": 43
+        },
+        "history": [
+          {
+            "finish": "gloss"
+          },
+          {
+            "finish": "matte"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "finish": "gloss"
+        },
+        "answers": {
+          "0:gain": 75
+        },
+        "history": [
+          {
+            "finish": "gloss"
+          },
+          {
+            "finish": "matte"
+          }
+        ],
+        "why": {
+          "ru": "Записано отражение глянца, а не прибавка.",
+          "kk": "Қосылым емес, жылтырдың шағылуы жазылған.",
+          "en": "The gloss reflection was written, not the gain."
+        }
+      },
+      "skill": "sensor-color"
+    },
+    {
+      "type": "lab",
+      "id": "gloss-gains",
+      "mode": "transfer",
+      "title": {
+        "ru": "Белый и чёрный глянец",
+        "kk": "Ақ және қара жылтыр",
+        "en": "White and black gloss"
+      },
+      "task": {
+        "ru": "Найди прибавку блика для белого и для чёрного образца.",
+        "kk": "Ақ және қара үлгі үшін жылтыр қосылымын тап.",
+        "en": "Find the glare gain for a white and a black sample."
+      },
+      "scene": {
+        "kind": "optics",
+        "patches": [
+          {
+            "x": 0,
+            "w": 40,
+            "c": "white",
+            "gloss": true
+          }
+        ],
+        "x0": 20,
+        "target": 0,
+        "duration": 1
+      },
+      "variants": [
+        {
+          "patches": [
+            {
+              "x": 0,
+              "w": 40,
+              "c": "white",
+              "gloss": true
+            }
+          ]
+        },
+        {
+          "patches": [
+            {
+              "x": 0,
+              "w": 40,
+              "c": "black",
+              "gloss": true
+            }
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Белый",
+          "kk": "Ақ",
+          "en": "White"
+        },
+        {
+          "ru": "Чёрный",
+          "kk": "Қара",
+          "en": "Black"
+        }
+      ],
+      "controls": [
+        {
+          "key": "finish",
+          "kind": "select",
+          "label": {
+            "ru": "Поверхность",
+            "kk": "Бет",
+            "en": "Surface"
+          },
+          "options": [
+            {
+              "value": "gloss",
+              "label": {
+                "ru": "глянец",
+                "kk": "жылтыр",
+                "en": "gloss"
+              }
+            },
+            {
+              "value": "matte",
+              "label": {
+                "ru": "мат",
+                "kk": "күңгірт",
+                "en": "matte"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "finish": "gloss"
+      },
+      "answers": [
+        {
+          "key": "gain",
+          "kind": "number",
+          "label": {
+            "ru": "Прибавка",
+            "kk": "Қосылым",
+            "en": "Gain"
+          },
+          "unit": "pct"
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "gain",
+          "truth": "glossGain",
+          "tol": 3
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Измерь оба состояния в каждом опыте.",
+          "kk": "Әр тәжірибеде екі күйді де өлше.",
+          "en": "Measure both states in each run."
+        },
+        {
+          "ru": "У белого показания упираются в 100 %.",
+          "kk": "Ақта көрсеткіш 100 %-ға тіреледі.",
+          "en": "White hits 100 %."
+        },
+        {
+          "ru": "У чёрного прибавка самая большая.",
+          "kk": "Қарада қосылым ең үлкен.",
+          "en": "Black gains the most."
+        }
+      ],
+      "reference": {
+        "config": {
+          "finish": "gloss"
+        },
+        "answers": {
+          "0:gain": 19,
+          "1:gain": 51
+        },
+        "history": [
+          {
+            "finish": "gloss"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "finish": "gloss"
+        },
+        "answers": {
+          "0:gain": 43,
+          "1:gain": 43
+        },
+        "history": [
+          {
+            "finish": "gloss"
+          }
+        ],
+        "why": {
+          "ru": "Прибавка красного перенесена на другие цвета.",
+          "kk": "Қызыл қосылымы басқа түстерге көшірілген.",
+          "en": "Red’s gain was copied to other colours."
+        }
+      },
+      "skill": "sensor-color"
+    }
+  ]
+}

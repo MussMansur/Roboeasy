@@ -1,0 +1,242 @@
+{
+  "id": "s3-05",
+  "track": "spike-lab-s3",
+  "unit": "spike-lab-s3-experiment",
+  "minutes": 13,
+  "practiceMinutes": 16,
+  "skills": [
+    "motion",
+    "calibration"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Исследовать трение качения",
+    "kk": "Домалау үйкелісін зерттеу",
+    "en": "Investigate rolling friction"
+  },
+  "goal": {
+    "ru": "По пути до остановки найти коэффициент сопротивления качению неизвестного пола с ошибкой не больше 10 %.",
+    "kk": "Тоқтағанға дейінгі жол бойынша белгісіз еденнің домалау кедергісі коэффициентін 10 %-дан аспайтын қатемен табу.",
+    "en": "From the stopping distance, find the rolling-resistance coefficient of an unknown floor within 10 %."
+  },
+  "summary": {
+    "ru": "d = v²/(2a), a = c·g, значит c = v²/(2·g·d).",
+    "kk": "d = v²/(2a), a = c·g, демек c = v²/(2·g·d).",
+    "en": "d = v²/(2a), a = c·g, so c = v²/(2·g·d)."
+  },
+  "steps": [
+    {
+      "id": "crr",
+      "type": "theory",
+      "title": {
+        "ru": "Почему тележка останавливается",
+        "kk": "Арбаша неге тоқтайды",
+        "en": "Why the cart stops"
+      },
+      "body": {
+        "ru": "Колёса мнутся и пол мнётся — это **сопротивление качению**: сила F = c·m·g, где c — коэффициент (без единиц).\n\nЗамедление a = c·g (м/с²). Путь до остановки при постоянном замедлении: **d = v²/(2a)**.\n\nОтсюда **c = v² / (2·g·d)**.\n\nПример: v = 1,0 м/с, d = 1,27 м: c = 1,0² / (2 · 9,81 · 1,27) = 0,040.",
+        "kk": "Доңғалақтар мен еден мыжылады — бұл **домалау кедергісі**: күш F = c·m·g, мұнда c — коэффициент (бірліксіз).\n\nБаяулау a = c·g (м/с²). Тұрақты баяулауда тоқтағанға дейінгі жол: **d = v²/(2a)**.\n\nДемек **c = v² / (2·g·d)**.\n\nМысал: v = 1,0 м/с, d = 1,27 м: c = 1,0² / (2 · 9,81 · 1,27) = 0,040.",
+        "en": "Wheels and floor squash a little — that is **rolling resistance**: force F = c·m·g, where c is a coefficient (no unit).\n\nThe slowing a = c·g (m/s²). Stopping distance at constant slowing: **d = v²/(2a)**.\n\nSo **c = v² / (2·g·d)**.\n\nExample: v = 1.0 m/s, d = 1.27 m: c = 1.0² / (2 · 9.81 · 1.27) = 0.040."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "mystery-floor",
+      "mode": "experiment",
+      "title": {
+        "ru": "Неизвестный пол",
+        "kk": "Белгісіз еден",
+        "en": "An unknown floor"
+      },
+      "task": {
+        "ru": "Тележку толкнули со скоростью 1,0 м/с. Сначала предскажи путь, потом запусти и найди коэффициент c.",
+        "kk": "Арбашаны 1,0 м/с жылдамдықпен итерді. Алдымен жолды болжа, сосын іске қосып c коэффициентін тап.",
+        "en": "The cart was pushed at 1.0 m/s. Predict the distance, then run and find c."
+      },
+      "scene": {
+        "kind": "cart",
+        "mode": "roll",
+        "v0": 1,
+        "crr": 0.04,
+        "duration": 5
+      },
+      "predict": {
+        "label": {
+          "ru": "Путь до остановки",
+          "kk": "Тоқтағанға дейінгі жол",
+          "en": "Stopping distance"
+        },
+        "unit": "m",
+        "compare": "stopDist"
+      },
+      "answers": [
+        {
+          "key": "c",
+          "kind": "number",
+          "label": {
+            "ru": "Коэффициент c",
+            "kk": "c коэффициенті",
+            "en": "Coefficient c"
+          },
+          "unit": ""
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "c",
+          "truth": "crr",
+          "rel": 0.1
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Путь до остановки есть в таблице результатов.",
+          "kk": "Тоқтағанға дейінгі жол нәтижелер кестесінде бар.",
+          "en": "The stopping distance is in the results."
+        },
+        {
+          "ru": "c = v² / (2·g·d), g = 9,81 м/с².",
+          "kk": "c = v² / (2·g·d), g = 9,81 м/с².",
+          "en": "c = v² / (2·g·d), g = 9.81 m/s²."
+        },
+        {
+          "ru": "1 / (19,62 · d).",
+          "kk": "1 / (19,62 · d).",
+          "en": "1 / (19.62 · d)."
+        }
+      ],
+      "reference": {
+        "config": {},
+        "answers": {
+          "0:c": 0.04
+        },
+        "history": [
+          {}
+        ]
+      },
+      "wrong": {
+        "config": {},
+        "answers": {
+          "0:c": 0.39
+        },
+        "history": [
+          {}
+        ],
+        "why": {
+          "ru": "Записано замедление в м/с², а не c — забыли поделить на g.",
+          "kk": "c емес, м/с²-тағы баяулау жазылған — g-ға бөлу ұмытылған.",
+          "en": "The slowing in m/s² was written, not c — forgot to divide by g."
+        }
+      },
+      "skill": "calibration"
+    },
+    {
+      "type": "lab",
+      "id": "two-floors",
+      "mode": "transfer",
+      "title": {
+        "ru": "Плитка и ковёр",
+        "kk": "Тақта мен кілем",
+        "en": "Tile and carpet"
+      },
+      "task": {
+        "ru": "Скорость толчка подписана на вкладке. Найди c для каждого пола.",
+        "kk": "Итеру жылдамдығы қойындыда жазылған. Әр еден үшін c-ны тап.",
+        "en": "The push speed is on the tab. Find c for each floor."
+      },
+      "scene": {
+        "kind": "cart",
+        "mode": "roll",
+        "v0": 1,
+        "crr": 0.05,
+        "duration": 5
+      },
+      "variants": [
+        {
+          "crr": 0.025,
+          "v0": 1
+        },
+        {
+          "crr": 0.07,
+          "v0": 0.8
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Пол 1, толчок 1,0 м/с",
+          "kk": "1-еден, итеру 1,0 м/с",
+          "en": "Floor 1, push 1.0 m/s"
+        },
+        {
+          "ru": "Пол 2, толчок 0,8 м/с",
+          "kk": "2-еден, итеру 0,8 м/с",
+          "en": "Floor 2, push 0.8 m/s"
+        }
+      ],
+      "answers": [
+        {
+          "key": "c",
+          "kind": "number",
+          "label": {
+            "ru": "Коэффициент c",
+            "kk": "c коэффициенті",
+            "en": "Coefficient c"
+          },
+          "unit": ""
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "c",
+          "truth": "crr",
+          "rel": 0.1
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Во втором опыте скорость другая.",
+          "kk": "Екінші тәжірибеде жылдамдық басқа.",
+          "en": "The speed is different in run two."
+        },
+        {
+          "ru": "v² = 0,64 во втором опыте.",
+          "kk": "Екінші тәжірибеде v² = 0,64.",
+          "en": "v² = 0.64 in run two."
+        },
+        {
+          "ru": "c = v² / (2·g·d).",
+          "kk": "c = v² / (2·g·d).",
+          "en": "c = v² / (2·g·d)."
+        }
+      ],
+      "reference": {
+        "config": {},
+        "answers": {
+          "0:c": 0.025,
+          "1:c": 0.07
+        },
+        "history": [
+          {}
+        ]
+      },
+      "wrong": {
+        "config": {},
+        "answers": {
+          "0:c": 0.025,
+          "1:c": 0.088
+        },
+        "history": [
+          {}
+        ],
+        "why": {
+          "ru": "Во втором опыте взята скорость 1,0 м/с вместо 0,8.",
+          "kk": "Екінші тәжірибеде 0,8 орнына 1,0 м/с жылдамдық алынған.",
+          "en": "Run two used 1.0 m/s instead of 0.8."
+        }
+      },
+      "skill": "calibration"
+    }
+  ]
+}

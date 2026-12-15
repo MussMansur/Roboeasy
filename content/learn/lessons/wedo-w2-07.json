@@ -1,0 +1,328 @@
+{
+  "id": "wedo-w2-07",
+  "track": "wedo-lab-w2",
+  "unit": "wedo-lab-w2-experiment",
+  "minutes": 6,
+  "practiceMinutes": 12,
+  "skills": [
+    "sensor-motion",
+    "variables"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Два прохода",
+    "kk": "Екі өту",
+    "en": "Two passes"
+  },
+  "goal": {
+    "ru": "Посчитать два прохода: на экране должно быть 2.",
+    "kk": "Екі өтуді санау: экранда 2 болуы керек.",
+    "en": "Count two passes: the screen must show 2."
+  },
+  "summary": {
+    "ru": "Счётчик: ждать близко, прибавить 1, ждать далеко — и так по кругу.",
+    "kk": "Санауыш: жақынды күту, 1 қосу, алысты күту — осылай айнала.",
+    "en": "A counter: wait near, add 1, wait far — and round again."
+  },
+  "steps": [
+    {
+      "id": "counter",
+      "type": "theory",
+      "title": {
+        "ru": "Счётчик на экране",
+        "kk": "Экрандағы санауыш",
+        "en": "A counter on the screen"
+      },
+      "body": {
+        "ru": "Блок «прибавить на экране» добавляет 1 к числу на экране.\n\nСчётчик: **ждать близко → прибавить 1 → ждать далеко**. Всё это внутри «повторять».\n\nДве игрушки — на экране 2.",
+        "kk": "«Экранға қосу» блогы экрандағы санға 1 қосады.\n\nСанауыш: **жақынды күту → 1 қосу → алысты күту**. Бәрі «қайталау» ішінде.\n\nЕкі ойыншық — экранда 2.",
+        "en": "The “add on screen” block adds 1 to the number on the screen.\n\nA counter: **wait near → add 1 → wait far**. All inside “repeat”.\n\nTwo toys — the screen shows 2."
+      }
+    },
+    {
+      "id": "guess",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Какой блок стоит после «прибавить 1»?",
+        "kk": "«1 қосудан» кейін қай блок тұрады?",
+        "en": "Which block comes after “add 1”?"
+      },
+      "options": [
+        {
+          "ru": "ждать далеко",
+          "kk": "алысты күту",
+          "en": "wait far"
+        },
+        {
+          "ru": "ждать 1 секунду",
+          "kk": "1 секунд күту",
+          "en": "wait 1 second"
+        },
+        {
+          "ru": "звук",
+          "kk": "дыбыс",
+          "en": "sound"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Ждём, пока игрушка уйдёт, — тогда не посчитаем её дважды.",
+        "kk": "Ойыншық кеткенше күтеміз — сонда оны екі рет санамаймыз.",
+        "en": "We wait until the toy leaves — then it is not counted twice."
+      },
+      "skill": "sensor-motion"
+    },
+    {
+      "type": "lab",
+      "id": "count-two",
+      "title": {
+        "ru": "Считаем двоих",
+        "kk": "Екеуін санаймыз",
+        "en": "Counting two"
+      },
+      "task": {
+        "ru": "Собери счётчик. Мимо проедут две игрушки.",
+        "kk": "Санауышты құрастыр. Жанынан екі ойыншық өтеді.",
+        "en": "Build the counter. Two toys will pass."
+      },
+      "scene": {
+        "kind": "counter",
+        "toys": [
+          {
+            "w": 60,
+            "v": 200,
+            "at": 0.5,
+            "stop": {
+              "x": 0,
+              "d": 1.5
+            }
+          },
+          {
+            "w": 60,
+            "v": 200,
+            "at": 5
+          }
+        ]
+      },
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1}]}]",
+        "palette": [
+          "wait_motion",
+          "display_add",
+          "display",
+          "light",
+          "sound",
+          "wait",
+          "repeat"
+        ]
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "count",
+          "truth": "passes",
+          "fail": {
+            "ru": "На экране не то число.",
+            "kk": "Экранда басқа сан.",
+            "en": "The screen shows the wrong number."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сейчас первая игрушка посчитана много раз.",
+          "kk": "Қазір бірінші ойыншық көп рет саналды.",
+          "en": "Now the first toy was counted many times."
+        },
+        {
+          "ru": "После «прибавить» подожди, пока игрушка уйдёт.",
+          "kk": "«Қосудан» кейін ойыншық кеткенше күт.",
+          "en": "After “add”, wait until the toy leaves."
+        },
+        {
+          "ru": "Добавь «ждать далеко» в конец повтора.",
+          "kk": "Қайталаудың соңына «алысты күту» қос.",
+          "en": "Add “wait far” at the end of the repeat."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1}]}]"
+          }
+        ],
+        "why": {
+          "ru": "Без «ждать далеко» стоящая игрушка считается снова и снова.",
+          "kk": "«Алысты күтусіз» тұрған ойыншық қайта-қайта саналады.",
+          "en": "Without “wait far” a staying toy is counted again and again."
+        }
+      },
+      "skill": "variables"
+    },
+    {
+      "type": "lab",
+      "id": "count-more",
+      "mode": "transfer",
+      "title": {
+        "ru": "Два и три",
+        "kk": "Екі және үш",
+        "en": "Two and three"
+      },
+      "task": {
+        "ru": "Проверь счётчик на двух дорожках. Он ошибается — почини.",
+        "kk": "Санауышты екі жолда тексер. Ол қателеседі — түзет.",
+        "en": "Check the counter on two strips. It gets it wrong — fix it."
+      },
+      "scene": {
+        "kind": "counter",
+        "toys": [
+          {
+            "w": 60,
+            "v": 200,
+            "at": 0.5
+          },
+          {
+            "w": 60,
+            "v": 200,
+            "at": 3
+          }
+        ]
+      },
+      "variants": [
+        {
+          "toys": [
+            {
+              "w": 60,
+              "v": 200,
+              "at": 0.5
+            },
+            {
+              "w": 60,
+              "v": 200,
+              "at": 3
+            }
+          ]
+        },
+        {
+          "toys": [
+            {
+              "w": 60,
+              "v": 200,
+              "at": 0.5
+            },
+            {
+              "w": 40,
+              "v": 200,
+              "at": 2.6
+            },
+            {
+              "w": 60,
+              "v": 200,
+              "at": 5,
+              "stop": {
+                "x": 0,
+                "d": 1
+              }
+            }
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Двое",
+          "kk": "Екеу",
+          "en": "Two"
+        },
+        {
+          "ru": "Трое",
+          "kk": "Үшеу",
+          "en": "Three"
+        }
+      ],
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait\",\"seconds\":0.5}]}]",
+        "palette": [
+          "wait_motion",
+          "display_add",
+          "display",
+          "light",
+          "sound",
+          "wait",
+          "repeat"
+        ]
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "count",
+          "truth": "passes"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Запусти обе дорожки.",
+          "kk": "Екі жолды да іске қос.",
+          "en": "Run both strips."
+        },
+        {
+          "ru": "Третья игрушка останавливается рядом.",
+          "kk": "Үшінші ойыншық жанында тоқтайды.",
+          "en": "The third toy stops near."
+        },
+        {
+          "ru": "Если счётчик из прошлого опыта верный — пройдёт и здесь.",
+          "kk": "Өткен тәжірибедегі санауыш дұрыс болса — мұнда да өтеді.",
+          "en": "If the last counter is right, it passes here too."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait\",\"seconds\":0.5}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait\",\"seconds\":0.5}]}]"
+          }
+        ],
+        "why": {
+          "ru": "Пауза 0,5 с вместо «ждать далеко».",
+          "kk": "«Алысты күтудің» орнына 0,5 с үзіліс.",
+          "en": "A 0.5 s pause instead of “wait far”."
+        }
+      },
+      "skill": "variables"
+    }
+  ]
+}

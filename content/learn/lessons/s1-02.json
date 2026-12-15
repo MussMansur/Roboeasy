@@ -1,0 +1,488 @@
+{
+  "id": "s1-02",
+  "track": "spike-lab-s1",
+  "unit": "spike-lab-s1-explore",
+  "minutes": 13,
+  "practiceMinutes": 15,
+  "skills": [
+    "calibration",
+    "motion"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Интервал измерений",
+    "kk": "Өлшеу аралығы",
+    "en": "Sampling interval"
+  },
+  "goal": {
+    "ru": "Подобрать интервал, при котором видна короткая остановка и память не переполнена.",
+    "kk": "Қысқа тоқтау көрінетін және жад толмайтын аралықты таңдау.",
+    "en": "Pick an interval that shows the short stop without filling the memory."
+  },
+  "summary": {
+    "ru": "Частые отсчёты видят быстрые события, но съедают память: интервал — это компромисс.",
+    "kk": "Жиі өлшеу жылдам оқиғаларды көреді, бірақ жадты жейді: аралық — бұл келісім.",
+    "en": "Frequent samples catch fast events but eat memory: the interval is a trade-off."
+  },
+  "steps": [
+    {
+      "id": "story",
+      "type": "theory",
+      "title": {
+        "ru": "Где остановилась тележка?",
+        "kk": "Арбаша қайда тоқтады?",
+        "en": "Where did the cart stop?"
+      },
+      "body": {
+        "ru": "Тележка на полпути замирает на **0,3 с**. Прибор делает отсчёт раз в **интервал**. Если интервал 500 мс, остановка проскочит между отсчётами.\n\nЧисло отсчётов: **N = T / Δt**. Пример: заезд 3,3 с при 20 мс даёт 3,3 / 0,02 = 165 отсчётов — больше памяти на 150.\n\nЦель: остановка видна (≥ 2 отсчётов), память не переполнена.",
+        "kk": "Арбаша жол ортасында **0,3 с** тоқтайды. Аспап әр **аралықта** бір рет өлшейді. Аралық 500 мс болса, тоқтау өлшемдердің арасынан өтіп кетеді.\n\nӨлшемдер саны: **N = T / Δt**. Мысалы: 3,3 с жүріс 20 мс-та 3,3 / 0,02 = 165 өлшем береді — 150-ге арналған жадтан көп.\n\nМақсат: тоқтау көрінеді (≥ 2 өлшем), жад толмайды.",
+        "en": "Halfway the cart freezes for **0.3 s**. The instrument samples once per **interval**. At 500 ms the stop slips between samples.\n\nNumber of samples: **N = T / Δt**. Example: a 3.3 s run at 20 ms gives 3.3 / 0.02 = 165 samples — more than a 150-sample memory.\n\nGoal: the stop shows (≥ 2 samples), the memory does not overflow."
+      }
+    },
+    {
+      "id": "predict",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Заезд 4 с, интервал 50 мс. Сколько отсчётов?",
+        "kk": "Жүріс 4 с, аралық 50 мс. Неше өлшем?",
+        "en": "A 4 s run, 50 ms interval. How many samples?"
+      },
+      "answer": 80,
+      "tolerance": 0,
+      "unit": {
+        "ru": "отсчётов",
+        "kk": "өлшем",
+        "en": "samples"
+      },
+      "explanation": {
+        "ru": "N = 4 / 0,05 = 80.",
+        "kk": "N = 4 / 0,05 = 80.",
+        "en": "N = 4 / 0.05 = 80."
+      },
+      "skill": "calibration"
+    },
+    {
+      "type": "lab",
+      "id": "pick-interval",
+      "title": {
+        "ru": "Поймай остановку",
+        "kk": "Тоқтауды ұста",
+        "en": "Catch the stop"
+      },
+      "task": {
+        "ru": "Память прибора — 150 отсчётов. Попробуй разные интервалы и найди такой, при котором остановка видна, а память не переполнена.",
+        "kk": "Аспап жады — 150 өлшем. Әртүрлі аралықтарды байқап, тоқтау көрінетін, ал жад толмайтын аралықты тап.",
+        "en": "The memory holds 150 samples. Try several intervals and find one where the stop shows and the memory does not overflow."
+      },
+      "scene": {
+        "kind": "trace",
+        "profile": [
+          {
+            "d": 0.3,
+            "v": 0
+          },
+          {
+            "d": 0.6,
+            "v": 25
+          },
+          {
+            "d": 0.6,
+            "v": 0
+          },
+          {
+            "d": 0.3,
+            "v": 0
+          },
+          {
+            "d": 0.6,
+            "v": 25
+          },
+          {
+            "d": 0.6,
+            "v": 0
+          },
+          {
+            "d": 0.3,
+            "v": 0
+          }
+        ],
+        "memory": 150,
+        "track": 50
+      },
+      "controls": [
+        {
+          "key": "interval",
+          "kind": "select",
+          "label": {
+            "ru": "Интервал измерений",
+            "kk": "Өлшеу аралығы",
+            "en": "Sampling interval"
+          },
+          "options": [
+            {
+              "value": 10,
+              "label": {
+                "ru": "10",
+                "kk": "10",
+                "en": "10"
+              }
+            },
+            {
+              "value": 20,
+              "label": {
+                "ru": "20",
+                "kk": "20",
+                "en": "20"
+              }
+            },
+            {
+              "value": 50,
+              "label": {
+                "ru": "50",
+                "kk": "50",
+                "en": "50"
+              }
+            },
+            {
+              "value": 100,
+              "label": {
+                "ru": "100",
+                "kk": "100",
+                "en": "100"
+              }
+            },
+            {
+              "value": 200,
+              "label": {
+                "ru": "200",
+                "kk": "200",
+                "en": "200"
+              }
+            },
+            {
+              "value": 500,
+              "label": {
+                "ru": "500",
+                "kk": "500",
+                "en": "500"
+              }
+            }
+          ],
+          "unit": "ms"
+        }
+      ],
+      "start": {
+        "interval": 500
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько отсчётов будет при 500 мс?",
+          "kk": "500 мс-та неше өлшем болады?",
+          "en": "How many samples at 500 ms?"
+        },
+        "compare": "samples"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "stopSeen",
+          "eq": true,
+          "fail": {
+            "ru": "Остановку не видно: отсчёты слишком редкие.",
+            "kk": "Тоқтау көрінбейді: өлшемдер тым сирек.",
+            "en": "The stop does not show: samples are too rare."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "memoryOk",
+          "eq": true,
+          "fail": {
+            "ru": "Память переполнена: отсчёты слишком частые.",
+            "kk": "Жад толды: өлшемдер тым жиі.",
+            "en": "Memory overflow: samples are too frequent."
+          }
+        },
+        {
+          "type": "runs",
+          "key": "interval",
+          "min": 2
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Посмотри на график скорости в середине: есть ли там ноль?",
+          "kk": "Ортадағы жылдамдық графигіне қара: онда нөл бар ма?",
+          "en": "Look at the speed graph in the middle: is there a zero?"
+        },
+        {
+          "ru": "Каждый раз уменьшай интервал вдвое и смотри на счётчик отсчётов.",
+          "kk": "Аралықты әр жолы екі есе азайтып, өлшем санауышына қара.",
+          "en": "Halve the interval each time and watch the sample count."
+        },
+        {
+          "ru": "Подойдут 50 или 100 мс: 2–6 отсчётов в остановке и меньше 150 всего.",
+          "kk": "50 немесе 100 мс сай келеді: тоқтауда 2–6 өлшем және барлығы 150-ден аз.",
+          "en": "50 or 100 ms work: 2–6 samples in the stop and under 150 in all."
+        }
+      ],
+      "reference": {
+        "config": {
+          "interval": 50
+        },
+        "answers": {},
+        "history": [
+          {
+            "interval": 500
+          },
+          {
+            "interval": 50
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "interval": 200
+        },
+        "answers": {},
+        "history": [
+          {
+            "interval": 500
+          },
+          {
+            "interval": 200
+          }
+        ],
+        "why": {
+          "ru": "При 200 мс в остановку попадает только один отсчёт.",
+          "kk": "200 мс-та тоқтауға бір ғана өлшем түседі.",
+          "en": "At 200 ms only one sample falls into the stop."
+        }
+      },
+      "skill": "calibration"
+    },
+    {
+      "type": "lab",
+      "id": "two-loggers",
+      "mode": "transfer",
+      "title": {
+        "ru": "Один интервал для двух приборов",
+        "kk": "Екі аспапқа бір аралық",
+        "en": "One interval for two loggers"
+      },
+      "task": {
+        "ru": "У первого прибора память 100 отсчётов, у второго остановка всего 0,15 с. Найди один интервал, который подходит обоим.",
+        "kk": "Бірінші аспаптың жады 100 өлшем, екіншісінде тоқтау небәрі 0,15 с. Екеуіне де сай бір аралықты тап.",
+        "en": "The first logger holds 100 samples, the second sees a stop of only 0.15 s. Find one interval that suits both."
+      },
+      "scene": {
+        "kind": "trace",
+        "profile": [
+          {
+            "d": 0.3,
+            "v": 0
+          },
+          {
+            "d": 0.6,
+            "v": 25
+          },
+          {
+            "d": 0.6,
+            "v": 0
+          },
+          {
+            "d": 0.3,
+            "v": 0
+          },
+          {
+            "d": 0.6,
+            "v": 25
+          },
+          {
+            "d": 0.6,
+            "v": 0
+          },
+          {
+            "d": 0.3,
+            "v": 0
+          }
+        ],
+        "memory": 100,
+        "track": 50
+      },
+      "variants": [
+        {
+          "memory": 100
+        },
+        {
+          "memory": 400,
+          "profile": [
+            {
+              "d": 0.3,
+              "v": 0
+            },
+            {
+              "d": 0.6,
+              "v": 25
+            },
+            {
+              "d": 0.6,
+              "v": 0
+            },
+            {
+              "d": 0.15,
+              "v": 0
+            },
+            {
+              "d": 0.6,
+              "v": 25
+            },
+            {
+              "d": 0.6,
+              "v": 0
+            },
+            {
+              "d": 0.3,
+              "v": 0
+            }
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Мало памяти",
+          "kk": "Жад аз",
+          "en": "Small memory"
+        },
+        {
+          "ru": "Короткая остановка",
+          "kk": "Қысқа тоқтау",
+          "en": "Short stop"
+        }
+      ],
+      "controls": [
+        {
+          "key": "interval",
+          "kind": "select",
+          "label": {
+            "ru": "Интервал измерений",
+            "kk": "Өлшеу аралығы",
+            "en": "Sampling interval"
+          },
+          "options": [
+            {
+              "value": 10,
+              "label": {
+                "ru": "10",
+                "kk": "10",
+                "en": "10"
+              }
+            },
+            {
+              "value": 20,
+              "label": {
+                "ru": "20",
+                "kk": "20",
+                "en": "20"
+              }
+            },
+            {
+              "value": 50,
+              "label": {
+                "ru": "50",
+                "kk": "50",
+                "en": "50"
+              }
+            },
+            {
+              "value": 100,
+              "label": {
+                "ru": "100",
+                "kk": "100",
+                "en": "100"
+              }
+            },
+            {
+              "value": 200,
+              "label": {
+                "ru": "200",
+                "kk": "200",
+                "en": "200"
+              }
+            },
+            {
+              "value": 500,
+              "label": {
+                "ru": "500",
+                "kk": "500",
+                "en": "500"
+              }
+            }
+          ],
+          "unit": "ms"
+        }
+      ],
+      "start": {
+        "interval": 20
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "stopSeen",
+          "eq": true
+        },
+        {
+          "type": "metric",
+          "metric": "memoryOk",
+          "eq": true
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Первому мешает частота, второму — редкость отсчётов.",
+          "kk": "Біріншісіне жиілік, екіншісіне сиректік кедергі.",
+          "en": "The first suffers from frequent samples, the second from rare ones."
+        },
+        {
+          "ru": "Посчитай: 3,3 с / 100 отсчётов — какой самый короткий интервал?",
+          "kk": "Есепте: 3,3 с / 100 өлшем — ең қысқа аралық қандай?",
+          "en": "Compute: 3.3 s / 100 samples — what is the shortest interval?"
+        },
+        {
+          "ru": "Нужно больше 33 мс и меньше 75 мс — выбери 50 мс.",
+          "kk": "33 мс-тан көп және 75 мс-тан аз керек — 50 мс таңда.",
+          "en": "You need more than 33 ms and less than 75 ms — pick 50 ms."
+        }
+      ],
+      "reference": {
+        "config": {
+          "interval": 50
+        },
+        "answers": {},
+        "history": [
+          {
+            "interval": 50
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "interval": 100
+        },
+        "answers": {},
+        "history": [
+          {
+            "interval": 100
+          }
+        ],
+        "why": {
+          "ru": "100 мс хватает памяти, но короткую остановку не видно.",
+          "kk": "100 мс-қа жад жетеді, бірақ қысқа тоқтау көрінбейді.",
+          "en": "100 ms fits the memory but misses the short stop."
+        }
+      },
+      "skill": "calibration"
+    }
+  ]
+}

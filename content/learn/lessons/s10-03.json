@@ -1,0 +1,286 @@
+{
+  "id": "s10-03",
+  "track": "spike-lab-s10",
+  "unit": "spike-lab-s10-explore",
+  "minutes": 12,
+  "practiceMinutes": 15,
+  "skills": [
+    "mechanisms",
+    "gears"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Собрать индексатор подачи",
+    "kk": "Беру индексаторын құрастыру",
+    "en": "Build a feed indexer"
+  },
+  "goal": {
+    "ru": "Каждая команда подачи выдаёт ровно одну деталь, счётчик совпадает с действительностью.",
+    "kk": "Әр беру командасы дәл бір бөлшек береді, санағыш шындыққа сәйкес.",
+    "en": "Each feed command gives exactly one part; the counter matches reality."
+  },
+  "summary": {
+    "ru": "Кулачок выталкивает деталь на каждом проходе 180°: один оборот (360°) — одна деталь.",
+    "kk": "Жұдырықша әр 180° өткенде бөлшекті итереді: бір айналым (360°) — бір бөлшек.",
+    "en": "The cam pushes a part out every time it passes 180°: one turn (360°) — one part."
+  },
+  "steps": [
+    {
+      "id": "indexer",
+      "type": "theory",
+      "title": {
+        "ru": "Индексатор",
+        "kk": "Индексатор",
+        "en": "The indexer"
+      },
+      "body": {
+        "ru": "Индексатор — колесо с кулачком под магазином. Кулачок проходит отметку 180° — одна деталь падает на ленту.\n\nДеталей за команду: **n = угол / 360°**. Пример: 720° → 2 детали, 360° → 1.\n\nДве детали за раз встанут вплотную — станция не различит их.",
+        "kk": "Индексатор — магазин астындағы жұдырықшалы дөңгелек. Жұдырықша 180° белгісінен өткенде — бір бөлшек лентаға түседі.\n\nКомандаға бөлшек: **n = бұрыш / 360°**. Мысал: 720° → 2 бөлшек, 360° → 1.\n\nБірден екі бөлшек тығыз тұрады — станция оларды ажыратпайды.",
+        "en": "The indexer is a cam wheel under the magazine. When the cam passes 180°, one part drops onto the belt.\n\nParts per command: **n = angle / 360°**. Example: 720° → 2 parts, 360° → 1.\n\nTwo parts at once sit back to back — the station cannot tell them apart."
+      }
+    },
+    {
+      "id": "predict",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Прогноз: подача 720°. Сколько деталей за команду?",
+        "kk": "Болжам: 720° беру. Командаға неше бөлшек?",
+        "en": "Prediction: a 720° feed. Parts per command?"
+      },
+      "options": [
+        {
+          "ru": "2",
+          "kk": "2",
+          "en": "2"
+        },
+        {
+          "ru": "1",
+          "kk": "1",
+          "en": "1"
+        },
+        {
+          "ru": "7",
+          "kk": "7",
+          "en": "7"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "720 / 360 = 2.",
+        "kk": "720 / 360 = 2.",
+        "en": "720 / 360 = 2."
+      },
+      "skill": "gears"
+    },
+    {
+      "type": "lab",
+      "id": "feed",
+      "title": {
+        "ru": "По одной",
+        "kk": "Бір-бірден",
+        "en": "One at a time"
+      },
+      "task": {
+        "ru": "Податчик выдаёт по две детали. Сделай одну деталь на команду.",
+        "kk": "Бергіш екі-екіден береді. Командаға бір бөлшек жаса.",
+        "en": "The feeder gives two parts at a time. Make it one per command."
+      },
+      "scene": {
+        "kind": "cell",
+        "parts": [
+          {},
+          {},
+          {},
+          {},
+          {}
+        ],
+        "duration": 30
+      },
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport motor\nimport color_sensor\nimport distance_sensor\nimport force_sensor\nimport color\nimport runloop\nimport time\n\nBELT = port.A\nFEEDER = port.B\nSPEED = 500\nPARTS = 5\n\ncount = 0\nrejected = 0\nflips = 0\n\nasync def main():\n    global count, rejected, flips\n    motor.run(BELT, SPEED)\n    fed = 0\n    state = \"FEED\"\n    bad = False\n    t_in = 0\n    red_at = -1\n    marked = False\n    last_feed = -100000\n    while True:\n        now = time.ticks_ms()\n        here = distance_sensor.distance(port.D) < 100\n        c = color_sensor.color(port.C)\n        # подача: следующая деталь, когда станция свободна\n        if state == \"FEED\" and fed < PARTS:\n            await motor.run_for_degrees(FEEDER, 720, 600)\n            fed = fed + 1\n            state = \"WAIT\"\n        # деталь пришла на станцию\n        if state == \"WAIT\" and here:\n            state = \"MEASURE\"\n            t_in = now\n            count = count + 1\n        if state == \"MEASURE\":\n            if c == color.RED:\n                bad = True\n            if not here:\n                # деталь ушла со станции\n                bad = False\n                marked = False\n                state = \"FEED\"\n        if state != \"JAM\":\n            light_matrix.write(str(count))\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "doubleFeeds",
+          "max": 0,
+          "fail": {
+            "ru": "Команда выдала больше одной детали.",
+            "kk": "Команда бірден көп бөлшек берді.",
+            "en": "A command fed more than one part."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "countOk",
+          "eq": true
+        },
+        {
+          "type": "metric",
+          "metric": "fed",
+          "min": 5
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Найди run_for_degrees(FEEDER, …).",
+          "kk": "run_for_degrees(FEEDER, …) тап.",
+          "en": "Find run_for_degrees(FEEDER, …)."
+        },
+        {
+          "ru": "Один оборот.",
+          "kk": "Бір айналым.",
+          "en": "One turn."
+        },
+        {
+          "ru": "360°.",
+          "kk": "360°.",
+          "en": "360°."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport color_sensor\nimport distance_sensor\nimport force_sensor\nimport color\nimport runloop\nimport time\n\nBELT = port.A\nFEEDER = port.B\nSPEED = 500\nPARTS = 5\n\ncount = 0\nrejected = 0\nflips = 0\n\nasync def main():\n    global count, rejected, flips\n    motor.run(BELT, SPEED)\n    fed = 0\n    state = \"FEED\"\n    bad = False\n    t_in = 0\n    red_at = -1\n    marked = False\n    last_feed = -100000\n    while True:\n        now = time.ticks_ms()\n        here = distance_sensor.distance(port.D) < 100\n        c = color_sensor.color(port.C)\n        # подача: следующая деталь, когда станция свободна\n        if state == \"FEED\" and fed < PARTS:\n            await motor.run_for_degrees(FEEDER, 360, 600)\n            fed = fed + 1\n            state = \"WAIT\"\n        # деталь пришла на станцию\n        if state == \"WAIT\" and here:\n            state = \"MEASURE\"\n            t_in = now\n            count = count + 1\n        if state == \"MEASURE\":\n            if c == color.RED:\n                bad = True\n            if not here:\n                # деталь ушла со станции\n                bad = False\n                marked = False\n                state = \"FEED\"\n        if state != \"JAM\":\n            light_matrix.write(str(count))\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport color_sensor\nimport distance_sensor\nimport force_sensor\nimport color\nimport runloop\nimport time\n\nBELT = port.A\nFEEDER = port.B\nSPEED = 500\nPARTS = 5\n\ncount = 0\nrejected = 0\nflips = 0\n\nasync def main():\n    global count, rejected, flips\n    motor.run(BELT, SPEED)\n    fed = 0\n    state = \"FEED\"\n    bad = False\n    t_in = 0\n    red_at = -1\n    marked = False\n    last_feed = -100000\n    while True:\n        now = time.ticks_ms()\n        here = distance_sensor.distance(port.D) < 100\n        c = color_sensor.color(port.C)\n        # подача: следующая деталь, когда станция свободна\n        if state == \"FEED\" and fed < PARTS:\n            await motor.run_for_degrees(FEEDER, 360, 600)\n            fed = fed + 1\n            state = \"WAIT\"\n        # деталь пришла на станцию\n        if state == \"WAIT\" and here:\n            state = \"MEASURE\"\n            t_in = now\n            count = count + 1\n        if state == \"MEASURE\":\n            if c == color.RED:\n                bad = True\n            if not here:\n                # деталь ушла со станции\n                bad = False\n                marked = False\n                state = \"FEED\"\n        if state != \"JAM\":\n            light_matrix.write(str(count))\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport color_sensor\nimport distance_sensor\nimport force_sensor\nimport color\nimport runloop\nimport time\n\nBELT = port.A\nFEEDER = port.B\nSPEED = 500\nPARTS = 5\n\ncount = 0\nrejected = 0\nflips = 0\n\nasync def main():\n    global count, rejected, flips\n    motor.run(BELT, SPEED)\n    fed = 0\n    state = \"FEED\"\n    bad = False\n    t_in = 0\n    red_at = -1\n    marked = False\n    last_feed = -100000\n    while True:\n        now = time.ticks_ms()\n        here = distance_sensor.distance(port.D) < 100\n        c = color_sensor.color(port.C)\n        # подача: следующая деталь, когда станция свободна\n        if state == \"FEED\" and fed < PARTS:\n            await motor.run_for_degrees(FEEDER, 720, 600)\n            fed = fed + 1\n            state = \"WAIT\"\n        # деталь пришла на станцию\n        if state == \"WAIT\" and here:\n            state = \"MEASURE\"\n            t_in = now\n            count = count + 1\n        if state == \"MEASURE\":\n            if c == color.RED:\n                bad = True\n            if not here:\n                # деталь ушла со станции\n                bad = False\n                marked = False\n                state = \"FEED\"\n        if state != \"JAM\":\n            light_matrix.write(str(count))\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport color_sensor\nimport distance_sensor\nimport force_sensor\nimport color\nimport runloop\nimport time\n\nBELT = port.A\nFEEDER = port.B\nSPEED = 500\nPARTS = 5\n\ncount = 0\nrejected = 0\nflips = 0\n\nasync def main():\n    global count, rejected, flips\n    motor.run(BELT, SPEED)\n    fed = 0\n    state = \"FEED\"\n    bad = False\n    t_in = 0\n    red_at = -1\n    marked = False\n    last_feed = -100000\n    while True:\n        now = time.ticks_ms()\n        here = distance_sensor.distance(port.D) < 100\n        c = color_sensor.color(port.C)\n        # подача: следующая деталь, когда станция свободна\n        if state == \"FEED\" and fed < PARTS:\n            await motor.run_for_degrees(FEEDER, 720, 600)\n            fed = fed + 1\n            state = \"WAIT\"\n        # деталь пришла на станцию\n        if state == \"WAIT\" and here:\n            state = \"MEASURE\"\n            t_in = now\n            count = count + 1\n        if state == \"MEASURE\":\n            if c == color.RED:\n                bad = True\n            if not here:\n                # деталь ушла со станции\n                bad = False\n                marked = False\n                state = \"FEED\"\n        if state != \"JAM\":\n            light_matrix.write(str(count))\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "720° — две детали вплотную.",
+          "kk": "720° — тығыз екі бөлшек.",
+          "en": "720° — two parts back to back."
+        }
+      },
+      "skill": "mechanisms"
+    },
+    {
+      "type": "lab",
+      "id": "feed2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Тяжёлая партия",
+        "kk": "Ауыр партия",
+        "en": "A heavy batch"
+      },
+      "task": {
+        "ru": "Лента нагружена по-разному — индексатор должен давать по одной детали.",
+        "kk": "Лента әртүрлі жүктелген — индексатор бір-бірден беруі керек.",
+        "en": "The belt carries different loads — the indexer must still give one part each."
+      },
+      "scene": {
+        "kind": "cell",
+        "parts": [
+          {},
+          {},
+          {},
+          {}
+        ],
+        "duration": 30
+      },
+      "variants": [
+        {
+          "load": 0
+        },
+        {
+          "load": 0.14
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Лёгкая",
+          "kk": "Жеңіл",
+          "en": "Light"
+        },
+        {
+          "ru": "Тяжёлая",
+          "kk": "Ауыр",
+          "en": "Heavy"
+        }
+      ],
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport motor\nimport color_sensor\nimport distance_sensor\nimport force_sensor\nimport color\nimport runloop\nimport time\n\nBELT = port.A\nFEEDER = port.B\nSPEED = 500\nPARTS = 5\n\ncount = 0\nrejected = 0\nflips = 0\n\nasync def main():\n    global count, rejected, flips\n    motor.run(BELT, SPEED)\n    fed = 0\n    state = \"FEED\"\n    bad = False\n    t_in = 0\n    red_at = -1\n    marked = False\n    last_feed = -100000\n    while True:\n        now = time.ticks_ms()\n        here = distance_sensor.distance(port.D) < 100\n        c = color_sensor.color(port.C)\n        # подача: следующая деталь, когда станция свободна\n        if state == \"FEED\" and fed < PARTS:\n            await motor.run_for_degrees(FEEDER, 720, 600)\n            fed = fed + 1\n            state = \"WAIT\"\n        # деталь пришла на станцию\n        if state == \"WAIT\" and here:\n            state = \"MEASURE\"\n            t_in = now\n            count = count + 1\n        if state == \"MEASURE\":\n            if c == color.RED:\n                bad = True\n            if not here:\n                # деталь ушла со станции\n                bad = False\n                marked = False\n                state = \"FEED\"\n        if state != \"JAM\":\n            light_matrix.write(str(count))\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "doubleFeeds",
+          "max": 0
+        },
+        {
+          "type": "metric",
+          "metric": "countOk",
+          "eq": true
+        },
+        {
+          "type": "metric",
+          "metric": "fed",
+          "min": 4
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Нагрузка на ленте, а не на податчике.",
+          "kk": "Жүк бергіште емес, лентада.",
+          "en": "The load is on the belt, not the feeder."
+        },
+        {
+          "ru": "360°.",
+          "kk": "360°.",
+          "en": "360°."
+        },
+        {
+          "ru": "Проверь обе.",
+          "kk": "Екеуін де тексер.",
+          "en": "Check both."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport color_sensor\nimport distance_sensor\nimport force_sensor\nimport color\nimport runloop\nimport time\n\nBELT = port.A\nFEEDER = port.B\nSPEED = 500\nPARTS = 5\n\ncount = 0\nrejected = 0\nflips = 0\n\nasync def main():\n    global count, rejected, flips\n    motor.run(BELT, SPEED)\n    fed = 0\n    state = \"FEED\"\n    bad = False\n    t_in = 0\n    red_at = -1\n    marked = False\n    last_feed = -100000\n    while True:\n        now = time.ticks_ms()\n        here = distance_sensor.distance(port.D) < 100\n        c = color_sensor.color(port.C)\n        # подача: следующая деталь, когда станция свободна\n        if state == \"FEED\" and fed < PARTS:\n            await motor.run_for_degrees(FEEDER, 360, 600)\n            fed = fed + 1\n            state = \"WAIT\"\n        # деталь пришла на станцию\n        if state == \"WAIT\" and here:\n            state = \"MEASURE\"\n            t_in = now\n            count = count + 1\n        if state == \"MEASURE\":\n            if c == color.RED:\n                bad = True\n            if not here:\n                # деталь ушла со станции\n                bad = False\n                marked = False\n                state = \"FEED\"\n        if state != \"JAM\":\n            light_matrix.write(str(count))\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport color_sensor\nimport distance_sensor\nimport force_sensor\nimport color\nimport runloop\nimport time\n\nBELT = port.A\nFEEDER = port.B\nSPEED = 500\nPARTS = 5\n\ncount = 0\nrejected = 0\nflips = 0\n\nasync def main():\n    global count, rejected, flips\n    motor.run(BELT, SPEED)\n    fed = 0\n    state = \"FEED\"\n    bad = False\n    t_in = 0\n    red_at = -1\n    marked = False\n    last_feed = -100000\n    while True:\n        now = time.ticks_ms()\n        here = distance_sensor.distance(port.D) < 100\n        c = color_sensor.color(port.C)\n        # подача: следующая деталь, когда станция свободна\n        if state == \"FEED\" and fed < PARTS:\n            await motor.run_for_degrees(FEEDER, 360, 600)\n            fed = fed + 1\n            state = \"WAIT\"\n        # деталь пришла на станцию\n        if state == \"WAIT\" and here:\n            state = \"MEASURE\"\n            t_in = now\n            count = count + 1\n        if state == \"MEASURE\":\n            if c == color.RED:\n                bad = True\n            if not here:\n                # деталь ушла со станции\n                bad = False\n                marked = False\n                state = \"FEED\"\n        if state != \"JAM\":\n            light_matrix.write(str(count))\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport color_sensor\nimport distance_sensor\nimport force_sensor\nimport color\nimport runloop\nimport time\n\nBELT = port.A\nFEEDER = port.B\nSPEED = 500\nPARTS = 5\n\ncount = 0\nrejected = 0\nflips = 0\n\nasync def main():\n    global count, rejected, flips\n    motor.run(BELT, SPEED)\n    fed = 0\n    state = \"FEED\"\n    bad = False\n    t_in = 0\n    red_at = -1\n    marked = False\n    last_feed = -100000\n    while True:\n        now = time.ticks_ms()\n        here = distance_sensor.distance(port.D) < 100\n        c = color_sensor.color(port.C)\n        # подача: следующая деталь, когда станция свободна\n        if state == \"FEED\" and fed < PARTS:\n            await motor.run_for_degrees(FEEDER, 720, 600)\n            fed = fed + 1\n            state = \"WAIT\"\n        # деталь пришла на станцию\n        if state == \"WAIT\" and here:\n            state = \"MEASURE\"\n            t_in = now\n            count = count + 1\n        if state == \"MEASURE\":\n            if c == color.RED:\n                bad = True\n            if not here:\n                # деталь ушла со станции\n                bad = False\n                marked = False\n                state = \"FEED\"\n        if state != \"JAM\":\n            light_matrix.write(str(count))\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport color_sensor\nimport distance_sensor\nimport force_sensor\nimport color\nimport runloop\nimport time\n\nBELT = port.A\nFEEDER = port.B\nSPEED = 500\nPARTS = 5\n\ncount = 0\nrejected = 0\nflips = 0\n\nasync def main():\n    global count, rejected, flips\n    motor.run(BELT, SPEED)\n    fed = 0\n    state = \"FEED\"\n    bad = False\n    t_in = 0\n    red_at = -1\n    marked = False\n    last_feed = -100000\n    while True:\n        now = time.ticks_ms()\n        here = distance_sensor.distance(port.D) < 100\n        c = color_sensor.color(port.C)\n        # подача: следующая деталь, когда станция свободна\n        if state == \"FEED\" and fed < PARTS:\n            await motor.run_for_degrees(FEEDER, 720, 600)\n            fed = fed + 1\n            state = \"WAIT\"\n        # деталь пришла на станцию\n        if state == \"WAIT\" and here:\n            state = \"MEASURE\"\n            t_in = now\n            count = count + 1\n        if state == \"MEASURE\":\n            if c == color.RED:\n                bad = True\n            if not here:\n                # деталь ушла со станции\n                bad = False\n                marked = False\n                state = \"FEED\"\n        if state != \"JAM\":\n            light_matrix.write(str(count))\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Двойная подача.",
+          "kk": "Қос беру.",
+          "en": "A double feed."
+        }
+      },
+      "skill": "gears"
+    }
+  ]
+}

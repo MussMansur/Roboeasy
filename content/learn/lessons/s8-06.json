@@ -1,0 +1,270 @@
+{
+  "id": "s8-06",
+  "track": "spike-lab-s8",
+  "unit": "spike-lab-s8-experiment",
+  "minutes": 13,
+  "practiceMinutes": 15,
+  "skills": [
+    "sensor-distance",
+    "calibration"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Найти участок скольжения",
+    "kk": "Сырғу учаскесін табу",
+    "en": "Find the slip section"
+  },
+  "goal": {
+    "ru": "По графикам колёс и датчика расстояния найти длину скользкого участка (±40 мм).",
+    "kk": "Дөңгелектер мен қашықтық датчигі графиктері бойынша тайғақ учаске ұзындығын табу (±40 мм).",
+    "en": "From the wheel and distance graphs find the length of the slippery section (±40 mm)."
+  },
+  "summary": {
+    "ru": "Внешний ориентир (стена) показывает настоящее движение; разница с колёсами — проскальзывание.",
+    "kk": "Сыртқы бағдар (қабырға) нақты қозғалысты көрсетеді; дөңгелектермен айырма — сырғу.",
+    "en": "An outside reference (the wall) shows real motion; the gap to the wheels is slip."
+  },
+  "steps": [
+    {
+      "id": "slip-rule",
+      "type": "theory",
+      "title": {
+        "ru": "Колёса крутятся, а стена не приближается",
+        "kk": "Дөңгелектер айналады, бірақ қабырға жақындамайды",
+        "en": "The wheels turn, the wall does not come closer"
+      },
+      "body": {
+        "ru": "На ровном полу: колёса прошли 100 мм — до стены стало на 100 мм меньше.\n\nНа скользком участке колёса проходят больше, чем робот: **Δs_колёс > |Δd_стены|**.\n\nДлина участка — насколько **приблизилась стена**, пока графики расходились. Пример: стена 900 → 600 мм — участок 300 мм.",
+        "kk": "Тегіс еденде: дөңгелектер 100 мм жүрсе — қабырғаға дейін 100 мм азаяды.\n\nТайғақ учаскеде дөңгелектер роботтан көп жүреді: **Δs_дөңг > |Δd_қабырға|**.\n\nУчаске ұзындығы — графиктер алшақтағанда **қабырға қаншалықты жақындағаны**. Мысал: қабырға 900 → 600 мм — учаске 300 мм.",
+        "en": "On an even floor: the wheels go 100 mm — the wall comes 100 mm closer.\n\nOn a slippery section the wheels travel more than the robot: **Δs_wheels > |Δd_wall|**.\n\nThe section length is how far **the wall came closer** while the graphs diverged. Example: wall 900 → 600 mm — a 300 mm section."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "slip",
+      "mode": "experiment",
+      "title": {
+        "ru": "Где лёд",
+        "kk": "Мұз қайда",
+        "en": "Where the ice is"
+      },
+      "task": {
+        "ru": "Робот едет к стене. Найди по графикам длину скользкого участка в мм.",
+        "kk": "Робот қабырғаға жүреді. Графиктер бойынша тайғақ учаске ұзындығын мм-мен тап.",
+        "en": "The robot drives to the wall. Find the slippery section length in mm from the graphs."
+      },
+      "scene": {
+        "kind": "odo",
+        "duration": 7.5,
+        "wall": 1300,
+        "slip": [
+          {
+            "x0": 250,
+            "x1": 550,
+            "k": 0.5
+          }
+        ]
+      },
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    await motor_pair.move_for_degrees(motor_pair.PAIR_1, 1842, 0, velocity=300)\n\nrunloop.run(main())\n"
+      },
+      "answers": [
+        {
+          "key": "len",
+          "kind": "number",
+          "label": {
+            "ru": "Длина участка",
+            "kk": "Учаске ұзындығы",
+            "en": "Section length"
+          },
+          "unit": "mm"
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "len",
+          "truth": "slipLen",
+          "tol": 40
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Найди, где наклоны графиков разошлись.",
+          "kk": "Графиктер көлбеуі қай жерде алшақтағанын тап.",
+          "en": "Find where the slopes diverged."
+        },
+        {
+          "ru": "Возьми расстояние до стены в начале и в конце этого участка.",
+          "kk": "Осы учаскенің басы мен соңындағы қабырғаға дейінгі қашықтықты ал.",
+          "en": "Take the wall distance at its start and end."
+        },
+        {
+          "ru": "Разница — длина льда.",
+          "kk": "Айырма — мұз ұзындығы.",
+          "en": "The difference is the ice length."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    await motor_pair.move_for_degrees(motor_pair.PAIR_1, 1842, 0, velocity=300)\n\nrunloop.run(main())\n"
+        },
+        "answers": {
+          "0:len": 300
+        },
+        "history": [
+          {
+            "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    await motor_pair.move_for_degrees(motor_pair.PAIR_1, 1842, 0, velocity=300)\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    await motor_pair.move_for_degrees(motor_pair.PAIR_1, 1842, 0, velocity=300)\n\nrunloop.run(main())\n"
+        },
+        "answers": {
+          "0:len": 600
+        },
+        "history": [
+          {
+            "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    await motor_pair.move_for_degrees(motor_pair.PAIR_1, 1842, 0, velocity=300)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Взят путь колёс на участке — они буксовали.",
+          "kk": "Учаскедегі дөңгелек жолы алынды — олар бос айналды.",
+          "en": "The wheel path over the section was taken — they slipped."
+        }
+      },
+      "skill": "sensor-distance"
+    },
+    {
+      "type": "lab",
+      "id": "slip2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Короткий и длинный",
+        "kk": "Қысқа және ұзын",
+        "en": "Short and long"
+      },
+      "task": {
+        "ru": "Два пола с разным льдом. Найди длину скользкого участка.",
+        "kk": "Мұзы әртүрлі екі еден. Тайғақ учаске ұзындығын тап.",
+        "en": "Two floors with different ice. Find the slippery length."
+      },
+      "scene": {
+        "kind": "odo",
+        "duration": 7.5,
+        "wall": 1300
+      },
+      "variants": [
+        {
+          "slip": [
+            {
+              "x0": 300,
+              "x1": 450,
+              "k": 0.5
+            }
+          ]
+        },
+        {
+          "slip": [
+            {
+              "x0": 200,
+              "x1": 650,
+              "k": 0.6
+            }
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Пол 1",
+          "kk": "1-еден",
+          "en": "Floor 1"
+        },
+        {
+          "ru": "Пол 2",
+          "kk": "2-еден",
+          "en": "Floor 2"
+        }
+      ],
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    await motor_pair.move_for_degrees(motor_pair.PAIR_1, 1842, 0, velocity=300)\n\nrunloop.run(main())\n"
+      },
+      "answers": [
+        {
+          "key": "len",
+          "kind": "number",
+          "label": {
+            "ru": "Длина участка",
+            "kk": "Учаске ұзындығы",
+            "en": "Section length"
+          },
+          "unit": "mm"
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "len",
+          "truth": "slipLen",
+          "tol": 40
+        }
+      ],
+      "hints": [
+        {
+          "ru": "По стене, не по колёсам.",
+          "kk": "Дөңгелектер емес, қабырға бойынша.",
+          "en": "By the wall, not the wheels."
+        },
+        {
+          "ru": "Изменение расстояния.",
+          "kk": "Қашықтықтың өзгеруі.",
+          "en": "The change of distance."
+        },
+        {
+          "ru": "Ответы разные.",
+          "kk": "Жауаптар әртүрлі.",
+          "en": "The answers differ."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    await motor_pair.move_for_degrees(motor_pair.PAIR_1, 1842, 0, velocity=300)\n\nrunloop.run(main())\n"
+        },
+        "answers": {
+          "0:len": 150,
+          "1:len": 450
+        },
+        "history": [
+          {
+            "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    await motor_pair.move_for_degrees(motor_pair.PAIR_1, 1842, 0, velocity=300)\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    await motor_pair.move_for_degrees(motor_pair.PAIR_1, 1842, 0, velocity=300)\n\nrunloop.run(main())\n"
+        },
+        "answers": {
+          "0:len": 300,
+          "1:len": 300
+        },
+        "history": [
+          {
+            "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def main():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    await motor_pair.move_for_degrees(motor_pair.PAIR_1, 1842, 0, velocity=300)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Взят ответ прошлого опыта.",
+          "kk": "Алдыңғы тәжірибенің жауабы алынды.",
+          "en": "The last answer was reused."
+        }
+      },
+      "skill": "calibration"
+    }
+  ]
+}

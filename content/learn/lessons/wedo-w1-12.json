@@ -1,0 +1,297 @@
+{
+  "id": "wedo-w1-12",
+  "track": "wedo-lab-w1",
+  "unit": "wedo-lab-w1-apply",
+  "minutes": 7,
+  "practiceMinutes": 18,
+  "skills": [
+    "wedo-mechanics",
+    "gears"
+  ],
+  "kit": true,
+  "title": {
+    "ru": "Проект «Механический театр»",
+    "kk": "«Механикалық театр» жобасы",
+    "en": "Project “Mechanical theatre”"
+  },
+  "goal": {
+    "ru": "Один мотор двигает флажок и качалку. Сосчитать циклы каждого и объяснить разницу.",
+    "kk": "Бір мотор жалауша мен тербелмелі иінтіректі қозғайды. Әрқайсысының циклін санап, айырмашылықты түсіндіру.",
+    "en": "One motor moves a flag and a lever. Count each one’s cycles and explain the difference."
+  },
+  "summary": {
+    "ru": "Через большую шестерню механизм крутится медленнее — циклов меньше за то же время.",
+    "kk": "Үлкен тісті доңғалақ арқылы механизм баяу айналады — сол уақытта цикл аз.",
+    "en": "Through a big gear a mechanism turns slower — fewer cycles in the same time."
+  },
+  "steps": [
+    {
+      "id": "theatre",
+      "type": "theory",
+      "title": {
+        "ru": "Театр",
+        "kk": "Театр",
+        "en": "The theatre"
+      },
+      "body": {
+        "ru": "В театре два артиста: **флажок** и **рука-качалка**. Мотор один.\n\nКачалка подключена через шестерни: большая шестерня крутится медленнее.\n\nСосчитай циклы каждого артиста за спектакль.",
+        "kk": "Театрда екі әртіс: **жалауша** және **тербелмелі қол**. Мотор біреу.\n\nТербелмелі иінтірек тісті доңғалақтар арқылы қосылған: үлкен тісті доңғалақ баяу айналады.\n\nҚойылымда әр әртістің циклін сана.",
+        "en": "The theatre has two actors: a **flag** and a **rocking arm**. One motor.\n\nThe arm is linked through gears: a big gear turns slower.\n\nCount each actor’s cycles in the show."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "show",
+      "mode": "project",
+      "title": {
+        "ru": "Спектакль",
+        "kk": "Қойылым",
+        "en": "The show"
+      },
+      "task": {
+        "ru": "Проверь, что шестерня надета, запусти и сосчитай полные циклы обоих артистов.",
+        "kk": "Тісті доңғалақ кигізілгенін тексер, іске қос және екі әртістің толық циклдерін сана.",
+        "en": "Make sure the gear is on, run, and count both actors’ full cycles."
+      },
+      "scene": {
+        "kind": "mech",
+        "mechs": [
+          {
+            "type": "cam",
+            "lobes": 1,
+            "lift": 20
+          },
+          {
+            "type": "rocker",
+            "r": 25,
+            "rod": 80,
+            "ratio": 0.5
+          }
+        ],
+        "duration": 8
+      },
+      "variants": [
+        {},
+        {
+          "mechs": [
+            {
+              "type": "cam",
+              "lobes": 1,
+              "lift": 20
+            },
+            {
+              "type": "rocker",
+              "r": 25,
+              "rod": 80,
+              "ratio": 0.3333333333333333
+            }
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Шестерни 1:2",
+          "kk": "1:2 тісті доңғалақтар",
+          "en": "Gears 1:2"
+        },
+        {
+          "ru": "Шестерни 1:3",
+          "kk": "1:3 тісті доңғалақтар",
+          "en": "Gears 1:3"
+        }
+      ],
+      "controls": [
+        {
+          "key": "link2",
+          "kind": "toggle",
+          "label": {
+            "ru": "Шестерня к качалке надета",
+            "kk": "Тербелмелі иінтірекке тісті доңғалақ кигізілген",
+            "en": "Gear to the arm is on"
+          }
+        }
+      ],
+      "start": {
+        "link2": false
+      },
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"motor_on_for\",\"seconds\":6}]",
+        "palette": [
+          "motor_on_for",
+          "motor_on",
+          "motor_off",
+          "motor_power",
+          "motor_direction",
+          "wait",
+          "repeat",
+          "display",
+          "sound",
+          "light"
+        ]
+      },
+      "answers": [
+        {
+          "key": "c1",
+          "kind": "number",
+          "label": {
+            "ru": "Циклов флажка",
+            "kk": "Жалауша циклі",
+            "en": "Flag cycles"
+          },
+          "unit": ""
+        },
+        {
+          "key": "c2",
+          "kind": "number",
+          "label": {
+            "ru": "Циклов качалки",
+            "kk": "Тербелмелі иінтірек циклі",
+            "en": "Arm cycles"
+          },
+          "unit": ""
+        }
+      ],
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "cycles2",
+          "min": 1,
+          "fail": {
+            "ru": "Качалка не двигалась — шестерня не надета.",
+            "kk": "Тербелмелі иінтірек қозғалмады — тісті доңғалақ кигізілмеген.",
+            "en": "The arm did not move — the gear is off."
+          }
+        },
+        {
+          "type": "answer",
+          "key": "c1",
+          "truth": "cycles1"
+        },
+        {
+          "type": "answer",
+          "key": "c2",
+          "truth": "cycles2"
+        },
+        {
+          "type": "explain",
+          "minWords": 6
+        }
+      ],
+      "explain": {
+        "prompt": {
+          "ru": "Почему у качалки циклов меньше?",
+          "kk": "Неге тербелмелі иінтіректің циклі аз?",
+          "en": "Why does the arm have fewer cycles?"
+        },
+        "rubric": [
+          {
+            "ru": "Сказано про большую шестерню",
+            "kk": "Үлкен тісті доңғалақ туралы айтылды",
+            "en": "Mentions the big gear"
+          },
+          {
+            "ru": "Сказано, что она крутится медленнее",
+            "kk": "Оның баяу айналатыны айтылды",
+            "en": "Says it turns slower"
+          }
+        ]
+      },
+      "hints": [
+        {
+          "ru": "Сначала надень шестерню к качалке.",
+          "kk": "Алдымен тербелмелі иінтірекке тісті доңғалақты киг.",
+          "en": "First put the gear on for the arm."
+        },
+        {
+          "ru": "Считай полные циклы под каждой картинкой.",
+          "kk": "Әр суреттің астындағы толық циклдерді сана.",
+          "en": "Count full cycles under each picture."
+        },
+        {
+          "ru": "Через шестерни 1:2 качалка крутится вдвое медленнее.",
+          "kk": "1:2 тісті доңғалақ арқылы иінтірек екі есе баяу айналады.",
+          "en": "Through 1:2 gears the arm turns half as fast."
+        }
+      ],
+      "reference": {
+        "config": {
+          "link2": true,
+          "program": "[{\"op\":\"motor_on_for\",\"seconds\":6}]"
+        },
+        "answers": {
+          "0:c1": 6,
+          "1:c1": 6,
+          "0:c2": 3,
+          "1:c2": 2
+        },
+        "history": [
+          {
+            "link2": true,
+            "program": "[{\"op\":\"motor_on_for\",\"seconds\":6}]"
+          }
+        ],
+        "explain": "Качалка крутится через большую шестерню, она медленнее, поэтому циклов меньше."
+      },
+      "wrong": {
+        "config": {
+          "link2": false,
+          "program": "[{\"op\":\"motor_on_for\",\"seconds\":6}]"
+        },
+        "answers": {
+          "0:c1": 6,
+          "1:c1": 6,
+          "0:c2": 3,
+          "1:c2": 3
+        },
+        "history": [
+          {
+            "link2": false,
+            "program": "[{\"op\":\"motor_on_for\",\"seconds\":6}]"
+          }
+        ],
+        "why": {
+          "ru": "Шестерня снята: качалка стоит, а циклы придуманы.",
+          "kk": "Тісті доңғалақ алынған: иінтірек тұр, ал циклдер ойдан шығарылған.",
+          "en": "The gear is off: the arm stands still, the cycles are made up."
+        }
+      },
+      "skill": "gears"
+    },
+    {
+      "id": "reflect",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Как сделать, чтобы качалка двигалась так же часто, как флажок?",
+        "kk": "Тербелмелі иінтірек жалаушадай жиі қозғалуы үшін не істеу керек?",
+        "en": "How to make the arm move as often as the flag?"
+      },
+      "options": [
+        {
+          "ru": "шестерни одного размера",
+          "kk": "бірдей өлшемді тісті доңғалақтар",
+          "en": "gears of the same size"
+        },
+        {
+          "ru": "мотор помедленнее",
+          "kk": "баяу мотор",
+          "en": "a slower motor"
+        },
+        {
+          "ru": "флажок побольше",
+          "kk": "үлкенірек жалауша",
+          "en": "a bigger flag"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Одинаковые шестерни — одинаковая скорость.",
+        "kk": "Бірдей тісті доңғалақтар — бірдей жылдамдық.",
+        "en": "Same gears — same speed."
+      }
+    }
+  ]
+}

@@ -21,7 +21,7 @@ export function xpForEvent(e: LearnEvent): number {
     case 'lesson_done':
       return XP_RULES.lesson + (e.project ? XP_RULES.project : 0)
     case 'step_done':
-      return e.firstTry && e.hints === 0 && ['code', 'debug', 'predict', 'quiz', 'project', 'widget', 'wedo_code', 'wedo_predict'].includes(e.stepType) ? XP_RULES.firstTry : 0
+      return e.firstTry && e.hints === 0 && ['code', 'debug', 'predict', 'quiz', 'project', 'widget', 'wedo_code', 'wedo_predict', 'lab'].includes(e.stepType) ? XP_RULES.firstTry : 0
     case 'review_done':
       return XP_RULES.review
     case 'real_robot':

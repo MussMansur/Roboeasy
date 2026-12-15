@@ -36,6 +36,7 @@ import { useLearningPath } from '@/lib/learn/use-progress'
 // Camera and model code load only for the lessons that use them.
 const MatrixLab = dynamic(() => import('./steps/matrix-lab'), { ssr: false, loading: () => <Skeleton className="h-96" /> })
 const WidgetStep = dynamic(() => import('@/components/learn/steps/widget-step'), { ssr: false, loading: () => <Skeleton className="h-80" /> })
+const LabStep = dynamic(() => import('@/components/labs/lab-step'), { ssr: false, loading: () => <Skeleton className="h-[32rem]" /> })
 // The breadboard simulator loads only for electronics lessons.
 const CircuitStep = dynamic(() => import('@/components/learn/steps/circuit-step').then((m) => m.CircuitStep), { ssr: false, loading: () => <Skeleton className="h-96" /> })
 
@@ -73,6 +74,8 @@ function stepText(step: ClientLesson['steps'][number], lang: Lang): string {
       return `${step.title[lang]}. ${step.task[lang]}`
     case 'wedo_predict':
       return `${step.title[lang]}. ${step.question[lang]}`
+    case 'lab':
+      return `${step.title[lang]}. ${step.task[lang]}`
     default:
       return ''
   }
@@ -166,7 +169,8 @@ export function LessonPlayer({ lesson, lang, t, blocksT, trackTitle, unitTitle, 
   const wedoNext = wedoFirst ? nextLesson(completed, COURSE, path) : null
   const locked = !wedoFirst && !forceOpen && states?.get(lesson.id) === 'locked' && firstOpen
   // Finishing the last WeDo lesson: "You are ready for SPIKE Prime!"
-  const spikeReady = finished && kid && wedoComplete(completed, COURSE)
+  // (advanced WeDo modules come after SPIKE is open: they never show this again).
+  const spikeReady = finished && kid && track?.tier !== 'advanced' && wedoComplete(completed, COURSE)
 
   // ── Intro ───────────────────────────────────────────────────────────
   if (index < 0 && !finished)
@@ -185,7 +189,7 @@ export function LessonPlayer({ lesson, lang, t, blocksT, trackTitle, unitTitle, 
           <div className="flex flex-wrap gap-2">
             <Badge>
               <Clock aria-hidden="true" />
-              {fill(t.lesson.minutes, { n: lesson.minutes })}
+              {lesson.practiceMinutes ? fill(t.lesson.practice, { n: lesson.minutes, p: lesson.practiceMinutes }) : fill(t.lesson.minutes, { n: lesson.minutes })}
             </Badge>
             <Badge>{fill(t.lesson.step, { n: 1, total })}</Badge>
             {lesson.kit && (
@@ -360,6 +364,7 @@ export function LessonPlayer({ lesson, lang, t, blocksT, trackTitle, unitTitle, 
           {step!.type === 'wedo_predict' && wedoT && (
             <WedoPredictStep key={step!.id} step={step!} lang={lang} wt={wedoT} done={stepDone} onDone={onDone} onMistake={onMistake} />
           )}
+          {step!.type === 'lab' && <LabStep key={step!.id} lessonId={lesson.id} step={step!} lang={lang} kid={kid} done={stepDone} onDone={onDone} onMistake={onMistake} />}
           {step!.type === 'real_robot' && <RealRobotStep key={step!.id} step={step!} lang={lang} t={t} done={stepDone} onDone={onDone} />}
           {(step!.type === 'code' || step!.type === 'debug' || step!.type === 'project') && (
             <CodeStep

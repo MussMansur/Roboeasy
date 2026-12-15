@@ -1,0 +1,295 @@
+{
+  "id": "s4-06",
+  "track": "spike-lab-s4",
+  "unit": "spike-lab-s4-experiment",
+  "minutes": 13,
+  "practiceMinutes": 15,
+  "skills": [
+    "control"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Сравнить запрос скорости и фактический ход",
+    "kk": "Жылдамдық сұранысы мен нақты жүрісті салыстыру",
+    "en": "Requested vs actual speed"
+  },
+  "goal": {
+    "ru": "Показать двумя запусками, что под нагрузкой скорость ниже запрошенной, и предсказать фактические об/мин (±4).",
+    "kk": "Екі іске қосумен жүктемеде жылдамдық сұралғаннан төмен екенін көрсетіп, нақты айн/мин болжау (±4).",
+    "en": "Show with two runs that under load the speed falls below the request, and predict the actual rpm (±4)."
+  },
+  "summary": {
+    "ru": "Мотор не превысит свой момент: чем быстрее вал, тем меньше доступный момент, и под нагрузкой скорость проседает.",
+    "kk": "Мотор өз моментінен аспайды: білік неғұрлым жылдам болса, қолжетімді момент соғұрлым аз, жүктемеде жылдамдық төмендейді.",
+    "en": "The motor cannot exceed its torque: the faster the shaft, the less torque is left, so under load the speed sags."
+  },
+  "steps": [
+    {
+      "id": "sag",
+      "type": "theory",
+      "title": {
+        "ru": "Запрос — не обещание",
+        "kk": "Сұраныс — уәде емес",
+        "en": "A request is not a promise"
+      },
+      "body": {
+        "ru": "Регулятор хаба держит скорость, пока хватает момента. Доступный момент падает с ростом скорости: τ = τ₀ · (1 − ω/ω₀), τ₀ ≈ 0,18 Н·м, ω₀ ≈ 1050 °/с.\n\nПример: нагрузка 0,12 Н·м. Скорость, при которой момента хватает впритык: 0,18 · (1 − ω/1050) = 0,12 → ω ≈ 350 °/с ≈ 58 об/мин, хотя просили 800 °/с.\n\nПоэтому сравнивай `motor.velocity` с запросом.",
+        "kk": "Хаб реттегіші момент жеткенше жылдамдықты ұстайды. Қолжетімді момент жылдамдық өскен сайын азаяды: τ = τ₀ · (1 − ω/ω₀), τ₀ ≈ 0,18 Н·м, ω₀ ≈ 1050 °/с.\n\nМысал: жүктеме 0,12 Н·м. Момент әрең жететін жылдамдық: 0,18 · (1 − ω/1050) = 0,12 → ω ≈ 350 °/с ≈ 58 айн/мин, бірақ 800 °/с сұралған.\n\nСондықтан `motor.velocity`-ді сұраныспен салыстыр.",
+        "en": "The hub’s controller keeps the speed while it has torque. Available torque falls with speed: τ = τ₀ · (1 − ω/ω₀), τ₀ ≈ 0.18 N·m, ω₀ ≈ 1050 °/s.\n\nExample: load 0.12 N·m. The speed where torque just suffices: 0.18 · (1 − ω/1050) = 0.12 → ω ≈ 350 °/s ≈ 58 rpm, though 800 °/s was asked.\n\nSo compare `motor.velocity` with the request."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "load",
+      "mode": "experiment",
+      "title": {
+        "ru": "Нагрузка на валу",
+        "kk": "Біліктегі жүктеме",
+        "en": "Load on the shaft"
+      },
+      "task": {
+        "ru": "Запроси 800 °/с. Сделай два запуска с разной нагрузкой и сравни фактическую скорость на экране.",
+        "kk": "800 °/с сұра. Әртүрлі жүктемемен екі рет іске қос және экрандағы нақты жылдамдықты салыстыр.",
+        "en": "Request 800 °/s. Do two runs with different loads and compare the actual speed on the screen."
+      },
+      "scene": {
+        "kind": "stand",
+        "duration": 4
+      },
+      "controls": [
+        {
+          "key": "load",
+          "kind": "select",
+          "label": {
+            "ru": "Нагрузка",
+            "kk": "Жүктеме",
+            "en": "Load"
+          },
+          "options": [
+            {
+              "value": 0,
+              "label": {
+                "ru": "0 Н·м",
+                "kk": "0 Н·м",
+                "en": "0 N·m"
+              }
+            },
+            {
+              "value": 0.06,
+              "label": {
+                "ru": "0,06 Н·м",
+                "kk": "0,06 Н·м",
+                "en": "0.06 N·m"
+              }
+            },
+            {
+              "value": 0.12,
+              "label": {
+                "ru": "0,12 Н·м",
+                "kk": "0,12 Н·м",
+                "en": "0.12 N·m"
+              }
+            }
+          ],
+          "unit": "Nm"
+        }
+      ],
+      "start": {
+        "load": 0
+      },
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 800)\n    await runloop.sleep_ms(3000)\n    light_matrix.write(str(motor.velocity(port.A)))\n    motor.stop(port.A)\n\nrunloop.run(main())\n"
+      },
+      "checks": [
+        {
+          "type": "compare",
+          "key": "load",
+          "metric": "speedAct",
+          "expect": "down"
+        },
+        {
+          "type": "runs",
+          "key": "load",
+          "min": 2
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сначала без нагрузки.",
+          "kk": "Алдымен жүктемесіз.",
+          "en": "First without load."
+        },
+        {
+          "ru": "Потом добавь нагрузку и запусти снова, программу не меняй.",
+          "kk": "Сосын жүктеме қосып, қайта іске қос, бағдарламаны өзгертпе.",
+          "en": "Then add load and run again without changing the program."
+        },
+        {
+          "ru": "Сравни строки «Фактическая скорость».",
+          "kk": "«Нақты жылдамдық» жолдарын салыстыр.",
+          "en": "Compare the “Actual speed” rows."
+        }
+      ],
+      "reference": {
+        "config": {
+          "load": 0.06,
+          "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 800)\n    await runloop.sleep_ms(3000)\n    light_matrix.write(str(motor.velocity(port.A)))\n    motor.stop(port.A)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "load": 0,
+            "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 800)\n    await runloop.sleep_ms(3000)\n    light_matrix.write(str(motor.velocity(port.A)))\n    motor.stop(port.A)\n\nrunloop.run(main())\n"
+          },
+          {
+            "load": 0.06,
+            "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 800)\n    await runloop.sleep_ms(3000)\n    light_matrix.write(str(motor.velocity(port.A)))\n    motor.stop(port.A)\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "load": 0,
+          "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 800)\n    await runloop.sleep_ms(3000)\n    light_matrix.write(str(motor.velocity(port.A)))\n    motor.stop(port.A)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "load": 0,
+            "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 800)\n    await runloop.sleep_ms(3000)\n    light_matrix.write(str(motor.velocity(port.A)))\n    motor.stop(port.A)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Один запуск — не с чем сравнить.",
+          "kk": "Бір іске қосу — салыстыратын ештеңе жоқ.",
+          "en": "One run — nothing to compare."
+        }
+      },
+      "skill": "control",
+      "predict": {
+        "label": {
+          "ru": "Фактическая скорость без нагрузки",
+          "kk": "Жүктемесіз нақты жылдамдық",
+          "en": "Actual speed without load"
+        },
+        "compare": "speedAct",
+        "unit": "deg/s"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "load-rpm",
+      "mode": "transfer",
+      "title": {
+        "ru": "Сколько на самом деле",
+        "kk": "Шын мәнінде қанша",
+        "en": "How much really"
+      },
+      "task": {
+        "ru": "Запрос 800 °/с. Найди фактические обороты в минуту под каждой нагрузкой.",
+        "kk": "Сұраныс 800 °/с. Әр жүктемедегі минуттағы нақты айналымды тап.",
+        "en": "Request 800 °/s. Find the actual rpm under each load."
+      },
+      "scene": {
+        "kind": "stand",
+        "duration": 4
+      },
+      "variants": [
+        {
+          "load": 0.06
+        },
+        {
+          "load": 0.12
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "0,06 Н·м",
+          "kk": "0,06 Н·м",
+          "en": "0.06 N·m"
+        },
+        {
+          "ru": "0,12 Н·м",
+          "kk": "0,12 Н·м",
+          "en": "0.12 N·m"
+        }
+      ],
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 800)\n    await runloop.sleep_ms(3000)\n    light_matrix.write(str(motor.velocity(port.A)))\n    motor.stop(port.A)\n\nrunloop.run(main())\n"
+      },
+      "answers": [
+        {
+          "key": "rpm",
+          "kind": "number",
+          "label": {
+            "ru": "Фактические об/мин",
+            "kk": "Нақты айн/мин",
+            "en": "Actual rpm"
+          },
+          "unit": ""
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "rpm",
+          "truth": "rpm",
+          "tol": 4
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Экран показывает °/с в конце разгона.",
+          "kk": "Экран үдеу соңындағы °/с-ты көрсетеді.",
+          "en": "The screen shows °/s after speeding up."
+        },
+        {
+          "ru": "Раздели на 6.",
+          "kk": "6-ға бөл.",
+          "en": "Divide by 6."
+        },
+        {
+          "ru": "Под большой нагрузкой — меньше 60 об/мин.",
+          "kk": "Үлкен жүктемеде — 60 айн/мин-тан аз.",
+          "en": "Under the big load — below 60 rpm."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 800)\n    await runloop.sleep_ms(3000)\n    light_matrix.write(str(motor.velocity(port.A)))\n    motor.stop(port.A)\n\nrunloop.run(main())\n"
+        },
+        "answers": {
+          "0:rpm": 112.3,
+          "1:rpm": 54.2
+        },
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 800)\n    await runloop.sleep_ms(3000)\n    light_matrix.write(str(motor.velocity(port.A)))\n    motor.stop(port.A)\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 800)\n    await runloop.sleep_ms(3000)\n    light_matrix.write(str(motor.velocity(port.A)))\n    motor.stop(port.A)\n\nrunloop.run(main())\n"
+        },
+        "answers": {
+          "0:rpm": 133,
+          "1:rpm": 133
+        },
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 800)\n    await runloop.sleep_ms(3000)\n    light_matrix.write(str(motor.velocity(port.A)))\n    motor.stop(port.A)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Записан запрос 800 / 6, а не факт.",
+          "kk": "Нақты емес, 800 / 6 сұранысы жазылған.",
+          "en": "The request 800 / 6 was written, not the fact."
+        }
+      },
+      "skill": "control"
+    }
+  ]
+}

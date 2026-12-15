@@ -1,0 +1,287 @@
+{
+  "id": "s8-08",
+  "track": "spike-lab-s8",
+  "unit": "spike-lab-s8-experiment",
+  "minutes": 13,
+  "practiceMinutes": 15,
+  "skills": [
+    "sensor-color",
+    "variables"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Скорректировать одну координату по линии",
+    "kk": "Бір координатаны сызық бойынша түзету",
+    "en": "Correct one coordinate on a line"
+  },
+  "goal": {
+    "ru": "После скользкого участка оценка x ошибается не больше чем на 15 мм.",
+    "kk": "Тайғақ учаскеден кейін x бағалауы 15 мм-ден артық қателеспейді.",
+    "en": "After a slippery section the x estimate is off by at most 15 mm."
+  },
+  "summary": {
+    "ru": "Метка в известном месте: x = x_метки − 60 (датчик впереди оси).",
+    "kk": "Белгілі жердегі белгі: x = x_белгі − 60 (датчик осьтен алда).",
+    "en": "A mark at a known place: x = x_mark − 60 (the sensor is ahead of the axle)."
+  },
+  "steps": [
+    {
+      "id": "mark",
+      "type": "theory",
+      "title": {
+        "ru": "Метка на полу",
+        "kk": "Едендегі белгі",
+        "en": "A mark on the floor"
+      },
+      "body": {
+        "ru": "Чёрная линия лежит на **x = 600 мм** от старта. Когда датчик цвета её видит, мы точно знаем, где робот.\n\nДатчик стоит на **60 мм впереди оси**: x_оси = 600 − 60 = 540.\n\nОшибка колёс до линии стирается; после линии — копится заново, но с нуля.",
+        "kk": "Қара сызық бастаудан **x = 600 мм** жерде. Түс датчигі оны көргенде, роботтың қайда екенін нақты білеміз.\n\nДатчик **осьтен 60 мм алда**: x_ось = 600 − 60 = 540.\n\nСызыққа дейінгі дөңгелек қатесі өшеді; сызықтан кейін — қайта жиналады, бірақ нөлден.",
+        "en": "A black line lies at **x = 600 mm** from the start. When the color sensor sees it we know exactly where the robot is.\n\nThe sensor is **60 mm ahead of the axle**: x_axle = 600 − 60 = 540.\n\nThe wheel error up to the line is wiped; after it, error builds again from zero."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "line",
+      "title": {
+        "ru": "Поправка по линии",
+        "kk": "Сызық бойынша түзету",
+        "en": "Correct on the line"
+      },
+      "task": {
+        "ru": "Колёса буксуют на участке 100–400 мм. Добавь в track() поправку x по линии на 600 мм.",
+        "kk": "Дөңгелектер 100–400 мм учаскеде бос айналады. track()-қа 600 мм-дегі сызық бойынша x түзетуін қос.",
+        "en": "The wheels slip at 100–400 mm. Add an x correction at the 600 mm line to track()."
+      },
+      "scene": {
+        "kind": "odo",
+        "duration": 8,
+        "slip": [
+          {
+            "x0": 100,
+            "x1": 400,
+            "k": 0.7
+          }
+        ],
+        "lines": [
+          600
+        ]
+      },
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def track():\n    global x, y, h\n    pl = 0\n    pr = 0\n    gp = 0\n    lost = False\n    seen = False\n    while True:\n        l = motor.relative_position(port.B)\n        r = motor.relative_position(port.C)\n        dl = (l - pl) * K\n        dr = (r - pr) * K\n        pl = l\n        pr = r\n        dhw = (dr - dl) / 112 * 180 / math.pi\n        h = h + dhw\n        ds = (dl + dr) / 2\n        x = x + ds * math.cos(h * math.pi / 180)\n        y = y + ds * math.sin(h * math.pi / 180)\n        await runloop.sleep_ms(20)\n\nasync def drive():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n    while x < 900:\n        await runloop.sleep_ms(10)\n    motor_pair.stop(motor_pair.PAIR_1)\n\nrunloop.run(drive(), track())\n"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "xErr",
+          "max": 15,
+          "fail": {
+            "ru": "Оценка x ошибается больше 15 мм.",
+            "kk": "x бағалауы 15 мм-ден көп қателеседі.",
+            "en": "The x estimate is off by more than 15 mm."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Проверяй color_sensor.reflection(port.A) < 30.",
+          "kk": "color_sensor.reflection(port.A) < 30 тексер.",
+          "en": "Check color_sensor.reflection(port.A) < 30."
+        },
+        {
+          "ru": "Задай x на линии.",
+          "kk": "Сызықта x орнат.",
+          "en": "Set x on the line."
+        },
+        {
+          "ru": "Не забудь 60 мм до датчика.",
+          "kk": "Датчикке дейінгі 60 мм-ді ұмытпа.",
+          "en": "Remember the 60 mm to the sensor."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def track():\n    global x, y, h\n    pl = 0\n    pr = 0\n    gp = 0\n    lost = False\n    seen = False\n    while True:\n        l = motor.relative_position(port.B)\n        r = motor.relative_position(port.C)\n        dl = (l - pl) * K\n        dr = (r - pr) * K\n        pl = l\n        pr = r\n        dhw = (dr - dl) / 112 * 180 / math.pi\n        h = h + dhw\n        ds = (dl + dr) / 2\n        x = x + ds * math.cos(h * math.pi / 180)\n        y = y + ds * math.sin(h * math.pi / 180)\n        if color_sensor.reflection(port.A) < 30 and not seen:\n            x = 540\n            seen = True\n        await runloop.sleep_ms(20)\n\nasync def drive():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n    while x < 900:\n        await runloop.sleep_ms(10)\n    motor_pair.stop(motor_pair.PAIR_1)\n\nrunloop.run(drive(), track())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def track():\n    global x, y, h\n    pl = 0\n    pr = 0\n    gp = 0\n    lost = False\n    seen = False\n    while True:\n        l = motor.relative_position(port.B)\n        r = motor.relative_position(port.C)\n        dl = (l - pl) * K\n        dr = (r - pr) * K\n        pl = l\n        pr = r\n        dhw = (dr - dl) / 112 * 180 / math.pi\n        h = h + dhw\n        ds = (dl + dr) / 2\n        x = x + ds * math.cos(h * math.pi / 180)\n        y = y + ds * math.sin(h * math.pi / 180)\n        if color_sensor.reflection(port.A) < 30 and not seen:\n            x = 540\n            seen = True\n        await runloop.sleep_ms(20)\n\nasync def drive():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n    while x < 900:\n        await runloop.sleep_ms(10)\n    motor_pair.stop(motor_pair.PAIR_1)\n\nrunloop.run(drive(), track())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def track():\n    global x, y, h\n    pl = 0\n    pr = 0\n    gp = 0\n    lost = False\n    seen = False\n    while True:\n        l = motor.relative_position(port.B)\n        r = motor.relative_position(port.C)\n        dl = (l - pl) * K\n        dr = (r - pr) * K\n        pl = l\n        pr = r\n        dhw = (dr - dl) / 112 * 180 / math.pi\n        h = h + dhw\n        ds = (dl + dr) / 2\n        x = x + ds * math.cos(h * math.pi / 180)\n        y = y + ds * math.sin(h * math.pi / 180)\n        if color_sensor.reflection(port.A) < 30 and not seen:\n            x = 600\n            seen = True\n        await runloop.sleep_ms(20)\n\nasync def drive():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n    while x < 900:\n        await runloop.sleep_ms(10)\n    motor_pair.stop(motor_pair.PAIR_1)\n\nrunloop.run(drive(), track())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def track():\n    global x, y, h\n    pl = 0\n    pr = 0\n    gp = 0\n    lost = False\n    seen = False\n    while True:\n        l = motor.relative_position(port.B)\n        r = motor.relative_position(port.C)\n        dl = (l - pl) * K\n        dr = (r - pr) * K\n        pl = l\n        pr = r\n        dhw = (dr - dl) / 112 * 180 / math.pi\n        h = h + dhw\n        ds = (dl + dr) / 2\n        x = x + ds * math.cos(h * math.pi / 180)\n        y = y + ds * math.sin(h * math.pi / 180)\n        if color_sensor.reflection(port.A) < 30 and not seen:\n            x = 600\n            seen = True\n        await runloop.sleep_ms(20)\n\nasync def drive():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n    while x < 900:\n        await runloop.sleep_ms(10)\n    motor_pair.stop(motor_pair.PAIR_1)\n\nrunloop.run(drive(), track())\n"
+          }
+        ],
+        "why": {
+          "ru": "x = 600 — это место датчика, а не оси.",
+          "kk": "x = 600 — осьтің емес, датчиктің орны.",
+          "en": "x = 600 is where the sensor is, not the axle."
+        }
+      },
+      "skill": "sensor-color",
+      "predict": {
+        "label": {
+          "ru": "Ошибка оценки после буксования без поправки",
+          "kk": "Түзетусіз тайғанаудан кейінгі баға қатесі",
+          "en": "Estimate error after slipping, without a fix"
+        },
+        "compare": "estErr",
+        "unit": "mm"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "line2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Разный лёд",
+        "kk": "Әртүрлі мұз",
+        "en": "Different ice"
+      },
+      "task": {
+        "ru": "Поправка должна работать при любом льде до линии.",
+        "kk": "Түзету сызыққа дейінгі кез келген мұзда жұмыс істеуі керек.",
+        "en": "The correction must work whatever ice comes before the line."
+      },
+      "scene": {
+        "kind": "odo",
+        "duration": 8,
+        "lines": [
+          600
+        ]
+      },
+      "variants": [
+        {
+          "slip": [
+            {
+              "x0": 100,
+              "x1": 400,
+              "k": 0.85
+            }
+          ]
+        },
+        {
+          "slip": [
+            {
+              "x0": 50,
+              "x1": 500,
+              "k": 0.6
+            }
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Немного льда",
+          "kk": "Аздап мұз",
+          "en": "A little ice"
+        },
+        {
+          "ru": "Много льда",
+          "kk": "Көп мұз",
+          "en": "Lots of ice"
+        }
+      ],
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def track():\n    global x, y, h\n    pl = 0\n    pr = 0\n    gp = 0\n    lost = False\n    seen = False\n    while True:\n        l = motor.relative_position(port.B)\n        r = motor.relative_position(port.C)\n        dl = (l - pl) * K\n        dr = (r - pr) * K\n        pl = l\n        pr = r\n        dhw = (dr - dl) / 112 * 180 / math.pi\n        h = h + dhw\n        ds = (dl + dr) / 2\n        x = x + ds * math.cos(h * math.pi / 180)\n        y = y + ds * math.sin(h * math.pi / 180)\n        await runloop.sleep_ms(20)\n\nasync def drive():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n    while x < 900:\n        await runloop.sleep_ms(10)\n    motor_pair.stop(motor_pair.PAIR_1)\n\nrunloop.run(drive(), track())\n"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "xErr",
+          "max": 15
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Поправка стирает всю ошибку до линии.",
+          "kk": "Түзету сызыққа дейінгі бүкіл қатені өшіреді.",
+          "en": "The correction wipes all error before the line."
+        },
+        {
+          "ru": "x = 540 на линии.",
+          "kk": "Сызықта x = 540.",
+          "en": "x = 540 on the line."
+        },
+        {
+          "ru": "Только один раз.",
+          "kk": "Тек бір рет.",
+          "en": "Only once."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def track():\n    global x, y, h\n    pl = 0\n    pr = 0\n    gp = 0\n    lost = False\n    seen = False\n    while True:\n        l = motor.relative_position(port.B)\n        r = motor.relative_position(port.C)\n        dl = (l - pl) * K\n        dr = (r - pr) * K\n        pl = l\n        pr = r\n        dhw = (dr - dl) / 112 * 180 / math.pi\n        h = h + dhw\n        ds = (dl + dr) / 2\n        x = x + ds * math.cos(h * math.pi / 180)\n        y = y + ds * math.sin(h * math.pi / 180)\n        if color_sensor.reflection(port.A) < 30 and not seen:\n            x = 540\n            seen = True\n        await runloop.sleep_ms(20)\n\nasync def drive():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n    while x < 900:\n        await runloop.sleep_ms(10)\n    motor_pair.stop(motor_pair.PAIR_1)\n\nrunloop.run(drive(), track())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def track():\n    global x, y, h\n    pl = 0\n    pr = 0\n    gp = 0\n    lost = False\n    seen = False\n    while True:\n        l = motor.relative_position(port.B)\n        r = motor.relative_position(port.C)\n        dl = (l - pl) * K\n        dr = (r - pr) * K\n        pl = l\n        pr = r\n        dhw = (dr - dl) / 112 * 180 / math.pi\n        h = h + dhw\n        ds = (dl + dr) / 2\n        x = x + ds * math.cos(h * math.pi / 180)\n        y = y + ds * math.sin(h * math.pi / 180)\n        if color_sensor.reflection(port.A) < 30 and not seen:\n            x = 540\n            seen = True\n        await runloop.sleep_ms(20)\n\nasync def drive():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n    while x < 900:\n        await runloop.sleep_ms(10)\n    motor_pair.stop(motor_pair.PAIR_1)\n\nrunloop.run(drive(), track())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def track():\n    global x, y, h\n    pl = 0\n    pr = 0\n    gp = 0\n    lost = False\n    seen = False\n    while True:\n        l = motor.relative_position(port.B)\n        r = motor.relative_position(port.C)\n        dl = (l - pl) * K\n        dr = (r - pr) * K\n        pl = l\n        pr = r\n        dhw = (dr - dl) / 112 * 180 / math.pi\n        h = h + dhw\n        ds = (dl + dr) / 2\n        x = x + ds * math.cos(h * math.pi / 180)\n        y = y + ds * math.sin(h * math.pi / 180)\n        await runloop.sleep_ms(20)\n\nasync def drive():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n    while x < 900:\n        await runloop.sleep_ms(10)\n    motor_pair.stop(motor_pair.PAIR_1)\n\nrunloop.run(drive(), track())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix, motion_sensor\nimport motor\nimport motor_pair\nimport color_sensor\nimport distance_sensor\nimport runloop\nimport math\n\nx = 0\ny = 0\nh = 0\nK = 175.93 / 360\n\nasync def track():\n    global x, y, h\n    pl = 0\n    pr = 0\n    gp = 0\n    lost = False\n    seen = False\n    while True:\n        l = motor.relative_position(port.B)\n        r = motor.relative_position(port.C)\n        dl = (l - pl) * K\n        dr = (r - pr) * K\n        pl = l\n        pr = r\n        dhw = (dr - dl) / 112 * 180 / math.pi\n        h = h + dhw\n        ds = (dl + dr) / 2\n        x = x + ds * math.cos(h * math.pi / 180)\n        y = y + ds * math.sin(h * math.pi / 180)\n        await runloop.sleep_ms(20)\n\nasync def drive():\n    motor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n    motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n    while x < 900:\n        await runloop.sleep_ms(10)\n    motor_pair.stop(motor_pair.PAIR_1)\n\nrunloop.run(drive(), track())\n"
+          }
+        ],
+        "why": {
+          "ru": "Без поправки ошибка льда остаётся.",
+          "kk": "Түзетусіз мұз қатесі қалады.",
+          "en": "Without correction the ice error stays."
+        }
+      },
+      "skill": "variables"
+    },
+    {
+      "id": "mini-test",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Мини-тест: датчик впереди оси на 60 мм увидел линию на 600. Курс 0°. x оси?",
+        "kk": "Шағын тест: осьтен 60 мм алдағы датчик 600-дегі сызықты көрді. Бағыт 0°. Ось x?",
+        "en": "Mini-test: a sensor 60 mm ahead sees the line at 600. Heading 0°. Axle x?"
+      },
+      "options": [
+        {
+          "ru": "540",
+          "kk": "540",
+          "en": "540"
+        },
+        {
+          "ru": "600",
+          "kk": "600",
+          "en": "600"
+        },
+        {
+          "ru": "660",
+          "kk": "660",
+          "en": "660"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Ось позади датчика: 600 − 60.",
+        "kk": "Ось датчиктен артта: 600 − 60.",
+        "en": "The axle is behind the sensor: 600 − 60."
+      },
+      "skill": "sensor-color"
+    }
+  ]
+}

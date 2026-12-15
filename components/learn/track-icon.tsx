@@ -1,9 +1,10 @@
-import { Blocks, Bot, Brain, Car, Code2, Cog, Compass, Cpu, Gauge, Hammer, Puzzle, Radar, Rocket, ScanEye, Smile, Trophy, Wifi, Zap } from 'lucide-react'
+import { Blocks, Bot, Brain, Building2, Car, ChartLine, Code2, Cog, Compass, Cpu, Drama, Factory, Flower2, Gauge, HandGrab, Hammer, Hash, Lightbulb, Mountain, Palette, Puzzle, Radar, Rocket, Rotate3d, Route, Scale, ScanEye, Smile, Trophy, Wifi, Workflow, Zap } from 'lucide-react'
 
 import { cn } from '@/lib/utils'
 
-// WeDo 2.0 tracks use Smile, Cog, ScanEye and Puzzle; the electronics tracks Zap, Cpu, Gauge, Car and Wifi.
-const ICONS = { Rocket, Hammer, Blocks, Radar, Compass, Code2, Cog, Trophy, Brain, Bot, Smile, ScanEye, Puzzle, Zap, Cpu, Gauge, Car, Wifi }
+// WeDo 2.0 tracks use Smile, Cog, ScanEye and Puzzle; the electronics tracks Zap, Cpu, Gauge, Car and Wifi;
+// the SPIKE and WeDo lab modules ChartLine … Lightbulb.
+const ICONS = { Rocket, Hammer, Blocks, Radar, Compass, Code2, Cog, Trophy, Brain, Bot, Smile, ScanEye, Puzzle, Zap, Cpu, Gauge, Car, Wifi, ChartLine, Rotate3d, Mountain, Palette, HandGrab, Route, Workflow, Factory, Drama, Hash, Scale, Flower2, Building2, Lightbulb }
 
 /** The track's icon on its colour (course.json: icon, color). */
 export function TrackIcon({ icon, color, className }: { icon: string; color: string; className?: string }) {

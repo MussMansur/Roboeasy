@@ -1,0 +1,246 @@
+{
+  "id": "wedo-w4-11",
+  "track": "wedo-lab-w4",
+  "unit": "wedo-lab-w4-apply",
+  "minutes": 6,
+  "practiceMinutes": 12,
+  "skills": [
+    "strategy"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Выбрать механизм по результату опыта",
+    "kk": "Тәжірибе нәтижесі бойынша механизм таңдау",
+    "en": "Choose a mechanism from the results"
+  },
+  "goal": {
+    "ru": "Выбрать клюв, который удержит и мелкое, и крупное семечко.",
+    "kk": "Ұсақ дәнді де, ірі дәнді де ұстайтын тұмсықты таңдау.",
+    "en": "Choose a beak that holds both a small and a big seed."
+  },
+  "summary": {
+    "ru": "Решаем по результату: держит всё — пинцет.",
+    "kk": "Нәтиже бойынша шешеміз: бәрін ұстайды — қысқыш.",
+    "en": "Decide by results: it holds everything — the tweezers."
+  },
+  "steps": [
+    {
+      "id": "choose",
+      "type": "theory",
+      "title": {
+        "ru": "Решаем по опыту",
+        "kk": "Тәжірибе бойынша шешеміз",
+        "en": "Deciding by testing"
+      },
+      "body": {
+        "ru": "Инженер не угадывает — он **проверяет**.\n\nИспытай клюв на всех семечках. Выбери тот, что справился со всеми.",
+        "kk": "Инженер болжамайды — ол **тексереді**.\n\nТұмсықты барлық дәнде сына. Бәрін ұстағанын таңда.",
+        "en": "An engineer does not guess — they **test**.\n\nTry the beak on every seed. Pick the one that managed all."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "all-seeds",
+      "mode": "transfer",
+      "title": {
+        "ru": "Для всех семечек",
+        "kk": "Барлық дәнге",
+        "en": "For all seeds"
+      },
+      "task": {
+        "ru": "Выбери клюв, который удержит оба семечка.",
+        "kk": "Екі дәнді де ұстайтын тұмсықты таңда.",
+        "en": "Choose a beak that holds both seeds."
+      },
+      "scene": {
+        "kind": "garden",
+        "drive": "beak",
+        "program": true,
+        "beak": {
+          "seed": 4
+        },
+        "duration": 3
+      },
+      "variants": [
+        {
+          "beak": {
+            "seed": 4
+          }
+        },
+        {
+          "beak": {
+            "seed": 10
+          }
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "4 мм",
+          "kk": "4 мм",
+          "en": "4 mm"
+        },
+        {
+          "ru": "10 мм",
+          "kk": "10 мм",
+          "en": "10 mm"
+        }
+      ],
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_on_for\",\"seconds\":2}]",
+        "palette": [
+          "motor_on_for",
+          "motor_on",
+          "motor_off",
+          "motor_power",
+          "motor_direction",
+          "wait",
+          "wait_motion",
+          "repeat",
+          "sound",
+          "light",
+          "display"
+        ]
+      },
+      "controls": [
+        {
+          "key": "tool",
+          "kind": "select",
+          "label": {
+            "ru": "Клюв",
+            "kk": "Тұмсық",
+            "en": "Beak"
+          },
+          "options": [
+            {
+              "value": "tweezers",
+              "label": {
+                "ru": "пинцет",
+                "kk": "қысқыш",
+                "en": "tweezers"
+              }
+            },
+            {
+              "value": "scoop",
+              "label": {
+                "ru": "совок",
+                "kk": "қалақ",
+                "en": "scoop"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "tool": "scoop"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "held",
+          "eq": true,
+          "fail": {
+            "ru": "Одно семечко выпало.",
+            "kk": "Бір дән түсіп қалды.",
+            "en": "A seed dropped."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Совок быстрый, но…",
+          "kk": "Қалақ жылдам, бірақ…",
+          "en": "The scoop is fast, but…"
+        },
+        {
+          "ru": "…крупное выпадает.",
+          "kk": "…ірісі түседі.",
+          "en": "…the big one drops."
+        },
+        {
+          "ru": "Выбери пинцет.",
+          "kk": "Қысқышты таңда.",
+          "en": "Choose the tweezers."
+        }
+      ],
+      "reference": {
+        "config": {
+          "tool": "tweezers",
+          "program": "[{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_on_for\",\"seconds\":2}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "tool": "tweezers",
+            "program": "[{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_on_for\",\"seconds\":2}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "tool": "scoop",
+          "program": "[{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_on_for\",\"seconds\":2}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "tool": "scoop",
+            "program": "[{\"op\":\"motor_power\",\"power\":10},{\"op\":\"motor_on_for\",\"seconds\":2}]"
+          }
+        ],
+        "why": {
+          "ru": "Совок не держит семечко 10 мм.",
+          "kk": "Қалақ 10 мм дәнді ұстамайды.",
+          "en": "The scoop cannot hold a 10 mm seed."
+        }
+      },
+      "skill": "strategy",
+      "predict": {
+        "label": {
+          "ru": "Как сомкнётся клюв в конце?",
+          "kk": "Соңында тұмсық қалай жабылады?",
+          "en": "How far will the beak close at the end?"
+        },
+        "compare": "jawEnd",
+        "unit": "deg"
+      }
+    },
+    {
+      "id": "decide",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Как правильно выбрать механизм?",
+        "kk": "Механизмді қалай дұрыс таңдау керек?",
+        "en": "How do you choose a mechanism well?"
+      },
+      "options": [
+        {
+          "ru": "испытать на всех задачах",
+          "kk": "барлық тапсырмада сынау",
+          "en": "test it on every task"
+        },
+        {
+          "ru": "выбрать самый красивый",
+          "kk": "ең әдемісін таңдау",
+          "en": "pick the prettiest"
+        },
+        {
+          "ru": "выбрать самый быстрый",
+          "kk": "ең жылдамын таңдау",
+          "en": "pick the fastest"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Механизм должен работать во всех случаях.",
+        "kk": "Механизм барлық жағдайда жұмыс істеуі керек.",
+        "en": "The mechanism must work in every case."
+      },
+      "skill": "strategy"
+    }
+  ]
+}

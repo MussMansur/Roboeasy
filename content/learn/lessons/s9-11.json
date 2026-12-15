@@ -1,0 +1,282 @@
+{
+  "id": "s9-11",
+  "track": "spike-lab-s9",
+  "unit": "spike-lab-s9-apply",
+  "minutes": 13,
+  "practiceMinutes": 15,
+  "skills": [
+    "python",
+    "conditions"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Написать тесты на границы",
+    "kk": "Шекараларға тест жазу",
+    "en": "Write boundary tests"
+  },
+  "goal": {
+    "ru": "Четыре assert на границах проходят, decide исправлена, робот останавливается вовремя.",
+    "kk": "Шекаралардағы төрт assert өтеді, decide түзетілді, робот уақытында тоқтайды.",
+    "en": "Four boundary asserts pass, decide is fixed, the robot stops on time."
+  },
+  "summary": {
+    "ru": "Проверяем ровно 200, 201, 0 и −1: ошибки прячутся на границах.",
+    "kk": "Дәл 200, 201, 0 және −1 тексереміз: қателер шекараларда жасырынады.",
+    "en": "Test exactly 200, 201, 0 and −1: bugs hide at the edges."
+  },
+  "steps": [
+    {
+      "id": "tests",
+      "type": "theory",
+      "title": {
+        "ru": "Тесты",
+        "kk": "Тесттер",
+        "en": "Tests"
+      },
+      "body": {
+        "ru": "Правило: «стоп, если 0 ≤ d ≤ 200». Ошибиться легко: `<` вместо `<=`.\n\n`assert decide(200) == \"STOP\"` — если неверно, программа остановится с ошибкой и покажет строку.\n\nГраничные значения: **200** (на границе), **201** (сразу за), **0**, **−1** (сбой).",
+        "kk": "Ереже: «0 ≤ d ≤ 200 болса тоқта». Қателесу оңай: `<=` орнына `<`.\n\n`assert decide(200) == \"STOP\"` — дұрыс болмаса, бағдарлама қатемен тоқтап, жолды көрсетеді.\n\nШекаралық мәндер: **200** (шекарада), **201** (бірден кейін), **0**, **−1** (ақау).",
+        "en": "The rule: “stop if 0 ≤ d ≤ 200”. It is easy to slip: `<` instead of `<=`.\n\n`assert decide(200) == \"STOP\"` — if false, the program halts with an error and shows the line.\n\nBoundary values: **200** (on the edge), **201** (just past), **0**, **−1** (a glitch)."
+      }
+    },
+    {
+      "id": "predict",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Прогноз: decide с d < 200. Какой assert упадёт?",
+        "kk": "Болжам: d < 200 бар decide. Қай assert құлайды?",
+        "en": "Prediction: decide with d < 200. Which assert fails?"
+      },
+      "options": [
+        {
+          "ru": "decide(200) == \"STOP\"",
+          "kk": "decide(200) == \"STOP\"",
+          "en": "decide(200) == \"STOP\""
+        },
+        {
+          "ru": "decide(201) == \"GO\"",
+          "kk": "decide(201) == \"GO\"",
+          "en": "decide(201) == \"GO\""
+        },
+        {
+          "ru": "decide(0) == \"STOP\"",
+          "kk": "decide(0) == \"STOP\"",
+          "en": "decide(0) == \"STOP\""
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "200 < 200 — ложь.",
+        "kk": "200 < 200 — жалған.",
+        "en": "200 < 200 is false."
+      },
+      "skill": "conditions"
+    },
+    {
+      "type": "lab",
+      "id": "asserts",
+      "title": {
+        "ru": "Красный тест",
+        "kk": "Қызыл тест",
+        "en": "A red test"
+      },
+      "task": {
+        "ru": "Тест на 200 падает. Исправь decide, не удаляя тесты.",
+        "kk": "200-дегі тест құлайды. Тесттерді өшірмей decide-ті түзет.",
+        "en": "The test at 200 fails. Fix decide without deleting the tests."
+      },
+      "scene": {
+        "kind": "tasks",
+        "obstacle": {
+          "x": 900
+        },
+        "duration": 7
+      },
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport motor_pair\nimport distance_sensor\nimport runloop\nimport time\n\nmotor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n\ndef read():\n    return distance_sensor.distance(port.D)\n\ndef decide(d):\n    if d >= 0 and d < 200:\n        return \"STOP\"\n    return \"GO\"\n\nstopped = False\n\ndef act(cmd):\n    global stopped\n    if cmd == \"STOP\":\n        stopped = True\n    if stopped:\n        motor_pair.stop(motor_pair.PAIR_1)\n    else:\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n\n# тесты на границах\nassert decide(200) == \"STOP\"\nassert decide(201) == \"GO\"\nassert decide(0) == \"STOP\"\nassert decide(-1) == \"GO\"\n\nasync def main():\n    while True:\n        act(decide(read()))\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+      },
+      "checks": [
+        {
+          "type": "noError"
+        },
+        {
+          "type": "metric",
+          "metric": "asserts",
+          "min": 4,
+          "fail": {
+            "ru": "Тестов на границах меньше четырёх.",
+            "kk": "Шекаралардағы тесттер төрттен аз.",
+            "en": "Fewer than four boundary tests."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "stopDelay",
+          "min": 0,
+          "max": 60
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Смотри, какая строка упала.",
+          "kk": "Қай жол құлағанын қара.",
+          "en": "See which line failed."
+        },
+        {
+          "ru": "Граница включена.",
+          "kk": "Шекара қосылған.",
+          "en": "The edge is included."
+        },
+        {
+          "ru": "d <= 200.",
+          "kk": "d <= 200.",
+          "en": "d <= 200."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor_pair\nimport distance_sensor\nimport runloop\nimport time\n\nmotor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n\ndef read():\n    return distance_sensor.distance(port.D)\n\ndef decide(d):\n    if d >= 0 and d <= 200:\n        return \"STOP\"\n    return \"GO\"\n\nstopped = False\n\ndef act(cmd):\n    global stopped\n    if cmd == \"STOP\":\n        stopped = True\n    if stopped:\n        motor_pair.stop(motor_pair.PAIR_1)\n    else:\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n\n# тесты на границах\nassert decide(200) == \"STOP\"\nassert decide(201) == \"GO\"\nassert decide(0) == \"STOP\"\nassert decide(-1) == \"GO\"\n\nasync def main():\n    while True:\n        act(decide(read()))\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor_pair\nimport distance_sensor\nimport runloop\nimport time\n\nmotor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n\ndef read():\n    return distance_sensor.distance(port.D)\n\ndef decide(d):\n    if d >= 0 and d <= 200:\n        return \"STOP\"\n    return \"GO\"\n\nstopped = False\n\ndef act(cmd):\n    global stopped\n    if cmd == \"STOP\":\n        stopped = True\n    if stopped:\n        motor_pair.stop(motor_pair.PAIR_1)\n    else:\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n\n# тесты на границах\nassert decide(200) == \"STOP\"\nassert decide(201) == \"GO\"\nassert decide(0) == \"STOP\"\nassert decide(-1) == \"GO\"\n\nasync def main():\n    while True:\n        act(decide(read()))\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor_pair\nimport distance_sensor\nimport runloop\nimport time\n\nmotor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n\ndef read():\n    return distance_sensor.distance(port.D)\n\ndef decide(d):\n    if d >= 0 and d < 200:\n        return \"STOP\"\n    return \"GO\"\n\nstopped = False\n\ndef act(cmd):\n    global stopped\n    if cmd == \"STOP\":\n        stopped = True\n    if stopped:\n        motor_pair.stop(motor_pair.PAIR_1)\n    else:\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n\nasync def main():\n    while True:\n        act(decide(read()))\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor_pair\nimport distance_sensor\nimport runloop\nimport time\n\nmotor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n\ndef read():\n    return distance_sensor.distance(port.D)\n\ndef decide(d):\n    if d >= 0 and d < 200:\n        return \"STOP\"\n    return \"GO\"\n\nstopped = False\n\ndef act(cmd):\n    global stopped\n    if cmd == \"STOP\":\n        stopped = True\n    if stopped:\n        motor_pair.stop(motor_pair.PAIR_1)\n    else:\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n\nasync def main():\n    while True:\n        act(decide(read()))\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Тесты удалены — ошибка осталась незамеченной.",
+          "kk": "Тесттер өшірілді — қате байқалмай қалды.",
+          "en": "The tests were deleted — the bug went unnoticed."
+        }
+      },
+      "skill": "conditions"
+    },
+    {
+      "type": "lab",
+      "id": "asserts2",
+      "mode": "transfer",
+      "title": {
+        "ru": "С тестами в бой",
+        "kk": "Тесттермен жұмысқа",
+        "en": "Tests on duty"
+      },
+      "task": {
+        "ru": "Та же программа с тестами — на двух трассах.",
+        "kk": "Тесттері бар сол бағдарлама — екі трассада.",
+        "en": "The same tested program on two tracks."
+      },
+      "scene": {
+        "kind": "tasks",
+        "obstacle": {
+          "x": 900
+        },
+        "duration": 7
+      },
+      "variants": [
+        {
+          "obstacle": {
+            "x": 700
+          }
+        },
+        {
+          "obstacle": {
+            "x": 800,
+            "t": 3
+          }
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Трасса 1",
+          "kk": "1-трасса",
+          "en": "Track 1"
+        },
+        {
+          "ru": "Трасса 2",
+          "kk": "2-трасса",
+          "en": "Track 2"
+        }
+      ],
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport motor_pair\nimport distance_sensor\nimport runloop\nimport time\n\nmotor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n\ndef read():\n    return distance_sensor.distance(port.D)\n\ndef decide(d):\n    if d >= 0 and d < 200:\n        return \"STOP\"\n    return \"GO\"\n\nstopped = False\n\ndef act(cmd):\n    global stopped\n    if cmd == \"STOP\":\n        stopped = True\n    if stopped:\n        motor_pair.stop(motor_pair.PAIR_1)\n    else:\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n\n# тесты на границах\nassert decide(200) == \"STOP\"\nassert decide(201) == \"GO\"\nassert decide(0) == \"STOP\"\nassert decide(-1) == \"GO\"\n\nasync def main():\n    while True:\n        act(decide(read()))\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+      },
+      "checks": [
+        {
+          "type": "noError"
+        },
+        {
+          "type": "metric",
+          "metric": "asserts",
+          "min": 4
+        },
+        {
+          "type": "metric",
+          "metric": "stopDelay",
+          "min": 0,
+          "max": 60
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Тесты проверяют логику до езды.",
+          "kk": "Тесттер логиканы жүруге дейін тексереді.",
+          "en": "Tests check the logic before driving."
+        },
+        {
+          "ru": "Исправь <.",
+          "kk": "<-ті түзет.",
+          "en": "Fix the <."
+        },
+        {
+          "ru": "Проверь обе.",
+          "kk": "Екеуін де тексер.",
+          "en": "Check both."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor_pair\nimport distance_sensor\nimport runloop\nimport time\n\nmotor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n\ndef read():\n    return distance_sensor.distance(port.D)\n\ndef decide(d):\n    if d >= 0 and d <= 200:\n        return \"STOP\"\n    return \"GO\"\n\nstopped = False\n\ndef act(cmd):\n    global stopped\n    if cmd == \"STOP\":\n        stopped = True\n    if stopped:\n        motor_pair.stop(motor_pair.PAIR_1)\n    else:\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n\n# тесты на границах\nassert decide(200) == \"STOP\"\nassert decide(201) == \"GO\"\nassert decide(0) == \"STOP\"\nassert decide(-1) == \"GO\"\n\nasync def main():\n    while True:\n        act(decide(read()))\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor_pair\nimport distance_sensor\nimport runloop\nimport time\n\nmotor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n\ndef read():\n    return distance_sensor.distance(port.D)\n\ndef decide(d):\n    if d >= 0 and d <= 200:\n        return \"STOP\"\n    return \"GO\"\n\nstopped = False\n\ndef act(cmd):\n    global stopped\n    if cmd == \"STOP\":\n        stopped = True\n    if stopped:\n        motor_pair.stop(motor_pair.PAIR_1)\n    else:\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n\n# тесты на границах\nassert decide(200) == \"STOP\"\nassert decide(201) == \"GO\"\nassert decide(0) == \"STOP\"\nassert decide(-1) == \"GO\"\n\nasync def main():\n    while True:\n        act(decide(read()))\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor_pair\nimport distance_sensor\nimport runloop\nimport time\n\nmotor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n\ndef read():\n    return distance_sensor.distance(port.D)\n\ndef decide(d):\n    if d >= 0 and d < 200:\n        return \"STOP\"\n    return \"GO\"\n\nstopped = False\n\ndef act(cmd):\n    global stopped\n    if cmd == \"STOP\":\n        stopped = True\n    if stopped:\n        motor_pair.stop(motor_pair.PAIR_1)\n    else:\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n\n# тесты на границах\nassert decide(200) == \"STOP\"\nassert decide(201) == \"GO\"\nassert decide(0) == \"STOP\"\nassert decide(-1) == \"GO\"\n\nasync def main():\n    while True:\n        act(decide(read()))\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor_pair\nimport distance_sensor\nimport runloop\nimport time\n\nmotor_pair.pair(motor_pair.PAIR_1, port.B, port.C)\n\ndef read():\n    return distance_sensor.distance(port.D)\n\ndef decide(d):\n    if d >= 0 and d < 200:\n        return \"STOP\"\n    return \"GO\"\n\nstopped = False\n\ndef act(cmd):\n    global stopped\n    if cmd == \"STOP\":\n        stopped = True\n    if stopped:\n        motor_pair.stop(motor_pair.PAIR_1)\n    else:\n        motor_pair.move(motor_pair.PAIR_1, 0, velocity=300)\n\n# тесты на границах\nassert decide(200) == \"STOP\"\nassert decide(201) == \"GO\"\nassert decide(0) == \"STOP\"\nassert decide(-1) == \"GO\"\n\nasync def main():\n    while True:\n        act(decide(read()))\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Тест на 200 падает.",
+          "kk": "200-дегі тест құлайды.",
+          "en": "The test at 200 fails."
+        }
+      },
+      "skill": "python"
+    }
+  ]
+}

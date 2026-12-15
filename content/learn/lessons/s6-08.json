@@ -1,0 +1,407 @@
+{
+  "id": "s6-08",
+  "track": "spike-lab-s6",
+  "unit": "spike-lab-s6-experiment",
+  "minutes": 12,
+  "practiceMinutes": 15,
+  "skills": [
+    "sensor-distance",
+    "strategy"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Нарисовать полярную диаграмму",
+    "kk": "Полярлық диаграмма салу",
+    "en": "Draw a polar chart"
+  },
+  "goal": {
+    "ru": "По точкам полярной диаграммы найти самый свободный сектор в двух сценах.",
+    "kk": "Полярлық диаграмма нүктелері бойынша екі сахнада ең бос секторды табу.",
+    "en": "From a polar chart’s points find the freest sector in two scenes."
+  },
+  "summary": {
+    "ru": "Точка на угле a и радиусе d — это «препятствие там». Пустые лучи (−1 или далеко) — свободный путь.",
+    "kk": "a бұрышындағы және d радиусындағы нүкте — «кедергі сонда». Бос сәулелер (−1 немесе алыс) — бос жол.",
+    "en": "A point at angle a, radius d means “obstacle there”. Empty rays (−1 or far) are a free way."
+  },
+  "steps": [
+    {
+      "id": "polar",
+      "type": "theory",
+      "title": {
+        "ru": "Карта вокруг",
+        "kk": "Айналадағы карта",
+        "en": "A map around"
+      },
+      "body": {
+        "ru": "Полярная диаграмма: каждая пара (a, d) — точка на расстоянии d в направлении a.\n\nКоордината точки: **x = d·sin a, y = d·cos a**.\n\nПример: (30°, 400 мм) → x = 200 мм, y = 346 мм.\n\nСектора: слева (−90…−30°), впереди (−30…30°), справа (30…90°). Свободный сектор — где подряд идут лучи без близких точек.",
+        "kk": "Полярлық диаграмма: әр (a, d) жұбы — a бағытында d қашықтықтағы нүкте.\n\nНүкте координатасы: **x = d·sin a, y = d·cos a**.\n\nМысал: (30°, 400 мм) → x = 200 мм, y = 346 мм.\n\nСекторлар: сол жақта (−90…−30°), алдында (−30…30°), оң жақта (30…90°). Бос сектор — жақын нүктелерсіз сәулелер қатар келетін жер.",
+        "en": "A polar chart: each pair (a, d) is a point at distance d in direction a.\n\nThe point is at **x = d·sin a, y = d·cos a**.\n\nExample: (30°, 400 mm) → x = 200 mm, y = 346 mm.\n\nSectors: left (−90…−30°), ahead (−30…30°), right (30…90°). A free sector has rays in a row with no near points."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "sector",
+      "mode": "experiment",
+      "title": {
+        "ru": "Свободный сектор",
+        "kk": "Бос сектор",
+        "en": "The free sector"
+      },
+      "task": {
+        "ru": "Запусти обзор и по диаграмме выбери сектор с самым широким свободным проходом.",
+        "kk": "Шолуды іске қосып, диаграмма бойынша ең кең бос өткелі бар секторды таңда.",
+        "en": "Run the scan and pick from the chart the sector with the widest free gap."
+      },
+      "scene": {
+        "kind": "sonar",
+        "fence": {
+          "d": 500,
+          "back": 1200,
+          "openings": [
+            {
+              "a": -40,
+              "w": 320,
+              "label": "A"
+            },
+            {
+              "a": 0,
+              "w": 170,
+              "label": "B",
+              "back": 1900
+            },
+            {
+              "a": 40,
+              "w": 240,
+              "label": "C"
+            }
+          ]
+        },
+        "auto": {
+          "from": -90,
+          "to": 90,
+          "step": 5,
+          "speed": 120
+        },
+        "duration": 20
+      },
+      "answers": [
+        {
+          "key": "sector",
+          "kind": "choice",
+          "label": {
+            "ru": "Сектор",
+            "kk": "Сектор",
+            "en": "Sector"
+          },
+          "options": [
+            {
+              "value": "left",
+              "label": {
+                "ru": "слева",
+                "kk": "сол жақта",
+                "en": "left"
+              }
+            },
+            {
+              "value": "middle",
+              "label": {
+                "ru": "впереди",
+                "kk": "алдында",
+                "en": "ahead"
+              }
+            },
+            {
+              "value": "right",
+              "label": {
+                "ru": "справа",
+                "kk": "оң жақта",
+                "en": "right"
+              }
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "sector",
+          "truth": "freeSector"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Близкие точки — стена на 50 см.",
+          "kk": "Жақын нүктелер — 50 см-дегі қабырға.",
+          "en": "Near points are the wall at 50 cm."
+        },
+        {
+          "ru": "Ищи подряд идущие далёкие точки.",
+          "kk": "Қатар келетін алыс нүктелерді ізде.",
+          "en": "Look for far points in a row."
+        },
+        {
+          "ru": "Одна далёкая точка — ещё не проход.",
+          "kk": "Бір алыс нүкте — әлі өткел емес.",
+          "en": "One far point is not a gap yet."
+        }
+      ],
+      "reference": {
+        "config": {},
+        "answers": {
+          "0:sector": "left"
+        },
+        "history": [
+          {}
+        ]
+      },
+      "wrong": {
+        "config": {},
+        "answers": {
+          "0:sector": "middle"
+        },
+        "history": [
+          {}
+        ],
+        "why": {
+          "ru": "Выбран сектор с одним самым дальним лучом.",
+          "kk": "Бір ең алыс сәулесі бар сектор таңдалған.",
+          "en": "The sector with one farthest ray was picked."
+        }
+      },
+      "skill": "strategy"
+    },
+    {
+      "type": "lab",
+      "id": "sector2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Другие залы",
+        "kk": "Басқа залдар",
+        "en": "Other halls"
+      },
+      "task": {
+        "ru": "Тот же вопрос для двух других залов.",
+        "kk": "Басқа екі залға сол сұрақ.",
+        "en": "The same question for two other halls."
+      },
+      "scene": {
+        "kind": "sonar",
+        "fence": {
+          "d": 500,
+          "back": 1200,
+          "openings": [
+            {
+              "a": -45,
+              "w": 160,
+              "label": "A",
+              "back": 1900
+            },
+            {
+              "a": 10,
+              "w": 300,
+              "label": "B"
+            },
+            {
+              "a": 50,
+              "w": 180,
+              "label": "C"
+            }
+          ]
+        },
+        "auto": {
+          "from": -90,
+          "to": 90,
+          "step": 5,
+          "speed": 120
+        },
+        "duration": 20
+      },
+      "variants": [
+        {
+          "fence": {
+            "d": 500,
+            "back": 1200,
+            "openings": [
+              {
+                "a": -45,
+                "w": 160,
+                "label": "A",
+                "back": 1900
+              },
+              {
+                "a": 10,
+                "w": 300,
+                "label": "B"
+              },
+              {
+                "a": 50,
+                "w": 180,
+                "label": "C"
+              }
+            ]
+          }
+        },
+        {
+          "fence": {
+            "d": 500,
+            "back": 1200,
+            "openings": [
+              {
+                "a": -20,
+                "w": 150,
+                "label": "A",
+                "back": 1900
+              },
+              {
+                "a": 25,
+                "w": 340,
+                "label": "B"
+              },
+              {
+                "a": 70,
+                "w": 150,
+                "label": "C"
+              }
+            ]
+          }
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Зал 1",
+          "kk": "1-зал",
+          "en": "Hall 1"
+        },
+        {
+          "ru": "Зал 2",
+          "kk": "2-зал",
+          "en": "Hall 2"
+        }
+      ],
+      "answers": [
+        {
+          "key": "sector",
+          "kind": "choice",
+          "label": {
+            "ru": "Сектор",
+            "kk": "Сектор",
+            "en": "Sector"
+          },
+          "options": [
+            {
+              "value": "left",
+              "label": {
+                "ru": "слева",
+                "kk": "сол жақта",
+                "en": "left"
+              }
+            },
+            {
+              "value": "middle",
+              "label": {
+                "ru": "впереди",
+                "kk": "алдында",
+                "en": "ahead"
+              }
+            },
+            {
+              "value": "right",
+              "label": {
+                "ru": "справа",
+                "kk": "оң жақта",
+                "en": "right"
+              }
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "sector",
+          "truth": "freeSector"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сначала найди все проходы.",
+          "kk": "Алдымен барлық өткелдерді тап.",
+          "en": "First find all the gaps."
+        },
+        {
+          "ru": "Сравни, сколько лучей подряд свободно.",
+          "kk": "Қатар неше сәуле бос екенін салыстыр.",
+          "en": "Compare how many rays in a row are free."
+        },
+        {
+          "ru": "Залы разные — ответы тоже.",
+          "kk": "Залдар әртүрлі — жауаптар да.",
+          "en": "Different halls, different answers."
+        }
+      ],
+      "reference": {
+        "config": {},
+        "answers": {
+          "0:sector": "middle",
+          "1:sector": "middle"
+        },
+        "history": [
+          {}
+        ]
+      },
+      "wrong": {
+        "config": {},
+        "answers": {
+          "0:sector": "left",
+          "1:sector": "left"
+        },
+        "history": [
+          {}
+        ],
+        "why": {
+          "ru": "Выбран сектор с самым дальним лучом, а не с самым широким проходом.",
+          "kk": "Ең кең өткел емес, ең алыс сәулесі бар сектор таңдалған.",
+          "en": "The farthest ray, not the widest gap, was chosen."
+        }
+      },
+      "skill": "strategy"
+    },
+    {
+      "id": "mini-test",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Мини-тест: на диаграмме у прохода 3 свободных луча, у щели — 1, но самый дальний. Куда ехать роботу шириной 16 см?",
+        "kk": "Шағын тест: диаграммада өткелдің 3 бос сәулесі бар, саңылаудың — 1, бірақ ең алысы. Ені 16 см робот қайда жүруі керек?",
+        "en": "Mini-test: on the chart a gap has 3 free rays, a slit has 1 but the farthest. Where should a 16 cm robot go?"
+      },
+      "options": [
+        {
+          "ru": "в проход с тремя свободными лучами",
+          "kk": "үш бос сәулесі бар өткелге",
+          "en": "into the gap with three free rays"
+        },
+        {
+          "ru": "в щель: там дальше всего",
+          "kk": "саңылауға: ол жерде ең алыс",
+          "en": "into the slit: it is farthest"
+        },
+        {
+          "ru": "никуда: −1 значит стена",
+          "kk": "ешқайда: −1 қабырғаны білдіреді",
+          "en": "nowhere: −1 means a wall"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Дальность говорит, как глубоко, а число свободных лучей — как широко.",
+        "kk": "Қашықтық тереңдікті, ал бос сәулелер саны енді көрсетеді.",
+        "en": "Range says how deep; the number of free rays says how wide."
+      },
+      "skill": "strategy"
+    }
+  ]
+}

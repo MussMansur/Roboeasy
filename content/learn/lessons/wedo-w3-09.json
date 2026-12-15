@@ -1,0 +1,341 @@
+{
+  "id": "wedo-w3-09",
+  "track": "wedo-lab-w3",
+  "unit": "wedo-lab-w3-apply",
+  "minutes": 7,
+  "practiceMinutes": 12,
+  "skills": [
+    "sensor-tilt",
+    "conditions"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Отличить толчок от устойчивого наклона",
+    "kk": "Итеруді тұрақты еңістен ажырату",
+    "en": "Tell a push from a steady tilt"
+  },
+  "goal": {
+    "ru": "Сигнал звучит только при долгом наклоне, а не от толчка.",
+    "kk": "Дабыл итеруден емес, тек ұзақ еңістен шығады.",
+    "en": "The alarm sounds only for a long tilt, not a push."
+  },
+  "summary": {
+    "ru": "Подожди полсекунды и проверь снова: толчок уже прошёл, наклон — остался.",
+    "kk": "Жарты секунд күтіп, қайта тексер: итеру өтіп кетті, еңіс — қалды.",
+    "en": "Wait half a second and check again: a push is gone, a tilt stays."
+  },
+  "steps": [
+    {
+      "id": "push",
+      "type": "theory",
+      "title": {
+        "ru": "Толчок короткий",
+        "kk": "Итеру қысқа",
+        "en": "A push is short"
+      },
+      "body": {
+        "ru": "Толчок наклоняет поднос на миг. Настоящий наклон держится долго.\n\nПрограмма: жди «влево» → жди 0,5 с → **снова** жди «влево» → звук.\n\nПосле толчка второй блок будет ждать настоящего наклона.",
+        "kk": "Итеру подносты бір сәтке еңкейтеді. Нағыз еңіс ұзақ тұрады.\n\nБағдарлама: «солға» күт → 0,5 с күт → **қайта** «солға» күт → дыбыс.\n\nИтеруден кейін екінші блок нағыз еңісті күтеді.",
+        "en": "A push tilts the tray for a moment. A real tilt lasts.\n\nProgram: wait “left” → wait 0.5 s → wait “left” **again** → sound.\n\nAfter a push the second block waits for a real tilt."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "alarm",
+      "title": {
+        "ru": "Тревога без ошибок",
+        "kk": "Қатесіз дабыл",
+        "en": "An alarm without mistakes"
+      },
+      "task": {
+        "ru": "Сначала толчок, потом рука наклоняет влево. Сигнал должен прозвучать только один раз — от наклона.",
+        "kk": "Алдымен итеру, сосын қол солға еңкейтеді. Дабыл тек бір рет — еңістен шығуы керек.",
+        "en": "First a push, then the hand tilts left. The alarm must sound once — for the tilt."
+      },
+      "scene": {
+        "kind": "balance",
+        "program": true,
+        "base": 20,
+        "load": {
+          "m": 100,
+          "x": 0
+        },
+        "pushes": [
+          {
+            "t": 0.8,
+            "w": -240
+          }
+        ],
+        "script": [
+          {
+            "d": 2.2
+          },
+          {
+            "d": 0.4,
+            "roll": -20
+          },
+          {
+            "d": 1.6,
+            "roll": -20
+          },
+          {
+            "d": 0.4,
+            "roll": 0
+          },
+          {
+            "d": 1
+          }
+        ],
+        "duration": 6
+      },
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_tilt\",\"state\":\"left\"},{\"op\":\"sound\",\"sound\":1},{\"op\":\"wait_tilt\",\"state\":\"flat\"}]}]",
+        "palette": [
+          "wait_tilt",
+          "light",
+          "sound",
+          "wait",
+          "repeat",
+          "motor_on",
+          "motor_off",
+          "motor_direction",
+          "display"
+        ]
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "beeps",
+          "truth": "steady",
+          "fail": {
+            "ru": "Сигналов не столько, сколько долгих наклонов.",
+            "kk": "Дабылдар саны ұзақ еңістер санымен тең емес.",
+            "en": "The alarms do not match the long tilts."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сейчас сигнал звучит и от толчка.",
+          "kk": "Қазір дабыл итеруден де шығады.",
+          "en": "Now the push also sounds the alarm."
+        },
+        {
+          "ru": "Добавь «жди 0,5 с».",
+          "kk": "«0,5 с күт» қос.",
+          "en": "Add “wait 0.5 s”."
+        },
+        {
+          "ru": "И ещё раз «жди влево».",
+          "kk": "Тағы бір рет «солға күт».",
+          "en": "And “wait left” again."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_tilt\",\"state\":\"left\"},{\"op\":\"wait\",\"seconds\":0.5},{\"op\":\"wait_tilt\",\"state\":\"left\"},{\"op\":\"sound\",\"sound\":1},{\"op\":\"wait_tilt\",\"state\":\"flat\"}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_tilt\",\"state\":\"left\"},{\"op\":\"wait\",\"seconds\":0.5},{\"op\":\"wait_tilt\",\"state\":\"left\"},{\"op\":\"sound\",\"sound\":1},{\"op\":\"wait_tilt\",\"state\":\"flat\"}]}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_tilt\",\"state\":\"left\"},{\"op\":\"sound\",\"sound\":1},{\"op\":\"wait_tilt\",\"state\":\"flat\"}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_tilt\",\"state\":\"left\"},{\"op\":\"sound\",\"sound\":1},{\"op\":\"wait_tilt\",\"state\":\"flat\"}]}]"
+          }
+        ],
+        "why": {
+          "ru": "Толчок тоже включил тревогу.",
+          "kk": "Итеру де дабылды қосты.",
+          "en": "The push set off the alarm too."
+        }
+      },
+      "skill": "conditions",
+      "predict": {
+        "label": {
+          "ru": "Сколько раз прозвучит сигнал?",
+          "kk": "Дабыл неше рет шығады?",
+          "en": "How many times will the alarm sound?"
+        },
+        "compare": "beeps"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "alarm2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Другие толчки",
+        "kk": "Басқа итерулер",
+        "en": "Other pushes"
+      },
+      "task": {
+        "ru": "Та же программа, другие толчки.",
+        "kk": "Сол бағдарлама, басқа итерулер.",
+        "en": "The same program, other pushes."
+      },
+      "scene": {
+        "kind": "balance",
+        "program": true,
+        "base": 20,
+        "load": {
+          "m": 100,
+          "x": 0
+        },
+        "pushes": [
+          {
+            "t": 0.8,
+            "w": -240
+          }
+        ],
+        "script": [
+          {
+            "d": 2.2
+          },
+          {
+            "d": 0.4,
+            "roll": -20
+          },
+          {
+            "d": 1.6,
+            "roll": -20
+          },
+          {
+            "d": 0.4,
+            "roll": 0
+          },
+          {
+            "d": 1
+          }
+        ],
+        "duration": 6
+      },
+      "variants": [
+        {
+          "pushes": [
+            {
+              "t": 0.6,
+              "w": -245
+            }
+          ],
+          "script": [
+            {
+              "d": 3
+            },
+            {
+              "d": 0.4,
+              "roll": -20
+            },
+            {
+              "d": 1.6,
+              "roll": -20
+            },
+            {
+              "d": 0.4,
+              "roll": 0
+            },
+            {
+              "d": 1
+            }
+          ]
+        },
+        {
+          "pushes": [
+            {
+              "t": 5,
+              "w": -240
+            }
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Толчок раньше",
+          "kk": "Итеру ертерек",
+          "en": "An early push"
+        },
+        {
+          "ru": "Толчок после наклона",
+          "kk": "Еңістен кейін итеру",
+          "en": "A push after the tilt"
+        }
+      ],
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_tilt\",\"state\":\"left\"},{\"op\":\"sound\",\"sound\":1},{\"op\":\"wait_tilt\",\"state\":\"flat\"}]}]",
+        "palette": [
+          "wait_tilt",
+          "light",
+          "sound",
+          "wait",
+          "repeat",
+          "motor_on",
+          "motor_off",
+          "motor_direction",
+          "display"
+        ]
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "beeps",
+          "truth": "steady"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Используй ту же проверку.",
+          "kk": "Сол тексеруді пайдалан.",
+          "en": "Use the same check."
+        },
+        {
+          "ru": "Толчок проходит быстрее 0,5 с.",
+          "kk": "Итеру 0,5 с-тан тез өтеді.",
+          "en": "A push is over in less than 0.5 s."
+        },
+        {
+          "ru": "Один долгий наклон — один сигнал.",
+          "kk": "Бір ұзақ еңіс — бір дабыл.",
+          "en": "One long tilt — one alarm."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_tilt\",\"state\":\"left\"},{\"op\":\"wait\",\"seconds\":0.5},{\"op\":\"wait_tilt\",\"state\":\"left\"},{\"op\":\"sound\",\"sound\":1},{\"op\":\"wait_tilt\",\"state\":\"flat\"}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_tilt\",\"state\":\"left\"},{\"op\":\"wait\",\"seconds\":0.5},{\"op\":\"wait_tilt\",\"state\":\"left\"},{\"op\":\"sound\",\"sound\":1},{\"op\":\"wait_tilt\",\"state\":\"flat\"}]}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_tilt\",\"state\":\"left\"},{\"op\":\"sound\",\"sound\":1},{\"op\":\"wait_tilt\",\"state\":\"flat\"}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_tilt\",\"state\":\"left\"},{\"op\":\"sound\",\"sound\":1},{\"op\":\"wait_tilt\",\"state\":\"flat\"}]}]"
+          }
+        ],
+        "why": {
+          "ru": "Без повторной проверки толчки звучат как наклоны.",
+          "kk": "Қайта тексерусіз итерулер еңіс сияқты естіледі.",
+          "en": "Without the re-check pushes sound like tilts."
+        }
+      },
+      "skill": "conditions"
+    }
+  ]
+}

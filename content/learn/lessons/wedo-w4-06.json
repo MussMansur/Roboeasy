@@ -1,0 +1,411 @@
+{
+  "id": "wedo-w4-06",
+  "track": "wedo-lab-w4",
+  "unit": "wedo-lab-w4-experiment",
+  "minutes": 6,
+  "practiceMinutes": 10,
+  "skills": [
+    "sensor-motion"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Подвести модель насекомого",
+    "kk": "Жәндік моделін жақындату",
+    "en": "Bring the insect model"
+  },
+  "goal": {
+    "ru": "Узнать, с какого расстояния датчик видит насекомое (±1 см).",
+    "kk": "Датчик жәндікті қай қашықтықтан көретінін білу (±1 см).",
+    "en": "Find from what distance the sensor sees the insect (±1 cm)."
+  },
+  "summary": {
+    "ru": "Датчик движения говорит «близко», когда насекомое ближе 6 см.",
+    "kk": "Қозғалыс датчигі жәндік 6 см-ден жақын болғанда «жақын» дейді.",
+    "en": "The motion sensor says “near” when the insect is closer than 6 cm."
+  },
+  "steps": [
+    {
+      "id": "bee",
+      "type": "theory",
+      "title": {
+        "ru": "Пчела летит",
+        "kk": "Ара ұшып келеді",
+        "en": "A bee is coming"
+      },
+      "body": {
+        "ru": "У цветка стоит **датчик движения**.\n\nДалеко — он говорит «далеко». Близко — «**близко**».\n\nНайди, где граница.",
+        "kk": "Гүлдің жанында **қозғалыс датчигі** тұр.\n\nАлыс — ол «алыс» дейді. Жақын — «**жақын**».\n\nШекара қайда екенін тап.",
+        "en": "A **motion sensor** stands by the flower.\n\nFar — it says “far”. Close — “**near**”.\n\nFind where the limit is."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "near",
+      "mode": "experiment",
+      "title": {
+        "ru": "Где граница",
+        "kk": "Шекара қайда",
+        "en": "Where the limit is"
+      },
+      "task": {
+        "ru": "Ставь насекомое на разное расстояние (не меньше трёх раз). С какого расстояния датчик говорит «близко»?",
+        "kk": "Жәндікті әртүрлі қашықтыққа қой (кемінде үш рет). Датчик қай қашықтықтан «жақын» дейді?",
+        "en": "Put the insect at different distances (at least three times). From what distance does the sensor say “near”?"
+      },
+      "scene": {
+        "kind": "garden",
+        "drive": "flower",
+        "duration": 1
+      },
+      "controls": [
+        {
+          "key": "dist",
+          "kind": "range",
+          "label": {
+            "ru": "Насекомое",
+            "kk": "Жәндік",
+            "en": "Insect"
+          },
+          "min": 2,
+          "max": 15,
+          "step": 1,
+          "unit": "cm"
+        }
+      ],
+      "start": {
+        "dist": 12
+      },
+      "answers": [
+        {
+          "key": "cm",
+          "kind": "number",
+          "label": {
+            "ru": "Граница",
+            "kk": "Шекара",
+            "en": "Limit"
+          },
+          "unit": "cm"
+        }
+      ],
+      "checks": [
+        {
+          "type": "runs",
+          "key": "dist",
+          "min": 3
+        },
+        {
+          "type": "answer",
+          "key": "cm",
+          "truth": "nearCm",
+          "tol": 1
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Двигай по 1 см.",
+          "kk": "1 см-ден жылжыт.",
+          "en": "Move 1 cm at a time."
+        },
+        {
+          "ru": "Смотри строку «Датчик».",
+          "kk": "«Датчик» жолына қара.",
+          "en": "Look at the “Sensor” row."
+        },
+        {
+          "ru": "Около 6 см.",
+          "kk": "Шамамен 6 см.",
+          "en": "About 6 cm."
+        }
+      ],
+      "reference": {
+        "config": {
+          "dist": 5
+        },
+        "answers": {
+          "0:cm": 6
+        },
+        "history": [
+          {
+            "dist": 12
+          },
+          {
+            "dist": 7
+          },
+          {
+            "dist": 5
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "dist": 12
+        },
+        "answers": {
+          "0:cm": 12
+        },
+        "history": [
+          {
+            "dist": 12
+          },
+          {
+            "dist": 14
+          },
+          {
+            "dist": 15
+          }
+        ],
+        "why": {
+          "ru": "Записано место, где датчик ещё говорит «далеко».",
+          "kk": "Датчик әлі «алыс» дейтін орын жазылған.",
+          "en": "A place still showing “far” was written."
+        }
+      },
+      "skill": "sensor-motion"
+    },
+    {
+      "type": "lab",
+      "id": "near2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Сколько раз близко",
+        "kk": "Неше рет жақын",
+        "en": "How many times near"
+      },
+      "task": {
+        "ru": "Насекомое летает по-разному. Смотри строку «Датчик»: сколько раз он скажет «близко»?",
+        "kk": "Жәндік әртүрлі ұшады. «Датчик» жолына қара: ол неше рет «жақын» дейді?",
+        "en": "The insect flies in different ways. Watch the “Sensor” row: how many times will it say “near”?"
+      },
+      "scene": {
+        "kind": "garden",
+        "drive": "flower",
+        "insect": [
+          [
+            0,
+            20
+          ],
+          [
+            3,
+            20
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            6,
+            5
+          ],
+          [
+            6.5,
+            0
+          ],
+          [
+            7,
+            0
+          ]
+        ],
+        "duration": 7.5
+      },
+      "variants": [
+        {
+          "insect": [
+            [
+              0,
+              20
+            ],
+            [
+              3,
+              20
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              6,
+              5
+            ],
+            [
+              6.5,
+              0
+            ],
+            [
+              7,
+              0
+            ]
+          ],
+          "duration": 7.5
+        },
+        {
+          "insect": [
+            [
+              0,
+              20
+            ],
+            [
+              1,
+              20
+            ],
+            [
+              2,
+              5
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              4.5,
+              0
+            ],
+            [
+              5,
+              0
+            ],
+            [
+              5.5,
+              20
+            ],
+            [
+              7,
+              20
+            ],
+            [
+              8,
+              5
+            ],
+            [
+              10,
+              5
+            ],
+            [
+              10.5,
+              0
+            ],
+            [
+              11,
+              0
+            ]
+          ],
+          "duration": 11.5
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Первый полёт",
+          "kk": "Бірінші ұшу",
+          "en": "First flight"
+        },
+        {
+          "ru": "Второй полёт",
+          "kk": "Екінші ұшу",
+          "en": "Second flight"
+        }
+      ],
+      "answers": [
+        {
+          "key": "n",
+          "kind": "number",
+          "label": {
+            "ru": "Сколько раз «близко»",
+            "kk": "Неше рет «жақын»",
+            "en": "Times “near”"
+          },
+          "unit": ""
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "n",
+          "truth": "touches",
+          "fail": {
+            "ru": "Посчитай ещё раз.",
+            "kk": "Қайта сана.",
+            "en": "Count again."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Запусти и смотри на датчик.",
+          "kk": "Іске қосып, датчикке қара.",
+          "en": "Run it and watch the sensor."
+        },
+        {
+          "ru": "«Близко» — когда насекомое ближе 6 см.",
+          "kk": "«Жақын» — жәндік 6 см-ден жақын болғанда.",
+          "en": "“Near” is when the insect is closer than 6 cm."
+        },
+        {
+          "ru": "Проверь оба полёта.",
+          "kk": "Екі ұшуды да тексер.",
+          "en": "Check both flights."
+        }
+      ],
+      "reference": {
+        "config": {},
+        "answers": {
+          "0:n": 1,
+          "1:n": 2
+        },
+        "history": [
+          {}
+        ]
+      },
+      "wrong": {
+        "config": {},
+        "answers": {
+          "0:n": 1,
+          "1:n": 1
+        },
+        "history": [
+          {}
+        ],
+        "why": {
+          "ru": "Во втором полёте насекомое подлетает два раза.",
+          "kk": "Екінші ұшуда жәндік екі рет жақындайды.",
+          "en": "In the second flight the insect comes close twice."
+        }
+      },
+      "skill": "sensor-motion"
+    },
+    {
+      "id": "bee-why",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Зачем цветку знать, что пчела близко?",
+        "kk": "Гүлге араның жақын екенін білу не үшін керек?",
+        "en": "Why should the flower know the bee is near?"
+      },
+      "options": [
+        {
+          "ru": "чтобы раскрыться вовремя",
+          "kk": "дер кезінде ашылу үшін",
+          "en": "to open in time"
+        },
+        {
+          "ru": "чтобы спрятаться",
+          "kk": "жасырыну үшін",
+          "en": "to hide"
+        },
+        {
+          "ru": "чтобы шуметь",
+          "kk": "шулау үшін",
+          "en": "to make noise"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Цветок откроется, когда пчела рядом.",
+        "kk": "Ара жанында болғанда гүл ашылады.",
+        "en": "The flower opens when the bee is near."
+      },
+      "skill": "sensor-motion"
+    }
+  ]
+}

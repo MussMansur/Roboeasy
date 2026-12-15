@@ -1,0 +1,273 @@
+{
+  "id": "s6-04",
+  "track": "spike-lab-s6",
+  "unit": "spike-lab-s6-explore",
+  "minutes": 12,
+  "practiceMinutes": 14,
+  "skills": [
+    "sensor-distance",
+    "conditions",
+    "python"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Отметить потерю эха",
+    "kk": "Жаңғырықтың жоғалуын белгілеу",
+    "en": "Mark a lost echo"
+  },
+  "goal": {
+    "ru": "Программа отличает «ничего не слышно» (−1) от близкого препятствия в двух сценах.",
+    "kk": "Бағдарлама «ештеңе естілмейді» (−1) мен жақын кедергіні екі сахнада ажыратады.",
+    "en": "The program tells “nothing heard” (−1) from a near obstacle in two scenes."
+  },
+  "summary": {
+    "ru": "−1 — это не «очень близко», а «нет данных». Проверяй его до сравнения.",
+    "kk": "−1 — бұл «өте жақын» емес, «дерек жоқ». Оны салыстыруға дейін тексер.",
+    "en": "−1 is not “very near”, it is “no data”. Check it before comparing."
+  },
+  "steps": [
+    {
+      "id": "minus-one",
+      "type": "theory",
+      "title": {
+        "ru": "Особое значение",
+        "kk": "Ерекше мән",
+        "en": "A special value"
+      },
+      "body": {
+        "ru": "Если эха нет (пусто впереди, стена под углом, мягкая ткань), `distance_sensor.distance(port.F)` возвращает **−1**.\n\nОшибка: `if d < 300:` — ведь −1 < 300, и пустота превращается в «стену вплотную».\n\nПравильно: `if d != -1 and d < 300:`.\n\nПример: d = −1 → условие ложно → «N».",
+        "kk": "Жаңғырық болмаса (алдында бос, қабырға қиғаш, жұмсақ мата), `distance_sensor.distance(port.F)` **−1** қайтарады.\n\nҚате: `if d < 300:` — себебі −1 < 300, және бостық «тура алдындағы қабырғаға» айналады.\n\nДұрысы: `if d != -1 and d < 300:`.\n\nМысал: d = −1 → шарт жалған → «N».",
+        "en": "With no echo (empty space, a slanted wall, soft cloth) `distance_sensor.distance(port.F)` returns **−1**.\n\nThe mistake: `if d < 300:` — −1 < 300, so emptiness becomes “a wall right here”.\n\nCorrect: `if d != -1 and d < 300:`.\n\nExample: d = −1 → the condition is false → “N”."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "empty",
+      "title": {
+        "ru": "Пустой зал",
+        "kk": "Бос зал",
+        "en": "An empty hall"
+      },
+      "task": {
+        "ru": "Впереди пусто, но программа пишет «Y». Исправь условие.",
+        "kk": "Алдында бос, бірақ бағдарлама «Y» жазады. Шартты түзет.",
+        "en": "Nothing is ahead, but the program writes “Y”. Fix the condition."
+      },
+      "scene": {
+        "kind": "sonar",
+        "program": true,
+        "aim": 0,
+        "duration": 0.6
+      },
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport distance_sensor\nimport runloop\n\nasync def main():\n    await runloop.sleep_ms(100)\n    d = distance_sensor.distance(port.F)\n    if d < 300:\n        light_matrix.write(\"Y\")\n    else:\n        light_matrix.write(\"N\")\n\nrunloop.run(main())\n"
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "shown",
+          "truth": "near",
+          "fail": {
+            "ru": "Ответ не совпал с тем, что впереди.",
+            "kk": "Жауап алдындағымен сәйкес емес.",
+            "en": "The answer does not match what is ahead."
+          }
+        },
+        {
+          "type": "noError"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Выведи d через print.",
+          "kk": "d-ны print арқылы шығар.",
+          "en": "Print d."
+        },
+        {
+          "ru": "Чему равно d, если эха нет?",
+          "kk": "Жаңғырық болмаса, d неге тең?",
+          "en": "What is d with no echo?"
+        },
+        {
+          "ru": "Добавь d != -1 and …",
+          "kk": "d != -1 and … қос",
+          "en": "Add d != -1 and …"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport distance_sensor\nimport runloop\n\nasync def main():\n    await runloop.sleep_ms(100)\n    d = distance_sensor.distance(port.F)\n    if d != -1 and d < 300:\n        light_matrix.write(\"Y\")\n    else:\n        light_matrix.write(\"N\")\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport distance_sensor\nimport runloop\n\nasync def main():\n    await runloop.sleep_ms(100)\n    d = distance_sensor.distance(port.F)\n    if d != -1 and d < 300:\n        light_matrix.write(\"Y\")\n    else:\n        light_matrix.write(\"N\")\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport distance_sensor\nimport runloop\n\nasync def main():\n    await runloop.sleep_ms(100)\n    d = distance_sensor.distance(port.F)\n    if d < 300:\n        light_matrix.write(\"Y\")\n    else:\n        light_matrix.write(\"N\")\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport distance_sensor\nimport runloop\n\nasync def main():\n    await runloop.sleep_ms(100)\n    d = distance_sensor.distance(port.F)\n    if d < 300:\n        light_matrix.write(\"Y\")\n    else:\n        light_matrix.write(\"N\")\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "−1 принят за препятствие вплотную.",
+          "kk": "−1 тура алдындағы кедергі деп қабылданды.",
+          "en": "−1 was taken for an obstacle right ahead."
+        }
+      },
+      "skill": "conditions",
+      "predict": {
+        "label": {
+          "ru": "Что вернёт датчик, если впереди пусто?",
+          "kk": "Алдыңғы жақ бос болса, датчик не қайтарады?",
+          "en": "What will the sensor return when nothing is ahead?"
+        },
+        "compare": "distCm",
+        "unit": "cm"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "empty2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Пусто и стена",
+        "kk": "Бос және қабырға",
+        "en": "Empty and a wall"
+      },
+      "task": {
+        "ru": "Одна программа для пустого зала и для стены в 25 см.",
+        "kk": "Бос зал мен 25 см қабырғаға бір бағдарлама.",
+        "en": "One program for an empty hall and a wall at 25 cm."
+      },
+      "scene": {
+        "kind": "sonar",
+        "program": true,
+        "aim": 0,
+        "duration": 0.6
+      },
+      "variants": [
+        {},
+        {
+          "wall": {
+            "d": 250
+          }
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Пусто",
+          "kk": "Бос",
+          "en": "Empty"
+        },
+        {
+          "ru": "Стена 25 см",
+          "kk": "Қабырға 25 см",
+          "en": "Wall 25 cm"
+        }
+      ],
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport distance_sensor\nimport runloop\n\nasync def main():\n    await runloop.sleep_ms(100)\n    d = distance_sensor.distance(port.F)\n    if d < 300:\n        light_matrix.write(\"Y\")\n    else:\n        light_matrix.write(\"N\")\n\nrunloop.run(main())\n"
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "shown",
+          "truth": "near"
+        },
+        {
+          "type": "noError"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Для стены ответ «Y», для пустоты «N».",
+          "kk": "Қабырғаға «Y», бостыққа «N».",
+          "en": "“Y” for the wall, “N” for emptiness."
+        },
+        {
+          "ru": "Проверка −1 не должна мешать стене.",
+          "kk": "−1 тексеруі қабырғаға кедергі болмауы керек.",
+          "en": "The −1 check must not hide the wall."
+        },
+        {
+          "ru": "d != -1 and d < 300.",
+          "kk": "d != -1 and d < 300.",
+          "en": "d != -1 and d < 300."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport distance_sensor\nimport runloop\n\nasync def main():\n    await runloop.sleep_ms(100)\n    d = distance_sensor.distance(port.F)\n    if d != -1 and d < 300:\n        light_matrix.write(\"Y\")\n    else:\n        light_matrix.write(\"N\")\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport distance_sensor\nimport runloop\n\nasync def main():\n    await runloop.sleep_ms(100)\n    d = distance_sensor.distance(port.F)\n    if d != -1 and d < 300:\n        light_matrix.write(\"Y\")\n    else:\n        light_matrix.write(\"N\")\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport distance_sensor\nimport runloop\n\nasync def main():\n    await runloop.sleep_ms(100)\n    d = distance_sensor.distance(port.F)\n    if d < 300:\n        light_matrix.write(\"Y\")\n    else:\n        light_matrix.write(\"N\")\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport distance_sensor\nimport runloop\n\nasync def main():\n    await runloop.sleep_ms(100)\n    d = distance_sensor.distance(port.F)\n    if d < 300:\n        light_matrix.write(\"Y\")\n    else:\n        light_matrix.write(\"N\")\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "В пустом зале снова «Y».",
+          "kk": "Бос залда тағы «Y».",
+          "en": "“Y” again in the empty hall."
+        }
+      },
+      "skill": "conditions"
+    },
+    {
+      "id": "mini-test",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Мини-тест: робот едет к мягкому дивану и датчик выдаёт −1. Что делать программе?",
+        "kk": "Шағын тест: робот жұмсақ диванға жүріп келеді, датчик −1 береді. Бағдарлама не істеуі керек?",
+        "en": "Mini-test: the robot drives at a soft sofa and the sensor gives −1. What should the program do?"
+      },
+      "options": [
+        {
+          "ru": "считать данные ненадёжными и замедлиться или проверить другим способом",
+          "kk": "деректерді сенімсіз деп санап, баяулау немесе басқа жолмен тексеру",
+          "en": "treat the data as unreliable and slow down or check another way"
+        },
+        {
+          "ru": "ехать на полной скорости: впереди пусто",
+          "kk": "толық жылдамдықпен жүру: алдында бос",
+          "en": "drive at full speed: it is empty"
+        },
+        {
+          "ru": "считать −1 расстоянием в −1 мм",
+          "kk": "−1-ді −1 мм қашықтық деп санау",
+          "en": "treat −1 as −1 mm"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Мягкие и наклонные поверхности глушат эхо; −1 значит «не знаю».",
+        "kk": "Жұмсақ және көлбеу беттер жаңғырықты сөндіреді; −1 «білмеймін» дегенді білдіреді.",
+        "en": "Soft and slanted surfaces kill the echo; −1 means “don’t know”."
+      },
+      "skill": "sensor-distance"
+    }
+  ]
+}

@@ -1,0 +1,252 @@
+{
+  "id": "s4-03",
+  "track": "spike-lab-s4",
+  "unit": "spike-lab-s4-explore",
+  "minutes": 13,
+  "practiceMinutes": 16,
+  "skills": [
+    "python",
+    "calibration"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Перейти через границу оборота",
+    "kk": "Айналым шекарасынан өту",
+    "en": "Cross the turn border"
+  },
+  "goal": {
+    "ru": "Программа по абсолютному углу считает полный поворот через ±180 в обе стороны с ошибкой не больше 3°.",
+    "kk": "Бағдарлама абсолютті бұрыш бойынша ±180 арқылы екі жаққа толық бұрылысты 3°-тан аспайтын қатемен санайды.",
+    "en": "The program counts the full turn through ±180 both ways from the absolute angle, within 3°."
+  },
+  "summary": {
+    "ru": "Скачок больше 180° — это переход через границу: вычти или прибавь 360.",
+    "kk": "180°-тан үлкен секіріс — шекарадан өту: 360-ты ал немесе қос.",
+    "en": "A jump over 180° is a border crossing: subtract or add 360."
+  },
+  "steps": [
+    {
+      "id": "wrap",
+      "type": "theory",
+      "title": {
+        "ru": "Скачок на шкале",
+        "kk": "Шкаладағы секіріс",
+        "en": "The jump on the dial"
+      },
+      "body": {
+        "ru": "Вал идёт вперёд: абсолютный угол 175 → 178 → −179. Разность −179 − 178 = −357, хотя вал повернулся лишь на +3°.\n\nИсправление шага d:\n- если d > 180, то d = d − 360;\n- если d < −180, то d = d + 360.\n\nПример: d = −357 → −357 + 360 = +3°.\n\nОпрашивай часто: за один шаг вал должен пройти меньше 180°, иначе направление не угадать.",
+        "kk": "Білік алға жүреді: абсолютті бұрыш 175 → 178 → −179. Айырма −179 − 178 = −357, бірақ білік тек +3°-қа бұрылды.\n\nd қадамын түзету:\n- егер d > 180 болса, d = d − 360;\n- егер d < −180 болса, d = d + 360.\n\nМысал: d = −357 → −357 + 360 = +3°.\n\nЖиі сұра: бір қадамда білік 180°-тан аз жүруі керек, әйтпесе бағытты табу мүмкін емес.",
+        "en": "The shaft goes forward: absolute 175 → 178 → −179. The difference −179 − 178 = −357, though the shaft turned only +3°.\n\nFix the step d:\n- if d > 180, d = d − 360;\n- if d < −180, d = d + 360.\n\nExample: d = −357 → −357 + 360 = +3°.\n\nPoll often: in one step the shaft must turn less than 180°, otherwise the direction is ambiguous."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "unwrap",
+      "title": {
+        "ru": "Счётчик без скачков",
+        "kk": "Секіріссіз санағыш",
+        "en": "A counter without jumps"
+      },
+      "task": {
+        "ru": "Рука крутит вал вперёд на 500°. Почини программу: на экране должен быть полный поворот.",
+        "kk": "Қол білікті алға 500°-қа бұрайды. Бағдарламаны түзет: экранда толық бұрылыс болуы керек.",
+        "en": "A hand turns the shaft 500° forward. Fix the program: the screen must show the full turn."
+      },
+      "scene": {
+        "kind": "stand",
+        "duration": 3.5,
+        "start": 100,
+        "hand": [
+          {
+            "d": 3,
+            "by": 500
+          }
+        ]
+      },
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    prev = motor.absolute_position(port.A)\n    total = 0\n    while True:\n        now = motor.absolute_position(port.A)\n        d = now - prev\n        total = total + d\n        prev = now\n        light_matrix.write(str(total))\n        await runloop.sleep_ms(50)\n\nrunloop.run(main())\n"
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "shownNum",
+          "truth": "handTurn",
+          "tol": 3,
+          "fail": {
+            "ru": "На экране не полный поворот.",
+            "kk": "Экранда толық бұрылыс емес.",
+            "en": "The screen is not the full turn."
+          }
+        },
+        {
+          "type": "noError"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Посмотри, что на экране при переходе 179 → −180.",
+          "kk": "179 → −180 өткенде экранда не болатынын қара.",
+          "en": "See what the screen shows going 179 → −180."
+        },
+        {
+          "ru": "Шаг около −357 — это на самом деле +3.",
+          "kk": "Шамамен −357 қадам — шын мәнінде +3.",
+          "en": "A step of about −357 is really +3."
+        },
+        {
+          "ru": "Добавь обе проверки: d > 180 и d < −180.",
+          "kk": "Екі тексерісті де қос: d > 180 және d < −180.",
+          "en": "Add both checks: d > 180 and d < −180."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    prev = motor.absolute_position(port.A)\n    total = 0\n    while True:\n        now = motor.absolute_position(port.A)\n        d = now - prev\n        if d > 180:\n            d = d - 360\n        if d < -180:\n            d = d + 360\n        total = total + d\n        prev = now\n        light_matrix.write(str(total))\n        await runloop.sleep_ms(50)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    prev = motor.absolute_position(port.A)\n    total = 0\n    while True:\n        now = motor.absolute_position(port.A)\n        d = now - prev\n        if d > 180:\n            d = d - 360\n        if d < -180:\n            d = d + 360\n        total = total + d\n        prev = now\n        light_matrix.write(str(total))\n        await runloop.sleep_ms(50)\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    prev = motor.absolute_position(port.A)\n    total = 0\n    while True:\n        now = motor.absolute_position(port.A)\n        d = now - prev\n        if d > 180:\n            d = d - 360\n        total = total + d\n        prev = now\n        light_matrix.write(str(total))\n        await runloop.sleep_ms(50)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    prev = motor.absolute_position(port.A)\n    total = 0\n    while True:\n        now = motor.absolute_position(port.A)\n        d = now - prev\n        if d > 180:\n            d = d - 360\n        total = total + d\n        prev = now\n        light_matrix.write(str(total))\n        await runloop.sleep_ms(50)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Исправлен только скачок вниз → вверх; при вращении вперёд шаг −357 остался.",
+          "kk": "Тек төмен → жоғары секіріс түзетілген; алға айналғанда −357 қадам қалды.",
+          "en": "Only one jump direction was fixed; turning forward the −357 step stays."
+        }
+      },
+      "skill": "python",
+      "predict": {
+        "label": {
+          "ru": "Что покажет экран после поворота на 500°?",
+          "kk": "500° бұрылыстан кейін экран не көрсетеді?",
+          "en": "What will the screen show after a 500° turn?"
+        },
+        "compare": "shownNum",
+        "unit": "deg"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "unwrap2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Назад и быстро",
+        "kk": "Артқа және жылдам",
+        "en": "Backwards and fast"
+      },
+      "task": {
+        "ru": "Одна программа для двух опытов: вал крутят назад и быстро вперёд.",
+        "kk": "Екі тәжірибеге бір бағдарлама: білікті артқа және жылдам алға бұрайды.",
+        "en": "One program for two runs: the shaft is turned backwards and fast forward."
+      },
+      "scene": {
+        "kind": "stand",
+        "duration": 3.5,
+        "start": 100
+      },
+      "variants": [
+        {
+          "hand": [
+            {
+              "d": 3,
+              "by": -400
+            }
+          ]
+        },
+        {
+          "hand": [
+            {
+              "d": 3,
+              "by": 700
+            }
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Назад 400°",
+          "kk": "Артқа 400°",
+          "en": "Back 400°"
+        },
+        {
+          "ru": "Вперёд 700°",
+          "kk": "Алға 700°",
+          "en": "Forward 700°"
+        }
+      ],
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    prev = motor.absolute_position(port.A)\n    total = 0\n    while True:\n        now = motor.absolute_position(port.A)\n        d = now - prev\n        if d > 180:\n            d = d - 360\n        if d < -180:\n            d = d + 360\n        total = total + d\n        prev = now\n        light_matrix.write(str(total))\n        await runloop.sleep_ms(800)\n\nrunloop.run(main())\n"
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "shownNum",
+          "truth": "handTurn",
+          "tol": 3
+        },
+        {
+          "type": "noError"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Исправление шага уже есть. Что ещё может мешать?",
+          "kk": "Қадам түзетуі бар. Тағы не кедергі?",
+          "en": "The step fix is there. What else can break it?"
+        },
+        {
+          "ru": "Сколько градусов вал проходит за 800 мс?",
+          "kk": "Білік 800 мс ішінде неше градус жүреді?",
+          "en": "How many degrees does the shaft turn in 800 ms?"
+        },
+        {
+          "ru": "Опрашивай каждые 50 мс.",
+          "kk": "Әр 50 мс сайын сұра.",
+          "en": "Poll every 50 ms."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    prev = motor.absolute_position(port.A)\n    total = 0\n    while True:\n        now = motor.absolute_position(port.A)\n        d = now - prev\n        if d > 180:\n            d = d - 360\n        if d < -180:\n            d = d + 360\n        total = total + d\n        prev = now\n        light_matrix.write(str(total))\n        await runloop.sleep_ms(50)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    prev = motor.absolute_position(port.A)\n    total = 0\n    while True:\n        now = motor.absolute_position(port.A)\n        d = now - prev\n        if d > 180:\n            d = d - 360\n        if d < -180:\n            d = d + 360\n        total = total + d\n        prev = now\n        light_matrix.write(str(total))\n        await runloop.sleep_ms(50)\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    prev = motor.absolute_position(port.A)\n    total = 0\n    while True:\n        now = motor.absolute_position(port.A)\n        d = now - prev\n        if d > 180:\n            d = d - 360\n        if d < -180:\n            d = d + 360\n        total = total + d\n        prev = now\n        light_matrix.write(str(total))\n        await runloop.sleep_ms(800)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    prev = motor.absolute_position(port.A)\n    total = 0\n    while True:\n        now = motor.absolute_position(port.A)\n        d = now - prev\n        if d > 180:\n            d = d - 360\n        if d < -180:\n            d = d + 360\n        total = total + d\n        prev = now\n        light_matrix.write(str(total))\n        await runloop.sleep_ms(800)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Опрос раз в 800 мс: за шаг вал проходит больше 180°.",
+          "kk": "800 мс сайын сұрау: бір қадамда білік 180°-тан көп жүреді.",
+          "en": "Polling every 800 ms: the shaft turns over 180° per step."
+        }
+      },
+      "skill": "python"
+    }
+  ]
+}

@@ -1,0 +1,337 @@
+{
+  "id": "s7-07",
+  "track": "spike-lab-s7",
+  "unit": "spike-lab-s7-experiment",
+  "minutes": 13,
+  "practiceMinutes": 15,
+  "skills": [
+    "mechanisms",
+    "sensor-force"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Изменить плечо приложения силы",
+    "kk": "Күш түсу иінін өзгерту",
+    "en": "Change the lever arm"
+  },
+  "goal": {
+    "ru": "Датчик ограничен 2 Н, а детали нужно 3,5–5 Н: подобрать плечо рычага.",
+    "kk": "Датчик 2 Н-мен шектелген, ал бөлшекке 3,5–5 Н керек: иінді таңдау.",
+    "en": "The sensor stops at 2 N but the part needs 3.5–5 N: choose the lever arm."
+  },
+  "summary": {
+    "ru": "Рычаг: F_детали · 60 = F_мотора · плечо. Длинное плечо — больше силы на детали.",
+    "kk": "Иін: F_бөлшек · 60 = F_мотор · иін. Ұзын иін — бөлшекке көбірек күш.",
+    "en": "Lever: F_part · 60 = F_motor · arm. A longer arm — more force on the part."
+  },
+  "steps": [
+    {
+      "id": "lever",
+      "type": "theory",
+      "title": {
+        "ru": "Рычаг",
+        "kk": "Иін",
+        "en": "The lever"
+      },
+      "body": {
+        "ru": "Деталь стоит в 60 мм от оси рычага, мотор с датчиком давит на расстоянии **плечо**.\n\n**F_детали = F_мотора · плечо / 60**.\n\nПример: датчик 2 Н, плечо 90 мм → 2 · 90 / 60 = 3 Н на детали.",
+        "kk": "Бөлшек иін осінен 60 мм қашықтықта, датчигі бар мотор **иін** қашықтығында басады.\n\n**F_бөлшек = F_мотор · иін / 60**.\n\nМысал: датчик 2 Н, иін 90 мм → 2 · 90 / 60 = 3 Н бөлшекте.",
+        "en": "The part sits 60 mm from the lever pivot; the motor with the sensor pushes at the **arm** distance.\n\n**F_part = F_motor · arm / 60**.\n\nExample: sensor 2 N, arm 90 mm → 2 · 90 / 60 = 3 N on the part."
+      }
+    },
+    {
+      "id": "predict",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Прогноз: плечо 30 мм, датчик 2 Н. На детали…",
+        "kk": "Болжам: иін 30 мм, датчик 2 Н. Бөлшекте…",
+        "en": "Prediction: arm 30 mm, sensor 2 N. On the part…"
+      },
+      "options": [
+        {
+          "ru": "1 Н",
+          "kk": "1 Н",
+          "en": "1 N"
+        },
+        {
+          "ru": "2 Н",
+          "kk": "2 Н",
+          "en": "2 N"
+        },
+        {
+          "ru": "4 Н",
+          "kk": "4 Н",
+          "en": "4 N"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "2 · 30 / 60 = 1 Н.",
+        "kk": "2 · 30 / 60 = 1 Н.",
+        "en": "2 · 30 / 60 = 1 N."
+      },
+      "skill": "mechanisms"
+    },
+    {
+      "type": "lab",
+      "id": "arm",
+      "title": {
+        "ru": "Подбери плечо",
+        "kk": "Иінді таңда",
+        "en": "Choose the arm"
+      },
+      "task": {
+        "ru": "Программа жмёт, пока датчик не покажет 2 Н. Подбери плечо, чтобы на деталь пришлось 3,5–5 Н. Попробуй не меньше двух.",
+        "kk": "Бағдарлама датчик 2 Н көрсеткенше басады. Бөлшекке 3,5–5 Н түсетіндей иінді таңда. Кемінде екеуін байқа.",
+        "en": "The program presses until the sensor reads 2 N. Choose the arm so the part gets 3.5–5 N. Try at least two."
+      },
+      "scene": {
+        "kind": "grip",
+        "mode": "drive",
+        "duration": 4,
+        "gap": 2,
+        "k": 3
+      },
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 150)\n    while force_sensor.force(port.B) < 20:\n        await runloop.sleep_ms(10)\n    motor.stop(port.A)\n\nrunloop.run(main())\n"
+      },
+      "controls": [
+        {
+          "key": "arm",
+          "kind": "select",
+          "label": {
+            "ru": "Плечо мотора",
+            "kk": "Мотор иіні",
+            "en": "Motor arm"
+          },
+          "options": [
+            {
+              "value": 30,
+              "label": {
+                "ru": "30 мм",
+                "kk": "30 мм",
+                "en": "30 mm"
+              }
+            },
+            {
+              "value": 60,
+              "label": {
+                "ru": "60 мм",
+                "kk": "60 мм",
+                "en": "60 mm"
+              }
+            },
+            {
+              "value": 120,
+              "label": {
+                "ru": "120 мм",
+                "kk": "120 мм",
+                "en": "120 mm"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "arm": 60
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "partPeak",
+          "min": 3.5,
+          "max": 5,
+          "fail": {
+            "ru": "На детали не 3,5–5 Н.",
+            "kk": "Бөлшекте 3,5–5 Н емес.",
+            "en": "The part does not get 3.5–5 N."
+          }
+        },
+        {
+          "type": "runs",
+          "key": "arm",
+          "min": 2
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сейчас 60 мм: на детали тоже 2 Н.",
+          "kk": "Қазір 60 мм: бөлшекте де 2 Н.",
+          "en": "Now 60 mm: the part gets 2 N too."
+        },
+        {
+          "ru": "Нужно вдвое больше.",
+          "kk": "Екі есе көп керек.",
+          "en": "You need twice as much."
+        },
+        {
+          "ru": "Возьми 120 мм.",
+          "kk": "120 мм ал.",
+          "en": "Take 120 mm."
+        }
+      ],
+      "reference": {
+        "config": {
+          "arm": 120,
+          "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 150)\n    while force_sensor.force(port.B) < 20:\n        await runloop.sleep_ms(10)\n    motor.stop(port.A)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "arm": 60,
+            "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 150)\n    while force_sensor.force(port.B) < 20:\n        await runloop.sleep_ms(10)\n    motor.stop(port.A)\n\nrunloop.run(main())\n"
+          },
+          {
+            "arm": 120,
+            "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 150)\n    while force_sensor.force(port.B) < 20:\n        await runloop.sleep_ms(10)\n    motor.stop(port.A)\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "arm": 30,
+          "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 150)\n    while force_sensor.force(port.B) < 20:\n        await runloop.sleep_ms(10)\n    motor.stop(port.A)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "arm": 60,
+            "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 150)\n    while force_sensor.force(port.B) < 20:\n        await runloop.sleep_ms(10)\n    motor.stop(port.A)\n\nrunloop.run(main())\n"
+          },
+          {
+            "arm": 30,
+            "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 150)\n    while force_sensor.force(port.B) < 20:\n        await runloop.sleep_ms(10)\n    motor.stop(port.A)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Короткое плечо уменьшает силу на детали.",
+          "kk": "Қысқа иін бөлшектегі күшті азайтады.",
+          "en": "A short arm lowers the force on the part."
+        }
+      },
+      "skill": "mechanisms"
+    },
+    {
+      "type": "lab",
+      "id": "arm2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Сколько на детали",
+        "kk": "Бөлшекте қанша",
+        "en": "How much on the part"
+      },
+      "task": {
+        "ru": "Запиши силу на детали в двух опытах.",
+        "kk": "Екі тәжірибеде бөлшектегі күшті жаз.",
+        "en": "Write the force on the part in two runs."
+      },
+      "scene": {
+        "kind": "grip",
+        "mode": "drive",
+        "duration": 4,
+        "gap": 2,
+        "k": 3
+      },
+      "variants": [
+        {
+          "arm": 90
+        },
+        {
+          "arm": 40
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Плечо 90 мм",
+          "kk": "Иін 90 мм",
+          "en": "Arm 90 mm"
+        },
+        {
+          "ru": "Плечо 40 мм",
+          "kk": "Иін 40 мм",
+          "en": "Arm 40 mm"
+        }
+      ],
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 150)\n    while force_sensor.force(port.B) < 20:\n        await runloop.sleep_ms(10)\n    motor.stop(port.A)\n\nrunloop.run(main())\n"
+      },
+      "answers": [
+        {
+          "key": "n",
+          "kind": "number",
+          "label": {
+            "ru": "Сила на детали",
+            "kk": "Бөлшектегі күш",
+            "en": "Force on the part"
+          },
+          "unit": "N"
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "n",
+          "truth": "trueN",
+          "tol": 0.3
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Датчик остановился на 2 Н.",
+          "kk": "Датчик 2 Н-да тоқтады.",
+          "en": "The sensor stopped at 2 N."
+        },
+        {
+          "ru": "2 · плечо / 60.",
+          "kk": "2 · иін / 60.",
+          "en": "2 · arm / 60."
+        },
+        {
+          "ru": "Ответы разные.",
+          "kk": "Жауаптар әртүрлі.",
+          "en": "The answers differ."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 150)\n    while force_sensor.force(port.B) < 20:\n        await runloop.sleep_ms(10)\n    motor.stop(port.A)\n\nrunloop.run(main())\n"
+        },
+        "answers": {
+          "0:n": 3.07,
+          "1:n": 1.47
+        },
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 150)\n    while force_sensor.force(port.B) < 20:\n        await runloop.sleep_ms(10)\n    motor.stop(port.A)\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 150)\n    while force_sensor.force(port.B) < 20:\n        await runloop.sleep_ms(10)\n    motor.stop(port.A)\n\nrunloop.run(main())\n"
+        },
+        "answers": {
+          "0:n": 2,
+          "1:n": 2
+        },
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    motor.run(port.A, 150)\n    while force_sensor.force(port.B) < 20:\n        await runloop.sleep_ms(10)\n    motor.stop(port.A)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Записано показание датчика, а не сила на детали.",
+          "kk": "Бөлшектегі күш емес, датчик көрсеткіші жазылған.",
+          "en": "The sensor reading was written, not the part force."
+        }
+      },
+      "skill": "mechanisms"
+    }
+  ]
+}

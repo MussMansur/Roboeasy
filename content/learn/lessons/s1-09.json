@@ -1,0 +1,289 @@
+{
+  "id": "s1-09",
+  "track": "spike-lab-s1",
+  "unit": "spike-lab-s1-apply",
+  "minutes": 12,
+  "practiceMinutes": 15,
+  "skills": [
+    "calibration",
+    "motion"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Совместить два заезда",
+    "kk": "Екі жүрісті сәйкестендіру",
+    "en": "Aligning two runs"
+  },
+  "goal": {
+    "ru": "Сдвинуть вторую запись так, чтобы старты совпали с точностью 0,05 с.",
+    "kk": "Екінші жазбаны старттар 0,05 с дәлдікпен сәйкес келетіндей жылжыту.",
+    "en": "Shift the second record so the starts match to within 0.05 s."
+  },
+  "summary": {
+    "ru": "Записи сравнивают от общего события (старта), а не от включения прибора.",
+    "kk": "Жазбаларды аспаптың қосылуынан емес, ортақ оқиғадан (старттан) салыстырады.",
+    "en": "Records are compared from a shared event (the start), not from when the logger was switched on."
+  },
+  "steps": [
+    {
+      "id": "story",
+      "type": "theory",
+      "title": {
+        "ru": "Две записи, один заезд",
+        "kk": "Екі жазба, бір жүріс",
+        "en": "Two records, one run"
+      },
+      "body": {
+        "ru": "Два прибора записали одинаковые заезды, но второй включили позже — его кривая сдвинута.\n\nЧтобы сравнить, совмести **начала движения**: сдвиг **Δt = t₂ − t₁**. Пример: первая запись трогается в 0,5 с, вторая в 1,2 с → сдвинь вторую на 0,7 с.\n\nЦель: старты совпадают ±0,05 с.",
+        "kk": "Екі аспап бірдей жүрістерді жазды, бірақ екіншісі кешірек қосылды — оның қисығы жылжыған.\n\nСалыстыру үшін **қозғалыс бастарын** сәйкестендір: ығысу **Δt = t₂ − t₁**. Мысалы: бірінші жазба 0,5 с-та, екіншісі 1,2 с-та қозғалады → екіншісін 0,7 с-қа жылжыт.\n\nМақсат: старттар ±0,05 с сәйкес.",
+        "en": "Two loggers recorded the same run, but the second was started later — its curve is shifted.\n\nTo compare, align **the starts of motion**: shift **Δt = t₂ − t₁**. Example: record one starts moving at 0.5 s, record two at 1.2 s → shift record two by 0.7 s.\n\nGoal: starts match to ±0.05 s."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "align",
+      "title": {
+        "ru": "Сдвинь запись B",
+        "kk": "B жазбасын жылжыт",
+        "en": "Shift record B"
+      },
+      "task": {
+        "ru": "Подбери сдвиг записи B, чтобы её кривая легла на кривую A.",
+        "kk": "B жазбасының қисығы A қисығына түсетіндей ығысуды таңда.",
+        "en": "Choose the shift of record B so that its curve lies on curve A."
+      },
+      "scene": {
+        "kind": "trace",
+        "mode": "pair",
+        "profile": [
+          {
+            "d": 0.3,
+            "v": 0
+          },
+          {
+            "d": 1,
+            "v": 18
+          },
+          {
+            "d": 2,
+            "v": 18
+          },
+          {
+            "d": 0.7,
+            "v": 0
+          }
+        ],
+        "delay": 0.7,
+        "sampleMs": 50,
+        "track": 80
+      },
+      "controls": [
+        {
+          "key": "offset",
+          "kind": "range",
+          "label": {
+            "ru": "Сдвиг записи B",
+            "kk": "B жазбасының ығысуы",
+            "en": "Shift of record B"
+          },
+          "min": -1,
+          "max": 1.5,
+          "step": 0.05,
+          "unit": "s"
+        }
+      ],
+      "start": {
+        "offset": 0
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "alignError",
+          "max": 0.05,
+          "fail": {
+            "ru": "Кривые ещё не совпали.",
+            "kk": "Қисықтар әлі сәйкес келмеді.",
+            "en": "The curves do not match yet."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Найди, где каждая кривая начинает расти.",
+          "kk": "Әр қисық қай жерде өсе бастайтынын тап.",
+          "en": "Find where each curve starts to rise."
+        },
+        {
+          "ru": "Сдвиг равен разности моментов старта.",
+          "kk": "Ығысу старт сәттерінің айырмасына тең.",
+          "en": "The shift equals the difference of the start times."
+        },
+        {
+          "ru": "Кривая B стартует на 0,7 с позже: поставь 0,7 с.",
+          "kk": "B қисығы 0,7 с кеш басталады: 0,7 с қой.",
+          "en": "Curve B starts 0.7 s later: set 0.7 s."
+        }
+      ],
+      "reference": {
+        "config": {
+          "offset": 0.7
+        },
+        "answers": {},
+        "history": [
+          {
+            "offset": 0.7
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "offset": 0.3
+        },
+        "answers": {},
+        "history": [
+          {
+            "offset": 0.3
+          }
+        ],
+        "why": {
+          "ru": "Сдвиг подобран «на глаз» по середине, а не по старту.",
+          "kk": "Ығысу старт бойынша емес, ортасы бойынша «көзбен» таңдалған.",
+          "en": "The shift was guessed from the middle, not from the start."
+        }
+      },
+      "skill": "calibration",
+      "predict": {
+        "label": {
+          "ru": "Какой интервал между отсчётами в записях?",
+          "kk": "Жазбалардағы өлшемдердің аралығы қандай?",
+          "en": "What is the interval between samples in the records?"
+        },
+        "compare": "interval",
+        "unit": "ms"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "delays",
+      "mode": "transfer",
+      "title": {
+        "ru": "Какой сдвиг?",
+        "kk": "Қандай ығысу?",
+        "en": "What shift?"
+      },
+      "task": {
+        "ru": "В двух парах записей определи, на сколько секунд опоздал второй прибор.",
+        "kk": "Екі жұп жазбада екінші аспап неше секундқа кешіккенін анықта.",
+        "en": "In two pairs of records find how many seconds the second logger was late."
+      },
+      "scene": {
+        "kind": "trace",
+        "mode": "pair",
+        "profile": [
+          {
+            "d": 0.3,
+            "v": 0
+          },
+          {
+            "d": 1,
+            "v": 18
+          },
+          {
+            "d": 2,
+            "v": 18
+          },
+          {
+            "d": 0.7,
+            "v": 0
+          }
+        ],
+        "delay": 0.4,
+        "sampleMs": 50,
+        "track": 80
+      },
+      "variants": [
+        {
+          "delay": 0.4
+        },
+        {
+          "delay": 1.1
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Пара 1",
+          "kk": "1-жұп",
+          "en": "Pair 1"
+        },
+        {
+          "ru": "Пара 2",
+          "kk": "2-жұп",
+          "en": "Pair 2"
+        }
+      ],
+      "answers": [
+        {
+          "key": "delay",
+          "kind": "number",
+          "label": {
+            "ru": "Опоздание прибора B",
+            "kk": "B аспабының кешігуі",
+            "en": "Delay of logger B"
+          },
+          "unit": "s"
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "delay",
+          "truth": "delay",
+          "tol": 0.05
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Поставь курсор A на старт кривой A, курсор B — на старт кривой B.",
+          "kk": "A курсорын A қисығының стартына, B курсорын B қисығының стартына қой.",
+          "en": "Put cursor A at curve A’s start, cursor B at curve B’s start."
+        },
+        {
+          "ru": "Δt между курсорами и есть опоздание.",
+          "kk": "Курсорлар арасындағы Δt — сол кешігу.",
+          "en": "The Δt between cursors is the delay."
+        },
+        {
+          "ru": "Во второй паре опоздание больше секунды.",
+          "kk": "Екінші жұпта кешігу бір секундтан көп.",
+          "en": "In pair 2 the delay is over a second."
+        }
+      ],
+      "reference": {
+        "config": {},
+        "answers": {
+          "0:delay": 0.4,
+          "1:delay": 1.1
+        },
+        "history": [
+          {}
+        ]
+      },
+      "wrong": {
+        "config": {},
+        "answers": {
+          "0:delay": 0.7,
+          "1:delay": 0.7
+        },
+        "history": [
+          {}
+        ],
+        "why": {
+          "ru": "Взят сдвиг из прошлого опыта для обеих пар.",
+          "kk": "Екі жұпқа өткен тәжірибенің ығысуы алынған.",
+          "en": "The previous shift was used for both pairs."
+        }
+      },
+      "skill": "calibration"
+    }
+  ]
+}

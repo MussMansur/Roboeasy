@@ -112,6 +112,19 @@ function ParamPanel({ step, onChange, t }: { step: WedoStep; onChange: (s: WedoS
       )
     case 'motor_power':
       return <Stepper t={t} label={t.blocks.motor_power} value={step.power} min={0} max={10} step={1} onChange={(power) => onChange({ ...step, power })} format={String} />
+    case 'display_add':
+      return (
+        <Stepper
+          t={t}
+          label={t.blocks.display_add}
+          value={step.value}
+          min={WEDO_LIMITS.add.min}
+          max={WEDO_LIMITS.add.max}
+          step={1}
+          onChange={(value) => onChange({ ...step, value })}
+          format={(v) => (v >= 0 ? `+${v}` : String(v))}
+        />
+      )
     case 'sound':
       return <Stepper t={t} label={t.blocks.sound} value={step.sound} min={1} max={20} step={1} onChange={(sound) => onChange({ ...step, sound })} format={String} />
     case 'motor_direction':

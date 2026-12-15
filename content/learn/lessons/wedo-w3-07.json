@@ -1,0 +1,309 @@
+{
+  "id": "wedo-w3-07",
+  "track": "wedo-lab-w3",
+  "unit": "wedo-lab-w3-experiment",
+  "minutes": 6,
+  "practiceMinutes": 12,
+  "skills": [
+    "structures"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Перенести груз к краю",
+    "kk": "Жүкті жиекке жылжыту",
+    "en": "Move the load to the edge"
+  },
+  "goal": {
+    "ru": "Найти, с какого места груз опрокидывает поднос (±10 мм).",
+    "kk": "Жүк подносты қай жерден аударатынын табу (±10 мм).",
+    "en": "Find where the load starts to tip the tray (±10 mm)."
+  },
+  "summary": {
+    "ru": "Тяжёлый груз опрокидывает поднос ближе к центру, лёгкий — дальше.",
+    "kk": "Ауыр жүк подносты ортаға жақын аударады, жеңілі — алысырақ.",
+    "en": "A heavy load tips the tray nearer the middle, a light one farther out."
+  },
+  "steps": [
+    {
+      "id": "edge",
+      "type": "theory",
+      "title": {
+        "ru": "Где граница",
+        "kk": "Шекара қайда",
+        "en": "Where the limit is"
+      },
+      "body": {
+        "ru": "Двигай груз к краю по шагу.\n\nНа каком-то шаге поднос **наклонится** — это граница.\n\nТяжёлый груз «перетягивает» раньше.",
+        "kk": "Жүкті жиекке қадаммен жылжыт.\n\nБір қадамда поднос **еңкейеді** — бұл шекара.\n\nАуыр жүк ертерек «асып түседі».",
+        "en": "Move the load towards the edge step by step.\n\nAt some step the tray **tips** — that is the limit.\n\nA heavy load wins sooner."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "tip",
+      "mode": "experiment",
+      "title": {
+        "ru": "Граница",
+        "kk": "Шекара",
+        "en": "The limit"
+      },
+      "task": {
+        "ru": "Двигай груз (не меньше трёх запусков) и запиши, с какого места поднос наклоняется.",
+        "kk": "Жүкті жылжыт (кемінде үш іске қосу) және поднос қай жерден еңкейетінін жаз.",
+        "en": "Move the load (at least three runs) and write from where the tray tips."
+      },
+      "scene": {
+        "kind": "balance",
+        "base": 20,
+        "load": {
+          "m": 100,
+          "x": 0
+        },
+        "duration": 3
+      },
+      "controls": [
+        {
+          "key": "pos",
+          "kind": "range",
+          "label": {
+            "ru": "Где груз",
+            "kk": "Жүк қайда",
+            "en": "Load position"
+          },
+          "min": 0,
+          "max": 120,
+          "step": 10,
+          "unit": "mm"
+        }
+      ],
+      "start": {
+        "pos": 0
+      },
+      "answers": [
+        {
+          "key": "pos",
+          "kind": "number",
+          "label": {
+            "ru": "Граница",
+            "kk": "Шекара",
+            "en": "Limit"
+          },
+          "unit": "mm"
+        }
+      ],
+      "checks": [
+        {
+          "type": "runs",
+          "key": "pos",
+          "min": 3
+        },
+        {
+          "type": "answer",
+          "key": "pos",
+          "truth": "tipPos",
+          "tol": 10
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Шагай по 10 мм.",
+          "kk": "10 мм-ден қадамда.",
+          "en": "Step 10 mm at a time."
+        },
+        {
+          "ru": "Запомни первое место, где «вправо».",
+          "kk": "«Оңға» болған бірінші орынды есте сақта.",
+          "en": "Remember the first place showing “right”."
+        },
+        {
+          "ru": "Около 6 см.",
+          "kk": "Шамамен 6 см.",
+          "en": "About 6 cm."
+        }
+      ],
+      "reference": {
+        "config": {
+          "pos": 60
+        },
+        "answers": {
+          "0:pos": 60
+        },
+        "history": [
+          {
+            "pos": 0
+          },
+          {
+            "pos": 50
+          },
+          {
+            "pos": 70
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "pos": 120
+        },
+        "answers": {
+          "0:pos": 120
+        },
+        "history": [
+          {
+            "pos": 0
+          },
+          {
+            "pos": 120
+          },
+          {
+            "pos": 100
+          }
+        ],
+        "why": {
+          "ru": "Записан край подноса, а не граница.",
+          "kk": "Шекара емес, подностың жиегі жазылған.",
+          "en": "The tray’s end was written, not the limit."
+        }
+      },
+      "skill": "structures"
+    },
+    {
+      "type": "lab",
+      "id": "tip2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Другие грузы",
+        "kk": "Басқа жүктер",
+        "en": "Other loads"
+      },
+      "task": {
+        "ru": "Найди границу для тяжёлого и лёгкого груза.",
+        "kk": "Ауыр және жеңіл жүк үшін шекараны тап.",
+        "en": "Find the limit for a heavy and a light load."
+      },
+      "scene": {
+        "kind": "balance",
+        "base": 20,
+        "load": {
+          "m": 200,
+          "x": 0
+        },
+        "duration": 3
+      },
+      "variants": [
+        {
+          "load": {
+            "m": 200,
+            "x": 0
+          }
+        },
+        {
+          "load": {
+            "m": 50,
+            "x": 0
+          }
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "200 г",
+          "kk": "200 г",
+          "en": "200 g"
+        },
+        {
+          "ru": "50 г",
+          "kk": "50 г",
+          "en": "50 g"
+        }
+      ],
+      "controls": [
+        {
+          "key": "pos",
+          "kind": "range",
+          "label": {
+            "ru": "Где груз",
+            "kk": "Жүк қайда",
+            "en": "Load position"
+          },
+          "min": 0,
+          "max": 120,
+          "step": 10,
+          "unit": "mm"
+        }
+      ],
+      "start": {
+        "pos": 0
+      },
+      "answers": [
+        {
+          "key": "pos",
+          "kind": "number",
+          "label": {
+            "ru": "Граница",
+            "kk": "Шекара",
+            "en": "Limit"
+          },
+          "unit": "mm"
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "pos",
+          "truth": "tipPos",
+          "tol": 10
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Тяжёлый — граница ближе к центру.",
+          "kk": "Ауыр — шекара ортаға жақын.",
+          "en": "Heavy — the limit is nearer the middle."
+        },
+        {
+          "ru": "Проверь ползунком.",
+          "kk": "Жүгірткімен тексер.",
+          "en": "Check with the slider."
+        },
+        {
+          "ru": "Ответы разные.",
+          "kk": "Жауаптар әртүрлі.",
+          "en": "The answers differ."
+        }
+      ],
+      "reference": {
+        "config": {
+          "pos": 0
+        },
+        "answers": {
+          "0:pos": 40,
+          "1:pos": 100
+        },
+        "history": [
+          {
+            "pos": 0
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "pos": 0
+        },
+        "answers": {
+          "0:pos": 60,
+          "1:pos": 60
+        },
+        "history": [
+          {
+            "pos": 0
+          }
+        ],
+        "why": {
+          "ru": "Граница перенесена с груза 100 г.",
+          "kk": "Шекара 100 г жүктен көшірілген.",
+          "en": "The 100 g limit was copied."
+        }
+      },
+      "skill": "structures"
+    }
+  ]
+}

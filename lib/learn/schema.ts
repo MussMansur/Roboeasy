@@ -11,6 +11,7 @@ import type { ProgramFunction, Step } from '../dsl/types'
 import { fieldSchema } from '../sim/field'
 import { scenarioSchema, wedoCheckIssues, wedoCheckSchema, wedoProgramSchema, wedoSceneSchema } from '../wedo/schema'
 import { WEDO_OPS } from '../wedo/types'
+import { labStepFields } from '../labs/schema'
 import { ELECTRONICS_ILLUSTRATIONS, ROBO_ILLUSTRATIONS } from './illustration-names'
 import { SKILLS } from './skills'
 
@@ -438,7 +439,9 @@ const wedoPredict = z.object({
 })
 
 const matrixLab = z.object({ ...base, type: z.literal('matrix'), experiment: z.number().int().min(1).max(200) })
-export const stepSchema = z.union([matrixLab, theory, quiz, code, debug, project, predict, realRobot, build, widget, circuit, wedoCode, wedoPredict])
+/** A physics experiment of the SPIKE Prime / WeDo 2.0 labs (lib/labs, components/labs). */
+const lab = z.object({ ...base, type: z.literal('lab'), ...labStepFields, skill: z.enum(SKILLS).optional() })
+export const stepSchema = z.union([matrixLab, theory, quiz, code, debug, project, predict, realRobot, build, widget, circuit, wedoCode, wedoPredict, lab])
 export type LessonStep = z.infer<typeof stepSchema>
 export type StepType = LessonStep['type']
 export type CodeStep = Extract<LessonStep, { type: 'code' | 'debug' | 'project' }>
@@ -446,8 +449,9 @@ export type QuizStep = Extract<LessonStep, { type: 'quiz' }>
 export type PredictStep = Extract<LessonStep, { type: 'predict' }>
 export type WedoCodeStep = Extract<LessonStep, { type: 'wedo_code' }>
 export type WedoPredictStep = Extract<LessonStep, { type: 'wedo_predict' }>
+export type LabStep = Extract<LessonStep, { type: 'lab' }>
 /** Step types of WeDo lessons (tests keep them apart from SPIKE lessons). */
-export const WEDO_STEP_TYPES = ['theory', 'quiz', 'build', 'real_robot', 'widget', 'wedo_code', 'wedo_predict'] as const
+export const WEDO_STEP_TYPES = ['theory', 'quiz', 'build', 'real_robot', 'widget', 'wedo_code', 'wedo_predict', 'lab'] as const
 
 export const lessonSchema = z
   .object({
@@ -459,7 +463,10 @@ export const lessonSchema = z
     goal: localized,
     /** "Now you can…" */
     summary: localized,
+    /** Time on the screen, minutes. */
     minutes: z.number().int().min(3).max(15),
+    /** Extra time with a real kit (building, testing on the table), minutes; the card shows both parts. */
+    practiceMinutes: z.number().int().min(0).max(40).optional(),
     skills: z.array(z.enum(SKILLS)).min(1),
     /** Needs a real SPIKE Prime kit (otherwise everything runs in the simulator). */
     kit: z.boolean().default(false),
@@ -478,6 +485,7 @@ export const lessonSchema = z
         s.options.forEach((o, j) => {
           for (const message of wedoCheckIssues(s.scene, o.expect, s.scenario)) ctx.addIssue({ code: 'custom', path: ['steps', i, 'options', j], message })
         })
+      if (s.type === 'lab') for (const message of labIssues(s)) ctx.addIssue({ code: 'custom', path: ['steps', i], message })
       if (s.type === 'quiz' && s.kind === 'choice' && s.correct.some((c) => c >= s.options.length))
         ctx.addIssue({ code: 'custom', path: ['steps', i, 'correct'], message: 'correct option out of range' })
       if (s.type === 'quiz' && s.kind === 'fill')
@@ -512,6 +520,39 @@ export const lessonSchema = z
   })
 export type Lesson = z.infer<typeof lessonSchema>
 
+/** A lab step is consistent: controls exist for every start value, checks name real answers, choices are valid. */
+function labIssues(s: z.infer<typeof lab>): string[] {
+  const out: string[] = []
+  const controls = new Set(s.controls.map((c) => c.key))
+  for (const k of Object.keys(s.start)) if (!controls.has(k)) out.push(`start value ${k} has no control`)
+  const answers = new Map(s.answers.map((a) => [a.key, a]))
+  for (const c of s.checks) {
+    if ((c.type === 'answer' || c.type === 'marks') && !answers.has(c.key)) out.push(`check names unknown answer ${c.key}`)
+    if (c.type === 'answer' && answers.get(c.key)?.kind === 'marks') out.push(`answer check on marks ${c.key}`)
+    if (c.type === 'marks' && answers.get(c.key)?.kind !== 'marks') out.push(`marks check on ${c.key}`)
+    if ((c.type === 'compare' || c.type === 'runs') && !controls.has(c.key)) out.push(`compare names unknown control ${c.key}`)
+    if (c.type === 'explain' && !s.explain) out.push('explain check without a prompt')
+    if ('variant' in c && c.variant !== undefined && c.variant >= (s.variants?.length ?? 1)) out.push('check variant out of range')
+  }
+  for (const a of s.answers) {
+    if (a.kind === 'choice' && !a.options) out.push(`choice ${a.key} without options`)
+    if (a.kind === 'marks' && !a.marks) out.push(`marks ${a.key} without marks`)
+  }
+  for (const c of s.controls) {
+    if (c.kind === 'range' && (c.min === undefined || c.max === undefined || c.min >= c.max)) out.push(`range ${c.key} needs min < max`)
+    if (c.kind === 'select' && !c.options) out.push(`select ${c.key} without options`)
+  }
+  if (s.variantLabels && s.variantLabels.length !== (s.variants?.length ?? 0)) out.push('variant labels do not match variants')
+  if (s.program && s.program.lang === 'wedo') {
+    try {
+      JSON.parse(s.program.start)
+    } catch {
+      out.push('WeDo start program is not JSON')
+    }
+  }
+  return out
+}
+
 // ── Course map (content/learn/course.json) ──────────────────────────────
 
 export const TRACK_FAMILIES = ['spike', 'wedo', 'general', 'arduino', 'esp32', 'matrix'] as const
@@ -540,6 +581,12 @@ export const courseSchema = z.object({
       family: z.enum(TRACK_FAMILIES).default('spike'),
       /** Recommended earlier tracks (can be skipped with a check test). */
       prerequisites: z.array(z.string()).default([]),
+      /**
+       * "base": the original route of the family. "advanced": a deeper module added later
+       * (SPIKE Prime and WeDo 2.0 labs). Advanced WeDo tracks never count towards "WeDo finished",
+       * so they cannot close SPIKE again for a learner who already finished the base route.
+       */
+      tier: z.enum(['base', 'advanced']).default('base'),
       units: z.array(z.object({ id: z.string().regex(/^[a-z0-9-]+$/), title: localized, lessons: z.array(lessonRef).min(1) })).min(1),
     }),
   ),

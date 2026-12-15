@@ -1,0 +1,280 @@
+{
+  "id": "s6-05",
+  "track": "spike-lab-s6",
+  "unit": "spike-lab-s6-experiment",
+  "minutes": 12,
+  "practiceMinutes": 15,
+  "skills": [
+    "gears",
+    "sensor-distance"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Собрать поворотную стойку",
+    "kk": "Бұрылмалы тірек жинау",
+    "en": "Build a turret"
+  },
+  "goal": {
+    "ru": "Через передачу 12:36 повернуть датчик ровно на 180° (от −90° до 90°).",
+    "kk": "12:36 беріліс арқылы датчикті дәл 180°-қа бұру (−90°-тан 90°-қа).",
+    "en": "Through a 12:36 gear turn the sensor exactly 180° (−90° to 90°)."
+  },
+  "summary": {
+    "ru": "Передача 12:36 замедляет стойку в 3 раза: мотор должен пройти 3·180° = 540°.",
+    "kk": "12:36 беріліс тіректі 3 есе баяулатады: мотор 3·180° = 540° өтуі керек.",
+    "en": "A 12:36 gear slows the turret 3 times: the motor must turn 3·180° = 540°."
+  },
+  "steps": [
+    {
+      "id": "turret",
+      "type": "theory",
+      "title": {
+        "ru": "Медленно и точно",
+        "kk": "Баяу және дәл",
+        "en": "Slow and precise"
+      },
+      "body": {
+        "ru": "Датчик на шестерне 36 зубьев, мотор — на шестерне 12. Передаточное отношение **i = 12 / 36 = 1/3**: стойка поворачивается в 3 раза меньше мотора, зато точнее (ошибка мотора ±1° → стойки ±0,3°).\n\nУгол мотора = угол стойки / i.\n\nПример: 180° / (1/3) = 540°.\n\nПровод датчика не любит полных оборотов: держи стойку в пределах ±90°.",
+        "kk": "Датчик 36 тісті доңғалақта, мотор — 12 тісті доңғалақта. Беріліс қатынасы **i = 12 / 36 = 1/3**: тірек мотордан 3 есе аз бұрылады, бірақ дәлірек (мотор қатесі ±1° → тіректікі ±0,3°).\n\nМотор бұрышы = тірек бұрышы / i.\n\nМысал: 180° / (1/3) = 540°.\n\nДатчик сымы толық айналымды ұнатпайды: тіректі ±90° шегінде ұста.",
+        "en": "The sensor sits on a 36-tooth gear, the motor on a 12-tooth one. The ratio **i = 12 / 36 = 1/3**: the turret turns 3 times less than the motor, but more precisely (motor error ±1° → turret ±0.3°).\n\nMotor angle = turret angle / i.\n\nExample: 180° / (1/3) = 540°.\n\nThe sensor cable dislikes full turns: keep the turret within ±90°."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "gear",
+      "title": {
+        "ru": "Полуоборот стойки",
+        "kk": "Тіректің жарты айналымы",
+        "en": "Half a turn of the turret"
+      },
+      "task": {
+        "ru": "Стойка начинает с −90°. Подбери угол мотора, чтобы она пришла ровно к 90°.",
+        "kk": "Тірек −90°-тан басталады. Ол дәл 90°-қа келетіндей мотор бұрышын таңда.",
+        "en": "The turret starts at −90°. Pick the motor angle so it ends exactly at 90°."
+      },
+      "scene": {
+        "kind": "sonar",
+        "turn": true,
+        "start": -90,
+        "ratio": 0.3333333333333333,
+        "duration": 3
+      },
+      "controls": [
+        {
+          "key": "motorDeg",
+          "kind": "range",
+          "label": {
+            "ru": "Мотор повернуть на",
+            "kk": "Моторды бұру",
+            "en": "Turn the motor by"
+          },
+          "min": 90,
+          "max": 720,
+          "step": 30,
+          "unit": "deg"
+        }
+      ],
+      "start": {
+        "motorDeg": 180
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "turretSweep",
+          "min": 177,
+          "max": 183,
+          "fail": {
+            "ru": "Стойка повернулась не на 180°.",
+            "kk": "Тірек 180°-қа бұрылмады.",
+            "en": "The turret did not turn 180°."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сейчас стойка поворачивается на 60°.",
+          "kk": "Қазір тірек 60°-қа бұрылады.",
+          "en": "The turret turns 60° now."
+        },
+        {
+          "ru": "Нужно втрое больше.",
+          "kk": "Үш есе көп керек.",
+          "en": "You need three times more."
+        },
+        {
+          "ru": "540°.",
+          "kk": "540°.",
+          "en": "540°."
+        }
+      ],
+      "reference": {
+        "config": {
+          "motorDeg": 540
+        },
+        "answers": {},
+        "history": [
+          {
+            "motorDeg": 540
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "motorDeg": 180
+        },
+        "answers": {},
+        "history": [
+          {
+            "motorDeg": 180
+          }
+        ],
+        "why": {
+          "ru": "180° мотора — только 60° стойки.",
+          "kk": "Мотордың 180°-ы — тіректің тек 60°-ы.",
+          "en": "180° of motor is only 60° of turret."
+        }
+      },
+      "skill": "gears",
+      "predict": {
+        "label": {
+          "ru": "На сколько повернётся стойка сейчас?",
+          "kk": "Тірек қазір қаншаға бұрылады?",
+          "en": "How far will the turret turn now?"
+        },
+        "compare": "turretSweep",
+        "unit": "deg"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "gear2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Другие шестерни",
+        "kk": "Басқа тісті доңғалақтар",
+        "en": "Other gears"
+      },
+      "task": {
+        "ru": "На сколько градусов повернуть мотор для 180° стойки при каждой передаче?",
+        "kk": "Әр берілісте тірек 180° бұрылуы үшін моторды неше градусқа бұру керек?",
+        "en": "How many degrees must the motor turn for 180° of turret with each gear?"
+      },
+      "scene": {
+        "kind": "sonar",
+        "turn": true,
+        "start": -90,
+        "ratio": 0.3333333333333333,
+        "duration": 3
+      },
+      "variants": [
+        {
+          "ratio": 0.3333333333333333
+        },
+        {
+          "ratio": 0.6
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "12:36",
+          "kk": "12:36",
+          "en": "12:36"
+        },
+        {
+          "ru": "12:20",
+          "kk": "12:20",
+          "en": "12:20"
+        }
+      ],
+      "controls": [
+        {
+          "key": "motorDeg",
+          "kind": "range",
+          "label": {
+            "ru": "Мотор повернуть на",
+            "kk": "Моторды бұру",
+            "en": "Turn the motor by"
+          },
+          "min": 90,
+          "max": 720,
+          "step": 30,
+          "unit": "deg"
+        }
+      ],
+      "start": {
+        "motorDeg": 180
+      },
+      "answers": [
+        {
+          "key": "deg",
+          "kind": "number",
+          "label": {
+            "ru": "Угол мотора",
+            "kk": "Мотор бұрышы",
+            "en": "Motor angle"
+          },
+          "unit": "deg"
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "deg",
+          "truth": "motorFor180",
+          "tol": 2
+        }
+      ],
+      "hints": [
+        {
+          "ru": "i = зубья мотора / зубья стойки.",
+          "kk": "i = мотор тістері / тірек тістері.",
+          "en": "i = motor teeth / turret teeth."
+        },
+        {
+          "ru": "Угол мотора = 180° / i.",
+          "kk": "Мотор бұрышы = 180° / i.",
+          "en": "Motor angle = 180° / i."
+        },
+        {
+          "ru": "Проверь ползунком.",
+          "kk": "Жүгірткімен тексер.",
+          "en": "Check with the slider."
+        }
+      ],
+      "reference": {
+        "config": {
+          "motorDeg": 180
+        },
+        "answers": {
+          "0:deg": 540,
+          "1:deg": 300
+        },
+        "history": [
+          {
+            "motorDeg": 180
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "motorDeg": 180
+        },
+        "answers": {
+          "0:deg": 60,
+          "1:deg": 108
+        },
+        "history": [
+          {
+            "motorDeg": 180
+          }
+        ],
+        "why": {
+          "ru": "Умножено на i вместо деления.",
+          "kk": "i-ге бөлудің орнына көбейтілген.",
+          "en": "Multiplied by i instead of dividing."
+        }
+      },
+      "skill": "gears"
+    }
+  ]
+}

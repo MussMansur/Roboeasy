@@ -1,0 +1,346 @@
+{
+  "id": "wedo-w1-06",
+  "track": "wedo-lab-w1",
+  "unit": "wedo-lab-w1-experiment",
+  "minutes": 6,
+  "practiceMinutes": 12,
+  "skills": [
+    "wedo-mechanics"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Длиннее ход",
+    "kk": "Ұзынырақ жүріс",
+    "en": "A longer stroke"
+  },
+  "goal": {
+    "ru": "Ход не меньше 6 см, и ползунок не заедает.",
+    "kk": "Жүріс кемінде 6 см және жүгіртпе кептелмейді.",
+    "en": "A stroke of at least 6 cm and no jam."
+  },
+  "summary": {
+    "ru": "Ход нельзя сделать длиннее направляющей — ползунок упрётся и заест.",
+    "kk": "Жүрісті бағыттауыштан ұзын жасауға болмайды — жүгіртпе тіреліп кептеледі.",
+    "en": "The stroke cannot be longer than the guide — the slider hits the end and jams."
+  },
+  "steps": [
+    {
+      "id": "guide",
+      "type": "theory",
+      "title": {
+        "ru": "Не больше направляющей",
+        "kk": "Бағыттауыштан артық емес",
+        "en": "No longer than the guide"
+      },
+      "body": {
+        "ru": "Ползунок едет в **направляющей** длиной 7 см.\n\nХод больше 7 см — ползунок упрётся в красный стопор. Мотор встанет: **заело**.\n\nНайди самый длинный ход без заедания.",
+        "kk": "Жүгіртпе ұзындығы 7 см **бағыттауышта** жүреді.\n\nЖүріс 7 см-ден үлкен — жүгіртпе қызыл тоқтатқышқа тіреледі. Мотор тоқтайды: **кептелді**.\n\nКептелмейтін ең ұзын жүрісті тап.",
+        "en": "The slider runs in a **guide** 7 cm long.\n\nA stroke over 7 cm hits the red stop. The motor stalls: **jammed**.\n\nFind the longest stroke without a jam."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "long",
+      "title": {
+        "ru": "Длинный ход",
+        "kk": "Ұзын жүріс",
+        "en": "A long stroke"
+      },
+      "task": {
+        "ru": "Подбери смещение: ход 6 см или больше, без заедания.",
+        "kk": "Ығысуды таңда: жүріс 6 см немесе көбірек, кептелусіз.",
+        "en": "Pick the offset: stroke 6 cm or more, no jam."
+      },
+      "scene": {
+        "kind": "mech",
+        "mechs": [
+          {
+            "type": "slider",
+            "r": 20,
+            "rod": 90,
+            "guide": 70
+          }
+        ],
+        "duration": 4
+      },
+      "controls": [
+        {
+          "key": "r",
+          "kind": "range",
+          "label": {
+            "ru": "Где ручка (смещение)",
+            "kk": "Тұтқа қайда (ығысу)",
+            "en": "Where the pin is (offset)"
+          },
+          "min": 10,
+          "max": 40,
+          "step": 5,
+          "unit": "mm"
+        }
+      ],
+      "start": {
+        "r": 20
+      },
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"motor_on_for\",\"seconds\":2}]",
+        "palette": [
+          "motor_on_for",
+          "motor_on",
+          "motor_off",
+          "motor_power",
+          "motor_direction",
+          "wait",
+          "repeat",
+          "display",
+          "sound",
+          "light"
+        ]
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "jams",
+          "eq": 0,
+          "fail": {
+            "ru": "Ползунок заело.",
+            "kk": "Жүгіртпе кептелді.",
+            "en": "The slider jammed."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "stroke",
+          "min": 58
+        },
+        {
+          "type": "runs",
+          "key": "r",
+          "min": 2
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Ход = 2 × смещение.",
+          "kk": "Жүріс = 2 × ығысу.",
+          "en": "Stroke = 2 × offset."
+        },
+        {
+          "ru": "6 см хода — 3 см смещения.",
+          "kk": "6 см жүріс — 3 см ығысу.",
+          "en": "6 cm stroke — 3 cm offset."
+        },
+        {
+          "ru": "40 мм уже заедает. Попробуй 30.",
+          "kk": "40 мм кептеледі. 30 байқап көр.",
+          "en": "40 mm jams. Try 30."
+        }
+      ],
+      "reference": {
+        "config": {
+          "r": 30,
+          "program": "[{\"op\":\"motor_on_for\",\"seconds\":2}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "r": 20,
+            "program": "[{\"op\":\"motor_on_for\",\"seconds\":2}]"
+          },
+          {
+            "r": 30,
+            "program": "[{\"op\":\"motor_on_for\",\"seconds\":2}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "r": 40,
+          "program": "[{\"op\":\"motor_on_for\",\"seconds\":2}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "r": 20,
+            "program": "[{\"op\":\"motor_on_for\",\"seconds\":2}]"
+          },
+          {
+            "r": 40,
+            "program": "[{\"op\":\"motor_on_for\",\"seconds\":2}]"
+          }
+        ],
+        "why": {
+          "ru": "Ход 8 см длиннее направляющей — заело.",
+          "kk": "8 см жүріс бағыттауыштан ұзын — кептелді.",
+          "en": "An 8 cm stroke is longer than the guide — jammed."
+        }
+      },
+      "skill": "wedo-mechanics",
+      "predict": {
+        "label": {
+          "ru": "Какой ход сейчас?",
+          "kk": "Қазір жүріс қанша?",
+          "en": "How long is the stroke now?"
+        },
+        "compare": "strokeCm",
+        "unit": "cm"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "long-guides",
+      "mode": "transfer",
+      "title": {
+        "ru": "Короткая направляющая",
+        "kk": "Қысқа бағыттауыш",
+        "en": "A short guide"
+      },
+      "task": {
+        "ru": "Одно смещение для двух направляющих — без заедания и с ходом от 6 см.",
+        "kk": "Екі бағыттауышқа бір ығысу — кептелусіз және жүрісі 6 см-ден.",
+        "en": "One offset for two guides — no jam and at least 6 cm stroke."
+      },
+      "scene": {
+        "kind": "mech",
+        "mechs": [
+          {
+            "type": "slider",
+            "r": 20,
+            "rod": 90,
+            "guide": 70
+          }
+        ],
+        "duration": 4
+      },
+      "variants": [
+        {
+          "mechs": [
+            {
+              "type": "slider",
+              "r": 20,
+              "rod": 90,
+              "guide": 70
+            }
+          ]
+        },
+        {
+          "mechs": [
+            {
+              "type": "slider",
+              "r": 20,
+              "rod": 90,
+              "guide": 62
+            }
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "7 см",
+          "kk": "7 см",
+          "en": "7 cm"
+        },
+        {
+          "ru": "6,2 см",
+          "kk": "6,2 см",
+          "en": "6.2 cm"
+        }
+      ],
+      "controls": [
+        {
+          "key": "r",
+          "kind": "range",
+          "label": {
+            "ru": "Где ручка (смещение)",
+            "kk": "Тұтқа қайда (ығысу)",
+            "en": "Where the pin is (offset)"
+          },
+          "min": 10,
+          "max": 40,
+          "step": 5,
+          "unit": "mm"
+        }
+      ],
+      "start": {
+        "r": 20
+      },
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"motor_on_for\",\"seconds\":2}]",
+        "palette": [
+          "motor_on_for",
+          "motor_on",
+          "motor_off",
+          "motor_power",
+          "motor_direction",
+          "wait",
+          "repeat",
+          "display",
+          "sound",
+          "light"
+        ]
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "jams",
+          "eq": 0
+        },
+        {
+          "type": "metric",
+          "metric": "stroke",
+          "min": 58
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Проверь обе направляющие.",
+          "kk": "Екі бағыттауышты да тексер.",
+          "en": "Check both guides."
+        },
+        {
+          "ru": "Короткая решает, какое смещение можно.",
+          "kk": "Қай ығысуға болатынын қысқасы шешеді.",
+          "en": "The short one decides the offset."
+        },
+        {
+          "ru": "35 мм заедает на короткой.",
+          "kk": "35 мм қысқасында кептеледі.",
+          "en": "35 mm jams on the short one."
+        }
+      ],
+      "reference": {
+        "config": {
+          "r": 30,
+          "program": "[{\"op\":\"motor_on_for\",\"seconds\":2}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "r": 30,
+            "program": "[{\"op\":\"motor_on_for\",\"seconds\":2}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "r": 35,
+          "program": "[{\"op\":\"motor_on_for\",\"seconds\":2}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "r": 35,
+            "program": "[{\"op\":\"motor_on_for\",\"seconds\":2}]"
+          }
+        ],
+        "why": {
+          "ru": "Ход 7 см не помещается в короткую направляющую.",
+          "kk": "7 см жүріс қысқа бағыттауышқа сыймайды.",
+          "en": "A 7 cm stroke does not fit the short guide."
+        }
+      },
+      "skill": "wedo-mechanics"
+    }
+  ]
+}

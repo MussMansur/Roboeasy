@@ -1,0 +1,282 @@
+{
+  "id": "s2-08",
+  "track": "spike-lab-s2",
+  "unit": "spike-lab-s2-experiment",
+  "minutes": 14,
+  "practiceMinutes": 18,
+  "skills": [
+    "gyro",
+    "calibration",
+    "python"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Дрейф в покое",
+    "kk": "Тыныштықтағы дрейф",
+    "en": "Drift at rest"
+  },
+  "goal": {
+    "ru": "Измерить дрейф курса за минуту и убрать его калибровкой так, чтобы ошибка курса после поворота была не больше 2°.",
+    "kk": "Бір минуттағы бағыт дрейфін өлшеп, бұрылыстан кейінгі бағыт қатесі 2°-тан аспайтындай калибрлеумен жою.",
+    "en": "Measure the heading drift per minute and remove it by calibration so the heading error after a turn is ≤ 2°."
+  },
+  "summary": {
+    "ru": "Смещение 0,2 °/с за минуту даёт 12°. Калибровка: среднее в покое вычесть из каждого отсчёта.",
+    "kk": "0,2 °/с ығысу минутына 12° береді. Калибрлеу: тыныштықтағы орташаны әр санақтан алу.",
+    "en": "A 0.2 °/s bias gives 12° in a minute. Calibration: subtract the average at rest from each sample."
+  },
+  "steps": [
+    {
+      "id": "creep",
+      "type": "theory",
+      "title": {
+        "ru": "Хаб «поворачивает» стоя",
+        "kk": "Хаб тұрып «бұрылады»",
+        "en": "The hub “turns” standing still"
+      },
+      "body": {
+        "ru": "Гироскоп в покое показывает не ноль, а небольшое **смещение**. Курс складывает его каждую сотую секунды — и уползает.\n\n$$\\Delta\\psi = b \\cdot t:\\quad 0{,}2\\ °/с \\cdot 60\\ с = 12°$$\n\nЛечение: 1 с постоять, найти среднее $b$, потом считать $\\psi \\mathrel{+}= (\\omega - b)\\,\\Delta t$.",
+        "kk": "Тыныштықта гироскоп нөл емес, шағын **ығысу** көрсетеді. Бағыт оны әр жүздік секунд сайын қосады — және жылжиды.\n\n$$\\Delta\\psi = b \\cdot t:\\quad 0{,}2\\ °/с \\cdot 60\\ с = 12°$$\n\nЕмі: 1 с тұрып, орташа $b$ табу, сосын $\\psi \\mathrel{+}= (\\omega - b)\\,\\Delta t$ санау.",
+        "en": "At rest the gyro shows not zero but a small **bias**. Heading adds it every hundredth of a second — and creeps.\n\n$$\\Delta\\psi = b \\cdot t:\\quad 0.2\\ °/s \\cdot 60\\ s = 12°$$\n\nCure: stand 1 s, find the average $b$, then count $\\psi \\mathrel{+}= (\\omega - b)\\,\\Delta t$."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "drift",
+      "title": {
+        "ru": "Сколько за минуту",
+        "kk": "Минутына қанша",
+        "en": "How much per minute"
+      },
+      "task": {
+        "ru": "Хаб стоит 20 с. По графику курса найди, на сколько он уполз бы за минуту.",
+        "kk": "Хаб 20 с тұрады. Бағыт графигі бойынша ол бір минутта қаншаға жылжитынын тап.",
+        "en": "The hub stands 20 s. From the heading graph find how far it would creep in a minute."
+      },
+      "scene": {
+        "kind": "imu",
+        "script": [
+          {
+            "d": 20
+          }
+        ],
+        "show": [
+          "yaw",
+          "gz"
+        ],
+        "bias": [
+          0,
+          0,
+          0.2
+        ]
+      },
+      "answers": [
+        {
+          "key": "perMin",
+          "kind": "number",
+          "label": {
+            "ru": "Дрейф за минуту",
+            "kk": "Минуттық дрейф",
+            "en": "Drift per minute"
+          },
+          "unit": "deg"
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "perMin",
+          "truth": "driftMin",
+          "tol": 1.5
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Курс в конце раздели на 20 с — это смещение в °/с.",
+          "kk": "Соңындағы бағытты 20 с-қа бөл — бұл °/с-тағы ығысу.",
+          "en": "Divide the final heading by 20 s — that is the bias in °/s."
+        },
+        {
+          "ru": "Минута — 60 с.",
+          "kk": "Минут — 60 с.",
+          "en": "A minute is 60 s."
+        },
+        {
+          "ru": "4° за 20 с → 12° за минуту.",
+          "kk": "20 с-та 4° → минутына 12°.",
+          "en": "4° in 20 s → 12° per minute."
+        }
+      ],
+      "reference": {
+        "config": {},
+        "answers": {
+          "0:perMin": 12
+        },
+        "history": [
+          {}
+        ]
+      },
+      "wrong": {
+        "config": {},
+        "answers": {
+          "0:perMin": 0.2
+        },
+        "history": [
+          {}
+        ],
+        "why": {
+          "ru": "Записано смещение в °/с, а не дрейф за минуту.",
+          "kk": "Минуттық дрейф емес, °/с-тағы ығысу жазылған.",
+          "en": "The bias in °/s was written, not the drift per minute."
+        }
+      },
+      "skill": "calibration"
+    },
+    {
+      "type": "lab",
+      "id": "calib",
+      "mode": "transfer",
+      "title": {
+        "ru": "Калибровка перед поворотом",
+        "kk": "Бұрылыс алдындағы калибрлеу",
+        "en": "Calibrate before the turn"
+      },
+      "task": {
+        "ru": "Программа считает курс сама. Добавь калибровку: курс после поворота на 90° должен быть верен ±2° на двух хабах.",
+        "kk": "Бағдарлама бағытты өзі санайды. Калибрлеу қос: 90°-қа бұрылғаннан кейінгі бағыт екі хабта ±2° дұрыс болуы керек.",
+        "en": "The program counts heading itself. Add calibration: after a 90° turn the heading must be right to ±2° on two hubs."
+      },
+      "scene": {
+        "kind": "imu",
+        "mode": "program",
+        "script": [
+          {
+            "d": 1.5
+          },
+          {
+            "d": 3,
+            "yaw": 90
+          },
+          {
+            "d": 2.5
+          }
+        ],
+        "show": [
+          "gz"
+        ],
+        "bias": [
+          0,
+          0,
+          0.6
+        ]
+      },
+      "variants": [
+        {},
+        {
+          "bias": [
+            0,
+            0,
+            -0.5
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Хаб 1",
+          "kk": "1-хаб",
+          "en": "Hub 1"
+        },
+        {
+          "ru": "Хаб 2",
+          "kk": "2-хаб",
+          "en": "Hub 2"
+        }
+      ],
+      "program": {
+        "lang": "python",
+        "start": "from hub import motion_sensor, light_matrix, light\nimport color\nimport runloop\n\nasync def main():\n    bias = 0\n    await runloop.sleep_ms(1000)\n    heading = 0\n    for i in range(500):\n        rate = (motion_sensor.angular_velocity()[2] - bias) / 10\n        heading += rate * 0.01\n        await runloop.sleep_ms(10)\n    light_matrix.write(str(round(heading)))\n\nrunloop.run(main())\n"
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "shownNum",
+          "truth": "turn",
+          "tol": 2,
+          "fail": {
+            "ru": "Курс на экране далёк от настоящего поворота.",
+            "kk": "Экрандағы бағыт нақты бұрылыстан алыс.",
+            "en": "The heading on the screen is far from the real turn."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Первую секунду хаб стоит — используй её.",
+          "kk": "Бірінші секундта хаб тұрады — оны пайдалан.",
+          "en": "The hub stands still for the first second — use it."
+        },
+        {
+          "ru": "Сложи 100 отсчётов скорости и раздели на 100.",
+          "kk": "Жылдамдықтың 100 санағын қосып, 100-ге бөл.",
+          "en": "Add 100 rate samples and divide by 100."
+        },
+        {
+          "ru": "Вычитай это среднее из каждого отсчёта.",
+          "kk": "Осы орташаны әр санақтан ал.",
+          "en": "Subtract that average from every sample."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import motion_sensor, light_matrix, light\nimport color\nimport runloop\n\nasync def main():\n    bias = 0\n    total = 0\n    for i in range(100):\n        total += motion_sensor.angular_velocity()[2]\n        await runloop.sleep_ms(10)\n    bias = total / 100\n    heading = 0\n    for i in range(500):\n        rate = (motion_sensor.angular_velocity()[2] - bias) / 10\n        heading += rate * 0.01\n        await runloop.sleep_ms(10)\n    light_matrix.write(str(round(heading)))\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import motion_sensor, light_matrix, light\nimport color\nimport runloop\n\nasync def main():\n    bias = 0\n    total = 0\n    for i in range(100):\n        total += motion_sensor.angular_velocity()[2]\n        await runloop.sleep_ms(10)\n    bias = total / 100\n    heading = 0\n    for i in range(500):\n        rate = (motion_sensor.angular_velocity()[2] - bias) / 10\n        heading += rate * 0.01\n        await runloop.sleep_ms(10)\n    light_matrix.write(str(round(heading)))\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import motion_sensor, light_matrix, light\nimport color\nimport runloop\n\nasync def main():\n    bias = 0\n    await runloop.sleep_ms(1000)\n    heading = 0\n    for i in range(500):\n        rate = (motion_sensor.angular_velocity()[2] - bias) / 10\n        heading += rate * 0.01\n        await runloop.sleep_ms(10)\n    light_matrix.write(str(round(heading)))\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import motion_sensor, light_matrix, light\nimport color\nimport runloop\n\nasync def main():\n    bias = 0\n    await runloop.sleep_ms(1000)\n    heading = 0\n    for i in range(500):\n        rate = (motion_sensor.angular_velocity()[2] - bias) / 10\n        heading += rate * 0.01\n        await runloop.sleep_ms(10)\n    light_matrix.write(str(round(heading)))\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Без калибровки смещение добавляет несколько градусов.",
+          "kk": "Калибрлеусіз ығысу бірнеше градус қосады.",
+          "en": "Without calibration the bias adds several degrees."
+        }
+      },
+      "skill": "python"
+    },
+    {
+      "id": "mini-test",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Мини-тест: смещение гироскопа 0,2 °/с. На сколько уползёт курс за минуту?",
+        "kk": "Шағын тест: гироскоп ығысуы 0,2 °/с. Бағыт бір минутта қаншаға жылжиды?",
+        "en": "Mini-test: the gyro bias is 0.2 °/s. How far does heading creep in a minute?"
+      },
+      "answer": 12,
+      "tolerance": 0.1,
+      "unit": {
+        "ru": "°",
+        "kk": "°",
+        "en": "°"
+      },
+      "explanation": {
+        "ru": "0,2 · 60 = 12°.",
+        "kk": "0,2 · 60 = 12°.",
+        "en": "0.2 · 60 = 12°."
+      },
+      "skill": "gyro"
+    }
+  ]
+}

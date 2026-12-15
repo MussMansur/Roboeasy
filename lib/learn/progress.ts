@@ -42,15 +42,36 @@ export function trackHasContent(track: Track): boolean {
   return trackLessons(track).some(({ ref }) => ref.status === 'ready')
 }
 
-/** Every ready lesson of every WeDo track is done (true when the course has no WeDo lessons). */
-export function wedoComplete(done: Set<string>, course: Course): boolean {
-  return course.tracks.filter((t) => familyOf(t) === 'wedo').every((t) => trackComplete(done, t))
+/** An advanced module (deeper SPIKE Prime / WeDo 2.0 labs), added on top of the base route. */
+export function isAdvanced(track: Track): boolean {
+  return (track.tier ?? 'base') === 'advanced'
 }
 
-/** Done and ready lessons over all WeDo tracks (for the "opens after WeDo" bar). */
+/** The base WeDo 2.0 route: the tracks that open SPIKE on the WeDo path. */
+function wedoBaseTracks(course: Course): Track[] {
+  return course.tracks.filter((t) => familyOf(t) === 'wedo' && !isAdvanced(t))
+}
+
+/**
+ * Every ready lesson of the base WeDo route is done (true when the course has no WeDo lessons).
+ * Advanced WeDo modules are a continuation: they never count here, so adding them cannot take
+ * SPIKE away from a child who already finished the base route.
+ */
+export function wedoComplete(done: Set<string>, course: Course): boolean {
+  return wedoBaseTracks(course).every((t) => trackComplete(done, t))
+}
+
+/** Done and ready lessons over the base WeDo route (for the "opens after WeDo" bar). */
 export function wedoProgress(done: Set<string>, course: Course): { done: number; ready: number } {
-  const refs = course.tracks.filter((t) => familyOf(t) === 'wedo').flatMap((t) => trackLessons(t).filter(({ ref }) => ref.status === 'ready'))
+  const refs = wedoBaseTracks(course).flatMap((t) => trackLessons(t).filter(({ ref }) => ref.status === 'ready'))
   return { done: refs.filter(({ ref }) => done.has(ref.id)).length, ready: refs.length }
+}
+
+/** Done and ready lessons over the advanced modules of one family (the deeper program). */
+export function advancedProgress(done: Set<string>, course: Course, family: TrackFamily): { done: number; ready: number; tracks: number } {
+  const tracks = course.tracks.filter((t) => familyOf(t) === family && isAdvanced(t))
+  const refs = tracks.flatMap((t) => trackLessons(t).filter(({ ref }) => ref.status === 'ready'))
+  return { done: refs.filter(({ ref }) => done.has(ref.id)).length, ready: refs.length, tracks: tracks.length }
 }
 
 /** A SPIKE track closed because the learner is on the WeDo path and has not finished it. */
@@ -114,11 +135,19 @@ export function trackProgress(done: Set<string>, track: Track, course: Course, p
   }
 }
 
-/** Tracks in the order the path walks them: WeDo first on the WeDo path, WeDo last otherwise. */
+/**
+ * Tracks in the order the path walks them: WeDo first on the WeDo path, WeDo last otherwise.
+ * Advanced modules come after every base track (the path's own family first), so "continue"
+ * stays exactly where it was for learners who have not finished the base route.
+ */
 export function pathOrder(course: Course, path: LearningPath): Track[] {
-  const wedo = course.tracks.filter((t) => familyOf(t) === 'wedo')
-  const rest = course.tracks.filter((t) => familyOf(t) !== 'wedo')
-  return path === 'wedo' ? [...wedo, ...rest] : [...rest, ...wedo]
+  const base = course.tracks.filter((t) => !isAdvanced(t))
+  const wedo = base.filter((t) => familyOf(t) === 'wedo')
+  const rest = base.filter((t) => familyOf(t) !== 'wedo')
+  const advanced = course.tracks.filter(isAdvanced)
+  const advWedo = advanced.filter((t) => familyOf(t) === 'wedo')
+  const advOther = advanced.filter((t) => familyOf(t) !== 'wedo')
+  return path === 'wedo' ? [...wedo, ...rest, ...advWedo, ...advOther] : [...rest, ...wedo, ...advOther, ...advWedo]
 }
 
 /** The lesson to continue with: the first current lesson in path order. */

@@ -1,0 +1,350 @@
+{
+  "id": "s1-08",
+  "track": "spike-lab-s1",
+  "unit": "spike-lab-s1-experiment",
+  "minutes": 14,
+  "practiceMinutes": 15,
+  "skills": [
+    "calibration"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Среднее и медиана",
+    "kk": "Орташа және медиана",
+    "en": "Mean and median"
+  },
+  "goal": {
+    "ru": "Посчитать среднее и медиану пяти заездов (±0,2 см) и выбрать устойчивую оценку.",
+    "kk": "Бес жүрістің орташасы мен медианасын есептеп (±0,2 см), тұрақты бағаны таңдау.",
+    "en": "Compute the mean and median of five runs (±0.2 cm) and choose the robust estimate."
+  },
+  "summary": {
+    "ru": "Одна ошибка сильно сдвигает среднее, а медиана почти не меняется.",
+    "kk": "Бір қате орташаны қатты жылжытады, ал медиана дерлік өзгермейді.",
+    "en": "One bad run shifts the mean a lot; the median barely moves."
+  },
+  "steps": [
+    {
+      "id": "story",
+      "type": "theory",
+      "title": {
+        "ru": "Колесо проскользнуло",
+        "kk": "Дөңгелек тайып кетті",
+        "en": "A wheel slipped"
+      },
+      "body": {
+        "ru": "Тележка пять раз ехала до метки 50 см. В одном заезде колесо проскользнуло.\n\n**Среднее** = сумма / 5. **Медиана** — средняя по величине из упорядоченных. Пример: 49,8; 50,1; 42,0; 50,3; 49,9 → среднее = 242,1 / 5 = 48,42 см; по порядку 42,0; 49,8; **49,9**; 50,1; 50,3 → медиана 49,9 см.\n\nЦель: обе оценки ±0,2 см.",
+        "kk": "Арбаша 50 см белгісіне дейін бес рет жүрді. Бір жүрісте дөңгелек тайып кетті.\n\n**Орташа** = қосынды / 5. **Медиана** — реттелген мәндердің ортасындағысы. Мысалы: 49,8; 50,1; 42,0; 50,3; 49,9 → орташа = 242,1 / 5 = 48,42 см; ретімен 42,0; 49,8; **49,9**; 50,1; 50,3 → медиана 49,9 см.\n\nМақсат: екі баға ±0,2 см.",
+        "en": "The cart drove to the 50 cm mark five times. In one run a wheel slipped.\n\n**Mean** = sum / 5. **Median** = the middle value when sorted. Example: 49.8; 50.1; 42.0; 50.3; 49.9 → mean = 242.1 / 5 = 48.42 cm; sorted 42.0; 49.8; **49.9**; 50.1; 50.3 → median 49.9 cm.\n\nGoal: both to ±0.2 cm."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "mean-median",
+      "title": {
+        "ru": "Пять заездов",
+        "kk": "Бес жүріс",
+        "en": "Five runs"
+      },
+      "task": {
+        "ru": "Прочитай, где остановился каждый заезд, посчитай среднее и медиану и выбери оценку, которой можно верить.",
+        "kk": "Әр жүріс қай жерде тоқтағанын оқып, орташа мен медиананы есепте де, сенуге болатын бағаны таңда.",
+        "en": "Read where each run stopped, compute the mean and the median, and choose the estimate to trust."
+      },
+      "scene": {
+        "kind": "trace",
+        "mode": "trials",
+        "profile": [
+          {
+            "d": 2.5,
+            "v": 0
+          }
+        ],
+        "trials": {
+          "n": 5,
+          "target": 50,
+          "sd": 0.4,
+          "slip": {
+            "i": 2,
+            "loss": 8
+          }
+        },
+        "sampleMs": 50,
+        "track": 60
+      },
+      "answers": [
+        {
+          "key": "mean",
+          "kind": "number",
+          "label": {
+            "ru": "Среднее",
+            "kk": "Орташа",
+            "en": "Mean"
+          },
+          "unit": "cm"
+        },
+        {
+          "key": "median",
+          "kind": "number",
+          "label": {
+            "ru": "Медиана",
+            "kk": "Медиана",
+            "en": "Median"
+          },
+          "unit": "cm"
+        },
+        {
+          "key": "trust",
+          "kind": "choice",
+          "label": {
+            "ru": "Какой оценке верить",
+            "kk": "Қай бағаға сену керек",
+            "en": "Which estimate to trust"
+          },
+          "options": [
+            {
+              "value": "median",
+              "label": {
+                "ru": "медиане",
+                "kk": "медианаға",
+                "en": "the median"
+              }
+            },
+            {
+              "value": "mean",
+              "label": {
+                "ru": "среднему",
+                "kk": "орташаға",
+                "en": "the mean"
+              }
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "mean",
+          "truth": "mean",
+          "tol": 0.2
+        },
+        {
+          "type": "answer",
+          "key": "median",
+          "truth": "median",
+          "tol": 0.2
+        },
+        {
+          "type": "answer",
+          "key": "trust",
+          "truth": "trust"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Включи таблицу: последние значения пяти линий — это финиши.",
+          "kk": "Кестені қос: бес сызықтың соңғы мәндері — мәре.",
+          "en": "Use the table: the last values of the five lines are the finishes."
+        },
+        {
+          "ru": "Для медианы расставь пять чисел по порядку.",
+          "kk": "Медиана үшін бес санды ретімен қой.",
+          "en": "For the median, sort the five numbers."
+        },
+        {
+          "ru": "Заезд с проскальзыванием на 8 см короче — он тянет среднее вниз.",
+          "kk": "Тайған жүріс 8 см қысқа — ол орташаны төмен тартады.",
+          "en": "The slipped run is 8 cm short — it drags the mean down."
+        }
+      ],
+      "reference": {
+        "config": {},
+        "answers": {
+          "0:mean": 48.4,
+          "0:median": 49.8,
+          "0:trust": "median"
+        },
+        "history": [
+          {}
+        ]
+      },
+      "wrong": {
+        "config": {},
+        "answers": {
+          "0:mean": 48.4,
+          "0:median": 48.4,
+          "0:trust": "mean"
+        },
+        "history": [
+          {}
+        ],
+        "why": {
+          "ru": "Медиана подменена средним.",
+          "kk": "Медиана орташамен алмастырылған.",
+          "en": "The mean was given as the median."
+        }
+      },
+      "skill": "calibration"
+    },
+    {
+      "type": "lab",
+      "id": "other-series",
+      "mode": "transfer",
+      "title": {
+        "ru": "Другие серии",
+        "kk": "Басқа сериялар",
+        "en": "Other series"
+      },
+      "task": {
+        "ru": "Найди медиану в двух новых сериях по пять заездов.",
+        "kk": "Бес жүрістен тұратын екі жаңа сериядан медиананы тап.",
+        "en": "Find the median in two new series of five runs."
+      },
+      "scene": {
+        "kind": "trace",
+        "mode": "trials",
+        "profile": [
+          {
+            "d": 2.5,
+            "v": 0
+          }
+        ],
+        "trials": {
+          "n": 5,
+          "target": 40,
+          "sd": 0.5,
+          "slip": {
+            "i": 0,
+            "loss": 6
+          }
+        },
+        "sampleMs": 50,
+        "track": 60
+      },
+      "variants": [
+        {},
+        {
+          "trials": {
+            "n": 5,
+            "target": 55,
+            "sd": 0.6,
+            "slip": {
+              "i": 4,
+              "loss": 10
+            }
+          }
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Серия 1",
+          "kk": "1-серия",
+          "en": "Series 1"
+        },
+        {
+          "ru": "Серия 2",
+          "kk": "2-серия",
+          "en": "Series 2"
+        }
+      ],
+      "answers": [
+        {
+          "key": "median",
+          "kind": "number",
+          "label": {
+            "ru": "Медиана",
+            "kk": "Медиана",
+            "en": "Median"
+          },
+          "unit": "cm"
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "median",
+          "truth": "median",
+          "tol": 0.2
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Медиана — третье число из пяти по порядку.",
+          "kk": "Медиана — реттелген бестің үшінші саны.",
+          "en": "The median is the third of five sorted numbers."
+        },
+        {
+          "ru": "Проскальзывание может быть в любом заезде.",
+          "kk": "Тайып кету кез келген жүрісте болуы мүмкін.",
+          "en": "The slip can happen in any run."
+        },
+        {
+          "ru": "Отбрось мысленно короткий заезд — медиана останется около цели.",
+          "kk": "Қысқа жүрісті ойша алып таста — медиана мақсат маңында қалады.",
+          "en": "Drop the short run in your mind — the median stays near the target."
+        }
+      ],
+      "reference": {
+        "config": {},
+        "answers": {
+          "0:median": 40,
+          "1:median": 54.8
+        },
+        "history": [
+          {}
+        ]
+      },
+      "wrong": {
+        "config": {},
+        "answers": {
+          "0:median": 39.06,
+          "1:median": 53.16
+        },
+        "history": [
+          {}
+        ],
+        "why": {
+          "ru": "Подставлено среднее вместо медианы.",
+          "kk": "Медиананың орнына орташа қойылған.",
+          "en": "The mean was used instead of the median."
+        }
+      },
+      "skill": "calibration"
+    },
+    {
+      "id": "mini-test",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Мини-тест: прибор раз в 0,1 с пишет путь. В одной точке 0, рядом 30 и 31 см. Что это?",
+        "kk": "Шағын тест: аспап 0,1 с сайын жолды жазады. Бір нүктеде 0, қасында 30 және 31 см. Бұл не?",
+        "en": "Mini-test: the logger writes the path every 0.1 s. One point is 0, its neighbours 30 and 31 cm. What is it?"
+      },
+      "options": [
+        {
+          "ru": "выброс: путь не мог упасть до нуля за 0,1 с",
+          "kk": "шығанды: жол 0,1 с-та нөлге түсе алмайды",
+          "en": "an outlier: the path cannot fall to zero in 0.1 s"
+        },
+        {
+          "ru": "тележка вернулась на старт",
+          "kk": "арбаша мәреге оралды",
+          "en": "the cart went back to start"
+        },
+        {
+          "ru": "медиана пути",
+          "kk": "жолдың медианасы",
+          "en": "the median of the path"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Пройденный путь не исчезает: одиночный ноль среди 30 см — помеха.",
+        "kk": "Жүрілген жол жоғалмайды: 30 см арасындағы жалғыз нөл — кедергі.",
+        "en": "Distance does not vanish: a lone zero among 30 cm is noise."
+      }
+    }
+  ]
+}

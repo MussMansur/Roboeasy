@@ -1,0 +1,324 @@
+{
+  "id": "s1-12",
+  "track": "spike-lab-s1",
+  "unit": "spike-lab-s1-apply",
+  "minutes": 15,
+  "practiceMinutes": 25,
+  "skills": [
+    "calibration",
+    "motion"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Проект «Чёрный ящик»",
+    "kk": "«Қара жәшік» жобасы",
+    "en": "Project “Black box”"
+  },
+  "goal": {
+    "ru": "По скрытой записи отметить начало разгона, торможения и стоянки с точностью до интервала в двух записях.",
+    "kk": "Жасырын жазба бойынша үдеудің, тежеудің және тұрақтың басын екі жазбада аралық дәлдігімен белгілеу.",
+    "en": "From a hidden record, mark the start of speeding up, braking and standing to within one interval, in two records."
+  },
+  "summary": {
+    "ru": "Ты читаешь движение по одной только записи прибора — как инженер, разбирающий «чёрный ящик».",
+    "kk": "Сен қозғалысты тек аспап жазбасы бойынша оқисың — «қара жәшікті» талдайтын инженер сияқты.",
+    "en": "You read motion from the record alone — like an engineer studying a “black box”."
+  },
+  "steps": [
+    {
+      "id": "story",
+      "type": "theory",
+      "title": {
+        "ru": "Что случилось с роботом?",
+        "kk": "Роботқа не болды?",
+        "en": "What happened to the robot?"
+      },
+      "body": {
+        "ru": "Робот вернулся без видеозаписи, остался только его прибор. Модель на экране скрыта.\n\nПризнаки фаз на графике скорости: **разгон** — линия растёт, **торможение** — падает, **стоянка** — лежит на нуле. На графике пути разгон — изгиб вверх, торможение — выход на ровную полку.\n\nТочность отметки — один интервал отсчёта, 0,1 с.",
+        "kk": "Робот бейнежазбасыз оралды, тек аспабы қалды. Экрандағы модель жасырылған.\n\nЖылдамдық графигіндегі фаза белгілері: **үдеу** — сызық өседі, **тежеу** — түседі, **тұрақ** — нөлде жатады. Жол графигінде үдеу — жоғары иілу, тежеу — тегіс сөреге шығу.\n\nБелгі дәлдігі — бір өлшеу аралығы, 0,1 с.",
+        "en": "The robot came back without video, only its logger remains. The model on screen is hidden.\n\nSigns of the phases on the speed graph: **speeding up** — the line rises, **braking** — it falls, **standing** — it lies on zero. On the path graph speeding up bends upward, braking flattens into a shelf.\n\nMark precision: one sampling interval, 0.1 s."
+      }
+    },
+    {
+      "id": "predict",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "График пути выходит на ровную полку. Что делает робот?",
+        "kk": "Жол графигі тегіс сөреге шығады. Робот не істеп жатыр?",
+        "en": "The path graph flattens into a shelf. What is the robot doing?"
+      },
+      "options": [
+        {
+          "ru": "разгоняется",
+          "kk": "үдеп жатыр",
+          "en": "speeding up"
+        },
+        {
+          "ru": "стоит",
+          "kk": "тұр",
+          "en": "standing"
+        },
+        {
+          "ru": "едет быстрее всего",
+          "kk": "ең жылдам жүріп келеді",
+          "en": "going fastest"
+        }
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "ru": "Путь не растёт — значит, скорость ноль.",
+        "kk": "Жол өспейді — демек, жылдамдық нөл.",
+        "en": "The path does not grow — so the speed is zero."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "black-box",
+      "mode": "project",
+      "title": {
+        "ru": "Расшифруй запись",
+        "kk": "Жазбаны шеш",
+        "en": "Decode the record"
+      },
+      "task": {
+        "ru": "Модель скрыта. В обеих записях отметь три момента: начало разгона, начало торможения, начало стоянки.",
+        "kk": "Модель жасырылған. Екі жазбада да үш сәтті белгіле: үдеудің басы, тежеудің басы, тұрақтың басы.",
+        "en": "The model is hidden. In both records mark three moments: start of speeding up, start of braking, start of standing."
+      },
+      "scene": {
+        "kind": "trace",
+        "hidden": true,
+        "profile": [
+          {
+            "d": 0.6,
+            "v": 0
+          },
+          {
+            "d": 1.2,
+            "v": 22
+          },
+          {
+            "d": 1.8,
+            "v": 22
+          },
+          {
+            "d": 0.9,
+            "v": 0
+          },
+          {
+            "d": 1,
+            "v": 0
+          }
+        ],
+        "sampleMs": 100,
+        "noise": 0.15,
+        "track": 100
+      },
+      "variants": [
+        {},
+        {
+          "profile": [
+            {
+              "d": 1.1,
+              "v": 0
+            },
+            {
+              "d": 0.7,
+              "v": 16
+            },
+            {
+              "d": 2.4,
+              "v": 16
+            },
+            {
+              "d": 1.4,
+              "v": 0
+            },
+            {
+              "d": 0.8,
+              "v": 0
+            }
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Запись 1",
+          "kk": "1-жазба",
+          "en": "Record 1"
+        },
+        {
+          "ru": "Запись 2",
+          "kk": "2-жазба",
+          "en": "Record 2"
+        }
+      ],
+      "answers": [
+        {
+          "key": "phases",
+          "kind": "marks",
+          "label": {
+            "ru": "Фазы движения",
+            "kk": "Қозғалыс фазалары",
+            "en": "Phases of motion"
+          },
+          "marks": [
+            {
+              "id": "accel",
+              "label": {
+                "ru": "разгон",
+                "kk": "үдеу",
+                "en": "speed-up"
+              }
+            },
+            {
+              "id": "brake",
+              "label": {
+                "ru": "торможение",
+                "kk": "тежеу",
+                "en": "braking"
+              }
+            },
+            {
+              "id": "stand",
+              "label": {
+                "ru": "стоянка",
+                "kk": "тұрақ",
+                "en": "standing"
+              }
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "type": "marks",
+          "key": "phases",
+          "truth": "phases3",
+          "tol": 0.1
+        }
+      ],
+      "explain": {
+        "prompt": {
+          "ru": "По каким признакам графика ты узнал каждую фазу?",
+          "kk": "Әр фазаны графиктің қандай белгілері бойынша таныдың?",
+          "en": "Which signs on the graph told you each phase?"
+        },
+        "rubric": [
+          {
+            "ru": "Назван признак разгона (рост скорости)",
+            "kk": "Үдеу белгісі аталды (жылдамдық өсуі)",
+            "en": "Named the sign of speeding up (rising speed)"
+          },
+          {
+            "ru": "Назван признак торможения (спад)",
+            "kk": "Тежеу белгісі аталды (төмендеу)",
+            "en": "Named the sign of braking (falling)"
+          },
+          {
+            "ru": "Отличена стоянка от пропуска",
+            "kk": "Тұрақ өткізуден ажыратылды",
+            "en": "Told standing from a gap"
+          }
+        ]
+      },
+      "hints": [
+        {
+          "ru": "Начни с графика скорости: там фазы видны лучше всего.",
+          "kk": "Жылдамдық графигінен баста: фазалар онда жақсы көрінеді.",
+          "en": "Start with the speed graph: the phases show best there."
+        },
+        {
+          "ru": "Отметка — в момент, когда линия начинает меняться, а не посередине.",
+          "kk": "Белгі — сызық өзгере бастаған сәтте, ортасында емес.",
+          "en": "Mark where the line starts to change, not in the middle."
+        },
+        {
+          "ru": "Шум даёт мелкие зубчики — ищи устойчивое изменение на 3+ отсчётах.",
+          "kk": "Шу ұсақ тістер береді — 3+ өлшемдегі тұрақты өзгерісті ізде.",
+          "en": "Noise makes small teeth — look for a steady change over 3+ samples."
+        }
+      ],
+      "reference": {
+        "config": {},
+        "answers": {
+          "0:phases": [
+            0.6,
+            3.6,
+            4.5
+          ],
+          "1:phases": [
+            1.1,
+            4.2,
+            5.6
+          ]
+        },
+        "history": [
+          {}
+        ]
+      },
+      "wrong": {
+        "config": {},
+        "answers": {
+          "0:phases": [
+            3.6,
+            0.6,
+            4.5
+          ],
+          "1:phases": [
+            1.1,
+            4.2,
+            5.6
+          ]
+        },
+        "history": [
+          {}
+        ],
+        "why": {
+          "ru": "Разгон и торможение переставлены, хотя стоянка угадана.",
+          "kk": "Үдеу мен тежеу ауыстырылған, тұрақ дұрыс болса да.",
+          "en": "Speeding up and braking are swapped, though standing is right."
+        }
+      },
+      "skill": "calibration"
+    },
+    {
+      "id": "reflect",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Чем помогла бы видеозапись, если бы она была?",
+        "kk": "Бейнежазба болса, ол неге көмектесер еді?",
+        "en": "How would a video have helped, if there were one?"
+      },
+      "options": [
+        {
+          "ru": "проверить отметки независимым способом",
+          "kk": "белгілерді тәуелсіз тәсілмен тексеру",
+          "en": "to check the marks independently"
+        },
+        {
+          "ru": "сделать интервал отсчётов короче",
+          "kk": "өлшеу аралығын қысқарту",
+          "en": "to make the sampling interval shorter"
+        },
+        {
+          "ru": "убрать шум из записи",
+          "kk": "жазбадан шуды алып тастау",
+          "en": "to remove the noise from the record"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Второй источник данных подтверждает или опровергает вывод, но не меняет запись прибора.",
+        "kk": "Екінші дерек көзі қорытындыны растайды не жоққа шығарады, бірақ аспап жазбасын өзгертпейді.",
+        "en": "A second data source confirms or refutes the conclusion but does not change the logger’s record."
+      }
+    }
+  ]
+}

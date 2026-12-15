@@ -1,0 +1,298 @@
+{
+  "id": "s5-03",
+  "track": "spike-lab-s5",
+  "unit": "spike-lab-s5-explore",
+  "minutes": 13,
+  "practiceMinutes": 15,
+  "skills": [
+    "sensor-color",
+    "calibration"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Подобрать высоту установки",
+    "kk": "Орнату биіктігін таңдау",
+    "en": "Choose the mounting height"
+  },
+  "goal": {
+    "ru": "Найти высоту, при которой контраст чёрное–белое не меньше 70 % и на широкой, и на узкой (5 мм) линии.",
+    "kk": "Кең де, тар (5 мм) сызықта да қара–ақ контрасты кемінде 70 % болатын биіктікті табу.",
+    "en": "Find a height giving a black–white contrast of at least 70 % on both a wide and a narrow (5 mm) line."
+  },
+  "summary": {
+    "ru": "Слишком близко — тень, слишком далеко — слабый свет и широкое пятно. Пятно ≈ 2 мм + 0,5·h.",
+    "kk": "Тым жақын — көлеңке, тым алыс — әлсіз жарық және кең дақ. Дақ ≈ 2 мм + 0,5·h.",
+    "en": "Too close — shadow; too far — weak light and a wide spot. Spot ≈ 2 mm + 0.5·h."
+  },
+  "steps": [
+    {
+      "id": "height",
+      "type": "theory",
+      "title": {
+        "ru": "Пятно света",
+        "kk": "Жарық дағы",
+        "en": "The light spot"
+      },
+      "body": {
+        "ru": "Датчик видит **пятно**, диаметр которого растёт с высотой h: d ≈ 2 мм + 0,5·h.\n\nВплотную (h < 5 мм) корпус затеняет светодиод. Высоко — свет слабеет, а пятно накрывает и линию, и белое вокруг.\n\nПример: h = 8 мм → d = 6 мм. Линию 5 мм пятно не накрывает целиком: чёрное смешивается с белым, контраст падает.",
+        "kk": "Датчик биіктігімен h диаметрі өсетін **дақты** көреді: d ≈ 2 мм + 0,5·h.\n\nЖақын (h < 5 мм) корпус жарық диодын көлеңкелейді. Биік — жарық әлсірейді, ал дақ сызықты да, айналадағы ақты да жабады.\n\nМысал: h = 8 мм → d = 6 мм. 5 мм сызықты дақ толық жаппайды: қара ақпен араласады, контраст түседі.",
+        "en": "The sensor sees a **spot** whose diameter grows with height h: d ≈ 2 mm + 0.5·h.\n\nRight up close (h < 5 mm) the case shades the LED. High up the light weakens and the spot covers the line and the white around it.\n\nExample: h = 8 mm → d = 6 mm. A 5 mm line is not fully covered: black mixes with white and contrast drops."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "contrast",
+      "mode": "experiment",
+      "title": {
+        "ru": "Лучший контраст",
+        "kk": "Ең жақсы контраст",
+        "en": "Best contrast"
+      },
+      "task": {
+        "ru": "Датчик проезжает над широкой чёрной полосой. Подбери высоту, чтобы контраст был не меньше 70 %.",
+        "kk": "Датчик кең қара жолақтың үстінен өтеді. Контраст кемінде 70 % болатындай биіктікті таңда.",
+        "en": "The sensor passes over a wide black band. Choose the height for at least 70 % contrast."
+      },
+      "scene": {
+        "kind": "optics",
+        "patches": [
+          {
+            "x": 40,
+            "w": 30,
+            "c": "black"
+          }
+        ],
+        "x0": 0,
+        "speed": 40,
+        "duration": 2.4,
+        "target": 0
+      },
+      "controls": [
+        {
+          "key": "h",
+          "kind": "range",
+          "label": {
+            "ru": "Высота",
+            "kk": "Биіктік",
+            "en": "Height"
+          },
+          "min": 3,
+          "max": 16,
+          "step": 1,
+          "unit": "mm"
+        }
+      ],
+      "start": {
+        "h": 14
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "contrast",
+          "min": 70,
+          "fail": {
+            "ru": "Контраст меньше 70 %.",
+            "kk": "Контраст 70 %-дан аз.",
+            "en": "Contrast is below 70 %."
+          }
+        },
+        {
+          "type": "runs",
+          "key": "h",
+          "min": 2
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сейчас датчик высоко — свет слабый.",
+          "kk": "Қазір датчик биік — жарық әлсіз.",
+          "en": "The sensor is high now — the light is weak."
+        },
+        {
+          "ru": "Слишком низко тоже плохо — тень.",
+          "kk": "Тым төмен де жаман — көлеңке.",
+          "en": "Too low is bad too — shadow."
+        },
+        {
+          "ru": "Попробуй 7–8 мм.",
+          "kk": "7–8 мм байқап көр.",
+          "en": "Try 7–8 mm."
+        }
+      ],
+      "reference": {
+        "config": {
+          "h": 7
+        },
+        "answers": {},
+        "history": [
+          {
+            "h": 14
+          },
+          {
+            "h": 7
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "h": 12
+        },
+        "answers": {},
+        "history": [
+          {
+            "h": 14
+          },
+          {
+            "h": 12
+          }
+        ],
+        "why": {
+          "ru": "12 мм — свет ослаб, контраст около 56 %.",
+          "kk": "12 мм — жарық әлсіреді, контраст шамамен 56 %.",
+          "en": "12 mm — light is weaker, contrast about 56 %."
+        }
+      },
+      "skill": "calibration",
+      "predict": {
+        "label": {
+          "ru": "Контраст на текущей высоте",
+          "kk": "Қазіргі биіктіктегі контраст",
+          "en": "Contrast at the current height"
+        },
+        "compare": "contrast",
+        "unit": "pct"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "contrast-narrow",
+      "mode": "transfer",
+      "title": {
+        "ru": "Узкая линия",
+        "kk": "Тар сызық",
+        "en": "A narrow line"
+      },
+      "task": {
+        "ru": "Одна высота для двух полос: 30 мм и 5 мм. Контраст на обеих — не меньше 70 %.",
+        "kk": "Екі жолаққа бір биіктік: 30 мм және 5 мм. Екеуінде де контраст кемінде 70 %.",
+        "en": "One height for two bands: 30 mm and 5 mm. Contrast at least 70 % on both."
+      },
+      "scene": {
+        "kind": "optics",
+        "patches": [
+          {
+            "x": 40,
+            "w": 30,
+            "c": "black"
+          }
+        ],
+        "x0": 0,
+        "speed": 40,
+        "duration": 2.4,
+        "target": 0
+      },
+      "variants": [
+        {
+          "patches": [
+            {
+              "x": 40,
+              "w": 30,
+              "c": "black"
+            }
+          ]
+        },
+        {
+          "patches": [
+            {
+              "x": 40,
+              "w": 5,
+              "c": "black"
+            }
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "30 мм",
+          "kk": "30 мм",
+          "en": "30 mm"
+        },
+        {
+          "ru": "5 мм",
+          "kk": "5 мм",
+          "en": "5 mm"
+        }
+      ],
+      "controls": [
+        {
+          "key": "h",
+          "kind": "range",
+          "label": {
+            "ru": "Высота",
+            "kk": "Биіктік",
+            "en": "Height"
+          },
+          "min": 3,
+          "max": 16,
+          "step": 1,
+          "unit": "mm"
+        }
+      ],
+      "start": {
+        "h": 8
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "contrast",
+          "min": 70
+        }
+      ],
+      "hints": [
+        {
+          "ru": "На 8 мм пятно 6 мм — шире линии.",
+          "kk": "8 мм-де дақ 6 мм — сызықтан кең.",
+          "en": "At 8 mm the spot is 6 mm — wider than the line."
+        },
+        {
+          "ru": "Чуть ниже — пятно меньше.",
+          "kk": "Сәл төмен — дақ кіші.",
+          "en": "A bit lower — a smaller spot."
+        },
+        {
+          "ru": "Но не ниже 6 мм — тень.",
+          "kk": "Бірақ 6 мм-ден төмен емес — көлеңке.",
+          "en": "But not below 6 mm — shadow."
+        }
+      ],
+      "reference": {
+        "config": {
+          "h": 7
+        },
+        "answers": {},
+        "history": [
+          {
+            "h": 7
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "h": 8
+        },
+        "answers": {},
+        "history": [
+          {
+            "h": 8
+          }
+        ],
+        "why": {
+          "ru": "На 8 мм пятно шире 5-мм линии — контраст 63 %.",
+          "kk": "8 мм-де дақ 5 мм сызықтан кең — контраст 63 %.",
+          "en": "At 8 mm the spot is wider than the 5 mm line — 63 % contrast."
+        }
+      },
+      "skill": "calibration"
+    }
+  ]
+}

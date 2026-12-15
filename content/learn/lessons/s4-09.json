@@ -1,0 +1,258 @@
+{
+  "id": "s4-09",
+  "track": "spike-lab-s4",
+  "unit": "spike-lab-s4-apply",
+  "minutes": 12,
+  "practiceMinutes": 14,
+  "skills": [
+    "calibration",
+    "python"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Найти короткое направление поворота",
+    "kk": "Бұрылыстың қысқа бағытын табу",
+    "en": "Find the short way round"
+  },
+  "goal": {
+    "ru": "Довести вал до −150° коротким путём (не больше 70° хода) и предсказать короткий поворот со знаком для двух задач.",
+    "kk": "Білікті −150°-қа қысқа жолмен (70°-тан аспайтын жүріс) жеткізіп, екі есеп үшін таңбалы қысқа бұрылысты болжау.",
+    "en": "Bring the shaft to −150° the short way (at most 70° of travel) and predict the signed short turn for two tasks."
+  },
+  "summary": {
+    "ru": "Короткий путь = (цель − старт), приведённый в −180…180. Знак показывает направление.",
+    "kk": "Қысқа жол = (мақсат − бастау), −180…180-ге келтірілген. Таңба бағытты көрсетеді.",
+    "en": "Short way = (target − start) brought into −180…180. The sign shows the direction."
+  },
+  "steps": [
+    {
+      "id": "across",
+      "type": "theory",
+      "title": {
+        "ru": "Через границу короче",
+        "kk": "Шекара арқылы қысқа",
+        "en": "Shorter across the border"
+      },
+      "body": {
+        "ru": "Из +150° в −150°: разность −150 − 150 = −300°. Но через границу ±180 путь всего +60°.\n\nПравило: Δ = цель − старт; если Δ > 180, Δ −= 360; если Δ < −180, Δ += 360.\n\nПример: −300 + 360 = +60° (по часовой).\n\nВ SPIKE: `run_to_absolute_position(port.A, −150, 300, direction=motor.SHORTEST_PATH)`.",
+        "kk": "+150°-тан −150°-қа: айырма −150 − 150 = −300°. Бірақ ±180 шекара арқылы жол тек +60°.\n\nЕреже: Δ = мақсат − бастау; егер Δ > 180, Δ −= 360; егер Δ < −180, Δ += 360.\n\nМысал: −300 + 360 = +60° (сағат тілімен).\n\nSPIKE-та: `run_to_absolute_position(port.A, −150, 300, direction=motor.SHORTEST_PATH)`.",
+        "en": "From +150° to −150°: the difference −150 − 150 = −300°. But across ±180 the path is only +60°.\n\nRule: Δ = target − start; if Δ > 180, Δ −= 360; if Δ < −180, Δ += 360.\n\nExample: −300 + 360 = +60° (clockwise).\n\nIn SPIKE: `run_to_absolute_position(port.A, −150, 300, direction=motor.SHORTEST_PATH)`."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "short",
+      "title": {
+        "ru": "Короткой дорогой",
+        "kk": "Қысқа жолмен",
+        "en": "The short way"
+      },
+      "task": {
+        "ru": "Вал на +150°. Почини программу, чтобы он пришёл на −150° коротким путём.",
+        "kk": "Білік +150°-та. Ол −150°-қа қысқа жолмен келетіндей бағдарламаны түзет.",
+        "en": "The shaft is at +150°. Fix the program so it reaches −150° the short way."
+      },
+      "scene": {
+        "kind": "stand",
+        "duration": 3,
+        "start": 150,
+        "target": -150
+      },
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    await motor.run_to_absolute_position(port.A, -150, 300, direction=motor.COUNTERCLOCKWISE)\n\nrunloop.run(main())\n"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "travel",
+          "max": 70,
+          "fail": {
+            "ru": "Вал пошёл длинной дорогой.",
+            "kk": "Білік ұзын жолмен жүрді.",
+            "en": "The shaft went the long way."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "absEnd",
+          "min": -153,
+          "max": -147
+        },
+        {
+          "type": "noError"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сколько градусов прошёл вал?",
+          "kk": "Білік неше градус жүрді?",
+          "en": "How many degrees did the shaft travel?"
+        },
+        {
+          "ru": "Направление задаёт direction=.",
+          "kk": "Бағытты direction= береді.",
+          "en": "direction= sets the way."
+        },
+        {
+          "ru": "motor.SHORTEST_PATH.",
+          "kk": "motor.SHORTEST_PATH.",
+          "en": "motor.SHORTEST_PATH."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    await motor.run_to_absolute_position(port.A, -150, 300, direction=motor.SHORTEST_PATH)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    await motor.run_to_absolute_position(port.A, -150, 300, direction=motor.SHORTEST_PATH)\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    await motor.run_to_absolute_position(port.A, -150, 300, direction=motor.COUNTERCLOCKWISE)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    await motor.run_to_absolute_position(port.A, -150, 300, direction=motor.COUNTERCLOCKWISE)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Против часовой — 300° вместо 60°.",
+          "kk": "Сағат тіліне қарсы — 60° орнына 300°.",
+          "en": "Counter-clockwise is 300° instead of 60°."
+        }
+      },
+      "skill": "calibration",
+      "predict": {
+        "label": {
+          "ru": "Сколько градусов пройдёт вал сейчас?",
+          "kk": "Білік қазір неше градус жүреді?",
+          "en": "How many degrees will the shaft travel now?"
+        },
+        "compare": "travel",
+        "unit": "deg"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "short2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Посчитай заранее",
+        "kk": "Алдын ала есепте",
+        "en": "Work it out first"
+      },
+      "task": {
+        "ru": "Старт и цель подписаны на вкладке. Запиши короткий поворот со знаком (+ по часовой).",
+        "kk": "Бастау мен мақсат қойындыда жазылған. Таңбалы қысқа бұрылысты жаз (+ сағат тілімен).",
+        "en": "Start and target are on the tab. Write the short turn with its sign (+ clockwise)."
+      },
+      "scene": {
+        "kind": "stand",
+        "duration": 3
+      },
+      "variants": [
+        {
+          "start": 150,
+          "target": -150
+        },
+        {
+          "start": -100,
+          "target": 120
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "+150° → −150°",
+          "kk": "+150° → −150°",
+          "en": "+150° → −150°"
+        },
+        {
+          "ru": "−100° → +120°",
+          "kk": "−100° → +120°",
+          "en": "−100° → +120°"
+        }
+      ],
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    await motor.run_to_absolute_position(port.A, -150, 300, direction=motor.SHORTEST_PATH)\n\nrunloop.run(main())\n"
+      },
+      "answers": [
+        {
+          "key": "d",
+          "kind": "number",
+          "label": {
+            "ru": "Короткий поворот",
+            "kk": "Қысқа бұрылыс",
+            "en": "Short turn"
+          },
+          "unit": "deg"
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "d",
+          "truth": "shortDelta",
+          "tol": 2
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Δ = цель − старт.",
+          "kk": "Δ = мақсат − бастау.",
+          "en": "Δ = target − start."
+        },
+        {
+          "ru": "Приведи в −180…180.",
+          "kk": "−180…180-ге келтір.",
+          "en": "Bring it into −180…180."
+        },
+        {
+          "ru": "Второй: 220 − 360 = −140.",
+          "kk": "Екінші: 220 − 360 = −140.",
+          "en": "Second: 220 − 360 = −140."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    await motor.run_to_absolute_position(port.A, -150, 300, direction=motor.SHORTEST_PATH)\n\nrunloop.run(main())\n"
+        },
+        "answers": {
+          "0:d": 60,
+          "1:d": -140
+        },
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    await motor.run_to_absolute_position(port.A, -150, 300, direction=motor.SHORTEST_PATH)\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    await motor.run_to_absolute_position(port.A, -150, 300, direction=motor.SHORTEST_PATH)\n\nrunloop.run(main())\n"
+        },
+        "answers": {
+          "0:d": -300,
+          "1:d": 220
+        },
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport runloop\n\nasync def main():\n    await motor.run_to_absolute_position(port.A, -150, 300, direction=motor.SHORTEST_PATH)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Разность не приведена — получился длинный путь.",
+          "kk": "Айырма келтірілмеген — ұзын жол шықты.",
+          "en": "The difference was not wrapped — the long way."
+        }
+      },
+      "skill": "calibration"
+    }
+  ]
+}

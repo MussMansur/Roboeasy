@@ -1,0 +1,322 @@
+{
+  "id": "wedo-w2-08",
+  "track": "wedo-lab-w2",
+  "unit": "wedo-lab-w2-experiment",
+  "minutes": 6,
+  "practiceMinutes": 12,
+  "skills": [
+    "sensor-motion",
+    "variables"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Медленная игрушка",
+    "kk": "Баяу ойыншық",
+    "en": "A slow toy"
+  },
+  "goal": {
+    "ru": "Посчитать медленную игрушку ровно один раз.",
+    "kk": "Баяу ойыншықты дәл бір рет санау.",
+    "en": "Count a slow toy exactly once."
+  },
+  "summary": {
+    "ru": "Счётчик с «ждать далеко» не зависит от скорости игрушки.",
+    "kk": "«Алысты күтуі» бар санауыш ойыншық жылдамдығына тәуелді емес.",
+    "en": "A counter with “wait far” does not depend on the toy’s speed."
+  },
+  "steps": [
+    {
+      "id": "slow",
+      "type": "theory",
+      "title": {
+        "ru": "Улитка",
+        "kk": "Ұлу",
+        "en": "The snail"
+      },
+      "body": {
+        "ru": "Улитка ползёт мимо датчика 4 секунды.\n\nСчётчик с паузой 1 секунда посчитает её несколько раз.\n\nСчётчик с «ждать далеко» посчитает **один раз** — сколько бы она ни ползла.",
+        "kk": "Ұлу датчиктің жанынан 4 секунд жорғалайды.\n\n1 секунд үзілісі бар санауыш оны бірнеше рет санайды.\n\n«Алысты күтуі» бар санауыш **бір рет** санайды — қанша жорғаласа да.",
+        "en": "A snail crawls past the sensor for 4 seconds.\n\nA counter with a 1-second pause counts it several times.\n\nA counter with “wait far” counts it **once**, however long it crawls."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "snail",
+      "title": {
+        "ru": "Пропусти улитку",
+        "kk": "Ұлуды өткіз",
+        "en": "Let the snail pass"
+      },
+      "task": {
+        "ru": "Улитка едет очень медленно. На экране должно быть 1.",
+        "kk": "Ұлу өте баяу жүреді. Экранда 1 болуы керек.",
+        "en": "The snail is very slow. The screen must show 1."
+      },
+      "scene": {
+        "kind": "counter",
+        "toys": [
+          {
+            "w": 50,
+            "v": 25,
+            "at": 0.3
+          }
+        ],
+        "half": 150
+      },
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait\",\"seconds\":1}]}]",
+        "palette": [
+          "wait_motion",
+          "display_add",
+          "display",
+          "light",
+          "sound",
+          "wait",
+          "repeat"
+        ]
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "count",
+          "eq": 1
+        },
+        {
+          "type": "match",
+          "metric": "count",
+          "truth": "passes"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сколько показал экран?",
+          "kk": "Экран нешені көрсетті?",
+          "en": "What did the screen show?"
+        },
+        {
+          "ru": "Улитка в зоне дольше секунды.",
+          "kk": "Ұлу аймақта бір секундтан ұзақ.",
+          "en": "The snail is in the zone longer than a second."
+        },
+        {
+          "ru": "Поменяй «ждать 1 с» на «ждать далеко».",
+          "kk": "«1 с күтуді» «алысты күтуге» ауыстыр.",
+          "en": "Swap “wait 1 s” for “wait far”."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait\",\"seconds\":1}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait\",\"seconds\":1}]}]"
+          }
+        ],
+        "why": {
+          "ru": "Пауза 1 с: улитку посчитали несколько раз.",
+          "kk": "1 с үзіліс: ұлу бірнеше рет саналды.",
+          "en": "A 1 s pause: the snail was counted several times."
+        }
+      },
+      "skill": "sensor-motion",
+      "predict": {
+        "label": {
+          "ru": "Что покажет экран для улитки?",
+          "kk": "Ұлу үшін экран не көрсетеді?",
+          "en": "What will the screen show for the snail?"
+        },
+        "compare": "count"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "snail-and-rabbit",
+      "mode": "transfer",
+      "title": {
+        "ru": "Улитка и заяц",
+        "kk": "Ұлу мен қоян",
+        "en": "Snail and hare"
+      },
+      "task": {
+        "ru": "Тот же счётчик для улитки и зайца. Он ошибается — почини.",
+        "kk": "Ұлу мен қоянға бір санауыш. Ол қателеседі — түзет.",
+        "en": "The same counter for the snail and the hare. It gets it wrong — fix it."
+      },
+      "scene": {
+        "kind": "counter",
+        "toys": [
+          {
+            "w": 60,
+            "v": 25,
+            "at": 0.3
+          }
+        ],
+        "half": 150
+      },
+      "variants": [
+        {
+          "toys": [
+            {
+              "w": 50,
+              "v": 25,
+              "at": 0.3
+            },
+            {
+              "w": 60,
+              "v": 30,
+              "at": 9
+            }
+          ],
+          "duration": 16
+        },
+        {
+          "toys": [
+            {
+              "w": 60,
+              "v": 400,
+              "at": 0.3
+            },
+            {
+              "w": 60,
+              "v": 400,
+              "at": 1.6
+            },
+            {
+              "w": 60,
+              "v": 400,
+              "at": 2.9
+            }
+          ],
+          "half": 300
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Улитки",
+          "kk": "Ұлулар",
+          "en": "Snails"
+        },
+        {
+          "ru": "Зайцы",
+          "kk": "Қояндар",
+          "en": "Hares"
+        }
+      ],
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait\",\"seconds\":3}]}]",
+        "palette": [
+          "wait_motion",
+          "display_add",
+          "display",
+          "light",
+          "sound",
+          "wait",
+          "repeat"
+        ]
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "count",
+          "truth": "passes"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Быстрые зайцы идут один за другим.",
+          "kk": "Жылдам қояндар бірінен соң бірі жүреді.",
+          "en": "Fast hares come one after another."
+        },
+        {
+          "ru": "Длинная пауза пропустит зайца.",
+          "kk": "Ұзақ үзіліс қоянды өткізіп жібереді.",
+          "en": "A long pause misses a hare."
+        },
+        {
+          "ru": "«Ждать далеко» подходит обоим.",
+          "kk": "«Алысты күту» екеуіне де сай.",
+          "en": "“Wait far” suits both."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait_motion\",\"event\":\"far\"}]}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait\",\"seconds\":3}]}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"repeat\",\"times\":\"forever\",\"steps\":[{\"op\":\"wait_motion\",\"event\":\"near\"},{\"op\":\"display_add\",\"value\":1},{\"op\":\"wait\",\"seconds\":3}]}]"
+          }
+        ],
+        "why": {
+          "ru": "Пауза 3 с: зайцы проскакивают.",
+          "kk": "3 с үзіліс: қояндар өтіп кетеді.",
+          "en": "A 3 s pause: hares slip by."
+        }
+      },
+      "skill": "sensor-motion"
+    },
+    {
+      "id": "mini-test",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Мини-тест: игрушка стоит рядом, а счёт растёт. Чего не хватает?",
+        "kk": "Шағын тест: ойыншық жанында тұр, санау өсіп жатыр. Не жетпейді?",
+        "en": "Mini-test: a toy stands near and the count grows. What is missing?"
+      },
+      "options": [
+        {
+          "ru": "ждать далеко",
+          "kk": "алысты күту",
+          "en": "wait far"
+        },
+        {
+          "ru": "звук",
+          "kk": "дыбыс",
+          "en": "a sound"
+        },
+        {
+          "ru": "зелёная лампа",
+          "kk": "жасыл шам",
+          "en": "a green light"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Без «ждать далеко» стоящая игрушка считается снова.",
+        "kk": "«Алысты күтусіз» тұрған ойыншық қайта саналады.",
+        "en": "Without “wait far” a staying toy counts again."
+      },
+      "skill": "sensor-motion"
+    }
+  ]
+}

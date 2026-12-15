@@ -1,0 +1,288 @@
+{
+  "id": "s6-09",
+  "track": "spike-lab-s6",
+  "unit": "spike-lab-s6-apply",
+  "minutes": 13,
+  "practiceMinutes": 16,
+  "skills": [
+    "sensor-distance",
+    "python"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Сгладить одиночную ошибку",
+    "kk": "Жалғыз қатені тегістеу",
+    "en": "Smooth a single error"
+  },
+  "goal": {
+    "ru": "Программа находит ближайшее препятствие верно, несмотря на ложное эхо (±1 см), в трёх случаях.",
+    "kk": "Бағдарлама жалған жаңғырыққа қарамастан ең жақын кедергіні дұрыс табады (±1 см), үш жағдайда.",
+    "en": "The program finds the nearest obstacle correctly despite a false echo (±1 cm), in three cases."
+  },
+  "summary": {
+    "ru": "Медиана трёх свежих чтений отбрасывает одиночный выброс.",
+    "kk": "Үш жаңа оқудың медианасы жалғыз шығарындыны алып тастайды.",
+    "en": "The median of three fresh readings throws out a single outlier."
+  },
+  "steps": [
+    {
+      "id": "median",
+      "type": "theory",
+      "title": {
+        "ru": "Медиана трёх",
+        "kk": "Үшеудің медианасы",
+        "en": "Median of three"
+      },
+      "body": {
+        "ru": "Иногда датчик слышит чужое эхо (отражение от пола, соседний робот) и выдаёт ложное число.\n\n**Медиана** трёх чисел — среднее по порядку: m = a + b + c − min − max.\n\nПример: 512, 150, 508 → 512 + 150 + 508 − 150 − 512 = 508.\n\nЧтения должны быть **свежими**: между ними жди ≥ 40 мс, иначе прочитаешь одно и то же значение трижды.",
+        "kk": "Кейде датчик бөгде жаңғырықты естиді (еденнен шағылу, көрші робот) және жалған сан береді.\n\nҮш санның **медианасы** — рет бойынша ортаңғысы: m = a + b + c − min − max.\n\nМысал: 512, 150, 508 → 512 + 150 + 508 − 150 − 512 = 508.\n\nОқулар **жаңа** болуы керек: арасында ≥ 40 мс күт, әйтпесе бір мәнді үш рет оқисың.",
+        "en": "Sometimes the sensor hears a stray echo (the floor, another robot) and gives a false number.\n\nThe **median** of three numbers is the middle one: m = a + b + c − min − max.\n\nExample: 512, 150, 508 → 512 + 150 + 508 − 150 − 512 = 508.\n\nReadings must be **fresh**: wait ≥ 40 ms between them, or you read the same value three times."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "glitch",
+      "title": {
+        "ru": "Ложное эхо",
+        "kk": "Жалған жаңғырық",
+        "en": "A false echo"
+      },
+      "task": {
+        "ru": "На 20° датчик один раз слышит ложное эхо. Сделай, чтобы на экране было верное расстояние до ближайшего препятствия в см.",
+        "kk": "20°-та датчик бір рет жалған жаңғырық естиді. Экранда ең жақын кедергіге дейінгі дұрыс қашықтық см-мен болатындай ет.",
+        "en": "At 20° the sensor hears one false echo. Make the screen show the true distance to the nearest obstacle in cm."
+      },
+      "scene": {
+        "kind": "sonar",
+        "program": true,
+        "start": -60,
+        "boxes": [
+          {
+            "x": -180,
+            "y": 450,
+            "w": 200,
+            "h": 100
+          }
+        ],
+        "fence": {
+          "d": 900,
+          "openings": []
+        },
+        "glitches": [
+          {
+            "a": 20,
+            "v": 150
+          }
+        ],
+        "table": {
+          "from": -60,
+          "to": 60,
+          "step": 20
+        },
+        "duration": 5
+      },
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport distance_sensor\nimport motor\nimport runloop\n\ndef median3(a, b, c):\n    return a + b + c - min(a, b, c) - max(a, b, c)\n\nasync def main():\n    best = 9999\n    a = -60\n    while a <= 60:\n        await runloop.sleep_ms(100)\n        d = distance_sensor.distance(port.F)\n        if d != -1 and d < best:\n            best = d\n        if a < 60:\n            await motor.run_for_degrees(port.A, 20, 300)\n        a = a + 20\n    light_matrix.write(str(round(best / 10)))\n\nrunloop.run(main())\n"
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "shownNum",
+          "truth": "nearestCm",
+          "tol": 1,
+          "fail": {
+            "ru": "На экране не то расстояние.",
+            "kk": "Экранда басқа қашықтық.",
+            "en": "The screen shows the wrong distance."
+          }
+        },
+        {
+          "type": "noError"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Выведи каждое чтение через print.",
+          "kk": "Әр оқуды print арқылы шығар.",
+          "en": "Print each reading."
+        },
+        {
+          "ru": "Одно из чисел явно выбивается.",
+          "kk": "Сандардың бірі анық ерекшеленеді.",
+          "en": "One number clearly stands out."
+        },
+        {
+          "ru": "Три чтения через 50 мс и median3.",
+          "kk": "50 мс сайын үш оқу және median3.",
+          "en": "Three readings 50 ms apart and median3."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport distance_sensor\nimport motor\nimport runloop\n\ndef median3(a, b, c):\n    return a + b + c - min(a, b, c) - max(a, b, c)\n\nasync def main():\n    best = 9999\n    a = -60\n    while a <= 60:\n        await runloop.sleep_ms(100)\n        d1 = distance_sensor.distance(port.F)\n        await runloop.sleep_ms(50)\n        d2 = distance_sensor.distance(port.F)\n        await runloop.sleep_ms(50)\n        d3 = distance_sensor.distance(port.F)\n        d = median3(d1, d2, d3)\n        if d != -1 and d < best:\n            best = d\n        if a < 60:\n            await motor.run_for_degrees(port.A, 20, 300)\n        a = a + 20\n    light_matrix.write(str(round(best / 10)))\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport distance_sensor\nimport motor\nimport runloop\n\ndef median3(a, b, c):\n    return a + b + c - min(a, b, c) - max(a, b, c)\n\nasync def main():\n    best = 9999\n    a = -60\n    while a <= 60:\n        await runloop.sleep_ms(100)\n        d1 = distance_sensor.distance(port.F)\n        await runloop.sleep_ms(50)\n        d2 = distance_sensor.distance(port.F)\n        await runloop.sleep_ms(50)\n        d3 = distance_sensor.distance(port.F)\n        d = median3(d1, d2, d3)\n        if d != -1 and d < best:\n            best = d\n        if a < 60:\n            await motor.run_for_degrees(port.A, 20, 300)\n        a = a + 20\n    light_matrix.write(str(round(best / 10)))\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport distance_sensor\nimport motor\nimport runloop\n\ndef median3(a, b, c):\n    return a + b + c - min(a, b, c) - max(a, b, c)\n\nasync def main():\n    best = 9999\n    a = -60\n    while a <= 60:\n        await runloop.sleep_ms(100)\n        d = distance_sensor.distance(port.F)\n        if d != -1 and d < best:\n            best = d\n        if a < 60:\n            await motor.run_for_degrees(port.A, 20, 300)\n        a = a + 20\n    light_matrix.write(str(round(best / 10)))\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport distance_sensor\nimport motor\nimport runloop\n\ndef median3(a, b, c):\n    return a + b + c - min(a, b, c) - max(a, b, c)\n\nasync def main():\n    best = 9999\n    a = -60\n    while a <= 60:\n        await runloop.sleep_ms(100)\n        d = distance_sensor.distance(port.F)\n        if d != -1 and d < best:\n            best = d\n        if a < 60:\n            await motor.run_for_degrees(port.A, 20, 300)\n        a = a + 20\n    light_matrix.write(str(round(best / 10)))\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Ложные 15 см приняты за ближайшее препятствие.",
+          "kk": "Жалған 15 см ең жақын кедергі деп қабылданды.",
+          "en": "The false 15 cm was taken as the nearest obstacle."
+        }
+      },
+      "skill": "python",
+      "predict": {
+        "label": {
+          "ru": "Какое расстояние покажет экран?",
+          "kk": "Экран қандай қашықтық көрсетеді?",
+          "en": "What distance will the screen show?"
+        },
+        "compare": "shownNum",
+        "unit": "cm"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "glitch2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Другие выбросы",
+        "kk": "Басқа шығарындылар",
+        "en": "Other outliers"
+      },
+      "task": {
+        "ru": "Та же программа: выброс в другом месте и пропавшее эхо.",
+        "kk": "Сол бағдарлама: басқа жердегі шығарынды және жоғалған жаңғырық.",
+        "en": "The same program: an outlier elsewhere and a dropped echo."
+      },
+      "scene": {
+        "kind": "sonar",
+        "program": true,
+        "start": -60,
+        "boxes": [
+          {
+            "x": -180,
+            "y": 450,
+            "w": 200,
+            "h": 100
+          }
+        ],
+        "fence": {
+          "d": 900,
+          "openings": []
+        },
+        "table": {
+          "from": -60,
+          "to": 60,
+          "step": 20
+        },
+        "duration": 5
+      },
+      "variants": [
+        {
+          "glitches": [
+            {
+              "a": -40,
+              "v": 90
+            }
+          ]
+        },
+        {
+          "glitches": [
+            {
+              "a": -20,
+              "v": -1
+            }
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Ложное близкое",
+          "kk": "Жалған жақын",
+          "en": "False near"
+        },
+        {
+          "ru": "Пропало эхо",
+          "kk": "Жаңғырық жоғалды",
+          "en": "Lost echo"
+        }
+      ],
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport distance_sensor\nimport motor\nimport runloop\n\ndef median3(a, b, c):\n    return a + b + c - min(a, b, c) - max(a, b, c)\n\nasync def main():\n    best = 9999\n    a = -60\n    while a <= 60:\n        await runloop.sleep_ms(100)\n        d = distance_sensor.distance(port.F)\n        if d != -1 and d < best:\n            best = d\n        if a < 60:\n            await motor.run_for_degrees(port.A, 20, 300)\n        a = a + 20\n    light_matrix.write(str(round(best / 10)))\n\nrunloop.run(main())\n"
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "shownNum",
+          "truth": "nearestCm",
+          "tol": 1
+        },
+        {
+          "type": "noError"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "−1 тоже выброс: медиана его уберёт.",
+          "kk": "−1 де шығарынды: медиана оны алып тастайды.",
+          "en": "−1 is an outlier too: the median removes it."
+        },
+        {
+          "ru": "Без медианы ближний ящик пропадает.",
+          "kk": "Медианасыз жақын жәшік жоғалады.",
+          "en": "Without the median the near box disappears."
+        },
+        {
+          "ru": "Используй ту же median3.",
+          "kk": "Сол median3-ті пайдалан.",
+          "en": "Use the same median3."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport distance_sensor\nimport motor\nimport runloop\n\ndef median3(a, b, c):\n    return a + b + c - min(a, b, c) - max(a, b, c)\n\nasync def main():\n    best = 9999\n    a = -60\n    while a <= 60:\n        await runloop.sleep_ms(100)\n        d1 = distance_sensor.distance(port.F)\n        await runloop.sleep_ms(50)\n        d2 = distance_sensor.distance(port.F)\n        await runloop.sleep_ms(50)\n        d3 = distance_sensor.distance(port.F)\n        d = median3(d1, d2, d3)\n        if d != -1 and d < best:\n            best = d\n        if a < 60:\n            await motor.run_for_degrees(port.A, 20, 300)\n        a = a + 20\n    light_matrix.write(str(round(best / 10)))\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport distance_sensor\nimport motor\nimport runloop\n\ndef median3(a, b, c):\n    return a + b + c - min(a, b, c) - max(a, b, c)\n\nasync def main():\n    best = 9999\n    a = -60\n    while a <= 60:\n        await runloop.sleep_ms(100)\n        d1 = distance_sensor.distance(port.F)\n        await runloop.sleep_ms(50)\n        d2 = distance_sensor.distance(port.F)\n        await runloop.sleep_ms(50)\n        d3 = distance_sensor.distance(port.F)\n        d = median3(d1, d2, d3)\n        if d != -1 and d < best:\n            best = d\n        if a < 60:\n            await motor.run_for_degrees(port.A, 20, 300)\n        a = a + 20\n    light_matrix.write(str(round(best / 10)))\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport distance_sensor\nimport motor\nimport runloop\n\ndef median3(a, b, c):\n    return a + b + c - min(a, b, c) - max(a, b, c)\n\nasync def main():\n    best = 9999\n    a = -60\n    while a <= 60:\n        await runloop.sleep_ms(100)\n        d = distance_sensor.distance(port.F)\n        if d != -1 and d < best:\n            best = d\n        if a < 60:\n            await motor.run_for_degrees(port.A, 20, 300)\n        a = a + 20\n    light_matrix.write(str(round(best / 10)))\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport distance_sensor\nimport motor\nimport runloop\n\ndef median3(a, b, c):\n    return a + b + c - min(a, b, c) - max(a, b, c)\n\nasync def main():\n    best = 9999\n    a = -60\n    while a <= 60:\n        await runloop.sleep_ms(100)\n        d = distance_sensor.distance(port.F)\n        if d != -1 and d < best:\n            best = d\n        if a < 60:\n            await motor.run_for_degrees(port.A, 20, 300)\n        a = a + 20\n    light_matrix.write(str(round(best / 10)))\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Одно чтение на угол — выброс проходит.",
+          "kk": "Бұрышқа бір оқу — шығарынды өтеді.",
+          "en": "One reading per angle lets the outlier through."
+        }
+      },
+      "skill": "python"
+    }
+  ]
+}

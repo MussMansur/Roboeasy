@@ -1,0 +1,290 @@
+{
+  "id": "s7-06",
+  "track": "spike-lab-s7",
+  "unit": "spike-lab-s7-experiment",
+  "minutes": 13,
+  "practiceMinutes": 16,
+  "skills": [
+    "sensor-force",
+    "mechanisms"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Построить график сила–смещение",
+    "kk": "Күш–ығысу графигін құру",
+    "en": "Plot force against displacement"
+  },
+  "goal": {
+    "ru": "По графику найти жёсткость детали в Н/мм (±0,2).",
+    "kk": "График бойынша бөлшектің қатаңдығын Н/мм-мен табу (±0,2).",
+    "en": "Find the part’s stiffness in N/mm from the graph (±0.2)."
+  },
+  "summary": {
+    "ru": "Жёсткость k = ΔF / Δx — наклон прямой на графике сила–смещение.",
+    "kk": "Қатаңдық k = ΔF / Δx — күш–ығысу графигіндегі түзудің көлбеуі.",
+    "en": "Stiffness k = ΔF / Δx — the slope of the force–displacement line."
+  },
+  "steps": [
+    {
+      "id": "hooke",
+      "type": "theory",
+      "title": {
+        "ru": "Закон пружины",
+        "kk": "Серіппе заңы",
+        "en": "The spring law"
+      },
+      "body": {
+        "ru": "Упругая деталь: чем сильнее сжали, тем сильнее давит. **F = k · Δx**.\n\nk — жёсткость, Н/мм. Найти её: взять две точки графика, **k = ΔF / Δx**.\n\nПример: при 1,0 мм — 2,0 Н, при 2,5 мм — 5,0 Н → k = 3,0 / 1,5 = 2,0 Н/мм.",
+        "kk": "Серпімді бөлшек: неғұрлым қатты қысса, соғұрлым қатты басады. **F = k · Δx**.\n\nk — қатаңдық, Н/мм. Оны табу: графиктің екі нүктесін алу, **k = ΔF / Δx**.\n\nМысал: 1,0 мм-де — 2,0 Н, 2,5 мм-де — 5,0 Н → k = 3,0 / 1,5 = 2,0 Н/мм.",
+        "en": "An elastic part pushes back harder the more you squeeze. **F = k · Δx**.\n\nk is stiffness, N/mm. To find it, take two points of the graph: **k = ΔF / Δx**.\n\nExample: at 1.0 mm 2.0 N, at 2.5 mm 5.0 N → k = 3.0 / 1.5 = 2.0 N/mm."
+      }
+    },
+    {
+      "id": "predict",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Прогноз: деталь вдвое жёстче. График будет…",
+        "kk": "Болжам: бөлшек екі есе қатаң. График…",
+        "en": "Prediction: the part is twice as stiff. The graph will be…"
+      },
+      "options": [
+        {
+          "ru": "вдвое круче",
+          "kk": "екі есе тік",
+          "en": "twice as steep"
+        },
+        {
+          "ru": "таким же",
+          "kk": "дәл сондай",
+          "en": "the same"
+        },
+        {
+          "ru": "вдвое положе",
+          "kk": "екі есе жайпақ",
+          "en": "twice as flat"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "k — наклон: больше k — круче.",
+        "kk": "k — көлбеу: k көп — тігірек.",
+        "en": "k is the slope: larger k — steeper."
+      },
+      "skill": "mechanisms"
+    },
+    {
+      "type": "lab",
+      "id": "k",
+      "mode": "experiment",
+      "title": {
+        "ru": "Жёсткость по графику",
+        "kk": "График бойынша қатаңдық",
+        "en": "Stiffness from the graph"
+      },
+      "task": {
+        "ru": "Толкатель шагает по 1,5 мм. Возьми две точки на графиках x и силы и найди k.",
+        "kk": "Итергіш 1,5 мм-ден қадамдайды. x және күш графиктерінен екі нүкте алып, k тап.",
+        "en": "The plunger steps 1.5 mm at a time. Take two points on the x and force graphs and find k."
+      },
+      "scene": {
+        "kind": "grip",
+        "mode": "drive",
+        "duration": 5,
+        "gap": 1,
+        "k": 1.2
+      },
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    for i in range(6):\n        await motor.run_for_degrees(port.A, 25, 100)\n        await runloop.sleep_ms(400)\n        print(motor.relative_position(port.A), force_sensor.force(port.B))\n\nrunloop.run(main())\n"
+      },
+      "answers": [
+        {
+          "key": "k",
+          "kind": "number",
+          "label": {
+            "ru": "Жёсткость",
+            "kk": "Қатаңдық",
+            "en": "Stiffness"
+          },
+          "unit": "N/mm"
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "k",
+          "truth": "k",
+          "tol": 0.2
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Выбери две «ступеньки» после касания.",
+          "kk": "Жанасудан кейінгі екі «баспалдақты» таңда.",
+          "en": "Pick two steps after contact."
+        },
+        {
+          "ru": "ΔF в ньютонах, Δx в мм.",
+          "kk": "ΔF ньютонмен, Δx мм-мен.",
+          "en": "ΔF in newtons, Δx in mm."
+        },
+        {
+          "ru": "k = ΔF / Δx.",
+          "kk": "k = ΔF / Δx.",
+          "en": "k = ΔF / Δx."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    for i in range(6):\n        await motor.run_for_degrees(port.A, 25, 100)\n        await runloop.sleep_ms(400)\n        print(motor.relative_position(port.A), force_sensor.force(port.B))\n\nrunloop.run(main())\n"
+        },
+        "answers": {
+          "0:k": 1.19
+        },
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    for i in range(6):\n        await motor.run_for_degrees(port.A, 25, 100)\n        await runloop.sleep_ms(400)\n        print(motor.relative_position(port.A), force_sensor.force(port.B))\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    for i in range(6):\n        await motor.run_for_degrees(port.A, 25, 100)\n        await runloop.sleep_ms(400)\n        print(motor.relative_position(port.A), force_sensor.force(port.B))\n\nrunloop.run(main())\n"
+        },
+        "answers": {
+          "0:k": 0.07
+        },
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    for i in range(6):\n        await motor.run_for_degrees(port.A, 25, 100)\n        await runloop.sleep_ms(400)\n        print(motor.relative_position(port.A), force_sensor.force(port.B))\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Посчитано на градус, а не на миллиметр.",
+          "kk": "Миллиметрге емес, градусқа есептелген.",
+          "en": "Computed per degree, not per millimetre."
+        }
+      },
+      "skill": "mechanisms"
+    },
+    {
+      "type": "lab",
+      "id": "k2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Две детали",
+        "kk": "Екі бөлшек",
+        "en": "Two parts"
+      },
+      "task": {
+        "ru": "Найди жёсткость каждой детали.",
+        "kk": "Әр бөлшектің қатаңдығын тап.",
+        "en": "Find each part’s stiffness."
+      },
+      "scene": {
+        "kind": "grip",
+        "mode": "drive",
+        "duration": 5,
+        "gap": 1
+      },
+      "variants": [
+        {
+          "k": 0.6
+        },
+        {
+          "k": 1.8
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Деталь 1",
+          "kk": "1-бөлшек",
+          "en": "Part 1"
+        },
+        {
+          "ru": "Деталь 2",
+          "kk": "2-бөлшек",
+          "en": "Part 2"
+        }
+      ],
+      "program": {
+        "lang": "python",
+        "start": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    for i in range(6):\n        await motor.run_for_degrees(port.A, 25, 100)\n        await runloop.sleep_ms(400)\n        print(motor.relative_position(port.A), force_sensor.force(port.B))\n\nrunloop.run(main())\n"
+      },
+      "answers": [
+        {
+          "key": "k",
+          "kind": "number",
+          "label": {
+            "ru": "Жёсткость",
+            "kk": "Қатаңдық",
+            "en": "Stiffness"
+          },
+          "unit": "N/mm"
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "k",
+          "truth": "k",
+          "tol": 0.2
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Наклоны разные.",
+          "kk": "Көлбеулер әртүрлі.",
+          "en": "The slopes differ."
+        },
+        {
+          "ru": "ΔF / Δx для каждой.",
+          "kk": "Әрқайсысына ΔF / Δx.",
+          "en": "ΔF / Δx for each."
+        },
+        {
+          "ru": "Не бери точки до касания.",
+          "kk": "Жанасуға дейінгі нүктелерді алма.",
+          "en": "Skip points before contact."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    for i in range(6):\n        await motor.run_for_degrees(port.A, 25, 100)\n        await runloop.sleep_ms(400)\n        print(motor.relative_position(port.A), force_sensor.force(port.B))\n\nrunloop.run(main())\n"
+        },
+        "answers": {
+          "0:k": 0.6,
+          "1:k": 1.78
+        },
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    for i in range(6):\n        await motor.run_for_degrees(port.A, 25, 100)\n        await runloop.sleep_ms(400)\n        print(motor.relative_position(port.A), force_sensor.force(port.B))\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    for i in range(6):\n        await motor.run_for_degrees(port.A, 25, 100)\n        await runloop.sleep_ms(400)\n        print(motor.relative_position(port.A), force_sensor.force(port.B))\n\nrunloop.run(main())\n"
+        },
+        "answers": {
+          "0:k": 1.2,
+          "1:k": 1.2
+        },
+        "history": [
+          {
+            "program": "from hub import port, light_matrix\nimport motor\nimport force_sensor\nimport runloop\n\nasync def main():\n    for i in range(6):\n        await motor.run_for_degrees(port.A, 25, 100)\n        await runloop.sleep_ms(400)\n        print(motor.relative_position(port.A), force_sensor.force(port.B))\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Взята жёсткость прошлой детали.",
+          "kk": "Алдыңғы бөлшектің қатаңдығы алынды.",
+          "en": "The last part’s stiffness was reused."
+        }
+      },
+      "skill": "mechanisms"
+    }
+  ]
+}

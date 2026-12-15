@@ -1,0 +1,344 @@
+{
+  "id": "s2-11",
+  "track": "spike-lab-s2",
+  "unit": "spike-lab-s2-apply",
+  "minutes": 14,
+  "practiceMinutes": 18,
+  "skills": [
+    "gyro",
+    "python",
+    "conditions"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Последовательность наклонов",
+    "kk": "Еңістер реті",
+    "en": "A sequence of tilts"
+  },
+  "goal": {
+    "ru": "Программа пишет на экране U, D, S, H в том порядке, в каком платформа наклонялась, с опозданием не больше 0,6 с.",
+    "kk": "Бағдарлама экранға U, D, S, H әріптерін платформа еңкейген ретпен, 0,6 с-тан аспайтын кешігумен жазады.",
+    "en": "The program writes U, D, S, H in the order the platform tilted, at most 0.6 s late."
+  },
+  "summary": {
+    "ru": "Состояние меняется только при новом наклоне; каждая смена пишется один раз.",
+    "kk": "Күй тек жаңа еңісте өзгереді; әр ауысу бір рет жазылады.",
+    "en": "The state changes only on a new tilt; each change is written once."
+  },
+  "steps": [
+    {
+      "id": "codes",
+      "type": "theory",
+      "title": {
+        "ru": "Буквы склона",
+        "kk": "Еңіс әріптері",
+        "en": "Slope letters"
+      },
+      "body": {
+        "ru": "Регистратор пишет коды: **U** — вверх, **D** — вниз, **S** — вбок, **H** — горизонт.\n\nПишем букву только при **смене** состояния, иначе экран мерцает одной буквой сотни раз.\n\nДля Python: `last` хранит прошлое состояние, `if s != last:` — смена.",
+        "kk": "Тіркеуіш кодтар жазады: **U** — жоғары, **D** — төмен, **S** — бүйірге, **H** — көлденең.\n\nӘріпті тек күй **ауысқанда** жазамыз, әйтпесе экран бір әріппен жүздеген рет жыпылықтайды.\n\nPython үшін: `last` өткен күйді сақтайды, `if s != last:` — ауысу.",
+        "en": "The logger writes codes: **U** up, **D** down, **S** side, **H** level.\n\nWrite a letter only on a **change** of state, or the screen flickers one letter hundreds of times.\n\nIn Python: `last` keeps the previous state, `if s != last:` is a change."
+      }
+    },
+    {
+      "id": "guess",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Платформа: подъём, потом горизонт, потом наклон вбок, потом горизонт. Какие коды?",
+        "kk": "Платформа: көтерілу, сосын көлденең, сосын бүйірге еңкею, сосын көлденең. Қандай кодтар?",
+        "en": "Platform: climb, then level, then side tilt, then level. Which codes?"
+      },
+      "options": [
+        {
+          "ru": "U H S H",
+          "kk": "U H S H",
+          "en": "U H S H"
+        },
+        {
+          "ru": "U S",
+          "kk": "U S",
+          "en": "U S"
+        },
+        {
+          "ru": "H U H S H",
+          "kk": "H U H S H",
+          "en": "H U H S H"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Коды пишутся при каждой смене, начиная с первого наклона.",
+        "kk": "Кодтар бірінші еңістен бастап әр ауысқанда жазылады.",
+        "en": "Codes are written at each change, starting with the first tilt."
+      },
+      "skill": "conditions"
+    },
+    {
+      "type": "lab",
+      "id": "seq",
+      "title": {
+        "ru": "Подъём, бок, горизонт",
+        "kk": "Көтерілу, бүйір, көлденең",
+        "en": "Climb, side, level"
+      },
+      "task": {
+        "ru": "Допиши программу, чтобы она узнавала и боковой наклон.",
+        "kk": "Бағдарламаны бүйір еңкеюді де тануы үшін толықтыр.",
+        "en": "Complete the program so it also recognises a side tilt."
+      },
+      "scene": {
+        "kind": "imu",
+        "mode": "program",
+        "script": [
+          {
+            "d": 1
+          },
+          {
+            "d": 1,
+            "pitch": "slope"
+          },
+          {
+            "d": 1.5
+          },
+          {
+            "d": 1,
+            "pitch": 0,
+            "roll": "side"
+          },
+          {
+            "d": 1
+          },
+          {
+            "d": 1,
+            "roll": 0
+          },
+          {
+            "d": 1
+          }
+        ],
+        "show": [
+          "pitch",
+          "roll"
+        ]
+      },
+      "program": {
+        "lang": "python",
+        "start": "from hub import motion_sensor, light_matrix, light\nimport color\nimport runloop\n\ndef state(turned):\n    yaw, pitch, roll = motion_sensor.tilt_angles()\n    forward = pitch\n    side = roll\n    if turned:\n        forward = roll\n        side = pitch\n    if forward > 30:\n        return 'U'\n    if forward < -30:\n        return 'D'\n    return 'H'\n\nasync def main():\n    turned = False\n    last = 'H'\n    while True:\n        s = state(turned)\n        if s != last:\n            await runloop.sleep_ms(300)\n            if state(turned) == s:\n                last = s\n                light_matrix.write(s)\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "codes",
+          "truth": "codes",
+          "fail": {
+            "ru": "Коды на экране не совпадают с наклонами.",
+            "kk": "Экрандағы кодтар еңістерге сәйкес емес.",
+            "en": "The codes do not match the tilts."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "codeLag",
+          "max": 0.6
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сейчас программа не знает буквы S.",
+          "kk": "Қазір бағдарлама S әрпін білмейді.",
+          "en": "The program does not know the letter S yet."
+        },
+        {
+          "ru": "Вбок — это крен (side).",
+          "kk": "Бүйірге — бұл крен (side).",
+          "en": "Sideways is roll (side)."
+        },
+        {
+          "ru": "Добавь: if abs(side) > 30: return 'S'.",
+          "kk": "Қос: if abs(side) > 30: return 'S'.",
+          "en": "Add: if abs(side) > 30: return 'S'."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import motion_sensor, light_matrix, light\nimport color\nimport runloop\n\ndef state(turned):\n    yaw, pitch, roll = motion_sensor.tilt_angles()\n    forward = pitch\n    side = roll\n    if turned:\n        forward = roll\n        side = pitch\n    if forward > 30:\n        return 'U'\n    if forward < -30:\n        return 'D'\n    if abs(side) > 30:\n        return 'S'\n    return 'H'\n\nasync def main():\n    turned = False\n    last = 'H'\n    while True:\n        s = state(turned)\n        if s != last:\n            await runloop.sleep_ms(300)\n            if state(turned) == s:\n                last = s\n                light_matrix.write(s)\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import motion_sensor, light_matrix, light\nimport color\nimport runloop\n\ndef state(turned):\n    yaw, pitch, roll = motion_sensor.tilt_angles()\n    forward = pitch\n    side = roll\n    if turned:\n        forward = roll\n        side = pitch\n    if forward > 30:\n        return 'U'\n    if forward < -30:\n        return 'D'\n    if abs(side) > 30:\n        return 'S'\n    return 'H'\n\nasync def main():\n    turned = False\n    last = 'H'\n    while True:\n        s = state(turned)\n        if s != last:\n            await runloop.sleep_ms(300)\n            if state(turned) == s:\n                last = s\n                light_matrix.write(s)\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import motion_sensor, light_matrix, light\nimport color\nimport runloop\n\ndef state(turned):\n    yaw, pitch, roll = motion_sensor.tilt_angles()\n    forward = pitch\n    side = roll\n    if turned:\n        forward = roll\n        side = pitch\n    if forward > 30:\n        return 'U'\n    if forward < -30:\n        return 'D'\n    return 'H'\n\nasync def main():\n    turned = False\n    last = 'H'\n    while True:\n        s = state(turned)\n        if s != last:\n            await runloop.sleep_ms(300)\n            if state(turned) == s:\n                last = s\n                light_matrix.write(s)\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import motion_sensor, light_matrix, light\nimport color\nimport runloop\n\ndef state(turned):\n    yaw, pitch, roll = motion_sensor.tilt_angles()\n    forward = pitch\n    side = roll\n    if turned:\n        forward = roll\n        side = pitch\n    if forward > 30:\n        return 'U'\n    if forward < -30:\n        return 'D'\n    return 'H'\n\nasync def main():\n    turned = False\n    last = 'H'\n    while True:\n        s = state(turned)\n        if s != last:\n            await runloop.sleep_ms(300)\n            if state(turned) == s:\n                last = s\n                light_matrix.write(s)\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Боковой наклон не распознан.",
+          "kk": "Бүйір еңкею танылмаған.",
+          "en": "The side tilt is not recognised."
+        }
+      },
+      "skill": "python"
+    },
+    {
+      "type": "lab",
+      "id": "seq2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Другая дорога",
+        "kk": "Басқа жол",
+        "en": "Another road"
+      },
+      "task": {
+        "ru": "Проверь программу на дороге со спуском и толчком. Эта версия программы ошибается — найди причину и исправь.",
+        "kk": "Бағдарламаны түсуі мен түртуі бар жолда тексер. Бағдарламаның бұл нұсқасы қателеседі — себебін тауып, түзет.",
+        "en": "Check the program on a road with a downhill and a push. This version of the program gets it wrong — find why and fix it."
+      },
+      "scene": {
+        "kind": "imu",
+        "mode": "program",
+        "script": [
+          {
+            "d": 1
+          },
+          {
+            "d": 1,
+            "pitch": "-slope"
+          },
+          {
+            "d": 1.2
+          },
+          {
+            "d": 0.8,
+            "pitch": 0,
+            "roll": "-side"
+          },
+          {
+            "d": 1.2
+          },
+          {
+            "d": 0.8,
+            "roll": 0,
+            "pitch": "slope"
+          },
+          {
+            "d": 1
+          },
+          {
+            "d": 1,
+            "pitch": 0
+          },
+          {
+            "d": 1
+          }
+        ],
+        "show": [
+          "pitch",
+          "roll"
+        ]
+      },
+      "variants": [
+        {},
+        {
+          "bumps": [
+            {
+              "t": 0.5,
+              "d": 0.15,
+              "amp": 7
+            },
+            {
+              "t": 8.3,
+              "d": 0.15,
+              "amp": -7,
+              "axis": "roll"
+            }
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Без толчков",
+          "kk": "Түртусіз",
+          "en": "No pushes"
+        },
+        {
+          "ru": "С толчками",
+          "kk": "Түртулермен",
+          "en": "With pushes"
+        }
+      ],
+      "program": {
+        "lang": "python",
+        "start": "from hub import motion_sensor, light_matrix, light\nimport color\nimport runloop\n\ndef state(turned):\n    yaw, pitch, roll = motion_sensor.tilt_angles()\n    forward = pitch\n    side = roll\n    if turned:\n        forward = roll\n        side = pitch\n    if forward > 30:\n        return 'U'\n    if forward < -30:\n        return 'D'\n    if abs(side) > 30:\n        return 'S'\n    return 'H'\n\nasync def main():\n    turned = False\n    last = 'H'\n    while True:\n        s = state(turned)\n        if s != last:\n            await runloop.sleep_ms(20)\n            if state(turned) == s:\n                last = s\n                light_matrix.write(s)\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "codes",
+          "truth": "codes"
+        },
+        {
+          "type": "metric",
+          "metric": "codeLag",
+          "max": 0.6
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Запусти обе дороги.",
+          "kk": "Екі жолды да іске қос.",
+          "en": "Run both roads."
+        },
+        {
+          "ru": "Толчок не должен давать букву.",
+          "kk": "Түрту әріп бермеуі керек.",
+          "en": "A push must not give a letter."
+        },
+        {
+          "ru": "Если толчок пишет букву — проверь паузу 300 мс.",
+          "kk": "Түрту әріп жазса — 300 мс үзілісті тексер.",
+          "en": "If a push writes a letter, check the 300 ms pause."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from hub import motion_sensor, light_matrix, light\nimport color\nimport runloop\n\ndef state(turned):\n    yaw, pitch, roll = motion_sensor.tilt_angles()\n    forward = pitch\n    side = roll\n    if turned:\n        forward = roll\n        side = pitch\n    if forward > 30:\n        return 'U'\n    if forward < -30:\n        return 'D'\n    if abs(side) > 30:\n        return 'S'\n    return 'H'\n\nasync def main():\n    turned = False\n    last = 'H'\n    while True:\n        s = state(turned)\n        if s != last:\n            await runloop.sleep_ms(300)\n            if state(turned) == s:\n                last = s\n                light_matrix.write(s)\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import motion_sensor, light_matrix, light\nimport color\nimport runloop\n\ndef state(turned):\n    yaw, pitch, roll = motion_sensor.tilt_angles()\n    forward = pitch\n    side = roll\n    if turned:\n        forward = roll\n        side = pitch\n    if forward > 30:\n        return 'U'\n    if forward < -30:\n        return 'D'\n    if abs(side) > 30:\n        return 'S'\n    return 'H'\n\nasync def main():\n    turned = False\n    last = 'H'\n    while True:\n        s = state(turned)\n        if s != last:\n            await runloop.sleep_ms(300)\n            if state(turned) == s:\n                last = s\n                light_matrix.write(s)\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from hub import motion_sensor, light_matrix, light\nimport color\nimport runloop\n\ndef state(turned):\n    yaw, pitch, roll = motion_sensor.tilt_angles()\n    forward = pitch\n    side = roll\n    if turned:\n        forward = roll\n        side = pitch\n    if forward > 30:\n        return 'U'\n    if forward < -30:\n        return 'D'\n    if abs(side) > 30:\n        return 'S'\n    return 'H'\n\nasync def main():\n    turned = False\n    last = 'H'\n    while True:\n        s = state(turned)\n        if s != last:\n            await runloop.sleep_ms(20)\n            if state(turned) == s:\n                last = s\n                light_matrix.write(s)\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from hub import motion_sensor, light_matrix, light\nimport color\nimport runloop\n\ndef state(turned):\n    yaw, pitch, roll = motion_sensor.tilt_angles()\n    forward = pitch\n    side = roll\n    if turned:\n        forward = roll\n        side = pitch\n    if forward > 30:\n        return 'U'\n    if forward < -30:\n        return 'D'\n    if abs(side) > 30:\n        return 'S'\n    return 'H'\n\nasync def main():\n    turned = False\n    last = 'H'\n    while True:\n        s = state(turned)\n        if s != last:\n            await runloop.sleep_ms(20)\n            if state(turned) == s:\n                last = s\n                light_matrix.write(s)\n        await runloop.sleep_ms(20)\n\nrunloop.run(main())\n"
+          }
+        ],
+        "why": {
+          "ru": "Пауза 20 мс: толчок записан как наклон.",
+          "kk": "20 мс үзіліс: түрту еңіс ретінде жазылған.",
+          "en": "A 20 ms pause: a push is logged as a tilt."
+        }
+      },
+      "skill": "gyro"
+    }
+  ]
+}

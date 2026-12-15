@@ -1,0 +1,292 @@
+{
+  "id": "wedo-w1-07",
+  "track": "wedo-lab-w1",
+  "unit": "wedo-lab-w1-experiment",
+  "minutes": 6,
+  "practiceMinutes": 12,
+  "skills": [
+    "wedo-mechanics"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Флажок на кулачке",
+    "kk": "Жұдырықшадағы жалауша",
+    "en": "A flag on a cam"
+  },
+  "goal": {
+    "ru": "Флажок поднимается ровно 3 раза.",
+    "kk": "Жалауша дәл 3 рет көтеріледі.",
+    "en": "The flag goes up exactly 3 times."
+  },
+  "summary": {
+    "ru": "Кулачок — колесо с выступом. Выступ толкает флажок вверх один раз за оборот.",
+    "kk": "Жұдырықша — шығыңқысы бар доңғалақ. Шығыңқы жалаушаны бір айналымда бір рет жоғары итереді.",
+    "en": "A cam is a wheel with a bump. The bump pushes the flag up once per turn."
+  },
+  "steps": [
+    {
+      "id": "cam",
+      "type": "theory",
+      "title": {
+        "ru": "Колесо с горбом",
+        "kk": "Өркеші бар доңғалақ",
+        "en": "A wheel with a bump"
+      },
+      "body": {
+        "ru": "**Кулачок** — колесо не круглое, у него выступ.\n\nВыступ проходит под флажком — флажок **поднимается**. Выступ ушёл — флажок опускается.\n\nОдин оборот — один подъём.",
+        "kk": "**Жұдырықша** — дөңгелек емес доңғалақ, оның шығыңқысы бар.\n\nШығыңқы жалаушаның астынан өтеді — жалауша **көтеріледі**. Шығыңқы кетті — жалауша түседі.\n\nБір айналым — бір көтерілу.",
+        "en": "A **cam** is a wheel that is not round — it has a bump.\n\nThe bump passes under the flag — the flag **goes up**. The bump leaves — the flag drops.\n\nOne turn — one lift."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "flag3",
+      "title": {
+        "ru": "Три подъёма",
+        "kk": "Үш көтерілу",
+        "en": "Three lifts"
+      },
+      "task": {
+        "ru": "Поменяй время мотора: флажок должен подняться 3 раза.",
+        "kk": "Мотор уақытын өзгерт: жалауша 3 рет көтерілуі керек.",
+        "en": "Change the motor time: the flag must go up 3 times."
+      },
+      "scene": {
+        "kind": "mech",
+        "mechs": [
+          {
+            "type": "cam",
+            "lobes": 1,
+            "lift": 20
+          }
+        ],
+        "duration": 6
+      },
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"motor_on_for\",\"seconds\":1}]",
+        "palette": [
+          "motor_on_for",
+          "motor_on",
+          "motor_off",
+          "motor_power",
+          "motor_direction",
+          "wait",
+          "repeat",
+          "display",
+          "sound",
+          "light"
+        ]
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "raises1",
+          "eq": 3,
+          "fail": {
+            "ru": "Флажок поднялся не 3 раза.",
+            "kk": "Жалауша 3 рет көтерілмеді.",
+            "en": "The flag did not go up 3 times."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сейчас флажок поднимается 1 раз.",
+          "kk": "Қазір жалауша 1 рет көтеріледі.",
+          "en": "Now the flag goes up once."
+        },
+        {
+          "ru": "Нужно больше оборотов.",
+          "kk": "Көбірек айналым керек.",
+          "en": "You need more turns."
+        },
+        {
+          "ru": "Попробуй 2,5 секунды.",
+          "kk": "2,5 секунд байқап көр.",
+          "en": "Try 2.5 seconds."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"motor_on_for\",\"seconds\":2.5}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"motor_on_for\",\"seconds\":2.5}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"motor_on_for\",\"seconds\":4}]"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "[{\"op\":\"motor_on_for\",\"seconds\":4}]"
+          }
+        ],
+        "why": {
+          "ru": "4 секунды — четыре подъёма.",
+          "kk": "4 секунд — төрт көтерілу.",
+          "en": "4 seconds — four lifts."
+        }
+      },
+      "skill": "wedo-mechanics",
+      "predict": {
+        "label": {
+          "ru": "Сколько раз поднимется флажок?",
+          "kk": "Жалауша неше рет көтеріледі?",
+          "en": "How many times will the flag go up?"
+        },
+        "compare": "raises1"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "flags",
+      "mode": "transfer",
+      "title": {
+        "ru": "Разные кулачки",
+        "kk": "Әртүрлі жұдырықшалар",
+        "en": "Different cams"
+      },
+      "task": {
+        "ru": "Сколько раз поднялся флажок в каждом опыте?",
+        "kk": "Әр тәжірибеде жалауша неше рет көтерілді?",
+        "en": "How many times did the flag go up in each run?"
+      },
+      "scene": {
+        "kind": "mech",
+        "mechs": [
+          {
+            "type": "cam",
+            "lobes": 1,
+            "lift": 20
+          }
+        ],
+        "duration": 6
+      },
+      "variants": [
+        {
+          "mechs": [
+            {
+              "type": "cam",
+              "lobes": 1,
+              "lift": 20
+            }
+          ]
+        },
+        {
+          "mechs": [
+            {
+              "type": "cam",
+              "lobes": 3,
+              "lift": 20
+            }
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Один выступ",
+          "kk": "Бір шығыңқы",
+          "en": "One bump"
+        },
+        {
+          "ru": "Три выступа",
+          "kk": "Үш шығыңқы",
+          "en": "Three bumps"
+        }
+      ],
+      "program": {
+        "lang": "wedo",
+        "start": "[{\"op\":\"motor_on_for\",\"seconds\":2.5}]",
+        "palette": [
+          "motor_on_for",
+          "motor_on",
+          "motor_off",
+          "motor_power",
+          "motor_direction",
+          "wait",
+          "repeat",
+          "display",
+          "sound",
+          "light"
+        ]
+      },
+      "answers": [
+        {
+          "key": "n",
+          "kind": "number",
+          "label": {
+            "ru": "Подъёмов",
+            "kk": "Көтерілу",
+            "en": "Lifts"
+          },
+          "unit": ""
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "n",
+          "truth": "raises1"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Считай подъёмы в ленте событий.",
+          "kk": "Оқиғалар таспасында көтерілулерді сана.",
+          "en": "Count the lifts in the event list."
+        },
+        {
+          "ru": "Три выступа — три подъёма за оборот.",
+          "kk": "Үш шығыңқы — бір айналымда үш көтерілу.",
+          "en": "Three bumps — three lifts per turn."
+        },
+        {
+          "ru": "Во втором опыте подъёмов втрое больше.",
+          "kk": "Екінші тәжірибеде көтерілу үш есе көп.",
+          "en": "Run two has three times more lifts."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "[{\"op\":\"motor_on_for\",\"seconds\":2.5}]"
+        },
+        "answers": {
+          "0:n": 3,
+          "1:n": 8
+        },
+        "history": [
+          {
+            "program": "[{\"op\":\"motor_on_for\",\"seconds\":2.5}]"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "[{\"op\":\"motor_on_for\",\"seconds\":2.5}]"
+        },
+        "answers": {
+          "0:n": 3,
+          "1:n": 3
+        },
+        "history": [
+          {
+            "program": "[{\"op\":\"motor_on_for\",\"seconds\":2.5}]"
+          }
+        ],
+        "why": {
+          "ru": "Одинаковый ответ для разных кулачков.",
+          "kk": "Әртүрлі жұдырықшаға бірдей жауап.",
+          "en": "The same answer for different cams."
+        }
+      },
+      "skill": "wedo-mechanics"
+    }
+  ]
+}

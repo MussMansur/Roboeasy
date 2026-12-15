@@ -1,0 +1,471 @@
+{
+  "id": "s2-05",
+  "track": "spike-lab-s2",
+  "unit": "spike-lab-s2-experiment",
+  "minutes": 12,
+  "practiceMinutes": 15,
+  "skills": [
+    "gyro",
+    "calibration"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Ускорение покоя",
+    "kk": "Тыныштық үдеуі",
+    "en": "Acceleration at rest"
+  },
+  "goal": {
+    "ru": "Измерить модуль ускорения неподвижного хаба (±0,2 м/с²) и найти ось, вдоль которой действует тяжесть.",
+    "kk": "Қозғалмайтын хаб үдеуінің модулін (±0,2 м/с²) өлшеп, ауырлық бағытталған осьті табу.",
+    "en": "Measure the size of a resting hub’s acceleration (±0.2 m/s²) and find the axis gravity acts along."
+  },
+  "summary": {
+    "ru": "Неподвижный акселерометр показывает около g = 9,81 м/с² — это опора держит хаб против тяжести.",
+    "kk": "Қозғалмайтын акселерометр шамамен g = 9,81 м/с² көрсетеді — тірек хабты ауырлыққа қарсы ұстайды.",
+    "en": "A resting accelerometer shows about g = 9.81 m/s² — the support holds the hub against gravity."
+  },
+  "steps": [
+    {
+      "id": "g",
+      "type": "theory",
+      "title": {
+        "ru": "Почему не ноль",
+        "kk": "Неге нөл емес",
+        "en": "Why not zero"
+      },
+      "body": {
+        "ru": "Акселерометр чувствует силу опоры. На столе она равна весу, поэтому\n\n$$|a| = \\sqrt{a_x^2 + a_y^2 + a_z^2} \\approx g = 9{,}81\\ \\text{м/с}^2$$\n\nПример: хаб лежит ровно — (0; 0; −9,81), модуль 9,81. Ось Z смотрит вниз, поэтому знак минус.\n\nПоставь хаб на бок — тяжесть переедет на другую ось.",
+        "kk": "Акселерометр тірек күшін сезеді. Үстелде ол салмаққа тең, сондықтан\n\n$$|a| = \\sqrt{a_x^2 + a_y^2 + a_z^2} \\approx g = 9{,}81\\ \\text{м/с}^2$$\n\nМысал: хаб тегіс жатыр — (0; 0; −9,81), модулі 9,81. Z осі төмен қарайды, сондықтан минус.\n\nХабты бүйірімен қойсаң — ауырлық басқа оське ауысады.",
+        "en": "The accelerometer feels the support force. On a table it equals the weight, so\n\n$$|a| = \\sqrt{a_x^2 + a_y^2 + a_z^2} \\approx g = 9.81\\ \\text{m/s}^2$$\n\nExample: hub flat — (0; 0; −9.81), size 9.81. Z points down, hence the minus.\n\nPut the hub on its side — gravity moves to another axis."
+      }
+    },
+    {
+      "id": "guess",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Хаб неподвижно лежит на столе. Модуль ускорения ближе всего к…",
+        "kk": "Хаб үстелде қозғалмай жатыр. Үдеу модулі неге жақын?",
+        "en": "The hub lies still on a table. The acceleration size is closest to…"
+      },
+      "options": [
+        {
+          "ru": "0 м/с²",
+          "kk": "0 м/с²",
+          "en": "0 m/s²"
+        },
+        {
+          "ru": "9,8 м/с²",
+          "kk": "9,8 м/с²",
+          "en": "9.8 m/s²"
+        },
+        {
+          "ru": "20 м/с²",
+          "kk": "20 м/с²",
+          "en": "20 m/s²"
+        }
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "ru": "Опора давит на хаб с силой веса — датчик видит около g.",
+        "kk": "Тірек хабқа салмақ күшімен басады — датчик шамамен g көреді.",
+        "en": "The support pushes with the weight — the sensor sees about g."
+      },
+      "skill": "gyro"
+    },
+    {
+      "type": "lab",
+      "id": "rest",
+      "title": {
+        "ru": "Хаб в покое",
+        "kk": "Тыныштықтағы хаб",
+        "en": "The hub at rest"
+      },
+      "task": {
+        "ru": "Поставь хаб минимум двумя способами. Найди модуль ускорения и ось тяжести для выбранной установки.",
+        "kk": "Хабты кемінде екі тәсілмен қой. Таңдалған орнату үшін үдеу модулі мен ауырлық осін тап.",
+        "en": "Mount the hub at least two ways. Find the acceleration size and the gravity axis for the chosen one."
+      },
+      "scene": {
+        "kind": "imu",
+        "script": [
+          {
+            "d": 3
+          }
+        ],
+        "show": [
+          "ax",
+          "ay",
+          "az",
+          "an"
+        ]
+      },
+      "controls": [
+        {
+          "key": "mount",
+          "kind": "select",
+          "label": {
+            "ru": "Как стоит хаб",
+            "kk": "Хаб қалай тұр",
+            "en": "How the hub is mounted"
+          },
+          "options": [
+            {
+              "value": "flat",
+              "label": {
+                "ru": "ровно",
+                "kk": "тегіс",
+                "en": "flat"
+              }
+            },
+            {
+              "value": "turned",
+              "label": {
+                "ru": "повёрнут на 90° вправо",
+                "kk": "оңға 90° бұрылған",
+                "en": "turned 90° right"
+              }
+            },
+            {
+              "value": "reversed",
+              "label": {
+                "ru": "развёрнут назад",
+                "kk": "артқа бұрылған",
+                "en": "facing back"
+              }
+            },
+            {
+              "value": "side",
+              "label": {
+                "ru": "на боку",
+                "kk": "бүйірімен",
+                "en": "on its side"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "mount": "flat"
+      },
+      "answers": [
+        {
+          "key": "g",
+          "kind": "number",
+          "label": {
+            "ru": "Модуль ускорения",
+            "kk": "Үдеу модулі",
+            "en": "Acceleration size"
+          },
+          "unit": "m/s2"
+        },
+        {
+          "key": "axis",
+          "kind": "choice",
+          "label": {
+            "ru": "Тяжесть видна на оси",
+            "kk": "Ауырлық осьте көрінеді",
+            "en": "Gravity shows on axis"
+          },
+          "options": [
+            {
+              "value": "+x",
+              "label": {
+                "ru": "+X",
+                "kk": "+X",
+                "en": "+X"
+              }
+            },
+            {
+              "value": "-x",
+              "label": {
+                "ru": "-X",
+                "kk": "-X",
+                "en": "-X"
+              }
+            },
+            {
+              "value": "+y",
+              "label": {
+                "ru": "+Y",
+                "kk": "+Y",
+                "en": "+Y"
+              }
+            },
+            {
+              "value": "-y",
+              "label": {
+                "ru": "-Y",
+                "kk": "-Y",
+                "en": "-Y"
+              }
+            },
+            {
+              "value": "+z",
+              "label": {
+                "ru": "+Z",
+                "kk": "+Z",
+                "en": "+Z"
+              }
+            },
+            {
+              "value": "-z",
+              "label": {
+                "ru": "-Z",
+                "kk": "-Z",
+                "en": "-Z"
+              }
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "g",
+          "truth": "restNorm",
+          "tol": 0.2
+        },
+        {
+          "type": "answer",
+          "key": "axis",
+          "truth": "gravityAxis"
+        },
+        {
+          "type": "runs",
+          "key": "mount",
+          "min": 2
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Модуль — отдельный график |a|.",
+          "kk": "Модуль — бөлек |a| графигі.",
+          "en": "The size has its own graph |a|."
+        },
+        {
+          "ru": "Ось тяжести — та, где почти −9,8 или +9,8.",
+          "kk": "Ауырлық осі — шамамен −9,8 не +9,8 болатыны.",
+          "en": "The gravity axis is the one near −9.8 or +9.8."
+        },
+        {
+          "ru": "На боку хаба тяжесть уходит с Z на Y.",
+          "kk": "Хаб бүйірінде ауырлық Z-тен Y-ке ауысады.",
+          "en": "On its side, gravity moves from Z to Y."
+        }
+      ],
+      "reference": {
+        "config": {
+          "mount": "side"
+        },
+        "answers": {
+          "0:g": 9.81,
+          "0:axis": "-y"
+        },
+        "history": [
+          {
+            "mount": "flat"
+          },
+          {
+            "mount": "side"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "mount": "side"
+        },
+        "answers": {
+          "0:g": 0,
+          "0:axis": "-z"
+        },
+        "history": [
+          {
+            "mount": "flat"
+          },
+          {
+            "mount": "side"
+          }
+        ],
+        "why": {
+          "ru": "Считается, что в покое ускорения нет.",
+          "kk": "Тыныштықта үдеу жоқ деп саналған.",
+          "en": "Assumes there is no acceleration at rest."
+        }
+      },
+      "skill": "calibration"
+    },
+    {
+      "type": "lab",
+      "id": "gravity",
+      "mode": "transfer",
+      "title": {
+        "ru": "Куда тянет тяжесть",
+        "kk": "Ауырлық қайда тартады",
+        "en": "Where gravity pulls"
+      },
+      "task": {
+        "ru": "Три хаба стоят по-разному. На какой оси тяжесть?",
+        "kk": "Үш хаб әртүрлі тұр. Ауырлық қай осьте?",
+        "en": "Three hubs mounted differently. Which axis has gravity?"
+      },
+      "scene": {
+        "kind": "imu",
+        "script": [
+          {
+            "d": 2
+          }
+        ],
+        "show": [
+          "ax",
+          "ay",
+          "az"
+        ]
+      },
+      "variants": [
+        {
+          "mount": "turned"
+        },
+        {
+          "mount": "side"
+        },
+        {
+          "mount": "flat"
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Хаб 1",
+          "kk": "1-хаб",
+          "en": "Hub 1"
+        },
+        {
+          "ru": "Хаб 2",
+          "kk": "2-хаб",
+          "en": "Hub 2"
+        },
+        {
+          "ru": "Хаб 3",
+          "kk": "3-хаб",
+          "en": "Hub 3"
+        }
+      ],
+      "answers": [
+        {
+          "key": "axis",
+          "kind": "choice",
+          "label": {
+            "ru": "Тяжесть видна на оси",
+            "kk": "Ауырлық осьте көрінеді",
+            "en": "Gravity shows on axis"
+          },
+          "options": [
+            {
+              "value": "+x",
+              "label": {
+                "ru": "+X",
+                "kk": "+X",
+                "en": "+X"
+              }
+            },
+            {
+              "value": "-x",
+              "label": {
+                "ru": "-X",
+                "kk": "-X",
+                "en": "-X"
+              }
+            },
+            {
+              "value": "+y",
+              "label": {
+                "ru": "+Y",
+                "kk": "+Y",
+                "en": "+Y"
+              }
+            },
+            {
+              "value": "-y",
+              "label": {
+                "ru": "-Y",
+                "kk": "-Y",
+                "en": "-Y"
+              }
+            },
+            {
+              "value": "+z",
+              "label": {
+                "ru": "+Z",
+                "kk": "+Z",
+                "en": "+Z"
+              }
+            },
+            {
+              "value": "-z",
+              "label": {
+                "ru": "-Z",
+                "kk": "-Z",
+                "en": "-Z"
+              }
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "axis",
+          "truth": "gravityAxis"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Поворот на месте не меняет ось тяжести.",
+          "kk": "Орнында бұрылу ауырлық осін өзгертпейді.",
+          "en": "A turn on the spot does not change the gravity axis."
+        },
+        {
+          "ru": "Смотри знак: минус тоже ответ.",
+          "kk": "Таңбаға қара: минус та жауап.",
+          "en": "Watch the sign: minus is part of the answer."
+        },
+        {
+          "ru": "Хаб на боку — тяжесть на Y.",
+          "kk": "Бүйірімен тұрған хаб — ауырлық Y-те.",
+          "en": "Hub on its side — gravity on Y."
+        }
+      ],
+      "reference": {
+        "config": {},
+        "answers": {
+          "0:axis": "-z",
+          "1:axis": "-y",
+          "2:axis": "-z"
+        },
+        "history": [
+          {}
+        ]
+      },
+      "wrong": {
+        "config": {},
+        "answers": {
+          "0:axis": "-z",
+          "1:axis": "-z",
+          "2:axis": "-z"
+        },
+        "history": [
+          {}
+        ],
+        "why": {
+          "ru": "Для всех хабов взята ось Z.",
+          "kk": "Барлық хабқа Z осі алынған.",
+          "en": "Z was taken for every hub."
+        }
+      },
+      "skill": "gyro"
+    }
+  ]
+}

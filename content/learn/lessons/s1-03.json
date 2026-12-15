@@ -1,0 +1,444 @@
+{
+  "id": "s1-03",
+  "track": "spike-lab-s1",
+  "unit": "spike-lab-s1-explore",
+  "minutes": 12,
+  "practiceMinutes": 15,
+  "skills": [
+    "calibration"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Таблица и график",
+    "kk": "Кесте және график",
+    "en": "Table and graph"
+  },
+  "goal": {
+    "ru": "Найти по графику строку таблицы, в которую вкралась ошибка переписывания.",
+    "kk": "Графикке қарап, кестенің көшіру қатесі бар жолын табу.",
+    "en": "Use the graph to find the table row with a copying mistake."
+  },
+  "summary": {
+    "ru": "Таблица и график — одни данные: точка, выбившаяся из плавной линии, выдаёт опечатку.",
+    "kk": "Кесте мен график — бір деректер: тегіс сызықтан шыққан нүкте қатені көрсетеді.",
+    "en": "A table and a graph hold the same data: a point off the smooth line reveals a typo."
+  },
+  "steps": [
+    {
+      "id": "story",
+      "type": "theory",
+      "title": {
+        "ru": "Блокнот лаборанта",
+        "kk": "Лаборанттың дәптері",
+        "en": "The lab notebook"
+      },
+      "body": {
+        "ru": "Лаборант переписал пять отсчётов пути в блокнот. В одной строке он ошибся.\n\nТочки графика лежат на плавной линии: при скорости 20 см/с за 0,5 с путь растёт на **Δx = v · Δt = 20 · 0,5 = 10 см**. Строка, где прирост вдруг 25 см, — подозрительная.\n\nЦель: найти ошибочную строку в двух записях.",
+        "kk": "Лаборант жолдың бес өлшемін дәптерге көшірді. Бір жолда қателесті.\n\nГрафик нүктелері тегіс сызықта жатады: 20 см/с жылдамдықта 0,5 с-та жол **Δx = v · Δt = 20 · 0,5 = 10 см** өседі. Өсімі кенеттен 25 см болған жол — күдікті.\n\nМақсат: екі жазбада қате жолды табу.",
+        "en": "A lab assistant copied five path samples into a notebook and made one mistake.\n\nGraph points lie on a smooth line: at 20 cm/s the path grows by **Δx = v · Δt = 20 · 0.5 = 10 cm** in 0.5 s. A row where it suddenly grows by 25 cm is suspicious.\n\nGoal: find the wrong row in two records."
+      }
+    },
+    {
+      "id": "predict",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Отсчёты: 0; 10; 20; 35; 40 см через равные доли секунды. Где ошибка?",
+        "kk": "Өлшемдер: 0; 10; 20; 35; 40 см тең уақытта. Қате қайда?",
+        "en": "Samples: 0; 10; 20; 35; 40 cm at equal steps. Where is the mistake?"
+      },
+      "options": [
+        {
+          "ru": "во второй",
+          "kk": "екіншісінде",
+          "en": "second"
+        },
+        {
+          "ru": "в четвёртой",
+          "kk": "төртіншісінде",
+          "en": "fourth"
+        },
+        {
+          "ru": "в пятой",
+          "kk": "бесіншісінде",
+          "en": "fifth"
+        }
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "ru": "Приросты 10, 10, 15, 5 — равномерный ход даёт 10, 10, 10, 10. Четвёртая строка должна быть 30.",
+        "kk": "Өсімдер 10, 10, 15, 5 — бірқалыпты жүріс 10, 10, 10, 10 береді. Төртінші жол 30 болуы керек.",
+        "en": "Steps 10, 10, 15, 5 — steady motion gives 10, 10, 10, 10. Row four should be 30."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "find-typo",
+      "title": {
+        "ru": "Найди опечатку",
+        "kk": "Қатені тап",
+        "en": "Find the typo"
+      },
+      "task": {
+        "ru": "Запусти заезд, сравни таблицу из блокнота с графиком пути и укажи строку с ошибкой.",
+        "kk": "Жүрісті іске қосып, дәптердегі кестені жол графигімен салыстыр да, қате жолды көрсет.",
+        "en": "Run it, compare the notebook table with the path graph and choose the wrong row."
+      },
+      "scene": {
+        "kind": "trace",
+        "profile": [
+          {
+            "d": 0.5,
+            "v": 0
+          },
+          {
+            "d": 1,
+            "v": 20
+          },
+          {
+            "d": 2,
+            "v": 20
+          },
+          {
+            "d": 1,
+            "v": 0
+          },
+          {
+            "d": 1,
+            "v": 0
+          }
+        ],
+        "sampleMs": 50,
+        "track": 80,
+        "table": {
+          "times": [
+            1,
+            1.5,
+            2,
+            2.5,
+            3
+          ],
+          "typo": 2,
+          "delta": 6
+        }
+      },
+      "answers": [
+        {
+          "key": "row",
+          "kind": "choice",
+          "label": {
+            "ru": "Строка с ошибкой",
+            "kk": "Қате жол",
+            "en": "The wrong row"
+          },
+          "options": [
+            {
+              "value": "1",
+              "label": {
+                "ru": "строка 1",
+                "kk": "1-жол",
+                "en": "row 1"
+              }
+            },
+            {
+              "value": "2",
+              "label": {
+                "ru": "строка 2",
+                "kk": "2-жол",
+                "en": "row 2"
+              }
+            },
+            {
+              "value": "3",
+              "label": {
+                "ru": "строка 3",
+                "kk": "3-жол",
+                "en": "row 3"
+              }
+            },
+            {
+              "value": "4",
+              "label": {
+                "ru": "строка 4",
+                "kk": "4-жол",
+                "en": "row 4"
+              }
+            },
+            {
+              "value": "5",
+              "label": {
+                "ru": "строка 5",
+                "kk": "5-жол",
+                "en": "row 5"
+              }
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "row",
+          "truth": "typo"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Наведи курсор на график в момент из каждой строки.",
+          "kk": "Әр жолдағы уақыт сәтіне графикте курсор қой.",
+          "en": "Put a cursor on the graph at each row’s time."
+        },
+        {
+          "ru": "Сравни значение таблицы со значением на графике.",
+          "kk": "Кестедегі мәнді графиктегі мәнмен салыстыр.",
+          "en": "Compare the table value with the graph value."
+        },
+        {
+          "ru": "Ошибка — там, где разница больше 1 см.",
+          "kk": "Айырма 1 см-ден асқан жерде қате бар.",
+          "en": "The mistake is where they differ by more than 1 cm."
+        }
+      ],
+      "reference": {
+        "config": {},
+        "answers": {
+          "0:row": "3"
+        },
+        "history": [
+          {}
+        ]
+      },
+      "wrong": {
+        "config": {},
+        "answers": {
+          "0:row": "5"
+        },
+        "history": [
+          {}
+        ],
+        "why": {
+          "ru": "Выбрана самая большая цифра, а не та, что не совпала с графиком.",
+          "kk": "Графикпен сәйкес келмегені емес, ең үлкен сан таңдалған.",
+          "en": "The biggest number was chosen instead of the one that does not match the graph."
+        }
+      },
+      "skill": "calibration"
+    },
+    {
+      "type": "lab",
+      "id": "two-notebooks",
+      "mode": "transfer",
+      "title": {
+        "ru": "Две записи, две опечатки",
+        "kk": "Екі жазба, екі қате",
+        "en": "Two notebooks, two typos"
+      },
+      "task": {
+        "ru": "В каждой записи найди свою ошибочную строку.",
+        "kk": "Әр жазбадан қате жолды тап.",
+        "en": "Find the wrong row in each record."
+      },
+      "scene": {
+        "kind": "trace",
+        "profile": [
+          {
+            "d": 0.5,
+            "v": 0
+          },
+          {
+            "d": 1,
+            "v": 20
+          },
+          {
+            "d": 2,
+            "v": 20
+          },
+          {
+            "d": 1,
+            "v": 0
+          },
+          {
+            "d": 1,
+            "v": 0
+          }
+        ],
+        "sampleMs": 50,
+        "track": 80,
+        "table": {
+          "times": [
+            1,
+            1.5,
+            2,
+            2.5,
+            3
+          ],
+          "typo": 0,
+          "delta": 5
+        }
+      },
+      "variants": [
+        {
+          "table": {
+            "times": [
+              0.8,
+              1.6,
+              2.4,
+              3.2,
+              4
+            ],
+            "typo": 3,
+            "delta": -7
+          }
+        },
+        {
+          "profile": [
+            {
+              "d": 0.4,
+              "v": 0
+            },
+            {
+              "d": 1.5,
+              "v": 14
+            },
+            {
+              "d": 2.5,
+              "v": 14
+            },
+            {
+              "d": 0.6,
+              "v": 0
+            }
+          ],
+          "table": {
+            "times": [
+              1,
+              2,
+              3,
+              4,
+              4.5
+            ],
+            "typo": 1,
+            "delta": 4
+          }
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Запись A",
+          "kk": "A жазбасы",
+          "en": "Record A"
+        },
+        {
+          "ru": "Запись B",
+          "kk": "B жазбасы",
+          "en": "Record B"
+        }
+      ],
+      "answers": [
+        {
+          "key": "row",
+          "kind": "choice",
+          "label": {
+            "ru": "Строка с ошибкой",
+            "kk": "Қате жол",
+            "en": "The wrong row"
+          },
+          "options": [
+            {
+              "value": "1",
+              "label": {
+                "ru": "строка 1",
+                "kk": "1-жол",
+                "en": "row 1"
+              }
+            },
+            {
+              "value": "2",
+              "label": {
+                "ru": "строка 2",
+                "kk": "2-жол",
+                "en": "row 2"
+              }
+            },
+            {
+              "value": "3",
+              "label": {
+                "ru": "строка 3",
+                "kk": "3-жол",
+                "en": "row 3"
+              }
+            },
+            {
+              "value": "4",
+              "label": {
+                "ru": "строка 4",
+                "kk": "4-жол",
+                "en": "row 4"
+              }
+            },
+            {
+              "value": "5",
+              "label": {
+                "ru": "строка 5",
+                "kk": "5-жол",
+                "en": "row 5"
+              }
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "row",
+          "truth": "typo"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Опечатка может быть и меньше правильного значения.",
+          "kk": "Қате дұрыс мәннен кіші де болуы мүмкін.",
+          "en": "A typo can also be smaller than the true value."
+        },
+        {
+          "ru": "Проверь все пять строк, не только последнюю.",
+          "kk": "Тек соңғысын емес, бес жолдың бәрін тексер.",
+          "en": "Check all five rows, not only the last."
+        },
+        {
+          "ru": "В записи A ошибка ближе к концу, в записи B — в начале.",
+          "kk": "A жазбасында қате соңына жақын, B-де — басында.",
+          "en": "In record A it is near the end, in record B near the start."
+        }
+      ],
+      "reference": {
+        "config": {},
+        "answers": {
+          "0:row": "4",
+          "1:row": "2"
+        },
+        "history": [
+          {}
+        ]
+      },
+      "wrong": {
+        "config": {},
+        "answers": {
+          "0:row": "4",
+          "1:row": "5"
+        },
+        "history": [
+          {}
+        ],
+        "why": {
+          "ru": "Во второй записи выбрана последняя строка.",
+          "kk": "Екінші жазбада соңғы жол таңдалған.",
+          "en": "The last row was chosen in the second record."
+        }
+      },
+      "skill": "calibration"
+    }
+  ]
+}
