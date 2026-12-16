@@ -217,7 +217,7 @@ export class RobotSim {
     this.pose = { ...world.start }
     this.cubes = world.cubes.map((c) => ({ x: c.x, y: c.y }))
     this.boxes = solids(world)
-    this.board = new RobotBoard({ sonar: () => this.sonar(), line: (side) => this.line(side) }, rand)
+    this.board = new RobotBoard({ sonar: () => this.sonar(), line: (side) => (this.lineSamples[side] ??= this.line(side)) }, rand)
     this.interpreter = new Interpreter(source, this.board)
     this.gen = this.interpreter.run()
   }
@@ -227,6 +227,8 @@ export class RobotSim {
     const { x, y, a } = this.pose
     return { x: x + dx * Math.cos(a) - dy * Math.sin(a), y: y + dx * Math.sin(a) + dy * Math.cos(a) }
   }
+  // Pose and track are constant while the interpreter runs one physics slice.
+  private readonly lineSamples: Record<'l' | 'r', number | undefined> = { l: undefined, r: undefined }
   private line(side: 'l' | 'r') {
     // Left is towards −y in robot coordinates (the robot faces +x, y grows to its right).
     return blackness(this.world, this.toWorld(ROBOT.lineX, side === 'l' ? -ROBOT.lineY : ROBOT.lineY))
@@ -322,6 +324,7 @@ export class RobotSim {
     while (done < ms) {
       const slice = Math.min(SLICE_MS, ms - done)
       if (this.status.kind === 'running') {
+        this.lineSamples.l = this.lineSamples.r = undefined
         b.deadline = b.now + slice * 1000
         try {
           while (b.now < b.deadline) {

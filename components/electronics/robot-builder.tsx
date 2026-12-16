@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Focus, Undo2, Redo2, Check, Play } from 'lucide-react'
+import {WorkshopLinks} from './workshop-entry'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { movable, chassis, mechanics, mounts, wiring, type XYZ } from '@/lib/electronics/rover'
@@ -148,6 +149,7 @@ export function RobotBuilder({ doc, t, lang, change, close, launch, save, steps,
       <DialogContent className="max-w-[1440px] gap-3 p-3 sm:p-5" data-testid="robot-builder">
         <DialogTitle>{text.build}</DialogTitle>
         <DialogDescription>{text.guide}</DialogDescription>
+        <WorkshopLinks lang={lang} board={board}/>
         <div className="flex flex-wrap items-center gap-2">
           <Button size="sm" variant="secondary" onClick={close}>
             {text.back}

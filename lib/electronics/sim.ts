@@ -71,6 +71,7 @@ export interface FrameState {
   /** Motion sensors that see motion and have power (their red indicator). */
   pir: Record<string, boolean>
   /** Motors: speed −1 (full back) … 1 (full forward). */
+  brakes?: Record<string, boolean>
   motors: Record<string, number>
   /** How far each motor's wheel has turned, degrees. */
   wheels: Record<string, number>
@@ -770,9 +771,11 @@ export class Board implements Hardware {
       for (let p = 0; p < this.n; p++) if (b.pinNames[p] !== null && this.mode[p] === 1 && this.net(this.pinTerminal(p)) === n) return duty[p]
       return 0
     }
+    const brakes:Record<string,boolean>={}
     const motors: FrameState['motors'] = {}
     for (const part of this.doc.parts.filter((p) => p.type === 'motor')) {
       const powered = this.modulePowered(part)
+      brakes[part.id]=powered&&inputDuty(part,'ia')>.99&&inputDuty(part,'ib')>.99
       const target = powered ? inputDuty(part, 'ia') - inputDuty(part, 'ib') : 0
       if (!powered && (inputDuty(part, 'ia') > 0 || inputDuty(part, 'ib') > 0)) this.fault({ code: 'motor_unpowered', part: part.id })
       const was = this.motorSpeed.get(part.id) ?? 0
@@ -808,6 +811,7 @@ export class Board implements Hardware {
       lcd,
       pir,
       motors,
+      brakes,
       wheels,
       pixels,
       seg7,

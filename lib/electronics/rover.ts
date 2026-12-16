@@ -153,10 +153,13 @@ export function wiring(doc: CircuitDoc) {
 }
 export type XYZ = [number, number, number]
 export interface Piece {
+  part?: import('./workshop').Kind
+  device?: string
+  reverse?: boolean
   mechanism?: import('./linkage').Mechanism
   preview?: number
   id: string
-  kind: 'frame' | 'matrix' | 'uno' | 'esp32' | 'motor' | 'wheel' | 'caster' | 'gps' | 'gyro' | 'servo' | 'aux' | 'sensor' | 'ir'
+  kind: 'hardware' | 'frame' | 'matrix' | 'uno' | 'esp32' | 'motor' | 'wheel' | 'caster' | 'gps' | 'gyro' | 'servo' | 'aux' | 'sensor' | 'ir'
   size: XYZ
   mass: number
   position: XYZ
@@ -168,7 +171,9 @@ export function movable(item: Piece) {
 function clampMount(value: number, limit: number) {
   return Math.max(-limit, Math.min(limit, value))
 }
-export function chassis(doc: CircuitDoc) {
+export interface Lead {leg:string;device:string;pin:number;color:string;clips?:XYZ[]}
+export function chassis(doc: CircuitDoc): {items:Piece[];radius:number;leads?:Lead[];activeLeg?:string;project?:import('./workshop').Project} {
+  if(doc.assembly3d) return doc.assembly3d
   const { motors, sonar, lines } = mounts(doc)
   const m = mechanics(doc)
   const radius = (motors[0]?.props.wheelMm ?? 60) / 20

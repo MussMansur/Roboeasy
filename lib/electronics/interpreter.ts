@@ -296,6 +296,14 @@ export class Interpreter {
   private readonly blocking = new WeakMap<Expr, boolean>()
   /** Line of the statement being run, for runtime errors and the editor. */
   line = 0
+  onBranch?: (line: number, value: boolean) => void
+  inspect(){
+    const values=new Map<string,string>()
+    for(const scope of [this.globals,...this.frame.scopes])for(const [name,v] of scope){
+      if(!v.obj&&!v.servo&&!v.isConst)values.set(name,(v.arr?v.arr.slice(0,8).join(','):String(v.value)).slice(0,80))
+    }
+    return [...values].slice(0,32).map(([name,value])=>name+'='+value).join(' · ')
+  }
   private serialTimeoutMs = 1000
 
   constructor(
@@ -780,10 +788,13 @@ export class Interpreter {
           this.frame.scopes.pop()
         }
       }
-      case 'if':
-        if (this.truthy(yield* this.ev(s.test))) return yield* this.exec(s.then)
+      case 'if': {
+        const result = this.truthy(yield* this.ev(s.test))
+        this.onBranch?.(s.line, result)
+        if (result) return yield* this.exec(s.then)
         if (s.else) return yield* this.exec(s.else)
         return Flow.Normal
+      }
       case 'while':
         while (this.truthy(yield* this.ev(s.test))) {
           const f = yield* this.exec(s.body)
