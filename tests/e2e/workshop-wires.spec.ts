@@ -1,0 +1,30 @@
+import { test, expect } from '@playwright/test'
+
+test('a custom sonar cable survives arena and editor reloads', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop')
+  test.setTimeout(140000)
+  const click = (name:string) => page.getByRole('button',{name,exact:true}).click()
+  const selectWire = async () => {
+    await click('Провода')
+    await page.getByLabel('sonar.echo',{exact:true}).focus()
+  }
+  await page.goto('/ru/electronics/lab?workshop=example&board=uno')
+  await selectWire()
+  await page.getByLabel('sonar.echo RGB').fill('#009999')
+  await page.getByLabel('sonar.echo Dupont').selectOption('MF')
+  await click('＋ Точка')
+  const height = page.getByLabel('Y mm',{exact:true})
+  await height.fill('147')
+  await expect(height).toHaveValue('147')
+  await page.screenshot({path:info.outputPath('wire.png'),fullPage:true})
+  await page.getByRole('button',{name:/Испытать в Робоарене/}).click()
+  await page.getByTestId('robot-run').click({timeout:60000})
+  await expect(page.getByTestId('robot-data')).toContainText(/Σ [1-9]/,{timeout:30000})
+  await click('К конструктору')
+  await page.getByLabel('Имя',{exact:true}).waitFor()
+  await page.reload()
+  await selectWire()
+  await expect(height).toHaveValue('147')
+  await expect(page.getByLabel('sonar.echo RGB')).toHaveValue('#009999')
+  await expect(page.getByLabel('sonar.echo Dupont')).toHaveValue('MF')
+})

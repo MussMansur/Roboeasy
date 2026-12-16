@@ -1,6 +1,7 @@
 'use client'
 
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import {Workshop,WorkshopLinks} from './workshop-entry'
 import Link from 'next/link'
 import { AlertTriangle, ArrowLeft, Box, Check, Circle, Code2, Download, Eraser, FilePenLine, FolderOpen, Grid3x3, Lightbulb, Share2, Maximize2, Minimize2, Play, Plus, Redo2, RotateCcw, RotateCw, ShieldAlert, ShieldCheck, SlidersHorizontal, Square, Terminal, Trash2, Undo2, Unplug, Volume2, VolumeX, Wand2, X } from 'lucide-react'
 import { toast } from 'sonner'
@@ -176,6 +177,8 @@ export function Lab({ lang, t }: LabProps) {
   const [touch, setTouch] = useState(false)
   const [projectsOpen, setProjectsOpen] = useState(false)
   const [robotOpen, setRobotOpen] = useState(false)
+  const [workshop,openWorkshop]=useState(false)
+  useEffect(()=>openWorkshop(new URLSearchParams(location.search).has('workshop')),[])
   const [building, setBuilding] = useState(false)
   const robot = roverText(lang)
   /** The name of the project on the bench (for sharing and the .ino file). */
@@ -577,6 +580,7 @@ export function Lab({ lang, t }: LabProps) {
   const iconBtn = 'inline-flex size-9 cursor-pointer items-center justify-center rounded-(--radius-sm) text-foreground transition-colors hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-40'
   const toolBtn = 'inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-(--radius-sm) px-2.5 text-sm font-bold text-foreground transition-colors hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-40'
 
+  if(workshop)return <Workshop lang={lang}/>
   return (
     <div className="mx-auto grid w-full max-w-[1680px] grid-cols-[minmax(0,1fr)] gap-4 px-3 py-5 sm:px-5 md:py-6">
       <header className="grid gap-3">
@@ -602,6 +606,7 @@ export function Lab({ lang, t }: LabProps) {
             <ShortcutsButton t={t} onClick={() => setKeysOpen(true)} />
           </div>
         </div>
+        <WorkshopLinks lang={lang} board={board}/>
         <nav aria-label={t.lab.missions} className="flex min-w-0 items-start gap-2">
           <button
             type="button"

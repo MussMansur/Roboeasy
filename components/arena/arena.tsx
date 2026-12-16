@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Check, Circle, Eye, Footprints, Gauge, Play, RotateCcw, Square, Star, Terminal, Volume2, VolumeX, Wand2 } from 'lucide-react'
 
 import type { ArenaScene, ArenaView } from '@/components/arena/arena-scene'
+import { Workshop,WorkshopLinks } from '@/components/electronics/workshop-entry'
 import { CodeEditor } from '@/components/electronics/code-editor'
 import { errorText, faultText } from '@/components/electronics/lab'
 import { RobotTest } from '@/components/electronics/robot-test'
@@ -56,6 +57,8 @@ function loadBest(): Best {
 const seedFor = (id: LevelId) => (id === 'wall' ? 1 + Math.floor(Math.random() * 997) : 1)
 
 export function Arena({ lang, t }: { lang: Locale; t: ArenaText }) {
+  const [workshop,openWorkshop]=useState(false)
+  useEffect(()=>openWorkshop(new URLSearchParams(location.search).has('workshop')),[])
   const [board, setBoard] = useState<BoardId | null>()
   const [work, setWork] = useState<Workspace | null>(null)
   const [projects, setProjects] = useState<SavedProject[]>([])
@@ -89,8 +92,10 @@ export function Arena({ lang, t }: { lang: Locale; t: ArenaText }) {
     if (!unsaved || window.confirm(et.lab.confirmReplace)) window.location.assign(path)
   }
   const lab = '/' + lang + '/electronics/lab?build=3d&board=' + (board ?? 'uno')
+  if(workshop)return <Workshop arena lang={lang}/>
   if (board === undefined) return <p className="p-4" role="status">{text.loading}</p>
   const picker = <div className="flex flex-wrap items-center gap-2">
+    <WorkshopLinks lang={lang} list/>
     <Button size="sm" disabled={!board} variant="secondary" onClick={() => leave('/'+lang+'/arena')}>{text.base}</Button>
     <select aria-label={text.load} value="" className="max-w-full rounded-lg border-2 border-outline bg-card p-2 text-sm font-bold"
       onChange={event => {

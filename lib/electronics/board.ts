@@ -106,6 +106,7 @@ export interface Wire {
 }
 
 export interface CircuitDoc {
+  assembly3d?: { leads:import('./rover').Lead[]; items: import('./rover').Piece[]; radius:number; field:import('../arena/world').World; project:import('./workshop').Project }
   robot?: {
     frame: boolean
     board: boolean
