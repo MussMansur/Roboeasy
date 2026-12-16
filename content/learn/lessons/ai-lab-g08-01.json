@@ -1,0 +1,244 @@
+{
+  "id": "ai-lab-g08-01",
+  "track": "ai-lab-g08",
+  "unit": "ai-lab-g08-explore",
+  "minutes": 10,
+  "practiceMinutes": 15,
+  "skills": [
+    "vibe-coding"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Воспроизводимый дефект",
+    "kk": "Қайталанатын ақау",
+    "en": "A reproducible defect"
+  },
+  "goal": {
+    "ru": "Найти вход, на котором счётчик каждый раз ошибается одинаково.",
+    "kk": "Санағыш әр жолы бірдей қателесетін кірісті табу.",
+    "en": "Find an input on which the counter goes wrong the same way every time."
+  },
+  "summary": {
+    "ru": "«Иногда считает лишнее» — не дефект, а жалоба. Дефект — вход, на котором ошибка повторяется при каждом запуске: «события 0 и 5 мс — счётчик даёт 2 вместо 1». С таким входом можно работать: показать, проверить, исправить.",
+    "kk": "«Кейде артық санайды» — ақау емес, шағым. Ақау — әр іске қосқанда қате қайталанатын кіріс: «0 және 5 мс оқиғалары — санағыш 1-дің орнына 2 береді». Мұндай кіріспен жұмыс істеуге болады: көрсету, тексеру, түзету.",
+    "en": "“Sometimes counts extra” is a complaint, not a defect. A defect is an input on which the mistake repeats on every run: “events at 0 and 5 ms — the counter gives 2 instead of 1”. Such an input can be worked with: shown, checked, fixed."
+  },
+  "steps": [
+    {
+      "id": "rule",
+      "type": "theory",
+      "title": {
+        "ru": "Правило счётчика",
+        "kk": "Санағыш ережесі",
+        "en": "The counter rule"
+      },
+      "body": {
+        "ru": "**Счётчик команд.** Кнопка робота дребезжит: одно нажатие приходит как два события с разницей в несколько миллисекунд. Правило: событие засчитывается, если с **последнего засчитанного** прошло не меньше окна подавления (25 мс).\n\n| События, мс | Окно | Засчитано |\n|---|---|---|\n| 0, 5, 130 | 25 | 0 и 130 → 2 |\n| 0, 20, 40, 300 | 25 | 0, 40, 300 → 3 |\n\nКод счётчика — учебный Python в ограниченной среде лаборатории: без сети и доступа к сайту, с пределами времени. Функция `count(times, window)` получает времена в мс. Свои проверки пиши как функции `def test_…():` с `assert`.",
+        "kk": "**Командалар санағышы.** Робот батырмасы дірілдейді: бір басу бірнеше миллисекунд айырмашылықпен екі оқиға болып келеді. Ереже: **соңғы есептелгеннен** кейін басу терезесінен (25 мс) кем емес уақыт өтсе, оқиға есептеледі.\n\n| Оқиғалар, мс | Терезе | Есептелді |\n|---|---|---|\n| 0, 5, 130 | 25 | 0 және 130 → 2 |\n| 0, 20, 40, 300 | 25 | 0, 40, 300 → 3 |\n\nСанағыш коды — зертхананың шектеулі ортасындағы оқу Python-ы: желісіз және сайтқа қолжетімсіз, уақыт шектеулерімен. `count(times, window)` функциясы уақыттарды мс-пен алады. Өз тексерістеріңді `assert` бар `def test_…():` функциялары ретінде жаз.",
+        "en": "**Command counter.** The robot’s button bounces: one press arrives as two events a few milliseconds apart. The rule: an event counts if at least the suppression window (25 ms) has passed since the **last counted** one.\n\n| Events, ms | Window | Counted |\n|---|---|---|\n| 0, 5, 130 | 25 | 0 and 130 → 2 |\n| 0, 20, 40, 300 | 25 | 0, 40, 300 → 3 |\n\nThe counter code is teaching Python in the lab’s restricted environment: no network or site access, with time limits. The function `count(times, window)` takes times in ms. Write your checks as `def test_…():` functions with `assert`."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "repro",
+      "title": {
+        "ru": "Лишняя команда",
+        "kk": "Артық команда",
+        "en": "An extra command"
+      },
+      "task": {
+        "ru": "Робот иногда выполняет команду дважды. Перебери входы и найди тот, на котором счётчик ошибается.",
+        "kk": "Робот кейде команданы екі рет орындайды. Кірістерді сұрыптап, санағыш қателесетінін тап.",
+        "en": "The robot sometimes runs a command twice. Try the inputs and find one on which the counter is wrong."
+      },
+      "scene": {
+        "kind": "debug",
+        "mode": "repro",
+        "version": "all",
+        "hidden": false,
+        "inputs": {
+          "clean": [
+            0
+          ],
+          "two": [
+            0,
+            300
+          ],
+          "bounce": [
+            0,
+            5
+          ],
+          "late": [
+            400,
+            405,
+            600
+          ]
+        }
+      },
+      "controls": [
+        {
+          "key": "input",
+          "kind": "select",
+          "label": {
+            "ru": "Вход",
+            "kk": "Кіріс",
+            "en": "Input"
+          },
+          "options": [
+            {
+              "value": "clean",
+              "label": {
+                "ru": "одно чистое нажатие: 0",
+                "kk": "бір таза басу: 0",
+                "en": "one clean press: 0"
+              }
+            },
+            {
+              "value": "two",
+              "label": {
+                "ru": "два нажатия: 0, 300",
+                "kk": "екі басу: 0, 300",
+                "en": "two presses: 0, 300"
+              }
+            },
+            {
+              "value": "bounce",
+              "label": {
+                "ru": "нажатие с дребезгом: 0, 5",
+                "kk": "дірілмен басу: 0, 5",
+                "en": "a press with bounce: 0, 5"
+              }
+            },
+            {
+              "value": "late",
+              "label": {
+                "ru": "дребезг позже: 400, 405, 600",
+                "kk": "кейінгі діріл: 400, 405, 600",
+                "en": "later bounce: 400, 405, 600"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "input": "clean"
+      },
+      "predict": {
+        "label": {
+          "ru": "Что насчитает счётчик на входе 0, 5?",
+          "kk": "0, 5 кірісінде санағыш нені санайды?",
+          "en": "What will the counter give on the input 0, 5?"
+        },
+        "unit": "",
+        "compare": "count"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "diverges",
+          "eq": true,
+          "fail": {
+            "ru": "На этом входе счётчик прав — дефект не воспроизведён.",
+            "kk": "Бұл кірісте санағыш дұрыс — ақау қайталанбады.",
+            "en": "The counter is right on this input — the defect is not reproduced."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Чистые нажатия счётчик считает верно.",
+          "kk": "Таза басуларды санағыш дұрыс санайды.",
+          "en": "The counter counts clean presses right."
+        },
+        {
+          "ru": "Нужен вход с двумя событиями ближе 25 мс.",
+          "kk": "25 мс-тан жақын екі оқиғасы бар кіріс керек.",
+          "en": "You need an input with two events closer than 25 ms."
+        },
+        {
+          "ru": "Выбери «нажатие с дребезгом».",
+          "kk": "«Дірілмен басу»-ды таңда.",
+          "en": "Choose “a press with bounce”."
+        }
+      ],
+      "reference": {
+        "config": {
+          "input": "bounce"
+        },
+        "answers": {},
+        "history": [
+          {
+            "input": "bounce"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "input": "two"
+        },
+        "answers": {},
+        "history": [
+          {
+            "input": "two"
+          }
+        ],
+        "why": {
+          "ru": "Два настоящих нажатия посчитаны верно.",
+          "kk": "Екі нақты басу дұрыс саналды.",
+          "en": "Two real presses are counted right."
+        }
+      },
+      "skill": "vibe-coding",
+      "alt": [
+        {
+          "config": {
+            "input": "late"
+          },
+          "answers": {},
+          "history": [
+            {
+              "input": "late"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "report",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Какое сообщение о дефекте полезнее?",
+        "kk": "Ақау туралы қай хабарлама пайдалырақ?",
+        "en": "Which defect report is more useful?"
+      },
+      "options": [
+        {
+          "ru": "«События 0 и 5 мс, окно 25: получено 2, ожидалось 1»",
+          "kk": "«0 және 5 мс оқиғалары, терезе 25: 2 алынды, 1 күтілді»",
+          "en": "“Events 0 and 5 ms, window 25: got 2, expected 1”"
+        },
+        {
+          "ru": "«Иногда глючит»",
+          "kk": "«Кейде ақаулайды»",
+          "en": "“Sometimes glitches”"
+        },
+        {
+          "ru": "«Кнопка плохая»",
+          "kk": "«Батырма нашар»",
+          "en": "“The button is bad”"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Вход, получено, ожидалось — три части воспроизводимого дефекта.",
+        "kk": "Кіріс, алынды, күтілді — қайталанатын ақаудың үш бөлігі.",
+        "en": "Input, got, expected — the three parts of a reproducible defect."
+      },
+      "skill": "vibe-coding"
+    }
+  ]
+}

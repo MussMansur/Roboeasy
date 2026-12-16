@@ -1,0 +1,255 @@
+{
+  "id": "ard-lab-a01-08",
+  "track": "ard-lab-a01",
+  "unit": "ard-lab-a01-experiment",
+  "minutes": 12,
+  "practiceMinutes": 15,
+  "skills": [
+    "microcontrollers",
+    "conditions"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Насыщение",
+    "kk": "Қанығу",
+    "en": "Saturation"
+  },
+  "goal": {
+    "ru": "Печатать OVER, когда напряжение выше предела шкалы, и не печатать его для напряжения чуть ниже предела.",
+    "kk": "Кернеу шкала шегінен жоғары болғанда OVER басу және шектен сәл төмен кернеуге оны баспау.",
+    "en": "Print OVER when the voltage is above the scale limit, and not print it for a voltage just below the limit."
+  },
+  "summary": {
+    "ru": "Выше опоры АЦП упирается в код 1023 и показывает 4,995 В при любых 5,4 или 6,2 В. Честный прибор сообщает «за пределом», а не выдумывает число.",
+    "kk": "Тіректен жоғары АЦТ 1023 кодына тіреледі және кез келген 5,4 немесе 6,2 В үшін 4,995 В көрсетеді. Адал аспап санды ойдан шығармай, «шектен тыс» деп хабарлайды.",
+    "en": "Above the reference the ADC hits code 1023 and shows 4.995 V for any 5.4 or 6.2 V. An honest instrument reports “out of range” instead of making up a number."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "over",
+      "title": {
+        "ru": "За краем шкалы",
+        "kk": "Шкала шетінен тыс",
+        "en": "Beyond the scale"
+      },
+      "task": {
+        "ru": "Источник подаёт 3,2; 5,4; 4,98; 6,2 и 1,1 В (вход защищён). Добавь проверку кода: при насыщении печатай OVER. Проверь на втором наборе.",
+        "kk": "Көз 3,2; 5,4; 4,98; 6,2 және 1,1 В береді (кіріс қорғалған). Код тексерісін қос: қанығуда OVER бас. Екінші жиында тексер.",
+        "en": "The source gives 3.2; 5.4; 4.98; 6.2 and 1.1 V (the input is protected). Add a code check: print OVER at saturation. Check on the second set."
+      },
+      "scene": {
+        "kind": "adc"
+      },
+      "variants": [
+        {
+          "vin": [
+            3.2,
+            5.4,
+            4.98,
+            6.2,
+            1.1
+          ]
+        },
+        {
+          "vin": [
+            4.99,
+            7,
+            2.4,
+            5.1
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Набор 1",
+          "kk": "1-жиын",
+          "en": "Set 1"
+        },
+        {
+          "ru": "Набор 2",
+          "kk": "2-жиын",
+          "en": "Set 2"
+        }
+      ],
+      "program": {
+        "lang": "arduino",
+        "start": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int code = analogRead(A0);\n  float v = (code + 0.5) * 5.0 / 1024.0;\n  Serial.println(v, 3);\n  delay(250);\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Какой наибольший код АЦП будет в этом опыте?",
+          "kk": "Бұл тәжірибеде АЦТ-тің ең үлкен коды қандай болады?",
+          "en": "What largest ADC code will there be in this run?"
+        },
+        "unit": "",
+        "compare": "maxCode"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "overMissed",
+          "eq": 0,
+          "fail": {
+            "ru": "При насыщении напечатано число вместо OVER.",
+            "kk": "Қанығуда OVER орнына сан басылды.",
+            "en": "At saturation a number was printed instead of OVER."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "falseOver",
+          "eq": 0,
+          "fail": {
+            "ru": "OVER напечатан для напряжения в пределах шкалы.",
+            "kk": "OVER шкала ішіндегі кернеуге басылды.",
+            "en": "OVER was printed for a voltage within the scale."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "maxErr",
+          "max": 0.003
+        }
+      ],
+      "hints": [
+        {
+          "ru": "При 5,4 и 6,2 В код одинаковый — посмотри на полоску кода.",
+          "kk": "5,4 және 6,2 В-та код бірдей — код жолағына қара.",
+          "en": "At 5.4 and 6.2 V the code is the same — look at the code bar."
+        },
+        {
+          "ru": "Насыщение — это код 1023. 4,98 В дают 1019 — это ещё честное измерение.",
+          "kk": "Қанығу — бұл 1023 коды. 4,98 В 1019 береді — бұл әлі адал өлшеу.",
+          "en": "Saturation is code 1023. 4.98 V gives 1019 — still an honest measurement."
+        },
+        {
+          "ru": "if (code >= 1023) { Serial.println(\"OVER\"); } else { … }",
+          "kk": "if (code >= 1023) { Serial.println(\"OVER\"); } else { … }",
+          "en": "if (code >= 1023) { Serial.println(\"OVER\"); } else { … }"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int code = analogRead(A0);\n  if (code >= 1023) {\n    Serial.println(\"OVER\");\n  } else {\n    float v = (code + 0.5) * 5.0 / 1024.0;\n    Serial.println(v, 3);\n  }\n  delay(250);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int code = analogRead(A0);\n  if (code >= 1023) {\n    Serial.println(\"OVER\");\n  } else {\n    float v = (code + 0.5) * 5.0 / 1024.0;\n    Serial.println(v, 3);\n  }\n  delay(250);\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int code = analogRead(A0);\n  float v = (code + 0.5) * 5.0 / 1024.0;\n  Serial.println(v, 3);\n  delay(250);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int code = analogRead(A0);\n  float v = (code + 0.5) * 5.0 / 1024.0;\n  Serial.println(v, 3);\n  delay(250);\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "При 6,2 В напечатано 4,998 — прибор выдумал число.",
+          "kk": "6,2 В-та 4,998 басылды — аспап санды ойдан шығарды.",
+          "en": "At 6.2 V it printed 4.998 — the instrument made up a number."
+        }
+      },
+      "skill": "conditions",
+      "wrongs": [
+        {
+          "config": {
+            "program": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int code = analogRead(A0);\n  if (code >= 1000) {\n    Serial.println(\"OVER\");\n  } else {\n    float v = (code + 0.5) * 5.0 / 1024.0;\n    Serial.println(v, 3);\n  }\n  delay(250);\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int code = analogRead(A0);\n  if (code >= 1000) {\n    Serial.println(\"OVER\");\n  } else {\n    float v = (code + 0.5) * 5.0 / 1024.0;\n    Serial.println(v, 3);\n  }\n  delay(250);\n}\n"
+            }
+          ],
+          "why": {
+            "ru": "Порог 1000 слишком низкий: 4,98 В тоже стали OVER.",
+            "kk": "1000 шегі тым төмен: 4,98 В да OVER болды.",
+            "en": "A threshold of 1000 is too low: 4.98 V became OVER too."
+          }
+        },
+        {
+          "config": {
+            "program": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int code = analogRead(A0);\n  if (code >= 1024) {\n    Serial.println(\"OVER\");\n  } else {\n    float v = (code + 0.5) * 5.0 / 1024.0;\n    Serial.println(v, 3);\n  }\n  delay(250);\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int code = analogRead(A0);\n  if (code >= 1024) {\n    Serial.println(\"OVER\");\n  } else {\n    float v = (code + 0.5) * 5.0 / 1024.0;\n    Serial.println(v, 3);\n  }\n  delay(250);\n}\n"
+            }
+          ],
+          "why": {
+            "ru": "Код 1024 не бывает: OVER никогда не печатается.",
+            "kk": "1024 коды болмайды: OVER ешқашан басылмайды.",
+            "en": "Code 1024 never happens: OVER is never printed."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sat-v",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "С какого напряжения на A0 код становится 1023 (опора 5 В), В (3 знака)?",
+        "kk": "A0-де қандай кернеуден код 1023 болады (тірек 5 В), В (3 таңба)?",
+        "en": "From what voltage at A0 does the code become 1023 (5 V reference), V (3 digits)?"
+      },
+      "answer": 4.995,
+      "tolerance": 0.001,
+      "unit": {
+        "ru": "В",
+        "kk": "В",
+        "en": "V"
+      },
+      "explanation": {
+        "ru": "1023 · 5 / 1024 = 4,995 В: всё, что выше, сливается в один код.",
+        "kk": "1023 · 5 / 1024 = 4,995 В: одан жоғарының бәрі бір кодқа бірігеді.",
+        "en": "1023 · 5 / 1024 = 4.995 V: everything above merges into one code."
+      },
+      "skill": "electricity"
+    },
+    {
+      "id": "protect",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Чем опасно подать 6,2 В прямо на вход Uno без защиты?",
+        "kk": "Uno кірісіне қорғаныссыз тікелей 6,2 В беру неге қауіпті?",
+        "en": "What is the danger of applying 6.2 V straight to an Uno input without protection?"
+      },
+      "options": [
+        {
+          "ru": "Можно повредить вход микроконтроллера",
+          "kk": "Микроконтроллер кірісін зақымдауға болады",
+          "en": "The microcontroller input can be damaged"
+        },
+        {
+          "ru": "Ничего, просто будет код 1023",
+          "kk": "Ештеңе, жай 1023 коды болады",
+          "en": "Nothing, just code 1023"
+        },
+        {
+          "ru": "Плата перезагрузится и всё",
+          "kk": "Плата қайта жүктеледі, бары сол",
+          "en": "The board just reboots"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Стенд защищён, настоящая плата — нет. Поэтому высокое напряжение подают только через делитель.",
+        "kk": "Стенд қорғалған, нағыз плата — жоқ. Сондықтан жоғары кернеуді тек бөлгіш арқылы береді.",
+        "en": "The bench is protected, a real board is not. So high voltage goes only through a divider."
+      },
+      "skill": "electricity"
+    }
+  ]
+}

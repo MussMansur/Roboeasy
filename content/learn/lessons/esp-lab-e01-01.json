@@ -1,0 +1,258 @@
+{
+  "id": "esp-lab-e01-01",
+  "track": "esp-lab-e01",
+  "unit": "esp-lab-e01-explore",
+  "minutes": 10,
+  "practiceMinutes": 15,
+  "skills": [
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Чип и плата разработки",
+    "kk": "Чип және әзірлеу платасы",
+    "en": "Chip and development board"
+  },
+  "goal": {
+    "ru": "Отличить чип ESP32, модуль и плату разработки и найти встроенный светодиод профиля.",
+    "kk": "ESP32 чипін, модульді және әзірлеу платасын ажырату және профильдің кірістірілген жарықдиодын табу.",
+    "en": "Tell the ESP32 chip, the module and the development board apart and find the profile’s built-in LED."
+  },
+  "summary": {
+    "ru": "Чип ESP32 спрятан в модуле (WROOM-32) вместе с флеш-памятью и антенной; модуль распаян на плате разработки со своей распиновкой. Программа работает с номерами GPIO чипа, а не с подписями Uno.",
+    "kk": "ESP32 чипі флеш-жадпен және антеннамен бірге модульде (WROOM-32) жасырылған; модуль өз шықпалар картасы бар әзірлеу платасына дәнекерленген. Бағдарлама Uno жазуларымен емес, чиптің GPIO нөмірлерімен жұмыс істейді.",
+    "en": "The ESP32 chip hides in a module (WROOM-32) with flash and an antenna; the module sits on a development board with its own pinout. The program uses the chip’s GPIO numbers, not Uno labels."
+  },
+  "steps": [
+    {
+      "id": "profiles",
+      "type": "theory",
+      "title": {
+        "ru": "Два профиля",
+        "kk": "Екі профиль",
+        "en": "Two profiles"
+      },
+      "body": {
+        "ru": "Две проверенные платы мастерской (выжимка из документации):\n\n| | ESP32-DevKitC (WROOM-32) | ESP32-S3-DevKitC-1 |\n|---|---|---|\n| GPIO | 0–39 (нет 20, 24, 28–31) | 0–21, 26–48 |\n| Только вход | 34–39 | — |\n| Флеш-память (не трогать) | 6–11 | 26–37 |\n| Стартовые (strapping) | 0, 2, 5, 12, 15 | 0, 3, 45, 46 |\n| UART0 / USB | 1, 3 | 43, 44 / 19, 20 |\n| АЦП1 | 32–39 | 1–10 |\n| АЦП2 (не работает при Wi-Fi) | 0, 2, 4, 12–15, 25–27 | 11–20 |\n| Встроенный LED | 2 | 48 |\n\nЛогика 3,3 В (вход выдерживает до 3,6 В), АЦП 12 бит.",
+        "kk": "Шеберхананың екі тексерілген платасы (құжаттамадан үзінді):\n\n| | ESP32-DevKitC (WROOM-32) | ESP32-S3-DevKitC-1 |\n|---|---|---|\n| GPIO | 0–39 (20, 24, 28–31 жоқ) | 0–21, 26–48 |\n| Тек кіріс | 34–39 | — |\n| Флеш-жад (тиіспе) | 6–11 | 26–37 |\n| Бастапқы (strapping) | 0, 2, 5, 12, 15 | 0, 3, 45, 46 |\n| UART0 / USB | 1, 3 | 43, 44 / 19, 20 |\n| АЦП1 | 32–39 | 1–10 |\n| АЦП2 (Wi-Fi кезінде істемейді) | 0, 2, 4, 12–15, 25–27 | 11–20 |\n| Кірістірілген LED | 2 | 48 |\n\nЛогика 3,3 В (кіріс 3,6 В-қа дейін шыдайды), АЦП 12 бит.",
+        "en": "The workshop’s two verified boards (a datasheet summary):\n\n| | ESP32-DevKitC (WROOM-32) | ESP32-S3-DevKitC-1 |\n|---|---|---|\n| GPIO | 0–39 (no 20, 24, 28–31) | 0–21, 26–48 |\n| Input only | 34–39 | — |\n| Flash (do not touch) | 6–11 | 26–37 |\n| Strapping | 0, 2, 5, 12, 15 | 0, 3, 45, 46 |\n| UART0 / USB | 1, 3 | 43, 44 / 19, 20 |\n| ADC1 | 32–39 | 1–10 |\n| ADC2 (not with Wi-Fi) | 0, 2, 4, 12–15, 25–27 | 11–20 |\n| Built-in LED | 2 | 48 |\n\n3.3 V logic (an input tolerates up to 3.6 V), 12-bit ADC."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "board",
+      "mode": "experiment",
+      "title": {
+        "ru": "Чья это плата?",
+        "kk": "Бұл кімнің платасы?",
+        "en": "Whose board is this?"
+      },
+      "task": {
+        "ru": "Мастерская выдала ESP32-DevKitC. Выбери профиль платы, чтобы светодиод GPIO 2 заработал, и запиши номер встроенного светодиода этого профиля.",
+        "kk": "Шеберхана ESP32-DevKitC берді. GPIO 2 жарықдиоды жұмыс істейтіндей плата профилін таңда және осы профильдің кірістірілген жарықдиод нөмірін жаз.",
+        "en": "The workshop issued an ESP32-DevKitC. Choose the board profile so the GPIO 2 LED works, and write the number of this profile’s built-in LED."
+      },
+      "scene": {
+        "kind": "pinmap",
+        "need": [
+          "led"
+        ],
+        "defaults": {
+          "led": 2,
+          "core": "3",
+          "atten": "11",
+          "method": "mv"
+        }
+      },
+      "controls": [
+        {
+          "key": "board",
+          "kind": "select",
+          "label": {
+            "ru": "Профиль платы",
+            "kk": "Плата профилі",
+            "en": "Board profile"
+          },
+          "options": [
+            {
+              "value": "uno",
+              "label": {
+                "ru": "Arduino Uno R3",
+                "kk": "Arduino Uno R3",
+                "en": "Arduino Uno R3"
+              }
+            },
+            {
+              "value": "devkit",
+              "label": {
+                "ru": "ESP32-DevKitC (WROOM-32)",
+                "kk": "ESP32-DevKitC (WROOM-32)",
+                "en": "ESP32-DevKitC (WROOM-32)"
+              }
+            },
+            {
+              "value": "s3",
+              "label": {
+                "ru": "ESP32-S3-DevKitC-1",
+                "kk": "ESP32-S3-DevKitC-1",
+                "en": "ESP32-S3-DevKitC-1"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "board": "uno"
+      },
+      "answers": [
+        {
+          "key": "led",
+          "kind": "number",
+          "label": {
+            "ru": "Встроенный LED, GPIO",
+            "kk": "Кірістірілген LED, GPIO",
+            "en": "Built-in LED, GPIO"
+          },
+          "unit": ""
+        }
+      ],
+      "predict": {
+        "label": {
+          "ru": "Сколько проблем найдёт проверка, если оставить профиль Uno?",
+          "kk": "Uno профилін қалдырсаң, тексеру неше мәселе табады?",
+          "en": "How many problems will the check find if the Uno profile stays?"
+        },
+        "unit": "",
+        "compare": "issues"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "board",
+          "eq": "devkit",
+          "fail": {
+            "ru": "Выбран не тот профиль.",
+            "kk": "Профиль дұрыс таңдалмады.",
+            "en": "The wrong profile is chosen."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "ledWorks",
+          "eq": true
+        },
+        {
+          "type": "answer",
+          "key": "led",
+          "truth": "led"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "На плате написано ESP32-DevKitC, на модуле — WROOM-32.",
+          "kk": "Платада ESP32-DevKitC, модульде WROOM-32 деп жазылған.",
+          "en": "The board says ESP32-DevKitC, the module says WROOM-32."
+        },
+        {
+          "ru": "Встроенный светодиод смотри в таблице профилей.",
+          "kk": "Кірістірілген жарықдиодты профильдер кестесінен қара.",
+          "en": "Look up the built-in LED in the profile table."
+        },
+        {
+          "ru": "Профиль DevKitC, светодиод на GPIO 2.",
+          "kk": "DevKitC профилі, жарықдиод GPIO 2-де.",
+          "en": "Profile DevKitC, LED on GPIO 2."
+        }
+      ],
+      "reference": {
+        "config": {
+          "board": "devkit"
+        },
+        "answers": {
+          "0:led": 2
+        },
+        "history": [
+          {
+            "board": "devkit"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "board": "devkit"
+        },
+        "answers": {
+          "0:led": 13
+        },
+        "history": [
+          {
+            "board": "devkit"
+          }
+        ],
+        "why": {
+          "ru": "13 — светодиод Uno; на DevKitC он на GPIO 2.",
+          "kk": "13 — Uno жарықдиоды; DevKitC-те ол GPIO 2-де.",
+          "en": "13 is the Uno LED; on the DevKitC it is GPIO 2."
+        }
+      },
+      "skill": "microcontrollers",
+      "wrongs": [
+        {
+          "config": {
+            "board": "s3"
+          },
+          "answers": {
+            "0:led": 48
+          },
+          "history": [
+            {
+              "board": "s3"
+            }
+          ],
+          "why": {
+            "ru": "Выдана DevKitC, а не S3.",
+            "kk": "S3 емес, DevKitC берілген.",
+            "en": "A DevKitC was issued, not an S3."
+          }
+        }
+      ]
+    },
+    {
+      "id": "module",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Что находится внутри модуля WROOM-32, кроме чипа?",
+        "kk": "WROOM-32 модулінің ішінде чиптен басқа не бар?",
+        "en": "What is inside the WROOM-32 module besides the chip?"
+      },
+      "options": [
+        {
+          "ru": "Флеш-память, кварц и антенна",
+          "kk": "Флеш-жад, кварц және антенна",
+          "en": "Flash memory, a crystal and an antenna"
+        },
+        {
+          "ru": "Аккумулятор",
+          "kk": "Аккумулятор",
+          "en": "A battery"
+        },
+        {
+          "ru": "Ещё один процессор Uno",
+          "kk": "Тағы бір Uno процессоры",
+          "en": "Another Uno processor"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Поэтому выводы 6–11 DevKitC заняты: по ним чип читает флеш-память модуля.",
+        "kk": "Сондықтан DevKitC-тің 6–11 шықпалары бос емес: олар арқылы чип модульдің флеш-жадын оқиды.",
+        "en": "That is why DevKitC pins 6–11 are busy: the chip reads the module’s flash through them."
+      },
+      "skill": "microcontrollers"
+    }
+  ]
+}

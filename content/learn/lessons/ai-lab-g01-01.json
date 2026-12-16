@@ -1,0 +1,344 @@
+{
+  "id": "ai-lab-g01-01",
+  "track": "ai-lab-g01",
+  "unit": "ai-lab-g01-explore",
+  "minutes": 13,
+  "practiceMinutes": 15,
+  "skills": [
+    "ai-literacy",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Когда хватит правила",
+    "kk": "Ереже қашан жеткілікті",
+    "en": "When a rule is enough"
+  },
+  "goal": {
+    "ru": "Подобрать порог разности скоростей так, чтобы на поездке A не было пропусков и ложных тревог, и проверить его на новом полу.",
+    "kk": "Жылдамдықтар айырмасының шегін A жүрісінде өткізу мен жалған дабыл болмайтындай етіп таңдау және жаңа еденде тексеру.",
+    "en": "Pick a speed-difference threshold with no misses and no false alarms on ride A, then test it on a new floor."
+  },
+  "summary": {
+    "ru": "Простое правило «обод − корпус > порог» работает, пока условия похожи на те, где его подбирали. Новый пол меняет картину.",
+    "kk": "«Жиек − корпус > шек» қарапайым ережесі шарттар оны таңдаған жағдайға ұқсас болғанда жұмыс істейді. Жаңа еден суретті өзгертеді.",
+    "en": "A simple rule “rim − body > threshold” works while conditions resemble those where it was tuned. A new floor changes the picture."
+  },
+  "steps": [
+    {
+      "id": "legend",
+      "type": "theory",
+      "title": {
+        "ru": "Пробный запуск и обозначения",
+        "kk": "Сынақ іске қосу және белгілер",
+        "en": "A quick run and the legend"
+      },
+      "body": {
+        "ru": "Тележка пишет журнал 10 раз в секунду. В строке две скорости в **мм/с**: **обод** — как быстро крутится колесо (по энкодеру), **корпус** — как быстро едет сам робот (оптический датчик смотрит на пол).\n\nНа графике точки: синие — едет, оранжевые — **пробуксовка** (колесо крутится, а робот почти стоит), серые — стоит. Пунктир «обод = корпус» — колесо не проскальзывает.\n\nПравило: **пробуксовка, если обод − корпус > порог**. Пример: обод 520 мм/с, корпус 120 мм/с, разность 400 мм/с. При пороге 200 мм/с — пробуксовка; при пороге 450 — нет.\n\nДанные учебные, **синтетические**: сгенерированы по описанной модели, одинаковые при каждом запуске.",
+        "kk": "Арба журналды секундына 10 рет жазады. Жолда екі жылдамдық бар, **мм/с**: **жиек** — доңғалақ қаншалықты жылдам айналады (энкодер бойынша), **корпус** — роботтың өзі қаншалықты жылдам жүреді (оптикалық датчик еденге қарайды).\n\nГрафиктегі нүктелер: көк — жүріп келеді, қызғылт сары — **тайғанау** (доңғалақ айналады, ал робот тұрып қалды дерлік), сұр — тұр. «Жиек = корпус» үзік сызығы — доңғалақ сырғанамайды.\n\nЕреже: **жиек − корпус > шек болса, тайғанау**. Мысал: жиек 520 мм/с, корпус 120 мм/с, айырма 400 мм/с. Шек 200 мм/с болса — тайғанау; 450 болса — жоқ.\n\nДеректер оқу үшін, **синтетикалық**: сипатталған модель бойынша жасалған, әр іске қосқанда бірдей.",
+        "en": "The cart logs 10 times a second. A row has two speeds in **mm/s**: the **rim** — how fast the wheel turns (from the encoder), and the **body** — how fast the robot itself moves (an optical sensor looks at the floor).\n\nOn the plot: blue dots drive, orange dots **slip** (the wheel spins, the robot almost stands), grey dots stop. The dashed line “rim = body” means the wheel does not slip.\n\nThe rule: **a slip if rim − body > threshold**. Example: rim 520 mm/s, body 120 mm/s, the difference is 400 mm/s. With a 200 mm/s threshold it is a slip; with 450 it is not.\n\nThe data are for learning and **synthetic**: generated from the described model, the same on every run."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "rule-a",
+      "mode": "explore",
+      "title": {
+        "ru": "Порог для ковра",
+        "kk": "Кілемге арналған шек",
+        "en": "A threshold for the carpet"
+      },
+      "task": {
+        "ru": "Поездка A по ковру. Сейчас порог 450 мм/с. Подбери порог: ни одной пропущенной пробуксовки и ни одной ложной тревоги.",
+        "kk": "A жүрісі кілем бойымен. Қазір шек 450 мм/с. Шекті таңда: бірде-бір өткізілген тайғанау мен жалған дабыл болмасын.",
+        "en": "Ride A on the carpet. The threshold is 450 mm/s now. Find a threshold with no missed slip and no false alarm."
+      },
+      "scene": {
+        "kind": "slip",
+        "test": "A",
+        "rides": [
+          "B",
+          "C"
+        ],
+        "method": "rule",
+        "win": 1,
+        "stride": 1
+      },
+      "controls": [
+        {
+          "key": "thr",
+          "kind": "range",
+          "label": {
+            "ru": "Порог «обод − корпус»",
+            "kk": "«Жиек − корпус» шегі",
+            "en": "Threshold “rim − body”"
+          },
+          "min": 0,
+          "max": 500,
+          "step": 10,
+          "unit": "mm/s"
+        }
+      ],
+      "start": {
+        "thr": 450
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько отсчётов пробуксовки пропустит порог 450?",
+          "kk": "450 шегі тайғанаудың неше өлшемін өткізіп жібереді?",
+          "en": "How many slip samples will the 450 threshold miss?"
+        },
+        "compare": "missed"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "missed",
+          "max": 0,
+          "fail": {
+            "ru": "Есть пропущенные пробуксовки: порог выше разности скоростей при буксовании.",
+            "kk": "Өткізілген тайғанаулар бар: шек тайғанау кезіндегі жылдамдықтар айырмасынан жоғары.",
+            "en": "Slips are missed: the threshold is above the speed difference during a slip."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "falseAlarms",
+          "max": 0
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Наведи на оранжевые точки: какая у них разность «обод − корпус»?",
+          "kk": "Қызғылт сары нүктелерге қара: олардың «жиек − корпус» айырмасы қандай?",
+          "en": "Look at the orange dots: what is their “rim − body” difference?"
+        },
+        {
+          "ru": "У пробуксовки разность около 400 мм/с, у обычной езды — несколько мм/с.",
+          "kk": "Тайғанауда айырма шамамен 400 мм/с, әдеттегі жүрісте — бірнеше мм/с.",
+          "en": "A slip has a difference near 400 mm/s, normal driving only a few mm/s."
+        },
+        {
+          "ru": "Порог между ними — например, 200 мм/с.",
+          "kk": "Шек олардың арасында — мысалы, 200 мм/с.",
+          "en": "Put the threshold between them, for example 200 mm/s."
+        }
+      ],
+      "reference": {
+        "config": {
+          "thr": 200
+        },
+        "answers": {},
+        "history": [
+          {
+            "thr": 200
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "thr": 450
+        },
+        "answers": {},
+        "history": [
+          {
+            "thr": 450
+          }
+        ],
+        "why": {
+          "ru": "Порог выше разности при буксовании: все пробуксовки пропущены.",
+          "kk": "Шек тайғанау кезіндегі айырмадан жоғары: барлық тайғанау өткізілді.",
+          "en": "The threshold is above the slip difference: every slip is missed."
+        }
+      },
+      "skill": "data",
+      "wrongs": [
+        {
+          "config": {
+            "thr": 0
+          },
+          "answers": {},
+          "history": [
+            {
+              "thr": 0
+            }
+          ],
+          "why": {
+            "ru": "Нулевой порог поднимает тревогу от шума при обычной езде.",
+            "kk": "Нөлдік шек әдеттегі жүрістегі шудан дабыл қағады.",
+            "en": "A zero threshold raises alarms from noise during normal driving."
+          }
+        }
+      ]
+    },
+    {
+      "type": "lab",
+      "id": "rule-floors",
+      "mode": "transfer",
+      "title": {
+        "ru": "Тот же порог на новом полу",
+        "kk": "Сол шек жаңа еденде",
+        "en": "The same threshold on a new floor"
+      },
+      "task": {
+        "ru": "Порог 200 мм/с подобран на ковре. На полированном полу колесо проскальзывает мягче. Найди один порог, который работает на обеих поездках.",
+        "kk": "200 мм/с шегі кілемде таңдалған. Жылтыр еденде доңғалақ жұмсағырақ сырғанайды. Екі жүрісте де жұмыс істейтін бір шек тап.",
+        "en": "The 200 mm/s threshold was tuned on the carpet. On the polished floor the wheel slips more gently. Find one threshold that works on both rides."
+      },
+      "scene": {
+        "kind": "slip",
+        "rides": [
+          "B",
+          "C"
+        ],
+        "method": "rule",
+        "win": 1,
+        "stride": 1
+      },
+      "variants": [
+        {
+          "test": "A"
+        },
+        {
+          "test": "D"
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Ковёр (A)",
+          "kk": "Кілем (A)",
+          "en": "Carpet (A)"
+        },
+        {
+          "ru": "Полированный пол (D)",
+          "kk": "Жылтыр еден (D)",
+          "en": "Polished floor (D)"
+        }
+      ],
+      "controls": [
+        {
+          "key": "thr",
+          "kind": "range",
+          "label": {
+            "ru": "Порог «обод − корпус»",
+            "kk": "«Жиек − корпус» шегі",
+            "en": "Threshold “rim − body”"
+          },
+          "min": 0,
+          "max": 500,
+          "step": 10,
+          "unit": "mm/s"
+        }
+      ],
+      "start": {
+        "thr": 200
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "missed",
+          "max": 0
+        },
+        {
+          "type": "metric",
+          "metric": "falseAlarms",
+          "max": 0
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Открой вкладку «Полированный пол»: сколько пропусков там?",
+          "kk": "«Жылтыр еден» қойындысын аш: онда неше өткізу бар?",
+          "en": "Open the “Polished floor” tab: how many misses are there?"
+        },
+        {
+          "ru": "На полированном полу разность при буксовании около 140 мм/с.",
+          "kk": "Жылтыр еденде тайғанау кезіндегі айырма шамамен 140 мм/с.",
+          "en": "On the polished floor the slip difference is about 140 mm/s."
+        },
+        {
+          "ru": "Порог должен быть выше шума (≈ 20 мм/с) и ниже 130 мм/с — например, 80.",
+          "kk": "Шек шудан (≈ 20 мм/с) жоғары және 130 мм/с-тан төмен болуы керек — мысалы, 80.",
+          "en": "The threshold must be above noise (≈ 20 mm/s) and below 130 mm/s — for example 80."
+        }
+      ],
+      "reference": {
+        "config": {
+          "thr": 80
+        },
+        "answers": {},
+        "history": [
+          {
+            "thr": 80
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "thr": 200
+        },
+        "answers": {},
+        "history": [
+          {
+            "thr": 200
+          }
+        ],
+        "why": {
+          "ru": "Порог ковра пропускает все мягкие пробуксовки на полированном полу.",
+          "kk": "Кілем шегі жылтыр едендегі барлық жұмсақ тайғанауды өткізіп жібереді.",
+          "en": "The carpet threshold misses every gentle slip on the polished floor."
+        }
+      },
+      "skill": "data",
+      "alt": [
+        {
+          "config": {
+            "thr": 60
+          },
+          "answers": {},
+          "history": [
+            {
+              "thr": 60
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "when",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Когда хватит простого правила вместо обученной модели?",
+        "kk": "Оқытылған модельдің орнына қарапайым ереже қашан жеткілікті?",
+        "en": "When is a simple rule enough instead of a trained model?"
+      },
+      "options": [
+        {
+          "ru": "Когда есть одна понятная величина и граница, проверенная на всех условиях работы",
+          "kk": "Бір түсінікті шама және жұмыстың барлық шартында тексерілген шекара болғанда",
+          "en": "When one clear quantity and a border tested on all working conditions exist"
+        },
+        {
+          "ru": "Всегда: правило проще",
+          "kk": "Әрқашан: ереже қарапайым",
+          "en": "Always: a rule is simpler"
+        },
+        {
+          "ru": "Никогда: модель всегда точнее",
+          "kk": "Ешқашан: модель әрқашан дәлірек",
+          "en": "Never: a model is always more accurate"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Правило хорошо, пока граница проверена на тех условиях, где робот будет работать. Новый пол показал, что граница может сдвинуться.",
+        "kk": "Шекара робот жұмыс істейтін шарттарда тексерілгенше ереже жақсы. Жаңа еден шекараның жылжуы мүмкін екенін көрсетті.",
+        "en": "A rule is fine while its border is tested on the conditions the robot will meet. The new floor showed the border can move."
+      },
+      "skill": "ai-literacy"
+    }
+  ]
+}

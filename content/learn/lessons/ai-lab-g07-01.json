@@ -1,0 +1,210 @@
+{
+  "id": "ai-lab-g07-01",
+  "track": "ai-lab-g07",
+  "unit": "ai-lab-g07-explore",
+  "minutes": 10,
+  "practiceMinutes": 15,
+  "skills": [
+    "vibe-coding"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Пользователь и проблема",
+    "kk": "Пайдаланушы және мәселе",
+    "en": "The user and the problem"
+  },
+  "goal": {
+    "ru": "Понять, что нужно наставнику, и заменить текстовый журнал графиком скорости.",
+    "kk": "Тәлімгерге не керек екенін түсіну және мәтіндік журналды жылдамдық графигімен ауыстыру.",
+    "en": "Understand what the mentor needs and replace the text log with a speed chart."
+  },
+  "summary": {
+    "ru": "Наставник смотрит заезд и хочет быстро увидеть, где робот замедлился. Сорок строк чисел этого не показывают. Прототип начинают с пользователя и его вопроса, а не с выбора библиотеки.",
+    "kk": "Тәлімгер жарысты бақылап, робот қай жерде баяулағанын тез көргісі келеді. Қырық жол сан мұны көрсетпейді. Прототипті кітапхана таңдаудан емес, пайдаланушы мен оның сұрағынан бастайды.",
+    "en": "The mentor watches a run and wants to see quickly where the robot slowed down. Forty lines of numbers do not show it. A prototype starts with the user and their question, not with picking a library."
+  },
+  "steps": [
+    {
+      "id": "contract",
+      "type": "theory",
+      "title": {
+        "ru": "Журнал и среда",
+        "kk": "Журнал және орта",
+        "en": "The log and the environment"
+      },
+      "body": {
+        "ru": "**Контракт телеметрии** — договор между роботом и панелью:\n\n| Поле | Тип | Единица | Правило |\n|---|---|---|---|\n| t_ms | целое | мс от старта | растёт; шаг 100 мс, пропуск > 250 мс — разрыв |\n| speed_mm_s | целое или None | мм/с | None — датчик выпал, строку пропускаем |\n\nПанель показывает время в секундах и скорость в м/с: 1200 мм/с → 1,2 м/с.\n\nКод панели — учебный Python. Он исполняется в ограниченной среде лаборатории: видит только модуль `panel` (events, chart, ui), без сети, хранилища и аккаунта, с пределами времени и вывода.",
+        "kk": "**Телеметрия келісімі** — робот пен панель арасындағы шарт:\n\n| Өріс | Түрі | Бірлік | Ереже |\n|---|---|---|---|\n| t_ms | бүтін | бастаудан мс | өседі; қадам 100 мс, > 250 мс өткізу — үзіліс |\n| speed_mm_s | бүтін немесе None | мм/с | None — датчик түсіп қалды, жолды өткіземіз |\n\nПанель уақытты секундпен, жылдамдықты м/с-пен көрсетеді: 1200 мм/с → 1,2 м/с.\n\nПанель коды — оқу Python-ы. Ол зертхананың шектеулі ортасында орындалады: тек `panel` модулін (events, chart, ui) көреді, желісіз, қоймасыз және аккаунтсыз, уақыт пен шығыс шектеулерімен.",
+        "en": "**Telemetry contract** — the agreement between the robot and the panel:\n\n| Field | Type | Unit | Rule |\n|---|---|---|---|\n| t_ms | integer | ms from start | grows; step 100 ms, a skip > 250 ms is a break |\n| speed_mm_s | integer or None | mm/s | None — the sensor dropped out, skip the row |\n\nThe panel shows time in seconds and speed in m/s: 1200 mm/s → 1.2 m/s.\n\nThe panel code is teaching Python. It runs in the lab’s restricted environment: it sees only the `panel` module (events, chart, ui), no network, storage or account, with limits on time and output."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "chart",
+      "title": {
+        "ru": "Числа или график",
+        "kk": "Сандар немесе график",
+        "en": "Numbers or a chart"
+      },
+      "task": {
+        "ru": "Стартовая панель печатает строки текстом. Сделай, чтобы функция add рисовала точку на графике, и найди время, когда робот ехал медленнее всего.",
+        "kk": "Бастапқы панель жолдарды мәтінмен басып шығарады. add функциясы графикте нүкте салатындай жаса және робот ең баяу жүрген уақытты тап.",
+        "en": "The starting panel prints rows as text. Make the add function draw a point on the chart and find the time when the robot was slowest."
+      },
+      "scene": {
+        "kind": "dash",
+        "log": {
+          "n": 40
+        }
+      },
+      "program": {
+        "lang": "python",
+        "start": "from panel import events, chart, ui\n\nui.button(\"pause\", \"Pause\", \"Space\")\nui.button(\"resume\", \"Resume\", \"Enter\")\npaused = False\nqueue = []\nlast_t = None\ntotal = 0\nn = 0\n\ndef add(r):\n    global last_t, total, n\n    ui.message(str(r[\"t_ms\"]) + \" ms: \" + str(r[\"speed_mm_s\"]) + \" mm/s\")\n    total += r[\"speed_mm_s\"] / 1000\n    n += 1\n\nwhile True:\n    e = events.wait()\n    kind = e[\"type\"]\n    if kind == \"end\":\n        break\n    if kind == \"pause\":\n        paused = True\n    elif kind == \"resume\":\n        paused = False\n        for r in queue:\n            add(r)\n        queue = []\n    if kind == \"select\":\n        chart.select(e[\"index\"])\n    if kind == \"row\":\n        if e[\"speed_mm_s\"] == None:\n            continue\n        if paused:\n            queue.append(e)\n            continue\n        add(e)\n\nif n == 0:\n    ui.message(\"No data\")\nelse:\n    ui.value(\"Average: \" + str(round(total / n, 2)))\n"
+      },
+      "answers": [
+        {
+          "key": "tMin",
+          "kind": "number",
+          "label": {
+            "ru": "Время самой низкой скорости",
+            "kk": "Ең төмен жылдамдық уақыты",
+            "en": "Time of the lowest speed"
+          },
+          "unit": "s"
+        }
+      ],
+      "predict": {
+        "label": {
+          "ru": "Сколько точек будет на графике после исправления?",
+          "kk": "Түзеткеннен кейін графикте неше нүкте болады?",
+          "en": "How many points will the chart have after the fix?"
+        },
+        "unit": "",
+        "compare": "points"
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "points",
+          "truth": "validRows",
+          "fail": {
+            "ru": "На графике нет всех строк.",
+            "kk": "Графикте барлық жол жоқ.",
+            "en": "The chart lacks some rows."
+          }
+        },
+        {
+          "type": "answer",
+          "key": "tMin",
+          "truth": "tMin",
+          "tol": 0.05
+        }
+      ],
+      "hints": [
+        {
+          "ru": "ui.message показывает только последнюю строку.",
+          "kk": "ui.message тек соңғы жолды көрсетеді.",
+          "en": "ui.message shows only the last row."
+        },
+        {
+          "ru": "В add вместо ui.message вызови chart.add(x, y).",
+          "kk": "add ішінде ui.message орнына chart.add(x, y) шақыр.",
+          "en": "In add call chart.add(x, y) instead of ui.message."
+        },
+        {
+          "ru": "chart.add(r[\"t_ms\"] / 1000, r[\"speed_mm_s\"] / 1000) — провал виден около 2,4 с.",
+          "kk": "chart.add(r[\"t_ms\"] / 1000, r[\"speed_mm_s\"] / 1000) — құлдырау шамамен 2,4 с-та көрінеді.",
+          "en": "chart.add(r[\"t_ms\"] / 1000, r[\"speed_mm_s\"] / 1000) — the dip shows near 2.4 s."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from panel import events, chart, ui\n\nui.button(\"pause\", \"Pause\", \"Space\")\nui.button(\"resume\", \"Resume\", \"Enter\")\nchart.units(\"s\", \"m/s\")\npaused = False\nqueue = []\nlast_t = None\ntotal = 0\nn = 0\n\ndef add(r):\n    global last_t, total, n\n    last_t = r[\"t_ms\"]\n    chart.add(r[\"t_ms\"] / 1000, r[\"speed_mm_s\"] / 1000)\n    total += r[\"speed_mm_s\"] / 1000\n    n += 1\n\nwhile True:\n    e = events.wait()\n    kind = e[\"type\"]\n    if kind == \"end\":\n        break\n    if kind == \"pause\":\n        paused = True\n    elif kind == \"resume\":\n        paused = False\n        for r in queue:\n            add(r)\n        queue = []\n    if kind == \"select\":\n        chart.select(e[\"index\"])\n    if kind == \"row\":\n        if e[\"speed_mm_s\"] == None:\n            continue\n        if paused:\n            queue.append(e)\n            continue\n        add(e)\n\nif n == 0:\n    ui.message(\"No data\")\nelse:\n    ui.value(\"Average: \" + str(round(total / n, 2)))\n"
+        },
+        "answers": {
+          "0:tMin": 2.4
+        },
+        "history": [
+          {
+            "program": "from panel import events, chart, ui\n\nui.button(\"pause\", \"Pause\", \"Space\")\nui.button(\"resume\", \"Resume\", \"Enter\")\nchart.units(\"s\", \"m/s\")\npaused = False\nqueue = []\nlast_t = None\ntotal = 0\nn = 0\n\ndef add(r):\n    global last_t, total, n\n    last_t = r[\"t_ms\"]\n    chart.add(r[\"t_ms\"] / 1000, r[\"speed_mm_s\"] / 1000)\n    total += r[\"speed_mm_s\"] / 1000\n    n += 1\n\nwhile True:\n    e = events.wait()\n    kind = e[\"type\"]\n    if kind == \"end\":\n        break\n    if kind == \"pause\":\n        paused = True\n    elif kind == \"resume\":\n        paused = False\n        for r in queue:\n            add(r)\n        queue = []\n    if kind == \"select\":\n        chart.select(e[\"index\"])\n    if kind == \"row\":\n        if e[\"speed_mm_s\"] == None:\n            continue\n        if paused:\n            queue.append(e)\n            continue\n        add(e)\n\nif n == 0:\n    ui.message(\"No data\")\nelse:\n    ui.value(\"Average: \" + str(round(total / n, 2)))\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from panel import events, chart, ui\n\nui.button(\"pause\", \"Pause\", \"Space\")\nui.button(\"resume\", \"Resume\", \"Enter\")\npaused = False\nqueue = []\nlast_t = None\ntotal = 0\nn = 0\n\ndef add(r):\n    global last_t, total, n\n    ui.message(str(r[\"t_ms\"]) + \" ms: \" + str(r[\"speed_mm_s\"]) + \" mm/s\")\n    total += r[\"speed_mm_s\"] / 1000\n    n += 1\n\nwhile True:\n    e = events.wait()\n    kind = e[\"type\"]\n    if kind == \"end\":\n        break\n    if kind == \"pause\":\n        paused = True\n    elif kind == \"resume\":\n        paused = False\n        for r in queue:\n            add(r)\n        queue = []\n    if kind == \"select\":\n        chart.select(e[\"index\"])\n    if kind == \"row\":\n        if e[\"speed_mm_s\"] == None:\n            continue\n        if paused:\n            queue.append(e)\n            continue\n        add(e)\n\nif n == 0:\n    ui.message(\"No data\")\nelse:\n    ui.value(\"Average: \" + str(round(total / n, 2)))\n"
+        },
+        "answers": {
+          "0:tMin": 2.4
+        },
+        "history": [
+          {
+            "program": "from panel import events, chart, ui\n\nui.button(\"pause\", \"Pause\", \"Space\")\nui.button(\"resume\", \"Resume\", \"Enter\")\npaused = False\nqueue = []\nlast_t = None\ntotal = 0\nn = 0\n\ndef add(r):\n    global last_t, total, n\n    ui.message(str(r[\"t_ms\"]) + \" ms: \" + str(r[\"speed_mm_s\"]) + \" mm/s\")\n    total += r[\"speed_mm_s\"] / 1000\n    n += 1\n\nwhile True:\n    e = events.wait()\n    kind = e[\"type\"]\n    if kind == \"end\":\n        break\n    if kind == \"pause\":\n        paused = True\n    elif kind == \"resume\":\n        paused = False\n        for r in queue:\n            add(r)\n        queue = []\n    if kind == \"select\":\n        chart.select(e[\"index\"])\n    if kind == \"row\":\n        if e[\"speed_mm_s\"] == None:\n            continue\n        if paused:\n            queue.append(e)\n            continue\n        add(e)\n\nif n == 0:\n    ui.message(\"No data\")\nelse:\n    ui.value(\"Average: \" + str(round(total / n, 2)))\n"
+          }
+        ],
+        "why": {
+          "ru": "Строки только печатаются.",
+          "kk": "Жолдар тек басылады.",
+          "en": "Rows are only printed."
+        }
+      },
+      "skill": "vibe-coding",
+      "wrongs": [
+        {
+          "config": {
+            "program": "from panel import events, chart, ui\n\nui.button(\"pause\", \"Pause\", \"Space\")\nui.button(\"resume\", \"Resume\", \"Enter\")\nchart.units(\"s\", \"m/s\")\npaused = False\nqueue = []\nlast_t = None\ntotal = 0\nn = 0\n\ndef add(r):\n    global last_t, total, n\n    last_t = r[\"t_ms\"]\n    chart.add(r[\"t_ms\"] / 1000, r[\"speed_mm_s\"] / 1000)\n    total += r[\"speed_mm_s\"] / 1000\n    n += 1\n\nwhile True:\n    e = events.wait()\n    kind = e[\"type\"]\n    if kind == \"end\":\n        break\n    if kind == \"pause\":\n        paused = True\n    elif kind == \"resume\":\n        paused = False\n        for r in queue:\n            add(r)\n        queue = []\n    if kind == \"select\":\n        chart.select(e[\"index\"])\n    if kind == \"row\":\n        if e[\"speed_mm_s\"] == None:\n            continue\n        if paused:\n            queue.append(e)\n            continue\n        add(e)\n\nif n == 0:\n    ui.message(\"No data\")\nelse:\n    ui.value(\"Average: \" + str(round(total / n, 2)))\n"
+          },
+          "answers": {
+            "0:tMin": 0.7
+          },
+          "history": [
+            {
+              "program": "from panel import events, chart, ui\n\nui.button(\"pause\", \"Pause\", \"Space\")\nui.button(\"resume\", \"Resume\", \"Enter\")\nchart.units(\"s\", \"m/s\")\npaused = False\nqueue = []\nlast_t = None\ntotal = 0\nn = 0\n\ndef add(r):\n    global last_t, total, n\n    last_t = r[\"t_ms\"]\n    chart.add(r[\"t_ms\"] / 1000, r[\"speed_mm_s\"] / 1000)\n    total += r[\"speed_mm_s\"] / 1000\n    n += 1\n\nwhile True:\n    e = events.wait()\n    kind = e[\"type\"]\n    if kind == \"end\":\n        break\n    if kind == \"pause\":\n        paused = True\n    elif kind == \"resume\":\n        paused = False\n        for r in queue:\n            add(r)\n        queue = []\n    if kind == \"select\":\n        chart.select(e[\"index\"])\n    if kind == \"row\":\n        if e[\"speed_mm_s\"] == None:\n            continue\n        if paused:\n            queue.append(e)\n            continue\n        add(e)\n\nif n == 0:\n    ui.message(\"No data\")\nelse:\n    ui.value(\"Average: \" + str(round(total / n, 2)))\n"
+            }
+          ],
+          "why": {
+            "ru": "0,7 с — это максимум 1,2 м/с, а не минимум.",
+            "kk": "0,7 с — бұл ең жоғары 1,2 м/с, ең төмені емес.",
+            "en": "0.7 s is the maximum 1.2 m/s, not the minimum."
+          }
+        }
+      ]
+    },
+    {
+      "id": "user",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "С чего начинать прототип панели?",
+        "kk": "Панель прототипін неден бастау керек?",
+        "en": "Where to start a dashboard prototype?"
+      },
+      "options": [
+        {
+          "ru": "С пользователя и вопроса, на который панель отвечает",
+          "kk": "Пайдаланушыдан және панель жауап беретін сұрақтан",
+          "en": "With the user and the question the panel answers"
+        },
+        {
+          "ru": "С самой красивой библиотеки графиков",
+          "kk": "Ең әдемі графиктер кітапханасынан",
+          "en": "With the prettiest chart library"
+        },
+        {
+          "ru": "Со всех возможных кнопок",
+          "kk": "Барлық мүмкін батырмалардан",
+          "en": "With every possible button"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Вопрос «где робот замедлился?» определяет, что рисовать.",
+        "kk": "«Робот қай жерде баяулады?» сұрағы не салу керегін анықтайды.",
+        "en": "The question “where did the robot slow down?” decides what to draw."
+      },
+      "skill": "vibe-coding"
+    }
+  ]
+}

@@ -1,0 +1,270 @@
+{
+  "id": "esp-lab-e02-02",
+  "track": "esp-lab-e02",
+  "unit": "esp-lab-e02-explore",
+  "minutes": 12,
+  "practiceMinutes": 14,
+  "skills": [
+    "networks",
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Имя сети и секрет",
+    "kk": "Желі аты және құпия",
+    "en": "Network name and secret"
+  },
+  "goal": {
+    "ru": "Подключить станцию по имени сети и паролю, по кодам статуса найти, на каком шаге ошибка, и не выдавать пароль в монитор порта.",
+    "kk": "Станцияны желі аты мен құпиясөз бойынша қосу, күй кодтары бойынша қате қай қадамда екенін табу және құпиясөзді порт мониторына шығармау.",
+    "en": "Connect the station by network name and password, find from the status codes at which step the error is, and keep the password out of the serial monitor."
+  },
+  "summary": {
+    "ru": "WiFi.begin только начинает подключение; результат виден через WiFi.status(): 3 — подключено, 1 — сеть не найдена, 4 — неверный пароль, 6 — идёт подключение или нет связи.",
+    "kk": "WiFi.begin тек қосылуды бастайды; нәтиже WiFi.status() арқылы көрінеді: 3 — қосылды, 1 — желі табылмады, 4 — құпиясөз қате, 6 — қосылу жүріп жатыр немесе байланыс жоқ.",
+    "en": "WiFi.begin only starts joining; the result is seen through WiFi.status(): 3 — connected, 1 — network not found, 4 — wrong password, 6 — joining or no link."
+  },
+  "steps": [
+    {
+      "id": "codes",
+      "type": "theory",
+      "title": {
+        "ru": "Коды статуса",
+        "kk": "Күй кодтары",
+        "en": "Status codes"
+      },
+      "body": {
+        "ru": "Сеть стенда: имя **RoboLab**, пароль **robot2024** (имя чувствительно к регистру).\n\n| Код | Константа | Значит |\n|---|---|---|\n| 0 | WL_IDLE_STATUS | begin ещё не вызывали |\n| 6 | WL_DISCONNECTED | идёт подключение или связи нет |\n| 3 | WL_CONNECTED | подключено |\n| 1 | WL_NO_SSID_AVAIL | сеть с таким именем не найдена |\n| 4 | WL_CONNECT_FAILED | неверный пароль |\n| 5 | WL_CONNECTION_LOST | связь была и пропала |\n\n_Сеть здесь — учебная модель с описанной областью: подключение занимает 1,5 с, потерю точки доступа станция замечает через 0,3 с, ток радио 130 мА при подключении, 100 мА при включённом радио и 30 мА с выключенным. Программа не выходит в настоящую сеть._",
+        "kk": "Стенд желісі: аты **RoboLab**, құпиясөзі **robot2024** (атта бас және кіші әріптер ерекшеленеді).\n\n| Код | Тұрақты | Мағынасы |\n|---|---|---|\n| 0 | WL_IDLE_STATUS | begin әлі шақырылмаған |\n| 6 | WL_DISCONNECTED | қосылу жүріп жатыр немесе байланыс жоқ |\n| 3 | WL_CONNECTED | қосылды |\n| 1 | WL_NO_SSID_AVAIL | мұндай атты желі табылмады |\n| 4 | WL_CONNECT_FAILED | құпиясөз қате |\n| 5 | WL_CONNECTION_LOST | байланыс болды және жоғалды |\n\n_Мұндағы желі — сипатталған аясы бар оқу моделі: қосылу 1,5 с алады, станция қатынау нүктесінің жоғалғанын 0,3 с кейін байқайды, радио тогы қосылу кезінде 130 мА, радио қосулы кезде 100 мА, сөндірулі кезде 30 мА. Бағдарлама нағыз желіге шықпайды._",
+        "en": "The bench network: name **RoboLab**, password **robot2024** (the name is case-sensitive).\n\n| Code | Constant | Meaning |\n|---|---|---|\n| 0 | WL_IDLE_STATUS | begin not called yet |\n| 6 | WL_DISCONNECTED | joining, or no link |\n| 3 | WL_CONNECTED | connected |\n| 1 | WL_NO_SSID_AVAIL | no network with that name |\n| 4 | WL_CONNECT_FAILED | wrong password |\n| 5 | WL_CONNECTION_LOST | the link was there and is gone |\n\n_The network here is a teaching model with a described scope: joining takes 1.5 s, the station notices a lost access point after 0.3 s, the radio draws 130 mA while joining, 100 mA with the radio on and 30 mA with it off. The program never reaches a real network._"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "join",
+      "title": {
+        "ru": "Станция в сети",
+        "kk": "Желідегі станция",
+        "en": "The station online"
+      },
+      "task": {
+        "ru": "Скетч печатает статус каждые 0,5 с, а при старте — имя сети и пароль. Найди ошибку по коду статуса, добейся статуса 3 не позже 2 с от старта и убери пароль из монитора.",
+        "kk": "Скетч күйді әр 0,5 с сайын, ал бастағанда — желі аты мен құпиясөзді басады. Күй коды бойынша қатені тап, бастаудан 2 с кешіктірмей 3 күйіне қол жеткіз және құпиясөзді мониторнан алып таста.",
+        "en": "The sketch prints the status every 0.5 s and, at the start, the network name and password. Find the error by the status code, reach status 3 within 2 s from the start and remove the password from the monitor."
+      },
+      "scene": {
+        "kind": "wifi",
+        "duration": 5
+      },
+      "program": {
+        "lang": "esp32",
+        "start": "#include <WiFi.h>\n\nconst char* SSID = \"Robolab\";\nconst char* PASS = \"robot2024\";\n\nunsigned long printAt = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  Serial.print(\"Joining \");\n  Serial.print(SSID);\n  Serial.print(\" with \");\n  Serial.println(PASS);\n  WiFi.begin(SSID, PASS);\n}\n\nvoid loop() {\n  if (millis() - printAt >= 500) {\n    printAt += 500;\n    Serial.println(WiFi.status());\n  }\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Какой код статуса будет в конце опыта?",
+          "kk": "Тәжірибе соңында күй коды қандай болады?",
+          "en": "Which status code will there be at the end?"
+        },
+        "compare": "status"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "connected",
+          "eq": true,
+          "fail": {
+            "ru": "Станция не подключилась.",
+            "kk": "Станция қосылмады.",
+            "en": "The station did not connect."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "joinS",
+          "min": 0,
+          "max": 2
+        },
+        {
+          "type": "metric",
+          "metric": "passLeak",
+          "eq": false,
+          "fail": {
+            "ru": "Пароль виден в мониторе порта.",
+            "kk": "Құпиясөз порт мониторында көрінеді.",
+            "en": "The password shows in the serial monitor."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Монитор печатает 6, потом 1. Что значит 1?",
+          "kk": "Монитор 6, сосын 1 басады. 1 нені білдіреді?",
+          "en": "The monitor prints 6, then 1. What does 1 mean?"
+        },
+        {
+          "ru": "1 — сеть с таким именем не найдена. Сравни имя в скетче с именем сети буква в букву.",
+          "kk": "1 — мұндай атты желі табылмады. Скетчтегі атты желі атымен әріп-әрпімен салыстыр.",
+          "en": "1 — no network with that name. Compare the name in the sketch with the network name letter by letter."
+        },
+        {
+          "ru": "const char* SSID = \"RoboLab\"; — заглавная L. Строку Serial.println(PASS); удали: имя сети печатать можно, секрет — нет.",
+          "kk": "const char* SSID = \"RoboLab\"; — бас әріп L. Serial.println(PASS); жолын өшір: желі атын басуға болады, құпияны — жоқ.",
+          "en": "const char* SSID = \"RoboLab\"; — capital L. Delete Serial.println(PASS); — the network name may be printed, the secret may not."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\n\nunsigned long printAt = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  WiFi.begin(SSID, PASS);\n}\n\nvoid loop() {\n  if (millis() - printAt >= 500) {\n    printAt += 500;\n    Serial.println(WiFi.status());\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\n\nunsigned long printAt = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  WiFi.begin(SSID, PASS);\n}\n\nvoid loop() {\n  if (millis() - printAt >= 500) {\n    printAt += 500;\n    Serial.println(WiFi.status());\n  }\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "#include <WiFi.h>\n\nconst char* SSID = \"Robolab\";\nconst char* PASS = \"robot2024\";\n\nunsigned long printAt = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  Serial.print(\"Joining \");\n  Serial.print(SSID);\n  Serial.print(\" with \");\n  Serial.println(PASS);\n  WiFi.begin(SSID, PASS);\n}\n\nvoid loop() {\n  if (millis() - printAt >= 500) {\n    printAt += 500;\n    Serial.println(WiFi.status());\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "#include <WiFi.h>\n\nconst char* SSID = \"Robolab\";\nconst char* PASS = \"robot2024\";\n\nunsigned long printAt = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  Serial.print(\"Joining \");\n  Serial.print(SSID);\n  Serial.print(\" with \");\n  Serial.println(PASS);\n  WiFi.begin(SSID, PASS);\n}\n\nvoid loop() {\n  if (millis() - printAt >= 500) {\n    printAt += 500;\n    Serial.println(WiFi.status());\n  }\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Имя чувствительно к регистру: «Robolab» — другая сеть, статус 1.",
+          "kk": "Атта әріп регистрі маңызды: «Robolab» — басқа желі, күй 1.",
+          "en": "The name is case-sensitive: “Robolab” is another network, status 1."
+        }
+      },
+      "skill": "networks",
+      "wrongs": [
+        {
+          "config": {
+            "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\n\nunsigned long printAt = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  Serial.print(\"Joining \");\n  Serial.print(SSID);\n  Serial.print(\" with \");\n  Serial.println(PASS);\n  WiFi.begin(SSID, PASS);\n}\n\nvoid loop() {\n  if (millis() - printAt >= 500) {\n    printAt += 500;\n    Serial.println(WiFi.status());\n  }\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\n\nunsigned long printAt = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  Serial.print(\"Joining \");\n  Serial.print(SSID);\n  Serial.print(\" with \");\n  Serial.println(PASS);\n  WiFi.begin(SSID, PASS);\n}\n\nvoid loop() {\n  if (millis() - printAt >= 500) {\n    printAt += 500;\n    Serial.println(WiFi.status());\n  }\n}\n"
+            }
+          ],
+          "why": {
+            "ru": "Станция в сети, но пароль напечатан: его прочитает любой, кто подключит кабель к плате.",
+            "kk": "Станция желіде, бірақ құпиясөз басылған: оны платаға кабель қосқан кез келген адам оқиды.",
+            "en": "The station is online, but the password is printed: anyone who plugs a cable into the board can read it."
+          }
+        },
+        {
+          "config": {
+            "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"Robot2024\";\n\nunsigned long printAt = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  WiFi.begin(SSID, PASS);\n}\n\nvoid loop() {\n  if (millis() - printAt >= 500) {\n    printAt += 500;\n    Serial.println(WiFi.status());\n  }\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"Robot2024\";\n\nunsigned long printAt = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  WiFi.begin(SSID, PASS);\n}\n\nvoid loop() {\n  if (millis() - printAt >= 500) {\n    printAt += 500;\n    Serial.println(WiFi.status());\n  }\n}\n"
+            }
+          ],
+          "why": {
+            "ru": "Имя верное, пароль нет: статус 4.",
+            "kk": "Аты дұрыс, құпиясөзі жоқ: күй 4.",
+            "en": "The name is right, the password is not: status 4."
+          }
+        }
+      ]
+    },
+    {
+      "id": "codes-match",
+      "type": "quiz",
+      "kind": "match",
+      "question": {
+        "ru": "Сопоставь код статуса и что исправлять.",
+        "kk": "Күй кодын және нені түзету керегін сәйкестендір.",
+        "en": "Match the status code and what to fix."
+      },
+      "pairs": [
+        {
+          "left": {
+            "ru": "1",
+            "kk": "1",
+            "en": "1"
+          },
+          "right": {
+            "ru": "имя сети",
+            "kk": "желі аты",
+            "en": "the network name"
+          }
+        },
+        {
+          "left": {
+            "ru": "4",
+            "kk": "4",
+            "en": "4"
+          },
+          "right": {
+            "ru": "пароль",
+            "kk": "құпиясөз",
+            "en": "the password"
+          }
+        },
+        {
+          "left": {
+            "ru": "5",
+            "kk": "5",
+            "en": "5"
+          },
+          "right": {
+            "ru": "связь пропала — нужен повтор",
+            "kk": "байланыс жоғалды — қайталау керек",
+            "en": "the link is gone — a retry is needed"
+          }
+        }
+      ],
+      "explanation": {
+        "ru": "Код показывает, на каком шаге ошибка: поиск сети, проверка пароля или уже рабочая связь.",
+        "kk": "Код қате қай қадамда екенін көрсетеді: желіні іздеу, құпиясөзді тексеру немесе жұмыс істеп тұрған байланыс.",
+        "en": "The code shows at which step the error is: finding the network, checking the password or a working link."
+      },
+      "skill": "networks"
+    },
+    {
+      "id": "secret",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему пароль сети нельзя печатать в монитор порта, а имя сети — можно?",
+        "kk": "Неге желі құпиясөзін порт мониторына басуға болмайды, ал желі атын — болады?",
+        "en": "Why may the network name be printed to the serial monitor but not the password?"
+      },
+      "options": [
+        {
+          "ru": "Имя и так видно всем в маяке, а пароль — единственное, что не пускает чужих",
+          "kk": "Атты маякта бәрі көреді, ал құпиясөз — бөгделерді кіргізбейтін жалғыз нәрсе",
+          "en": "The name is in every beacon anyway; the password is the only thing keeping strangers out"
+        },
+        {
+          "ru": "Пароль слишком длинный для монитора",
+          "kk": "Құпиясөз монитор үшін тым ұзын",
+          "en": "The password is too long for the monitor"
+        },
+        {
+          "ru": "Печать пароля замедляет подключение",
+          "kk": "Құпиясөзді басу қосылуды баяулатады",
+          "en": "Printing the password slows joining"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Журнал монитора копируют в отчёты и чаты. Секрет держат только в одном месте — в константе скетча (а лучше в отдельном файле, который не публикуют).",
+        "kk": "Монитор журналын есептер мен чаттарға көшіреді. Құпияны тек бір жерде — скетч тұрақтысында (ал одан да жақсысы жарияланбайтын бөлек файлда) сақтайды.",
+        "en": "Monitor logs get copied into reports and chats. Keep the secret in one place only — a sketch constant (better, a separate file that is never published)."
+      },
+      "skill": "networks"
+    }
+  ]
+}

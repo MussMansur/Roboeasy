@@ -1,8 +1,8 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import { ArrowRight, Check, Clock, Cpu, Gauge, Lock, PlayCircle, Sparkles } from 'lucide-react'
+import { ArrowRight, Check, Clock, Cpu, Gauge, Lock, PlayCircle, Route, Search, Sparkles } from 'lucide-react'
 
 import { MatrixCourse } from './matrix-course'
 import { TrackIcon } from '@/components/learn/track-icon'
@@ -55,6 +55,22 @@ const FAMILIES = ['wedo', 'spike', 'general', 'arduino', 'esp32', 'matrix'] as c
 const isFamily = (f: string | null): f is TrackFamily => (FAMILIES as readonly string[]).includes(f ?? '')
 /** Families of the electronics tracks: no SPIKE/WeDo path is needed for them. */
 const ELECTRONICS: readonly TrackFamily[] = ['arduino', 'esp32']
+/** Families whose lab modules (AI, Arduino, ESP32) get their own section under the base tracks. */
+const LAB_FAMILIES = ['general', 'arduino', 'esp32'] as const
+const isLabFamily = (f: TrackFamily): f is (typeof LAB_FAMILIES)[number] => (LAB_FAMILIES as readonly string[]).includes(f)
+
+/** Lower case, ё → е, so a search finds both spellings. */
+const norm = (s: string) => s.toLowerCase().replace(/ё/g, 'е')
+
+/** Tracks and lessons whose titles (Russian, English or Kazakh) contain the query. */
+export function searchCourse(query: string) {
+  const q = norm(query.trim())
+  if (q.length < 2) return null
+  const hit = (t: { ru: string; kk: string; en: string }) => norm(t.ru).includes(q) || norm(t.en).includes(q) || norm(t.kk).includes(q)
+  const tracks = COURSE.tracks.filter((t) => hit(t.title))
+  const lessons = COURSE.tracks.flatMap((track) => track.units.flatMap((u) => u.lessons.filter((l) => l.status === 'ready' && hit(l.title)).map((l) => ({ track, lesson: l }))))
+  return { tracks, lessons: lessons.slice(0, 40), more: Math.max(0, lessons.length - 40) }
+}
 
 /** One track's card: its number within the tab, progress, lock badge and a link into the next lesson. */
 function TrackCard({ track, n, lang, app, done, path }: { track: Track; n: number; lang: Lang; app: LearnAppText; done: Set<string>; path: LearningPath }) {
@@ -99,6 +115,21 @@ function TrackCard({ track, n, lang, app, done, path }: { track: Track; n: numbe
           )}
         </div>
         <p className="m-0 text-muted-foreground">{track.description[lang]}</p>
+        {(track.route || (track.after?.length && state !== 'complete')) && (
+          <div className="flex flex-wrap gap-2 text-sm">
+            {track.route && (
+              <Badge variant="outline" className="max-w-full whitespace-normal leading-tight">
+                <Route aria-hidden="true" />
+                {fill(app.map.route, { route: track.route[lang] })}
+              </Badge>
+            )}
+            {!!track.after?.length && state !== 'complete' && (
+              <span className="text-muted-foreground" data-testid="track-after">
+                {fill(app.map.after, { tracks: track.after.map((id) => COURSE.tracks.find((t) => t.id === id)?.title[lang] ?? id).join(', ') })}
+              </span>
+            )}
+          </div>
+        )}
         <div className="mt-auto grid gap-2">
           {/* Rendered on the server with empty progress, so the card keeps its size when progress loads. */}
           <div className="flex flex-wrap justify-between gap-2 text-sm font-bold">
@@ -162,11 +193,42 @@ function ZeroCard({ family, lang, app, done, path, onArduino }: { family: TrackF
   )
 }
 
+/** The AI / Arduino / ESP32 lab modules of a tab: a heading, lesson progress over the section and the cards, numbered after the base tracks. */
+function LabSection({ family, lang, app, done, path }: { family: (typeof LAB_FAMILIES)[number]; lang: Lang; app: LearnAppText; done: Set<string>; path: LearningPath }) {
+  const all = tracksOf(family)
+  const labs = all.filter((t) => t.tier === 'advanced')
+  if (!labs.length) return null
+  const base = all.length - labs.length
+  const ids = labs.flatMap((t) => t.units.flatMap((u) => u.lessons.map((l) => l.id)))
+  const passed = ids.filter((id) => done.has(id)).length
+  return (
+    <section className="grid gap-4" aria-labelledby={`labs-${family}`} data-testid={`labs-${family}`}>
+      <div className="grid gap-1">
+        <h2 id={`labs-${family}`} className="m-0 text-2xl">
+          {app.map.labsTitle[family]}
+        </h2>
+        <p className="m-0 text-muted-foreground">{app.map.labsLead[family]}</p>
+        <div className="grid max-w-md gap-1">
+          <span className="text-sm font-bold">{fill(app.map.labsProgress, { done: passed, total: ids.length })}</span>
+          <ProgressBar value={ids.length ? passed / ids.length : 0} label={app.map.labsTitle[family]} />
+        </div>
+      </div>
+      <ol className="m-0 grid list-none gap-4 p-0 md:grid-cols-2">
+        {labs.map((track, i) => (
+          <TrackCard key={track.id} track={track} n={base + i + 1} lang={lang} app={app} done={done} path={path} />
+        ))}
+      </ol>
+    </section>
+  )
+}
+
 /** /learn: the tracks in tabs (WeDo 2.0, SPIKE Prime, general, Arduino, ESP32), each numbered on its own; the path picker until a path is chosen. */
 export function LearnMap({ lang, app, wt }: { lang: Lang; app: LearnAppText; wt: WedoText }) {
   const hydrated = useHydrated()
   const { done, state: learn, path } = useProgress()
   const [tab, setTab] = useState<TrackFamily | null>(null)
+  const [query, setQuery] = useState('')
+  const found = useMemo(() => searchCourse(query), [query])
   const w = app.wedo
 
   // ?family=wedo opens that tab (the "All tracks" link of a WeDo track).
@@ -242,6 +304,46 @@ export function LearnMap({ lang, app, wt }: { lang: Lang; app: LearnAppText; wt:
         </Card>
       )}
 
+      <section className="grid gap-3" aria-label={app.map.search}>
+        <label className="relative w-full max-w-xl">
+          <span className="sr-only">{app.map.search}</span>
+          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+          <input type="search" className="input w-full pl-9" placeholder={app.map.searchPlaceholder} value={query} onChange={(e) => setQuery(e.target.value)} data-testid="course-search" />
+        </label>
+        {found && (
+          <div className="grid gap-3 rounded-(--radius-md) border-(length:--stroke-thin) border-outline bg-card p-4" data-testid="search-results" aria-live="polite">
+            {!found.tracks.length && !found.lessons.length && <p className="m-0 text-muted-foreground">{app.map.searchEmpty}</p>}
+            {!!found.tracks.length && (
+              <div className="grid gap-1">
+                <h2 className="m-0 text-lg">{app.map.searchTracks}</h2>
+                <ul className="m-0 grid list-none gap-1 p-0">
+                  {found.tracks.map((t) => (
+                    <li key={t.id}>
+                      <Link className="font-bold hover:underline" href={`/${lang}/learn/${t.id}`}>{t.title[lang]}</Link>
+                      <span className="text-sm text-muted-foreground"> · {tabNames[(t.family ?? 'spike') as TrackFamily]}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {!!found.lessons.length && (
+              <div className="grid gap-1">
+                <h2 className="m-0 text-lg">{app.map.searchLessons}</h2>
+                <ul className="m-0 grid list-none gap-1 p-0">
+                  {found.lessons.map(({ track, lesson }) => (
+                    <li key={lesson.id}>
+                      <Link className="hover:underline" href={`/${lang}/learn/${track.id}/${lesson.id}`}>{lesson.title[lang]}</Link>
+                      <span className="text-sm text-muted-foreground"> · {track.title[lang]}</span>
+                    </li>
+                  ))}
+                  {found.more > 0 && <li className="text-sm text-muted-foreground">+{found.more}</li>}
+                </ul>
+              </div>
+            )}
+          </div>
+        )}
+      </section>
+
       <Tabs value={active} onValueChange={pick}>
         <TabsList aria-label={w.tabs} className="h-auto flex-wrap max-sm:w-full">
           {FAMILIES.map((f) => (
@@ -307,10 +409,11 @@ export function LearnMap({ lang, app, wt }: { lang: Lang; app: LearnAppText; wt:
             )}
 
             <ol className="m-0 grid list-none gap-4 p-0 md:grid-cols-2">
-              {tracksOf(f).map((track, i) => (
+              {(isLabFamily(f) ? tracksOf(f).filter((t) => t.tier !== 'advanced') : tracksOf(f)).map((track, i) => (
                 <TrackCard key={track.id} track={track} n={i + 1} lang={lang} app={app} done={done} path={path} />
               ))}
             </ol>
+            {isLabFamily(f) && <LabSection family={f} lang={lang} app={app} done={done} path={path} />}
           </TabsContent>
         ))}
       </Tabs>

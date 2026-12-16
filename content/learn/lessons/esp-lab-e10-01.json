@@ -1,0 +1,183 @@
+{
+  "id": "esp-lab-e10-01",
+  "track": "esp-lab-e10",
+  "unit": "esp-lab-e10-explore",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "machine-learning",
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Задача локального вывода",
+    "kk": "Жергілікті шығару тапсырмасы",
+    "en": "The local inference task"
+  },
+  "goal": {
+    "ru": "Решить, где классифицировать вибрацию: в облаке или на самой ESP32.",
+    "kk": "Дірілді қайда жіктеу керектігін шешу: бұлтта ма, әлде ESP32-нің өзінде ме.",
+    "en": "Decide where to classify the vibration: in the cloud or on the ESP32 itself."
+  },
+  "summary": {
+    "ru": "Отправлять сырые данные — 100 отсчётов × 3 оси × 2 байта каждую секунду, больше 2 МБ в час, и без сети решений нет вовсе. Локальный вывод отправляет только класс — несколько килобайтов в час — и продолжает работать, когда Wi-Fi пропал. Цена — модель должна поместиться в память и время платы.",
+    "kk": "Шикі деректерді жіберу — секунд сайын 100 өлшем × 3 ось × 2 байт, сағатына 2 МБ-тан астам, және желісіз шешім мүлдем жоқ. Жергілікті шығару тек класты жібереді — сағатына бірнеше килобайт — және Wi-Fi жоғалғанда жұмысын жалғастырады. Бағасы — модель тақтаның жады мен уақытына сыюы керек.",
+    "en": "Sending raw data is 100 samples × 3 axes × 2 bytes every second, over 2 MB an hour, and without a network there are no decisions at all. Local inference sends only the class — a few kilobytes an hour — and keeps working when Wi-Fi drops. The price is that the model must fit the board’s memory and time."
+  },
+  "steps": [
+    {
+      "id": "bench",
+      "type": "theory",
+      "title": {
+        "ru": "Монитор привода",
+        "kk": "Жетек мониторы",
+        "en": "The drive monitor"
+      },
+      "body": {
+        "ru": "Акселерометр на корпусе привода пишет вибрацию 100 раз в секунду. Окно из 64 отсчётов делится на 8 частей, в каждой — среднее, сумма отклонений, размах и число пересечений среднего: 32 признака. Линейный классификатор (softmax-регрессия, 32 × 4 = 128 весов и 4 смещения) обучается на компьютере — здесь прямо в браузере — и различает 4 режима: покой, норма, дисбаланс и износ подшипника. Время на ESP32 — оценка по учебным тактам; время в браузере измеряется, но это время браузера, а не платы.",
+        "kk": "Жетек корпусындағы акселерометр дірілді секундына 100 рет жазады. 64 өлшемнен тұратын терезе 8 бөлікке бөлінеді, әрқайсысында — орташа, ауытқулар қосындысы, құлаш және орташаны қиып өту саны: 32 белгі. Сызықтық жіктеуіш (softmax-регрессия, 32 × 4 = 128 салмақ және 4 ығысу) компьютерде — мұнда тікелей браузерде — оқытылады және 4 режимді ажыратады: тыныштық, қалыпты, теңгерімсіздік және мойынтірек тозуы. ESP32-дегі уақыт — оқу тактілері бойынша баға; браузердегі уақыт өлшенеді, бірақ бұл тақтаның емес, браузердің уақыты.",
+        "en": "An accelerometer on the drive housing records vibration 100 times a second. A window of 64 samples splits into 8 parts, each giving the mean, the sum of deviations, the peak-to-peak and the number of mean crossings: 32 features. A linear classifier (softmax regression, 32 × 4 = 128 weights and 4 biases) is trained on the computer — here right in the browser — and tells 4 modes apart: idle, normal, imbalance and bearing wear. Time on the ESP32 is an estimate from teaching cycle counts; the browser time is measured, but it is the browser’s time, not the board’s."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "where",
+      "title": {
+        "ru": "Без сети",
+        "kk": "Желісіз",
+        "en": "Without a network"
+      },
+      "task": {
+        "ru": "Wi-Fi в цехе пропадает на 10 минут в час. Выбери, где классифицировать: ни одного потерянного решения и не больше 100 КБ трафика в час.",
+        "kk": "Цехтағы Wi-Fi сағатына 10 минутқа жоғалады. Қайда жіктеу керектігін таңда: бір де жоғалған шешім жоқ және сағатына 100 КБ-тан аспайтын трафик.",
+        "en": "The workshop Wi-Fi drops for 10 minutes an hour. Choose where to classify: no lost decisions and at most 100 kB of traffic an hour."
+      },
+      "scene": {
+        "kind": "tinyml",
+        "outage": 600
+      },
+      "controls": [
+        {
+          "key": "where",
+          "kind": "select",
+          "label": {
+            "ru": "Где работает модель",
+            "kk": "Модель қайда жұмыс істейді",
+            "en": "Where the model runs"
+          },
+          "options": [
+            {
+              "value": "cloud",
+              "label": {
+                "ru": "на сервере: ESP32 шлёт сырые данные",
+                "kk": "серверде: ESP32 шикі деректерді жібереді",
+                "en": "on a server: the ESP32 sends raw data"
+              }
+            },
+            {
+              "value": "local",
+              "label": {
+                "ru": "на ESP32: шлёт только класс",
+                "kk": "ESP32-де: тек класты жібереді",
+                "en": "on the ESP32: sends only the class"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "where": "cloud"
+      },
+      "predict": {
+        "label": {
+          "ru": "Трафик, КБ в час",
+          "kk": "Трафик, сағатына КБ",
+          "en": "Traffic, kB an hour"
+        },
+        "unit": "kB",
+        "compare": "kbPerHour"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "lostPct",
+          "eq": 0
+        },
+        {
+          "type": "metric",
+          "metric": "kbPerHour",
+          "max": 100
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Посчитай байты сырых данных за час.",
+          "kk": "Сағаттағы шикі деректер байттарын санап шық.",
+          "en": "Count the raw data bytes per hour."
+        },
+        {
+          "ru": "Облако без сети ничего не решает.",
+          "kk": "Желісіз бұлт ештеңе шешпейді.",
+          "en": "The cloud decides nothing without a network."
+        },
+        {
+          "ru": "На ESP32.",
+          "kk": "ESP32-де.",
+          "en": "On the ESP32."
+        }
+      ],
+      "reference": {
+        "config": {
+          "where": "local"
+        },
+        "answers": {},
+        "history": [
+          {
+            "where": "local"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "where": "cloud"
+        },
+        "answers": {},
+        "history": [
+          {
+            "where": "cloud"
+          }
+        ],
+        "why": {
+          "ru": "Трафик и потери.",
+          "kk": "Трафик және жоғалтулар.",
+          "en": "Traffic and losses."
+        }
+      },
+      "skill": "machine-learning"
+    },
+    {
+      "id": "raw",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "100 отсчётов в секунду, 3 оси по 2 байта. Сколько байтов в секунду?",
+        "kk": "Секундына 100 өлшем, әрқайсысы 2 байттан 3 ось. Секундына неше байт?",
+        "en": "100 samples a second, 3 axes of 2 bytes. How many bytes a second?"
+      },
+      "answer": 600,
+      "tolerance": 0,
+      "unit": {
+        "ru": "Б",
+        "kk": "Б",
+        "en": "B"
+      },
+      "explanation": {
+        "ru": "100 · 3 · 2 = 600 Б/с ≈ 2,1 МБ в час.",
+        "kk": "100 · 3 · 2 = 600 Б/с ≈ сағатына 2,1 МБ.",
+        "en": "100 · 3 · 2 = 600 B/s ≈ 2.1 MB an hour."
+      },
+      "skill": "data"
+    }
+  ]
+}

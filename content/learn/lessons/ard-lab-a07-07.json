@@ -1,0 +1,170 @@
+{
+  "id": "ard-lab-a07-07",
+  "track": "ard-lab-a07",
+  "unit": "ard-lab-a07-experiment",
+  "minutes": 12,
+  "practiceMinutes": 16,
+  "skills": [
+    "control"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Накопление ошибки",
+    "kk": "Қатенің жинақталуы",
+    "en": "Accumulating the error"
+  },
+  "goal": {
+    "ru": "Добавить интегральную часть и пройти контрольный опыт: последние 0,5 с внутри 95–105.",
+    "kk": "Интегралдық бөлікті қосып, бақылау тәжірибесінен өту: соңғы 0,5 с 95–105 ішінде.",
+    "en": "Add the integral part and pass the control experiment: the last 0.5 s inside 95–105."
+  },
+  "summary": {
+    "ru": "Интеграл — сумма ошибки за время: integ += err · dt. Пока скорость ниже уставки, сумма растёт и добавляет команде всё больше, пока ошибка не исчезнет. ПИ-регулятор: u = U0 + KP · err + KI · integ.",
+    "kk": "Интеграл — уақыт бойынша қате қосындысы: integ += err · dt. Жылдамдық орнатымнан төмен болғанда қосынды өседі және қате жойылғанша командаға көбірек қосады. ПИ-реттегіш: u = U0 + KP · err + KI · integ.",
+    "en": "The integral is the sum of the error over time: integ += err · dt. While the speed is below the setpoint the sum grows and adds more and more to the command until the error is gone. A PI controller: u = U0 + KP · err + KI · integ."
+  },
+  "steps": [
+    {
+      "id": "pi",
+      "type": "theory",
+      "title": {
+        "ru": "ПИ-регулятор в скетче",
+        "kk": "Скетчтегі ПИ-реттегіш",
+        "en": "A PI controller in a sketch"
+      },
+      "body": {
+        "ru": "```cpp\nconst float KI = 20.0;\nfloat integ = 0;\n...\nint err = SET - rpm;\ninteg += err * 0.02;        // цикл 20 мс\nint u = U0 + KP * err + KI * integ;\nu = constrain(u, 0, 255);\n```\n\nKI — сколько ШИМ добавляет каждая единица суммы (об/мин · с).",
+        "kk": "```cpp\nconst float KI = 20.0;\nfloat integ = 0;\n...\nint err = SET - rpm;\ninteg += err * 0.02;        // цикл 20 мс\nint u = U0 + KP * err + KI * integ;\nu = constrain(u, 0, 255);\n```\n\nKI — қосындының әр бірлігі (айн/мин · с) қанша ШИМ қосатыны.",
+        "en": "```cpp\nconst float KI = 20.0;\nfloat integ = 0;\n...\nint err = SET - rpm;\ninteg += err * 0.02;        // a 20 ms loop\nint u = U0 + KP * err + KI * integ;\nu = constrain(u, 0, 255);\n```\n\nKI is how much PWM each unit of the sum (rpm · s) adds."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "integral",
+      "title": {
+        "ru": "Контрольный опыт",
+        "kk": "Бақылау тәжірибесі",
+        "en": "The control experiment"
+      },
+      "task": {
+        "ru": "П-регулятор KP = 3 оставляет скорость около 84. Добавь интеграл с KI = 20, чтобы последние 0,5 с скорость была внутри 95–105.",
+        "kk": "KP = 3 П-реттегіш жылдамдықты шамамен 84-те қалдырады. Соңғы 0,5 с жылдамдық 95–105 ішінде болатындай KI = 20 интегралын қос.",
+        "en": "A P controller with KP = 3 leaves the speed at about 84. Add an integral with KI = 20 so that over the last 0.5 s the speed is inside 95–105."
+      },
+      "scene": {
+        "kind": "speedctl",
+        "load": [
+          [
+            0,
+            0.01
+          ],
+          [
+            3,
+            0.04
+          ]
+        ]
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "const int SET = 100;       // wanted speed, rpm\nconst int U0 = 168;        // PWM that gives SET with the usual load\nconst float KP = 3.0;    // PWM per rpm of error\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int rpm = readRpm();\n  int err = SET - rpm;\n  int u = U0 + KP * err;\n  u = constrain(u, 0, 255);\n  analogWrite(ENA, u);\n  Serial.println(rpm);\n  delay(20);\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Какой будет скорость в конце без интеграла?",
+          "kk": "Интегралсыз соңында жылдамдық қандай болады?",
+          "en": "What will the final speed be without the integral?"
+        },
+        "unit": "rpm",
+        "compare": "last"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "inBand",
+          "eq": true,
+          "fail": {
+            "ru": "Последние 0,5 с скорость выходит из полосы 95–105.",
+            "kk": "Соңғы 0,5 с жылдамдық 95–105 жолағынан шығады.",
+            "en": "In the last 0.5 s the speed leaves the 95–105 band."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Объяви const float KI = 20.0; и float integ = 0;",
+          "kk": "const float KI = 20.0; және float integ = 0; жарияла",
+          "en": "Declare const float KI = 20.0; and float integ = 0;"
+        },
+        {
+          "ru": "В loop(): integ += err * 0.02;",
+          "kk": "loop()-та: integ += err * 0.02;",
+          "en": "In loop(): integ += err * 0.02;"
+        },
+        {
+          "ru": "int u = U0 + KP * err + KI * integ;",
+          "kk": "int u = U0 + KP * err + KI * integ;",
+          "en": "int u = U0 + KP * err + KI * integ;"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int SET = 100;       // wanted speed, rpm\nconst int U0 = 168;        // PWM that gives SET with the usual load\nconst float KP = 3.0;    // PWM per rpm of error\nconst float KI = 20.0;   // PWM per (rpm · s) of summed error\nfloat integ = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int rpm = readRpm();\n  int err = SET - rpm;\n  integ += err * 0.02;\n  int u = U0 + KP * err + KI * integ;\n  u = constrain(u, 0, 255);\n  analogWrite(ENA, u);\n  Serial.println(rpm);\n  delay(20);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int SET = 100;       // wanted speed, rpm\nconst int U0 = 168;        // PWM that gives SET with the usual load\nconst float KP = 3.0;    // PWM per rpm of error\nconst float KI = 20.0;   // PWM per (rpm · s) of summed error\nfloat integ = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int rpm = readRpm();\n  int err = SET - rpm;\n  integ += err * 0.02;\n  int u = U0 + KP * err + KI * integ;\n  u = constrain(u, 0, 255);\n  analogWrite(ENA, u);\n  Serial.println(rpm);\n  delay(20);\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int SET = 100;       // wanted speed, rpm\nconst int U0 = 168;        // PWM that gives SET with the usual load\nconst float KP = 3.0;    // PWM per rpm of error\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int rpm = readRpm();\n  int err = SET - rpm;\n  int u = U0 + KP * err;\n  u = constrain(u, 0, 255);\n  analogWrite(ENA, u);\n  Serial.println(rpm);\n  delay(20);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int SET = 100;       // wanted speed, rpm\nconst int U0 = 168;        // PWM that gives SET with the usual load\nconst float KP = 3.0;    // PWM per rpm of error\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int rpm = readRpm();\n  int err = SET - rpm;\n  int u = U0 + KP * err;\n  u = constrain(u, 0, 255);\n  analogWrite(ENA, u);\n  Serial.println(rpm);\n  delay(20);\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Без интеграла ошибка остаётся.",
+          "kk": "Интегралсыз қате қалады.",
+          "en": "Without the integral the error remains."
+        }
+      },
+      "skill": "control",
+      "alt": [
+        {
+          "config": {
+            "program": "const int SET = 100;       // wanted speed, rpm\nconst int U0 = 168;        // PWM that gives SET with the usual load\nconst float KP = 3.0;    // PWM per rpm of error\nconst float KI = 10.0;   // PWM per (rpm · s) of summed error\nfloat integ = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int rpm = readRpm();\n  int err = SET - rpm;\n  integ += err * 0.02;\n  int u = U0 + KP * err + KI * integ;\n  u = constrain(u, 0, 255);\n  analogWrite(ENA, u);\n  Serial.println(rpm);\n  delay(20);\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "const int SET = 100;       // wanted speed, rpm\nconst int U0 = 168;        // PWM that gives SET with the usual load\nconst float KP = 3.0;    // PWM per rpm of error\nconst float KI = 10.0;   // PWM per (rpm · s) of summed error\nfloat integ = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int rpm = readRpm();\n  int err = SET - rpm;\n  integ += err * 0.02;\n  int u = U0 + KP * err + KI * integ;\n  u = constrain(u, 0, 255);\n  analogWrite(ENA, u);\n  Serial.println(rpm);\n  delay(20);\n}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sum",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Ошибка держится 10 об/мин в течение 0,5 с. На сколько вырастет integ?",
+        "kk": "Қате 0,5 с бойы 10 айн/мин болып тұрады. integ қаншаға өседі?",
+        "en": "The error stays at 10 rpm for 0.5 s. By how much does integ grow?"
+      },
+      "answer": 5,
+      "tolerance": 0.05,
+      "explanation": {
+        "ru": "10 · 0,5 = 5 (об/мин · с); при KI = 20 это +100 ШИМ.",
+        "kk": "10 · 0,5 = 5 (айн/мин · с); KI = 20 кезінде бұл +100 ШИМ.",
+        "en": "10 · 0.5 = 5 (rpm · s); with KI = 20 that is +100 PWM."
+      },
+      "skill": "control"
+    }
+  ]
+}

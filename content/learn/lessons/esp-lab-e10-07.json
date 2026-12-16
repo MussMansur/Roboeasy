@@ -1,0 +1,219 @@
+{
+  "id": "esp-lab-e10-07",
+  "track": "esp-lab-e10",
+  "unit": "esp-lab-e10-experiment",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "machine-learning"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Параметры классификатора",
+    "kk": "Жіктеуіш параметрлері",
+    "en": "Classifier parameters"
+  },
+  "goal": {
+    "ru": "Подобрать число эпох обучения по точности на отложенной выборке.",
+    "kk": "Оқыту дәуірлерінің санын кейінге қалдырылған іріктемедегі дәлдік бойынша таңдау.",
+    "en": "Choose the number of training epochs by held-out accuracy."
+  },
+  "summary": {
+    "ru": "Каждая эпоха — один проход по всем обучающим окнам: веса сдвигаются против градиента ошибки. За 2 эпохи модель едва начала учиться, за 20 — ещё не дошла до лучших весов. Число эпох, как и шаг обучения, — параметр, который подбирают по отложенной выборке, а не по обучающей.",
+    "kk": "Әр дәуір — барлық оқыту терезелері арқылы бір өту: салмақтар қате градиентіне қарсы жылжиды. 2 дәуірде модель әрең оқи бастады, 20-да — ең жақсы салмақтарға әлі жеткен жоқ. Дәуірлер саны, оқыту қадамы сияқты, оқыту емес, кейінге қалдырылған іріктеме бойынша таңдалатын параметр.",
+    "en": "Each epoch is one pass over all training windows: the weights move against the error gradient. After 2 epochs the model has barely started, after 20 it has not reached the best weights yet. The number of epochs, like the learning rate, is a parameter chosen on the held-out set, not the training set."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "epochs",
+      "title": {
+        "ru": "Сколько учить",
+        "kk": "Қанша оқыту",
+        "en": "How long to train"
+      },
+      "task": {
+        "ru": "Подбери число эпох: точность на отложенной выборке не ниже 95 %.",
+        "kk": "Дәуірлер санын таңда: кейінге қалдырылған іріктемедегі дәлдік 95 %-дан төмен емес.",
+        "en": "Choose the number of epochs: held-out accuracy at least 95 %."
+      },
+      "scene": {
+        "kind": "tinyml"
+      },
+      "controls": [
+        {
+          "key": "epochs",
+          "kind": "select",
+          "label": {
+            "ru": "Эпох обучения",
+            "kk": "Оқыту дәуірлері",
+            "en": "Training epochs"
+          },
+          "options": [
+            {
+              "value": 2,
+              "label": {
+                "ru": "2",
+                "kk": "2",
+                "en": "2"
+              }
+            },
+            {
+              "value": 20,
+              "label": {
+                "ru": "20",
+                "kk": "20",
+                "en": "20"
+              }
+            },
+            {
+              "value": 300,
+              "label": {
+                "ru": "300",
+                "kk": "300",
+                "en": "300"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "epochs": 2
+      },
+      "predict": {
+        "label": {
+          "ru": "Точность, %",
+          "kk": "Дәлдік, %",
+          "en": "Accuracy, %"
+        },
+        "unit": "pct",
+        "compare": "testAcc"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "testAcc",
+          "min": 95
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Посмотри на трудные примеры: их запас мал.",
+          "kk": "Қиын мысалдарға қара: олардың қоры аз.",
+          "en": "Look at the hard examples: their margin is small."
+        },
+        {
+          "ru": "20 эпох — 94,2 %.",
+          "kk": "20 дәуір — 94,2 %.",
+          "en": "20 epochs — 94.2 %."
+        },
+        {
+          "ru": "300.",
+          "kk": "300.",
+          "en": "300."
+        }
+      ],
+      "reference": {
+        "config": {
+          "epochs": 300
+        },
+        "answers": {},
+        "history": [
+          {
+            "epochs": 300
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "epochs": 2
+        },
+        "answers": {},
+        "history": [
+          {
+            "epochs": 2
+          }
+        ],
+        "why": {
+          "ru": "Недоучена.",
+          "kk": "Толық оқытылмаған.",
+          "en": "Undertrained."
+        }
+      },
+      "skill": "machine-learning",
+      "wrongs": [
+        {
+          "config": {
+            "epochs": 20
+          },
+          "answers": {},
+          "history": [
+            {
+              "epochs": 20
+            }
+          ],
+          "why": {
+            "ru": "Ещё мало.",
+            "kk": "Әлі аз.",
+            "en": "Still too few."
+          }
+        }
+      ]
+    },
+    {
+      "id": "params",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "32 признака, 4 класса: 128 весов и сколько смещений?",
+        "kk": "32 белгі, 4 класс: 128 салмақ және неше ығысу?",
+        "en": "32 features, 4 classes: 128 weights and how many biases?"
+      },
+      "answer": 4,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "По одному смещению на класс.",
+        "kk": "Әр класқа бір ығысу.",
+        "en": "One bias per class."
+      },
+      "skill": "machine-learning"
+    },
+    {
+      "id": "softmax",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Что делает softmax с оценками классов?",
+        "kk": "Softmax класс бағаларымен не істейді?",
+        "en": "What does softmax do with the class scores?"
+      },
+      "options": [
+        {
+          "ru": "Превращает их в доли, которые в сумме дают 1",
+          "kk": "Оларды қосындысы 1 беретін үлестерге айналдырады",
+          "en": "Turns them into shares that add up to 1"
+        },
+        {
+          "ru": "Округляет до целых",
+          "kk": "Бүтінге дейін дөңгелектейді",
+          "en": "Rounds them to integers"
+        },
+        {
+          "ru": "Сортирует признаки",
+          "kk": "Белгілерді сұрыптайды",
+          "en": "Sorts the features"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Наибольшая доля — выбранный класс; разница двух лучших — запас до границы.",
+        "kk": "Ең үлкен үлес — таңдалған класс; екі үздіктің айырмасы — шекараға дейінгі қор.",
+        "en": "The biggest share is the chosen class; the gap between the top two is the margin to the boundary."
+      },
+      "skill": "machine-learning"
+    }
+  ]
+}

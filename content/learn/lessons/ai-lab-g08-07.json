@@ -1,0 +1,219 @@
+{
+  "id": "ai-lab-g08-07",
+  "track": "ai-lab-g08",
+  "unit": "ai-lab-g08-experiment",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "vibe-coding"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Выбор небольшой правки",
+    "kk": "Шағын түзетуді таңдау",
+    "en": "Choosing a small fix"
+  },
+  "goal": {
+    "ru": "Исправить дефект минимальным изменением: тесты зелёные, скрытый набор пройден, изменено не больше трёх строк.",
+    "kk": "Ақауды ең аз өзгеріспен түзету: тесттер жасыл, жасырын жиын өтті, үш жолдан көп өзгертілмеген.",
+    "en": "Fix the defect with a minimal change: tests green, the hidden suite passes, no more than three lines changed."
+  },
+  "summary": {
+    "ru": "Малая правка легко проверить и откатить. Здесь хватает двух строк: last = None и условие «last == None or t − last ≥ window». Переписывать весь счётчик не нужно.",
+    "kk": "Шағын түзетуді тексеру және қайтару оңай. Мұнда екі жол жеткілікті: last = None және «last == None or t − last ≥ window» шарты. Бүкіл санағышты қайта жазу керек емес.",
+    "en": "A small fix is easy to review and roll back. Two lines are enough here: last = None and the condition “last == None or t − last ≥ window”. No need to rewrite the whole counter."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "small-fix",
+      "title": {
+        "ru": "Две строки",
+        "kk": "Екі жол",
+        "en": "Two lines"
+      },
+      "task": {
+        "ru": "test_zero падает. Исправь счётчик, изменив не больше трёх строк, чтобы прошли оба теста и скрытый набор.",
+        "kk": "test_zero құлайды. Үш жолдан көп өзгертпей, екі тест пен жасырын жиын өтетіндей санағышты түзет.",
+        "en": "test_zero fails. Fix the counter changing no more than three lines so both tests and the hidden suite pass."
+      },
+      "scene": {
+        "kind": "debug",
+        "cases": [
+          [
+            [
+              0,
+              5,
+              130
+            ],
+            25
+          ]
+        ],
+        "base": "def count(times, window=25):\n    n = 0\n    last = 0\n    for t in times:\n        if t - last >= window:\n            n += 1\n            last = t\n    return n\n\ndef test_late():\n    assert count([200, 205, 330], 25) == 2\n\ndef test_zero():\n    assert count([0, 5, 130], 25) == 2\n",
+        "before": "def count(times, window=25):\n    n = 0\n    last = 0\n    for t in times:\n        if t - last >= window:\n            n += 1\n            last = t\n    return n\n"
+      },
+      "program": {
+        "lang": "python",
+        "start": "def count(times, window=25):\n    n = 0\n    last = 0\n    for t in times:\n        if t - last >= window:\n            n += 1\n            last = t\n    return n\n\ndef test_late():\n    assert count([200, 205, 330], 25) == 2\n\ndef test_zero():\n    assert count([0, 5, 130], 25) == 2\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько строк нужно изменить?",
+          "kk": "Неше жолды өзгерту керек?",
+          "en": "How many lines need changing?"
+        },
+        "unit": "",
+        "compare": "changedLines"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "testsOk",
+          "eq": true,
+          "fail": {
+            "ru": "Есть падающий тест.",
+            "kk": "Құлайтын тест бар.",
+            "en": "A test fails."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "hiddenOk",
+          "eq": true
+        },
+        {
+          "type": "metric",
+          "metric": "changedLines",
+          "max": 3,
+          "fail": {
+            "ru": "Правка слишком большая.",
+            "kk": "Түзету тым үлкен.",
+            "en": "The fix is too big."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Начальное значение last решает судьбу события в 0 мс.",
+          "kk": "last-тың бастапқы мәні 0 мс-тағы оқиғаның тағдырын шешеді.",
+          "en": "The initial value of last decides the fate of the event at 0 ms."
+        },
+        {
+          "ru": "None означает «ещё ничего не засчитано».",
+          "kk": "None «әлі ештеңе есептелмеген» дегенді білдіреді.",
+          "en": "None means “nothing counted yet”."
+        },
+        {
+          "ru": "last = None и if last == None or t - last >= window:",
+          "kk": "last = None және if last == None or t - last >= window:",
+          "en": "last = None and if last == None or t - last >= window:"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "def count(times, window=25):\n    n = 0\n    last = None\n    for t in times:\n        if last == None or t - last >= window:\n            n += 1\n            last = t\n    return n\n\ndef test_late():\n    assert count([200, 205, 330], 25) == 2\n\ndef test_zero():\n    assert count([0, 5, 130], 25) == 2\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "def count(times, window=25):\n    n = 0\n    last = None\n    for t in times:\n        if last == None or t - last >= window:\n            n += 1\n            last = t\n    return n\n\ndef test_late():\n    assert count([200, 205, 330], 25) == 2\n\ndef test_zero():\n    assert count([0, 5, 130], 25) == 2\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "def count(times, window=25):\n    n = 0\n    last = 0\n    for t in times:\n        if t - last >= window:\n            n += 1\n            last = t\n    return n\n\ndef test_late():\n    assert count([200, 205, 330], 25) == 2\n\ndef test_zero():\n    assert count([0, 5, 130], 25) == 2\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "def count(times, window=25):\n    n = 0\n    last = 0\n    for t in times:\n        if t - last >= window:\n            n += 1\n            last = t\n    return n\n\ndef test_late():\n    assert count([200, 205, 330], 25) == 2\n\ndef test_zero():\n    assert count([0, 5, 130], 25) == 2\n"
+          }
+        ],
+        "why": {
+          "ru": "Дефект не исправлен.",
+          "kk": "Ақау түзетілмеген.",
+          "en": "The defect is not fixed."
+        }
+      },
+      "skill": "vibe-coding",
+      "wrongs": [
+        {
+          "config": {
+            "program": "def count(times, window=25):\n    n = 0\n    last = None\n    for t in times:\n        if last == None or t - last >= 200:\n            n += 1\n            last = t\n    return n\n\ndef test_late():\n    assert count([200, 205, 330], 25) == 2\n\ndef test_zero():\n    assert count([0, 5, 130], 25) == 2\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "def count(times, window=25):\n    n = 0\n    last = None\n    for t in times:\n        if last == None or t - last >= 200:\n            n += 1\n            last = t\n    return n\n\ndef test_late():\n    assert count([200, 205, 330], 25) == 2\n\ndef test_zero():\n    assert count([0, 5, 130], 25) == 2\n"
+            }
+          ],
+          "why": {
+            "ru": "Окно 200 мс подавляет законные команды.",
+            "kk": "200 мс терезе заңды командаларды басады.",
+            "en": "A 200 ms window suppresses legitimate commands."
+          }
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Правка в 3 строки проверяется за 2 минуты, а каждая лишняя строка добавляет 40 с. Сколько минут займёт проверка правки в 30 строк?",
+        "kk": "3 жолдық түзету 2 минутта тексеріледі, ал әр артық жол 40 с қосады. 30 жолдық түзетуді тексеру неше минут алады?",
+        "en": "A 3-line fix takes 2 minutes to review, each extra line adds 40 s. How many minutes for a 30-line fix?"
+      },
+      "answer": 20,
+      "tolerance": 0.1,
+      "unit": {
+        "ru": "мин",
+        "kk": "мин",
+        "en": "min"
+      },
+      "explanation": {
+        "ru": "2 + 27 · 40 / 60 = 2 + 18 = 20 минут.",
+        "kk": "2 + 27 · 40 / 60 = 2 + 18 = 20 минут.",
+        "en": "2 + 27 · 40 / 60 = 2 + 18 = 20 minutes."
+      },
+      "skill": "vibe-coding"
+    },
+    {
+      "id": "small-why",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Чем малая правка лучше большой при том же результате?",
+        "kk": "Бірдей нәтижеде шағын түзету үлкенінен немен жақсы?",
+        "en": "Why is a small fix better than a big one with the same result?"
+      },
+      "options": [
+        {
+          "ru": "Её легче проверить, понять и откатить",
+          "kk": "Оны тексеру, түсіну және қайтару оңай",
+          "en": "It is easier to review, understand and roll back"
+        },
+        {
+          "ru": "Она работает быстрее",
+          "kk": "Ол жылдамырақ жұмыс істейді",
+          "en": "It runs faster"
+        },
+        {
+          "ru": "Ничем",
+          "kk": "Ештеңемен",
+          "en": "In nothing"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Каждая лишняя строка — новый риск.",
+        "kk": "Әр артық жол — жаңа тәуекел.",
+        "en": "Every extra line is a new risk."
+      },
+      "skill": "vibe-coding"
+    }
+  ]
+}

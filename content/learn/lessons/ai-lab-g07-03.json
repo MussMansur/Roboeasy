@@ -1,0 +1,299 @@
+{
+  "id": "ai-lab-g07-03",
+  "track": "ai-lab-g07",
+  "unit": "ai-lab-g07-explore",
+  "minutes": 10,
+  "practiceMinutes": 15,
+  "skills": [
+    "vibe-coding"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Эскиз панели",
+    "kk": "Панель эскизі",
+    "en": "A panel sketch"
+  },
+  "goal": {
+    "ru": "Собрать эскиз, в котором каждый элемент отвечает на задачу наставника, и ничего лишнего.",
+    "kk": "Әр элемент тәлімгер тапсырмасына жауап беретін және артығы жоқ эскизді жинау.",
+    "en": "Build a sketch in which every element serves a mentor task, and nothing extra."
+  },
+  "summary": {
+    "ru": "Задачи наставника: увидеть, где робот замедлился (нужен график по времени), прочитать точное значение с единицей (подпись выбранной точки и единица), остановить поток, чтобы рассмотреть точку (пауза). Элемент без задачи — шум.",
+    "kk": "Тәлімгер тапсырмалары: робот қай жерде баяулағанын көру (уақыт бойынша график керек), нақты мәнді бірлігімен оқу (таңдалған нүкте жазуы және бірлік), нүктені қарау үшін ағынды тоқтату (пауза). Тапсырмасыз элемент — шу.",
+    "en": "Mentor tasks: see where the robot slowed (a chart over time), read an exact value with its unit (a readout of the selected point and the unit), stop the flow to look at a point (pause). An element without a task is noise."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "sketch",
+      "title": {
+        "ru": "Эскиз на одном экране",
+        "kk": "Бір экрандағы эскиз",
+        "en": "A one-screen sketch"
+      },
+      "task": {
+        "ru": "Собери эскиз панели для трёх задач наставника: где замедлился, точное значение, остановить поток. Лишних элементов быть не должно.",
+        "kk": "Тәлімгердің үш тапсырмасына панель эскизін жина: қай жерде баяулады, нақты мән, ағынды тоқтату. Артық элемент болмауы керек.",
+        "en": "Build a panel sketch for the mentor’s three tasks: where it slowed, the exact value, stopping the flow. No extra elements."
+      },
+      "scene": {
+        "kind": "dash",
+        "mode": "sketch"
+      },
+      "controls": [
+        {
+          "key": "chartType",
+          "kind": "select",
+          "label": {
+            "ru": "Главный элемент",
+            "kk": "Басты элемент",
+            "en": "The main element"
+          },
+          "options": [
+            {
+              "value": "table",
+              "label": {
+                "ru": "таблица строк",
+                "kk": "жолдар кестесі",
+                "en": "a table of rows"
+              }
+            },
+            {
+              "value": "line",
+              "label": {
+                "ru": "линия скорости по времени",
+                "kk": "уақыт бойынша жылдамдық сызығы",
+                "en": "a speed-over-time line"
+              }
+            },
+            {
+              "value": "gauge",
+              "label": {
+                "ru": "стрелочный прибор",
+                "kk": "тілді аспап",
+                "en": "a dial gauge"
+              }
+            }
+          ],
+          "unit": ""
+        },
+        {
+          "key": "sUnits",
+          "kind": "toggle",
+          "label": {
+            "ru": "Единицы на осях",
+            "kk": "Осьтердегі бірліктер",
+            "en": "Units on the axes"
+          }
+        },
+        {
+          "key": "sPause",
+          "kind": "toggle",
+          "label": {
+            "ru": "Кнопка паузы",
+            "kk": "Үзіліс батырмасы",
+            "en": "A pause button"
+          }
+        },
+        {
+          "key": "sReadout",
+          "kind": "toggle",
+          "label": {
+            "ru": "Подпись выбранной точки",
+            "kk": "Таңдалған нүкте жазуы",
+            "en": "A readout of the selected point"
+          }
+        },
+        {
+          "key": "sRaw",
+          "kind": "toggle",
+          "label": {
+            "ru": "Сырой журнал под графиком",
+            "kk": "График астындағы шикі журнал",
+            "en": "The raw log under the chart"
+          }
+        }
+      ],
+      "start": {
+        "chartType": "table",
+        "sUnits": false,
+        "sPause": false,
+        "sReadout": false,
+        "sRaw": true
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько задач закрывает стартовый эскиз?",
+          "kk": "Бастапқы эскиз неше тапсырманы жабады?",
+          "en": "How many tasks does the starting sketch cover?"
+        },
+        "unit": "",
+        "compare": "covered"
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "covered",
+          "truth": "tasks",
+          "fail": {
+            "ru": "Не все задачи наставника закрыты.",
+            "kk": "Тәлімгердің барлық тапсырмасы жабылмаған.",
+            "en": "Not all mentor tasks are covered."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "extra",
+          "eq": 0,
+          "fail": {
+            "ru": "В эскизе есть элемент без задачи.",
+            "kk": "Эскизде тапсырмасыз элемент бар.",
+            "en": "The sketch has an element without a task."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Где замедлился — видно на линии по времени.",
+          "kk": "Қай жерде баяулағаны — уақыт бойынша сызықта көрінеді.",
+          "en": "Where it slowed shows on a line over time."
+        },
+        {
+          "ru": "Точное значение — подпись точки и единица.",
+          "kk": "Нақты мән — нүкте жазуы және бірлік.",
+          "en": "The exact value — the point readout and the unit."
+        },
+        {
+          "ru": "Сырой журнал не нужен ни для одной задачи.",
+          "kk": "Шикі журнал ешбір тапсырмаға керек емес.",
+          "en": "The raw log serves no task."
+        }
+      ],
+      "reference": {
+        "config": {
+          "chartType": "line",
+          "sUnits": true,
+          "sPause": true,
+          "sReadout": true,
+          "sRaw": false
+        },
+        "answers": {},
+        "history": [
+          {
+            "chartType": "line",
+            "sUnits": true,
+            "sPause": true,
+            "sReadout": true,
+            "sRaw": false
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "chartType": "table",
+          "sUnits": false,
+          "sPause": false,
+          "sReadout": false,
+          "sRaw": true
+        },
+        "answers": {},
+        "history": [
+          {
+            "chartType": "table",
+            "sUnits": false,
+            "sPause": false,
+            "sReadout": false,
+            "sRaw": true
+          }
+        ],
+        "why": {
+          "ru": "Таблица не показывает, где робот замедлился.",
+          "kk": "Кесте робот қай жерде баяулағанын көрсетпейді.",
+          "en": "A table does not show where the robot slowed."
+        }
+      },
+      "skill": "vibe-coding",
+      "wrongs": [
+        {
+          "config": {
+            "chartType": "line",
+            "sUnits": true,
+            "sPause": true,
+            "sReadout": true,
+            "sRaw": true
+          },
+          "answers": {},
+          "history": [
+            {
+              "chartType": "line",
+              "sUnits": true,
+              "sPause": true,
+              "sReadout": true,
+              "sRaw": true
+            }
+          ],
+          "why": {
+            "ru": "Сырой журнал — лишний элемент.",
+            "kk": "Шикі журнал — артық элемент.",
+            "en": "The raw log is an extra element."
+          }
+        }
+      ]
+    },
+    {
+      "id": "gauge",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему стрелочный прибор не подходит для вопроса «где замедлился»?",
+        "kk": "Неге тілді аспап «қай жерде баяулады» сұрағына сәйкес келмейді?",
+        "en": "Why does a dial gauge not suit the question “where did it slow”?"
+      },
+      "options": [
+        {
+          "ru": "Он показывает только текущее значение, без истории",
+          "kk": "Ол тарихсыз тек ағымдағы мәнді көрсетеді",
+          "en": "It shows only the current value, with no history"
+        },
+        {
+          "ru": "Он слишком красивый",
+          "kk": "Ол тым әдемі",
+          "en": "It is too pretty"
+        },
+        {
+          "ru": "Он не умеет показывать м/с",
+          "kk": "Ол м/с көрсете алмайды",
+          "en": "It cannot show m/s"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Для «где» нужна история по времени.",
+        "kk": "«Қай жерде» үшін уақыт бойынша тарих керек.",
+        "en": "“Where” needs history over time."
+      },
+      "skill": "vibe-coding"
+    },
+    {
+      "id": "el-n",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "В эскизе 5 элементов, задачам служат 4. Сколько лишних?",
+        "kk": "Эскизде 5 элемент, тапсырмаларға 4-еуі қызмет етеді. Нешеуі артық?",
+        "en": "The sketch has 5 elements, 4 serve tasks. How many are extra?"
+      },
+      "answer": 1,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "5 − 4 = 1: его убирают.",
+        "kk": "5 − 4 = 1: оны алып тастайды.",
+        "en": "5 − 4 = 1: remove it."
+      },
+      "skill": "vibe-coding"
+    }
+  ]
+}

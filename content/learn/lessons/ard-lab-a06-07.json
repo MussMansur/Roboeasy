@@ -1,0 +1,304 @@
+{
+  "id": "ard-lab-a06-07",
+  "track": "ard-lab-a06",
+  "unit": "ard-lab-a06-experiment",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "electricity",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Зубья и отношение",
+    "kk": "Тістер және қатынас",
+    "en": "Teeth and ratio"
+  },
+  "goal": {
+    "ru": "Собрать передачу, дающую на выходе 40 об/мин, и посчитать скорость троса.",
+    "kk": "Шығыста 40 айн/мин беретін берілісті жинау және трос жылдамдығын есептеу.",
+    "en": "Build gears giving 40 rpm at the output and compute the rope speed."
+  },
+  "summary": {
+    "ru": "Передаточное отношение — зубья ведомой шестерни, делённые на зубья ведущей: 36 / 12 = 3. Выход крутится в 3 раза медленнее мотора. Скорость троса = 2π · r · обороты в секунду: 40 об/мин и r = 10 мм дают 41,9 мм/с.",
+    "kk": "Беріліс қатынасы — жетектелетін тісті доңғалақ тістері жетекші тістеріне бөлінген: 36 / 12 = 3. Шығыс мотордан 3 есе баяу айналады. Трос жылдамдығы = 2π · r · секундтағы айналым: 40 айн/мин және r = 10 мм 41,9 мм/с береді.",
+    "en": "The gear ratio is the driven gear’s teeth divided by the driving gear’s: 36 / 12 = 3. The output turns 3 times slower than the motor. Rope speed = 2π · r · turns per second: 40 rpm and r = 10 mm give 41.9 mm/s."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "ratio",
+      "title": {
+        "ru": "Контрольный опыт",
+        "kk": "Бақылау тәжірибесі",
+        "en": "The control experiment"
+      },
+      "task": {
+        "ru": "Мотор 120 об/мин без груза, барабан 10 мм. Подбери шестерни так, чтобы выход крутился 40 об/мин, и запиши скорость троса.",
+        "kk": "Мотор жүксіз 120 айн/мин, барабан 10 мм. Шығыс 40 айн/мин айналатындай тісті доңғалақтарды таңда және трос жылдамдығын жаз.",
+        "en": "The motor at 120 rpm with no load, a 10 mm drum. Choose gears so the output turns at 40 rpm and write the rope speed."
+      },
+      "scene": {
+        "kind": "winch",
+        "duration": 4,
+        "top": 400,
+        "mark": 380
+      },
+      "controls": [
+        {
+          "key": "z1",
+          "kind": "select",
+          "label": {
+            "ru": "Шестерня мотора",
+            "kk": "Мотор тісті доңғалағы",
+            "en": "Motor gear"
+          },
+          "options": [
+            {
+              "value": 12,
+              "label": {
+                "ru": "12 зуб.",
+                "kk": "12 тіс",
+                "en": "12 teeth"
+              }
+            },
+            {
+              "value": 24,
+              "label": {
+                "ru": "24 зуб.",
+                "kk": "24 тіс",
+                "en": "24 teeth"
+              }
+            },
+            {
+              "value": 36,
+              "label": {
+                "ru": "36 зуб.",
+                "kk": "36 тіс",
+                "en": "36 teeth"
+              }
+            }
+          ],
+          "unit": ""
+        },
+        {
+          "key": "z2",
+          "kind": "select",
+          "label": {
+            "ru": "Шестерня барабана",
+            "kk": "Барабан тісті доңғалағы",
+            "en": "Drum gear"
+          },
+          "options": [
+            {
+              "value": 12,
+              "label": {
+                "ru": "12 зуб.",
+                "kk": "12 тіс",
+                "en": "12 teeth"
+              }
+            },
+            {
+              "value": 24,
+              "label": {
+                "ru": "24 зуб.",
+                "kk": "24 тіс",
+                "en": "24 teeth"
+              }
+            },
+            {
+              "value": 36,
+              "label": {
+                "ru": "36 зуб.",
+                "kk": "36 тіс",
+                "en": "36 teeth"
+              }
+            },
+            {
+              "value": 60,
+              "label": {
+                "ru": "60 зуб.",
+                "kk": "60 тіс",
+                "en": "60 teeth"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "z1": 12,
+        "z2": 24
+      },
+      "answers": [
+        {
+          "key": "v",
+          "kind": "number",
+          "label": {
+            "ru": "Скорость троса",
+            "kk": "Трос жылдамдығы",
+            "en": "Rope speed"
+          },
+          "unit": "mm/s"
+        }
+      ],
+      "predict": {
+        "label": {
+          "ru": "Сколько об/мин на выходе при 12:24?",
+          "kk": "12:24-те шығыста неше айн/мин?",
+          "en": "How many rpm at the output with 12:24?"
+        },
+        "unit": "rpm",
+        "compare": "outRpm"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "outRpm",
+          "min": 39,
+          "max": 41,
+          "fail": {
+            "ru": "На выходе не 40 об/мин.",
+            "kk": "Шығыста 40 айн/мин емес.",
+            "en": "The output is not 40 rpm."
+          }
+        },
+        {
+          "type": "answer",
+          "key": "v",
+          "truth": "vIdeal",
+          "tol": 0.6
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Нужно отношение 120 / 40 = 3.",
+          "kk": "120 / 40 = 3 қатынасы керек.",
+          "en": "You need a ratio of 120 / 40 = 3."
+        },
+        {
+          "ru": "12 зубьев на моторе, 36 на барабане.",
+          "kk": "Моторда 12 тіс, барабанда 36.",
+          "en": "12 teeth on the motor, 36 on the drum."
+        },
+        {
+          "ru": "2π · 10 · 40 / 60 ≈ 41,9 мм/с.",
+          "kk": "2π · 10 · 40 / 60 ≈ 41,9 мм/с.",
+          "en": "2π · 10 · 40 / 60 ≈ 41.9 mm/s."
+        }
+      ],
+      "reference": {
+        "config": {
+          "z1": 12,
+          "z2": 36
+        },
+        "answers": {
+          "0:v": 41.9
+        },
+        "history": [
+          {
+            "z1": 12,
+            "z2": 36
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "z1": 12,
+          "z2": 24
+        },
+        "answers": {
+          "0:v": 62.8
+        },
+        "history": [
+          {
+            "z1": 12,
+            "z2": 24
+          }
+        ],
+        "why": {
+          "ru": "Отношение 2, а нужно 3.",
+          "kk": "Қатынас 2, ал 3 керек.",
+          "en": "The ratio is 2, 3 is needed."
+        }
+      },
+      "skill": "data",
+      "wrongs": [
+        {
+          "config": {
+            "z1": 12,
+            "z2": 36
+          },
+          "answers": {
+            "0:v": 40
+          },
+          "history": [
+            {
+              "z1": 12,
+              "z2": 36
+            }
+          ],
+          "why": {
+            "ru": "Обороты не переведены в скорость троса.",
+            "kk": "Айналымдар трос жылдамдығына аударылмаған.",
+            "en": "Turns are not converted to rope speed."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ratio-n",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Ведущая шестерня 12 зубьев, ведомая 60. Каково передаточное отношение?",
+        "kk": "Жетекші тісті доңғалақ 12 тіс, жетектелетін 60. Беріліс қатынасы қандай?",
+        "en": "The driving gear has 12 teeth, the driven one 60. What is the gear ratio?"
+      },
+      "answer": 5,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "60 / 12 = 5.",
+        "kk": "60 / 12 = 5.",
+        "en": "60 / 12 = 5."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "out-dir",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "В какую сторону крутится ведомая шестерня одноступенчатой передачи?",
+        "kk": "Бір сатылы берілістің жетектелетін тісті доңғалағы қай жаққа айналады?",
+        "en": "Which way does the driven gear of a single-stage pair turn?"
+      },
+      "options": [
+        {
+          "ru": "В обратную ведущей",
+          "kk": "Жетекшіге қарсы",
+          "en": "Opposite to the driver"
+        },
+        {
+          "ru": "В ту же",
+          "kk": "Сол жаққа",
+          "en": "The same way"
+        },
+        {
+          "ru": "Как повезёт",
+          "kk": "Қалай болса солай",
+          "en": "Either way"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Каждая пара зацеплений меняет направление.",
+        "kk": "Әр ілініс жұбы бағытты ауыстырады.",
+        "en": "Each meshing pair flips the direction."
+      },
+      "skill": "electricity"
+    }
+  ]
+}

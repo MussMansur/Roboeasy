@@ -1,0 +1,257 @@
+{
+  "id": "ard-lab-a04-10",
+  "track": "ard-lab-a04",
+  "unit": "ard-lab-a04-apply",
+  "minutes": 12,
+  "practiceMinutes": 16,
+  "skills": [
+    "conditions",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Гистерезис",
+    "kk": "Гистерезис",
+    "en": "Hysteresis"
+  },
+  "goal": {
+    "ru": "Подобрать ширину гистерезиса под шум ±40: ни одного ложного переключения и задержка ≤ 300 мс на двух баках.",
+    "kk": "±40 шуға гистерезис енін таңдау: екі бакта бірде-бір жалған ауысу жоқ және кідіріс ≤ 300 мс.",
+    "en": "Fit the hysteresis width to ±40 noise: no false switches and a delay ≤ 300 ms on two tanks."
+  },
+  "summary": {
+    "ru": "Зона должна быть шире размаха шума после фильтра, но уже разницы между настоящими уровнями. Слишком узкая — мигание, слишком широкая — индикатор не замечает реальных изменений.",
+    "kk": "Аймақ сүзгіден кейінгі шу құлашынан кең, бірақ нағыз деңгейлер айырмасынан тар болуы керек. Тым тар — жыпылықтау, тым кең — индикатор нақты өзгерістерді байқамайды.",
+    "en": "The zone must be wider than the filtered noise range but narrower than the difference between real levels. Too narrow — flicker; too wide — the indicator misses real changes."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "hyst",
+      "title": {
+        "ru": "Два бака, один скетч",
+        "kk": "Екі бак, бір скетч",
+        "en": "Two tanks, one sketch"
+      },
+      "task": {
+        "ru": "Шум ±40. Подбери ON и OFF так, чтобы на обоих баках не было ложных переключений, а каждое настоящее изменение замечалось за ≤ 300 мс.",
+        "kk": "Шу ±40. Екі бакта да жалған ауысу болмайтындай, ал әр нағыз өзгеріс ≤ 300 мс ішінде байқалатындай ON мен OFF таңда.",
+        "en": "Noise is ±40. Pick ON and OFF so neither tank has false switches and every real change is noticed within ≤ 300 ms."
+      },
+      "scene": {
+        "kind": "signal",
+        "duration": 5,
+        "noise": 40,
+        "thr": 600
+      },
+      "variants": [
+        {
+          "level": 400,
+          "steps": [
+            [
+              1,
+              590
+            ],
+            [
+              3,
+              700
+            ],
+            [
+              4.5,
+              500
+            ]
+          ]
+        },
+        {
+          "level": 450,
+          "steps": [
+            [
+              1.2,
+              575
+            ],
+            [
+              2.6,
+              690
+            ],
+            [
+              3.8,
+              520
+            ]
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Бак 1",
+          "kk": "1-бак",
+          "en": "Tank 1"
+        },
+        {
+          "ru": "Бак 2, другие уровни",
+          "kk": "2-бак, басқа деңгейлер",
+          "en": "Tank 2, other levels"
+        }
+      ],
+      "program": {
+        "lang": "arduino",
+        "start": "const int N = 4;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 600;        // LED on above this level\nconst int OFF = 600;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  int m = raw;\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = (idx + 1) % N;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько ложных переключений даст один порог 600 на первом баке?",
+          "kk": "600 бір шегі бірінші бакта неше жалған ауысу береді?",
+          "en": "How many false switches will a single 600 threshold give on the first tank?"
+        },
+        "unit": "",
+        "compare": "falseToggles"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "falseToggles",
+          "eq": 0
+        },
+        {
+          "type": "metric",
+          "metric": "stepDelayMs",
+          "max": 300
+        },
+        {
+          "type": "metric",
+          "metric": "ledRight",
+          "eq": true
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Найди уровни, которые не должны включать тревогу (590, 575), и уровни, которые должны её выключать (500, 520).",
+          "kk": "Дабылды қоспауы тиіс деңгейлерді (590, 575) және оны өшіруі тиіс деңгейлерді (500, 520) тап.",
+          "en": "Find the levels that must not raise the alarm (590, 575) and those that must clear it (500, 520)."
+        },
+        {
+          "ru": "После среднего по 4 шум около ±25: ON выше 590 + 25, OFF выше 520 + 25.",
+          "kk": "4 бойынша орташадан кейін шу шамамен ±25: ON 590 + 25-тен жоғары, OFF 520 + 25-тен жоғары.",
+          "en": "After an average of 4 the noise is about ±25: ON above 590 + 25, OFF above 520 + 25."
+        },
+        {
+          "ru": "ON = 630, OFF = 560.",
+          "kk": "ON = 630, OFF = 560.",
+          "en": "ON = 630, OFF = 560."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int N = 4;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 630;        // LED on above this level\nconst int OFF = 560;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  int m = raw;\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = (idx + 1) % N;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int N = 4;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 630;        // LED on above this level\nconst int OFF = 560;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  int m = raw;\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = (idx + 1) % N;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int N = 4;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 600;        // LED on above this level\nconst int OFF = 600;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  int m = raw;\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = (idx + 1) % N;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int N = 4;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 600;        // LED on above this level\nconst int OFF = 600;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  int m = raw;\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = (idx + 1) % N;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Без зоны шум даёт ложные переключения.",
+          "kk": "Аймақсыз шу жалған ауысулар береді.",
+          "en": "Without a zone the noise gives false switches."
+        }
+      },
+      "skill": "conditions",
+      "alt": [
+        {
+          "config": {
+            "program": "const int N = 4;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 640;        // LED on above this level\nconst int OFF = 550;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  int m = raw;\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = (idx + 1) % N;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "const int N = 4;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 640;        // LED on above this level\nconst int OFF = 550;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  int m = raw;\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = (idx + 1) % N;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+            }
+          ]
+        }
+      ],
+      "wrongs": [
+        {
+          "config": {
+            "program": "const int N = 4;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 615;        // LED on above this level\nconst int OFF = 590;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  int m = raw;\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = (idx + 1) % N;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "const int N = 4;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 615;        // LED on above this level\nconst int OFF = 590;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  int m = raw;\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = (idx + 1) % N;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+            }
+          ],
+          "why": {
+            "ru": "Зона 590…615 уже размаха шума: на первом баке ложные переключения.",
+            "kk": "590…615 аймағы шу құлашынан тар: бірінші бакта жалған ауысулар.",
+            "en": "The 590…615 zone is narrower than the noise range: false switches on the first tank."
+          }
+        }
+      ]
+    },
+    {
+      "id": "width",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "ON = 630, OFF = 560. Какая ширина зоны гистерезиса?",
+        "kk": "ON = 630, OFF = 560. Гистерезис аймағының ені қандай?",
+        "en": "ON = 630, OFF = 560. What is the width of the hysteresis zone?"
+      },
+      "answer": 70,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "630 − 560 = 70 кодов — больше размаха шума после фильтра (~50).",
+        "kk": "630 − 560 = 70 код — сүзгіден кейінгі шу құлашынан (~50) көп.",
+        "en": "630 − 560 = 70 codes — more than the filtered noise range (~50)."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "too-wide",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Что будет, если сделать зону 400…800?",
+        "kk": "Аймақты 400…800 етсе не болады?",
+        "en": "What happens with a zone of 400…800?"
+      },
+      "options": [
+        {
+          "ru": "Индикатор перестанет замечать настоящие изменения",
+          "kk": "Индикатор нағыз өзгерістерді байқамай қалады",
+          "en": "The indicator stops noticing real changes"
+        },
+        {
+          "ru": "Станет ещё надёжнее",
+          "kk": "Одан да сенімді болады",
+          "en": "It becomes even more reliable"
+        },
+        {
+          "ru": "Задержка уменьшится",
+          "kk": "Кідіріс азаяды",
+          "en": "The delay shrinks"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Уровень 700 не дотянется до 800 — тревога не включится. Зона шире шума, но уже разницы уровней.",
+        "kk": "700 деңгейі 800-ге жетпейді — дабыл қосылмайды. Аймақ шудан кең, бірақ деңгейлер айырмасынан тар.",
+        "en": "A level of 700 never reaches 800 — the alarm never sounds. The zone is wider than noise but narrower than the level difference."
+      },
+      "skill": "conditions"
+    }
+  ]
+}

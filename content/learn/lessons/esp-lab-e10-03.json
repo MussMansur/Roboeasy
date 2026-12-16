@@ -1,0 +1,217 @@
+{
+  "id": "esp-lab-e10-03",
+  "track": "esp-lab-e10",
+  "unit": "esp-lab-e10-explore",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "data",
+    "machine-learning"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Запись движения",
+    "kk": "Қозғалысты жазу",
+    "en": "Recording motion"
+  },
+  "goal": {
+    "ru": "Выбрать частоту отсчётов, при которой окно короткое, а точность высокая.",
+    "kk": "Терезе қысқа, ал дәлдік жоғары болатын өлшеу жиілігін таңдау.",
+    "en": "Choose a sample rate that gives a short window and high accuracy."
+  },
+  "summary": {
+    "ru": "Износ подшипника даёт вибрацию 23 Гц. По теореме отсчётов частоту надо измерять больше чем вдвое чаще — от 46 Гц. При 25 Гц сигнал 23 Гц выглядит как медленные 2 Гц и путается с нормой. А при 10 Гц окно из 64 отсчётов длится 6,4 с — неисправность заметят слишком поздно.",
+    "kk": "Мойынтірек тозуы 23 Гц діріл береді. Өлшеу теоремасы бойынша жиілікті екі есе жиірек — 46 Гц-тен бастап өлшеу керек. 25 Гц-те 23 Гц сигнал баяу 2 Гц сияқты көрінеді және қалыптымен шатасады. Ал 10 Гц-те 64 өлшемнен тұратын терезе 6,4 с созылады — ақау тым кеш байқалады.",
+    "en": "Bearing wear gives a 23 Hz vibration. By the sampling theorem it must be measured more than twice as often — from 46 Hz. At 25 Hz a 23 Hz signal looks like a slow 2 Hz and is confused with normal. At 10 Hz a 64-sample window lasts 6.4 s — a fault is noticed too late."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "rate",
+      "title": {
+        "ru": "Как часто мерить",
+        "kk": "Қаншалықты жиі өлшеу",
+        "en": "How often to measure"
+      },
+      "task": {
+        "ru": "Подбери частоту отсчётов: точность на отложенной выборке не ниже 95 % и решение не позже чем через 1 с.",
+        "kk": "Өлшеу жиілігін таңда: кейінге қалдырылған іріктемедегі дәлдік 95 %-дан төмен емес және шешім 1 с-тан кешікпейді.",
+        "en": "Choose the sample rate: held-out accuracy at least 95 % and a decision within 1 s."
+      },
+      "scene": {
+        "kind": "tinyml"
+      },
+      "controls": [
+        {
+          "key": "rate",
+          "kind": "select",
+          "label": {
+            "ru": "Частота отсчётов",
+            "kk": "Өлшеу жиілігі",
+            "en": "Sample rate"
+          },
+          "options": [
+            {
+              "value": 10,
+              "label": {
+                "ru": "10 Гц",
+                "kk": "10 Гц",
+                "en": "10 Hz"
+              }
+            },
+            {
+              "value": 25,
+              "label": {
+                "ru": "25 Гц",
+                "kk": "25 Гц",
+                "en": "25 Hz"
+              }
+            },
+            {
+              "value": 100,
+              "label": {
+                "ru": "100 Гц",
+                "kk": "100 Гц",
+                "en": "100 Hz"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "rate": 25
+      },
+      "predict": {
+        "label": {
+          "ru": "Точность, %",
+          "kk": "Дәлдік, %",
+          "en": "Accuracy, %"
+        },
+        "unit": "pct",
+        "compare": "testAcc"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "testAcc",
+          "min": 95
+        },
+        {
+          "type": "metric",
+          "metric": "decisionMs",
+          "max": 1000
+        }
+      ],
+      "hints": [
+        {
+          "ru": "23 Гц надо мерить чаще 46 Гц.",
+          "kk": "23 Гц-ті 46 Гц-тен жиірек өлшеу керек.",
+          "en": "23 Hz must be sampled faster than 46 Hz."
+        },
+        {
+          "ru": "10 Гц — окно 6,4 с.",
+          "kk": "10 Гц — 6,4 с терезе.",
+          "en": "10 Hz means a 6.4 s window."
+        },
+        {
+          "ru": "100 Гц.",
+          "kk": "100 Гц.",
+          "en": "100 Hz."
+        }
+      ],
+      "reference": {
+        "config": {
+          "rate": 100
+        },
+        "answers": {},
+        "history": [
+          {
+            "rate": 100
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "rate": 25
+        },
+        "answers": {},
+        "history": [
+          {
+            "rate": 25
+          }
+        ],
+        "why": {
+          "ru": "Наложение частот.",
+          "kk": "Жиіліктердің қабаттасуы.",
+          "en": "Aliasing."
+        }
+      },
+      "skill": "data",
+      "wrongs": [
+        {
+          "config": {
+            "rate": 10
+          },
+          "answers": {},
+          "history": [
+            {
+              "rate": 10
+            }
+          ],
+          "why": {
+            "ru": "Окно слишком длинное.",
+            "kk": "Терезе тым ұзын.",
+            "en": "The window is too long."
+          }
+        }
+      ]
+    },
+    {
+      "id": "alias",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Сигнал 23 Гц измеряют с частотой 25 Гц. Какой частоты, Гц, он покажется?",
+        "kk": "23 Гц сигналды 25 Гц жиілікпен өлшейді. Ол қандай жиілік, Гц, болып көрінеді?",
+        "en": "A 23 Hz signal is sampled at 25 Hz. What frequency, Hz, will it appear to have?"
+      },
+      "answer": 2,
+      "tolerance": 0,
+      "unit": {
+        "ru": "Гц",
+        "kk": "Гц",
+        "en": "Hz"
+      },
+      "explanation": {
+        "ru": "|25 − 23| = 2 Гц.",
+        "kk": "|25 − 23| = 2 Гц.",
+        "en": "|25 − 23| = 2 Hz."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "len",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Окно 64 отсчёта при 100 Гц. Сколько миллисекунд?",
+        "kk": "100 Гц-те 64 өлшем терезе. Неше миллисекунд?",
+        "en": "A 64-sample window at 100 Hz. How many milliseconds?"
+      },
+      "answer": 640,
+      "tolerance": 0,
+      "unit": {
+        "ru": "мс",
+        "kk": "мс",
+        "en": "ms"
+      },
+      "explanation": {
+        "ru": "64 / 100 = 0,64 с.",
+        "kk": "64 / 100 = 0,64 с.",
+        "en": "64 / 100 = 0.64 s."
+      },
+      "skill": "data"
+    }
+  ]
+}

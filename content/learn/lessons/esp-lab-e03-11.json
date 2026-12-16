@@ -1,0 +1,214 @@
+{
+  "id": "esp-lab-e03-11",
+  "track": "esp-lab-e03",
+  "unit": "esp-lab-e03-apply",
+  "minutes": 12,
+  "practiceMinutes": 16,
+  "skills": [
+    "data",
+    "networks"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Устаревшие показания",
+    "kk": "Ескірген көрсеткіштер",
+    "en": "Stale readings"
+  },
+  "goal": {
+    "ru": "Сообщать возраст данных и признак устаревания, когда датчик не пишет дольше 2 с.",
+    "kk": "Датчик 2 с-тан артық жазбағанда деректер жасы мен ескіру белгісін хабарлау.",
+    "en": "Report data age and a stale flag when the sensor has not written for more than 2 s."
+  },
+  "summary": {
+    "ru": "Если датчик замолчал, последнее значение остаётся в памяти и выглядит как свежее. Договор объявляет срок свежести 2 с: в ответе нужны \"age\" (секунды с измерения) и \"stale\": true, когда срок превышен.",
+    "kk": "Датчик үндемей қалса, соңғы мән жадта қалып, жаңа болып көрінеді. Келісім жаңалық мерзімін 2 с деп жариялайды: жауапта \"age\" (өлшеуден бергі секундтар) және мерзім асқанда \"stale\": true керек.",
+    "en": "If the sensor goes quiet, the last value stays in memory and looks fresh. The contract declares a freshness term of 2 s: the reply needs \"age\" (seconds since measuring) and \"stale\": true when the term is exceeded."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "stale",
+      "title": {
+        "ru": "Датчик замолчал",
+        "kk": "Датчик үндемей қалды",
+        "en": "The sensor went quiet"
+      },
+      "task": {
+        "ru": "С 3-й по 8-ю секунду датчик не пишет, а панель показывает старую температуру как текущую. Добавь в ответ возраст и признак устаревания.",
+        "kk": "3-тен 8-секундқа дейін датчик жазбайды, ал панель ескі температураны ағымдағы ретінде көрсетеді. Жауапқа жас пен ескіру белгісін қос.",
+        "en": "From second 3 to 8 the sensor does not write, and the dashboard shows the old temperature as current. Add age and a stale flag to the reply."
+      },
+      "scene": {
+        "kind": "http",
+        "gaps": [
+          [
+            3,
+            8
+          ]
+        ],
+        "requests": [
+          {
+            "t": 2.2,
+            "m": "GET",
+            "p": "/api/state"
+          },
+          {
+            "t": 4.6,
+            "m": "GET",
+            "p": "/api/state"
+          },
+          {
+            "t": 6.9,
+            "m": "GET",
+            "p": "/api/state"
+          }
+        ],
+        "fields": [
+          "temp",
+          "age",
+          "stale"
+        ],
+        "duration": 7.5
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "const int LAMP = 2;      // dashboard lamp\n\nint setpoint = 20;\nint lamp = 0;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  String s = \"{\\\"set\\\":\" + String(setpoint);\n  s += \",\\\"temp\\\":\" + String(temp, 1);\n  s += \",\\\"t\\\":\" + String(tempMs);\n  s += \",\\\"lamp\\\":\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  if (p == \"/api/state\") {\n    if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    Server.reply(200, state());\n  } else {\n    Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n}\n\nvoid loop() {\n  if (Sensor.ready()) {\n    temp = Sensor.value();\n    tempMs = Sensor.time();\n  }\n  if (Server.available()) {\n    handle();\n  }\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько секунд будет данным при запросе в 6,9 с?",
+          "kk": "6,9 с-тағы сұрауда деректерге неше секунд болады?",
+          "en": "How many seconds old will the data be at the 6.9 s request?"
+        },
+        "unit": "s",
+        "compare": "lastAge"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "staleShown",
+          "eq": true,
+          "fail": {
+            "ru": "Панель не узнала, что данные устарели.",
+            "kk": "Панель деректердің ескіргенін білмеді.",
+            "en": "The dashboard did not learn the data is stale."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "replyMatch",
+          "eq": true,
+          "fail": {
+            "ru": "Ответы расходятся с договором.",
+            "kk": "Жауаптар келісімнен ауытқиды.",
+            "en": "The replies diverge from the contract."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Последнее измерение — в 2,5 с; в 6,9 с ему 4,4 с.",
+          "kk": "Соңғы өлшеу — 2,5 с-та; 6,9 с-та оған 4,4 с.",
+          "en": "The last measurement was at 2.5 s; at 6.9 s it is 4.4 s old."
+        },
+        {
+          "ru": "age = (millis() − tempMs) / 1000.0; сравни с FRESH = 2.0.",
+          "kk": "age = (millis() − tempMs) / 1000.0; FRESH = 2.0-мен салыстыр.",
+          "en": "age = (millis() − tempMs) / 1000.0; compare with FRESH = 2.0."
+        },
+        {
+          "ru": "s += \",\\\"age\\\":\" + String(age, 1); и \"stale\":true/false",
+          "kk": "s += \",\\\"age\\\":\" + String(age, 1); және \"stale\":true/false",
+          "en": "s += \",\\\"age\\\":\" + String(age, 1); and \"stale\":true/false"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int LAMP = 2;      // dashboard lamp\nconst float FRESH = 2.0;  // readings are fresh for 2 s\n\nint setpoint = 20;\nint lamp = 0;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  float age = (millis() - tempMs) / 1000.0;\n  String s = \"{\\\"set\\\":\" + String(setpoint);\n  s += \",\\\"temp\\\":\" + String(temp, 1);\n  s += \",\\\"t\\\":\" + String(tempMs);\n  s += \",\\\"age\\\":\" + String(age, 1);\n  if (age > FRESH) {\n    s += \",\\\"stale\\\":true\";\n  } else {\n    s += \",\\\"stale\\\":false\";\n  }\n  s += \",\\\"lamp\\\":\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  if (p == \"/api/state\") {\n    if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    Server.reply(200, state());\n  } else {\n    Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n}\n\nvoid loop() {\n  if (Sensor.ready()) {\n    temp = Sensor.value();\n    tempMs = Sensor.time();\n  }\n  if (Server.available()) {\n    handle();\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int LAMP = 2;      // dashboard lamp\nconst float FRESH = 2.0;  // readings are fresh for 2 s\n\nint setpoint = 20;\nint lamp = 0;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  float age = (millis() - tempMs) / 1000.0;\n  String s = \"{\\\"set\\\":\" + String(setpoint);\n  s += \",\\\"temp\\\":\" + String(temp, 1);\n  s += \",\\\"t\\\":\" + String(tempMs);\n  s += \",\\\"age\\\":\" + String(age, 1);\n  if (age > FRESH) {\n    s += \",\\\"stale\\\":true\";\n  } else {\n    s += \",\\\"stale\\\":false\";\n  }\n  s += \",\\\"lamp\\\":\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  if (p == \"/api/state\") {\n    if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    Server.reply(200, state());\n  } else {\n    Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n}\n\nvoid loop() {\n  if (Sensor.ready()) {\n    temp = Sensor.value();\n    tempMs = Sensor.time();\n  }\n  if (Server.available()) {\n    handle();\n  }\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int LAMP = 2;      // dashboard lamp\n\nint setpoint = 20;\nint lamp = 0;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  String s = \"{\\\"set\\\":\" + String(setpoint);\n  s += \",\\\"temp\\\":\" + String(temp, 1);\n  s += \",\\\"t\\\":\" + String(tempMs);\n  s += \",\\\"lamp\\\":\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  if (p == \"/api/state\") {\n    if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    Server.reply(200, state());\n  } else {\n    Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n}\n\nvoid loop() {\n  if (Sensor.ready()) {\n    temp = Sensor.value();\n    tempMs = Sensor.time();\n  }\n  if (Server.available()) {\n    handle();\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int LAMP = 2;      // dashboard lamp\n\nint setpoint = 20;\nint lamp = 0;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  String s = \"{\\\"set\\\":\" + String(setpoint);\n  s += \",\\\"temp\\\":\" + String(temp, 1);\n  s += \",\\\"t\\\":\" + String(tempMs);\n  s += \",\\\"lamp\\\":\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  if (p == \"/api/state\") {\n    if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    Server.reply(200, state());\n  } else {\n    Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n}\n\nvoid loop() {\n  if (Sensor.ready()) {\n    temp = Sensor.value();\n    tempMs = Sensor.time();\n  }\n  if (Server.available()) {\n    handle();\n  }\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "В ответе нет возраста: старые данные выглядят свежими.",
+          "kk": "Жауапта жас жоқ: ескі деректер жаңа болып көрінеді.",
+          "en": "The reply has no age: old data looks fresh."
+        }
+      },
+      "skill": "data"
+    },
+    {
+      "id": "stale-at",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Последнее измерение в 2,5 с, срок 2 с. С какой секунды данные устаревшие?",
+        "kk": "Соңғы өлшеу 2,5 с-та, мерзім 2 с. Деректер қай секундтан бастап ескірген?",
+        "en": "The last measurement was at 2.5 s, the term is 2 s. From which second is the data stale?"
+      },
+      "answer": 4.5,
+      "tolerance": 0.01,
+      "unit": {
+        "ru": "с",
+        "kk": "с",
+        "en": "s"
+      },
+      "explanation": {
+        "ru": "2,5 + 2 = 4,5 с.",
+        "kk": "2,5 + 2 = 4,5 с.",
+        "en": "2.5 + 2 = 4.5 s."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "hide",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Данные устарели. Что лучше показать на панели?",
+        "kk": "Деректер ескірді. Панельде не көрсеткен жөн?",
+        "en": "The data is stale. What is best to show on the dashboard?"
+      },
+      "options": [
+        {
+          "ru": "Последнее значение с пометкой «устарело, 4 с»",
+          "kk": "«ескірді, 4 с» белгісімен соңғы мән",
+          "en": "The last value marked “stale, 4 s”"
+        },
+        {
+          "ru": "Последнее значение без пометки",
+          "kk": "Белгісіз соңғы мән",
+          "en": "The last value without a mark"
+        },
+        {
+          "ru": "Случайное число",
+          "kk": "Кездейсоқ сан",
+          "en": "A random number"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Честная панель не прячет значение, но говорит, насколько ему можно верить.",
+        "kk": "Адал панель мәнді жасырмайды, бірақ оған қаншалықты сенуге болатынын айтады.",
+        "en": "An honest dashboard does not hide the value but says how far it can be trusted."
+      },
+      "skill": "data"
+    }
+  ]
+}

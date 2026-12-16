@@ -1,0 +1,213 @@
+{
+  "id": "ard-lab-a04-02",
+  "track": "ard-lab-a04",
+  "unit": "ard-lab-a04-explore",
+  "minutes": 12,
+  "practiceMinutes": 15,
+  "skills": [
+    "microcontrollers",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Период выборки",
+    "kk": "Іріктеу периоды",
+    "en": "The sampling period"
+  },
+  "goal": {
+    "ru": "Брать отсчёт ровно раз в 20 мс без delay и подтвердить период измерением.",
+    "kk": "delay-сіз әр 20 мс сайын дәл бір есеп алу және периодты өлшеммен растау.",
+    "en": "Take a reading exactly every 20 ms without delay and confirm the period by measurement."
+  },
+  "summary": {
+    "ru": "Фильтр считает в отсчётах, а мир — в секундах. Окно из 8 отсчётов при периоде 20 мс — это 160 мс. Период задают через millis(): last += PERIOD держит шаг без накопления сдвига.",
+    "kk": "Сүзгі есептермен, ал әлем секундпен санайды. 20 мс периодта 8 есептік терезе — бұл 160 мс. Периодты millis() арқылы береді: last += PERIOD ығысу жинақталмайтын қадамды ұстайды.",
+    "en": "A filter counts in readings, the world in seconds. A window of 8 readings at a 20 ms period is 160 ms. The period is set with millis(): last += PERIOD keeps the step without accumulated drift."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "period",
+      "title": {
+        "ru": "50 отсчётов в секунду",
+        "kk": "Секундына 50 есеп",
+        "en": "50 readings a second"
+      },
+      "task": {
+        "ru": "Нужно 50 отсчётов в секунду. Перепиши скетч на millis(), чтобы период выборки был 20 ± 1 мс.",
+        "kk": "Секундына 50 есеп керек. Іріктеу периоды 20 ± 1 мс болатындай скетчті millis()-ке қайта жаз.",
+        "en": "Fifty readings a second are needed. Rewrite the sketch with millis() so the sampling period is 20 ± 1 ms."
+      },
+      "scene": {
+        "kind": "signal",
+        "duration": 5,
+        "level": 500,
+        "noise": 6
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int raw = analogRead(A0);\n  Serial.println(raw);\n  delay(100);\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Какой период у стартового скетча, мс?",
+          "kk": "Бастапқы скетчтің периоды қандай, мс?",
+          "en": "What period does the starting sketch have, ms?"
+        },
+        "unit": "ms",
+        "compare": "periodMs"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "periodMs",
+          "min": 19,
+          "max": 21,
+          "fail": {
+            "ru": "Период выборки не 20 мс.",
+            "kk": "Іріктеу периоды 20 мс емес.",
+            "en": "The sampling period is not 20 ms."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сейчас период около 100 мс — в 5 раз реже нужного.",
+          "kk": "Қазір период шамамен 100 мс — қажеттіден 5 есе сирек.",
+          "en": "Now the period is about 100 ms — five times too rare."
+        },
+        {
+          "ru": "Проверяй «пора ли»: if (millis() - last < PERIOD) return;",
+          "kk": "«Уақыты келді ме» тексер: if (millis() - last < PERIOD) return;",
+          "en": "Check “is it time”: if (millis() - last < PERIOD) return;"
+        },
+        {
+          "ru": "const int PERIOD = 20; unsigned long last = 0; … last += PERIOD;",
+          "kk": "const int PERIOD = 20; unsigned long last = 0; … last += PERIOD;",
+          "en": "const int PERIOD = 20; unsigned long last = 0; … last += PERIOD;"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int PERIOD = 20;  // ms between samples\nunsigned long last = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last += PERIOD;\n  int raw = analogRead(A0);\n  Serial.println(raw);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int PERIOD = 20;  // ms between samples\nunsigned long last = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last += PERIOD;\n  int raw = analogRead(A0);\n  Serial.println(raw);\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int raw = analogRead(A0);\n  Serial.println(raw);\n  delay(100);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int raw = analogRead(A0);\n  Serial.println(raw);\n  delay(100);\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "delay(100): 10 отсчётов в секунду вместо 50.",
+          "kk": "delay(100): секундына 50 орнына 10 есеп.",
+          "en": "delay(100): 10 readings a second instead of 50."
+        }
+      },
+      "skill": "microcontrollers",
+      "wrongs": [
+        {
+          "config": {
+            "program": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int raw = analogRead(A0);\n  Serial.println(raw);\n  delay(50);\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int raw = analogRead(A0);\n  Serial.println(raw);\n  delay(50);\n}\n"
+            }
+          ],
+          "why": {
+            "ru": "delay(50): 20 отсчётов в секунду.",
+            "kk": "delay(50): секундына 20 есеп.",
+            "en": "delay(50): 20 readings a second."
+          }
+        },
+        {
+          "config": {
+            "program": "const int PERIOD = 10;  // ms between samples\nunsigned long last = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last += PERIOD;\n  int raw = analogRead(A0);\n  Serial.println(raw);\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "const int PERIOD = 10;  // ms between samples\nunsigned long last = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last += PERIOD;\n  int raw = analogRead(A0);\n  Serial.println(raw);\n}\n"
+            }
+          ],
+          "why": {
+            "ru": "PERIOD = 10: 100 отсчётов в секунду — вдвое чаще нужного.",
+            "kk": "PERIOD = 10: секундына 100 есеп — қажеттіден екі есе жиі.",
+            "en": "PERIOD = 10: 100 readings a second — twice too often."
+          }
+        }
+      ]
+    },
+    {
+      "id": "window-ms",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Окно из 16 отсчётов при периоде 20 мс. Сколько миллисекунд оно охватывает?",
+        "kk": "20 мс периодта 16 есептік терезе. Ол неше миллисекундты қамтиды?",
+        "en": "A window of 16 readings at a 20 ms period. How many milliseconds does it span?"
+      },
+      "answer": 320,
+      "tolerance": 0,
+      "unit": {
+        "ru": "мс",
+        "kk": "мс",
+        "en": "ms"
+      },
+      "explanation": {
+        "ru": "16 · 20 = 320 мс. Фильтр «помнит» последние 0,32 с.",
+        "kk": "16 · 20 = 320 мс. Сүзгі соңғы 0,32 с-ты «есте сақтайды».",
+        "en": "16 · 20 = 320 ms. The filter “remembers” the last 0.32 s."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "rate",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему не брать отсчёты как можно чаще?",
+        "kk": "Неге есептерді мүмкіндігінше жиі алмау керек?",
+        "en": "Why not take readings as often as possible?"
+      },
+      "options": [
+        {
+          "ru": "Окно в отсчётах станет короче по времени, а печать и обработка займут всё время платы",
+          "kk": "Есептегі терезе уақыт бойынша қысқарады, ал басу мен өңдеу платаның бүкіл уақытын алады",
+          "en": "A window in readings gets shorter in time, and printing and processing take all the board’s time"
+        },
+        {
+          "ru": "АЦП сломается",
+          "kk": "АЦТ бұзылады",
+          "en": "The ADC breaks"
+        },
+        {
+          "ru": "Так делать запрещено",
+          "kk": "Солай істеуге тыйым салынған",
+          "en": "It is forbidden"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Период выбирают под скорость сигнала: уровень в баке меняется за доли секунды — 20 мс достаточно.",
+        "kk": "Периодты сигнал жылдамдығына қарай таңдайды: бактағы деңгей секунд үлесінде өзгереді — 20 мс жеткілікті.",
+        "en": "The period is chosen for the signal’s speed: a tank level changes over fractions of a second — 20 ms is enough."
+      },
+      "skill": "microcontrollers"
+    }
+  ]
+}

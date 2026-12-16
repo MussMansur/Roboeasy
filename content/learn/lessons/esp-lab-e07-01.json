@@ -1,0 +1,155 @@
+{
+  "id": "esp-lab-e07-01",
+  "track": "esp-lab-e07",
+  "unit": "esp-lab-e07-explore",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "microcontrollers",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Время одной итерации",
+    "kk": "Бір итерация уақыты",
+    "en": "The time of one iteration"
+  },
+  "goal": {
+    "ru": "Измерить наибольший промежуток между отсчётами, когда всё делается в loop().",
+    "kk": "Бәрі loop()-та жасалғанда есептер арасындағы ең үлкен аралықты өлшеу.",
+    "en": "Measure the longest gap between samples when everything happens in loop()."
+  },
+  "summary": {
+    "ru": "В loop() датчик, запись и экран идут друг за другом. Обычная итерация — 1 мс отсчёта и 10 мс delay(), но раз в 100 мс в неё попадает перерисовка на 35 мс. Промежуток между отсчётами в этот момент почти 50 мс, хотя «обычно» он 11 мс.",
+    "kk": "loop()-та датчик, жазу және экран бірінен соң бірі жүреді. Қалыпты итерация — 1 мс есеп және 10 мс delay(), бірақ 100 мс сайын оған 35 мс қайта сызу түседі. Осы сәтте есептер арасындағы аралық шамамен 50 мс, ал «әдетте» ол 11 мс.",
+    "en": "In loop() the sensor, the write and the screen run one after another. A normal iteration is 1 ms of sampling and 10 ms of delay(), but every 100 ms a 35 ms redraw lands in it. The gap between samples then is almost 50 ms, though “usually” it is 11 ms."
+  },
+  "steps": [
+    {
+      "id": "bench",
+      "type": "theory",
+      "title": {
+        "ru": "Регистратор",
+        "kk": "Тіркегіш",
+        "en": "The logger"
+      },
+      "body": {
+        "ru": "Регистратор на ESP32: задача отсчётов читает датчик каждые 10 мс и кладёт отсчёт в очередь; потребитель раз в 40 мс забирает отсчёты и пишет на SD-карту (1 мс на запись); экран раз в 100 мс перерисовывается 35 мс. SD и экран делят одну шину SPI. Учебный планировщик: одно ядро, такт 1 мс, работает готовая задача с наибольшим приоритетом, равные — по очереди, переключение бесплатно. Счёт ведётся на полуоткрытом отрезке [0; 1000) мс.",
+        "kk": "ESP32-дегі тіркегіш: есеп тапсырмасы датчикті 10 мс сайын оқып, есепті кезекке салады; тұтынушы 40 мс сайын есептерді алып, SD картаға жазады (жазуға 1 мс); экран 100 мс сайын 35 мс қайта сызылады. SD мен экран бір SPI шинасын бөліседі. Оқу жоспарлағышы: бір ядро, такт 1 мс, ең жоғары басымдықты дайын тапсырма жұмыс істейді, теңдері — кезекпен, ауысу тегін. Есеп [0; 1000) мс жартылай ашық кесіндісінде жүргізіледі.",
+        "en": "A logger on an ESP32: the sampling task reads the sensor every 10 ms and puts the sample into a queue; the consumer takes samples every 40 ms and writes them to an SD card (1 ms per write); the screen redraws every 100 ms for 35 ms. SD and screen share one SPI bus. The teaching scheduler: one core, a 1 ms tick, the ready task with the highest priority runs, equals take turns, switching is free. Counting is on the half-open interval [0; 1000) ms."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "iter",
+      "mode": "explore",
+      "title": {
+        "ru": "Самая длинная итерация",
+        "kk": "Ең ұзын итерация",
+        "en": "The longest iteration"
+      },
+      "task": {
+        "ru": "Запусти регистратор, где всё в loop(). Посмотри на дорожку и запиши наибольший промежуток между отсчётами.",
+        "kk": "Бәрі loop()-та тұрған тіркегішті іске қос. Жолға қарап, есептер арасындағы ең үлкен аралықты жаз.",
+        "en": "Run the logger with everything in loop(). Look at the lane and write down the longest gap between samples."
+      },
+      "scene": {
+        "kind": "rtos",
+        "arch": "loop"
+      },
+      "answers": [
+        {
+          "key": "gap",
+          "kind": "number",
+          "label": {
+            "ru": "Наибольший промежуток",
+            "kk": "Ең үлкен аралық",
+            "en": "Longest gap"
+          },
+          "unit": "ms"
+        }
+      ],
+      "predict": {
+        "label": {
+          "ru": "Наибольший промежуток между отсчётами, мс",
+          "kk": "Есептер арасындағы ең үлкен аралық, мс",
+          "en": "Longest gap between samples, ms"
+        },
+        "unit": "ms",
+        "compare": "maxGap"
+      },
+      "checks": [
+        {
+          "type": "answer",
+          "key": "gap",
+          "truth": "maxGap",
+          "tol": 1
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Найди место, где на дорожке длинная перерисовка.",
+          "kk": "Жолда ұзын қайта сызу тұрған жерді тап.",
+          "en": "Find where a long redraw sits on the lane."
+        },
+        {
+          "ru": "Отсчёт + экран + delay().",
+          "kk": "Есеп + экран + delay().",
+          "en": "Sample + screen + delay()."
+        },
+        {
+          "ru": "Около 47 мс.",
+          "kk": "Шамамен 47 мс.",
+          "en": "About 47 ms."
+        }
+      ],
+      "reference": {
+        "config": {},
+        "answers": {
+          "0:gap": 47
+        },
+        "history": [
+          {}
+        ]
+      },
+      "wrong": {
+        "config": {},
+        "answers": {
+          "0:gap": 11
+        },
+        "history": [
+          {}
+        ],
+        "why": {
+          "ru": "Это обычная итерация, не самая длинная.",
+          "kk": "Бұл қалыпты итерация, ең ұзыны емес.",
+          "en": "That is a normal iteration, not the longest."
+        }
+      },
+      "skill": "data"
+    },
+    {
+      "id": "normal",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Отсчёт 1 мс и delay(10). Сколько мс длится обычная итерация?",
+        "kk": "Есеп 1 мс және delay(10). Қалыпты итерация неше мс?",
+        "en": "A 1 ms sample and delay(10). How many ms is a normal iteration?"
+      },
+      "answer": 11,
+      "tolerance": 0,
+      "unit": {
+        "ru": "мс",
+        "kk": "мс",
+        "en": "ms"
+      },
+      "explanation": {
+        "ru": "1 + 10 = 11 мс — уже не 10.",
+        "kk": "1 + 10 = 11 мс — енді 10 емес.",
+        "en": "1 + 10 = 11 ms — already not 10."
+      },
+      "skill": "microcontrollers"
+    }
+  ]
+}

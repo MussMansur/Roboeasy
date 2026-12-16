@@ -1,0 +1,199 @@
+{
+  "id": "esp-lab-e10-02",
+  "track": "esp-lab-e10",
+  "unit": "esp-lab-e10-explore",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "microcontrollers",
+    "machine-learning"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Память выбранной платы",
+    "kk": "Таңдалған тақта жады",
+    "en": "The chosen board’s memory"
+  },
+  "goal": {
+    "ru": "Проверить, помещаются ли буферы модели в оперативную память платы.",
+    "kk": "Модель буферлері тақтаның жедел жадына сыятынын тексеру.",
+    "en": "Check whether the model’s buffers fit the board’s RAM."
+  },
+  "summary": {
+    "ru": "Веса можно хранить во флеше, но окно отсчётов, признаки и оценки классов живут в оперативной памяти. Окно 64 × 3 оси × 4 байта float — 768 байтов, признаки — 128, оценки — 16, плюс около 1300 байтов, которые уже занимает ядро Arduino. У Arduino Uno всего 2048 байтов ОЗУ — не помещается; у ESP32 их сотни килобайтов.",
+    "kk": "Салмақтарды флеште сақтауға болады, бірақ өлшемдер терезесі, белгілер мен класс бағалары жедел жадта тұрады. 64 × 3 ось × 4 байт float терезе — 768 байт, белгілер — 128, бағалар — 16, оған қоса Arduino ядросы алып тұрған шамамен 1300 байт. Arduino Uno-да барлығы 2048 байт ЖЖҚ — сыймайды; ESP32-де олар жүздеген килобайт.",
+    "en": "Weights can live in flash, but the sample window, the features and the class scores live in RAM. A window of 64 × 3 axes × 4-byte floats is 768 bytes, the features 128, the scores 16, plus about 1300 bytes already used by the Arduino core. An Arduino Uno has only 2048 bytes of RAM — it does not fit; an ESP32 has hundreds of kilobytes."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "board",
+      "title": {
+        "ru": "Не влезает",
+        "kk": "Сыймайды",
+        "en": "It does not fit"
+      },
+      "task": {
+        "ru": "Прошивка для Uno собирается, но плата перезагружается при первом решении. Выбери плату, в ОЗУ которой поместятся буферы.",
+        "kk": "Uno-ға арналған микробағдарлама жиналады, бірақ тақта бірінші шешімде қайта жүктеледі. ЖЖҚ-ына буферлер сыятын тақтаны таңда.",
+        "en": "The Uno firmware builds, but the board reboots at the first decision. Choose a board whose RAM fits the buffers."
+      },
+      "scene": {
+        "kind": "tinyml"
+      },
+      "controls": [
+        {
+          "key": "board",
+          "kind": "select",
+          "label": {
+            "ru": "Плата",
+            "kk": "Тақта",
+            "en": "Board"
+          },
+          "options": [
+            {
+              "value": "uno",
+              "label": {
+                "ru": "Arduino Uno (2 КБ ОЗУ)",
+                "kk": "Arduino Uno (2 КБ ЖЖҚ)",
+                "en": "Arduino Uno (2 kB RAM)"
+              }
+            },
+            {
+              "value": "esp32",
+              "label": {
+                "ru": "ESP32 (320 КБ ОЗУ)",
+                "kk": "ESP32 (320 КБ ЖЖҚ)",
+                "en": "ESP32 (320 kB RAM)"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "board": "uno"
+      },
+      "predict": {
+        "label": {
+          "ru": "Нужно ОЗУ, байтов",
+          "kk": "Қажетті ЖЖҚ, байт",
+          "en": "RAM needed, bytes"
+        },
+        "unit": "B",
+        "compare": "ramBytes"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "memFits",
+          "eq": true
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сложи окно, признаки, оценки и ядро.",
+          "kk": "Терезені, белгілерді, бағаларды және ядроны қос.",
+          "en": "Add the window, features, scores and core."
+        },
+        {
+          "ru": "2212 > 2048.",
+          "kk": "2212 > 2048.",
+          "en": "2212 > 2048."
+        },
+        {
+          "ru": "ESP32.",
+          "kk": "ESP32.",
+          "en": "ESP32."
+        }
+      ],
+      "reference": {
+        "config": {
+          "board": "esp32"
+        },
+        "answers": {},
+        "history": [
+          {
+            "board": "esp32"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "board": "uno"
+        },
+        "answers": {},
+        "history": [
+          {
+            "board": "uno"
+          }
+        ],
+        "why": {
+          "ru": "Не хватает ОЗУ.",
+          "kk": "ЖЖҚ жетпейді.",
+          "en": "Not enough RAM."
+        }
+      },
+      "skill": "microcontrollers"
+    },
+    {
+      "id": "win",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Окно 64 отсчёта × 3 оси, float по 4 байта. Сколько байтов?",
+        "kk": "64 өлшем × 3 ось терезе, әрқайсысы 4 байттан float. Неше байт?",
+        "en": "A window of 64 samples × 3 axes, 4-byte floats. How many bytes?"
+      },
+      "answer": 768,
+      "tolerance": 0,
+      "unit": {
+        "ru": "Б",
+        "kk": "Б",
+        "en": "B"
+      },
+      "explanation": {
+        "ru": "64 · 3 · 4 = 768 байтов.",
+        "kk": "64 · 3 · 4 = 768 байт.",
+        "en": "64 · 3 · 4 = 768 bytes."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "flash",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Где на ESP32 держать 128 весов, которые не меняются?",
+        "kk": "ESP32-де өзгермейтін 128 салмақты қайда ұстау керек?",
+        "en": "Where on the ESP32 to keep 128 weights that never change?"
+      },
+      "options": [
+        {
+          "ru": "В константном массиве во флеше (const)",
+          "kk": "Флештегі тұрақты массивте (const)",
+          "en": "In a constant array in flash (const)"
+        },
+        {
+          "ru": "В NVS и читать при каждом решении",
+          "kk": "NVS-те және әр шешімде оқу",
+          "en": "In NVS, read at every decision"
+        },
+        {
+          "ru": "В RTC-памяти",
+          "kk": "RTC жадында",
+          "en": "In RTC memory"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Константы не тратят ОЗУ.",
+        "kk": "Тұрақтылар ЖЖҚ жұмсамайды.",
+        "en": "Constants cost no RAM."
+      },
+      "skill": "microcontrollers"
+    }
+  ]
+}

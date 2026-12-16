@@ -1,0 +1,270 @@
+{
+  "id": "ai-lab-g08-11",
+  "track": "ai-lab-g08",
+  "unit": "ai-lab-g08-apply",
+  "minutes": 12,
+  "practiceMinutes": 16,
+  "skills": [
+    "vibe-coding"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Откат версии",
+    "kk": "Нұсқаны қайтару",
+    "en": "Rolling back a version"
+  },
+  "goal": {
+    "ru": "Воспроизвести ошибку «исправление подавляет и второе законное событие», найти момент расхождения, откатить версию и проверить на новом варианте.",
+    "kk": "«Түзету екінші заңды оқиғаны да басады» қатесін қайталау, ауытқу сәтін табу, нұсқаны қайтару және жаңа нұсқада тексеру.",
+    "en": "Reproduce the mistake “the fix suppresses the second legitimate event too”, find the divergence, roll back the version and check on a new variant."
+  },
+  "summary": {
+    "ru": "История: v1 считает всё (дребезг даёт лишнюю команду), v2 — окно от последнего засчитанного (верно), v3 — «улучшение» ИИ: окно от последнего любого события. На 0, 5, 130 v3 верна, но на 0, 20, 40, 300 подавленное 20 продлевает окно и законное 40 теряется. Правильное решение — откат к v2.",
+    "kk": "Тарих: v1 бәрін санайды (діріл артық команда береді), v2 — соңғы есептелгеннен терезе (дұрыс), v3 — ЖИ-дің «жақсартуы»: кез келген соңғы оқиғадан терезе. 0, 5, 130-да v3 дұрыс, бірақ 0, 20, 40, 300-де басылған 20 терезені ұзартады және заңды 40 жоғалады. Дұрыс шешім — v2-ге қайту.",
+    "en": "History: v1 counts everything (bounce gives an extra command), v2 — the window from the last counted (right), v3 — the AI “improvement”: the window from the last event of any kind. On 0, 5, 130 v3 is right, but on 0, 20, 40, 300 the suppressed 20 extends the window and the legitimate 40 is lost. The right move is rolling back to v2."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "rollback",
+      "mode": "experiment",
+      "title": {
+        "ru": "Пропавшая команда",
+        "kk": "Жоғалған команда",
+        "en": "The vanished command"
+      },
+      "task": {
+        "ru": "Текущая версия v3 проходит контрольный опыт 0, 5, 130. Запусти второй вариант, найди событие, на котором ответы расходятся, и выбери версию, которая проходит оба и скрытый набор.",
+        "kk": "Ағымдағы v3 нұсқасы 0, 5, 130 бақылау тәжірибесінен өтеді. Екінші нұсқаны іске қосып, жауаптар алшақтайтын оқиғаны тап және екеуінен де, жасырын жиыннан да өтетін нұсқаны таңда.",
+        "en": "The current version v3 passes the control experiment 0, 5, 130. Run the second variant, find the event where the answers diverge, and pick the version that passes both and the hidden suite."
+      },
+      "scene": {
+        "kind": "debug",
+        "mode": "versions"
+      },
+      "variants": [
+        {
+          "cases": [
+            [
+              [
+                0,
+                5,
+                130
+              ],
+              25
+            ]
+          ]
+        },
+        {
+          "cases": [
+            [
+              [
+                0,
+                20,
+                40,
+                300
+              ],
+              25
+            ]
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "0, 5, 130",
+          "kk": "0, 5, 130",
+          "en": "0, 5, 130"
+        },
+        {
+          "ru": "0, 20, 40, 300",
+          "kk": "0, 20, 40, 300",
+          "en": "0, 20, 40, 300"
+        }
+      ],
+      "controls": [
+        {
+          "key": "version",
+          "kind": "select",
+          "label": {
+            "ru": "Версия",
+            "kk": "Нұсқа",
+            "en": "Version"
+          },
+          "options": [
+            {
+              "value": "all",
+              "label": {
+                "ru": "v1: считать каждое событие",
+                "kk": "v1: әр оқиғаны санау",
+                "en": "v1: count every event"
+              }
+            },
+            {
+              "value": "ok",
+              "label": {
+                "ru": "v2: окно от последнего засчитанного",
+                "kk": "v2: соңғы есептелгеннен терезе",
+                "en": "v2: window from the last counted"
+              }
+            },
+            {
+              "value": "raw",
+              "label": {
+                "ru": "v3: окно от последнего события",
+                "kk": "v3: соңғы оқиғадан терезе",
+                "en": "v3: window from the last event"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "version": "raw"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько команд даст v3 на 0, 20, 40, 300?",
+          "kk": "v3 0, 20, 40, 300-да неше команда береді?",
+          "en": "How many commands will v3 give on 0, 20, 40, 300?"
+        },
+        "unit": "",
+        "compare": "count"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "visibleOk",
+          "eq": true,
+          "fail": {
+            "ru": "Версия ошибается на этом варианте.",
+            "kk": "Нұсқа бұл нұсқада қателеседі.",
+            "en": "The version is wrong on this variant."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "hiddenOk",
+          "eq": true
+        }
+      ],
+      "hints": [
+        {
+          "ru": "В v3 last = t стоит вне условия — для каждого события.",
+          "kk": "v3-те last = t шарттан тыс тұр — әр оқиға үшін.",
+          "en": "In v3 last = t is outside the condition — for every event."
+        },
+        {
+          "ru": "Подавленное 20 сдвигает окно до 45, и 40 теряется.",
+          "kk": "Басылған 20 терезені 45-ке дейін жылжытады және 40 жоғалады.",
+          "en": "The suppressed 20 shifts the window to 45 and 40 is lost."
+        },
+        {
+          "ru": "Откати к v2.",
+          "kk": "v2-ге қайт.",
+          "en": "Roll back to v2."
+        }
+      ],
+      "reference": {
+        "config": {
+          "version": "ok"
+        },
+        "answers": {},
+        "history": [
+          {
+            "version": "ok"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "version": "raw"
+        },
+        "answers": {},
+        "history": [
+          {
+            "version": "raw"
+          }
+        ],
+        "why": {
+          "ru": "v3 подавляет законное событие в 40 мс.",
+          "kk": "v3 40 мс-тағы заңды оқиғаны басады.",
+          "en": "v3 suppresses the legitimate event at 40 ms."
+        }
+      },
+      "skill": "vibe-coding",
+      "wrongs": [
+        {
+          "config": {
+            "version": "all"
+          },
+          "answers": {},
+          "history": [
+            {
+              "version": "all"
+            }
+          ],
+          "why": {
+            "ru": "v1 считает дребезг.",
+            "kk": "v1 дірілді санайды.",
+            "en": "v1 counts the bounce."
+          }
+        }
+      ]
+    },
+    {
+      "id": "rollback-when",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Когда откат лучше новой правки?",
+        "kk": "Қашан қайтару жаңа түзетуден жақсы?",
+        "en": "When is a rollback better than a new fix?"
+      },
+      "options": [
+        {
+          "ru": "Когда прошлая версия проходит все тесты, а новая сломала поведение",
+          "kk": "Өткен нұсқа барлық тесттен өтсе, ал жаңасы мінезді бұзса",
+          "en": "When the previous version passes all tests and the new one broke behaviour"
+        },
+        {
+          "ru": "Никогда",
+          "kk": "Ешқашан",
+          "en": "Never"
+        },
+        {
+          "ru": "Всегда",
+          "kk": "Әрқашан",
+          "en": "Always"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Откат возвращает проверенное состояние; новую правку делают потом, с тестом.",
+        "kk": "Қайтару тексерілген күйді қайтарады; жаңа түзетуді кейін, тестпен жасайды.",
+        "en": "A rollback returns a checked state; the new fix comes later, with a test."
+      },
+      "skill": "vibe-coding"
+    },
+    {
+      "id": "v3",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "v3, окно 25, события 0, 20, 40, 60, 300. Сколько команд насчитает v3 (правило даёт 3)?",
+        "kk": "v3, терезе 25, оқиғалар 0, 20, 40, 60, 300. v3 неше команда санайды (ереже 3 береді)?",
+        "en": "v3, window 25, events 0, 20, 40, 60, 300. How many commands will v3 give (the rule gives 3)?"
+      },
+      "answer": 2,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "v3: 0 засчитано, 20, 40, 60 подавлены цепочкой (каждое ближе 25 к предыдущему), 300 засчитано — 2.",
+        "kk": "v3: 0 есептелді, 20, 40, 60 тізбекпен басылды (әрқайсысы алдыңғысына 25-тен жақын), 300 есептелді — 2.",
+        "en": "v3: 0 counts, 20, 40, 60 are suppressed in a chain (each within 25 of the previous), 300 counts — 2."
+      },
+      "skill": "data"
+    }
+  ]
+}

@@ -1,0 +1,227 @@
+{
+  "id": "ard-lab-a04-11",
+  "track": "ard-lab-a04",
+  "unit": "ard-lab-a04-apply",
+  "minutes": 12,
+  "practiceMinutes": 15,
+  "skills": [
+    "conditions",
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Обрыв измерения",
+    "kk": "Өлшеу үзілуі",
+    "en": "A broken measurement"
+  },
+  "goal": {
+    "ru": "При обрыве провода (код 1023) печатать ERR и не трогать индикатор.",
+    "kk": "Сым үзілгенде (1023 коды) ERR басу және индикаторға тимеу.",
+    "en": "On a broken wire (code 1023) print ERR and leave the indicator alone."
+  },
+  "summary": {
+    "ru": "Оборванный датчик выдаёт 1023 — фильтр честно усредняет «полный бак» и включает тревогу. Невозможное значение нужно ловить до фильтра и сообщать об ошибке.",
+    "kk": "Үзілген датчик 1023 береді — сүзгі «толы бакты» адал орташалап, дабылды қосады. Мүмкін емес мәнді сүзгіге дейін ұстап, қате туралы хабарлау керек.",
+    "en": "A broken sensor gives 1023 — the filter honestly averages a “full tank” and raises the alarm. An impossible value must be caught before the filter and reported as an error."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "gap",
+      "title": {
+        "ru": "Отошёл разъём",
+        "kk": "Ажыратқыш шығып кетті",
+        "en": "A loose connector"
+      },
+      "task": {
+        "ru": "С 1,5 по 2,5 с разъём датчика отходит. Добавь проверку: при 1023 печатай ERR и пропускай фильтр. Проверь на втором баке.",
+        "kk": "1,5-тен 2,5 с-қа дейін датчик ажыратқышы шығып кетеді. Тексеріс қос: 1023 кезінде ERR бас және сүзгіні өткізіп жібер. Екінші бакта тексер.",
+        "en": "From 1.5 to 2.5 s the sensor connector comes loose. Add a check: at 1023 print ERR and skip the filter. Check on the second tank."
+      },
+      "scene": {
+        "kind": "signal",
+        "duration": 5,
+        "noise": 5,
+        "thr": 550
+      },
+      "variants": [
+        {
+          "level": 420,
+          "steps": [
+            [
+              3.5,
+              700
+            ]
+          ],
+          "gap": [
+            1.5,
+            2.5
+          ]
+        },
+        {
+          "level": 380,
+          "steps": [
+            [
+              1,
+              640
+            ],
+            [
+              2.2,
+              380
+            ]
+          ],
+          "gap": [
+            3,
+            3.8
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Бак 1",
+          "kk": "1-бак",
+          "en": "Tank 1"
+        },
+        {
+          "ru": "Бак 2",
+          "kk": "2-бак",
+          "en": "Tank 2"
+        }
+      ],
+      "program": {
+        "lang": "arduino",
+        "start": "const int N = 4;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 550;        // LED on above this level\nconst int OFF = 550;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nint med3(int x, int y, int z) {\n  int lo = min(x, y);\n  int hi = max(x, y);\n  return max(lo, min(hi, z));\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  int m = med3(a, b, raw);\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = (idx + 1) % N;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько ложных переключений вызовет обрыв?",
+          "kk": "Үзілу неше жалған ауысу тудырады?",
+          "en": "How many false switches will the break cause?"
+        },
+        "unit": "",
+        "compare": "falseToggles"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "gapMissed",
+          "eq": 0,
+          "fail": {
+            "ru": "Во время обрыва печатаются числа вместо ERR.",
+            "kk": "Үзілу кезінде ERR орнына сандар басылады.",
+            "en": "Numbers are printed instead of ERR during the break."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "falseErr",
+          "eq": 0
+        },
+        {
+          "type": "metric",
+          "metric": "falseToggles",
+          "eq": 0
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Во время обрыва синяя линия уходит к 1023 и включает тревогу.",
+          "kk": "Үзілу кезінде көк сызық 1023-ке кетіп, дабылды қосады.",
+          "en": "During the break the blue line goes to 1023 and raises the alarm."
+        },
+        {
+          "ru": "Проверку надо ставить сразу после analogRead, до медианы и среднего.",
+          "kk": "Тексерісті analogRead-тен кейін бірден, медиана мен орташаға дейін қою керек.",
+          "en": "Put the check right after analogRead, before the median and the average."
+        },
+        {
+          "ru": "if (raw >= 1023) { Serial.println(\"ERR\"); return; }",
+          "kk": "if (raw >= 1023) { Serial.println(\"ERR\"); return; }",
+          "en": "if (raw >= 1023) { Serial.println(\"ERR\"); return; }"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int N = 4;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 550;        // LED on above this level\nconst int OFF = 550;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nint med3(int x, int y, int z) {\n  int lo = min(x, y);\n  int hi = max(x, y);\n  return max(lo, min(hi, z));\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  if (raw >= 1023) {\n    Serial.println(\"ERR\");\n    return;\n  }\n  int m = med3(a, b, raw);\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = (idx + 1) % N;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int N = 4;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 550;        // LED on above this level\nconst int OFF = 550;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nint med3(int x, int y, int z) {\n  int lo = min(x, y);\n  int hi = max(x, y);\n  return max(lo, min(hi, z));\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  if (raw >= 1023) {\n    Serial.println(\"ERR\");\n    return;\n  }\n  int m = med3(a, b, raw);\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = (idx + 1) % N;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int N = 4;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 550;        // LED on above this level\nconst int OFF = 550;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nint med3(int x, int y, int z) {\n  int lo = min(x, y);\n  int hi = max(x, y);\n  return max(lo, min(hi, z));\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  int m = med3(a, b, raw);\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = (idx + 1) % N;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int N = 4;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 550;        // LED on above this level\nconst int OFF = 550;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nint med3(int x, int y, int z) {\n  int lo = min(x, y);\n  int hi = max(x, y);\n  return max(lo, min(hi, z));\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  int m = med3(a, b, raw);\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = (idx + 1) % N;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Обрыв принят за полный бак: ложная тревога.",
+          "kk": "Үзілу толы бак деп қабылданды: жалған дабыл.",
+          "en": "The break was taken for a full tank: a false alarm."
+        }
+      },
+      "skill": "conditions"
+    },
+    {
+      "id": "where",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему проверку обрыва ставят до фильтра, а не после?",
+        "kk": "Неге үзілу тексерісін сүзгіден кейін емес, алдын қояды?",
+        "en": "Why is the break check placed before the filter, not after?"
+      },
+      "options": [
+        {
+          "ru": "Фильтр смешает 1023 с нормальными отсчётами, и обрыв станет похож на рост уровня",
+          "kk": "Сүзгі 1023-ті қалыпты есептермен араластырады да, үзілу деңгей өсуіне ұқсайды",
+          "en": "The filter mixes 1023 with normal readings and the break looks like a rising level"
+        },
+        {
+          "ru": "Так короче код",
+          "kk": "Солай код қысқа",
+          "en": "The code is shorter"
+        },
+        {
+          "ru": "После фильтра 1023 не бывает",
+          "kk": "Сүзгіден кейін 1023 болмайды",
+          "en": "There is no 1023 after the filter"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "После среднего значение 700 может быть и настоящим, и «половиной обрыва» — различить уже нельзя.",
+        "kk": "Орташадан кейін 700 мәні нағыз да, «үзілудің жартысы» да болуы мүмкін — ажырату мүмкін емес.",
+        "en": "After averaging, 700 might be real or “half a break” — they can no longer be told apart."
+      },
+      "skill": "conditions"
+    },
+    {
+      "id": "err-lines",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Обрыв длится 1 с, период 20 мс. Сколько строк ERR напечатает правильный скетч?",
+        "kk": "Үзілу 1 с созылады, период 20 мс. Дұрыс скетч неше ERR жолын басады?",
+        "en": "The break lasts 1 s, the period is 20 ms. How many ERR lines will a correct sketch print?"
+      },
+      "answer": 50,
+      "tolerance": 1,
+      "explanation": {
+        "ru": "1000 / 20 = 50 строк.",
+        "kk": "1000 / 20 = 50 жол.",
+        "en": "1000 / 20 = 50 lines."
+      },
+      "skill": "data"
+    }
+  ]
+}

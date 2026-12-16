@@ -1,0 +1,196 @@
+{
+  "id": "ard-lab-a06-02",
+  "track": "ard-lab-a06",
+  "unit": "ard-lab-a06-explore",
+  "minutes": 10,
+  "practiceMinutes": 15,
+  "skills": [
+    "electricity"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Холостой ход",
+    "kk": "Бос жүріс",
+    "en": "No-load running"
+  },
+  "goal": {
+    "ru": "Подобрать ШИМ, при котором мотор без нагрузки крутится 60 об/мин.",
+    "kk": "Жүктемесіз мотор 60 айн/мин айналатын ШИМ-ді таңдау.",
+    "en": "Choose the PWM at which the motor turns at 60 rpm without a load."
+  },
+  "summary": {
+    "ru": "Скорость не пропорциональна ШИМ: часть напряжения уходит на преодоление трения. Половина ШИМ (128) даёт не 60, а около 50 об/мин. Нужную точку находят по графику или опытом.",
+    "kk": "Жылдамдық ШИМ-ге пропорционал емес: кернеудің бір бөлігі үйкелісті жеңуге кетеді. ШИМ-нің жартысы (128) 60 емес, шамамен 50 айн/мин береді. Керек нүктені график немесе тәжірибе арқылы табады.",
+    "en": "The speed is not proportional to PWM: part of the voltage goes to overcoming friction. Half the PWM (128) gives not 60 but about 50 rpm. The needed point is found from a graph or by experiment."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "idle",
+      "title": {
+        "ru": "Половина скорости",
+        "kk": "Жылдамдықтың жартысы",
+        "en": "Half the speed"
+      },
+      "task": {
+        "ru": "Без нагрузки. Подбери ШИМ, при котором мотор крутится 60 ± 3 об/мин.",
+        "kk": "Жүктемесіз. Мотор 60 ± 3 айн/мин айналатын ШИМ-ді таңда.",
+        "en": "No load. Choose the PWM at which the motor turns at 60 ± 3 rpm."
+      },
+      "scene": {
+        "kind": "winch",
+        "bench": true,
+        "duration": 2,
+        "set": {
+          "z1": 12,
+          "z2": 12,
+          "eta": 1
+        }
+      },
+      "controls": [
+        {
+          "key": "pwm",
+          "kind": "range",
+          "label": {
+            "ru": "ШИМ",
+            "kk": "ШИМ",
+            "en": "PWM"
+          },
+          "min": 0,
+          "max": 255,
+          "step": 1,
+          "unit": ""
+        }
+      ],
+      "start": {
+        "pwm": 128
+      },
+      "predict": {
+        "label": {
+          "ru": "Какая скорость при ШИМ 128?",
+          "kk": "ШИМ 128-де жылдамдық қандай?",
+          "en": "What speed at PWM 128?"
+        },
+        "unit": "rpm",
+        "compare": "motorRpm"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "motorRpm",
+          "min": 57,
+          "max": 63,
+          "fail": {
+            "ru": "Скорость не 60 ± 3 об/мин.",
+            "kk": "Жылдамдық 60 ± 3 айн/мин емес.",
+            "en": "The speed is not 60 ± 3 rpm."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "ШИМ 128 даёт около 50 об/мин.",
+          "kk": "ШИМ 128 шамамен 50 айн/мин береді.",
+          "en": "PWM 128 gives about 50 rpm."
+        },
+        {
+          "ru": "Добавь ШИМ на трение.",
+          "kk": "Үйкеліске ШИМ қос.",
+          "en": "Add PWM for friction."
+        },
+        {
+          "ru": "ШИМ около 147.",
+          "kk": "ШИМ шамамен 147.",
+          "en": "PWM about 147."
+        }
+      ],
+      "reference": {
+        "config": {
+          "pwm": 147
+        },
+        "answers": {},
+        "history": [
+          {
+            "pwm": 147
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "pwm": 128
+        },
+        "answers": {},
+        "history": [
+          {
+            "pwm": 128
+          }
+        ],
+        "why": {
+          "ru": "Половина ШИМ — не половина скорости.",
+          "kk": "ШИМ-нің жартысы — жылдамдықтың жартысы емес.",
+          "en": "Half the PWM is not half the speed."
+        }
+      },
+      "skill": "electricity"
+    },
+    {
+      "id": "volts",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Питание 12 В, ШИМ 147 из 255. Какое среднее напряжение на моторе?",
+        "kk": "Қоректену 12 В, ШИМ 255-тен 147. Мотордағы орташа кернеу қандай?",
+        "en": "A 12 V supply, PWM 147 of 255. What is the average motor voltage?"
+      },
+      "answer": 6.92,
+      "tolerance": 0.05,
+      "unit": {
+        "ru": "В",
+        "kk": "В",
+        "en": "V"
+      },
+      "explanation": {
+        "ru": "12 · 147 / 255 ≈ 6,92 В.",
+        "kk": "12 · 147 / 255 ≈ 6,92 В.",
+        "en": "12 · 147 / 255 ≈ 6.92 V."
+      },
+      "skill": "electricity"
+    },
+    {
+      "id": "nonlin",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему ШИМ 128 не даёт половину скорости?",
+        "kk": "Неге ШИМ 128 жылдамдықтың жартысын бермейді?",
+        "en": "Why does PWM 128 not give half the speed?"
+      },
+      "options": [
+        {
+          "ru": "Часть напряжения уходит на преодоление трения",
+          "kk": "Кернеудің бір бөлігі үйкелісті жеңуге кетеді",
+          "en": "Part of the voltage goes to overcoming friction"
+        },
+        {
+          "ru": "ШИМ работает только на 255",
+          "kk": "ШИМ тек 255-те жұмыс істейді",
+          "en": "PWM works only at 255"
+        },
+        {
+          "ru": "Мотор сломан",
+          "kk": "Мотор бұзылған",
+          "en": "The motor is broken"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Линия скорости начинается не из нуля ШИМ.",
+        "kk": "Жылдамдық сызығы ШИМ нөлінен басталмайды.",
+        "en": "The speed line does not start at zero PWM."
+      },
+      "skill": "electricity"
+    }
+  ]
+}

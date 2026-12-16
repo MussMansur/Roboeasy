@@ -1,0 +1,273 @@
+{
+  "id": "ai-lab-g03-04",
+  "track": "ai-lab-g03",
+  "unit": "ai-lab-g03-explore",
+  "minutes": 12,
+  "practiceMinutes": 15,
+  "skills": [
+    "data",
+    "machine-learning"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Прямая и наклон",
+    "kk": "Түзу және көлбеулік",
+    "en": "A line and its slope"
+  },
+  "goal": {
+    "ru": "Подобрать вручную наклон прямой d = k·v через начало координат так, чтобы средняя ошибка на обучении была не больше 0,39 м.",
+    "kk": "Координата басы арқылы өтетін d = k·v түзуінің көлбеулігін оқытудағы орташа қате 0,39 м-ден аспайтындай қолмен таңдау.",
+    "en": "Pick by hand the slope of the line d = k·v through the origin so the mean training error is at most 0.39 m."
+  },
+  "summary": {
+    "ru": "Наклон k — на сколько метров длиннее путь при скорости больше на 1 м/с. Единица k: м / (м/с) = секунды. Лучший k ≈ 0,93 с; меньше и больше — ошибка растёт.",
+    "kk": "k көлбеулігі — жылдамдық 1 м/с-қа көп болғанда жол неше метрге ұзарады. k бірлігі: м / (м/с) = секунд. Ең жақсы k ≈ 0,93 с; одан аз да, көп те — қате өседі.",
+    "en": "The slope k is how many metres longer the distance is at 1 m/s more speed. The unit of k: m / (m/s) = seconds. The best k ≈ 0.93 s; smaller or larger — the error grows."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "slope",
+      "title": {
+        "ru": "Крутизна прямой",
+        "kk": "Түзудің еңістігі",
+        "en": "The steepness of the line"
+      },
+      "task": {
+        "ru": "Двигай наклон k, пока средняя ошибка на обучении не станет ≤ 0,39 м. Запиши, в каких единицах k.",
+        "kk": "Оқытудағы орташа қате ≤ 0,39 м болғанша k көлбеулігін жылжыт. k қандай бірлікте екенін жаз.",
+        "en": "Move the slope k until the mean training error is ≤ 0.39 m. Write down the unit of k."
+      },
+      "scene": {
+        "kind": "brake",
+        "set": "base",
+        "residuals": true,
+        "model": "line0"
+      },
+      "controls": [
+        {
+          "key": "k",
+          "kind": "range",
+          "label": {
+            "ru": "Наклон k",
+            "kk": "Көлбеулік k",
+            "en": "Slope k"
+          },
+          "min": 0,
+          "max": 2,
+          "step": 0.05,
+          "unit": "s"
+        }
+      ],
+      "start": {
+        "k": 0.5
+      },
+      "answers": [
+        {
+          "key": "unit",
+          "kind": "choice",
+          "label": {
+            "ru": "Единица наклона k",
+            "kk": "k көлбеулігінің бірлігі",
+            "en": "Unit of the slope k"
+          },
+          "options": [
+            {
+              "value": "s",
+              "label": {
+                "ru": "секунды: м / (м/с)",
+                "kk": "секунд: м / (м/с)",
+                "en": "seconds: m / (m/s)"
+              }
+            },
+            {
+              "value": "m",
+              "label": {
+                "ru": "метры",
+                "kk": "метрлер",
+                "en": "metres"
+              }
+            },
+            {
+              "value": "ms",
+              "label": {
+                "ru": "м/с",
+                "kk": "м/с",
+                "en": "m/s"
+              }
+            }
+          ]
+        }
+      ],
+      "predict": {
+        "label": {
+          "ru": "Какая средняя ошибка на обучении при k = 0,5, м?",
+          "kk": "k = 0,5 кезінде оқытудағы орташа қате қандай, м?",
+          "en": "What is the mean training error at k = 0.5, m?"
+        },
+        "unit": "m",
+        "compare": "trainMae"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "trainMae",
+          "max": 0.39,
+          "fail": {
+            "ru": "Прямая проходит далеко от точек.",
+            "kk": "Түзу нүктелерден алыс өтеді.",
+            "en": "The line passes far from the points."
+          }
+        },
+        {
+          "type": "answer",
+          "key": "unit",
+          "truth": "unitK"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Красные отрезки — ошибки каждой точки. Они почти все вверх — прямая слишком пологая.",
+          "kk": "Қызыл кесінділер — әр нүктенің қатесі. Олардың барлығы дерлік жоғары — түзу тым жатық.",
+          "en": "Red segments are each point’s error. Nearly all point up — the line is too flat."
+        },
+        {
+          "ru": "Увеличивай k шагами по 0,05 и следи за ошибкой: она падает, потом снова растёт.",
+          "kk": "k-ны 0,05 қадаммен арттыр және қатені бақыла: ол түседі, сосын қайта өседі.",
+          "en": "Increase k in 0.05 steps and watch the error: it falls, then rises again."
+        },
+        {
+          "ru": "k ≈ 0,9–0,95. Единица: метры на (метры в секунду) — секунды.",
+          "kk": "k ≈ 0,9–0,95. Бірлігі: метр бөлу (метр секундына) — секунд.",
+          "en": "k ≈ 0.9–0.95. Unit: metres per (metres per second) — seconds."
+        }
+      ],
+      "reference": {
+        "config": {
+          "k": 0.95
+        },
+        "answers": {
+          "0:unit": "s"
+        },
+        "history": [
+          {
+            "k": 0.95
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "k": 1.2
+        },
+        "answers": {
+          "0:unit": "s"
+        },
+        "history": [
+          {
+            "k": 1.2
+          }
+        ],
+        "why": {
+          "ru": "k = 1,2 слишком крутая: ошибка снова выросла.",
+          "kk": "k = 1,2 тым тік: қате қайта өсті.",
+          "en": "k = 1.2 is too steep: the error grew again."
+        }
+      },
+      "skill": "machine-learning",
+      "alt": [
+        {
+          "config": {
+            "k": 0.9
+          },
+          "answers": {
+            "0:unit": "s"
+          },
+          "history": [
+            {
+              "k": 0.9
+            }
+          ]
+        }
+      ],
+      "wrongs": [
+        {
+          "config": {
+            "k": 0.95
+          },
+          "answers": {
+            "0:unit": "ms"
+          },
+          "history": [
+            {
+              "k": 0.95
+            }
+          ],
+          "why": {
+            "ru": "k делит метры на м/с — получаются секунды.",
+            "kk": "k метрді м/с-қа бөледі — секунд шығады.",
+            "en": "k divides metres by m/s — that gives seconds."
+          }
+        }
+      ]
+    },
+    {
+      "id": "slope-q",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Прямая d = 0,9·v. Какой путь она предскажет при 3 м/с, м?",
+        "kk": "d = 0,9·v түзуі. Ол 3 м/с кезінде қандай жолды болжайды, м?",
+        "en": "The line d = 0.9·v. What distance will it forecast at 3 m/s, m?"
+      },
+      "answer": 2.7,
+      "tolerance": 0.01,
+      "unit": {
+        "ru": "м",
+        "kk": "м",
+        "en": "m"
+      },
+      "explanation": {
+        "ru": "0,9 с × 3 м/с = 2,7 м. На стенде настоящий путь 2,85 м — прямая слегка занижает.",
+        "kk": "0,9 с × 3 м/с = 2,7 м. Стендте нағыз жол 2,85 м — түзу сәл төмендетеді.",
+        "en": "0.9 s × 3 m/s = 2.7 m. On the bench the real distance is 2.85 m — the line undershoots a little."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "k-meaning",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Что значит наклон k = 0,9 с в этой задаче?",
+        "kk": "Бұл есепте k = 0,9 с көлбеулігі нені білдіреді?",
+        "en": "What does the slope k = 0.9 s mean in this task?"
+      },
+      "options": [
+        {
+          "ru": "Каждый лишний 1 м/с добавляет около 0,9 м пути",
+          "kk": "Әр артық 1 м/с жолға шамамен 0,9 м қосады",
+          "en": "Each extra 1 m/s adds about 0.9 m of distance"
+        },
+        {
+          "ru": "Тележка останавливается за 0,9 с",
+          "kk": "Арба 0,9 с ішінде тоқтайды",
+          "en": "The cart stops within 0.9 s"
+        },
+        {
+          "ru": "Путь при нулевой скорости 0,9 м",
+          "kk": "Нөлдік жылдамдықтағы жол 0,9 м",
+          "en": "The distance at zero speed is 0.9 m"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Наклон — это «прирост пути на единицу скорости». Время остановки здесь другое: 0,2 + v / 2 с.",
+        "kk": "Көлбеулік — «жылдамдық бірлігіне жол өсімі». Мұнда тоқтау уақыты басқа: 0,2 + v / 2 с.",
+        "en": "The slope is “distance gained per unit of speed”. The stopping time here is different: 0.2 + v / 2 s."
+      },
+      "skill": "data"
+    }
+  ]
+}

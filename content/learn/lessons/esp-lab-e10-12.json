@@ -1,0 +1,514 @@
+{
+  "id": "esp-lab-e10-12",
+  "track": "esp-lab-e10",
+  "unit": "esp-lab-e10-apply",
+  "minutes": 15,
+  "practiceMinutes": 35,
+  "skills": [
+    "machine-learning",
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Проект «Монитор состояния привода»",
+    "kk": "«Жетек күйінің мониторы» жобасы",
+    "en": "Project “A drive condition monitor”"
+  },
+  "goal": {
+    "ru": "Сравнить два формата модели на одной и той же выборке, отметить ошибки и расход памяти и собрать монитор, который работает на двух приводах.",
+    "kk": "Модельдің екі форматын бір іріктемеде салыстыру, қателер мен жад шығынын белгілеу және екі жетекте жұмыс істейтін монитор жинау.",
+    "en": "Compare two model formats on the same samples, mark errors and memory use, and build a monitor that works on two drives."
+  },
+  "summary": {
+    "ru": "Проект собирает модуль: окна, нормализация из обучения, int8 с правильным масштабом, полный счёт памяти, решение каждые 160 мс и правило неизвестного режима. Контрольный опыт: 128 весов во float32 и int8 занимают 512 и 128 байтов; масштаб, буферы и код считают отдельно; решения сравнивают у границы классов. Защита — числами.",
+    "kk": "Жоба модульді жинайды: терезелер, оқытудан алынған нормалау, дұрыс масштабты int8, жадтың толық есебі, әр 160 мс сайын шешім және белгісіз режим ережесі. Бақылау тәжірибесі: float32 және int8-дегі 128 салмақ 512 және 128 байт алады; масштаб, буферлер мен кодты бөлек есептейді; шешімдерді кластар шекарасында салыстырады. Қорғау — сандармен.",
+    "en": "The project brings the module together: windows, training normalisation, int8 with the right scale, a full memory count, a decision every 160 ms and the unknown-mode rule. The control experiment: 128 weights in float32 and int8 take 512 and 128 bytes; the scale, buffers and code are counted separately; decisions are compared near the class boundary. The defence is numbers."
+  },
+  "steps": [
+    {
+      "id": "brief",
+      "type": "theory",
+      "title": {
+        "ru": "Задача",
+        "kk": "Тапсырма",
+        "en": "The task"
+      },
+      "body": {
+        "ru": "Акселерометр на корпусе привода пишет вибрацию 100 раз в секунду. Окно из 64 отсчётов делится на 8 частей, в каждой — среднее, сумма отклонений, размах и число пересечений среднего: 32 признака. Линейный классификатор (softmax-регрессия, 32 × 4 = 128 весов и 4 смещения) обучается на компьютере — здесь прямо в браузере — и различает 4 режима: покой, норма, дисбаланс и износ подшипника. Время на ESP32 — оценка по учебным тактам; время в браузере измеряется, но это время браузера, а не платы.\n\n**Контрольный опыт:** 128 весов во float32 занимают 512 байтов, в int8 — 128. Масштаб, смещения, нормализацию, буферы и код посчитай отдельно. Сравни решения float32 и int8 на одних и тех же окнах — особенно у границы классов (раздел «трудные примеры»).",
+        "kk": "Жетек корпусындағы акселерометр дірілді секундына 100 рет жазады. 64 өлшемнен тұратын терезе 8 бөлікке бөлінеді, әрқайсысында — орташа, ауытқулар қосындысы, құлаш және орташаны қиып өту саны: 32 белгі. Сызықтық жіктеуіш (softmax-регрессия, 32 × 4 = 128 салмақ және 4 ығысу) компьютерде — мұнда тікелей браузерде — оқытылады және 4 режимді ажыратады: тыныштық, қалыпты, теңгерімсіздік және мойынтірек тозуы. ESP32-дегі уақыт — оқу тактілері бойынша баға; браузердегі уақыт өлшенеді, бірақ бұл тақтаның емес, браузердің уақыты.\n\n**Бақылау тәжірибесі:** float32-дегі 128 салмақ 512 байт алады, int8-де — 128. Масштабты, ығысуларды, нормалауды, буферлер мен кодты бөлек есепте. float32 және int8 шешімдерін бірдей терезелерде салыстыр — әсіресе кластар шекарасында («қиын мысалдар» бөлімі).",
+        "en": "An accelerometer on the drive housing records vibration 100 times a second. A window of 64 samples splits into 8 parts, each giving the mean, the sum of deviations, the peak-to-peak and the number of mean crossings: 32 features. A linear classifier (softmax regression, 32 × 4 = 128 weights and 4 biases) is trained on the computer — here right in the browser — and tells 4 modes apart: idle, normal, imbalance and bearing wear. Time on the ESP32 is an estimate from teaching cycle counts; the browser time is measured, but it is the browser’s time, not the board’s.\n\n**Control experiment:** 128 weights take 512 bytes in float32 and 128 in int8. Count the scale, biases, normalisation, buffers and code separately. Compare float32 and int8 decisions on the same windows — especially near the class boundary (the “hard examples” panel)."
+      }
+    },
+    {
+      "id": "ratio",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Во сколько раз int8 меньше float32 по весам?",
+        "kk": "Салмақтар бойынша int8 float32-ден неше есе кіші?",
+        "en": "How many times smaller are int8 weights than float32?"
+      },
+      "answer": 4,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "4 байта против 1.",
+        "kk": "4 байтқа қарсы 1.",
+        "en": "4 bytes versus 1."
+      },
+      "skill": "data"
+    },
+    {
+      "type": "lab",
+      "id": "project",
+      "mode": "project",
+      "title": {
+        "ru": "Монитор состояния привода",
+        "kk": "Жетек күйінің мониторы",
+        "en": "A drive condition monitor"
+      },
+      "task": {
+        "ru": "Собери монитор, который на обоих приводах даёт точность не ниже 90 %, ловит заклинивание, совпадает с float32 у границы классов и решает за 300 мс. Запиши, сколько байтов занимают веса во float32 и в int8.",
+        "kk": "Екі жетекте де дәлдігі 90 %-дан төмен емес, кептелуді ұстайтын, кластар шекарасында float32-мен сәйкес келетін және 300 мс-та шешетін монитор жина. float32 және int8-дегі салмақтар неше байт алатынын жаз.",
+        "en": "Build a monitor that on both drives gives at least 90 % accuracy, catches jams, matches float32 near the class boundary and decides within 300 ms. Record how many bytes the weights take in float32 and in int8."
+      },
+      "scene": {
+        "kind": "tinyml",
+        "unknown": true,
+        "unknownRule": "range"
+      },
+      "variants": [
+        {},
+        {
+          "seed": 11,
+          "noise": 0.15
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Привод 1",
+          "kk": "1-жетек",
+          "en": "Drive 1"
+        },
+        {
+          "ru": "Привод 2, шумнее",
+          "kk": "2-жетек, шулырақ",
+          "en": "Drive 2, noisier"
+        }
+      ],
+      "controls": [
+        {
+          "key": "format",
+          "kind": "select",
+          "label": {
+            "ru": "Формат весов",
+            "kk": "Салмақтар форматы",
+            "en": "Weight format"
+          },
+          "options": [
+            {
+              "value": "float32",
+              "label": {
+                "ru": "float32",
+                "kk": "float32",
+                "en": "float32"
+              }
+            },
+            {
+              "value": "int8",
+              "label": {
+                "ru": "int8 + масштаб",
+                "kk": "int8 + масштаб",
+                "en": "int8 + scale"
+              }
+            }
+          ],
+          "unit": ""
+        },
+        {
+          "key": "scale",
+          "kind": "select",
+          "label": {
+            "ru": "Масштаб int8",
+            "kk": "int8 масштабы",
+            "en": "int8 scale"
+          },
+          "options": [
+            {
+              "value": "small",
+              "label": {
+                "ru": "max|w| / 508 (слишком мелкий)",
+                "kk": "max|w| / 508 (тым ұсақ)",
+                "en": "max|w| / 508 (too fine)"
+              }
+            },
+            {
+              "value": "auto",
+              "label": {
+                "ru": "max|w| / 127",
+                "kk": "max|w| / 127",
+                "en": "max|w| / 127"
+              }
+            },
+            {
+              "value": "large",
+              "label": {
+                "ru": "8 · max|w| / 127 (слишком крупный)",
+                "kk": "8 · max|w| / 127 (тым ірі)",
+                "en": "8 · max|w| / 127 (too coarse)"
+              }
+            }
+          ],
+          "unit": ""
+        },
+        {
+          "key": "normRun",
+          "kind": "select",
+          "label": {
+            "ru": "Нормализация на устройстве",
+            "kk": "Құрылғыдағы нормалау",
+            "en": "Normalisation on the device"
+          },
+          "options": [
+            {
+              "value": "none",
+              "label": {
+                "ru": "нет",
+                "kk": "жоқ",
+                "en": "none"
+              }
+            },
+            {
+              "value": "window",
+              "label": {
+                "ru": "по своему окну",
+                "kk": "өз терезесі бойынша",
+                "en": "by its own window"
+              }
+            },
+            {
+              "value": "train",
+              "label": {
+                "ru": "средние и σ из обучения",
+                "kk": "оқытудан алынған орташа және σ",
+                "en": "means and σ from training"
+              }
+            }
+          ],
+          "unit": ""
+        },
+        {
+          "key": "hop",
+          "kind": "select",
+          "label": {
+            "ru": "Решение каждые … отсчётов",
+            "kk": "Әр … өлшемде шешім",
+            "en": "A decision every … samples"
+          },
+          "options": [
+            {
+              "value": 64,
+              "label": {
+                "ru": "64 (0,64 с)",
+                "kk": "64 (0,64 с)",
+                "en": "64 (0.64 s)"
+              }
+            },
+            {
+              "value": 32,
+              "label": {
+                "ru": "32 (0,32 с)",
+                "kk": "32 (0,32 с)",
+                "en": "32 (0.32 s)"
+              }
+            },
+            {
+              "value": 16,
+              "label": {
+                "ru": "16 (0,16 с)",
+                "kk": "16 (0,16 с)",
+                "en": "16 (0.16 s)"
+              }
+            }
+          ],
+          "unit": ""
+        },
+        {
+          "key": "memCalc",
+          "kind": "select",
+          "label": {
+            "ru": "Что входит в оценку памяти",
+            "kk": "Жад бағасына не кіреді",
+            "en": "What the memory estimate includes"
+          },
+          "options": [
+            {
+              "value": "weights",
+              "label": {
+                "ru": "только веса",
+                "kk": "тек салмақтар",
+                "en": "weights only"
+              }
+            },
+            {
+              "value": "model",
+              "label": {
+                "ru": "веса, масштаб, смещения",
+                "kk": "салмақтар, масштаб, ығысулар",
+                "en": "weights, scale, biases"
+              }
+            },
+            {
+              "value": "all",
+              "label": {
+                "ru": "модель, нормализация, буферы и код",
+                "kk": "модель, нормалау, буферлер және код",
+                "en": "model, normalisation, buffers and code"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "format": "float32",
+        "scale": "small",
+        "normRun": "window",
+        "hop": 64,
+        "memCalc": "weights"
+      },
+      "answers": [
+        {
+          "key": "f32",
+          "kind": "number",
+          "label": {
+            "ru": "Веса float32, байтов",
+            "kk": "float32 салмақтары, байт",
+            "en": "float32 weights, bytes"
+          },
+          "unit": "B"
+        },
+        {
+          "key": "i8",
+          "kind": "number",
+          "label": {
+            "ru": "Веса int8, байтов",
+            "kk": "int8 салмақтары, байт",
+            "en": "int8 weights, bytes"
+          },
+          "unit": "B"
+        }
+      ],
+      "predict": {
+        "label": {
+          "ru": "Точность, %",
+          "kk": "Дәлдік, %",
+          "en": "Accuracy, %"
+        },
+        "unit": "pct",
+        "compare": "testAcc"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "isInt8",
+          "eq": true,
+          "fail": {
+            "ru": "Монитор должен работать на int8 — сравни его с float32.",
+            "kk": "Монитор int8-де жұмыс істеуі керек — оны float32-мен салыстыр.",
+            "en": "The monitor must run int8 — compare it with float32."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "testAcc",
+          "min": 90
+        },
+        {
+          "type": "metric",
+          "metric": "agreePct",
+          "min": 99
+        },
+        {
+          "type": "metric",
+          "metric": "nearFlips",
+          "eq": 0
+        },
+        {
+          "type": "metric",
+          "metric": "saturated",
+          "eq": 0
+        },
+        {
+          "type": "metric",
+          "metric": "unknownCaught",
+          "min": 90
+        },
+        {
+          "type": "metric",
+          "metric": "falseUnknown",
+          "max": 5
+        },
+        {
+          "type": "metric",
+          "metric": "decisionMs",
+          "max": 300
+        },
+        {
+          "type": "metric",
+          "metric": "memErrPct",
+          "max": 5
+        },
+        {
+          "type": "answer",
+          "key": "f32",
+          "truth": "floatBytes",
+          "tol": 0
+        },
+        {
+          "type": "answer",
+          "key": "i8",
+          "truth": "int8Bytes",
+          "tol": 0
+        },
+        {
+          "type": "explain",
+          "minWords": 25
+        }
+      ],
+      "explain": {
+        "prompt": {
+          "ru": "Защита: точность и совпадение float32 с int8 на обоих приводах, полный расход памяти по частям, задержка решения и какой параметр исправил ошибку.",
+          "kk": "Қорғау: екі жетектегі дәлдік және float32-нің int8-мен сәйкестігі, бөліктер бойынша жадтың толық шығыны, шешім кідірісі және қатені қай параметр түзеткені.",
+          "en": "Defence: accuracy and float32-vs-int8 agreement on both drives, the full memory use by part, the decision delay and which parameter fixed the mistake."
+        },
+        "rubric": [
+          {
+            "ru": "Названы точность и совпадение форматов",
+            "kk": "Дәлдік пен форматтар сәйкестігі аталды",
+            "en": "Accuracy and format agreement are named"
+          },
+          {
+            "ru": "Память разложена по частям",
+            "kk": "Жад бөліктерге бөлінді",
+            "en": "Memory is broken down by part"
+          },
+          {
+            "ru": "Названа задержка решения",
+            "kk": "Шешім кідірісі аталды",
+            "en": "The decision delay is named"
+          },
+          {
+            "ru": "Объяснена роль нормализации из обучения",
+            "kk": "Оқытудан алынған нормалау рөлі түсіндірілді",
+            "en": "The role of the training normalisation is explained"
+          }
+        ]
+      },
+      "hints": [
+        {
+          "ru": "Нормализация — средние и σ из обучения.",
+          "kk": "Нормалау — оқытудан алынған орташа және σ.",
+          "en": "Normalisation: the training means and σ."
+        },
+        {
+          "ru": "int8 с масштабом max|w| / 127.",
+          "kk": "max|w| / 127 масштабты int8.",
+          "en": "int8 with a scale of max|w| / 127."
+        },
+        {
+          "ru": "Сдвиг 16 и полный счёт памяти.",
+          "kk": "16 жылжу және жадтың толық есебі.",
+          "en": "A hop of 16 and the full memory count."
+        }
+      ],
+      "reference": {
+        "config": {
+          "format": "int8",
+          "scale": "auto",
+          "normRun": "train",
+          "hop": 16,
+          "memCalc": "all"
+        },
+        "answers": {
+          "0:f32": 512,
+          "1:f32": 512,
+          "0:i8": 128,
+          "1:i8": 128
+        },
+        "history": [
+          {
+            "format": "int8",
+            "scale": "auto",
+            "normRun": "train",
+            "hop": 16,
+            "memCalc": "all"
+          }
+        ],
+        "explain": "На первом приводе точность 98,3 процента, на втором 91,7, решения int8 совпадают с float32 во всех окнах, включая трудные у границы. Веса занимают 128 байтов вместо 512, плюс 4 байта масштаба, 16 смещений, 256 нормализации, 912 буферов и около 7 килобайтов кода. Решение каждые 160 мс. Ошибку исправила нормализация средними и сигмами из обучения."
+      },
+      "wrong": {
+        "config": {
+          "format": "int8",
+          "scale": "auto",
+          "normRun": "window",
+          "hop": 16,
+          "memCalc": "all"
+        },
+        "answers": {
+          "0:f32": 512,
+          "1:f32": 512,
+          "0:i8": 128,
+          "1:i8": 128
+        },
+        "history": [
+          {
+            "format": "int8",
+            "scale": "auto",
+            "normRun": "window",
+            "hop": 16,
+            "memCalc": "all"
+          }
+        ],
+        "explain": "Каждое окно нормализуется само по себе, это удобнее и не требует хранить средние и сигмы, поэтому модель работает так же, как при обучении, и памяти нужно меньше.",
+        "why": {
+          "ru": "Нормализация при исполнении отличается от обучения.",
+          "kk": "Орындау кезіндегі нормалау оқытудан өзгеше.",
+          "en": "The runtime normalisation differs from training."
+        }
+      },
+      "skill": "machine-learning",
+      "wrongs": [
+        {
+          "config": {
+            "format": "int8",
+            "scale": "small",
+            "normRun": "train",
+            "hop": 16,
+            "memCalc": "all"
+          },
+          "answers": {
+            "0:f32": 512,
+            "1:f32": 512,
+            "0:i8": 128,
+            "1:i8": 128
+          },
+          "history": [
+            {
+              "format": "int8",
+              "scale": "small",
+              "normRun": "train",
+              "hop": 16,
+              "memCalc": "all"
+            }
+          ],
+          "explain": "Мелкий масштаб даёт больше точности, а веса, упёршиеся в 127, всё равно большие, поэтому решения не меняются и модель работает.",
+          "why": {
+            "ru": "Насыщение весов.",
+            "kk": "Салмақтардың қанықтыруы.",
+            "en": "Saturated weights."
+          }
+        }
+      ]
+    }
+  ]
+}

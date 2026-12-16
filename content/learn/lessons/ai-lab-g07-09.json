@@ -1,0 +1,213 @@
+{
+  "id": "ai-lab-g07-09",
+  "track": "ai-lab-g07",
+  "unit": "ai-lab-g07-apply",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "vibe-coding",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Единицы на шкале",
+    "kk": "Шкаладағы бірліктер",
+    "en": "Units on the scale"
+  },
+  "goal": {
+    "ru": "Показать 1200 мм/с как 1,2 м/с и отметить разрыв в данных — контрольный опыт модуля.",
+    "kk": "1200 мм/с-ты 1,2 м/с ретінде көрсету және деректердегі үзілісті белгілеу — модульдің бақылау тәжірибесі.",
+    "en": "Show 1200 mm/s as 1.2 m/s and mark a break in the data — the module’s control experiment."
+  },
+  "summary": {
+    "ru": "Подпись «м/с» обещает читателю единицу. Если значения остались в мм/с, на шкале 1200 «м/с» — в тысячу раз больше правды. Время тоже переводят: мс → с. Пропуск больше 250 мс при шаге 100 мс — разрыв; линия через него рисует данные, которых не было.",
+    "kk": "«м/с» жазуы оқырманға бірлікті уәде етеді. Мәндер мм/с-та қалса, шкалада 1200 «м/с» — шындықтан мың есе көп. Уақытты да аударады: мс → с. 100 мс қадамында 250 мс-тан көп өткізу — үзіліс; ол арқылы сызылған сызық болмаған деректерді салады.",
+    "en": "The “m/s” label promises the reader a unit. If the values stayed in mm/s, the scale shows 1200 “m/s” — a thousand times the truth. Time is converted too: ms → s. A skip over 250 ms at a 100 ms step is a break; a line across it draws data that never existed."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "units",
+      "title": {
+        "ru": "1200 мм/с на шкале",
+        "kk": "Шкаладағы 1200 мм/с",
+        "en": "1200 mm/s on the scale"
+      },
+      "task": {
+        "ru": "В журнале есть 1200 мм/с и пропуск после 1,2 с. Сделай, чтобы точка показала 1,2 м/с, а пропуск был отмечен разрывом.",
+        "kk": "Журналда 1200 мм/с және 1,2 с-тан кейін өткізу бар. Нүкте 1,2 м/с көрсететіндей, ал өткізу үзіліспен белгіленетіндей жаса.",
+        "en": "The log has 1200 mm/s and a skip after 1.2 s. Make the point show 1.2 m/s and the skip be marked as a break."
+      },
+      "scene": {
+        "kind": "dash",
+        "log": {
+          "n": 30,
+          "gapAfter": [
+            12
+          ]
+        }
+      },
+      "program": {
+        "lang": "python",
+        "start": "from panel import events, chart, ui\n\nui.button(\"pause\", \"Pause\", \"Space\")\nui.button(\"resume\", \"Resume\", \"Enter\")\nchart.units(\"s\", \"m/s\")\npaused = False\nqueue = []\nlast_t = None\ntotal = 0\nn = 0\n\ndef add(r):\n    global last_t, total, n\n    last_t = r[\"t_ms\"]\n    chart.add(r[\"t_ms\"], r[\"speed_mm_s\"])\n    total += r[\"speed_mm_s\"]\n    n += 1\n\nwhile True:\n    e = events.wait()\n    kind = e[\"type\"]\n    if kind == \"end\":\n        break\n    if kind == \"pause\":\n        paused = True\n    elif kind == \"resume\":\n        paused = False\n        for r in queue:\n            add(r)\n        queue = []\n    if kind == \"select\":\n        chart.select(e[\"index\"])\n    if kind == \"row\":\n        if e[\"speed_mm_s\"] == None:\n            continue\n        if paused:\n            queue.append(e)\n            continue\n        add(e)\n\nif n == 0:\n    ui.message(\"No data\")\nelse:\n    ui.value(\"Average: \" + str(round(total / n, 2)))\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Какое значение покажет точка 1200 мм/с без перевода?",
+          "kk": "Аударусыз 1200 мм/с нүктесі қандай мән көрсетеді?",
+          "en": "What value will the 1200 mm/s point show without conversion?"
+        },
+        "unit": "",
+        "compare": "y1200"
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "y1200",
+          "truth": "y1200",
+          "tol": 0.001,
+          "fail": {
+            "ru": "1200 мм/с показаны не как 1,2 м/с.",
+            "kk": "1200 мм/с 1,2 м/с ретінде көрсетілмеген.",
+            "en": "1200 mm/s is not shown as 1.2 m/s."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "unitOk",
+          "eq": true
+        },
+        {
+          "type": "match",
+          "metric": "gapsMarked",
+          "truth": "gaps"
+        },
+        {
+          "type": "metric",
+          "metric": "wrongGaps",
+          "eq": 0
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Подпись «m/s» есть, а значения — в мм/с.",
+          "kk": "«m/s» жазуы бар, ал мәндер — мм/с-та.",
+          "en": "The “m/s” label is there, but the values are in mm/s."
+        },
+        {
+          "ru": "Раздели скорость на 1000, время — тоже на 1000.",
+          "kk": "Жылдамдықты 1000-ға, уақытты да 1000-ға бөл.",
+          "en": "Divide the speed by 1000 and the time by 1000 too."
+        },
+        {
+          "ru": "Перед chart.add: if last_t != None and r[\"t_ms\"] - last_t > 250: chart.gap()",
+          "kk": "chart.add алдында: if last_t != None and r[\"t_ms\"] - last_t > 250: chart.gap()",
+          "en": "Before chart.add: if last_t != None and r[\"t_ms\"] - last_t > 250: chart.gap()"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from panel import events, chart, ui\n\nui.button(\"pause\", \"Pause\", \"Space\")\nui.button(\"resume\", \"Resume\", \"Enter\")\nchart.units(\"s\", \"m/s\")\npaused = False\nqueue = []\nlast_t = None\ntotal = 0\nn = 0\n\ndef add(r):\n    global last_t, total, n\n    if last_t != None and r[\"t_ms\"] - last_t > 250:\n        chart.gap()\n    last_t = r[\"t_ms\"]\n    chart.add(r[\"t_ms\"] / 1000, r[\"speed_mm_s\"] / 1000)\n    total += r[\"speed_mm_s\"] / 1000\n    n += 1\n\nwhile True:\n    e = events.wait()\n    kind = e[\"type\"]\n    if kind == \"end\":\n        break\n    if kind == \"pause\":\n        paused = True\n    elif kind == \"resume\":\n        paused = False\n        for r in queue:\n            add(r)\n        queue = []\n    if kind == \"select\":\n        chart.select(e[\"index\"])\n    if kind == \"row\":\n        if e[\"speed_mm_s\"] == None:\n            continue\n        if paused:\n            queue.append(e)\n            continue\n        add(e)\n\nif n == 0:\n    ui.message(\"No data\")\nelse:\n    ui.value(\"Average: \" + str(round(total / n, 2)))\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from panel import events, chart, ui\n\nui.button(\"pause\", \"Pause\", \"Space\")\nui.button(\"resume\", \"Resume\", \"Enter\")\nchart.units(\"s\", \"m/s\")\npaused = False\nqueue = []\nlast_t = None\ntotal = 0\nn = 0\n\ndef add(r):\n    global last_t, total, n\n    if last_t != None and r[\"t_ms\"] - last_t > 250:\n        chart.gap()\n    last_t = r[\"t_ms\"]\n    chart.add(r[\"t_ms\"] / 1000, r[\"speed_mm_s\"] / 1000)\n    total += r[\"speed_mm_s\"] / 1000\n    n += 1\n\nwhile True:\n    e = events.wait()\n    kind = e[\"type\"]\n    if kind == \"end\":\n        break\n    if kind == \"pause\":\n        paused = True\n    elif kind == \"resume\":\n        paused = False\n        for r in queue:\n            add(r)\n        queue = []\n    if kind == \"select\":\n        chart.select(e[\"index\"])\n    if kind == \"row\":\n        if e[\"speed_mm_s\"] == None:\n            continue\n        if paused:\n            queue.append(e)\n            continue\n        add(e)\n\nif n == 0:\n    ui.message(\"No data\")\nelse:\n    ui.value(\"Average: \" + str(round(total / n, 2)))\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from panel import events, chart, ui\n\nui.button(\"pause\", \"Pause\", \"Space\")\nui.button(\"resume\", \"Resume\", \"Enter\")\nchart.units(\"s\", \"m/s\")\npaused = False\nqueue = []\nlast_t = None\ntotal = 0\nn = 0\n\ndef add(r):\n    global last_t, total, n\n    last_t = r[\"t_ms\"]\n    chart.add(r[\"t_ms\"], r[\"speed_mm_s\"])\n    total += r[\"speed_mm_s\"]\n    n += 1\n\nwhile True:\n    e = events.wait()\n    kind = e[\"type\"]\n    if kind == \"end\":\n        break\n    if kind == \"pause\":\n        paused = True\n    elif kind == \"resume\":\n        paused = False\n        for r in queue:\n            add(r)\n        queue = []\n    if kind == \"select\":\n        chart.select(e[\"index\"])\n    if kind == \"row\":\n        if e[\"speed_mm_s\"] == None:\n            continue\n        if paused:\n            queue.append(e)\n            continue\n        add(e)\n\nif n == 0:\n    ui.message(\"No data\")\nelse:\n    ui.value(\"Average: \" + str(round(total / n, 2)))\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from panel import events, chart, ui\n\nui.button(\"pause\", \"Pause\", \"Space\")\nui.button(\"resume\", \"Resume\", \"Enter\")\nchart.units(\"s\", \"m/s\")\npaused = False\nqueue = []\nlast_t = None\ntotal = 0\nn = 0\n\ndef add(r):\n    global last_t, total, n\n    last_t = r[\"t_ms\"]\n    chart.add(r[\"t_ms\"], r[\"speed_mm_s\"])\n    total += r[\"speed_mm_s\"]\n    n += 1\n\nwhile True:\n    e = events.wait()\n    kind = e[\"type\"]\n    if kind == \"end\":\n        break\n    if kind == \"pause\":\n        paused = True\n    elif kind == \"resume\":\n        paused = False\n        for r in queue:\n            add(r)\n        queue = []\n    if kind == \"select\":\n        chart.select(e[\"index\"])\n    if kind == \"row\":\n        if e[\"speed_mm_s\"] == None:\n            continue\n        if paused:\n            queue.append(e)\n            continue\n        add(e)\n\nif n == 0:\n    ui.message(\"No data\")\nelse:\n    ui.value(\"Average: \" + str(round(total / n, 2)))\n"
+          }
+        ],
+        "why": {
+          "ru": "Нет перевода и разрыва.",
+          "kk": "Аудару мен үзіліс жоқ.",
+          "en": "No conversion and no break."
+        }
+      },
+      "skill": "data",
+      "wrongs": [
+        {
+          "config": {
+            "program": "from panel import events, chart, ui\n\nui.button(\"pause\", \"Pause\", \"Space\")\nui.button(\"resume\", \"Resume\", \"Enter\")\nchart.units(\"s\", \"m/s\")\npaused = False\nqueue = []\nlast_t = None\ntotal = 0\nn = 0\n\ndef add(r):\n    global last_t, total, n\n    last_t = r[\"t_ms\"]\n    chart.add(r[\"t_ms\"] / 1000, r[\"speed_mm_s\"] / 1000)\n    total += r[\"speed_mm_s\"] / 1000\n    n += 1\n\nwhile True:\n    e = events.wait()\n    kind = e[\"type\"]\n    if kind == \"end\":\n        break\n    if kind == \"pause\":\n        paused = True\n    elif kind == \"resume\":\n        paused = False\n        for r in queue:\n            add(r)\n        queue = []\n    if kind == \"select\":\n        chart.select(e[\"index\"])\n    if kind == \"row\":\n        if e[\"speed_mm_s\"] == None:\n            continue\n        if paused:\n            queue.append(e)\n            continue\n        add(e)\n\nif n == 0:\n    ui.message(\"No data\")\nelse:\n    ui.value(\"Average: \" + str(round(total / n, 2)))\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "from panel import events, chart, ui\n\nui.button(\"pause\", \"Pause\", \"Space\")\nui.button(\"resume\", \"Resume\", \"Enter\")\nchart.units(\"s\", \"m/s\")\npaused = False\nqueue = []\nlast_t = None\ntotal = 0\nn = 0\n\ndef add(r):\n    global last_t, total, n\n    last_t = r[\"t_ms\"]\n    chart.add(r[\"t_ms\"] / 1000, r[\"speed_mm_s\"] / 1000)\n    total += r[\"speed_mm_s\"] / 1000\n    n += 1\n\nwhile True:\n    e = events.wait()\n    kind = e[\"type\"]\n    if kind == \"end\":\n        break\n    if kind == \"pause\":\n        paused = True\n    elif kind == \"resume\":\n        paused = False\n        for r in queue:\n            add(r)\n        queue = []\n    if kind == \"select\":\n        chart.select(e[\"index\"])\n    if kind == \"row\":\n        if e[\"speed_mm_s\"] == None:\n            continue\n        if paused:\n            queue.append(e)\n            continue\n        add(e)\n\nif n == 0:\n    ui.message(\"No data\")\nelse:\n    ui.value(\"Average: \" + str(round(total / n, 2)))\n"
+            }
+          ],
+          "why": {
+            "ru": "Разрыв соединён линией.",
+            "kk": "Үзіліс сызықпен қосылған.",
+            "en": "The break is joined by a line."
+          }
+        },
+        {
+          "config": {
+            "program": "from panel import events, chart, ui\n\nui.button(\"pause\", \"Pause\", \"Space\")\nui.button(\"resume\", \"Resume\", \"Enter\")\nchart.units(\"s\", \"m/s\")\npaused = False\nqueue = []\nlast_t = None\ntotal = 0\nn = 0\n\ndef add(r):\n    global last_t, total, n\n    if last_t != None and r[\"t_ms\"] - last_t > 250:\n        chart.gap()\n    last_t = r[\"t_ms\"]\n    chart.add(r[\"t_ms\"], r[\"speed_mm_s\"])\n    total += r[\"speed_mm_s\"]\n    n += 1\n\nwhile True:\n    e = events.wait()\n    kind = e[\"type\"]\n    if kind == \"end\":\n        break\n    if kind == \"pause\":\n        paused = True\n    elif kind == \"resume\":\n        paused = False\n        for r in queue:\n            add(r)\n        queue = []\n    if kind == \"select\":\n        chart.select(e[\"index\"])\n    if kind == \"row\":\n        if e[\"speed_mm_s\"] == None:\n            continue\n        if paused:\n            queue.append(e)\n            continue\n        add(e)\n\nif n == 0:\n    ui.message(\"No data\")\nelse:\n    ui.value(\"Average: \" + str(round(total / n, 2)))\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "from panel import events, chart, ui\n\nui.button(\"pause\", \"Pause\", \"Space\")\nui.button(\"resume\", \"Resume\", \"Enter\")\nchart.units(\"s\", \"m/s\")\npaused = False\nqueue = []\nlast_t = None\ntotal = 0\nn = 0\n\ndef add(r):\n    global last_t, total, n\n    if last_t != None and r[\"t_ms\"] - last_t > 250:\n        chart.gap()\n    last_t = r[\"t_ms\"]\n    chart.add(r[\"t_ms\"], r[\"speed_mm_s\"])\n    total += r[\"speed_mm_s\"]\n    n += 1\n\nwhile True:\n    e = events.wait()\n    kind = e[\"type\"]\n    if kind == \"end\":\n        break\n    if kind == \"pause\":\n        paused = True\n    elif kind == \"resume\":\n        paused = False\n        for r in queue:\n            add(r)\n        queue = []\n    if kind == \"select\":\n        chart.select(e[\"index\"])\n    if kind == \"row\":\n        if e[\"speed_mm_s\"] == None:\n            continue\n        if paused:\n            queue.append(e)\n            continue\n        add(e)\n\nif n == 0:\n    ui.message(\"No data\")\nelse:\n    ui.value(\"Average: \" + str(round(total / n, 2)))\n"
+            }
+          ],
+          "why": {
+            "ru": "Значения в мм/с под подписью м/с.",
+            "kk": "м/с жазуымен мм/с-тағы мәндер.",
+            "en": "Values in mm/s under an m/s label."
+          }
+        }
+      ]
+    },
+    {
+      "id": "conv",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Сколько м/с в 350 мм/с?",
+        "kk": "350 мм/с-та неше м/с?",
+        "en": "How many m/s is 350 mm/s?"
+      },
+      "answer": 0.35,
+      "tolerance": 0.001,
+      "unit": {
+        "ru": "м/с",
+        "kk": "м/с",
+        "en": "m/s"
+      },
+      "explanation": {
+        "ru": "350 / 1000 = 0,35.",
+        "kk": "350 / 1000 = 0,35.",
+        "en": "350 / 1000 = 0.35."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "gap-n",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Шаг 100 мм, порог разрыва 250 мс. Отсчёты в 1200 и 2000 мс. Сколько строк пропущено между ними?",
+        "kk": "Қадам 100 мс, үзіліс шегі 250 мс. Есептер 1200 және 2000 мс-та. Олардың арасында неше жол өткізілді?",
+        "en": "Step 100 ms, break threshold 250 ms. Samples at 1200 and 2000 ms. How many rows are missing between them?"
+      },
+      "answer": 7,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "(2000 − 1200) / 100 − 1 = 7.",
+        "kk": "(2000 − 1200) / 100 − 1 = 7.",
+        "en": "(2000 − 1200) / 100 − 1 = 7."
+      },
+      "skill": "data"
+    }
+  ]
+}

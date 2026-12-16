@@ -1,0 +1,199 @@
+{
+  "id": "esp-lab-e08-09",
+  "track": "esp-lab-e08",
+  "unit": "esp-lab-e08-apply",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "microcontrollers",
+    "electricity"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Цена подключения",
+    "kk": "Қосылу бағасы",
+    "en": "The cost of connecting"
+  },
+  "goal": {
+    "ru": "Сравнить подключение к Wi-Fi с отправкой ESP-NOW без подключения.",
+    "kk": "Wi-Fi-ға қосылуды қосылусыз ESP-NOW жіберумен салыстыру.",
+    "en": "Compare connecting to Wi-Fi with sending over ESP-NOW without a connection."
+  },
+  "summary": {
+    "ru": "Из 258 мА·с цикла 180 уходят на подключение к Wi-Fi: найти сеть, договориться о ключах, получить адрес. Сама передача — 12 мА·с. ESP-NOW шлёт кадр на известный адрес приёмника без подключения — 2,4 мА·с. Когда данных мало, дороже всего не передать, а подключиться.",
+    "kk": "Циклдің 258 мА·с-нің 180-і Wi-Fi-ға қосылуға кетеді: желіні табу, кілттер туралы келісу, мекенжай алу. Жіберудің өзі — 12 мА·с. ESP-NOW қабылдағыштың белгілі мекенжайына қосылусыз кадр жібереді — 2,4 мА·с. Деректер аз болғанда, ең қымбаты — жіберу емес, қосылу.",
+    "en": "Of the cycle’s 258 mA·s, 180 go to connecting to Wi-Fi: finding the network, agreeing on keys, getting an address. The transmission itself is 12 mA·s. ESP-NOW sends a frame to the receiver’s known address without connecting — 2.4 mA·s. With little data, the most expensive part is not sending but connecting."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "radio",
+      "title": {
+        "ru": "Подключение дороже данных",
+        "kk": "Қосылу деректерден қымбат",
+        "en": "Connecting costs more than data"
+      },
+      "task": {
+        "ru": "Маяк отправляет каждое измерение. Выбери радио, чтобы средний ток был не больше 1,5 мА.",
+        "kk": "Маяк әр өлшеуді жібереді. Орташа ток 1,5 мА-ден аспайтындай радионы таңда.",
+        "en": "The beacon sends every measurement. Choose the radio so the mean current is at most 1.5 mA."
+      },
+      "scene": {
+        "kind": "power"
+      },
+      "controls": [
+        {
+          "key": "radio",
+          "kind": "select",
+          "label": {
+            "ru": "Радио",
+            "kk": "Радио",
+            "en": "Radio"
+          },
+          "options": [
+            {
+              "value": "wifi",
+              "label": {
+                "ru": "Wi-Fi: подключение 1,5 с",
+                "kk": "Wi-Fi: қосылу 1,5 с",
+                "en": "Wi-Fi: 1.5 s to connect"
+              }
+            },
+            {
+              "value": "espnow",
+              "label": {
+                "ru": "ESP-NOW: без подключения",
+                "kk": "ESP-NOW: қосылусыз",
+                "en": "ESP-NOW: no connection"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "radio": "wifi"
+      },
+      "predict": {
+        "label": {
+          "ru": "Доля радио в заряде, %",
+          "kk": "Зарядтағы радио үлесі, %",
+          "en": "Radio share of the charge, %"
+        },
+        "unit": "pct",
+        "compare": "radioShare"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "avgMA",
+          "max": 1.5
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Столбик «подключение» самый большой.",
+          "kk": "«Қосылу» бағаны ең үлкен.",
+          "en": "The “connecting” bar is the biggest."
+        },
+        {
+          "ru": "Нужно радио без подключения.",
+          "kk": "Қосылусыз радио керек.",
+          "en": "A radio without connecting is needed."
+        },
+        {
+          "ru": "ESP-NOW.",
+          "kk": "ESP-NOW.",
+          "en": "ESP-NOW."
+        }
+      ],
+      "reference": {
+        "config": {
+          "radio": "espnow"
+        },
+        "answers": {},
+        "history": [
+          {
+            "radio": "espnow"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "radio": "wifi"
+        },
+        "answers": {},
+        "history": [
+          {
+            "radio": "wifi"
+          }
+        ],
+        "why": {
+          "ru": "Дорогое подключение.",
+          "kk": "Қымбат қосылу.",
+          "en": "Expensive connection."
+        }
+      },
+      "skill": "electricity"
+    },
+    {
+      "id": "wifi",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Подключение 1,5 с при 120 мА. Сколько мА·с?",
+        "kk": "Қосылу 120 мА-де 1,5 с. Неше мА·с?",
+        "en": "Connecting is 1.5 s at 120 mA. How many mA·s?"
+      },
+      "answer": 180,
+      "tolerance": 0,
+      "unit": {
+        "ru": "мА·с",
+        "kk": "мА·с",
+        "en": "mA·s"
+      },
+      "explanation": {
+        "ru": "1,5 · 120 = 180 мА·с.",
+        "kk": "1,5 · 120 = 180 мА·с.",
+        "en": "1.5 · 120 = 180 mA·s."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "trade",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Чем платят за ESP-NOW?",
+        "kk": "ESP-NOW үшін немен төлейді?",
+        "en": "What do you pay for ESP-NOW with?"
+      },
+      "options": [
+        {
+          "ru": "Нужен свой приёмник на ESP32 рядом; в интернет он сам не отправит",
+          "kk": "Жанында ESP32-дегі өз қабылдағышы керек; ол интернетке өзі жібермейді",
+          "en": "You need your own ESP32 receiver nearby; it does not send to the internet itself"
+        },
+        {
+          "ru": "Он дороже Wi-Fi",
+          "kk": "Ол Wi-Fi-дан қымбат",
+          "en": "It is more expensive than Wi-Fi"
+        },
+        {
+          "ru": "Ничем",
+          "kk": "Ештеңемен",
+          "en": "Nothing"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Шлюз с постоянным питанием переносит данные в сеть.",
+        "kk": "Тұрақты қоректі шлюз деректерді желіге тасиды.",
+        "en": "A mains-powered gateway carries the data into the network."
+      },
+      "skill": "microcontrollers"
+    }
+  ]
+}

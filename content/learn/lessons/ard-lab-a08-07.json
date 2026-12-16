@@ -1,0 +1,202 @@
+{
+  "id": "ard-lab-a08-07",
+  "track": "ard-lab-a08",
+  "unit": "ard-lab-a08-experiment",
+  "minutes": 12,
+  "practiceMinutes": 16,
+  "skills": [
+    "mechanisms",
+    "conditions"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Область досягаемости",
+    "kk": "Жету аймағы",
+    "en": "The reachable area"
+  },
+  "goal": {
+    "ru": "Отклонять цели вне кольца досягаемости, проверив 10, 100 и 150 мм в идеальной модели.",
+    "kk": "Идеал модельде 10, 100 және 150 мм-ді тексеріп, жету сақинасынан тыс мақсаттарды қабылдамау.",
+    "en": "Reject targets outside the ring of reach, checking 10, 100 and 150 mm in the ideal model."
+  },
+  "summary": {
+    "ru": "Рука достаёт только точки кольца от |L1 − L2| = 20 до L1 + L2 = 140 мм. Вне кольца |cos q2| > 1, sqrt(1 − c²) даёт NaN, и серво получает мусор. Перед движением проверяют c и честно отвечают «unreachable».",
+    "kk": "Қол тек |L1 − L2| = 20-дан L1 + L2 = 140 мм-ге дейінгі сақина нүктелеріне жетеді. Сақинадан тыс |cos q2| > 1, sqrt(1 − c²) NaN береді, және серво қоқыс алады. Қозғалыс алдында c-ны тексеріп, адал «unreachable» деп жауап береді.",
+    "en": "The arm reaches only points of the ring from |L1 − L2| = 20 to L1 + L2 = 140 mm. Outside it |cos q2| > 1, sqrt(1 − c²) gives NaN and the servo gets garbage. Before moving, c is checked and the answer is an honest “unreachable”."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "reach",
+      "mode": "experiment",
+      "title": {
+        "ru": "Контрольный опыт",
+        "kk": "Бақылау тәжірибесі",
+        "en": "The control experiment"
+      },
+      "task": {
+        "ru": "Идеальная модель без упоров. Пройди три цели — 10, 100 и 150 мм. Недостижимую цель скетч должен отклонить (напечатать unreachable и не двигаться), достижимую — взять с точностью 3 мм.",
+        "kk": "Тірексіз идеал модель. Үш мақсаттан өт — 10, 100 және 150 мм. Жетпейтін мақсатты скетч қабылдамауы керек (unreachable басып, қозғалмау), жететінін — 3 мм дәлдікпен алу.",
+        "en": "The ideal model without stops. Go through three targets — 10, 100 and 150 mm. The sketch must reject an unreachable one (print unreachable and not move) and reach a reachable one within 3 mm."
+      },
+      "scene": {
+        "kind": "arm",
+        "duration": 2,
+        "stops": false
+      },
+      "variants": [
+        {
+          "target": [
+            10,
+            0
+          ]
+        },
+        {
+          "target": [
+            100,
+            0
+          ]
+        },
+        {
+          "target": [
+            150,
+            0
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "10 мм",
+          "kk": "10 мм",
+          "en": "10 mm"
+        },
+        {
+          "ru": "100 мм",
+          "kk": "100 мм",
+          "en": "100 mm"
+        },
+        {
+          "ru": "150 мм",
+          "kk": "150 мм",
+          "en": "150 mm"
+        }
+      ],
+      "program": {
+        "lang": "arduino",
+        "start": "#include <Servo.h>\n\nServo shoulder;\nServo elbow;\nServo grip;\nconst float L1 = 80.0;   // mm\nconst float L2 = 60.0;   // mm\n\n// elbow-up inverse kinematics: returns false if the point cannot be reached\nbool moveTo(float x, float y) {\n  float c = (x * x + y * y - L1 * L1 - L2 * L2) / (2 * L1 * L2);\n  float q2 = -atan2(sqrt(1 - c * c), c);\n  float q1 = atan2(y, x) - atan2(L2 * sin(q2), L1 + L2 * cos(q2));\n  shoulder.write(round(degrees(q1)));\n  elbow.write(round(degrees(q2)) + 180);\n  return true;\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  shoulder.attach(9);\n  elbow.attach(10);\n  if (!moveTo(TX, TY)) {   // the target from the lesson\n    Serial.println(\"unreachable\");\n  }\n}\n\nvoid loop() {\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Куда уйдёт конец руки для цели 10 мм?",
+          "kk": "10 мм мақсат үшін қол ұшы қайда кетеді?",
+          "en": "Where will the arm end go for the 10 mm target?"
+        },
+        "unit": "mm",
+        "compare": "tipErr"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "rejectOk",
+          "eq": true,
+          "fail": {
+            "ru": "Цель обработана неверно.",
+            "kk": "Мақсат дұрыс өңделмеді.",
+            "en": "The target is handled wrongly."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Для 10 мм c = −1,03, для 150 мм c = 1,30.",
+          "kk": "10 мм үшін c = −1,03, 150 мм үшін c = 1,30.",
+          "en": "For 10 mm c = −1.03, for 150 mm c = 1.30."
+        },
+        {
+          "ru": "Если c > 1 или c < −1 — вернуть false до записи в серво.",
+          "kk": "c > 1 немесе c < −1 болса — сервоға жазбай тұрып false қайтару.",
+          "en": "If c > 1 or c < −1, return false before writing to the servos."
+        },
+        {
+          "ru": "if (c > 1 || c < -1) { return false; }",
+          "kk": "if (c > 1 || c < -1) { return false; }",
+          "en": "if (c > 1 || c < -1) { return false; }"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "#include <Servo.h>\n\nServo shoulder;\nServo elbow;\nServo grip;\nconst float L1 = 80.0;   // mm\nconst float L2 = 60.0;   // mm\n\n// elbow-up inverse kinematics: returns false if the point cannot be reached\nbool moveTo(float x, float y) {\n  float c = (x * x + y * y - L1 * L1 - L2 * L2) / (2 * L1 * L2);\n  if (c > 1 || c < -1) {\n    return false;          // outside the ring 20…140 mm\n  }\n  float q2 = -atan2(sqrt(1 - c * c), c);\n  float q1 = atan2(y, x) - atan2(L2 * sin(q2), L1 + L2 * cos(q2));\n  shoulder.write(round(degrees(q1)));\n  elbow.write(round(degrees(q2)) + 180);\n  return true;\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  shoulder.attach(9);\n  elbow.attach(10);\n  if (!moveTo(TX, TY)) {   // the target from the lesson\n    Serial.println(\"unreachable\");\n  }\n}\n\nvoid loop() {\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "#include <Servo.h>\n\nServo shoulder;\nServo elbow;\nServo grip;\nconst float L1 = 80.0;   // mm\nconst float L2 = 60.0;   // mm\n\n// elbow-up inverse kinematics: returns false if the point cannot be reached\nbool moveTo(float x, float y) {\n  float c = (x * x + y * y - L1 * L1 - L2 * L2) / (2 * L1 * L2);\n  if (c > 1 || c < -1) {\n    return false;          // outside the ring 20…140 mm\n  }\n  float q2 = -atan2(sqrt(1 - c * c), c);\n  float q1 = atan2(y, x) - atan2(L2 * sin(q2), L1 + L2 * cos(q2));\n  shoulder.write(round(degrees(q1)));\n  elbow.write(round(degrees(q2)) + 180);\n  return true;\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  shoulder.attach(9);\n  elbow.attach(10);\n  if (!moveTo(TX, TY)) {   // the target from the lesson\n    Serial.println(\"unreachable\");\n  }\n}\n\nvoid loop() {\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "#include <Servo.h>\n\nServo shoulder;\nServo elbow;\nServo grip;\nconst float L1 = 80.0;   // mm\nconst float L2 = 60.0;   // mm\n\n// elbow-up inverse kinematics: returns false if the point cannot be reached\nbool moveTo(float x, float y) {\n  float c = (x * x + y * y - L1 * L1 - L2 * L2) / (2 * L1 * L2);\n  float q2 = -atan2(sqrt(1 - c * c), c);\n  float q1 = atan2(y, x) - atan2(L2 * sin(q2), L1 + L2 * cos(q2));\n  shoulder.write(round(degrees(q1)));\n  elbow.write(round(degrees(q2)) + 180);\n  return true;\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  shoulder.attach(9);\n  elbow.attach(10);\n  if (!moveTo(TX, TY)) {   // the target from the lesson\n    Serial.println(\"unreachable\");\n  }\n}\n\nvoid loop() {\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "#include <Servo.h>\n\nServo shoulder;\nServo elbow;\nServo grip;\nconst float L1 = 80.0;   // mm\nconst float L2 = 60.0;   // mm\n\n// elbow-up inverse kinematics: returns false if the point cannot be reached\nbool moveTo(float x, float y) {\n  float c = (x * x + y * y - L1 * L1 - L2 * L2) / (2 * L1 * L2);\n  float q2 = -atan2(sqrt(1 - c * c), c);\n  float q1 = atan2(y, x) - atan2(L2 * sin(q2), L1 + L2 * cos(q2));\n  shoulder.write(round(degrees(q1)));\n  elbow.write(round(degrees(q2)) + 180);\n  return true;\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  shoulder.attach(9);\n  elbow.attach(10);\n  if (!moveTo(TX, TY)) {   // the target from the lesson\n    Serial.println(\"unreachable\");\n  }\n}\n\nvoid loop() {\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Нет проверки досягаемости.",
+          "kk": "Жету тексерісі жоқ.",
+          "en": "No reachability check."
+        }
+      },
+      "skill": "conditions"
+    },
+    {
+      "id": "rmin2",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Звенья 80 и 60 мм, упора нет. Каков наименьший радиус досягаемости?",
+        "kk": "Буындар 80 және 60 мм, тірек жоқ. Ең кіші жету радиусы қандай?",
+        "en": "Links of 80 and 60 mm, no stop. What is the smallest reach?"
+      },
+      "answer": 20,
+      "tolerance": 0,
+      "unit": {
+        "ru": "мм",
+        "kk": "мм",
+        "en": "mm"
+      },
+      "explanation": {
+        "ru": "|80 − 60| = 20: локоть сложен полностью.",
+        "kk": "|80 − 60| = 20: шынтақ толық бүгілген.",
+        "en": "|80 − 60| = 20: the elbow is fully folded."
+      },
+      "skill": "mechanisms"
+    },
+    {
+      "id": "rmin3",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Теперь введи упор локтя на 150°. Каким станет наименьший радиус, мм?",
+        "kk": "Енді шынтақ тірегін 150°-қа енгіз. Ең кіші радиус қандай болады, мм?",
+        "en": "Now add the elbow stop at 150°. What does the smallest radius become, mm?"
+      },
+      "answer": 41.1,
+      "tolerance": 0.5,
+      "unit": {
+        "ru": "мм",
+        "kk": "мм",
+        "en": "mm"
+      },
+      "explanation": {
+        "ru": "√(6400 + 3600 + 9600·cos 150°) ≈ 41,1.",
+        "kk": "√(6400 + 3600 + 9600·cos 150°) ≈ 41,1.",
+        "en": "√(6400 + 3600 + 9600·cos 150°) ≈ 41.1."
+      },
+      "skill": "mechanisms"
+    }
+  ]
+}

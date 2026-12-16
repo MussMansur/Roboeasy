@@ -1,0 +1,206 @@
+{
+  "id": "ai-lab-g06-02",
+  "track": "ai-lab-g06",
+  "unit": "ai-lab-g06-explore",
+  "minutes": 10,
+  "practiceMinutes": 15,
+  "skills": [
+    "ai-literacy",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Разбиение на токены",
+    "kk": "Токендерге бөлу",
+    "en": "Splitting into tokens"
+  },
+  "goal": {
+    "ru": "Посчитать токены контекста и уместить нужный факт в окно модели.",
+    "kk": "Контекст токендерін санау және керекті фактіні модель терезесіне сыйғызу.",
+    "en": "Count the context tokens and fit the needed fact into the model window."
+  },
+  "summary": {
+    "ru": "Модель читает не буквы и не слова, а токены — куски слов, числа и знаки. Окно контекста ограничено: всё, что не влезло, модель не видит. Длинное руководство обрезается, и факт в конце теряется.",
+    "kk": "Модель әріптерді де, сөздерді де емес, токендерді оқиды — сөз бөліктері, сандар мен таңбалар. Контекст терезесі шектеулі: сыймағанның бәрін модель көрмейді. Ұзын нұсқаулық қиылып, соңындағы факт жоғалады.",
+    "en": "A model reads neither letters nor words but tokens — pieces of words, numbers and signs. The context window is limited: whatever does not fit, the model does not see. A long manual is cut and the fact at the end is lost."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "tokens",
+      "title": {
+        "ru": "Окно на 40 токенов",
+        "kk": "40 токендік терезе",
+        "en": "A 40-token window"
+      },
+      "task": {
+        "ru": "Окно модели — 40 токенов. Положи в контекст руководство и посмотри, где обрезка. Найди, как уместить «pin 25».",
+        "kk": "Модель терезесі — 40 токен. Контекстке нұсқаулықты салып, қай жерде қиылатынын қара. «pin 25»-ті қалай сыйғызуды тап.",
+        "en": "The model window is 40 tokens. Put the manual into the context and see where it is cut. Find how to fit “pin 25”."
+      },
+      "scene": {
+        "kind": "docqa",
+        "mode": "tokens",
+        "window": 40
+      },
+      "controls": [
+        {
+          "key": "source",
+          "kind": "select",
+          "label": {
+            "ru": "Что положить в контекст",
+            "kk": "Контекстке не салу",
+            "en": "What to put into the context"
+          },
+          "options": [
+            {
+              "value": "manual",
+              "label": {
+                "ru": "всё руководство целиком",
+                "kk": "бүкіл нұсқаулық",
+                "en": "the whole manual"
+              }
+            },
+            {
+              "value": "section",
+              "label": {
+                "ru": "один нужный раздел",
+                "kk": "бір керекті бөлім",
+                "en": "one needed section"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "source": "manual"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько токенов во всём руководстве?",
+          "kk": "Бүкіл нұсқаулықта неше токен?",
+          "en": "How many tokens are in the whole manual?"
+        },
+        "unit": "",
+        "compare": "tokens"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "factKept",
+          "eq": true,
+          "fail": {
+            "ru": "Факт «pin 25» обрезан окном.",
+            "kk": "«pin 25» фактісін терезе қиып тастады.",
+            "en": "The fact “pin 25” is cut by the window."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "fits",
+          "eq": true
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Красные токены модель не увидит.",
+          "kk": "Қызыл токендерді модель көрмейді.",
+          "en": "The model will not see the red tokens."
+        },
+        {
+          "ru": "Карточка B идёт второй и не влезает целиком.",
+          "kk": "B карточкасы екінші тұр және толық сыймайды.",
+          "en": "Card B comes second and does not fit whole."
+        },
+        {
+          "ru": "Положи только нужный раздел.",
+          "kk": "Тек керекті бөлімді сал.",
+          "en": "Put in only the needed section."
+        }
+      ],
+      "reference": {
+        "config": {
+          "source": "section"
+        },
+        "answers": {},
+        "history": [
+          {
+            "source": "section"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "source": "manual"
+        },
+        "answers": {},
+        "history": [
+          {
+            "source": "manual"
+          }
+        ],
+        "why": {
+          "ru": "Руководство длиннее окна: факт обрезан.",
+          "kk": "Нұсқаулық терезеден ұзын: факт қиылды.",
+          "en": "The manual is longer than the window: the fact is cut."
+        }
+      },
+      "skill": "ai-literacy"
+    },
+    {
+      "id": "count",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Учебный токенизатор режет «status LED = pin 25» на «stat|us|LED|=|pin|25». Сколько токенов?",
+        "kk": "Оқу токенизаторы «status LED = pin 25»-ті «stat|us|LED|=|pin|25» деп бөледі. Неше токен?",
+        "en": "The teaching tokenizer cuts “status LED = pin 25” into “stat|us|LED|=|pin|25”. How many tokens?"
+      },
+      "answer": 6,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "Шесть: слово «status» распалось на два куска.",
+        "kk": "Алтау: «status» сөзі екі бөлікке бөлінді.",
+        "en": "Six: the word “status” fell into two pieces."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "long",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему длинное руководство в контексте хуже одного раздела?",
+        "kk": "Неге контекстегі ұзын нұсқаулық бір бөлімнен нашар?",
+        "en": "Why is a long manual in the context worse than one section?"
+      },
+      "options": [
+        {
+          "ru": "Окно обрежет конец, и нужный факт может пропасть",
+          "kk": "Терезе соңын қиып, керекті факт жоғалуы мүмкін",
+          "en": "The window cuts the end and the needed fact may vanish"
+        },
+        {
+          "ru": "Модель читает быстрее",
+          "kk": "Модель жылдамырақ оқиды",
+          "en": "The model reads faster"
+        },
+        {
+          "ru": "Длинный текст всегда точнее",
+          "kk": "Ұзын мәтін әрқашан дәлірек",
+          "en": "Long text is always more accurate"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "В окно кладут то, что нужно для ответа.",
+        "kk": "Терезеге жауапқа керектіні салады.",
+        "en": "Put into the window what the answer needs."
+      },
+      "skill": "ai-literacy"
+    }
+  ]
+}

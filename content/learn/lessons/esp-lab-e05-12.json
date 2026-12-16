@@ -1,0 +1,350 @@
+{
+  "id": "esp-lab-e05-12",
+  "track": "esp-lab-e05",
+  "unit": "esp-lab-e05-apply",
+  "minutes": 15,
+  "practiceMinutes": 35,
+  "skills": [
+    "networks",
+    "conditions"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Проект «Беспроводная ручка управления»",
+    "kk": "«Сымсыз басқару тұтқасы» жобасы",
+    "en": "Project “A wireless control stick”"
+  },
+  "goal": {
+    "ru": "Собрать ручку, которая двигает привод плавно и надёжно останавливает его при обрыве.",
+    "kk": "Жетекті бірқалыпты қозғалтатын және үзілісте оны сенімді тоқтататын тұтқа жинау.",
+    "en": "Build a stick that moves the drive smoothly and reliably stops it on a drop."
+  },
+  "summary": {
+    "ru": "Проект собирает весь модуль: сервис и характеристика, байт со знаком, предел −100…100, уведомления раз в 50 мс, плавный разгон не больше 10 за такт, покой через 300 мс после обрыва и чистая новая сессия. Защита — числами из двух сценариев.",
+    "kk": "Жоба бүкіл модульді жинайды: сервис пен сипаттама, таңбасы бар байт, −100…100 шегі, 50 мс сайын хабарламалар, тактіге 10-нан аспайтын бірқалыпты үдеу, үзілістен 300 мс кейін тыныштық және таза жаңа сессия. Қорғау — екі сценарийдің сандарымен.",
+    "en": "The project brings the module together: service and characteristic, a signed byte, the −100…100 limit, notifications every 50 ms, a smooth speed-up of at most 10 per tick, rest 300 ms after a drop and a clean new session. The defence is numbers from two scenarios."
+  },
+  "steps": [
+    {
+      "id": "brief",
+      "type": "theory",
+      "title": {
+        "ru": "Задача",
+        "kk": "Тапсырма",
+        "en": "The task"
+      },
+      "body": {
+        "ru": "Телефон — центральное устройство: ищет платы по сервису FFE0, подключается, находит характеристику FFE1, подписывается на уведомления и пишет положение ручки одним байтом со знаком. ESP32 — периферийное устройство: рекламирует себя, принимает команду и передаёт её виртуальному приводу Drive.set() (−100…100). Скетч крутится раз в 20 мс.\n\n**Контрольный опыт:** предел команды −100…100, срок 300 мс. Связь рвётся после ненулевой команды — на следующем такте после срока привод в покое. Разгон — не больше 10 за такт. После новой сессии привод стоит, пока ручку не тронут.",
+        "kk": "Телефон — орталық құрылғы: платаларды FFE0 сервисі бойынша іздейді, қосылады, FFE1 сипаттамасын табады, хабарламаларға жазылады және тұтқа күйін таңбасы бар бір байтпен жазады. ESP32 — перифериялық құрылғы: өзін жарнамалайды, команданы қабылдап, оны Drive.set() виртуалды жетегіне береді (−100…100). Скетч 20 мс сайын айналады.\n\n**Бақылау тәжірибесі:** команда шегі −100…100, мерзім 300 мс. Байланыс нөлдік емес командадан кейін үзіледі — мерзімнен кейінгі келесі тактіде жетек тыныштықта. Үдеу — тактіге 10-нан аспайды. Жаңа сессиядан кейін тұтқаны ұстағанша жетек тұрады.",
+        "en": "The phone is the central: it scans for boards by the service FFE0, connects, finds the characteristic FFE1, subscribes to notifications and writes the stick position as one signed byte. The ESP32 is the peripheral: it advertises, takes the command and passes it to the virtual drive Drive.set() (−100…100). The sketch loops every 20 ms.\n\n**Control experiment:** command limit −100…100, deadline 300 ms. The link drops after a non-zero command — on the next tick after the deadline the drive is at rest. Speed-up — at most 10 per tick. After a new session the drive stands until the stick is touched."
+      }
+    },
+    {
+      "id": "order",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Что должно сработать раньше: плавный разгон или остановка при обрыве?",
+        "kk": "Қайсысы бұрын іске қосылуы керек: бірқалыпты үдеу ме, үзілісте тоқтау ма?",
+        "en": "Which must win: the smooth speed-up or the stop on a drop?"
+      },
+      "options": [
+        {
+          "ru": "Остановка при обрыве — она сразу ставит 0",
+          "kk": "Үзілісте тоқтау — ол бірден 0 қояды",
+          "en": "The stop on a drop — it sets 0 at once"
+        },
+        {
+          "ru": "Плавный разгон",
+          "kk": "Бірқалыпты үдеу",
+          "en": "The smooth speed-up"
+        },
+        {
+          "ru": "Всё равно",
+          "kk": "Бәрібір",
+          "en": "It does not matter"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Плавным должен быть старт, а не аварийный стоп.",
+        "kk": "Бірқалыпты старт болуы керек, апаттық тоқтау емес.",
+        "en": "The start must be smooth, not the emergency stop."
+      },
+      "skill": "conditions"
+    },
+    {
+      "type": "lab",
+      "id": "project",
+      "mode": "project",
+      "title": {
+        "ru": "Ручка управления",
+        "kk": "Басқару тұтқасы",
+        "en": "The control stick"
+      },
+      "task": {
+        "ru": "Стартовый скетч передаёт ручку приводу скачком и не следит за связью. Сделай разгон плавным, покой через 300 мс после обрыва и чистую новую сессию. Пройди оба сценария и защити решение числами.",
+        "kk": "Бастапқы скетч тұтқаны жетекке секіріспен береді және байланысты бақыламайды. Үдеуді бірқалыпты, үзілістен 300 мс кейін тыныштықты және таза жаңа сессияны жаса. Екі сценарийден өтіп, шешімді сандармен қорға.",
+        "en": "The starting sketch passes the stick to the drive in a jump and does not watch the link. Make the speed-up smooth, rest 300 ms after a drop and a clean new session. Go through both scenarios and defend the solution with numbers."
+      },
+      "scene": {
+        "kind": "ble",
+        "duration": 4.5
+      },
+      "variants": [
+        {
+          "events": [
+            [
+              0.6,
+              "write",
+              60
+            ],
+            [
+              1.2,
+              "write",
+              -50
+            ],
+            [
+              1.8,
+              "read"
+            ],
+            [
+              2.2,
+              "write",
+              40
+            ],
+            [
+              2.6,
+              "drop"
+            ],
+            [
+              3.2,
+              "reconnect"
+            ],
+            [
+              3.7,
+              "write",
+              20
+            ]
+          ]
+        },
+        {
+          "events": [
+            [
+              0.5,
+              "write",
+              80
+            ],
+            [
+              1.1,
+              "write",
+              -30
+            ],
+            [
+              1.6,
+              "read"
+            ],
+            [
+              2,
+              "write",
+              -70
+            ],
+            [
+              2.5,
+              "drop"
+            ],
+            [
+              3,
+              "reconnect"
+            ],
+            [
+              3.9,
+              "write",
+              10
+            ]
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Сценарий 1",
+          "kk": "1-сценарий",
+          "en": "Scenario 1"
+        },
+        {
+          "ru": "Сценарий 2",
+          "kk": "2-сценарий",
+          "en": "Scenario 2"
+        }
+      ],
+      "program": {
+        "lang": "arduino",
+        "start": "const int LIMIT = 100;          // the command range is -LIMIT…LIMIT\nconst long DEADLINE = 0;      // ms without contact → rest (0 = never)\nconst int STEP = 0;             // the drive changes by at most STEP per tick (0 = at once)\nint cmd = 0;          // the last command from the phone\nint out = 0;          // what the drive gets\nunsigned long lastSeen = 0;\nunsigned long lastNotify = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  if (!Ble.begin(\"RoboEasy\")) {\n    Serial.println(\"no BLE on this chip\");\n  }\n  Ble.service(\"FFE0\");\n  Ble.characteristic(\"FFE1\", READ + WRITE + NOTIFY);\n}\n\nvoid loop() {\n  if (Ble.connected()) {\n    lastSeen = millis();\n  }\n  if (Ble.written()) {\n    int b = Ble.byteAt(0);\n    if (b > 127) {\n      b = b - 256;            // one signed byte: 200 means -56\n    }\n    cmd = constrain(b, -LIMIT, LIMIT);\n  }\n  int target = cmd;\n  out = target;\n  Drive.set(out);\n  Ble.setValue(out);\n  if (Ble.subscribed() && millis() - lastNotify >= 50) {\n    Ble.notify(out);\n    lastNotify = millis();\n  }\n  delay(20);\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Через сколько мс после обрыва привод встанет?",
+          "kk": "Үзілістен неше мс кейін жетек тоқтайды?",
+          "en": "How many ms after the drop will the drive stop?"
+        },
+        "unit": "ms",
+        "compare": "zeroDelay"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "zeroOk",
+          "eq": true,
+          "fail": {
+            "ru": "После обрыва привод не встал вовремя.",
+            "kk": "Үзілістен кейін жетек уақытында тоқтамады.",
+            "en": "The drive did not stop in time after the drop."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "staleMs",
+          "eq": 0,
+          "fail": {
+            "ru": "Новая сессия применила старую команду.",
+            "kk": "Жаңа сессия ескі команданы қолданды.",
+            "en": "The new session applied the old command."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "maxJump",
+          "max": 10,
+          "fail": {
+            "ru": "Привод разгоняется скачком.",
+            "kk": "Жетек секіріспен үдейді.",
+            "en": "The drive speeds up in a jump."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "driveOk",
+          "eq": true
+        },
+        {
+          "type": "explain",
+          "minWords": 25
+        }
+      ],
+      "explain": {
+        "prompt": {
+          "ru": "Защита: за сколько мс привод встал после обрыва, какой наибольший рост за такт и что делает новая сессия?",
+          "kk": "Қорғау: үзілістен кейін жетек неше мс-та тоқтады, тактідегі ең үлкен өсу қандай және жаңа сессия не істейді?",
+          "en": "Defence: how many ms after the drop did the drive stop, what is the largest growth per tick and what does a new session do?"
+        },
+        "rubric": [
+          {
+            "ru": "Названо время остановки",
+            "kk": "Тоқтау уақыты аталды",
+            "en": "The stop time is named"
+          },
+          {
+            "ru": "Назван рост за такт",
+            "kk": "Тактідегі өсу аталды",
+            "en": "The growth per tick is named"
+          },
+          {
+            "ru": "Объяснена новая сессия",
+            "kk": "Жаңа сессия түсіндірілді",
+            "en": "The new session is explained"
+          },
+          {
+            "ru": "Есть второй сценарий",
+            "kk": "Екінші сценарий бар",
+            "en": "The second scenario is there"
+          }
+        ]
+      },
+      "hints": [
+        {
+          "ru": "Срок: если millis() − lastSeen > DEADLINE — cmd, target и out в ноль.",
+          "kk": "Мерзім: millis() − lastSeen > DEADLINE болса — cmd, target және out нөлге.",
+          "en": "Deadline: if millis() − lastSeen > DEADLINE — cmd, target and out to zero."
+        },
+        {
+          "ru": "Разгон: out меняется не больше чем на STEP за такт.",
+          "kk": "Үдеу: out тактіге STEP-тен артық өзгермейді.",
+          "en": "Speed-up: out changes by at most STEP per tick."
+        },
+        {
+          "ru": "Новая сессия: if (Ble.newSession()) { cmd = 0; }",
+          "kk": "Жаңа сессия: if (Ble.newSession()) { cmd = 0; }",
+          "en": "New session: if (Ble.newSession()) { cmd = 0; }"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int LIMIT = 100;          // the command range is -LIMIT…LIMIT\nconst long DEADLINE = 300;      // ms without contact → rest\nconst int STEP = 10;             // the drive changes by at most STEP per tick\nint cmd = 0;          // the last command from the phone\nint out = 0;          // what the drive gets\nunsigned long lastSeen = 0;\nunsigned long lastNotify = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  if (!Ble.begin(\"RoboEasy\")) {\n    Serial.println(\"no BLE on this chip\");\n  }\n  Ble.service(\"FFE0\");\n  Ble.characteristic(\"FFE1\", READ + WRITE + NOTIFY);\n}\n\nvoid loop() {\n  if (Ble.newSession()) {\n    cmd = 0;                  // a new session starts from rest\n  }\n  if (Ble.connected()) {\n    lastSeen = millis();\n  }\n  if (Ble.written()) {\n    int b = Ble.byteAt(0);\n    if (b > 127) {\n      b = b - 256;            // one signed byte: 200 means -56\n    }\n    cmd = constrain(b, -LIMIT, LIMIT);\n  }\n  int target = cmd;\n  if (millis() - lastSeen > DEADLINE) {\n    cmd = 0;                  // the link is lost: rest\n    target = 0;\n    out = 0;\n  }\n  if (target > out + STEP) {\n    out = out + STEP;\n  } else if (target < out - STEP) {\n    out = out - STEP;\n  } else {\n    out = target;\n  }\n  Drive.set(out);\n  Ble.setValue(out);\n  if (Ble.subscribed() && millis() - lastNotify >= 50) {\n    Ble.notify(out);\n    lastNotify = millis();\n  }\n  delay(20);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int LIMIT = 100;          // the command range is -LIMIT…LIMIT\nconst long DEADLINE = 300;      // ms without contact → rest\nconst int STEP = 10;             // the drive changes by at most STEP per tick\nint cmd = 0;          // the last command from the phone\nint out = 0;          // what the drive gets\nunsigned long lastSeen = 0;\nunsigned long lastNotify = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  if (!Ble.begin(\"RoboEasy\")) {\n    Serial.println(\"no BLE on this chip\");\n  }\n  Ble.service(\"FFE0\");\n  Ble.characteristic(\"FFE1\", READ + WRITE + NOTIFY);\n}\n\nvoid loop() {\n  if (Ble.newSession()) {\n    cmd = 0;                  // a new session starts from rest\n  }\n  if (Ble.connected()) {\n    lastSeen = millis();\n  }\n  if (Ble.written()) {\n    int b = Ble.byteAt(0);\n    if (b > 127) {\n      b = b - 256;            // one signed byte: 200 means -56\n    }\n    cmd = constrain(b, -LIMIT, LIMIT);\n  }\n  int target = cmd;\n  if (millis() - lastSeen > DEADLINE) {\n    cmd = 0;                  // the link is lost: rest\n    target = 0;\n    out = 0;\n  }\n  if (target > out + STEP) {\n    out = out + STEP;\n  } else if (target < out - STEP) {\n    out = out - STEP;\n  } else {\n    out = target;\n  }\n  Drive.set(out);\n  Ble.setValue(out);\n  if (Ble.subscribed() && millis() - lastNotify >= 50) {\n    Ble.notify(out);\n    lastNotify = millis();\n  }\n  delay(20);\n}\n"
+          }
+        ],
+        "explain": "В обоих сценариях привод встал через 300 мс после обрыва, на первом такте после срока. Наибольший рост команды за такт 10, поэтому разгон плавный, а остановка сразу. При новой сессии команда сбрасывается в ноль, и привод стоит, пока ручку не тронут, во втором сценарии тоже."
+      },
+      "wrong": {
+        "config": {
+          "program": "const int LIMIT = 100;          // the command range is -LIMIT…LIMIT\nconst long DEADLINE = 0;      // ms without contact → rest (0 = never)\nconst int STEP = 0;             // the drive changes by at most STEP per tick (0 = at once)\nint cmd = 0;          // the last command from the phone\nint out = 0;          // what the drive gets\nunsigned long lastSeen = 0;\nunsigned long lastNotify = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  if (!Ble.begin(\"RoboEasy\")) {\n    Serial.println(\"no BLE on this chip\");\n  }\n  Ble.service(\"FFE0\");\n  Ble.characteristic(\"FFE1\", READ + WRITE + NOTIFY);\n}\n\nvoid loop() {\n  if (Ble.connected()) {\n    lastSeen = millis();\n  }\n  if (Ble.written()) {\n    int b = Ble.byteAt(0);\n    if (b > 127) {\n      b = b - 256;            // one signed byte: 200 means -56\n    }\n    cmd = constrain(b, -LIMIT, LIMIT);\n  }\n  int target = cmd;\n  out = target;\n  Drive.set(out);\n  Ble.setValue(out);\n  if (Ble.subscribed() && millis() - lastNotify >= 50) {\n    Ble.notify(out);\n    lastNotify = millis();\n  }\n  delay(20);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int LIMIT = 100;          // the command range is -LIMIT…LIMIT\nconst long DEADLINE = 0;      // ms without contact → rest (0 = never)\nconst int STEP = 0;             // the drive changes by at most STEP per tick (0 = at once)\nint cmd = 0;          // the last command from the phone\nint out = 0;          // what the drive gets\nunsigned long lastSeen = 0;\nunsigned long lastNotify = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  if (!Ble.begin(\"RoboEasy\")) {\n    Serial.println(\"no BLE on this chip\");\n  }\n  Ble.service(\"FFE0\");\n  Ble.characteristic(\"FFE1\", READ + WRITE + NOTIFY);\n}\n\nvoid loop() {\n  if (Ble.connected()) {\n    lastSeen = millis();\n  }\n  if (Ble.written()) {\n    int b = Ble.byteAt(0);\n    if (b > 127) {\n      b = b - 256;            // one signed byte: 200 means -56\n    }\n    cmd = constrain(b, -LIMIT, LIMIT);\n  }\n  int target = cmd;\n  out = target;\n  Drive.set(out);\n  Ble.setValue(out);\n  if (Ble.subscribed() && millis() - lastNotify >= 50) {\n    Ble.notify(out);\n    lastNotify = millis();\n  }\n  delay(20);\n}\n"
+          }
+        ],
+        "explain": "Ручка передаёт положение на привод сразу, без задержек, поэтому привод быстро слушается и это удобно, связь у телефона надёжная, обрывов почти не бывает.",
+        "why": {
+          "ru": "Нет срока, нет плавности, нет сброса.",
+          "kk": "Мерзім, бірқалыптылық, тастау жоқ.",
+          "en": "No deadline, no smoothness, no reset."
+        }
+      },
+      "skill": "networks",
+      "wrongs": [
+        {
+          "config": {
+            "program": "const int LIMIT = 100;          // the command range is -LIMIT…LIMIT\nconst long DEADLINE = 300;      // ms without contact → rest\nconst int STEP = 0;             // the drive changes by at most STEP per tick (0 = at once)\nint cmd = 0;          // the last command from the phone\nint out = 0;          // what the drive gets\nunsigned long lastSeen = 0;\nunsigned long lastNotify = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  if (!Ble.begin(\"RoboEasy\")) {\n    Serial.println(\"no BLE on this chip\");\n  }\n  Ble.service(\"FFE0\");\n  Ble.characteristic(\"FFE1\", READ + WRITE + NOTIFY);\n}\n\nvoid loop() {\n  if (Ble.newSession()) {\n    cmd = 0;                  // a new session starts from rest\n  }\n  if (Ble.connected()) {\n    lastSeen = millis();\n  }\n  if (Ble.written()) {\n    int b = Ble.byteAt(0);\n    if (b > 127) {\n      b = b - 256;            // one signed byte: 200 means -56\n    }\n    cmd = constrain(b, -LIMIT, LIMIT);\n  }\n  int target = cmd;\n  if (millis() - lastSeen > DEADLINE) {\n    cmd = 0;                  // the link is lost: rest\n    target = 0;\n    out = 0;\n  }\n  out = target;\n  Drive.set(out);\n  Ble.setValue(out);\n  if (Ble.subscribed() && millis() - lastNotify >= 50) {\n    Ble.notify(out);\n    lastNotify = millis();\n  }\n  delay(20);\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "const int LIMIT = 100;          // the command range is -LIMIT…LIMIT\nconst long DEADLINE = 300;      // ms without contact → rest\nconst int STEP = 0;             // the drive changes by at most STEP per tick (0 = at once)\nint cmd = 0;          // the last command from the phone\nint out = 0;          // what the drive gets\nunsigned long lastSeen = 0;\nunsigned long lastNotify = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  if (!Ble.begin(\"RoboEasy\")) {\n    Serial.println(\"no BLE on this chip\");\n  }\n  Ble.service(\"FFE0\");\n  Ble.characteristic(\"FFE1\", READ + WRITE + NOTIFY);\n}\n\nvoid loop() {\n  if (Ble.newSession()) {\n    cmd = 0;                  // a new session starts from rest\n  }\n  if (Ble.connected()) {\n    lastSeen = millis();\n  }\n  if (Ble.written()) {\n    int b = Ble.byteAt(0);\n    if (b > 127) {\n      b = b - 256;            // one signed byte: 200 means -56\n    }\n    cmd = constrain(b, -LIMIT, LIMIT);\n  }\n  int target = cmd;\n  if (millis() - lastSeen > DEADLINE) {\n    cmd = 0;                  // the link is lost: rest\n    target = 0;\n    out = 0;\n  }\n  out = target;\n  Drive.set(out);\n  Ble.setValue(out);\n  if (Ble.subscribed() && millis() - lastNotify >= 50) {\n    Ble.notify(out);\n    lastNotify = millis();\n  }\n  delay(20);\n}\n"
+            }
+          ],
+          "explain": "Привод встал через 300 мс после обрыва, новая сессия сбрасывает команду в ноль, а ручку я передаю на привод сразу целиком.",
+          "why": {
+            "ru": "Разгон скачком.",
+            "kk": "Секіріспен үдеу.",
+            "en": "A jump start."
+          }
+        },
+        {
+          "config": {
+            "program": "const int LIMIT = 100;          // the command range is -LIMIT…LIMIT\nconst long DEADLINE = 300;      // ms without contact → rest\nconst int STEP = 10;             // the drive changes by at most STEP per tick\nint cmd = 0;          // the last command from the phone\nint out = 0;          // what the drive gets\nunsigned long lastSeen = 0;\nunsigned long lastNotify = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  if (!Ble.begin(\"RoboEasy\")) {\n    Serial.println(\"no BLE on this chip\");\n  }\n  Ble.service(\"FFE0\");\n  Ble.characteristic(\"FFE1\", READ + WRITE + NOTIFY);\n}\n\nvoid loop() {\n  if (Ble.connected()) {\n    lastSeen = millis();\n  }\n  if (Ble.written()) {\n    int b = Ble.byteAt(0);\n    if (b > 127) {\n      b = b - 256;            // one signed byte: 200 means -56\n    }\n    cmd = constrain(b, -LIMIT, LIMIT);\n  }\n  int target = cmd;\n  if (millis() - lastSeen > DEADLINE) {\n    target = 0;               // the link is lost: rest\n    out = 0;\n  }\n  if (target > out + STEP) {\n    out = out + STEP;\n  } else if (target < out - STEP) {\n    out = out - STEP;\n  } else {\n    out = target;\n  }\n  Drive.set(out);\n  Ble.setValue(out);\n  if (Ble.subscribed() && millis() - lastNotify >= 50) {\n    Ble.notify(out);\n    lastNotify = millis();\n  }\n  delay(20);\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "const int LIMIT = 100;          // the command range is -LIMIT…LIMIT\nconst long DEADLINE = 300;      // ms without contact → rest\nconst int STEP = 10;             // the drive changes by at most STEP per tick\nint cmd = 0;          // the last command from the phone\nint out = 0;          // what the drive gets\nunsigned long lastSeen = 0;\nunsigned long lastNotify = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  if (!Ble.begin(\"RoboEasy\")) {\n    Serial.println(\"no BLE on this chip\");\n  }\n  Ble.service(\"FFE0\");\n  Ble.characteristic(\"FFE1\", READ + WRITE + NOTIFY);\n}\n\nvoid loop() {\n  if (Ble.connected()) {\n    lastSeen = millis();\n  }\n  if (Ble.written()) {\n    int b = Ble.byteAt(0);\n    if (b > 127) {\n      b = b - 256;            // one signed byte: 200 means -56\n    }\n    cmd = constrain(b, -LIMIT, LIMIT);\n  }\n  int target = cmd;\n  if (millis() - lastSeen > DEADLINE) {\n    target = 0;               // the link is lost: rest\n    out = 0;\n  }\n  if (target > out + STEP) {\n    out = out + STEP;\n  } else if (target < out - STEP) {\n    out = out - STEP;\n  } else {\n    out = target;\n  }\n  Drive.set(out);\n  Ble.setValue(out);\n  if (Ble.subscribed() && millis() - lastNotify >= 50) {\n    Ble.notify(out);\n    lastNotify = millis();\n  }\n  delay(20);\n}\n"
+            }
+          ],
+          "explain": "Привод встал через 300 мс после обрыва, рост команды за такт 10, а после переподключения ручка продолжает с того места, где была.",
+          "why": {
+            "ru": "Старая команда в новой сессии.",
+            "kk": "Жаңа сессиядағы ескі команда.",
+            "en": "The old command in a new session."
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,200 @@
+{
+  "id": "esp-lab-e08-08",
+  "track": "esp-lab-e08",
+  "unit": "esp-lab-e08-experiment",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "microcontrollers",
+    "variables"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Состояние после старта",
+    "kk": "Іске қосылғаннан кейінгі күй",
+    "en": "State after a start"
+  },
+  "goal": {
+    "ru": "Сохранять номер пакета между пробуждениями из глубокого сна.",
+    "kk": "Терең ұйқыдан оянулар арасында пакет нөмірін сақтау.",
+    "en": "Keep the packet number between wakes from deep sleep."
+  },
+  "summary": {
+    "ru": "Глубокий сон выключает оперативную память: после пробуждения программа начинается с setup(), и все переменные снова нулевые. Номер пакета каждый раз 1 — приёмник не отличит новые данные от повторов. Переменная с атрибутом RTC_DATA_ATTR живёт в RTC-памяти, которая во сне питается. Запись во флеш каждую минуту тоже сохранила бы номер, но быстро износила бы память.",
+    "kk": "Терең ұйқы жедел жадты өшіреді: оянғаннан кейін бағдарлама setup()-тан басталады, және барлық айнымалылар қайтадан нөлдік. Пакет нөмірі әр жолы 1 — қабылдағыш жаңа деректерді қайталаулардан ажырата алмайды. RTC_DATA_ATTR атрибуты бар айнымалы ұйқыда қоректенетін RTC жадында тұрады. Флешке минут сайын жазу да нөмірді сақтар еді, бірақ жадты тез тоздырар еді.",
+    "en": "Deep sleep turns RAM off: after waking the program starts from setup(), and all variables are zero again. The packet number is 1 every time — the receiver cannot tell new data from repeats. A variable with the RTC_DATA_ATTR attribute lives in RTC memory, which stays powered during sleep. Writing to flash every minute would also keep the number, but would wear the memory quickly."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "rtc",
+      "title": {
+        "ru": "Всегда пакет № 1",
+        "kk": "Әрқашан № 1 пакет",
+        "en": "Always packet no. 1"
+      },
+      "task": {
+        "ru": "После перехода на глубокий сон номер пакета всё время 1. Выбери, где его хранить.",
+        "kk": "Терең ұйқыға өткеннен кейін пакет нөмірі әрдайым 1. Оны қайда сақтау керектігін таңда.",
+        "en": "After switching to deep sleep the packet number is always 1. Choose where to keep it."
+      },
+      "scene": {
+        "kind": "power",
+        "sleep": "deep"
+      },
+      "controls": [
+        {
+          "key": "store",
+          "kind": "select",
+          "label": {
+            "ru": "Где хранить номер пакета",
+            "kk": "Пакет нөмірін қайда сақтау",
+            "en": "Where to keep the packet number"
+          },
+          "options": [
+            {
+              "value": "ram",
+              "label": {
+                "ru": "обычная переменная",
+                "kk": "кәдімгі айнымалы",
+                "en": "an ordinary variable"
+              }
+            },
+            {
+              "value": "rtc",
+              "label": {
+                "ru": "RTC_DATA_ATTR",
+                "kk": "RTC_DATA_ATTR",
+                "en": "RTC_DATA_ATTR"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "store": "ram"
+      },
+      "predict": {
+        "label": {
+          "ru": "Идеальная оценка, ч",
+          "kk": "Идеал баға, сағ",
+          "en": "Ideal estimate, h"
+        },
+        "unit": "h",
+        "compare": "lifeH"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "counterOk",
+          "eq": true
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Что происходит с ОЗУ в глубоком сне?",
+          "kk": "Терең ұйқыда ЖЖҚ-ға не болады?",
+          "en": "What happens to RAM in deep sleep?"
+        },
+        {
+          "ru": "Нужна память, которая питается во сне.",
+          "kk": "Ұйқыда қоректенетін жад керек.",
+          "en": "Memory powered during sleep is needed."
+        },
+        {
+          "ru": "RTC_DATA_ATTR.",
+          "kk": "RTC_DATA_ATTR.",
+          "en": "RTC_DATA_ATTR."
+        }
+      ],
+      "reference": {
+        "config": {
+          "store": "rtc"
+        },
+        "answers": {},
+        "history": [
+          {
+            "store": "rtc"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "store": "ram"
+        },
+        "answers": {},
+        "history": [
+          {
+            "store": "ram"
+          }
+        ],
+        "why": {
+          "ru": "ОЗУ стирается.",
+          "kk": "ЖЖҚ өшіріледі.",
+          "en": "RAM is wiped."
+        }
+      },
+      "skill": "variables"
+    },
+    {
+      "id": "flash",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Флеш выдерживает 100 000 записей в ячейку. Запись раз в минуту — на сколько суток хватит?",
+        "kk": "Флеш ұяшыққа 100 000 жазбаға шыдайды. Минутына бір рет жазу — неше тәулікке жетеді?",
+        "en": "Flash takes 100,000 writes per cell. Writing once a minute — how many days will it last?"
+      },
+      "answer": 69.4,
+      "tolerance": 0.2,
+      "unit": {
+        "ru": "сут",
+        "kk": "тәул",
+        "en": "days"
+      },
+      "explanation": {
+        "ru": "100 000 / 1440 ≈ 69,4 суток.",
+        "kk": "100 000 / 1440 ≈ 69,4 тәулік.",
+        "en": "100,000 / 1440 ≈ 69.4 days."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "cause",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Как программа после пробуждения узнаёт, почему она запустилась?",
+        "kk": "Бағдарлама оянғаннан кейін неге іске қосылғанын қалай біледі?",
+        "en": "How does the program learn after waking why it started?"
+      },
+      "options": [
+        {
+          "ru": "esp_sleep_get_wakeup_cause()",
+          "kk": "esp_sleep_get_wakeup_cause()",
+          "en": "esp_sleep_get_wakeup_cause()"
+        },
+        {
+          "ru": "millis() покажет",
+          "kk": "millis() көрсетеді",
+          "en": "millis() will show it"
+        },
+        {
+          "ru": "Никак",
+          "kk": "Ешқалай",
+          "en": "It cannot"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Таймер, вывод или первое включение — разные ветки setup().",
+        "kk": "Таймер, шықпа немесе бірінші қосылу — setup()-тың әртүрлі тармақтары.",
+        "en": "Timer, pin or first power-on — different branches of setup()."
+      },
+      "skill": "microcontrollers"
+    }
+  ]
+}

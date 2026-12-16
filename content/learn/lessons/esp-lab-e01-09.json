@@ -1,0 +1,324 @@
+{
+  "id": "esp-lab-e01-09",
+  "track": "esp-lab-e01",
+  "unit": "esp-lab-e01-apply",
+  "minutes": 12,
+  "practiceMinutes": 16,
+  "skills": [
+    "signals",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Калиброванное напряжение",
+    "kk": "Калибрленген кернеу",
+    "en": "Calibrated voltage"
+  },
+  "goal": {
+    "ru": "Пересчитать шкалу после переноса с Uno и получить ошибку не больше 0,05 В.",
+    "kk": "Uno-дан көшіргеннен кейін шкаланы қайта есептеу және 0,05 В-тан аспайтын қате алу.",
+    "en": "Recalculate the scale after moving from the Uno and get an error of at most 0.05 V."
+  },
+  "summary": {
+    "ru": "Формула Uno raw · 5 / 1023 на ESP32 врёт вдвое. Даже raw · 3,3 / 4095 ошибается до 0,1 В: АЦП ESP32 нелинеен. analogReadMilliVolts() использует заводскую калибровку чипа.",
+    "kk": "Uno-ның raw · 5 / 1023 формуласы ESP32-де екі есе қателеседі. Тіпті raw · 3,3 / 4095 0,1 В-қа дейін қателеседі: ESP32 АЦП-ы сызықты емес. analogReadMilliVolts() чиптің зауыттық калибрлеуін пайдаланады.",
+    "en": "The Uno formula raw · 5 / 1023 is twice wrong on an ESP32. Even raw · 3.3 / 4095 errs by up to 0.1 V: the ESP32 ADC is non-linear. analogReadMilliVolts() uses the chip’s factory calibration."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "calib",
+      "title": {
+        "ru": "Шкала с Uno",
+        "kk": "Uno шкаласы",
+        "en": "The Uno scale"
+      },
+      "task": {
+        "ru": "Измеритель перенесён с формулой 5 / 1023. Добейся ошибки по всей развёртке 0…2,5 В не больше 0,05 В.",
+        "kk": "Өлшегіш 5 / 1023 формуласымен көшірілді. 0…2,5 В бүкіл өрісте 0,05 В-тан аспайтын қатеге қол жеткіз.",
+        "en": "The meter was moved with the formula 5 / 1023. Get an error of at most 0.05 V over the whole 0…2.5 V sweep."
+      },
+      "scene": {
+        "kind": "pinmap",
+        "need": [
+          "sensor"
+        ],
+        "sensorMax": 2.5,
+        "defaults": {
+          "board": "devkit",
+          "sensor": 34,
+          "core": "3",
+          "atten": "11"
+        }
+      },
+      "controls": [
+        {
+          "key": "method",
+          "kind": "select",
+          "label": {
+            "ru": "Перевод в вольты",
+            "kk": "Вольтқа айналдыру",
+            "en": "Conversion to volts"
+          },
+          "options": [
+            {
+              "value": "raw",
+              "label": {
+                "ru": "формула raw · Vref / max",
+                "kk": "raw · Vref / max формуласы",
+                "en": "formula raw · Vref / max"
+              }
+            },
+            {
+              "value": "mv",
+              "label": {
+                "ru": "analogReadMilliVolts() (калибровка)",
+                "kk": "analogReadMilliVolts() (калибрлеу)",
+                "en": "analogReadMilliVolts() (calibration)"
+              }
+            }
+          ],
+          "unit": ""
+        },
+        {
+          "key": "vref",
+          "kind": "select",
+          "label": {
+            "ru": "Vref в формуле",
+            "kk": "Формуладағы Vref",
+            "en": "Vref in the formula"
+          },
+          "options": [
+            {
+              "value": 5,
+              "label": {
+                "ru": "5 В",
+                "kk": "5 В",
+                "en": "5 V"
+              }
+            },
+            {
+              "value": 3.3,
+              "label": {
+                "ru": "3,3 В",
+                "kk": "3,3 В",
+                "en": "3.3 V"
+              }
+            }
+          ],
+          "unit": ""
+        },
+        {
+          "key": "adcMax",
+          "kind": "select",
+          "label": {
+            "ru": "Максимум кода в формуле",
+            "kk": "Формуладағы код максимумы",
+            "en": "Code maximum in the formula"
+          },
+          "options": [
+            {
+              "value": 1023,
+              "label": {
+                "ru": "1023",
+                "kk": "1023",
+                "en": "1023"
+              }
+            },
+            {
+              "value": 4095,
+              "label": {
+                "ru": "4095",
+                "kk": "4095",
+                "en": "4095"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "method": "raw",
+        "vref": 5,
+        "adcMax": 1023
+      },
+      "predict": {
+        "label": {
+          "ru": "Какой будет наибольшая ошибка с формулой Uno?",
+          "kk": "Uno формуласымен ең үлкен қате қандай болады?",
+          "en": "What will the largest error be with the Uno formula?"
+        },
+        "unit": "V",
+        "compare": "maxErr"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "maxErr",
+          "max": 0.05,
+          "fail": {
+            "ru": "Ошибка больше 0,05 В.",
+            "kk": "Қате 0,05 В-тан көп.",
+            "en": "The error is above 0.05 V."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "sensorOk",
+          "eq": true
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Код ESP32 — до 4095, питание 3,3 В: формула Uno не подходит.",
+          "kk": "ESP32 коды 4095-ке дейін, қорек 3,3 В: Uno формуласы жарамайды.",
+          "en": "The ESP32 code goes to 4095 at 3.3 V: the Uno formula does not fit."
+        },
+        {
+          "ru": "Даже 3,3 / 4095 даёт до 0,1 В ошибки посередине.",
+          "kk": "Тіпті 3,3 / 4095 ортасында 0,1 В-қа дейін қате береді.",
+          "en": "Even 3.3 / 4095 errs by up to 0.1 V in the middle."
+        },
+        {
+          "ru": "analogReadMilliVolts() — калиброванное значение.",
+          "kk": "analogReadMilliVolts() — калибрленген мән.",
+          "en": "analogReadMilliVolts() gives a calibrated value."
+        }
+      ],
+      "reference": {
+        "config": {
+          "method": "mv",
+          "vref": 5,
+          "adcMax": 1023
+        },
+        "answers": {},
+        "history": [
+          {
+            "method": "mv",
+            "vref": 5,
+            "adcMax": 1023
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "method": "raw",
+          "vref": 5,
+          "adcMax": 1023
+        },
+        "answers": {},
+        "history": [
+          {
+            "method": "raw",
+            "vref": 5,
+            "adcMax": 1023
+          }
+        ],
+        "why": {
+          "ru": "Формула Uno: показания в разы больше.",
+          "kk": "Uno формуласы: көрсеткіштер бірнеше есе көп.",
+          "en": "The Uno formula: readings several times too high."
+        }
+      },
+      "skill": "signals",
+      "alt": [
+        {
+          "config": {
+            "method": "mv",
+            "vref": 3.3,
+            "adcMax": 4095
+          },
+          "answers": {},
+          "history": [
+            {
+              "method": "mv",
+              "vref": 3.3,
+              "adcMax": 4095
+            }
+          ]
+        }
+      ],
+      "wrongs": [
+        {
+          "config": {
+            "method": "raw",
+            "vref": 3.3,
+            "adcMax": 4095
+          },
+          "answers": {},
+          "history": [
+            {
+              "method": "raw",
+              "vref": 3.3,
+              "adcMax": 4095
+            }
+          ],
+          "why": {
+            "ru": "Формула 3,3 / 4095 не учитывает нелинейность АЦП.",
+            "kk": "3,3 / 4095 формуласы АЦП сызықсыздығын ескермейді.",
+            "en": "The 3.3 / 4095 formula ignores the ADC non-linearity."
+          }
+        }
+      ]
+    },
+    {
+      "id": "uno-err",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Код 2048 по формуле Uno (5 / 1023): сколько вольт покажет ESP32 (до сотых)?",
+        "kk": "Uno формуласы (5 / 1023) бойынша 2048 коды: ESP32 неше вольт көрсетеді (жүздікке дейін)?",
+        "en": "Code 2048 with the Uno formula (5 / 1023): how many volts will the ESP32 show (to hundredths)?"
+      },
+      "answer": 10.01,
+      "tolerance": 0.02,
+      "unit": {
+        "ru": "В",
+        "kk": "В",
+        "en": "V"
+      },
+      "explanation": {
+        "ru": "2048 · 5 / 1023 ≈ 10,01 В — невозможное значение для входа 3,3 В.",
+        "kk": "2048 · 5 / 1023 ≈ 10,01 В — 3,3 В кіріс үшін мүмкін емес мән.",
+        "en": "2048 · 5 / 1023 ≈ 10.01 V — impossible for a 3.3 V input."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "two-point",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Калибровки нет. Как улучшить формулу?",
+        "kk": "Калибрлеу жоқ. Формуланы қалай жақсартуға болады?",
+        "en": "There is no calibration. How to improve the formula?"
+      },
+      "options": [
+        {
+          "ru": "Измерить две известные точки и построить поправку по ним",
+          "kk": "Екі белгілі нүктені өлшеп, солар бойынша түзету құру",
+          "en": "Measure two known points and build a correction from them"
+        },
+        {
+          "ru": "Умножить на 2",
+          "kk": "2-ге көбейту",
+          "en": "Multiply by 2"
+        },
+        {
+          "ru": "Никак",
+          "kk": "Ешқалай",
+          "en": "There is no way"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Две точки задают наклон и смещение; лучше — несколько точек по всей шкале.",
+        "kk": "Екі нүкте көлбеу мен ығысуды береді; бүкіл шкала бойынша бірнеше нүкте жақсырақ.",
+        "en": "Two points give the slope and offset; several points across the scale are better."
+      },
+      "skill": "data"
+    }
+  ]
+}

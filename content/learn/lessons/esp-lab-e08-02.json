@@ -1,0 +1,198 @@
+{
+  "id": "esp-lab-e08-02",
+  "track": "esp-lab-e08",
+  "unit": "esp-lab-e08-explore",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "electricity"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Ток по режимам",
+    "kk": "Режимдер бойынша ток",
+    "en": "Current by modes"
+  },
+  "goal": {
+    "ru": "Отключать питание датчика и светодиода, пока маяк спит.",
+    "kk": "Маяк ұйықтап жатқанда датчик пен жарықдиод қорегін өшіру.",
+    "en": "Switch off the sensor’s and LED’s power while the beacon sleeps."
+  },
+  "summary": {
+    "ru": "Сам ESP32 во сне берёт 1 мА, а датчик с подсветкой, подключённые к 3,3 В напрямую, — ещё 6 мА, и днём и ночью. Во сне это в шесть раз больше самого контроллера. Периферию питают через вывод или ключ и включают только на время измерения.",
+    "kk": "ESP32-нің өзі ұйқыда 1 мА алады, ал 3,3 В-қа тікелей қосылған жарықтандыруы бар датчик — тағы 6 мА, күндіз де, түнде де. Ұйқыда бұл контроллердің өзінен алты есе көп. Перифериялық құрылғыларды шықпа немесе кілт арқылы қоректендіріп, тек өлшеу уақытына қосады.",
+    "en": "The ESP32 itself draws 1 mA asleep, while a sensor with a backlight wired straight to 3.3 V takes another 6 mA, day and night. Asleep that is six times the controller itself. Peripherals are powered through a pin or a switch and turned on only for the measurement."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "periph",
+      "title": {
+        "ru": "Свет во сне",
+        "kk": "Ұйқыдағы жарық",
+        "en": "A light while asleep"
+      },
+      "task": {
+        "ru": "Датчик и светодиод питаются всё время. Выбери схему питания, чтобы средний ток был не больше 5 мА.",
+        "kk": "Датчик пен жарықдиод бүкіл уақыт қоректенеді. Орташа ток 5 мА-ден аспайтындай қорек схемасын таңда.",
+        "en": "The sensor and LED are powered all the time. Choose the power scheme so the mean current is at most 5 mA."
+      },
+      "scene": {
+        "kind": "power"
+      },
+      "controls": [
+        {
+          "key": "periph",
+          "kind": "select",
+          "label": {
+            "ru": "Питание датчика и светодиода",
+            "kk": "Датчик пен жарықдиод қорегі",
+            "en": "Sensor and LED power"
+          },
+          "options": [
+            {
+              "value": "on",
+              "label": {
+                "ru": "от 3,3 В всегда",
+                "kk": "әрқашан 3,3 В-тан",
+                "en": "from 3.3 V always"
+              }
+            },
+            {
+              "value": "switched",
+              "label": {
+                "ru": "через ключ, только при измерении",
+                "kk": "кілт арқылы, тек өлшегенде",
+                "en": "through a switch, only while measuring"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "periph": "on"
+      },
+      "predict": {
+        "label": {
+          "ru": "Средний ток, мА",
+          "kk": "Орташа ток, мА",
+          "en": "Mean current, mA"
+        },
+        "unit": "mA",
+        "compare": "avgMA"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "avgMA",
+          "max": 5
+        }
+      ],
+      "hints": [
+        {
+          "ru": "6 мА круглые сутки.",
+          "kk": "Тәулік бойы 6 мА.",
+          "en": "6 mA around the clock."
+        },
+        {
+          "ru": "Сон контроллера — 1 мА.",
+          "kk": "Контроллер ұйқысы — 1 мА.",
+          "en": "The controller’s sleep is 1 mA."
+        },
+        {
+          "ru": "Через ключ.",
+          "kk": "Кілт арқылы.",
+          "en": "Through a switch."
+        }
+      ],
+      "reference": {
+        "config": {
+          "periph": "switched"
+        },
+        "answers": {},
+        "history": [
+          {
+            "periph": "switched"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "periph": "on"
+        },
+        "answers": {},
+        "history": [
+          {
+            "periph": "on"
+          }
+        ],
+        "why": {
+          "ru": "Периферия не спит.",
+          "kk": "Перифериялық құрылғылар ұйықтамайды.",
+          "en": "The peripherals never sleep."
+        }
+      },
+      "skill": "electricity"
+    },
+    {
+      "id": "day",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Лишние 6 мА круглые сутки. Сколько мА·ч в день?",
+        "kk": "Тәулік бойы артық 6 мА. Күніне неше мА·сағ?",
+        "en": "An extra 6 mA around the clock. How many mAh per day?"
+      },
+      "answer": 144,
+      "tolerance": 0,
+      "unit": {
+        "ru": "мА·ч",
+        "kk": "мА·сағ",
+        "en": "mAh"
+      },
+      "explanation": {
+        "ru": "6 · 24 = 144 мА·ч — треть батареи в день.",
+        "kk": "6 · 24 = 144 мА·сағ — күніне батареяның үштен бірі.",
+        "en": "6 · 24 = 144 mAh — a third of the battery a day."
+      },
+      "skill": "electricity"
+    },
+    {
+      "id": "led",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Как лучше показать, что маяк жив?",
+        "kk": "Маяктың тірі екенін қалай көрсеткен дұрыс?",
+        "en": "How best to show the beacon is alive?"
+      },
+      "options": [
+        {
+          "ru": "Короткая вспышка 10 мс при каждой передаче",
+          "kk": "Әр жіберуде 10 мс қысқа жарқыл",
+          "en": "A short 10 ms flash at each transmission"
+        },
+        {
+          "ru": "Светодиод горит всегда",
+          "kk": "Жарықдиод әрқашан жанады",
+          "en": "The LED is always on"
+        },
+        {
+          "ru": "Никак",
+          "kk": "Ешқалай",
+          "en": "Not at all"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Короткая вспышка видна и почти ничего не стоит.",
+        "kk": "Қысқа жарқыл көрінеді және ештеңе дерлік тұрмайды.",
+        "en": "A short flash is visible and costs almost nothing."
+      },
+      "skill": "electricity"
+    }
+  ]
+}

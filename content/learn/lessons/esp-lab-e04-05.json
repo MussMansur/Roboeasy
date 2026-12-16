@@ -1,0 +1,205 @@
+{
+  "id": "esp-lab-e04-05",
+  "track": "esp-lab-e04",
+  "unit": "esp-lab-e04-experiment",
+  "minutes": 10,
+  "practiceMinutes": 15,
+  "skills": [
+    "networks"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Идентификатор узла",
+    "kk": "Түйін идентификаторы",
+    "en": "The node id"
+  },
+  "goal": {
+    "ru": "Дать узлу уникальный идентификатор клиента, чтобы брокер перестал его выбивать.",
+    "kk": "Брокер оны шығарып тастамайтындай түйінге бірегей клиент идентификаторын беру.",
+    "en": "Give the node a unique client id so the broker stops kicking it out."
+  },
+  "summary": {
+    "ru": "Брокер различает клиентов по идентификатору. Если второй клиент подключается с тем же id, брокер закрывает старое соединение. Два узла с id «esp32» выбивают друг друга по кругу.",
+    "kk": "Брокер клиенттерді идентификатор бойынша ажыратады. Екінші клиент сол id-мен қосылса, брокер ескі байланысты жабады. id-і «esp32» екі түйін бір-бірін шеңбер бойымен шығарады.",
+    "en": "The broker tells clients apart by id. If a second client connects with the same id, the broker closes the old connection. Two nodes with the id “esp32” kick each other out in turn."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "clientid",
+      "title": {
+        "ru": "Узел-близнец",
+        "kk": "Егіз түйін",
+        "en": "A twin node"
+      },
+      "task": {
+        "ru": "В мастерской уже работает узел с id «esp32». Наш диспетчер подключается с тем же id и постоянно теряет связь. Исправь идентификатор.",
+        "kk": "Шеберханада id-і «esp32» түйін жұмыс істеп тұр. Біздің диспетчер сол id-мен қосылып, байланысты үнемі жоғалтады. Идентификаторды түзет.",
+        "en": "A node with the id “esp32” already works in the workshop. Our dispatcher connects with the same id and keeps losing the link. Fix the id."
+      },
+      "scene": {
+        "kind": "mqtt",
+        "others": [
+          "esp32"
+        ],
+        "msgs": [
+          {
+            "t": 2,
+            "topic": "ws/disp/cmd",
+            "payload": "{\"do\":\"open\"}",
+            "qos": 1
+          },
+          {
+            "t": 4,
+            "topic": "ws/disp/cmd",
+            "payload": "{\"do\":\"dose\"}",
+            "qos": 1
+          }
+        ],
+        "duration": 6
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nint valve = 0;\nint lastId = -1;     // id of the last command taken\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"esp32\")) {\n    Mqtt.subscribe(\"ws/disp/cmd\", 1);\n  }\n}\n\nvoid onMessage() {\n  String t = Mqtt.topic();\n  String m = Mqtt.payload();\n  if (t == \"ws/disp/cmd\") {\n    int id = Mqtt.id();\n    if (id == lastId) return;  // the same packet again\n    lastId = id;\n    if (Json.isNumber(m, \"exp\") && Json.num(m, \"exp\") <= millis()) return;  // too late\n    String d = Json.str(m, \"do\");\n    if (d == \"open\") {\n      valve = 1;\n      digitalWrite(VALVE, HIGH);\n    } else if (d == \"close\") {\n      valve = 0;\n      digitalWrite(VALVE, LOW);\n    } else if (d == \"dose\") {\n      digitalWrite(PUMP, HIGH);\n      delay(50);\n      digitalWrite(PUMP, LOW);\n    }\n    return;\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  while (Mqtt.available()) {\n    Mqtt.take();\n    onMessage();\n  }\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько раз брокер выбьет узел за 6 с?",
+          "kk": "Брокер 6 с ішінде түйінді неше рет шығарады?",
+          "en": "How many times will the broker kick the node out in 6 s?"
+        },
+        "unit": "",
+        "compare": "kicks"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "kicks",
+          "eq": 0,
+          "fail": {
+            "ru": "Брокер выбивает узел: id занят.",
+            "kk": "Брокер түйінді шығарады: id бос емес.",
+            "en": "The broker kicks the node: the id is taken."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "connected",
+          "eq": true
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Связь рвётся через каждые 1,5 с — это не обрыв сети.",
+          "kk": "Байланыс әр 1,5 с сайын үзіледі — бұл желі үзілісі емес.",
+          "en": "The link drops every 1.5 s — that is not a network outage."
+        },
+        {
+          "ru": "Id должен быть уникальным в мастерской.",
+          "kk": "Id шеберханада бірегей болуы керек.",
+          "en": "The id must be unique in the workshop."
+        },
+        {
+          "ru": "Mqtt.connect(\"disp\")",
+          "kk": "Mqtt.connect(\"disp\")",
+          "en": "Mqtt.connect(\"disp\")"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nint valve = 0;\nint lastId = -1;     // id of the last command taken\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"disp\")) {\n    Mqtt.subscribe(\"ws/disp/cmd\", 1);\n  }\n}\n\nvoid onMessage() {\n  String t = Mqtt.topic();\n  String m = Mqtt.payload();\n  if (t == \"ws/disp/cmd\") {\n    int id = Mqtt.id();\n    if (id == lastId) return;  // the same packet again\n    lastId = id;\n    if (Json.isNumber(m, \"exp\") && Json.num(m, \"exp\") <= millis()) return;  // too late\n    String d = Json.str(m, \"do\");\n    if (d == \"open\") {\n      valve = 1;\n      digitalWrite(VALVE, HIGH);\n    } else if (d == \"close\") {\n      valve = 0;\n      digitalWrite(VALVE, LOW);\n    } else if (d == \"dose\") {\n      digitalWrite(PUMP, HIGH);\n      delay(50);\n      digitalWrite(PUMP, LOW);\n    }\n    return;\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  while (Mqtt.available()) {\n    Mqtt.take();\n    onMessage();\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nint valve = 0;\nint lastId = -1;     // id of the last command taken\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"disp\")) {\n    Mqtt.subscribe(\"ws/disp/cmd\", 1);\n  }\n}\n\nvoid onMessage() {\n  String t = Mqtt.topic();\n  String m = Mqtt.payload();\n  if (t == \"ws/disp/cmd\") {\n    int id = Mqtt.id();\n    if (id == lastId) return;  // the same packet again\n    lastId = id;\n    if (Json.isNumber(m, \"exp\") && Json.num(m, \"exp\") <= millis()) return;  // too late\n    String d = Json.str(m, \"do\");\n    if (d == \"open\") {\n      valve = 1;\n      digitalWrite(VALVE, HIGH);\n    } else if (d == \"close\") {\n      valve = 0;\n      digitalWrite(VALVE, LOW);\n    } else if (d == \"dose\") {\n      digitalWrite(PUMP, HIGH);\n      delay(50);\n      digitalWrite(PUMP, LOW);\n    }\n    return;\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  while (Mqtt.available()) {\n    Mqtt.take();\n    onMessage();\n  }\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nint valve = 0;\nint lastId = -1;     // id of the last command taken\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"esp32\")) {\n    Mqtt.subscribe(\"ws/disp/cmd\", 1);\n  }\n}\n\nvoid onMessage() {\n  String t = Mqtt.topic();\n  String m = Mqtt.payload();\n  if (t == \"ws/disp/cmd\") {\n    int id = Mqtt.id();\n    if (id == lastId) return;  // the same packet again\n    lastId = id;\n    if (Json.isNumber(m, \"exp\") && Json.num(m, \"exp\") <= millis()) return;  // too late\n    String d = Json.str(m, \"do\");\n    if (d == \"open\") {\n      valve = 1;\n      digitalWrite(VALVE, HIGH);\n    } else if (d == \"close\") {\n      valve = 0;\n      digitalWrite(VALVE, LOW);\n    } else if (d == \"dose\") {\n      digitalWrite(PUMP, HIGH);\n      delay(50);\n      digitalWrite(PUMP, LOW);\n    }\n    return;\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  while (Mqtt.available()) {\n    Mqtt.take();\n    onMessage();\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nint valve = 0;\nint lastId = -1;     // id of the last command taken\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"esp32\")) {\n    Mqtt.subscribe(\"ws/disp/cmd\", 1);\n  }\n}\n\nvoid onMessage() {\n  String t = Mqtt.topic();\n  String m = Mqtt.payload();\n  if (t == \"ws/disp/cmd\") {\n    int id = Mqtt.id();\n    if (id == lastId) return;  // the same packet again\n    lastId = id;\n    if (Json.isNumber(m, \"exp\") && Json.num(m, \"exp\") <= millis()) return;  // too late\n    String d = Json.str(m, \"do\");\n    if (d == \"open\") {\n      valve = 1;\n      digitalWrite(VALVE, HIGH);\n    } else if (d == \"close\") {\n      valve = 0;\n      digitalWrite(VALVE, LOW);\n    } else if (d == \"dose\") {\n      digitalWrite(PUMP, HIGH);\n      delay(50);\n      digitalWrite(PUMP, LOW);\n    }\n    return;\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  while (Mqtt.available()) {\n    Mqtt.take();\n    onMessage();\n  }\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Id совпадает с другим узлом.",
+          "kk": "Id басқа түйінмен сәйкес келеді.",
+          "en": "The id matches another node."
+        }
+      },
+      "skill": "networks",
+      "alt": [
+        {
+          "config": {
+            "program": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nint valve = 0;\nint lastId = -1;     // id of the last command taken\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"disp-01\")) {\n    Mqtt.subscribe(\"ws/disp/cmd\", 1);\n  }\n}\n\nvoid onMessage() {\n  String t = Mqtt.topic();\n  String m = Mqtt.payload();\n  if (t == \"ws/disp/cmd\") {\n    int id = Mqtt.id();\n    if (id == lastId) return;  // the same packet again\n    lastId = id;\n    if (Json.isNumber(m, \"exp\") && Json.num(m, \"exp\") <= millis()) return;  // too late\n    String d = Json.str(m, \"do\");\n    if (d == \"open\") {\n      valve = 1;\n      digitalWrite(VALVE, HIGH);\n    } else if (d == \"close\") {\n      valve = 0;\n      digitalWrite(VALVE, LOW);\n    } else if (d == \"dose\") {\n      digitalWrite(PUMP, HIGH);\n      delay(50);\n      digitalWrite(PUMP, LOW);\n    }\n    return;\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  while (Mqtt.available()) {\n    Mqtt.take();\n    onMessage();\n  }\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nint valve = 0;\nint lastId = -1;     // id of the last command taken\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"disp-01\")) {\n    Mqtt.subscribe(\"ws/disp/cmd\", 1);\n  }\n}\n\nvoid onMessage() {\n  String t = Mqtt.topic();\n  String m = Mqtt.payload();\n  if (t == \"ws/disp/cmd\") {\n    int id = Mqtt.id();\n    if (id == lastId) return;  // the same packet again\n    lastId = id;\n    if (Json.isNumber(m, \"exp\") && Json.num(m, \"exp\") <= millis()) return;  // too late\n    String d = Json.str(m, \"do\");\n    if (d == \"open\") {\n      valve = 1;\n      digitalWrite(VALVE, HIGH);\n    } else if (d == \"close\") {\n      valve = 0;\n      digitalWrite(VALVE, LOW);\n    } else if (d == \"dose\") {\n      digitalWrite(PUMP, HIGH);\n      delay(50);\n      digitalWrite(PUMP, LOW);\n    }\n    return;\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  while (Mqtt.available()) {\n    Mqtt.take();\n    onMessage();\n  }\n}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "id-source",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Откуда надёжно взять уникальный id для сотни одинаковых плат?",
+        "kk": "Жүз бірдей плата үшін бірегей id-ді қайдан сенімді алуға болады?",
+        "en": "Where to reliably get a unique id for a hundred identical boards?"
+      },
+      "options": [
+        {
+          "ru": "Из MAC-адреса чипа: он у каждой платы свой",
+          "kk": "Чиптің MAC мекенжайынан: ол әр платада өзінше",
+          "en": "From the chip’s MAC address: each board has its own"
+        },
+        {
+          "ru": "Всем дать «esp32»",
+          "kk": "Бәріне «esp32» беру",
+          "en": "Give everyone “esp32”"
+        },
+        {
+          "ru": "Случайное число при каждом включении",
+          "kk": "Әр қосқанда кездейсоқ сан",
+          "en": "A random number at every power-on"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Случайный id меняется после перезагрузки — постоянная сессия теряется.",
+        "kk": "Кездейсоқ id қайта жүктегеннен кейін өзгереді — тұрақты сессия жоғалады.",
+        "en": "A random id changes after a reboot — the persistent session is lost."
+      },
+      "skill": "networks"
+    },
+    {
+      "id": "kicks-min",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Выбивание каждые 1,5 с. Сколько раз за минуту?",
+        "kk": "Әр 1,5 с сайын шығару. Минутына неше рет?",
+        "en": "A kick every 1.5 s. How many times a minute?"
+      },
+      "answer": 40,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "60 / 1,5 = 40 обрывов — узел почти не работает.",
+        "kk": "60 / 1,5 = 40 үзіліс — түйін іс жүзінде жұмыс істемейді.",
+        "en": "60 / 1.5 = 40 drops — the node barely works."
+      },
+      "skill": "networks"
+    }
+  ]
+}

@@ -1,0 +1,258 @@
+{
+  "id": "ai-lab-g02-03",
+  "track": "ai-lab-g02",
+  "unit": "ai-lab-g02-explore",
+  "minutes": 12,
+  "practiceMinutes": 16,
+  "skills": [
+    "machine-learning",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Матрица ошибок",
+    "kk": "Қателер матрицасы",
+    "en": "The confusion matrix"
+  },
+  "goal": {
+    "ru": "Воспроизвести контрольный опыт: на 100 кадрах при порогах A = 0,40 и B = 0,70 получить TP=9, FP=6, FN=1, TN=84 и 7, 1, 3, 89.",
+    "kk": "Бақылау тәжірибесін қайталау: 100 кадрда A = 0,40 және B = 0,70 шектерінде TP=9, FP=6, FN=1, TN=84 және 7, 1, 3, 89 алу.",
+    "en": "Reproduce the control experiment: on 100 frames at thresholds A = 0.40 and B = 0.70 get TP=9, FP=6, FN=1, TN=84 and 7, 1, 3, 89."
+  },
+  "summary": {
+    "ru": "Матрица ошибок — четыре числа вместо одного: она показывает, какие именно ошибки делает детектор. Подняв порог, мы меняем ложные тревоги на пропуски.",
+    "kk": "Қателер матрицасы — бір санның орнына төрт сан: ол детектордың қандай қателер жасайтынын көрсетеді. Шекті көтеріп, жалған дабылдарды өткізіп алуларға айырбастаймыз.",
+    "en": "The confusion matrix is four numbers instead of one: it shows which errors exactly the detector makes. Raising the threshold trades false alarms for misses."
+  },
+  "steps": [
+    {
+      "id": "control",
+      "type": "theory",
+      "title": {
+        "ru": "Контрольный опыт",
+        "kk": "Бақылау тәжірибесі",
+        "en": "The control experiment"
+      },
+      "body": {
+        "ru": "Запись **control**: 100 кадров, на 10 из них препятствие. Оценки препятствий: 0,95; 0,90; 0,85; 0,80; 0,75; 0,72; 0,71; 0,45; 0,42; 0,30. Свободные кадры с высокой оценкой: 0,78; 0,66; 0,58; 0,50; 0,47; 0,43; 0,38; 0,33; 0,31; 0,28, остальные 80 — ниже 0,27.\n\nПри **A = 0,40** тревогу дают 9 препятствий и 6 свободных кадров. При **B = 0,70** — 7 препятствий и 1 свободный.",
+        "kk": "**control** жазбасы: 100 кадр, оның 10-ында кедергі бар. Кедергілер бағалары: 0,95; 0,90; 0,85; 0,80; 0,75; 0,72; 0,71; 0,45; 0,42; 0,30. Жоғары бағалы бос кадрлар: 0,78; 0,66; 0,58; 0,50; 0,47; 0,43; 0,38; 0,33; 0,31; 0,28, қалған 80-і — 0,27-ден төмен.\n\n**A = 0,40** шегінде дабылды 9 кедергі және 6 бос кадр береді. **B = 0,70** шегінде — 7 кедергі және 1 бос.",
+        "en": "Recording **control**: 100 frames, 10 of them with an obstacle. Obstacle scores: 0.95; 0.90; 0.85; 0.80; 0.75; 0.72; 0.71; 0.45; 0.42; 0.30. Free frames with a high score: 0.78; 0.66; 0.58; 0.50; 0.47; 0.43; 0.38; 0.33; 0.31; 0.28, the other 80 are below 0.27.\n\nAt **A = 0.40** alarms come from 9 obstacles and 6 free frames. At **B = 0.70** from 7 obstacles and 1 free frame."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "matrix",
+      "title": {
+        "ru": "Две матрицы",
+        "kk": "Екі матрица",
+        "en": "Two matrices"
+      },
+      "task": {
+        "ru": "Запусти запись при пороге A = 0,40, затем при B = 0,70 и заполни пропуски и ложные тревоги для обоих порогов.",
+        "kk": "Жазбаны A = 0,40 шегінде, сосын B = 0,70 шегінде іске қос және екі шек үшін өткізіп алулар мен жалған дабылдарды толтыр.",
+        "en": "Run the recording at threshold A = 0.40, then at B = 0.70 and fill in the misses and false alarms for both thresholds."
+      },
+      "scene": {
+        "kind": "detect",
+        "set": "control"
+      },
+      "controls": [
+        {
+          "key": "thr",
+          "kind": "range",
+          "label": {
+            "ru": "Порог тревоги",
+            "kk": "Дабыл шегі",
+            "en": "Alarm threshold"
+          },
+          "min": 0,
+          "max": 1,
+          "step": 0.05,
+          "unit": ""
+        }
+      ],
+      "start": {
+        "thr": 0.4
+      },
+      "answers": [
+        {
+          "key": "fnA",
+          "kind": "number",
+          "label": {
+            "ru": "A: пропусков FN",
+            "kk": "A: өткізіп алулар FN",
+            "en": "A: misses FN"
+          },
+          "unit": ""
+        },
+        {
+          "key": "fpA",
+          "kind": "number",
+          "label": {
+            "ru": "A: ложных тревог FP",
+            "kk": "A: жалған дабылдар FP",
+            "en": "A: false alarms FP"
+          },
+          "unit": ""
+        },
+        {
+          "key": "fnB",
+          "kind": "number",
+          "label": {
+            "ru": "B: пропусков FN",
+            "kk": "B: өткізіп алулар FN",
+            "en": "B: misses FN"
+          },
+          "unit": ""
+        },
+        {
+          "key": "fpB",
+          "kind": "number",
+          "label": {
+            "ru": "B: ложных тревог FP",
+            "kk": "B: жалған дабылдар FP",
+            "en": "B: false alarms FP"
+          },
+          "unit": ""
+        }
+      ],
+      "predict": {
+        "label": {
+          "ru": "Сколько пропусков будет при пороге B = 0,70?",
+          "kk": "B = 0,70 шегінде неше өткізіп алу болады?",
+          "en": "How many misses will there be at threshold B = 0.70?"
+        },
+        "compare": "fn"
+      },
+      "checks": [
+        {
+          "type": "runs",
+          "key": "thr",
+          "min": 2
+        },
+        {
+          "type": "answer",
+          "key": "fnA",
+          "truth": "fnA"
+        },
+        {
+          "type": "answer",
+          "key": "fpA",
+          "truth": "fpA"
+        },
+        {
+          "type": "answer",
+          "key": "fnB",
+          "truth": "fnB"
+        },
+        {
+          "type": "answer",
+          "key": "fpB",
+          "truth": "fpB"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Числа FN и FP видны в таблице под схемой после прогона.",
+          "kk": "FN және FP сандары прогоннан кейін сызба астындағы кестеде көрінеді.",
+          "en": "FN and FP show in the table under the picture after a run."
+        },
+        {
+          "ru": "Нужны два прогона: поменяй порог и запусти снова.",
+          "kk": "Екі прогон керек: шекті өзгертіп, қайта іске қос.",
+          "en": "Two runs are needed: change the threshold and run again."
+        },
+        {
+          "ru": "Сверь с теорией: при A тревогу не дало одно препятствие (0,30).",
+          "kk": "Теориямен салыстыр: A кезінде бір кедергі (0,30) дабыл бермеді.",
+          "en": "Check with the theory: at A one obstacle (0.30) gave no alarm."
+        }
+      ],
+      "reference": {
+        "config": {
+          "thr": 0.7
+        },
+        "answers": {
+          "0:fnA": 1,
+          "0:fpA": 6,
+          "0:fnB": 3,
+          "0:fpB": 1
+        },
+        "history": [
+          {
+            "thr": 0.4
+          },
+          {
+            "thr": 0.7
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "thr": 0.7
+        },
+        "answers": {
+          "0:fnA": 6,
+          "0:fpA": 1,
+          "0:fnB": 1,
+          "0:fpB": 3
+        },
+        "history": [
+          {
+            "thr": 0.4
+          },
+          {
+            "thr": 0.7
+          }
+        ],
+        "why": {
+          "ru": "Пропуски и ложные тревоги перепутаны.",
+          "kk": "Өткізіп алулар мен жалған дабылдар шатастырылған.",
+          "en": "Misses and false alarms are swapped."
+        }
+      },
+      "skill": "data",
+      "wrongs": [
+        {
+          "config": {
+            "thr": 0.4
+          },
+          "answers": {
+            "0:fnA": 1,
+            "0:fpA": 6,
+            "0:fnB": 1,
+            "0:fpB": 6
+          },
+          "history": [
+            {
+              "thr": 0.4
+            }
+          ],
+          "why": {
+            "ru": "Порог B не запускали: числа B переписаны с A.",
+            "kk": "B шегі іске қосылмаған: B сандары A-дан көшірілген.",
+            "en": "Threshold B was never run: the B numbers are copied from A."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sum",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "В матрице TP=9, FP=6, FN=1. Сколько верных молчаний TN, если кадров 100?",
+        "kk": "Матрицада TP=9, FP=6, FN=1. Кадрлар 100 болса, неше дұрыс үнсіздік TN?",
+        "en": "The matrix has TP=9, FP=6, FN=1. How many true silences TN if there are 100 frames?"
+      },
+      "answer": 84,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "100 − 9 − 6 − 1 = 84: каждый кадр ровно в одной клетке.",
+        "kk": "100 − 9 − 6 − 1 = 84: әр кадр дәл бір ұяшықта.",
+        "en": "100 − 9 − 6 − 1 = 84: every frame is in exactly one cell."
+      },
+      "skill": "data"
+    }
+  ]
+}

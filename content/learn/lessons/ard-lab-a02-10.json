@@ -1,0 +1,208 @@
+{
+  "id": "ard-lab-a02-10",
+  "track": "ard-lab-a02",
+  "unit": "ard-lab-a02-apply",
+  "minutes": 12,
+  "practiceMinutes": 16,
+  "skills": [
+    "microcontrollers",
+    "variables"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Два таймера одновременно",
+    "kk": "Бір уақытта екі таймер",
+    "en": "Two timers at once"
+  },
+  "goal": {
+    "ru": "Запустить независимые расписания — мигание 250 мс и цикл ленты 2 с работы / 1 с паузы — и подтвердить оба измерением.",
+    "kk": "Тәуелсіз кестелерді — 250 мс жыпылықтау және 2 с жұмыс / 1 с үзіліс таспа циклын — іске қосу және екеуін де өлшеммен растау.",
+    "en": "Run independent schedules — 250 ms blinking and a belt cycle of 2 s on / 1 s off — and confirm both by measurement."
+  },
+  "summary": {
+    "ru": "У каждого процесса свой момент «последнего раза» и свой интервал. Проверки стоят в loop() рядом и не ждут друг друга.",
+    "kk": "Әр процестің өз «соңғы рет» сәті және өз аралығы бар. Тексерулер loop()-та қатар тұрады және бір-бірін күтпейді.",
+    "en": "Each process has its own “last time” moment and interval. The checks sit side by side in loop() and do not wait for each other."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "two-timers",
+      "mode": "experiment",
+      "title": {
+        "ru": "Мигание и цикл ленты",
+        "kk": "Жыпылықтау және таспа циклы",
+        "en": "Blinking and the belt cycle"
+      },
+      "task": {
+        "ru": "Лента должна работать 2 с и стоять 1 с по кругу, а светодиод — мигать по 250 мс без сбоев. Сейчас цикл ленты сделан через delay и «душит» мигание.",
+        "kk": "Таспа шеңбер бойымен 2 с жұмыс істеп, 1 с тұруы керек, ал жарықдиод 250 мс-тан ақаусыз жыпылықтауы керек. Қазір таспа циклы delay арқылы жасалған және жыпылықтауды «тұншықтырады».",
+        "en": "The belt must run 2 s and stand 1 s in a loop, and the LED must blink every 250 ms without hiccups. Now the belt cycle uses delay and “chokes” the blinking."
+      },
+      "scene": {
+        "kind": "conveyor",
+        "duration": 8
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "const int BELT = 9;\nconst int LED = 13;\nconst unsigned long BLINK = 250;\nunsigned long blinkAt = 0;\nbool led = false;\n\nvoid setup() {\n  pinMode(BELT, OUTPUT);\n  pinMode(LED, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  if (now - blinkAt >= BLINK) {\n    blinkAt += BLINK;\n    led = !led;\n    digitalWrite(LED, led);\n  }\n  digitalWrite(BELT, HIGH);\n  delay(2000);\n  digitalWrite(BELT, LOW);\n  delay(1000);\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Самый длинный промежуток между переключениями светодиода в стартовом скетче, мс",
+          "kk": "Бастапқы скетчтегі жарықдиод ауысулары арасындағы ең ұзақ аралық, мс",
+          "en": "The longest gap between LED switches in the starting sketch, ms"
+        },
+        "unit": "ms",
+        "compare": "ledMaxMs"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "ledHalfMs",
+          "min": 245,
+          "max": 255
+        },
+        {
+          "type": "metric",
+          "metric": "ledMaxMs",
+          "max": 260,
+          "fail": {
+            "ru": "Мигание прерывается долгими паузами.",
+            "kk": "Жыпылықтау ұзақ үзілістермен үзіледі.",
+            "en": "The blinking is interrupted by long pauses."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "beltOnMs",
+          "min": 1990,
+          "max": 2010
+        },
+        {
+          "type": "metric",
+          "metric": "beltOffMs",
+          "min": 990,
+          "max": 1010
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Пока идёт delay(2000), проверка мигания не выполняется.",
+          "kk": "delay(2000) жүріп жатқанда жыпылықтау тексерісі орындалмайды.",
+          "en": "While delay(2000) runs, the blinking check is not executed."
+        },
+        {
+          "ru": "Заведи второй момент beltAt и выбирай интервал по состоянию ленты: 2000, если едет, 1000, если стоит.",
+          "kk": "Екінші beltAt сәтін енгіз және аралықты таспа күйі бойынша таңда: жүрсе 2000, тұрса 1000.",
+          "en": "Add a second moment beltAt and choose the interval by the belt state: 2000 if running, 1000 if standing."
+        },
+        {
+          "ru": "unsigned long wait = belt ? 2000 : 1000; — или через if. Затем if (now - beltAt >= wait) { beltAt += wait; belt = !belt; digitalWrite(BELT, belt); }",
+          "kk": "unsigned long wait = belt ? 2000 : 1000; — немесе if арқылы. Сосын if (now - beltAt >= wait) { beltAt += wait; belt = !belt; digitalWrite(BELT, belt); }",
+          "en": "unsigned long wait = belt ? 2000 : 1000; — or with if. Then if (now - beltAt >= wait) { beltAt += wait; belt = !belt; digitalWrite(BELT, belt); }"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int BELT = 9;\nconst int LED = 13;\nconst unsigned long BLINK = 250;\nconst unsigned long ON_TIME = 2000;\nconst unsigned long OFF_TIME = 1000;\nunsigned long blinkAt = 0;\nunsigned long beltAt = 0;\nbool led = false;\nbool belt = true;\n\nvoid setup() {\n  pinMode(BELT, OUTPUT);\n  pinMode(LED, OUTPUT);\n  digitalWrite(BELT, belt);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  if (now - blinkAt >= BLINK) {\n    blinkAt += BLINK;\n    led = !led;\n    digitalWrite(LED, led);\n  }\n  unsigned long wait = OFF_TIME;\n  if (belt) {\n    wait = ON_TIME;\n  }\n  if (now - beltAt >= wait) {\n    beltAt += wait;\n    belt = !belt;\n    digitalWrite(BELT, belt);\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int BELT = 9;\nconst int LED = 13;\nconst unsigned long BLINK = 250;\nconst unsigned long ON_TIME = 2000;\nconst unsigned long OFF_TIME = 1000;\nunsigned long blinkAt = 0;\nunsigned long beltAt = 0;\nbool led = false;\nbool belt = true;\n\nvoid setup() {\n  pinMode(BELT, OUTPUT);\n  pinMode(LED, OUTPUT);\n  digitalWrite(BELT, belt);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  if (now - blinkAt >= BLINK) {\n    blinkAt += BLINK;\n    led = !led;\n    digitalWrite(LED, led);\n  }\n  unsigned long wait = OFF_TIME;\n  if (belt) {\n    wait = ON_TIME;\n  }\n  if (now - beltAt >= wait) {\n    beltAt += wait;\n    belt = !belt;\n    digitalWrite(BELT, belt);\n  }\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int BELT = 9;\nconst int LED = 13;\nconst unsigned long BLINK = 250;\nunsigned long blinkAt = 0;\nbool led = false;\n\nvoid setup() {\n  pinMode(BELT, OUTPUT);\n  pinMode(LED, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  if (now - blinkAt >= BLINK) {\n    blinkAt += BLINK;\n    led = !led;\n    digitalWrite(LED, led);\n  }\n  digitalWrite(BELT, HIGH);\n  delay(2000);\n  digitalWrite(BELT, LOW);\n  delay(1000);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int BELT = 9;\nconst int LED = 13;\nconst unsigned long BLINK = 250;\nunsigned long blinkAt = 0;\nbool led = false;\n\nvoid setup() {\n  pinMode(BELT, OUTPUT);\n  pinMode(LED, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  if (now - blinkAt >= BLINK) {\n    blinkAt += BLINK;\n    led = !led;\n    digitalWrite(LED, led);\n  }\n  digitalWrite(BELT, HIGH);\n  delay(2000);\n  digitalWrite(BELT, LOW);\n  delay(1000);\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "delay в цикле ленты останавливает весь loop(), мигание сбивается на 3 с.",
+          "kk": "Таспа циклындағы delay бүкіл loop()-ты тоқтатады, жыпылықтау 3 с-қа бұзылады.",
+          "en": "delay in the belt cycle stops the whole loop(); blinking skips for 3 s."
+        }
+      },
+      "skill": "microcontrollers",
+      "wrongs": [
+        {
+          "config": {
+            "program": "const int BELT = 9;\nconst int LED = 13;\nconst unsigned long BLINK = 250;\nconst unsigned long ON_TIME = 2000;\nconst unsigned long OFF_TIME = 1000;\nunsigned long blinkAt = 0;\nunsigned long beltAt = 0;\nbool led = false;\nbool belt = true;\n\nvoid setup() {\n  pinMode(BELT, OUTPUT);\n  pinMode(LED, OUTPUT);\n  digitalWrite(BELT, belt);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  if (now - blinkAt >= BLINK) {\n    blinkAt += BLINK;\n    led = !led;\n    digitalWrite(LED, led);\n  }\n  unsigned long wait = ON_TIME;\n  if (belt) {\n    wait = ON_TIME;\n  }\n  if (now - beltAt >= wait) {\n    beltAt += wait;\n    belt = !belt;\n    digitalWrite(BELT, belt);\n  }\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "const int BELT = 9;\nconst int LED = 13;\nconst unsigned long BLINK = 250;\nconst unsigned long ON_TIME = 2000;\nconst unsigned long OFF_TIME = 1000;\nunsigned long blinkAt = 0;\nunsigned long beltAt = 0;\nbool led = false;\nbool belt = true;\n\nvoid setup() {\n  pinMode(BELT, OUTPUT);\n  pinMode(LED, OUTPUT);\n  digitalWrite(BELT, belt);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  if (now - blinkAt >= BLINK) {\n    blinkAt += BLINK;\n    led = !led;\n    digitalWrite(LED, led);\n  }\n  unsigned long wait = ON_TIME;\n  if (belt) {\n    wait = ON_TIME;\n  }\n  if (now - beltAt >= wait) {\n    beltAt += wait;\n    belt = !belt;\n    digitalWrite(BELT, belt);\n  }\n}\n"
+            }
+          ],
+          "why": {
+            "ru": "Один интервал на оба состояния: лента стоит 2 с вместо 1 с.",
+            "kk": "Екі күйге бір аралық: таспа 1 с емес, 2 с тұрады.",
+            "en": "One interval for both states: the belt stands 2 s instead of 1 s."
+          }
+        }
+      ]
+    },
+    {
+      "id": "cycle",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Цикл ленты 2 с работы / 1 с паузы, старт — с работы. Сколько переключений D9 будет за 8 с?",
+        "kk": "Таспа циклы 2 с жұмыс / 1 с үзіліс, басы — жұмыстан. 8 с ішінде D9 неше рет ауысады?",
+        "en": "Belt cycle 2 s on / 1 s off, starting with on. How many D9 switches in 8 s?"
+      },
+      "answer": 6,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "Включение в 0, затем переключения в 2, 3, 5, 6, 8 с: вместе с первым включением 6 (момент 8 с — на самой границе опыта).",
+        "kk": "0-де қосу, содан кейін 2, 3, 5, 6, 8 с-та ауысулар: бірінші қосумен бірге 6 (8 с сәті — тәжірибенің дәл шекарасында).",
+        "en": "On at 0, then switches at 2, 3, 5, 6, 8 s: with the first switch-on that is 6 (the 8 s moment is right at the edge of the run)."
+      },
+      "skill": "variables"
+    },
+    {
+      "id": "independent",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Что делает два таймера независимыми?",
+        "kk": "Екі таймерді не тәуелсіз етеді?",
+        "en": "What makes the two timers independent?"
+      },
+      "options": [
+        {
+          "ru": "У каждого своя переменная момента и свой интервал, и ни один не ждёт",
+          "kk": "Әрқайсысының өз сәт айнымалысы мен өз аралығы бар, және ешқайсысы күтпейді",
+          "en": "Each has its own moment variable and interval, and neither waits"
+        },
+        {
+          "ru": "Они записаны в разных функциях",
+          "kk": "Олар әртүрлі функцияларда жазылған",
+          "en": "They are written in different functions"
+        },
+        {
+          "ru": "Один использует delay, другой millis",
+          "kk": "Біреуі delay, екіншісі millis қолданады",
+          "en": "One uses delay, the other millis"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Функции не мешают, если внутри нет ожидания. Мешает любой delay: он останавливает все проверки.",
+        "kk": "Ішінде күту болмаса, функциялар кедергі емес. Кез келген delay кедергі: ол барлық тексерісті тоқтатады.",
+        "en": "Functions are fine if there is no waiting inside. Any delay hurts: it stops all checks."
+      },
+      "skill": "microcontrollers"
+    }
+  ]
+}

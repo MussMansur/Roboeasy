@@ -1,0 +1,209 @@
+{
+  "id": "ard-lab-a06-04",
+  "track": "ard-lab-a06",
+  "unit": "ard-lab-a06-explore",
+  "minutes": 10,
+  "practiceMinutes": 15,
+  "skills": [
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Направление драйвера",
+    "kk": "Драйвер бағыты",
+    "en": "Driver direction"
+  },
+  "goal": {
+    "ru": "Задать драйверу такие уровни IN1 и IN2, чтобы лебёдка поднимала груз.",
+    "kk": "Шығыр жүкті көтеретіндей драйверге IN1 және IN2 деңгейлерін беру.",
+    "en": "Set IN1 and IN2 levels on the driver so the winch lifts the load."
+  },
+  "summary": {
+    "ru": "Драйвер-мост меняет полярность мотора: IN1 = HIGH, IN2 = LOW — одно направление, наоборот — другое, одинаковые уровни — мотор не тянет. Скорость задаёт ШИМ на ENA.",
+    "kk": "Көпір-драйвер мотор полярлығын ауыстырады: IN1 = HIGH, IN2 = LOW — бір бағыт, керісінше — басқа, бірдей деңгейлер — мотор тартпайды. Жылдамдықты ENA-дағы ШИМ береді.",
+    "en": "A bridge driver flips the motor polarity: IN1 = HIGH, IN2 = LOW — one direction, the opposite — the other, equal levels — the motor does not pull. PWM on ENA sets the speed."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "dir",
+      "title": {
+        "ru": "Груз не поднимается",
+        "kk": "Жүк көтерілмейді",
+        "en": "The load does not rise"
+      },
+      "task": {
+        "ru": "Груз 0,3 кг лежит на полу, мотор гудит, но груз не поднимается. Исправь уровни IN1 и IN2, чтобы груз дошёл до отметки.",
+        "kk": "0,3 кг жүк еденде жатыр, мотор гуілдейді, бірақ жүк көтерілмейді. Жүк белгіге жететіндей IN1 және IN2 деңгейлерін түзет.",
+        "en": "A 0.3 kg load lies on the floor, the motor hums, but the load does not rise. Fix the IN1 and IN2 levels so the load reaches the mark."
+      },
+      "scene": {
+        "kind": "winch",
+        "duration": 8,
+        "set": {
+          "mass": 0.3
+        }
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "const int SPEED = 255;      // PWM 0..255\n\nvoid setup() {\n  pinMode(IN1, OUTPUT);\n  pinMode(IN2, OUTPUT);\n  pinMode(LIMIT, INPUT);\n  digitalWrite(IN1, LOW);\n  digitalWrite(IN2, HIGH);\n  analogWrite(ENA, SPEED);\n}\n\nvoid loop() {\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "На какую высоту поднимется груз?",
+          "kk": "Жүк қандай биіктікке көтеріледі?",
+          "en": "How high will the load rise?"
+        },
+        "unit": "mm",
+        "compare": "maxHeight"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "reached",
+          "eq": true,
+          "fail": {
+            "ru": "Груз не дошёл до отметки.",
+            "kk": "Жүк белгіге жетпеді.",
+            "en": "The load did not reach the mark."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сейчас мотор крутит на опускание.",
+          "kk": "Қазір мотор түсіруге айналады.",
+          "en": "Now the motor turns to lower."
+        },
+        {
+          "ru": "Поменяй уровни местами.",
+          "kk": "Деңгейлерді ауыстыр.",
+          "en": "Swap the levels."
+        },
+        {
+          "ru": "IN1 = HIGH, IN2 = LOW.",
+          "kk": "IN1 = HIGH, IN2 = LOW.",
+          "en": "IN1 = HIGH, IN2 = LOW."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int SPEED = 255;      // PWM 0..255\n\nvoid setup() {\n  pinMode(IN1, OUTPUT);\n  pinMode(IN2, OUTPUT);\n  pinMode(LIMIT, INPUT);\n  digitalWrite(IN1, HIGH);\n  digitalWrite(IN2, LOW);\n  analogWrite(ENA, SPEED);\n}\n\nvoid loop() {\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int SPEED = 255;      // PWM 0..255\n\nvoid setup() {\n  pinMode(IN1, OUTPUT);\n  pinMode(IN2, OUTPUT);\n  pinMode(LIMIT, INPUT);\n  digitalWrite(IN1, HIGH);\n  digitalWrite(IN2, LOW);\n  analogWrite(ENA, SPEED);\n}\n\nvoid loop() {\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int SPEED = 255;      // PWM 0..255\n\nvoid setup() {\n  pinMode(IN1, OUTPUT);\n  pinMode(IN2, OUTPUT);\n  pinMode(LIMIT, INPUT);\n  digitalWrite(IN1, LOW);\n  digitalWrite(IN2, HIGH);\n  analogWrite(ENA, SPEED);\n}\n\nvoid loop() {\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int SPEED = 255;      // PWM 0..255\n\nvoid setup() {\n  pinMode(IN1, OUTPUT);\n  pinMode(IN2, OUTPUT);\n  pinMode(LIMIT, INPUT);\n  digitalWrite(IN1, LOW);\n  digitalWrite(IN2, HIGH);\n  analogWrite(ENA, SPEED);\n}\n\nvoid loop() {\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Мотор опускает.",
+          "kk": "Мотор түсіреді.",
+          "en": "The motor lowers."
+        }
+      },
+      "skill": "microcontrollers",
+      "wrongs": [
+        {
+          "config": {
+            "program": "const int SPEED = 255;      // PWM 0..255\n\nvoid setup() {\n  pinMode(IN1, OUTPUT);\n  pinMode(IN2, OUTPUT);\n  pinMode(LIMIT, INPUT);\n  digitalWrite(IN1, HIGH);\n  digitalWrite(IN2, HIGH);\n  analogWrite(ENA, SPEED);\n}\n\nvoid loop() {\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "const int SPEED = 255;      // PWM 0..255\n\nvoid setup() {\n  pinMode(IN1, OUTPUT);\n  pinMode(IN2, OUTPUT);\n  pinMode(LIMIT, INPUT);\n  digitalWrite(IN1, HIGH);\n  digitalWrite(IN2, HIGH);\n  analogWrite(ENA, SPEED);\n}\n\nvoid loop() {\n}\n"
+            }
+          ],
+          "why": {
+            "ru": "Одинаковые уровни — мотор не тянет.",
+            "kk": "Бірдей деңгейлер — мотор тартпайды.",
+            "en": "Equal levels — the motor does not pull."
+          }
+        }
+      ]
+    },
+    {
+      "id": "same",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Что делает драйвер при IN1 = IN2?",
+        "kk": "IN1 = IN2 болғанда драйвер не істейді?",
+        "en": "What does the driver do when IN1 = IN2?"
+      },
+      "options": [
+        {
+          "ru": "Мотор не получает тянущего напряжения",
+          "kk": "Мотор тартатын кернеу алмайды",
+          "en": "The motor gets no driving voltage"
+        },
+        {
+          "ru": "Крутит вдвое быстрее",
+          "kk": "Екі есе жылдам айналдырады",
+          "en": "Turns twice as fast"
+        },
+        {
+          "ru": "Меняет направление каждую секунду",
+          "kk": "Бағытты әр секунд сайын ауыстырады",
+          "en": "Flips direction every second"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Направление задаёт разность уровней.",
+        "kk": "Бағытты деңгейлер айырмасы береді.",
+        "en": "The difference of levels sets the direction."
+      },
+      "skill": "microcontrollers"
+    },
+    {
+      "id": "swap",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Как ещё можно поменять направление, не трогая скетч?",
+        "kk": "Скетчке тимей бағытты тағы қалай ауыстыруға болады?",
+        "en": "How else can the direction be changed without touching the sketch?"
+      },
+      "options": [
+        {
+          "ru": "Поменять местами провода мотора на драйвере",
+          "kk": "Драйвердегі мотор сымдарын ауыстыру",
+          "en": "Swap the motor wires on the driver"
+        },
+        {
+          "ru": "Поменять ШИМ",
+          "kk": "ШИМ-ді ауыстыру",
+          "en": "Change the PWM"
+        },
+        {
+          "ru": "Поменять барабан",
+          "kk": "Барабанды ауыстыру",
+          "en": "Change the drum"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Полярность мотора — это и есть направление.",
+        "kk": "Мотор полярлығы — бағыттың өзі.",
+        "en": "Motor polarity is the direction."
+      },
+      "skill": "electricity"
+    }
+  ]
+}

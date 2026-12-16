@@ -581,6 +581,10 @@ export const courseSchema = z.object({
       family: z.enum(TRACK_FAMILIES).default('spike'),
       /** Recommended earlier tracks (can be skipped with a check test). */
       prerequisites: z.array(z.string()).default([]),
+      /** Tracks recommended before this one (a hint on the card: the route, never a lock). */
+      after: z.array(z.string()).optional(),
+      /** The recommended route the track belongs to (a label in the catalog). */
+      route: localized.optional(),
       /**
        * "base": the original route of the family. "advanced": a deeper module added later
        * (SPIKE Prime and WeDo 2.0 labs). Advanced WeDo tracks never count towards "WeDo finished",

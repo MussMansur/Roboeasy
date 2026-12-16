@@ -1,0 +1,216 @@
+{
+  "id": "esp-lab-e07-03",
+  "track": "esp-lab-e07",
+  "unit": "esp-lab-e07-explore",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Готовность и ожидание",
+    "kk": "Дайындық пен күту",
+    "en": "Ready and waiting"
+  },
+  "goal": {
+    "ru": "Отдать процессор другим задачам, пока задача отсчётов ждёт.",
+    "kk": "Есеп тапсырмасы күтіп тұрғанда процессорды басқа тапсырмаларға беру.",
+    "en": "Give the CPU to other tasks while the sampling task waits."
+  },
+  "summary": {
+    "ru": "Задача бывает готова (хочет работать) или ждёт (спит до события). Если ждать в цикле, проверяя millis(), задача всё время готова: процессор занят на 100 %, а задачи ниже по приоритету — запись и экран — не получают ни такта. Спящая задача не занимает процессор.",
+    "kk": "Тапсырма дайын (жұмыс істегісі келеді) немесе күтуде (оқиғаға дейін ұйықтайды) болады. millis()-ті тексеріп циклде күтсе, тапсырма үнемі дайын: процессор 100 % бос емес, ал басымдығы төмен тапсырмалар — жазу мен экран — бір такт та алмайды. Ұйықтаған тапсырма процессорды алмайды.",
+    "en": "A task is ready (wants to run) or waiting (sleeps until an event). Waiting in a loop that checks millis() keeps the task ready all the time: the CPU is 100 % busy and lower-priority tasks — the writer and the screen — get no tick at all. A sleeping task takes no CPU."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "ready",
+      "title": {
+        "ru": "Вечно готовая задача",
+        "kk": "Мәңгі дайын тапсырма",
+        "en": "A forever-ready task"
+      },
+      "task": {
+        "ru": "Задача отсчётов ждёт в цикле, и SD с экраном стоят. Выбери ожидание, при котором задача спит.",
+        "kk": "Есеп тапсырмасы циклде күтеді, және SD пен экран тұр. Тапсырма ұйықтайтын күтуді таңда.",
+        "en": "The sampling task waits in a loop and the SD and screen stand still. Choose a wait in which the task sleeps."
+      },
+      "scene": {
+        "kind": "rtos"
+      },
+      "controls": [
+        {
+          "key": "wait",
+          "kind": "select",
+          "label": {
+            "ru": "Как задача ждёт следующего отсчёта",
+            "kk": "Тапсырма келесі есепті қалай күтеді",
+            "en": "How the task waits for the next sample"
+          },
+          "options": [
+            {
+              "value": "spin",
+              "label": {
+                "ru": "крутится в цикле, проверяя millis()",
+                "kk": "millis()-ті тексеріп, циклде айналады",
+                "en": "spins in a loop checking millis()"
+              }
+            },
+            {
+              "value": "delay",
+              "label": {
+                "ru": "vTaskDelay(10) после работы",
+                "kk": "жұмыстан кейін vTaskDelay(10)",
+                "en": "vTaskDelay(10) after the work"
+              }
+            },
+            {
+              "value": "until",
+              "label": {
+                "ru": "vTaskDelayUntil(&last, 10)",
+                "kk": "vTaskDelayUntil(&last, 10)",
+                "en": "vTaskDelayUntil(&last, 10)"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "wait": "spin"
+      },
+      "predict": {
+        "label": {
+          "ru": "Загрузка процессора, %",
+          "kk": "Процессор жүктемесі, %",
+          "en": "CPU load, %"
+        },
+        "unit": "pct",
+        "compare": "cpu"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "cpu",
+          "max": 80
+        },
+        {
+          "type": "metric",
+          "metric": "processed",
+          "min": 90
+        },
+        {
+          "type": "metric",
+          "metric": "screenUpdates",
+          "min": 9
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Посмотри на дорожки записи и экрана.",
+          "kk": "Жазу мен экран жолдарына қара.",
+          "en": "Look at the writer and screen lanes."
+        },
+        {
+          "ru": "Задача отсчётов не отдаёт процессор.",
+          "kk": "Есеп тапсырмасы процессорды бермейді.",
+          "en": "The sampling task does not give up the CPU."
+        },
+        {
+          "ru": "vTaskDelayUntil.",
+          "kk": "vTaskDelayUntil.",
+          "en": "vTaskDelayUntil."
+        }
+      ],
+      "reference": {
+        "config": {
+          "wait": "until"
+        },
+        "answers": {},
+        "history": [
+          {
+            "wait": "until"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "wait": "spin"
+        },
+        "answers": {},
+        "history": [
+          {
+            "wait": "spin"
+          }
+        ],
+        "why": {
+          "ru": "Ожидание в цикле.",
+          "kk": "Циклдегі күту.",
+          "en": "Waiting in a loop."
+        }
+      },
+      "skill": "microcontrollers"
+    },
+    {
+      "id": "state",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "В каком состоянии задача отсчётов между отсчётами после исправления?",
+        "kk": "Түзетуден кейін есеп тапсырмасы есептер арасында қандай күйде?",
+        "en": "What state is the sampling task in between samples after the fix?"
+      },
+      "options": [
+        {
+          "ru": "Ждёт (заблокирована до срока)",
+          "kk": "Күтуде (мерзімге дейін бұғатталған)",
+          "en": "Waiting (blocked until its time)"
+        },
+        {
+          "ru": "Готова",
+          "kk": "Дайын",
+          "en": "Ready"
+        },
+        {
+          "ru": "Удалена",
+          "kk": "Жойылған",
+          "en": "Deleted"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Ждущую задачу планировщик не запускает.",
+        "kk": "Күтудегі тапсырманы жоспарлағыш іске қоспайды.",
+        "en": "The scheduler does not run a waiting task."
+      },
+      "skill": "microcontrollers"
+    },
+    {
+      "id": "load",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Отсчёт 1 мс каждые 10 мс. Какую долю процессора, %, занимает задача отсчётов?",
+        "kk": "Есеп 10 мс сайын 1 мс. Есеп тапсырмасы процессордың қанша үлесін, %, алады?",
+        "en": "A 1 ms sample every 10 ms. What share of the CPU, %, does the sampling task take?"
+      },
+      "answer": 10,
+      "tolerance": 0,
+      "unit": {
+        "ru": "%",
+        "kk": "%",
+        "en": "%"
+      },
+      "explanation": {
+        "ru": "1 / 10 = 10 %.",
+        "kk": "1 / 10 = 10 %.",
+        "en": "1 / 10 = 10 %."
+      },
+      "skill": "data"
+    }
+  ]
+}

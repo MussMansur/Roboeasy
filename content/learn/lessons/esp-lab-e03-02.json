@@ -1,0 +1,209 @@
+{
+  "id": "esp-lab-e03-02",
+  "track": "esp-lab-e03",
+  "unit": "esp-lab-e03-explore",
+  "minutes": 10,
+  "practiceMinutes": 15,
+  "skills": [
+    "networks"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Адрес ресурса",
+    "kk": "Ресурс мекенжайы",
+    "en": "The resource address"
+  },
+  "goal": {
+    "ru": "Согласовать путь ресурса в скетче с договором: /api/state.",
+    "kk": "Скетчтегі ресурс жолын келісіммен сәйкестендіру: /api/state.",
+    "en": "Match the resource path in the sketch to the contract: /api/state."
+  },
+  "summary": {
+    "ru": "Адрес http://192.168.4.23/api/state — это узел (IP) и путь к ресурсу. Сервер сравнивает путь посимвольно: /state и /api/state — разные ресурсы. Неизвестный путь — 404.",
+    "kk": "http://192.168.4.23/api/state мекенжайы — түйін (IP) және ресурсқа жол. Сервер жолды таңбалап салыстырады: /state және /api/state — әр түрлі ресурстар. Белгісіз жол — 404.",
+    "en": "The address http://192.168.4.23/api/state is a host (IP) and a resource path. The server compares paths character by character: /state and /api/state are different resources. An unknown path is 404."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "path",
+      "title": {
+        "ru": "404 вместо данных",
+        "kk": "Деректердің орнына 404",
+        "en": "404 instead of data"
+      },
+      "task": {
+        "ru": "Панель запрашивает /api/state и получает 404. Сверь путь в скетче с договором и исправь.",
+        "kk": "Панель /api/state сұрайды және 404 алады. Скетчтегі жолды келісіммен салыстырып, түзет.",
+        "en": "The dashboard requests /api/state and gets 404. Compare the path in the sketch with the contract and fix it."
+      },
+      "scene": {
+        "kind": "http",
+        "requests": [
+          {
+            "t": 1,
+            "m": "GET",
+            "p": "/api/state"
+          },
+          {
+            "t": 2.5,
+            "m": "GET",
+            "p": "/api/state"
+          },
+          {
+            "t": 3.5,
+            "m": "GET",
+            "p": "/api/stat"
+          }
+        ],
+        "fields": [
+          "set",
+          "error"
+        ],
+        "duration": 4.5
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "const int LAMP = 2;      // dashboard lamp\n\nint setpoint = 20;\nint lamp = 0;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  String s = \"{\\\"set\\\":\" + String(setpoint);\n  s += \",\\\"temp\\\":\" + String(temp, 1);\n  s += \",\\\"t\\\":\" + String(tempMs);\n  s += \",\\\"lamp\\\":\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  if (p == \"/state\") {\n    if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    Server.reply(200, state());\n  } else {\n    Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n}\n\nvoid loop() {\n  if (Sensor.ready()) {\n    temp = Sensor.value();\n    tempMs = Sensor.time();\n  }\n  if (Server.available()) {\n    handle();\n  }\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько ответов совпадёт с договором у стартового скетча?",
+          "kk": "Бастапқы скетчте неше жауап келісіммен сәйкес келеді?",
+          "en": "How many replies of the starting sketch will match the contract?"
+        },
+        "unit": "",
+        "compare": "matched"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "replyMatch",
+          "eq": true,
+          "fail": {
+            "ru": "Ответы расходятся с договором.",
+            "kk": "Жауаптар келісімнен ауытқиды.",
+            "en": "The replies diverge from the contract."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Первые два запроса — /api/state, третий с опечаткой должен получить 404.",
+          "kk": "Алғашқы екі сұрау — /api/state, қатесі бар үшіншісі 404 алуы керек.",
+          "en": "The first two requests are /api/state; the third with a typo must get 404."
+        },
+        {
+          "ru": "В скетче сравнение с \"/state\".",
+          "kk": "Скетчте \"/state\"-пен салыстыру.",
+          "en": "The sketch compares with \"/state\"."
+        },
+        {
+          "ru": "if (p == \"/api/state\")",
+          "kk": "if (p == \"/api/state\")",
+          "en": "if (p == \"/api/state\")"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int LAMP = 2;      // dashboard lamp\n\nint setpoint = 20;\nint lamp = 0;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  String s = \"{\\\"set\\\":\" + String(setpoint);\n  s += \",\\\"temp\\\":\" + String(temp, 1);\n  s += \",\\\"t\\\":\" + String(tempMs);\n  s += \",\\\"lamp\\\":\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  if (p == \"/api/state\") {\n    if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    Server.reply(200, state());\n  } else {\n    Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n}\n\nvoid loop() {\n  if (Sensor.ready()) {\n    temp = Sensor.value();\n    tempMs = Sensor.time();\n  }\n  if (Server.available()) {\n    handle();\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int LAMP = 2;      // dashboard lamp\n\nint setpoint = 20;\nint lamp = 0;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  String s = \"{\\\"set\\\":\" + String(setpoint);\n  s += \",\\\"temp\\\":\" + String(temp, 1);\n  s += \",\\\"t\\\":\" + String(tempMs);\n  s += \",\\\"lamp\\\":\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  if (p == \"/api/state\") {\n    if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    Server.reply(200, state());\n  } else {\n    Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n}\n\nvoid loop() {\n  if (Sensor.ready()) {\n    temp = Sensor.value();\n    tempMs = Sensor.time();\n  }\n  if (Server.available()) {\n    handle();\n  }\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int LAMP = 2;      // dashboard lamp\n\nint setpoint = 20;\nint lamp = 0;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  String s = \"{\\\"set\\\":\" + String(setpoint);\n  s += \",\\\"temp\\\":\" + String(temp, 1);\n  s += \",\\\"t\\\":\" + String(tempMs);\n  s += \",\\\"lamp\\\":\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  if (p == \"/state\") {\n    if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    Server.reply(200, state());\n  } else {\n    Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n}\n\nvoid loop() {\n  if (Sensor.ready()) {\n    temp = Sensor.value();\n    tempMs = Sensor.time();\n  }\n  if (Server.available()) {\n    handle();\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int LAMP = 2;      // dashboard lamp\n\nint setpoint = 20;\nint lamp = 0;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  String s = \"{\\\"set\\\":\" + String(setpoint);\n  s += \",\\\"temp\\\":\" + String(temp, 1);\n  s += \",\\\"t\\\":\" + String(tempMs);\n  s += \",\\\"lamp\\\":\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  if (p == \"/state\") {\n    if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    Server.reply(200, state());\n  } else {\n    Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n}\n\nvoid loop() {\n  if (Sensor.ready()) {\n    temp = Sensor.value();\n    tempMs = Sensor.time();\n  }\n  if (Server.available()) {\n    handle();\n  }\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Путь /state не совпадает с /api/state.",
+          "kk": "/state жолы /api/state-пен сәйкес емес.",
+          "en": "The path /state does not match /api/state."
+        }
+      },
+      "skill": "networks",
+      "wrongs": [
+        {
+          "config": {
+            "program": "const int LAMP = 2;      // dashboard lamp\n\nint setpoint = 20;\nint lamp = 0;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  String s = \"{\\\"set\\\":\" + String(setpoint);\n  s += \",\\\"temp\\\":\" + String(temp, 1);\n  s += \",\\\"t\\\":\" + String(tempMs);\n  s += \",\\\"lamp\\\":\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  if (p == \"/api/stat\") {\n    if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    Server.reply(200, state());\n  } else {\n    Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n}\n\nvoid loop() {\n  if (Sensor.ready()) {\n    temp = Sensor.value();\n    tempMs = Sensor.time();\n  }\n  if (Server.available()) {\n    handle();\n  }\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "const int LAMP = 2;      // dashboard lamp\n\nint setpoint = 20;\nint lamp = 0;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  String s = \"{\\\"set\\\":\" + String(setpoint);\n  s += \",\\\"temp\\\":\" + String(temp, 1);\n  s += \",\\\"t\\\":\" + String(tempMs);\n  s += \",\\\"lamp\\\":\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  if (p == \"/api/stat\") {\n    if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    Server.reply(200, state());\n  } else {\n    Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n}\n\nvoid loop() {\n  if (Sensor.ready()) {\n    temp = Sensor.value();\n    tempMs = Sensor.time();\n  }\n  if (Server.available()) {\n    handle();\n  }\n}\n"
+            }
+          ],
+          "why": {
+            "ru": "Скетч подогнан под опечатку панели.",
+            "kk": "Скетч панель қатесіне бейімделген.",
+            "en": "The sketch was fitted to the dashboard’s typo."
+          }
+        }
+      ]
+    },
+    {
+      "id": "parts",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "В адресе http://192.168.4.23/api/state что такое 192.168.4.23?",
+        "kk": "http://192.168.4.23/api/state мекенжайында 192.168.4.23 деген не?",
+        "en": "In http://192.168.4.23/api/state, what is 192.168.4.23?"
+      },
+      "options": [
+        {
+          "ru": "Адрес узла — самой платы ESP32 в сети",
+          "kk": "Түйін мекенжайы — желідегі ESP32 платасының өзі",
+          "en": "The host address — the ESP32 board itself on the network"
+        },
+        {
+          "ru": "Путь к ресурсу",
+          "kk": "Ресурсқа жол",
+          "en": "The resource path"
+        },
+        {
+          "ru": "Пароль",
+          "kk": "Құпиясөз",
+          "en": "A password"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Узел выбирает устройство, путь — ресурс на нём.",
+        "kk": "Түйін құрылғыны таңдайды, жол — ондағы ресурсты.",
+        "en": "The host picks the device, the path picks a resource on it."
+      },
+      "skill": "networks"
+    },
+    {
+      "id": "code404",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Какой код вернёт сервер на неизвестный путь?",
+        "kk": "Сервер белгісіз жолға қандай код қайтарады?",
+        "en": "What code does the server return for an unknown path?"
+      },
+      "answer": 404,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "404 Not Found — ресурса нет.",
+        "kk": "404 Not Found — ресурс жоқ.",
+        "en": "404 Not Found — no such resource."
+      },
+      "skill": "networks"
+    }
+  ]
+}

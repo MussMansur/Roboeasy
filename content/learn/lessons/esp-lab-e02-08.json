@@ -1,0 +1,246 @@
+{
+  "id": "esp-lab-e02-08",
+  "track": "esp-lab-e02",
+  "unit": "esp-lab-e02-experiment",
+  "minutes": 12,
+  "practiceMinutes": 15,
+  "skills": [
+    "networks",
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Тайм-аут подключения",
+    "kk": "Қосылу тайм-ауты",
+    "en": "Join timeout"
+  },
+  "goal": {
+    "ru": "Дать каждой попытке время завершиться — тайм-аут 2 с вместо «попытки на каждом проходе» — и измерить, сколько попыток уходит за обрыв и как быстро станция возвращается.",
+    "kk": "Әр әрекетке аяқталуға уақыт беру — «әр өтуде әрекеттің» орнына 2 с тайм-аут — және үзілуге неше әрекет кететінін және станция қаншалықты тез оралатынын өлшеу.",
+    "en": "Give each attempt time to finish — a 2 s timeout instead of “an attempt on every pass” — and measure how many attempts an outage takes and how fast the station comes back."
+  },
+  "summary": {
+    "ru": "Попытка на каждом проходе не только засоряет эфир тысячами запросов, но и обрывает каждое подключение: станция не возвращается даже после включения точки доступа.",
+    "kk": "Әр өтудегі әрекет эфирді мыңдаған сұраумен ластап қана қоймай, әр қосылуды үзеді: станция қатынау нүктесі қосылғаннан кейін де оралмайды.",
+    "en": "An attempt on every pass not only floods the air with thousands of requests but aborts every join: the station does not come back even after the access point is on."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "retry",
+      "mode": "experiment",
+      "title": {
+        "ru": "Тысячи попыток",
+        "kk": "Мыңдаған әрекет",
+        "en": "Thousands of attempts"
+      },
+      "task": {
+        "ru": "Точка доступа выключена с 4 до 12 с. Стартовый скетч вызывает begin на каждом проходе. Сделай повтор с паузой: не больше 5 попыток за обрыв и возврат не позже 3,6 с после включения точки доступа.",
+        "kk": "Қатынау нүктесі 4-тен 12 с-қа дейін сөндірулі. Бастапқы скетч begin-ді әр өтуде шақырады. Үзіліспен қайталау жаса: үзілуге 5 әрекеттен артық емес және қатынау нүктесі қосылғаннан кейін 3,6 с кешіктірмей оралу.",
+        "en": "The access point is off from 4 to 12 s. The starting sketch calls begin on every pass. Make a retry with a pause: no more than 5 attempts during the outage and back within 3.6 s after the access point is on."
+      },
+      "scene": {
+        "kind": "wifi",
+        "outages": [
+          [
+            4,
+            12
+          ]
+        ],
+        "duration": 18
+      },
+      "program": {
+        "lang": "esp32",
+        "start": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nconst int LINK_LED = 2;\nunsigned long readAt = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LINK_LED, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  bool online = WiFi.status() == WL_CONNECTED;\n  digitalWrite(LINK_LED, online);\n\n  if (!online) {\n    WiFi.begin(SSID, PASS);\n  }\n\n  if (now - readAt >= 1000) {\n    readAt += 1000;\n    Serial.println(analogRead(SENSOR));\n  }\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько попыток подключения сделает стартовый скетч за опыт?",
+          "kk": "Бастапқы скетч тәжірибе ішінде неше қосылу әрекетін жасайды?",
+          "en": "How many join attempts will the starting sketch make during the run?"
+        },
+        "compare": "attempts"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "outageAttempts",
+          "max": 5,
+          "fail": {
+            "ru": "Слишком много попыток во время обрыва.",
+            "kk": "Үзілу кезінде тым көп әрекет.",
+            "en": "Too many attempts during the outage."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "connected",
+          "eq": true
+        },
+        {
+          "type": "metric",
+          "metric": "reconnectS",
+          "max": 3.6
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Посмотри на статус после 12 с: точка доступа есть, а станция всё равно не подключена. Почему?",
+          "kk": "12 с-тан кейінгі күйге қара: қатынау нүктесі бар, бірақ станция бәрібір қосылмаған. Неге?",
+          "en": "Look at the status after 12 s: the access point is there but the station is still not connected. Why?"
+        },
+        {
+          "ru": "Каждый begin начинает подключение заново, а оно длится 1,5 с.",
+          "kk": "Әр begin қосылуды қайтадан бастайды, ал ол 1,5 с созылады.",
+          "en": "Each begin starts joining again, and it takes 1.5 s."
+        },
+        {
+          "ru": "Тайм-аут: запоминай момент попытки tryAt и начинай новую, только если now - tryAt >= 2000 (больше, чем 1,5 с подключения).",
+          "kk": "Тайм-аут: әрекет сәтін tryAt сақта және жаңасын тек now - tryAt >= 2000 болса баста (1,5 с қосылудан ұзақ).",
+          "en": "A timeout: store the attempt moment tryAt and start a new one only if now - tryAt >= 2000 (longer than the 1.5 s join)."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nconst int LINK_LED = 2;\nunsigned long readAt = 0;\nunsigned long tryAt = 0;\nunsigned long backoff = 2000;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LINK_LED, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  bool online = WiFi.status() == WL_CONNECTED;\n  digitalWrite(LINK_LED, online);\n\n  if (online) {\n    tryAt = now;\n  } else if (now - tryAt >= backoff) {\n    WiFi.begin(SSID, PASS);\n    tryAt = now;\n  }\n\n  if (now - readAt >= 1000) {\n    readAt += 1000;\n    Serial.println(analogRead(SENSOR));\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nconst int LINK_LED = 2;\nunsigned long readAt = 0;\nunsigned long tryAt = 0;\nunsigned long backoff = 2000;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LINK_LED, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  bool online = WiFi.status() == WL_CONNECTED;\n  digitalWrite(LINK_LED, online);\n\n  if (online) {\n    tryAt = now;\n  } else if (now - tryAt >= backoff) {\n    WiFi.begin(SSID, PASS);\n    tryAt = now;\n  }\n\n  if (now - readAt >= 1000) {\n    readAt += 1000;\n    Serial.println(analogRead(SENSOR));\n  }\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nconst int LINK_LED = 2;\nunsigned long readAt = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LINK_LED, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  bool online = WiFi.status() == WL_CONNECTED;\n  digitalWrite(LINK_LED, online);\n\n  if (!online) {\n    WiFi.begin(SSID, PASS);\n  }\n\n  if (now - readAt >= 1000) {\n    readAt += 1000;\n    Serial.println(analogRead(SENSOR));\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nconst int LINK_LED = 2;\nunsigned long readAt = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LINK_LED, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  bool online = WiFi.status() == WL_CONNECTED;\n  digitalWrite(LINK_LED, online);\n\n  if (!online) {\n    WiFi.begin(SSID, PASS);\n  }\n\n  if (now - readAt >= 1000) {\n    readAt += 1000;\n    Serial.println(analogRead(SENSOR));\n  }\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "begin на каждом проходе обрывает каждое подключение — станция не вернётся никогда.",
+          "kk": "Әр өтудегі begin әр қосылуды үзеді — станция ешқашан оралмайды.",
+          "en": "begin on every pass aborts every join — the station never comes back."
+        }
+      },
+      "skill": "networks",
+      "wrongs": [
+        {
+          "config": {
+            "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nconst int LINK_LED = 2;\nconst unsigned long RETRY = 1000;\nunsigned long readAt = 0;\nunsigned long tryAt = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LINK_LED, OUTPUT);\n  WiFi.begin(SSID, PASS);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  bool online = WiFi.status() == WL_CONNECTED;\n  digitalWrite(LINK_LED, online);\n\n  if (!online && now - tryAt >= RETRY) {\n    WiFi.begin(SSID, PASS);\n    tryAt = now;\n  }\n\n  if (now - readAt >= 1000) {\n    readAt += 1000;\n    Serial.println(analogRead(SENSOR));\n  }\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nconst int LINK_LED = 2;\nconst unsigned long RETRY = 1000;\nunsigned long readAt = 0;\nunsigned long tryAt = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LINK_LED, OUTPUT);\n  WiFi.begin(SSID, PASS);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  bool online = WiFi.status() == WL_CONNECTED;\n  digitalWrite(LINK_LED, online);\n\n  if (!online && now - tryAt >= RETRY) {\n    WiFi.begin(SSID, PASS);\n    tryAt = now;\n  }\n\n  if (now - readAt >= 1000) {\n    readAt += 1000;\n    Serial.println(analogRead(SENSOR));\n  }\n}\n"
+            }
+          ],
+          "why": {
+            "ru": "Пауза 1 с короче подключения 1,5 с: каждое подключение обрывается.",
+            "kk": "1 с үзіліс 1,5 с қосылудан қысқа: әр қосылу үзіледі.",
+            "en": "A 1 s pause is shorter than the 1.5 s join: each join is aborted."
+          }
+        }
+      ]
+    },
+    {
+      "id": "worst",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Повтор каждые 2 с, подключение 1,5 с. Точка доступа включилась сразу после очередной попытки. Наибольшее время до подключения, с?",
+        "kk": "Қайталау 2 с сайын, қосылу 1,5 с. Қатынау нүктесі кезекті әрекеттен кейін бірден қосылды. Қосылғанға дейінгі ең ұзақ уақыт, с?",
+        "en": "A retry every 2 s, joining takes 1.5 s. The access point came up right after an attempt. The longest time until connected, s?"
+      },
+      "answer": 3.5,
+      "tolerance": 0.1,
+      "unit": {
+        "ru": "с",
+        "kk": "с",
+        "en": "s"
+      },
+      "explanation": {
+        "ru": "Следующая попытка через 2 с, плюс 1,5 с подключения: 3,5 с. Поэтому требование — не больше 3,6 с.",
+        "kk": "Келесі әрекет 2 с кейін, плюс 1,5 с қосылу: 3,5 с. Сондықтан талап — 3,6 с-тан артық емес.",
+        "en": "The next attempt in 2 s, plus 1.5 s of joining: 3.5 s. Hence the requirement — no more than 3.6 s."
+      },
+      "skill": "networks"
+    },
+    {
+      "id": "retry-why",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Что хуже всего в попытке подключения на каждом проходе loop()?",
+        "kk": "loop()-тың әр өтуіндегі қосылу әрекетінің ең жаманы не?",
+        "en": "What is worst about a join attempt on every loop() pass?"
+      },
+      "options": [
+        {
+          "ru": "Новые попытки обрывают начатое подключение, и станция не возвращается",
+          "kk": "Жаңа әрекеттер басталған қосылуды үзеді, және станция оралмайды",
+          "en": "New attempts abort the started join and the station never returns"
+        },
+        {
+          "ru": "Монитор порта переполняется",
+          "kk": "Порт мониторы толып кетеді",
+          "en": "The serial monitor overflows"
+        },
+        {
+          "ru": "Сенсор перестаёт измерять",
+          "kk": "Сенсор өлшеуді тоқтатады",
+          "en": "The sensor stops measuring"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Лишний эфир и ток тоже плохи, но главное — ни одно подключение не успевает завершиться за 1,5 с.",
+        "kk": "Артық эфир мен ток та жаман, бірақ ең бастысы — бірде-бір қосылу 1,5 с ішінде аяқталып үлгермейді.",
+        "en": "Extra airtime and current are bad too, but the main thing is that no join can finish within 1.5 s."
+      },
+      "skill": "networks"
+    },
+    {
+      "id": "why-join",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему повтор каждые 1000 мс хуже, чем каждые 2000 мс, если подключение длится 1500 мс?",
+        "kk": "Қосылу 1500 мс созылса, неге 1000 мс сайын қайталау 2000 мс сайынғыдан нашар?",
+        "en": "Why is a retry every 1000 ms worse than every 2000 ms if joining takes 1500 ms?"
+      },
+      "options": [
+        {
+          "ru": "Каждый новый begin обрывает незаконченное подключение",
+          "kk": "Әр жаңа begin аяқталмаған қосылуды үзеді",
+          "en": "Each new begin aborts the unfinished join"
+        },
+        {
+          "ru": "Частые попытки разряжают батарею, но подключаются быстрее",
+          "kk": "Жиі әрекеттер батареяны отырғызады, бірақ тезірек қосылады",
+          "en": "Frequent attempts drain the battery but connect faster"
+        },
+        {
+          "ru": "Разницы нет",
+          "kk": "Айырма жоқ",
+          "en": "There is no difference"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Интервал повтора должен быть больше времени одного подключения, иначе ни одна попытка не дойдёт до конца.",
+        "kk": "Қайталау аралығы бір қосылу уақытынан ұзақ болуы керек, әйтпесе бірде-бір әрекет соңына жетпейді.",
+        "en": "The retry interval must be longer than one join, otherwise no attempt reaches the end."
+      },
+      "skill": "networks"
+    }
+  ]
+}

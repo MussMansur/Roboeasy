@@ -1,0 +1,368 @@
+{
+  "id": "ai-lab-g01-11",
+  "track": "ai-lab-g01",
+  "unit": "ai-lab-g01-apply",
+  "minutes": 12,
+  "practiceMinutes": 16,
+  "skills": [
+    "machine-learning",
+    "ai-literacy"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Сравнение с порогом",
+    "kk": "Шекпен салыстыру",
+    "en": "Comparing with a threshold"
+  },
+  "goal": {
+    "ru": "На одной и той же скрытой поездке сравнить порог и kNN по числу пропущенных пробуксовок и назвать лучший метод.",
+    "kk": "Бір жасырын жүрісте шек пен kNN-ді өткізілген тайғанаулар саны бойынша салыстырып, ең жақсы әдісті атау.",
+    "en": "On the same hidden ride, compare the threshold and kNN by missed slips and name the better method."
+  },
+  "summary": {
+    "ru": "Сравнивают методы на одних и тех же окнах, по одному и тому же числу. Лучший — тот, у кого меньше пропусков при допустимых ложных тревогах.",
+    "kk": "Әдістер бір терезелерде, бір санмен салыстырылады. Ең жақсысы — рұқсат етілген жалған дабылда өткізуі аз әдіс.",
+    "en": "Methods are compared on the same windows by the same number. The better one has fewer misses with acceptable false alarms."
+  },
+  "steps": [
+    {
+      "id": "fair",
+      "type": "theory",
+      "title": {
+        "ru": "Честное сравнение",
+        "kk": "Адал салыстыру",
+        "en": "A fair comparison"
+      },
+      "body": {
+        "ru": "Чтобы сравнение было честным:\n1. одинаковые обучающие поездки;\n2. одинаковые окна скрытой поездки;\n3. одно число — пропущенные пробуксовки (и отдельно ложные тревоги).\n\nПример: обучение A + B, окно 3. Порог 200 мм/с пропустил 5 окон из 5, kNN с k = 3 — тоже 5. Ничья: оба не знают гладкого пола. С признаком «доля» порог 0,2 пропускает 0.\n\nВыигрыш одного метода на одной поездке — ещё не закон: проверь на втором варианте.",
+        "kk": "Салыстыру адал болуы үшін:\n1. бірдей оқыту жүрістері;\n2. жасырын жүрістің бірдей терезелері;\n3. бір сан — өткізілген тайғанаулар (және бөлек жалған дабылдар).\n\nМысал: оқыту A + B, терезе 3. 200 мм/с шегі 5 терезенің 5-ін өткізді, k = 3 kNN — бұл да 5. Тең: екеуі де тегіс еденді білмейді. «Үлес» белгісімен 0,2 шегі 0 өткізеді.\n\nБір әдістің бір жүрістегі жеңісі — әлі заң емес: екінші нұсқада тексер.",
+        "en": "For a fair comparison:\n1. the same training rides;\n2. the same windows of the hidden ride;\n3. one number — missed slips (and false alarms separately).\n\nExample: training A + B, window 3. The 200 mm/s threshold missed 5 windows of 5, kNN with k = 3 also 5. A tie: neither knows the smooth floor. With the “share” feature the 0.2 threshold misses 0.\n\nOne method winning on one ride is not yet a law: check on a second variant."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "compare",
+      "title": {
+        "ru": "Кто пропускает меньше",
+        "kk": "Кім аз өткізеді",
+        "en": "Who misses less"
+      },
+      "task": {
+        "ru": "Обучение A + B + C, признак «две скорости». Запусти порог и kNN с одними настройками и запиши, какой метод пропустил меньше пробуксовок на D.",
+        "kk": "Оқыту A + B + C, белгі «екі жылдамдық». Шек пен kNN-ді бір баптаумен іске қосып, D-да қай әдіс аз тайғанау өткізгенін жаз.",
+        "en": "Training A + B + C, feature “two speeds”. Run the threshold and kNN with the same settings and write which method missed fewer slips on D."
+      },
+      "scene": {
+        "kind": "slip",
+        "rides": [
+          "A",
+          "B",
+          "C"
+        ],
+        "test": "D",
+        "thr": 200,
+        "k": 5
+      },
+      "controls": [
+        {
+          "key": "method",
+          "kind": "select",
+          "label": {
+            "ru": "Метод",
+            "kk": "Әдіс",
+            "en": "Method"
+          },
+          "options": [
+            {
+              "value": "rule",
+              "label": {
+                "ru": "порог разности",
+                "kk": "айырма шегі",
+                "en": "difference threshold"
+              }
+            },
+            {
+              "value": "knn",
+              "label": {
+                "ru": "ближайшие соседи",
+                "kk": "жақын көршілер",
+                "en": "nearest neighbours"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "method": "rule"
+      },
+      "answers": [
+        {
+          "key": "best",
+          "kind": "choice",
+          "label": {
+            "ru": "Меньше пропусков у…",
+            "kk": "Өткізуі аз…",
+            "en": "Fewer misses with…"
+          },
+          "options": [
+            {
+              "value": "rule",
+              "label": {
+                "ru": "порога",
+                "kk": "шекте",
+                "en": "the threshold"
+              }
+            },
+            {
+              "value": "knn",
+              "label": {
+                "ru": "ближайших соседей",
+                "kk": "жақын көршілерде",
+                "en": "nearest neighbours"
+              }
+            },
+            {
+              "value": "tie",
+              "label": {
+                "ru": "поровну",
+                "kk": "тең",
+                "en": "equal"
+              }
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "type": "runs",
+          "key": "method",
+          "min": 2
+        },
+        {
+          "type": "answer",
+          "key": "best",
+          "truth": "better"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Запусти оба метода и сравни «пропущено на скрытой поездке».",
+          "kk": "Екі әдісті де іске қосып, «жасырын жүрісте өткізілгенді» салыстыр.",
+          "en": "Run both methods and compare “missed on the hidden ride”."
+        },
+        {
+          "ru": "Порог 200 мм/с подбирали без гладкого пола.",
+          "kk": "200 мм/с шегі тегіс едензіз таңдалған.",
+          "en": "The 200 mm/s threshold was tuned without the smooth floor."
+        },
+        {
+          "ru": "kNN видит примеры поездки C.",
+          "kk": "kNN C жүрісінің мысалдарын көреді.",
+          "en": "kNN sees the examples of ride C."
+        }
+      ],
+      "reference": {
+        "config": {
+          "method": "rule"
+        },
+        "answers": {
+          "0:best": "knn"
+        },
+        "history": [
+          {
+            "method": "rule"
+          },
+          {
+            "method": "knn"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "method": "rule"
+        },
+        "answers": {
+          "0:best": "rule"
+        },
+        "history": [
+          {
+            "method": "rule"
+          },
+          {
+            "method": "knn"
+          }
+        ],
+        "why": {
+          "ru": "Выбран порог, потому что он проще, а не по числу пропусков.",
+          "kk": "Шек пропуск санына қарап емес, қарапайым болғандықтан таңдалды.",
+          "en": "The threshold was chosen for being simpler, not by the number of misses."
+        }
+      },
+      "skill": "machine-learning"
+    },
+    {
+      "type": "lab",
+      "id": "compare2",
+      "mode": "transfer",
+      "title": {
+        "ru": "Второй вариант сравнения",
+        "kk": "Салыстырудың екінші нұсқасы",
+        "en": "A second comparison"
+      },
+      "task": {
+        "ru": "Теперь признак «доля проскальзывания», порог 0,2, обучение только A + B. Кто пропускает меньше на D?",
+        "kk": "Енді белгі «сырғанау үлесі», шек 0,2, оқыту тек A + B. D-да кім аз өткізеді?",
+        "en": "Now the feature is “slip share”, threshold 0.2, training only A + B. Who misses less on D?"
+      },
+      "scene": {
+        "kind": "slip",
+        "rides": [
+          "A",
+          "B"
+        ],
+        "test": "D",
+        "feat": "ratio",
+        "share": 0.2,
+        "k": 3
+      },
+      "controls": [
+        {
+          "key": "method",
+          "kind": "select",
+          "label": {
+            "ru": "Метод",
+            "kk": "Әдіс",
+            "en": "Method"
+          },
+          "options": [
+            {
+              "value": "rule",
+              "label": {
+                "ru": "порог разности",
+                "kk": "айырма шегі",
+                "en": "difference threshold"
+              }
+            },
+            {
+              "value": "knn",
+              "label": {
+                "ru": "ближайшие соседи",
+                "kk": "жақын көршілер",
+                "en": "nearest neighbours"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "method": "knn"
+      },
+      "answers": [
+        {
+          "key": "best",
+          "kind": "choice",
+          "label": {
+            "ru": "Меньше пропусков у…",
+            "kk": "Өткізуі аз…",
+            "en": "Fewer misses with…"
+          },
+          "options": [
+            {
+              "value": "rule",
+              "label": {
+                "ru": "порога",
+                "kk": "шекте",
+                "en": "the threshold"
+              }
+            },
+            {
+              "value": "knn",
+              "label": {
+                "ru": "ближайших соседей",
+                "kk": "жақын көршілерде",
+                "en": "nearest neighbours"
+              }
+            },
+            {
+              "value": "tie",
+              "label": {
+                "ru": "поровну",
+                "kk": "тең",
+                "en": "equal"
+              }
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "type": "runs",
+          "key": "method",
+          "min": 2
+        },
+        {
+          "type": "answer",
+          "key": "best",
+          "truth": "better"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Признак тот же для обоих методов.",
+          "kk": "Белгі екі әдіс үшін де бірдей.",
+          "en": "The feature is the same for both methods."
+        },
+        {
+          "ru": "Доля переносится на новый пол, а соседи остаются только с ковра и плитки.",
+          "kk": "Үлес жаңа еденге ауысады, ал көршілер тек кілем мен плиткадан қалады.",
+          "en": "The share transfers to the new floor, but neighbours come only from carpet and tiles."
+        },
+        {
+          "ru": "Сравни пропуски.",
+          "kk": "Өткізулерді салыстыр.",
+          "en": "Compare the misses."
+        }
+      ],
+      "reference": {
+        "config": {
+          "method": "knn"
+        },
+        "answers": {
+          "0:best": "rule"
+        },
+        "history": [
+          {
+            "method": "knn"
+          },
+          {
+            "method": "rule"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "method": "knn"
+        },
+        "answers": {
+          "0:best": "knn"
+        },
+        "history": [
+          {
+            "method": "knn"
+          },
+          {
+            "method": "rule"
+          }
+        ],
+        "why": {
+          "ru": "Перенесён вывод с прошлого опыта без нового сравнения.",
+          "kk": "Алдыңғы тәжірибенің қорытындысы жаңа салыстырусыз көшірілді.",
+          "en": "The conclusion was carried over from the last run without a new comparison."
+        }
+      },
+      "skill": "machine-learning"
+    }
+  ]
+}

@@ -1,0 +1,265 @@
+{
+  "id": "ard-lab-a04-08",
+  "track": "ard-lab-a04",
+  "unit": "ard-lab-a04-experiment",
+  "minutes": 13,
+  "practiceMinutes": 16,
+  "skills": [
+    "data",
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Задержка фильтра",
+    "kk": "Сүзгі кідірісі",
+    "en": "Filter delay"
+  },
+  "goal": {
+    "ru": "Воспроизвести ошибку «слишком длинное окно скрывает изменение», найти момент расхождения, изменить один параметр и проверить на новом баке.",
+    "kk": "«Тым ұзын терезе өзгерісті жасырады» қатесін қайталау, сәйкессіздік сәтін табу, бір параметрді өзгерту және жаңа бакта тексеру.",
+    "en": "Reproduce the mistake “too long a window hides a change”, find the divergence, change one parameter and check on a new tank."
+  },
+  "summary": {
+    "ru": "Окно 64 (1,28 с) не успевает за всплеском длиной 0,6 с: среднее поднимается только до половины и индикатор молчит. Окно 8 (160 мс) ловит каждый всплеск с задержкой ~120 мс.",
+    "kk": "64 терезе (1,28 с) 0,6 с ұзындықтағы серпілуге үлгермейді: орташа тек жартысына көтеріледі және индикатор үнсіз. 8 терезе (160 мс) әр серпілуді ~120 мс кідіріспен ұстайды.",
+    "en": "A window of 64 (1.28 s) cannot keep up with a 0.6 s burst: the mean rises only halfway and the indicator stays silent. A window of 8 (160 ms) catches every burst with ~120 ms delay."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "long-window",
+      "mode": "experiment",
+      "title": {
+        "ru": "Пропущенный всплеск",
+        "kk": "Өткізіп алынған серпілу",
+        "en": "A missed burst"
+      },
+      "task": {
+        "ru": "Уровень дважды поднимается до 700 на 0,6–0,7 с. Окно 64 их не видит. Найди момент расхождения, измени один параметр и проверь на втором баке: индикатор включается на каждый всплеск ≤ 300 мс.",
+        "kk": "Деңгей 0,6–0,7 с-қа екі рет 700-ге көтеріледі. 64 терезе оларды көрмейді. Сәйкессіздік сәтін тап, бір параметрді өзгерт және екінші бакта тексер: индикатор әр серпілуге ≤ 300 мс ішінде қосылады.",
+        "en": "The level twice rises to 700 for 0.6–0.7 s. A window of 64 does not see them. Find the divergence, change one parameter and check on the second tank: the indicator turns on for every burst within ≤ 300 ms."
+      },
+      "scene": {
+        "kind": "signal",
+        "duration": 5,
+        "level": 300,
+        "noise": 5,
+        "thr": 500
+      },
+      "variants": [
+        {
+          "steps": [
+            [
+              1.5,
+              700
+            ],
+            [
+              2.1,
+              300
+            ],
+            [
+              3.5,
+              700
+            ],
+            [
+              4.2,
+              300
+            ]
+          ]
+        },
+        {
+          "steps": [
+            [
+              0.9,
+              700
+            ],
+            [
+              1.6,
+              300
+            ],
+            [
+              2.8,
+              700
+            ],
+            [
+              3.4,
+              300
+            ]
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Бак 1",
+          "kk": "1-бак",
+          "en": "Tank 1"
+        },
+        {
+          "ru": "Бак 2, другие всплески",
+          "kk": "2-бак, басқа серпілулер",
+          "en": "Tank 2, other bursts"
+        }
+      ],
+      "program": {
+        "lang": "arduino",
+        "start": "const int N = 64;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 500;        // LED on above this level\nconst int OFF = 500;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  int m = raw;\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = (idx + 1) % N;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько раз включится индикатор при окне 64?",
+          "kk": "64 терезеде индикатор неше рет қосылады?",
+          "en": "How many times will the indicator turn on with a window of 64?"
+        },
+        "unit": "",
+        "compare": "toggles"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "falseToggles",
+          "eq": 0
+        },
+        {
+          "type": "metric",
+          "metric": "stepDelayMs",
+          "max": 300,
+          "fail": {
+            "ru": "Индикатор опаздывает или не включается на всплеск.",
+            "kk": "Индикатор кешігеді немесе серпілуге қосылмайды.",
+            "en": "The indicator is late or does not turn on for a burst."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "На графике синяя линия не доходит до порога, пока длится всплеск.",
+          "kk": "Графикте көк сызық серпілу кезінде шекке жетпейді.",
+          "en": "On the graph the blue line does not reach the threshold during the burst."
+        },
+        {
+          "ru": "Окно 64 при 20 мс — 1,28 с, а всплеск — 0,6 с.",
+          "kk": "20 мс-та 64 терезе — 1,28 с, ал серпілу — 0,6 с.",
+          "en": "A window of 64 at 20 ms is 1.28 s, but the burst is 0.6 s."
+        },
+        {
+          "ru": "Измени только N: например, 8.",
+          "kk": "Тек N-ді өзгерт: мысалы, 8.",
+          "en": "Change only N: for example, 8."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int N = 8;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 500;        // LED on above this level\nconst int OFF = 500;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  int m = raw;\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = (idx + 1) % N;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int N = 8;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 500;        // LED on above this level\nconst int OFF = 500;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  int m = raw;\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = (idx + 1) % N;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int N = 64;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 500;        // LED on above this level\nconst int OFF = 500;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  int m = raw;\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = (idx + 1) % N;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int N = 64;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 500;        // LED on above this level\nconst int OFF = 500;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  int m = raw;\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = (idx + 1) % N;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Окно 64 скрыло оба всплеска.",
+          "kk": "64 терезе екі серпілуді де жасырды.",
+          "en": "A window of 64 hid both bursts."
+        }
+      },
+      "skill": "data",
+      "alt": [
+        {
+          "config": {
+            "program": "const int N = 12;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 500;        // LED on above this level\nconst int OFF = 500;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  int m = raw;\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = (idx + 1) % N;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "const int N = 12;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 500;        // LED on above this level\nconst int OFF = 500;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  int m = raw;\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = (idx + 1) % N;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+            }
+          ]
+        }
+      ],
+      "wrongs": [
+        {
+          "config": {
+            "program": "const int N = 32;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 500;        // LED on above this level\nconst int OFF = 500;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  int m = raw;\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = (idx + 1) % N;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "const int N = 32;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 500;        // LED on above this level\nconst int OFF = 500;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  int m = raw;\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = (idx + 1) % N;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+            }
+          ],
+          "why": {
+            "ru": "Окно 32 ловит всплеск, но с задержкой почти 0,5 с.",
+            "kk": "32 терезе серпілуді ұстайды, бірақ шамамен 0,5 с кідіріспен.",
+            "en": "A window of 32 catches the burst but with almost 0.5 s delay."
+          }
+        }
+      ]
+    },
+    {
+      "id": "delay-why",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему длинное окно «прячет» короткий всплеск?",
+        "kk": "Неге ұзын терезе қысқа серпілуді «жасырады»?",
+        "en": "Why does a long window “hide” a short burst?"
+      },
+      "options": [
+        {
+          "ru": "Всплеск занимает лишь часть окна, и среднее не доходит до порога",
+          "kk": "Серпілу терезенің тек бір бөлігін алады, орташа шекке жетпейді",
+          "en": "The burst fills only part of the window, and the mean does not reach the threshold"
+        },
+        {
+          "ru": "АЦП не успевает читать",
+          "kk": "АЦТ оқып үлгермейді",
+          "en": "The ADC cannot read fast enough"
+        },
+        {
+          "ru": "Индикатор сломан",
+          "kk": "Индикатор бұзылған",
+          "en": "The indicator is broken"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Окно должно быть заметно короче самого короткого события, которое нельзя пропустить.",
+        "kk": "Терезе өткізіп алуға болмайтын ең қысқа оқиғадан айтарлықтай қысқа болуы керек.",
+        "en": "The window must be clearly shorter than the shortest event that must not be missed."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "max-window",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Самое короткое событие — 0,3 с, период 20 мс. Каким максимум может быть окно, чтобы покрыть не больше половины события?",
+        "kk": "Ең қысқа оқиға — 0,3 с, период 20 мс. Оқиғаның жартысынан артық қамтымас үшін терезе ең көбі қандай болады?",
+        "en": "The shortest event is 0.3 s, the period 20 ms. At most how big may the window be to cover no more than half the event?"
+      },
+      "answer": 7,
+      "tolerance": 1,
+      "explanation": {
+        "ru": "Половина события — 150 мс = 7,5 отсчёта: окно не больше 7.",
+        "kk": "Оқиғаның жартысы — 150 мс = 7,5 есеп: терезе 7-ден аспайды.",
+        "en": "Half the event is 150 ms = 7.5 readings: a window of at most 7."
+      },
+      "skill": "data"
+    }
+  ]
+}

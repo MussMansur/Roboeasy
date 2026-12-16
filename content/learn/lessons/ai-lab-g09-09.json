@@ -1,0 +1,222 @@
+{
+  "id": "ai-lab-g09-09",
+  "track": "ai-lab-g09",
+  "unit": "ai-lab-g09-apply",
+  "minutes": 11,
+  "practiceMinutes": 16,
+  "skills": [
+    "control",
+    "machine-learning"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Граница скорости",
+    "kk": "Жылдамдық шегі",
+    "en": "The speed limit"
+  },
+  "goal": {
+    "ru": "Найти скорость, на которой клон без примеров крутых изгибов проходит новую трассу.",
+    "kk": "Тік иілім мысалдары жоқ клон жаңа трассадан өтетін жылдамдықты табу.",
+    "en": "Find the speed at which a clone without sharp-bend examples passes the new track."
+  },
+  "summary": {
+    "ru": "Клон выдаёт угловую скорость, которую оператор показывал на 150 мм/с. Если ехать медленнее, та же угловая скорость поворачивает робот круче на каждом миллиметре пути — и он вписывается в изгиб, которого не знал. У любого обученного регулятора есть граница скорости, проверенная опытом.",
+    "kk": "Клон оператор 150 мм/с-та көрсеткен бұрыштық жылдамдықты береді. Баяуырақ жүрсе, сол бұрыштық жылдамдық роботты жолдың әр миллиметрінде тігірек бұрады — және ол білмеген иілімге сыяды. Кез келген оқытылған реттегіштің тәжірибемен тексерілген жылдамдық шегі бар.",
+    "en": "The clone outputs the angular speed the operator showed at 150 mm/s. Driving slower, the same angular speed turns the robot sharper per millimetre of path — and it fits a bend it did not know. Every learned controller has a speed limit checked by experiment."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "speed",
+      "title": {
+        "ru": "Медленнее — значит круче",
+        "kk": "Баяу — демек тік",
+        "en": "Slower means sharper"
+      },
+      "task": {
+        "ru": "Клон без примеров крутых изгибов сходит на новой трассе. Подбери наибольшую скорость, на которой он доезжает до конца.",
+        "kk": "Тік иілім мысалдары жоқ клон жаңа трассада шығады. Ол соңына жететін ең үлкен жылдамдықты таңда.",
+        "en": "A clone without sharp-bend examples leaves the new track. Choose the highest speed at which it reaches the end."
+      },
+      "scene": {
+        "kind": "clone",
+        "track": "sharp",
+        "data": "soft+rec"
+      },
+      "controls": [
+        {
+          "key": "speed",
+          "kind": "range",
+          "label": {
+            "ru": "Скорость",
+            "kk": "Жылдамдық",
+            "en": "Speed"
+          },
+          "min": 60,
+          "max": 200,
+          "step": 10,
+          "unit": "mm/s"
+        }
+      ],
+      "start": {
+        "speed": 150
+      },
+      "predict": {
+        "label": {
+          "ru": "Какую долю трассы пройдёт робот, %?",
+          "kk": "Робот трассаның қанша үлесін өтеді, %?",
+          "en": "What share of the track will the robot cover, %?"
+        },
+        "unit": "pct",
+        "compare": "progress"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "completed",
+          "eq": true,
+          "fail": {
+            "ru": "Робот не доехал до конца трассы.",
+            "kk": "Робот трассаның соңына жетпеді.",
+            "en": "The robot did not reach the end of the track."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Попробуй 100 мм/с, потом ищи выше.",
+          "kk": "100 мм/с байқап көр, содан кейін жоғарырақ ізде.",
+          "en": "Try 100 mm/s, then search higher."
+        },
+        {
+          "ru": "130 мм/с уже много.",
+          "kk": "130 мм/с енді көп.",
+          "en": "130 mm/s is already too much."
+        },
+        {
+          "ru": "120 мм/с.",
+          "kk": "120 мм/с.",
+          "en": "120 mm/s."
+        }
+      ],
+      "reference": {
+        "config": {
+          "speed": 120
+        },
+        "answers": {},
+        "history": [
+          {
+            "speed": 120
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "speed": 150
+        },
+        "answers": {},
+        "history": [
+          {
+            "speed": 150
+          }
+        ],
+        "why": {
+          "ru": "Слишком быстро для изгиба.",
+          "kk": "Иілім үшін тым жылдам.",
+          "en": "Too fast for the bend."
+        }
+      },
+      "skill": "control",
+      "alt": [
+        {
+          "config": {
+            "speed": 100
+          },
+          "answers": {},
+          "history": [
+            {
+              "speed": 100
+            }
+          ]
+        }
+      ],
+      "wrongs": [
+        {
+          "config": {
+            "speed": 130
+          },
+          "answers": {},
+          "history": [
+            {
+              "speed": 130
+            }
+          ],
+          "why": {
+            "ru": "Всё ещё слишком быстро.",
+            "kk": "Әлі де тым жылдам.",
+            "en": "Still too fast."
+          }
+        }
+      ]
+    },
+    {
+      "id": "r",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Клон выдаёт 0,4 рад/с на скорости 60 мм/с. По какому радиусу, мм, поедет робот?",
+        "kk": "Клон 60 мм/с жылдамдықта 0,4 рад/с береді. Робот қай радиуспен, мм, жүреді?",
+        "en": "The clone outputs 0.4 rad/s at 60 mm/s. What radius, mm, will the robot follow?"
+      },
+      "answer": 150,
+      "tolerance": 1,
+      "unit": {
+        "ru": "мм",
+        "kk": "мм",
+        "en": "mm"
+      },
+      "explanation": {
+        "ru": "R = v / ω = 60 / 0,4 = 150 мм.",
+        "kk": "R = v / ω = 60 / 0,4 = 150 мм.",
+        "en": "R = v / ω = 60 / 0.4 = 150 mm."
+      },
+      "skill": "control"
+    },
+    {
+      "id": "limit",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Что записать в паспорт обученного регулятора?",
+        "kk": "Оқытылған реттегіш паспортына не жазу керек?",
+        "en": "What to write in the learned controller’s datasheet?"
+      },
+      "options": [
+        {
+          "ru": "На каких трассах и скоростях он проверен",
+          "kk": "Қандай трассалар мен жылдамдықтарда тексерілген",
+          "en": "On which tracks and speeds it was tested"
+        },
+        {
+          "ru": "Только точность на обучении",
+          "kk": "Тек оқытудағы дәлдік",
+          "en": "Only the training accuracy"
+        },
+        {
+          "ru": "Имя оператора",
+          "kk": "Оператордың аты",
+          "en": "The operator’s name"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Границы применения — часть результата.",
+        "kk": "Қолдану шекаралары — нәтиженің бөлігі.",
+        "en": "The limits of use are part of the result."
+      },
+      "skill": "machine-learning"
+    }
+  ]
+}

@@ -1,0 +1,206 @@
+{
+  "id": "esp-lab-e04-11",
+  "track": "esp-lab-e04",
+  "unit": "esp-lab-e04-apply",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "networks"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Повторная подписка",
+    "kk": "Қайта жазылу",
+    "en": "Resubscribing"
+  },
+  "goal": {
+    "ru": "Восстанавливать подписки после каждого переподключения в чистой сессии.",
+    "kk": "Таза сессияда әр қайта қосылудан кейін жазылуларды қалпына келтіру.",
+    "en": "Restore subscriptions after every reconnect in a clean session."
+  },
+  "summary": {
+    "ru": "В чистой сессии брокер забывает подписки узла при обрыве. Если подписываться только в setup(), после переподключения узел «глухой»: связь есть, сообщений нет. Подписки ставят сразу после каждого успешного подключения.",
+    "kk": "Таза сессияда брокер үзіліс кезінде түйін жазылуларын ұмытады. Тек setup()-та жазылсаң, қайта қосылғаннан кейін түйін «саңырау»: байланыс бар, хабарлама жоқ. Жазылуларды әр сәтті қосылудан кейін бірден қояды.",
+    "en": "In a clean session the broker forgets the node’s subscriptions on a drop. Subscribing only in setup() leaves the node “deaf” after a reconnect: the link is up but no messages come. Subscribe right after every successful connect."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "resub",
+      "title": {
+        "ru": "Глухой после обрыва",
+        "kk": "Үзілістен кейін саңырау",
+        "en": "Deaf after a drop"
+      },
+      "task": {
+        "ru": "После обрыва 2,5–4 с узел снова на связи, но команды в 5 и 6 с не выполняет. Исправь, где ставятся подписки.",
+        "kk": "2,5–4 с үзілістен кейін түйін қайта байланыста, бірақ 5 және 6 с-тағы командаларды орындамайды. Жазылулар қойылатын жерді түзет.",
+        "en": "After a 2.5–4 s drop the node is back online but does not run the commands at 5 and 6 s. Fix where the subscriptions are made."
+      },
+      "scene": {
+        "kind": "mqtt",
+        "outages": [
+          [
+            2.5,
+            4
+          ]
+        ],
+        "msgs": [
+          {
+            "t": 1,
+            "topic": "ws/disp/cmd",
+            "payload": "{\"do\":\"open\"}",
+            "qos": 1
+          },
+          {
+            "t": 5,
+            "topic": "ws/disp/cmd",
+            "payload": "{\"do\":\"close\"}",
+            "qos": 1
+          },
+          {
+            "t": 6,
+            "topic": "ws/disp/cmd",
+            "payload": "{\"do\":\"dose\"}",
+            "qos": 1
+          }
+        ],
+        "duration": 7
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nint valve = 0;\nint lastId = -1;     // id of the last command taken\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"disp\")) {\n  }\n}\n\nvoid onMessage() {\n  String t = Mqtt.topic();\n  String m = Mqtt.payload();\n  if (t == \"ws/disp/cmd\") {\n    int id = Mqtt.id();\n    if (id == lastId) return;  // the same packet again\n    lastId = id;\n    if (Json.isNumber(m, \"exp\") && Json.num(m, \"exp\") <= millis()) return;  // too late\n    String d = Json.str(m, \"do\");\n    if (d == \"open\") {\n      valve = 1;\n      digitalWrite(VALVE, HIGH);\n    } else if (d == \"close\") {\n      valve = 0;\n      digitalWrite(VALVE, LOW);\n    } else if (d == \"dose\") {\n      digitalWrite(PUMP, HIGH);\n      delay(50);\n      digitalWrite(PUMP, LOW);\n    }\n    return;\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n  if (Mqtt.connected()) {\n    Mqtt.subscribe(\"ws/disp/cmd\", 1);\n  }\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  while (Mqtt.available()) {\n    Mqtt.take();\n    onMessage();\n  }\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько команд возьмёт стартовый скетч?",
+          "kk": "Бастапқы скетч неше команда алады?",
+          "en": "How many commands will the starting sketch take?"
+        },
+        "unit": "",
+        "compare": "cmdTaken"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "cmdSubscribed",
+          "eq": true,
+          "fail": {
+            "ru": "После переподключения подписки нет.",
+            "kk": "Қайта қосылғаннан кейін жазылу жоқ.",
+            "en": "There is no subscription after reconnecting."
+          }
+        },
+        {
+          "type": "match",
+          "metric": "valve",
+          "truth": "sentValve"
+        },
+        {
+          "type": "match",
+          "metric": "pulses",
+          "truth": "sentDoses"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Подписка стоит в setup(), а переподключение — в loop().",
+          "kk": "Жазылу setup()-та, ал қайта қосылу loop()-та.",
+          "en": "The subscription is in setup() and the reconnect in loop()."
+        },
+        {
+          "ru": "Подписывайся внутри connectBroker() после успешного Mqtt.connect.",
+          "kk": "connectBroker() ішінде сәтті Mqtt.connect-тен кейін жазыл.",
+          "en": "Subscribe inside connectBroker() after a successful Mqtt.connect."
+        },
+        {
+          "ru": "if (Mqtt.connect(\"disp\")) { Mqtt.subscribe(\"ws/disp/cmd\", 1); }",
+          "kk": "if (Mqtt.connect(\"disp\")) { Mqtt.subscribe(\"ws/disp/cmd\", 1); }",
+          "en": "if (Mqtt.connect(\"disp\")) { Mqtt.subscribe(\"ws/disp/cmd\", 1); }"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nint valve = 0;\nint lastId = -1;     // id of the last command taken\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"disp\")) {\n    Mqtt.subscribe(\"ws/disp/cmd\", 1);\n  }\n}\n\nvoid onMessage() {\n  String t = Mqtt.topic();\n  String m = Mqtt.payload();\n  if (t == \"ws/disp/cmd\") {\n    int id = Mqtt.id();\n    if (id == lastId) return;  // the same packet again\n    lastId = id;\n    if (Json.isNumber(m, \"exp\") && Json.num(m, \"exp\") <= millis()) return;  // too late\n    String d = Json.str(m, \"do\");\n    if (d == \"open\") {\n      valve = 1;\n      digitalWrite(VALVE, HIGH);\n    } else if (d == \"close\") {\n      valve = 0;\n      digitalWrite(VALVE, LOW);\n    } else if (d == \"dose\") {\n      digitalWrite(PUMP, HIGH);\n      delay(50);\n      digitalWrite(PUMP, LOW);\n    }\n    return;\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  while (Mqtt.available()) {\n    Mqtt.take();\n    onMessage();\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nint valve = 0;\nint lastId = -1;     // id of the last command taken\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"disp\")) {\n    Mqtt.subscribe(\"ws/disp/cmd\", 1);\n  }\n}\n\nvoid onMessage() {\n  String t = Mqtt.topic();\n  String m = Mqtt.payload();\n  if (t == \"ws/disp/cmd\") {\n    int id = Mqtt.id();\n    if (id == lastId) return;  // the same packet again\n    lastId = id;\n    if (Json.isNumber(m, \"exp\") && Json.num(m, \"exp\") <= millis()) return;  // too late\n    String d = Json.str(m, \"do\");\n    if (d == \"open\") {\n      valve = 1;\n      digitalWrite(VALVE, HIGH);\n    } else if (d == \"close\") {\n      valve = 0;\n      digitalWrite(VALVE, LOW);\n    } else if (d == \"dose\") {\n      digitalWrite(PUMP, HIGH);\n      delay(50);\n      digitalWrite(PUMP, LOW);\n    }\n    return;\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  while (Mqtt.available()) {\n    Mqtt.take();\n    onMessage();\n  }\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nint valve = 0;\nint lastId = -1;     // id of the last command taken\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"disp\")) {\n  }\n}\n\nvoid onMessage() {\n  String t = Mqtt.topic();\n  String m = Mqtt.payload();\n  if (t == \"ws/disp/cmd\") {\n    int id = Mqtt.id();\n    if (id == lastId) return;  // the same packet again\n    lastId = id;\n    if (Json.isNumber(m, \"exp\") && Json.num(m, \"exp\") <= millis()) return;  // too late\n    String d = Json.str(m, \"do\");\n    if (d == \"open\") {\n      valve = 1;\n      digitalWrite(VALVE, HIGH);\n    } else if (d == \"close\") {\n      valve = 0;\n      digitalWrite(VALVE, LOW);\n    } else if (d == \"dose\") {\n      digitalWrite(PUMP, HIGH);\n      delay(50);\n      digitalWrite(PUMP, LOW);\n    }\n    return;\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n  if (Mqtt.connected()) {\n    Mqtt.subscribe(\"ws/disp/cmd\", 1);\n  }\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  while (Mqtt.available()) {\n    Mqtt.take();\n    onMessage();\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nint valve = 0;\nint lastId = -1;     // id of the last command taken\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"disp\")) {\n  }\n}\n\nvoid onMessage() {\n  String t = Mqtt.topic();\n  String m = Mqtt.payload();\n  if (t == \"ws/disp/cmd\") {\n    int id = Mqtt.id();\n    if (id == lastId) return;  // the same packet again\n    lastId = id;\n    if (Json.isNumber(m, \"exp\") && Json.num(m, \"exp\") <= millis()) return;  // too late\n    String d = Json.str(m, \"do\");\n    if (d == \"open\") {\n      valve = 1;\n      digitalWrite(VALVE, HIGH);\n    } else if (d == \"close\") {\n      valve = 0;\n      digitalWrite(VALVE, LOW);\n    } else if (d == \"dose\") {\n      digitalWrite(PUMP, HIGH);\n      delay(50);\n      digitalWrite(PUMP, LOW);\n    }\n    return;\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n  if (Mqtt.connected()) {\n    Mqtt.subscribe(\"ws/disp/cmd\", 1);\n  }\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  while (Mqtt.available()) {\n    Mqtt.take();\n    onMessage();\n  }\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Подписка только в setup().",
+          "kk": "Жазылу тек setup()-та.",
+          "en": "Subscribing only in setup()."
+        }
+      },
+      "skill": "networks"
+    },
+    {
+      "id": "persistent",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Чем постоянная сессия отличается от чистой?",
+        "kk": "Тұрақты сессия таза сессиядан немен ерекшеленеді?",
+        "en": "How does a persistent session differ from a clean one?"
+      },
+      "options": [
+        {
+          "ru": "Брокер хранит подписки и сообщения QoS 1, пока узла нет",
+          "kk": "Түйін жоқта брокер жазылулар мен QoS 1 хабарламаларын сақтайды",
+          "en": "The broker keeps subscriptions and QoS 1 messages while the node is away"
+        },
+        {
+          "ru": "Связь никогда не рвётся",
+          "kk": "Байланыс ешқашан үзілмейді",
+          "en": "The link never breaks"
+        },
+        {
+          "ru": "Ничем",
+          "kk": "Ештеңемен",
+          "en": "In nothing"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Отсюда и опасность прошлого урока: сохранённые команды приходят с опозданием.",
+        "kk": "Өткен сабақтың қаупі осыдан: сақталған командалар кешігіп келеді.",
+        "en": "Hence the danger of the last lesson: kept commands arrive late."
+      },
+      "skill": "networks"
+    },
+    {
+      "id": "missed",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Узел глухой с 4 до 7 с, команды каждые 0,5 с. Сколько команд потеряно?",
+        "kk": "Түйін 4-тен 7 с-қа дейін саңырау, командалар әр 0,5 с сайын. Неше команда жоғалды?",
+        "en": "The node is deaf from 4 to 7 s, commands every 0.5 s. How many commands are lost?"
+      },
+      "answer": 6,
+      "tolerance": 1,
+      "explanation": {
+        "ru": "3 / 0,5 = 6.",
+        "kk": "3 / 0,5 = 6.",
+        "en": "3 / 0.5 = 6."
+      },
+      "skill": "networks"
+    }
+  ]
+}

@@ -1,0 +1,204 @@
+{
+  "id": "ard-lab-a03-02",
+  "track": "ard-lab-a03",
+  "unit": "ard-lab-a03-explore",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Скорость UART",
+    "kk": "UART жылдамдығы",
+    "en": "UART speed"
+  },
+  "goal": {
+    "ru": "Найти, почему плата не отвечает на PING, и согласовать скорость с терминалом.",
+    "kk": "Плата неге PING-ке жауап бермейтінін табу және жылдамдықты терминалмен келістіру.",
+    "en": "Find why the board does not answer PING and match the speed with the terminal."
+  },
+  "summary": {
+    "ru": "Обе стороны UART должны работать на одной скорости. Терминал на 115200 бод, плата на 9600 — каждый бит читается не в тот момент, и вместо букв приходит мусор.",
+    "kk": "UART-тың екі жағы бір жылдамдықта жұмыс істеуі керек. Терминал 115200 бодта, плата 9600-да — әр бит дұрыс емес сәтте оқылады, әріптердің орнына қоқыс келеді.",
+    "en": "Both sides of UART must run at the same speed. The terminal at 115200 baud, the board at 9600 — every bit is read at the wrong moment and garbage arrives instead of letters."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "baud",
+      "title": {
+        "ru": "Тишина в ответ",
+        "kk": "Жауапта тыныштық",
+        "en": "Silence in reply"
+      },
+      "task": {
+        "ru": "Терминал шлёт PING на 115200 бод. Плата молчит. Найди и исправь одну настройку.",
+        "kk": "Терминал PING-ті 115200 бодпен жібереді. Плата үндемейді. Бір баптауды тауып, түзет.",
+        "en": "The terminal sends PING at 115200 baud. The board is silent. Find and fix one setting."
+      },
+      "scene": {
+        "kind": "proto",
+        "baud": 115200,
+        "packets": [
+          [
+            0.5,
+            "PING\n"
+          ],
+          [
+            1.5,
+            "PING\n"
+          ]
+        ],
+        "duration": 2.5
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "const int FAN = 9;    // fan PWM\nconst int MAX = 100;  // allowed SET range 0…MAX\nString line = \"\";\nint fan = 0;\n\nbool isNumber(String s) {\n  if (s.length() == 0) return false;\n  for (int i = 0; i < s.length(); i++) {\n    char c = s.charAt(i);\n    if (i == 0 && c == '-' && s.length() > 1) continue;\n    if (c < '0' || c > '9') return false;\n  }\n  return true;\n}\n\nvoid handle(String cmd) {\n  cmd.trim();\n  if (cmd == \"PING\") {\n    Serial.println(\"PONG\");\n  } else if (cmd.startsWith(\"SET \")) {\n    String arg = cmd.substring(4);\n    if (!isNumber(arg)) {\n      Serial.println(\"ERR 3\");\n      return;\n    }\n    int v = arg.toInt();\n    if (v < 0 || v > MAX) {\n      Serial.println(\"ERR 2\");\n      return;\n    }\n    fan = v;\n    analogWrite(FAN, fan);\n    Serial.print(\"OK \");\n    Serial.println(fan);\n  } else if (cmd == \"GET\") {\n    Serial.print(\"VAL \");\n    Serial.println(fan);\n  } else {\n    Serial.println(\"ERR 1\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(FAN, OUTPUT);\n}\n\nvoid loop() {\n  while (Serial.available() > 0) {\n    char c = Serial.read();\n    if (c == '\\n') {\n      handle(line);\n      line = \"\";\n    } else {\n      line += c;\n    }\n  }\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько раз плата ответит PONG?",
+          "kk": "Плата неше рет PONG деп жауап береді?",
+          "en": "How many times will the board answer PONG?"
+        },
+        "unit": "",
+        "compare": "pong"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "pong",
+          "eq": 2,
+          "fail": {
+            "ru": "Плата не получила PING: скорости не совпадают.",
+            "kk": "Плата PING алмады: жылдамдықтар сәйкес емес.",
+            "en": "The board did not get PING: the speeds differ."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Посмотри на Serial.begin — какая скорость у платы?",
+          "kk": "Serial.begin-ге қара — платаның жылдамдығы қандай?",
+          "en": "Look at Serial.begin — what speed does the board use?"
+        },
+        {
+          "ru": "Терминал работает на 115200.",
+          "kk": "Терминал 115200-де жұмыс істейді.",
+          "en": "The terminal runs at 115200."
+        },
+        {
+          "ru": "Serial.begin(115200);",
+          "kk": "Serial.begin(115200);",
+          "en": "Serial.begin(115200);"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int FAN = 9;    // fan PWM\nconst int MAX = 100;  // allowed SET range 0…MAX\nString line = \"\";\nint fan = 0;\n\nbool isNumber(String s) {\n  if (s.length() == 0) return false;\n  for (int i = 0; i < s.length(); i++) {\n    char c = s.charAt(i);\n    if (i == 0 && c == '-' && s.length() > 1) continue;\n    if (c < '0' || c > '9') return false;\n  }\n  return true;\n}\n\nvoid handle(String cmd) {\n  cmd.trim();\n  if (cmd == \"PING\") {\n    Serial.println(\"PONG\");\n  } else if (cmd.startsWith(\"SET \")) {\n    String arg = cmd.substring(4);\n    if (!isNumber(arg)) {\n      Serial.println(\"ERR 3\");\n      return;\n    }\n    int v = arg.toInt();\n    if (v < 0 || v > MAX) {\n      Serial.println(\"ERR 2\");\n      return;\n    }\n    fan = v;\n    analogWrite(FAN, fan);\n    Serial.print(\"OK \");\n    Serial.println(fan);\n  } else if (cmd == \"GET\") {\n    Serial.print(\"VAL \");\n    Serial.println(fan);\n  } else {\n    Serial.println(\"ERR 1\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(FAN, OUTPUT);\n}\n\nvoid loop() {\n  while (Serial.available() > 0) {\n    char c = Serial.read();\n    if (c == '\\n') {\n      handle(line);\n      line = \"\";\n    } else {\n      line += c;\n    }\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int FAN = 9;    // fan PWM\nconst int MAX = 100;  // allowed SET range 0…MAX\nString line = \"\";\nint fan = 0;\n\nbool isNumber(String s) {\n  if (s.length() == 0) return false;\n  for (int i = 0; i < s.length(); i++) {\n    char c = s.charAt(i);\n    if (i == 0 && c == '-' && s.length() > 1) continue;\n    if (c < '0' || c > '9') return false;\n  }\n  return true;\n}\n\nvoid handle(String cmd) {\n  cmd.trim();\n  if (cmd == \"PING\") {\n    Serial.println(\"PONG\");\n  } else if (cmd.startsWith(\"SET \")) {\n    String arg = cmd.substring(4);\n    if (!isNumber(arg)) {\n      Serial.println(\"ERR 3\");\n      return;\n    }\n    int v = arg.toInt();\n    if (v < 0 || v > MAX) {\n      Serial.println(\"ERR 2\");\n      return;\n    }\n    fan = v;\n    analogWrite(FAN, fan);\n    Serial.print(\"OK \");\n    Serial.println(fan);\n  } else if (cmd == \"GET\") {\n    Serial.print(\"VAL \");\n    Serial.println(fan);\n  } else {\n    Serial.println(\"ERR 1\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(FAN, OUTPUT);\n}\n\nvoid loop() {\n  while (Serial.available() > 0) {\n    char c = Serial.read();\n    if (c == '\\n') {\n      handle(line);\n      line = \"\";\n    } else {\n      line += c;\n    }\n  }\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int FAN = 9;    // fan PWM\nconst int MAX = 100;  // allowed SET range 0…MAX\nString line = \"\";\nint fan = 0;\n\nbool isNumber(String s) {\n  if (s.length() == 0) return false;\n  for (int i = 0; i < s.length(); i++) {\n    char c = s.charAt(i);\n    if (i == 0 && c == '-' && s.length() > 1) continue;\n    if (c < '0' || c > '9') return false;\n  }\n  return true;\n}\n\nvoid handle(String cmd) {\n  cmd.trim();\n  if (cmd == \"PING\") {\n    Serial.println(\"PONG\");\n  } else if (cmd.startsWith(\"SET \")) {\n    String arg = cmd.substring(4);\n    if (!isNumber(arg)) {\n      Serial.println(\"ERR 3\");\n      return;\n    }\n    int v = arg.toInt();\n    if (v < 0 || v > MAX) {\n      Serial.println(\"ERR 2\");\n      return;\n    }\n    fan = v;\n    analogWrite(FAN, fan);\n    Serial.print(\"OK \");\n    Serial.println(fan);\n  } else if (cmd == \"GET\") {\n    Serial.print(\"VAL \");\n    Serial.println(fan);\n  } else {\n    Serial.println(\"ERR 1\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(FAN, OUTPUT);\n}\n\nvoid loop() {\n  while (Serial.available() > 0) {\n    char c = Serial.read();\n    if (c == '\\n') {\n      handle(line);\n      line = \"\";\n    } else {\n      line += c;\n    }\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int FAN = 9;    // fan PWM\nconst int MAX = 100;  // allowed SET range 0…MAX\nString line = \"\";\nint fan = 0;\n\nbool isNumber(String s) {\n  if (s.length() == 0) return false;\n  for (int i = 0; i < s.length(); i++) {\n    char c = s.charAt(i);\n    if (i == 0 && c == '-' && s.length() > 1) continue;\n    if (c < '0' || c > '9') return false;\n  }\n  return true;\n}\n\nvoid handle(String cmd) {\n  cmd.trim();\n  if (cmd == \"PING\") {\n    Serial.println(\"PONG\");\n  } else if (cmd.startsWith(\"SET \")) {\n    String arg = cmd.substring(4);\n    if (!isNumber(arg)) {\n      Serial.println(\"ERR 3\");\n      return;\n    }\n    int v = arg.toInt();\n    if (v < 0 || v > MAX) {\n      Serial.println(\"ERR 2\");\n      return;\n    }\n    fan = v;\n    analogWrite(FAN, fan);\n    Serial.print(\"OK \");\n    Serial.println(fan);\n  } else if (cmd == \"GET\") {\n    Serial.print(\"VAL \");\n    Serial.println(fan);\n  } else {\n    Serial.println(\"ERR 1\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(FAN, OUTPUT);\n}\n\nvoid loop() {\n  while (Serial.available() > 0) {\n    char c = Serial.read();\n    if (c == '\\n') {\n      handle(line);\n      line = \"\";\n    } else {\n      line += c;\n    }\n  }\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "9600 против 115200: плата получает мусор.",
+          "kk": "9600 мен 115200: плата қоқыс алады.",
+          "en": "9600 versus 115200: the board receives garbage."
+        }
+      },
+      "skill": "microcontrollers",
+      "wrongs": [
+        {
+          "config": {
+            "program": "const int FAN = 9;    // fan PWM\nconst int MAX = 100;  // allowed SET range 0…MAX\nString line = \"\";\nint fan = 0;\n\nbool isNumber(String s) {\n  if (s.length() == 0) return false;\n  for (int i = 0; i < s.length(); i++) {\n    char c = s.charAt(i);\n    if (i == 0 && c == '-' && s.length() > 1) continue;\n    if (c < '0' || c > '9') return false;\n  }\n  return true;\n}\n\nvoid handle(String cmd) {\n  cmd.trim();\n  if (cmd == \"PING\") {\n    Serial.println(\"PONG\");\n  } else if (cmd.startsWith(\"SET \")) {\n    String arg = cmd.substring(4);\n    if (!isNumber(arg)) {\n      Serial.println(\"ERR 3\");\n      return;\n    }\n    int v = arg.toInt();\n    if (v < 0 || v > MAX) {\n      Serial.println(\"ERR 2\");\n      return;\n    }\n    fan = v;\n    analogWrite(FAN, fan);\n    Serial.print(\"OK \");\n    Serial.println(fan);\n  } else if (cmd == \"GET\") {\n    Serial.print(\"VAL \");\n    Serial.println(fan);\n  } else {\n    Serial.println(\"ERR 1\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(57600);\n  pinMode(FAN, OUTPUT);\n}\n\nvoid loop() {\n  while (Serial.available() > 0) {\n    char c = Serial.read();\n    if (c == '\\n') {\n      handle(line);\n      line = \"\";\n    } else {\n      line += c;\n    }\n  }\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "const int FAN = 9;    // fan PWM\nconst int MAX = 100;  // allowed SET range 0…MAX\nString line = \"\";\nint fan = 0;\n\nbool isNumber(String s) {\n  if (s.length() == 0) return false;\n  for (int i = 0; i < s.length(); i++) {\n    char c = s.charAt(i);\n    if (i == 0 && c == '-' && s.length() > 1) continue;\n    if (c < '0' || c > '9') return false;\n  }\n  return true;\n}\n\nvoid handle(String cmd) {\n  cmd.trim();\n  if (cmd == \"PING\") {\n    Serial.println(\"PONG\");\n  } else if (cmd.startsWith(\"SET \")) {\n    String arg = cmd.substring(4);\n    if (!isNumber(arg)) {\n      Serial.println(\"ERR 3\");\n      return;\n    }\n    int v = arg.toInt();\n    if (v < 0 || v > MAX) {\n      Serial.println(\"ERR 2\");\n      return;\n    }\n    fan = v;\n    analogWrite(FAN, fan);\n    Serial.print(\"OK \");\n    Serial.println(fan);\n  } else if (cmd == \"GET\") {\n    Serial.print(\"VAL \");\n    Serial.println(fan);\n  } else {\n    Serial.println(\"ERR 1\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(57600);\n  pinMode(FAN, OUTPUT);\n}\n\nvoid loop() {\n  while (Serial.available() > 0) {\n    char c = Serial.read();\n    if (c == '\\n') {\n      handle(line);\n      line = \"\";\n    } else {\n      line += c;\n    }\n  }\n}\n"
+            }
+          ],
+          "why": {
+            "ru": "57600 — тоже не 115200.",
+            "kk": "57600 — бұл да 115200 емес.",
+            "en": "57600 is not 115200 either."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bit-time",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Сколько микросекунд длится один бит при 9600 бод (до целых)?",
+        "kk": "9600 бод кезінде бір бит неше микросекунд созылады (бүтінге дейін)?",
+        "en": "How many microseconds does one bit last at 9600 baud (whole number)?"
+      },
+      "answer": 104,
+      "tolerance": 1,
+      "unit": {
+        "ru": "мкс",
+        "kk": "мкс",
+        "en": "µs"
+      },
+      "explanation": {
+        "ru": "1 / 9600 с ≈ 104 мкс. При 115200 — около 8,7 мкс: приёмник на 9600 смотрит в 12 раз реже.",
+        "kk": "1 / 9600 с ≈ 104 мкс. 115200 кезінде — шамамен 8,7 мкс: 9600-дегі қабылдағыш 12 есе сирек қарайды.",
+        "en": "1 / 9600 s ≈ 104 µs. At 115200 — about 8.7 µs: a 9600 receiver looks 12 times less often."
+      },
+      "skill": "microcontrollers"
+    },
+    {
+      "id": "garbage",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "В мониторе «Ã¿Ð». Что проверить первым?",
+        "kk": "Мониторда «Ã¿Ð». Алдымен нені тексеру керек?",
+        "en": "The monitor shows “Ã¿Ð”. What to check first?"
+      },
+      "options": [
+        {
+          "ru": "Совпадает ли скорость монитора и Serial.begin",
+          "kk": "Монитор жылдамдығы мен Serial.begin сәйкес пе",
+          "en": "Whether the monitor speed matches Serial.begin"
+        },
+        {
+          "ru": "Не сломан ли кабель",
+          "kk": "Кабель бұзылмады ма",
+          "en": "Whether the cable is broken"
+        },
+        {
+          "ru": "Заменить плату",
+          "kk": "Платаны ауыстыру",
+          "en": "Replace the board"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Мусор вместо текста — почти всегда несовпадение скорости. Сломанный кабель обычно даёт тишину.",
+        "kk": "Мәтіннің орнына қоқыс — әрдайым дерлік жылдамдық сәйкессіздігі. Бұзылған кабель әдетте тыныштық береді.",
+        "en": "Garbage instead of text is almost always a speed mismatch. A broken cable usually gives silence."
+      },
+      "skill": "microcontrollers"
+    }
+  ]
+}

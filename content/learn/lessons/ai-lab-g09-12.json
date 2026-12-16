@@ -1,0 +1,406 @@
+{
+  "id": "ai-lab-g09-12",
+  "track": "ai-lab-g09",
+  "unit": "ai-lab-g09-apply",
+  "minutes": 15,
+  "practiceMinutes": 35,
+  "skills": [
+    "control",
+    "machine-learning"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Проект «Робот возвращается на маршрут»",
+    "kk": "«Робот маршрутқа қайтады» жобасы",
+    "en": "Project “The robot returns to the route”"
+  },
+  "goal": {
+    "ru": "Довести клона до конца трассы при сдвиге старта и пропаже линии и сравнить его с П-регулятором.",
+    "kk": "Старт ығысуы мен сызық жоғалуында клонды трасса соңына жеткізу және оны П-реттегішпен салыстыру.",
+    "en": "Bring the clone to the end of the track with a start offset and a lost line and compare it with a P controller."
+  },
+  "summary": {
+    "ru": "Проект собирает модуль: наблюдения e, ψ, κ, демонстрации с примерами восстановления, порог уверенности с резервным правилом и удержание поворота при пропаже линии. Защита — числами: доля пройденного пути и время возврата у клона и у П-регулятора.",
+    "kk": "Жоба модульді жинайды: e, ψ, κ бақылаулары, қалпына келтіру мысалдары бар көрсетілімдер, резервтік ережесі бар сенімділік шегі және сызық жоғалғанда бұрылысты ұстау. Қорғау — сандармен: клон мен П-реттегіштің өткен жол үлесі және қайту уақыты.",
+    "en": "The project brings the module together: observations e, ψ, κ, demonstrations with recovery examples, a confidence threshold with a backup rule and holding the turn on a lost line. The defence is numbers: the share of the path covered and the return time for the clone and the P controller."
+  },
+  "steps": [
+    {
+      "id": "brief",
+      "type": "theory",
+      "title": {
+        "ru": "Задача",
+        "kk": "Тапсырма",
+        "en": "The task"
+      },
+      "body": {
+        "ru": "Робот едет по линии шириной 50 мм со скоростью 150 мм/с. Датчик видит смещение от линии e (мм), угол к линии ψ и кривизну линии впереди κ — в пределах ±45 мм. Колёса чуть разные, и робот сам слегка уводит влево. Оператор показал, как он рулит; клон повторяет его действие из самых похожих примеров (три ближайших соседа). Демонстрации и трассы — учебные синтетические данные. Оранжевое кольцо — простой П-регулятор на той же трассе для сравнения.\n\n**Контрольный опыт:** демонстрации записаны на прямой и мягких поворотах. Испытай сдвиг старта на половину ширины дорожки (25 мм) и пропажу линии на 300 мс. Сравни с простым пропорциональным контроллером: какая доля пути пройдена и за сколько секунд робот возвращается на линию.",
+        "kk": "Робот ені 50 мм сызық бойымен 150 мм/с жылдамдықпен жүреді. Датчик ±45 мм шегінде сызықтан ығысуды e (мм), сызыққа бұрышты ψ және алдағы сызықтың қисықтығын κ көреді. Дөңгелектер сәл әртүрлі, және робот өзі сәл солға бұрылады. Оператор қалай басқаратынын көрсетті; клон оның әрекетін ең ұқсас мысалдардан қайталайды (үш жақын көрші). Көрсетілімдер мен трассалар — оқу синтетикалық деректері. Сарғылт сақина — салыстыруға арналған сол трассадағы қарапайым П-реттегіш.\n\n**Бақылау тәжірибесі:** көрсетілімдер түзу мен жұмсақ бұрылыстарда жазылған. Старттың жол енінің жартысына (25 мм) ығысуын және сызықтың 300 мс жоғалуын сына. Қарапайым пропорционал контроллермен салыстыр: жолдың қанша үлесі өтілді және робот сызыққа неше секундта қайтады.",
+        "en": "The robot drives along a 50 mm line at 150 mm/s. The sensor sees the offset from the line e (mm), the angle to the line ψ and the line’s curvature ahead κ — within ±45 mm. The wheels differ a little and the robot drifts slightly left by itself. The operator showed how they steer; the clone repeats their action from the most similar examples (three nearest neighbours). Demonstrations and tracks are synthetic teaching data. The orange ring is a plain P controller on the same track, for comparison.\n\n**Control experiment:** the demonstrations were recorded on a straight and soft turns. Test a start offset of half the track width (25 mm) and the line vanishing for 300 ms. Compare with a plain proportional controller: what share of the path is covered and in how many seconds the robot returns to the line."
+      }
+    },
+    {
+      "id": "plan",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Что из этого НЕ поможет клону при сдвиге старта?",
+        "kk": "Старт ығысуында мыналардың қайсысы клонға КӨМЕКТЕСПЕЙДІ?",
+        "en": "Which of these will NOT help the clone with a start offset?"
+      },
+      "options": [
+        {
+          "ru": "Больше демонстраций идеальной езды по центру",
+          "kk": "Ортамен мінсіз жүрудің көбірек көрсетілімдері",
+          "en": "More demonstrations of perfect driving in the centre"
+        },
+        {
+          "ru": "Примеры восстановления",
+          "kk": "Қалпына келтіру мысалдары",
+          "en": "Recovery examples"
+        },
+        {
+          "ru": "Резервное правило при низкой уверенности",
+          "kk": "Төмен сенімділікте резервтік ереже",
+          "en": "A backup rule at low confidence"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Ещё больше примеров «в центре» не учат возвращаться.",
+        "kk": "«Ортадағы» тағы көп мысалдар қайтуды үйретпейді.",
+        "en": "Even more “in the centre” examples do not teach returning."
+      },
+      "skill": "machine-learning"
+    },
+    {
+      "type": "lab",
+      "id": "project",
+      "mode": "project",
+      "title": {
+        "ru": "Возврат на маршрут",
+        "kk": "Маршрутқа қайту",
+        "en": "Back to the route"
+      },
+      "task": {
+        "ru": "Стартовая версия воспроизводит запись по таймеру. Собери клона, который проходит оба варианта, и сравни его с П-регулятором.",
+        "kk": "Бастапқы нұсқа жазбаны таймер бойынша ойнатады. Екі нұсқадан өтетін клон жина және оны П-реттегішпен салыстыр.",
+        "en": "The starting version replays a recording by the clock. Build a clone that passes both variants and compare it with the P controller."
+      },
+      "scene": {
+        "kind": "clone"
+      },
+      "variants": [
+        {
+          "offset": 25,
+          "dropout": [
+            3,
+            0.3
+          ]
+        },
+        {
+          "offset": -25,
+          "dropout": [
+            5,
+            0.3
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Сдвиг влево",
+          "kk": "Солға ығысу",
+          "en": "Offset left"
+        },
+        {
+          "ru": "Сдвиг вправо",
+          "kk": "Оңға ығысу",
+          "en": "Offset right"
+        }
+      ],
+      "controls": [
+        {
+          "key": "policy",
+          "kind": "select",
+          "label": {
+            "ru": "Кто ведёт робота",
+            "kk": "Роботты кім жүргізеді",
+            "en": "Who steers the robot"
+          },
+          "options": [
+            {
+              "value": "timer",
+              "label": {
+                "ru": "запись оператора по таймеру",
+                "kk": "оператор жазбасы таймер бойынша",
+                "en": "the operator’s recording by the clock"
+              }
+            },
+            {
+              "value": "clone",
+              "label": {
+                "ru": "клон по наблюдениям",
+                "kk": "бақылаулар бойынша клон",
+                "en": "the clone by observations"
+              }
+            }
+          ],
+          "unit": ""
+        },
+        {
+          "key": "data",
+          "kind": "select",
+          "label": {
+            "ru": "Демонстрации для обучения",
+            "kk": "Оқытуға арналған көрсетілімдер",
+            "en": "Demonstrations to learn from"
+          },
+          "options": [
+            {
+              "value": "soft",
+              "label": {
+                "ru": "прямая и мягкие повороты",
+                "kk": "түзу және жұмсақ бұрылыстар",
+                "en": "a straight and soft turns"
+              }
+            },
+            {
+              "value": "soft+rec",
+              "label": {
+                "ru": "+ примеры восстановления",
+                "kk": "+ қалпына келтіру мысалдары",
+                "en": "+ recovery examples"
+              }
+            }
+          ],
+          "unit": ""
+        },
+        {
+          "key": "onLost",
+          "kind": "select",
+          "label": {
+            "ru": "Линия пропала",
+            "kk": "Сызық жоғалды",
+            "en": "The line is lost"
+          },
+          "options": [
+            {
+              "value": "none",
+              "label": {
+                "ru": "руль прямо",
+                "kk": "руль тура",
+                "en": "wheel straight"
+              }
+            },
+            {
+              "value": "hold",
+              "label": {
+                "ru": "держать последний поворот и сбавить ход",
+                "kk": "соңғы бұрылысты ұстап, жүрісті бәсеңдету",
+                "en": "hold the last turn and slow down"
+              }
+            }
+          ],
+          "unit": ""
+        },
+        {
+          "key": "confMin",
+          "kind": "range",
+          "label": {
+            "ru": "Порог уверенности для резервного алгоритма",
+            "kk": "Резервтік алгоритмге арналған сенімділік шегі",
+            "en": "Confidence threshold for the backup"
+          },
+          "min": 0,
+          "max": 0.6,
+          "step": 0.1,
+          "unit": ""
+        }
+      ],
+      "start": {
+        "policy": "timer",
+        "data": "soft",
+        "onLost": "none",
+        "confMin": 0
+      },
+      "answers": [
+        {
+          "key": "pprog",
+          "kind": "number",
+          "label": {
+            "ru": "Доля пути П-регулятора, % (вариант 1)",
+            "kk": "П-реттегіштің жол үлесі, % (1-нұсқа)",
+            "en": "P controller’s share of the path, % (variant 1)"
+          },
+          "unit": "pct"
+        }
+      ],
+      "predict": {
+        "label": {
+          "ru": "Время возврата клона на линию, с",
+          "kk": "Клонның сызыққа қайту уақыты, с",
+          "en": "The clone’s time to return to the line, s"
+        },
+        "unit": "s",
+        "compare": "recoverT"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "completed",
+          "eq": true,
+          "fail": {
+            "ru": "Робот не доехал до конца трассы.",
+            "kk": "Робот трассаның соңына жетпеді.",
+            "en": "The robot did not reach the end of the track."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "recoverT",
+          "max": 2
+        },
+        {
+          "type": "metric",
+          "metric": "maxErr",
+          "max": 40
+        },
+        {
+          "type": "answer",
+          "key": "pprog",
+          "truth": "pProgress",
+          "tol": 2,
+          "variant": 0
+        },
+        {
+          "type": "explain",
+          "minWords": 25
+        }
+      ],
+      "explain": {
+        "prompt": {
+          "ru": "Защита: какую долю пути прошёл клон и П-регулятор, за сколько вернулся клон, что дали примеры восстановления и удержание поворота?",
+          "kk": "Қорғау: клон мен П-реттегіш жолдың қанша үлесін өтті, клон неше уақытта қайтты, қалпына келтіру мысалдары мен бұрылысты ұстау не берді?",
+          "en": "Defence: what share of the path did the clone and the P controller cover, how fast did the clone return, what did recovery examples and holding the turn give?"
+        },
+        "rubric": [
+          {
+            "ru": "Названы доли пути обоих",
+            "kk": "Екеуінің жол үлестері аталды",
+            "en": "Both shares of the path are named"
+          },
+          {
+            "ru": "Названо время возврата",
+            "kk": "Қайту уақыты аталды",
+            "en": "The return time is named"
+          },
+          {
+            "ru": "Объяснены примеры восстановления",
+            "kk": "Қалпына келтіру мысалдары түсіндірілді",
+            "en": "Recovery examples are explained"
+          },
+          {
+            "ru": "Объяснено поведение без линии",
+            "kk": "Сызықсыз мінез-құлық түсіндірілді",
+            "en": "The behaviour without a line is explained"
+          }
+        ]
+      },
+      "hints": [
+        {
+          "ru": "Клон по наблюдениям вместо таймера.",
+          "kk": "Таймер орнына бақылаулар бойынша клон.",
+          "en": "The clone by observations instead of the timer."
+        },
+        {
+          "ru": "Примеры восстановления и удержание поворота.",
+          "kk": "Қалпына келтіру мысалдары және бұрылысты ұстау.",
+          "en": "Recovery examples and holding the turn."
+        },
+        {
+          "ru": "Порог уверенности 0,3 подстрахует.",
+          "kk": "0,3 сенімділік шегі сақтандырады.",
+          "en": "A confidence threshold of 0.3 is a safety net."
+        }
+      ],
+      "reference": {
+        "config": {
+          "policy": "clone",
+          "data": "soft+rec",
+          "onLost": "hold",
+          "confMin": 0.3
+        },
+        "answers": {
+          "0:pprog": 50.1,
+          "1:pprog": 50.1
+        },
+        "history": [
+          {
+            "policy": "clone",
+            "data": "soft+rec",
+            "onLost": "hold",
+            "confMin": 0.3
+          }
+        ],
+        "explain": "Клон прошёл весь путь в обоих вариантах и вернулся на линию примерно за 1 секунду. П-регулятор в первом варианте прошёл только половину пути и сошёл, потому что раскачивается. Примеры восстановления научили клона возвращаться со сдвига 25 мм, а удержание поворота спасло при пропаже линии на 300 мс."
+      },
+      "wrong": {
+        "config": {
+          "policy": "timer",
+          "data": "soft",
+          "onLost": "none",
+          "confMin": 0
+        },
+        "answers": {
+          "0:pprog": 50.1,
+          "1:pprog": 50.1
+        },
+        "history": [
+          {
+            "policy": "timer",
+            "data": "soft",
+            "onLost": "none",
+            "confMin": 0
+          }
+        ],
+        "explain": "Робот повторяет запись хорошего оператора, поэтому должен ехать так же хорошо, как оператор, а П-регулятор прошёл половину пути.",
+        "why": {
+          "ru": "Езда по таймеру.",
+          "kk": "Таймер бойынша жүру.",
+          "en": "Driving by the clock."
+        }
+      },
+      "skill": "machine-learning",
+      "wrongs": [
+        {
+          "config": {
+            "policy": "clone",
+            "data": "soft",
+            "onLost": "none",
+            "confMin": 0
+          },
+          "answers": {
+            "0:pprog": 50.1,
+            "1:pprog": 50.1
+          },
+          "history": [
+            {
+              "policy": "clone",
+              "data": "soft",
+              "onLost": "none",
+              "confMin": 0
+            }
+          ],
+          "explain": "Клон обучен на прямой и мягких поворотах и смотрит на линию, поэтому он лучше П-регулятора, который прошёл половину пути.",
+          "why": {
+            "ru": "Клон без примеров восстановления и резерва.",
+            "kk": "Қалпына келтіру мысалдары мен резервсіз клон.",
+            "en": "A clone without recovery examples and backup."
+          }
+        }
+      ]
+    }
+  ]
+}

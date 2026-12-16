@@ -1,0 +1,199 @@
+{
+  "id": "ai-lab-g10-02",
+  "track": "ai-lab-g10",
+  "unit": "ai-lab-g10-explore",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "ai-literacy"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Словарь намерений",
+    "kk": "Ниеттер сөздігі",
+    "en": "The intent vocabulary"
+  },
+  "goal": {
+    "ru": "Дать модели словарь, в котором есть нужное намерение.",
+    "kk": "Модельге қажетті ниет бар сөздік беру.",
+    "en": "Give the model a vocabulary that has the needed intent."
+  },
+  "summary": {
+    "ru": "Модель выбирает намерение только из списка. Если в словаре есть лишь «отвези», просьба «принеси датчики с полки» превращается в «отвези на полку» — робот едет не туда и ничего не приносит. Словарь — это граница того, что робот умеет делать.",
+    "kk": "Модель ниетті тек тізімнен таңдайды. Сөздікте тек «апар» болса, «сөреден датчиктерді әкел» өтініші «сөреге апар» болып шығады — робот басқа жаққа барып, ештеңе әкелмейді. Сөздік — роботтың не істей алатынының шекарасы.",
+    "en": "The model picks an intent only from a list. If the vocabulary has only “deliver”, the request “bring the sensors from the shelf” turns into “deliver to the shelf” — the robot goes the wrong way and brings nothing. The vocabulary is the boundary of what the robot can do."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "vocab",
+      "title": {
+        "ru": "Принеси, а не отвези",
+        "kk": "Апарма, әкел",
+        "en": "Bring, not deliver"
+      },
+      "task": {
+        "ru": "Просьба: «Принеси датчики с полки к док-станции». Выбери словарь намерений.",
+        "kk": "Өтініш: «Сөреден датчиктерді док-станцияға әкел». Ниеттер сөздігін таңда.",
+        "en": "Request: “Bring the sensors from the shelf to the dock”. Choose the intent vocabulary."
+      },
+      "scene": {
+        "kind": "courier",
+        "request": "fetch"
+      },
+      "controls": [
+        {
+          "key": "vocab",
+          "kind": "select",
+          "label": {
+            "ru": "Словарь",
+            "kk": "Сөздік",
+            "en": "Vocabulary"
+          },
+          "options": [
+            {
+              "value": "small",
+              "label": {
+                "ru": "отвези, стоп",
+                "kk": "апар, тоқта",
+                "en": "deliver, stop"
+              }
+            },
+            {
+              "value": "full",
+              "label": {
+                "ru": "отвези, принеси, стоп, отмена",
+                "kk": "апар, әкел, тоқта, болдырма",
+                "en": "deliver, fetch, stop, cancel"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "vocab": "small"
+      },
+      "predict": {
+        "label": {
+          "ru": "Какой путь проедет робот, мм?",
+          "kk": "Робот қандай жол жүреді, мм?",
+          "en": "What path will the robot drive, mm?"
+        },
+        "unit": "mm",
+        "compare": "pathMm"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "delivered",
+          "eq": true,
+          "fail": {
+            "ru": "Поручение не выполнено.",
+            "kk": "Тапсырма орындалмады.",
+            "en": "The errand was not done."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Куда приехал робот?",
+          "kk": "Робот қайда келді?",
+          "en": "Where did the robot arrive?"
+        },
+        {
+          "ru": "В словаре нет «принеси».",
+          "kk": "Сөздікте «әкел» жоқ.",
+          "en": "There is no “fetch” in the vocabulary."
+        },
+        {
+          "ru": "Полный словарь.",
+          "kk": "Толық сөздік.",
+          "en": "The full vocabulary."
+        }
+      ],
+      "reference": {
+        "config": {
+          "vocab": "full"
+        },
+        "answers": {},
+        "history": [
+          {
+            "vocab": "full"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "vocab": "small"
+        },
+        "answers": {},
+        "history": [
+          {
+            "vocab": "small"
+          }
+        ],
+        "why": {
+          "ru": "Нет нужного намерения.",
+          "kk": "Қажетті ниет жоқ.",
+          "en": "No needed intent."
+        }
+      },
+      "skill": "ai-literacy"
+    },
+    {
+      "id": "unknown",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Просьба «Потанцуй» не подходит ни к одному намерению. Что должен сделать робот?",
+        "kk": "«Билеп бер» өтініші ешбір ниетке сәйкес келмейді. Робот не істеуі керек?",
+        "en": "The request “Dance” fits no intent. What should the robot do?"
+      },
+      "options": [
+        {
+          "ru": "Отказаться и сказать, что умеет",
+          "kk": "Бас тартып, не істей алатынын айту",
+          "en": "Refuse and say what it can do"
+        },
+        {
+          "ru": "Выбрать ближайшее намерение и поехать",
+          "kk": "Ең жақын ниетті таңдап, жүру",
+          "en": "Pick the nearest intent and drive"
+        },
+        {
+          "ru": "Покрутиться на месте",
+          "kk": "Орнында айналу",
+          "en": "Spin on the spot"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Неизвестное намерение не исполняется.",
+        "kk": "Белгісіз ниет орындалмайды.",
+        "en": "An unknown intent is not executed."
+      },
+      "skill": "ai-literacy"
+    },
+    {
+      "id": "words",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "В словаре 4 намерения. Модель уверена в «принеси» на 0,7, в «отвези» на 0,2, остальное поровну. Какая уверенность у каждого из двух оставшихся?",
+        "kk": "Сөздікте 4 ниет. Модель «әкелге» 0,7, «апарға» 0,2 сенімді, қалғаны тең. Қалған екеуінің әрқайсысының сенімділігі қандай?",
+        "en": "The vocabulary has 4 intents. The model is 0.7 sure of “fetch”, 0.2 of “deliver”, the rest equally. What is the confidence of each of the two others?"
+      },
+      "answer": 0.05,
+      "tolerance": 0.005,
+      "explanation": {
+        "ru": "(1 − 0,7 − 0,2) / 2 = 0,05.",
+        "kk": "(1 − 0,7 − 0,2) / 2 = 0,05.",
+        "en": "(1 − 0.7 − 0.2) / 2 = 0.05."
+      },
+      "skill": "data"
+    }
+  ]
+}

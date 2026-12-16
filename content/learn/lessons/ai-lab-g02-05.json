@@ -1,0 +1,215 @@
+{
+  "id": "ai-lab-g02-05",
+  "track": "ai-lab-g02",
+  "unit": "ai-lab-g02-experiment",
+  "minutes": 12,
+  "practiceMinutes": 16,
+  "skills": [
+    "machine-learning",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Точность тревог",
+    "kk": "Дабылдар дәлдігі",
+    "en": "Precision of alarms"
+  },
+  "goal": {
+    "ru": "Добиться, чтобы не меньше 85 % тревог были настоящими, сохранив хотя бы 6 из 10 обнаружений.",
+    "kk": "Дабылдардың кемінде 85 %-ы нағыз болуына, 10 анықтаудың кемінде 6-сын сақтай отырып қол жеткізу.",
+    "en": "Make at least 85 % of alarms real while keeping at least 6 of 10 detections."
+  },
+  "summary": {
+    "ru": "Точность (precision) = TP / (TP + FP): какая доля тревог настоящая. Высокий порог поднимает точность, но теряет обнаружения.",
+    "kk": "Дәлдік (precision) = TP / (TP + FP): дабылдардың қандай үлесі нағыз. Жоғары шек дәлдікті көтереді, бірақ анықтауларды жоғалтады.",
+    "en": "Precision = TP / (TP + FP): which share of alarms is real. A high threshold raises precision but loses detections."
+  },
+  "steps": [
+    {
+      "id": "precision-def",
+      "type": "theory",
+      "title": {
+        "ru": "Точность",
+        "kk": "Дәлдік",
+        "en": "Precision"
+      },
+      "body": {
+        "ru": "**Точность тревог** = TP / (TP + FP). Пример с единицами: при A тревог 15 (9 верных + 6 ложных), точность 9 / 15 = 0,60 = **60 %**: из десяти остановок шесть по делу.\n\nТочность отвечает оператору: «если робот встал, насколько вероятно, что там правда препятствие?»",
+        "kk": "**Дабылдар дәлдігі** = TP / (TP + FP). Бірліктері бар мысал: A кезінде дабыл 15 (9 дұрыс + 6 жалған), дәлдік 9 / 15 = 0,60 = **60 %**: он тоқтаудың алтауы орынды.\n\nДәлдік операторға жауап береді: «робот тоқтаса, онда шынымен кедергі болу ықтималдығы қандай?»",
+        "en": "**Precision of alarms** = TP / (TP + FP). An example with units: at A there are 15 alarms (9 true + 6 false), precision 9 / 15 = 0.60 = **60 %**: six of ten stops are justified.\n\nPrecision answers the operator: “if the robot stopped, how likely is there really an obstacle?”"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "precision",
+      "title": {
+        "ru": "Тревога — значит препятствие",
+        "kk": "Дабыл — демек кедергі",
+        "en": "An alarm means an obstacle"
+      },
+      "task": {
+        "ru": "Подбери порог: точность не ниже 85 %, полнота не ниже 60 % (не меньше 6 из 10 препятствий). Запиши получившуюся точность.",
+        "kk": "Шекті таңда: дәлдік 85 %-дан төмен емес, толықтық 60 %-дан төмен емес (10 кедергінің кемінде 6-ы). Шыққан дәлдікті жаз.",
+        "en": "Pick a threshold: precision at least 85 %, recall at least 60 % (at least 6 of 10 obstacles). Write down the resulting precision."
+      },
+      "scene": {
+        "kind": "detect",
+        "set": "control"
+      },
+      "controls": [
+        {
+          "key": "thr",
+          "kind": "range",
+          "label": {
+            "ru": "Порог тревоги",
+            "kk": "Дабыл шегі",
+            "en": "Alarm threshold"
+          },
+          "min": 0,
+          "max": 1,
+          "step": 0.05,
+          "unit": ""
+        }
+      ],
+      "start": {
+        "thr": 0.4
+      },
+      "answers": [
+        {
+          "key": "prec",
+          "kind": "number",
+          "label": {
+            "ru": "Точность",
+            "kk": "Дәлдік",
+            "en": "Precision"
+          },
+          "unit": "pct"
+        }
+      ],
+      "predict": {
+        "label": {
+          "ru": "Какая точность у порога A = 0,40, %?",
+          "kk": "A = 0,40 шегінің дәлдігі қандай, %?",
+          "en": "What is the precision at threshold A = 0.40, %?"
+        },
+        "unit": "pct",
+        "compare": "precision"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "precision",
+          "min": 85,
+          "fail": {
+            "ru": "Слишком много ложных тревог среди всех тревог.",
+            "kk": "Барлық дабыл ішінде жалған дабылдар тым көп.",
+            "en": "Too many false alarms among all alarms."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "recall",
+          "min": 60
+        },
+        {
+          "type": "answer",
+          "key": "prec",
+          "truth": "precision",
+          "tol": 0.6
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Пока точность 60 %: каждая третья остановка лишняя.",
+          "kk": "Әзірге дәлдік 60 %: әр үшінші тоқтау артық.",
+          "en": "Precision is 60 % for now: every third stop is needless."
+        },
+        {
+          "ru": "Поднимай порог: ложные тревоги уходят первыми, но слишком высокий порог потеряет препятствия.",
+          "kk": "Шекті көтер: жалған дабылдар бірінші кетеді, бірақ тым жоғары шек кедергілерді жоғалтады.",
+          "en": "Raise the threshold: false alarms go first, but too high a threshold loses obstacles."
+        },
+        {
+          "ru": "Порог 0,70: 7 верных тревог и 1 ложная — 7 / 8.",
+          "kk": "0,70 шегі: 7 дұрыс дабыл және 1 жалған — 7 / 8.",
+          "en": "Threshold 0.70: 7 true alarms and 1 false — 7 / 8."
+        }
+      ],
+      "reference": {
+        "config": {
+          "thr": 0.7
+        },
+        "answers": {
+          "0:prec": 87.5
+        },
+        "history": [
+          {
+            "thr": 0.7
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "thr": 0.8
+        },
+        "answers": {
+          "0:prec": 100
+        },
+        "history": [
+          {
+            "thr": 0.8
+          }
+        ],
+        "why": {
+          "ru": "Точность 100 %, но найдено только 4 препятствия из 10.",
+          "kk": "Дәлдік 100 %, бірақ 10 кедергінің тек 4-і табылды.",
+          "en": "Precision is 100 %, but only 4 of 10 obstacles are found."
+        }
+      },
+      "skill": "data",
+      "wrongs": [
+        {
+          "config": {
+            "thr": 0.65
+          },
+          "answers": {
+            "0:prec": 77.8
+          },
+          "history": [
+            {
+              "thr": 0.65
+            }
+          ],
+          "why": {
+            "ru": "Порог 0,65 пропускает ещё одну ложную тревогу: 7 / 9 ≈ 78 %.",
+            "kk": "0,65 шегі тағы бір жалған дабылды өткізеді: 7 / 9 ≈ 78 %.",
+            "en": "Threshold 0.65 lets one more false alarm through: 7 / 9 ≈ 78 %."
+          }
+        }
+      ]
+    },
+    {
+      "id": "prec-q",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Робот остановился 20 раз, препятствие было 15 раз. Какова точность тревог, %?",
+        "kk": "Робот 20 рет тоқтады, кедергі 15 рет болды. Дабылдар дәлдігі қандай, %?",
+        "en": "The robot stopped 20 times, an obstacle was there 15 times. What is the precision, %?"
+      },
+      "answer": 75,
+      "tolerance": 0.1,
+      "unit": {
+        "ru": "%",
+        "kk": "%",
+        "en": "%"
+      },
+      "explanation": {
+        "ru": "15 / 20 = 0,75 = 75 %.",
+        "kk": "15 / 20 = 0,75 = 75 %.",
+        "en": "15 / 20 = 0.75 = 75 %."
+      },
+      "skill": "data"
+    }
+  ]
+}

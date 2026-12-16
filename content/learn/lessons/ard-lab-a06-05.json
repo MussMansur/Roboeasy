@@ -1,0 +1,200 @@
+{
+  "id": "ard-lab-a06-05",
+  "track": "ard-lab-a06",
+  "unit": "ard-lab-a06-experiment",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "microcontrollers",
+    "electricity"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Среднее действие ШИМ",
+    "kk": "ШИМ-нің орташа әрекеті",
+    "en": "The average effect of PWM"
+  },
+  "goal": {
+    "ru": "Подобрать ШИМ, при котором груз 0,3 кг поднимается со скоростью 20 ± 2 мм/с.",
+    "kk": "0,3 кг жүк 20 ± 2 мм/с жылдамдықпен көтерілетін ШИМ-ді таңдау.",
+    "en": "Choose the PWM at which a 0.3 kg load rises at 20 ± 2 mm/s."
+  },
+  "summary": {
+    "ru": "ШИМ быстро включает и выключает напряжение; мотор из-за своей инерции чувствует среднее значение. Под нагрузкой часть среднего напряжения уходит на удержание груза, поэтому нужный ШИМ выше, чем без груза.",
+    "kk": "ШИМ кернеуді жылдам қосып-өшіреді; мотор инерциясы салдарынан орташа мәнді сезеді. Жүктемеде орташа кернеудің бір бөлігі жүкті ұстауға кетеді, сондықтан керек ШИМ жүксізге қарағанда жоғары.",
+    "en": "PWM switches the voltage on and off quickly; through its inertia the motor feels the average. Under load part of the average voltage goes to holding the load, so the PWM needed is higher than without it."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "pwm",
+      "title": {
+        "ru": "Медленный подъём",
+        "kk": "Баяу көтеру",
+        "en": "A slow lift"
+      },
+      "task": {
+        "ru": "Груз 0,3 кг, передача 12:36. Подбери SPEED так, чтобы груз поднимался со скоростью 20 ± 2 мм/с.",
+        "kk": "0,3 кг жүк, беріліс 12:36. Жүк 20 ± 2 мм/с жылдамдықпен көтерілетіндей SPEED-ті таңда.",
+        "en": "A 0.3 kg load, gears 12:36. Choose SPEED so the load rises at 20 ± 2 mm/s."
+      },
+      "scene": {
+        "kind": "winch",
+        "duration": 5,
+        "top": 400,
+        "mark": 380,
+        "set": {
+          "mass": 0.3
+        }
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "const int SPEED = 255;      // PWM 0..255\n\nvoid setup() {\n  pinMode(IN1, OUTPUT);\n  pinMode(IN2, OUTPUT);\n  pinMode(LIMIT, INPUT);\n  digitalWrite(IN1, HIGH);\n  digitalWrite(IN2, LOW);\n  analogWrite(ENA, SPEED);\n}\n\nvoid loop() {\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "С какой скоростью поднимается груз при SPEED 255?",
+          "kk": "SPEED 255-те жүк қандай жылдамдықпен көтеріледі?",
+          "en": "How fast does the load rise at SPEED 255?"
+        },
+        "unit": "mm/s",
+        "compare": "v"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "v",
+          "min": 18,
+          "max": 22,
+          "fail": {
+            "ru": "Скорость подъёма не 20 ± 2 мм/с.",
+            "kk": "Көтеру жылдамдығы 20 ± 2 мм/с емес.",
+            "en": "The lift speed is not 20 ± 2 mm/s."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "SPEED 255 даёт около 38 мм/с.",
+          "kk": "SPEED 255 шамамен 38 мм/с береді.",
+          "en": "SPEED 255 gives about 38 mm/s."
+        },
+        {
+          "ru": "Скорость не пропорциональна ШИМ — пробуй.",
+          "kk": "Жылдамдық ШИМ-ге пропорционал емес — сына.",
+          "en": "Speed is not proportional to PWM — try."
+        },
+        {
+          "ru": "SPEED около 165.",
+          "kk": "SPEED шамамен 165.",
+          "en": "SPEED about 165."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int SPEED = 165;      // PWM 0..255\n\nvoid setup() {\n  pinMode(IN1, OUTPUT);\n  pinMode(IN2, OUTPUT);\n  pinMode(LIMIT, INPUT);\n  digitalWrite(IN1, HIGH);\n  digitalWrite(IN2, LOW);\n  analogWrite(ENA, SPEED);\n}\n\nvoid loop() {\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int SPEED = 165;      // PWM 0..255\n\nvoid setup() {\n  pinMode(IN1, OUTPUT);\n  pinMode(IN2, OUTPUT);\n  pinMode(LIMIT, INPUT);\n  digitalWrite(IN1, HIGH);\n  digitalWrite(IN2, LOW);\n  analogWrite(ENA, SPEED);\n}\n\nvoid loop() {\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int SPEED = 255;      // PWM 0..255\n\nvoid setup() {\n  pinMode(IN1, OUTPUT);\n  pinMode(IN2, OUTPUT);\n  pinMode(LIMIT, INPUT);\n  digitalWrite(IN1, HIGH);\n  digitalWrite(IN2, LOW);\n  analogWrite(ENA, SPEED);\n}\n\nvoid loop() {\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int SPEED = 255;      // PWM 0..255\n\nvoid setup() {\n  pinMode(IN1, OUTPUT);\n  pinMode(IN2, OUTPUT);\n  pinMode(LIMIT, INPUT);\n  digitalWrite(IN1, HIGH);\n  digitalWrite(IN2, LOW);\n  analogWrite(ENA, SPEED);\n}\n\nvoid loop() {\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Слишком быстро.",
+          "kk": "Тым жылдам.",
+          "en": "Too fast."
+        }
+      },
+      "skill": "microcontrollers",
+      "wrongs": [
+        {
+          "config": {
+            "program": "const int SPEED = 128;      // PWM 0..255\n\nvoid setup() {\n  pinMode(IN1, OUTPUT);\n  pinMode(IN2, OUTPUT);\n  pinMode(LIMIT, INPUT);\n  digitalWrite(IN1, HIGH);\n  digitalWrite(IN2, LOW);\n  analogWrite(ENA, SPEED);\n}\n\nvoid loop() {\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "const int SPEED = 128;      // PWM 0..255\n\nvoid setup() {\n  pinMode(IN1, OUTPUT);\n  pinMode(IN2, OUTPUT);\n  pinMode(LIMIT, INPUT);\n  digitalWrite(IN1, HIGH);\n  digitalWrite(IN2, LOW);\n  analogWrite(ENA, SPEED);\n}\n\nvoid loop() {\n}\n"
+            }
+          ],
+          "why": {
+            "ru": "Половина ШИМ под нагрузкой — меньше половины скорости.",
+            "kk": "Жүктемеде ШИМ-нің жартысы — жылдамдықтың жартысынан аз.",
+            "en": "Half the PWM under load is less than half the speed."
+          }
+        }
+      ]
+    },
+    {
+      "id": "duty",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "ШИМ 165 из 255. Какую долю времени включено напряжение, %?",
+        "kk": "ШИМ 255-тен 165. Кернеу уақыттың қандай үлесінде қосулы, %?",
+        "en": "PWM 165 of 255. What share of the time is the voltage on, %?"
+      },
+      "answer": 64.7,
+      "tolerance": 0.3,
+      "unit": {
+        "ru": "%",
+        "kk": "%",
+        "en": "%"
+      },
+      "explanation": {
+        "ru": "165 / 255 ≈ 64,7 %.",
+        "kk": "165 / 255 ≈ 64,7 %.",
+        "en": "165 / 255 ≈ 64.7 %."
+      },
+      "skill": "electricity"
+    },
+    {
+      "id": "avg",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему мотор не дёргается при ШИМ, а крутится плавно?",
+        "kk": "Неге мотор ШИМ-де жұлқынбай, бірқалыпты айналады?",
+        "en": "Why does the motor turn smoothly under PWM instead of jerking?"
+      },
+      "options": [
+        {
+          "ru": "Инерция ротора и индуктивность сглаживают импульсы",
+          "kk": "Ротор инерциясы мен индуктивтілік импульстерді тегістейді",
+          "en": "Rotor inertia and inductance smooth the pulses"
+        },
+        {
+          "ru": "ШИМ выдаёт ровное напряжение",
+          "kk": "ШИМ тегіс кернеу береді",
+          "en": "PWM outputs a steady voltage"
+        },
+        {
+          "ru": "Так совпало",
+          "kk": "Кездейсоқ",
+          "en": "By chance"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Мотор чувствует среднее.",
+        "kk": "Мотор орташаны сезеді.",
+        "en": "The motor feels the average."
+      },
+      "skill": "electricity"
+    }
+  ]
+}

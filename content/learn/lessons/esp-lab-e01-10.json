@@ -1,0 +1,265 @@
+{
+  "id": "esp-lab-e01-10",
+  "track": "esp-lab-e01",
+  "unit": "esp-lab-e01-apply",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "microcontrollers",
+    "control"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Частота и разрядность LEDC",
+    "kk": "LEDC жиілігі және разрядтылығы",
+    "en": "LEDC frequency and resolution"
+  },
+  "goal": {
+    "ru": "Подобрать разрядность ШИМ для сервопривода 50 Гц в пределах 80 МГц таймера.",
+    "kk": "Таймердің 80 МГц шегінде 50 Гц серво үшін ШИМ разрядтылығын таңдау.",
+    "en": "Choose the PWM resolution for a 50 Hz servo within the 80 MHz timer limit."
+  },
+  "summary": {
+    "ru": "LEDC ESP32 считает импульсы от 80 МГц: частота × 2^разрядность не может превышать 80 МГц. Для 50 Гц предел — 20 бит; 16 бит дают шаг около 0,3 мкс — с запасом для серво.",
+    "kk": "ESP32 LEDC 80 МГц-тен импульстерді санайды: жиілік × 2^разрядтылық 80 МГц-тен аспауы керек. 50 Гц үшін шек — 20 бит; 16 бит шамамен 0,3 мкс қадам береді — серво үшін қормен.",
+    "en": "The ESP32 LEDC counts pulses from 80 MHz: frequency × 2^resolution cannot exceed 80 MHz. For 50 Hz the limit is 20 bits; 16 bits give a step of about 0.3 µs — plenty for a servo."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "ledc",
+      "title": {
+        "ru": "Слишком точный ШИМ",
+        "kk": "Тым дәл ШИМ",
+        "en": "Too fine a PWM"
+      },
+      "task": {
+        "ru": "Для плавного серво поставили 21 бит — ШИМ не запускается. Подбери разрядность и запиши наибольшую допустимую для 50 Гц.",
+        "kk": "Тегіс серво үшін 21 бит қойылды — ШИМ іске қосылмайды. Разрядтылықты таңдап, 50 Гц үшін ең үлкен рұқсат етілгенін жаз.",
+        "en": "For a smooth servo 21 bits were set — the PWM does not start. Choose the resolution and write the largest allowed for 50 Hz."
+      },
+      "scene": {
+        "kind": "pinmap",
+        "need": [
+          "servo"
+        ],
+        "servoHz": 50,
+        "defaults": {
+          "board": "devkit",
+          "servo": 18,
+          "core": "3",
+          "atten": "11",
+          "method": "mv"
+        }
+      },
+      "controls": [
+        {
+          "key": "freq",
+          "kind": "range",
+          "label": {
+            "ru": "Частота LEDC",
+            "kk": "LEDC жиілігі",
+            "en": "LEDC frequency"
+          },
+          "min": 50,
+          "max": 5000,
+          "step": 50,
+          "unit": "Hz"
+        },
+        {
+          "key": "bits",
+          "kind": "range",
+          "label": {
+            "ru": "Разрядность LEDC",
+            "kk": "LEDC разрядтылығы",
+            "en": "LEDC resolution"
+          },
+          "min": 8,
+          "max": 21,
+          "step": 1,
+          "unit": "bit"
+        }
+      ],
+      "start": {
+        "freq": 50,
+        "bits": 21
+      },
+      "answers": [
+        {
+          "key": "maxbits",
+          "kind": "number",
+          "label": {
+            "ru": "Наибольшая разрядность при 50 Гц",
+            "kk": "50 Гц кезіндегі ең үлкен разрядтылық",
+            "en": "Largest resolution at 50 Hz"
+          },
+          "unit": "bit"
+        }
+      ],
+      "predict": {
+        "label": {
+          "ru": "Какую тактовую частоту (МГц) требуют 50 Гц и 21 бит?",
+          "kk": "50 Гц және 21 бит қандай такт жиілігін (МГц) талап етеді?",
+          "en": "What clock (MHz) do 50 Hz and 21 bits require?"
+        },
+        "unit": "MHz",
+        "compare": "ledcHz"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "ledcOk",
+          "eq": true,
+          "fail": {
+            "ru": "freq · 2^bits больше 80 МГц.",
+            "kk": "freq · 2^bits 80 МГц-тен көп.",
+            "en": "freq · 2^bits exceeds 80 MHz."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "servoOk",
+          "eq": true
+        },
+        {
+          "type": "answer",
+          "key": "maxbits",
+          "truth": "maxLedcBits"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "50 · 2²¹ ≈ 105 МГц > 80 МГц.",
+          "kk": "50 · 2²¹ ≈ 105 МГц > 80 МГц.",
+          "en": "50 · 2²¹ ≈ 105 MHz > 80 MHz."
+        },
+        {
+          "ru": "Частоту не трогай: серво нужно 50 Гц.",
+          "kk": "Жиілікке тиіспе: сервоға 50 Гц керек.",
+          "en": "Leave the frequency: the servo needs 50 Hz."
+        },
+        {
+          "ru": "50 · 2²⁰ ≈ 52 МГц — ещё можно; возьми 16 бит с запасом.",
+          "kk": "50 · 2²⁰ ≈ 52 МГц — әлі болады; қормен 16 бит ал.",
+          "en": "50 · 2²⁰ ≈ 52 MHz still fits; take 16 bits with margin."
+        }
+      ],
+      "reference": {
+        "config": {
+          "freq": 50,
+          "bits": 16
+        },
+        "answers": {
+          "0:maxbits": 20
+        },
+        "history": [
+          {
+            "freq": 50,
+            "bits": 16
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "freq": 50,
+          "bits": 21
+        },
+        "answers": {
+          "0:maxbits": 21
+        },
+        "history": [
+          {
+            "freq": 50,
+            "bits": 21
+          }
+        ],
+        "why": {
+          "ru": "21 бит при 50 Гц требуют 105 МГц.",
+          "kk": "50 Гц кезінде 21 бит 105 МГц талап етеді.",
+          "en": "21 bits at 50 Hz need 105 MHz."
+        }
+      },
+      "skill": "control",
+      "alt": [
+        {
+          "config": {
+            "freq": 50,
+            "bits": 20
+          },
+          "answers": {
+            "0:maxbits": 20
+          },
+          "history": [
+            {
+              "freq": 50,
+              "bits": 20
+            }
+          ]
+        }
+      ],
+      "wrongs": [
+        {
+          "config": {
+            "freq": 1000,
+            "bits": 14
+          },
+          "answers": {
+            "0:maxbits": 20
+          },
+          "history": [
+            {
+              "freq": 1000,
+              "bits": 14
+            }
+          ],
+          "why": {
+            "ru": "Частота 1000 Гц не подходит сервоприводу.",
+            "kk": "1000 Гц жиілігі сервоға жарамайды.",
+            "en": "A 1000 Hz frequency does not suit a servo."
+          }
+        }
+      ]
+    },
+    {
+      "id": "step-us",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Период 50 Гц — 20 000 мкс. Шаг при 16 битах (до сотых), мкс?",
+        "kk": "50 Гц периоды — 20 000 мкс. 16 биттегі қадам (жүздікке дейін), мкс?",
+        "en": "The 50 Hz period is 20,000 µs. The step at 16 bits (to hundredths), µs?"
+      },
+      "answer": 0.31,
+      "tolerance": 0.01,
+      "unit": {
+        "ru": "мкс",
+        "kk": "мкс",
+        "en": "µs"
+      },
+      "explanation": {
+        "ru": "20 000 / 65 536 ≈ 0,31 мкс — серво различает около 1 мкс.",
+        "kk": "20 000 / 65 536 ≈ 0,31 мкс — серво шамамен 1 мкс-ты ажыратады.",
+        "en": "20,000 / 65,536 ≈ 0.31 µs — a servo resolves about 1 µs."
+      },
+      "skill": "control"
+    },
+    {
+      "id": "led-bits",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Светодиод на 5000 Гц. Наибольшая разрядность (80 МГц)?",
+        "kk": "5000 Гц-тегі жарықдиод. Ең үлкен разрядтылық (80 МГц)?",
+        "en": "An LED at 5000 Hz. The largest resolution (80 MHz)?"
+      },
+      "answer": 13,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "5000 · 2¹⁴ ≈ 82 МГц — много; 5000 · 2¹³ ≈ 41 МГц — 13 бит.",
+        "kk": "5000 · 2¹⁴ ≈ 82 МГц — көп; 5000 · 2¹³ ≈ 41 МГц — 13 бит.",
+        "en": "5000 · 2¹⁴ ≈ 82 MHz is too much; 5000 · 2¹³ ≈ 41 MHz — 13 bits."
+      },
+      "skill": "microcontrollers"
+    }
+  ]
+}

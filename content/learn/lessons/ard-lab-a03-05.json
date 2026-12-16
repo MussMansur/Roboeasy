@@ -1,0 +1,226 @@
+{
+  "id": "ard-lab-a03-05",
+  "track": "ard-lab-a03",
+  "unit": "ard-lab-a03-experiment",
+  "minutes": 12,
+  "practiceMinutes": 15,
+  "skills": [
+    "conditions",
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Проверка диапазона",
+    "kk": "Ауқымды тексеру",
+    "en": "Range checking"
+  },
+  "goal": {
+    "ru": "Отклонять SET 999 и SET -5 с ответом ERR 2, сохраняя прежнюю уставку 25.",
+    "kk": "SET 999 және SET -5-ті ERR 2 жауабымен қабылдамау, бұрынғы 25 баптауын сақтау.",
+    "en": "Reject SET 999 and SET -5 with ERR 2 while keeping the previous setpoint of 25."
+  },
+  "summary": {
+    "ru": "Команда может быть синтаксически верной, но опасной. Диапазон 0…100 проверяют до изменения состояния: при ошибке уставка остаётся прежней.",
+    "kk": "Команда синтаксистік тұрғыдан дұрыс, бірақ қауіпті болуы мүмкін. 0…100 ауқымын күйді өзгерткенге дейін тексереді: қателікте баптау бұрынғы күйінде қалады.",
+    "en": "A command can be syntactically right but dangerous. The 0…100 range is checked before the state changes: on error the setpoint stays as it was."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "range",
+      "title": {
+        "ru": "SET 999",
+        "kk": "SET 999",
+        "en": "SET 999"
+      },
+      "task": {
+        "ru": "После SET 25 приходит SET 999. Вентилятор не должен измениться. Добавь проверку диапазона и проверь второй сценарий.",
+        "kk": "SET 25-тен кейін SET 999 келеді. Желдеткіш өзгермеуі керек. Ауқым тексерісін қос және екінші сценарийді тексер.",
+        "en": "After SET 25 comes SET 999. The fan must not change. Add a range check and check the second scenario."
+      },
+      "scene": {
+        "kind": "proto",
+        "duration": 3
+      },
+      "variants": [
+        {
+          "packets": [
+            [
+              0.5,
+              "SET 25\n"
+            ],
+            [
+              1.2,
+              "SET 999\n"
+            ],
+            [
+              2,
+              "GET\n"
+            ]
+          ]
+        },
+        {
+          "packets": [
+            [
+              0.5,
+              "SET 60\n"
+            ],
+            [
+              1,
+              "SET -5\n"
+            ],
+            [
+              1.6,
+              "SET 101\n"
+            ],
+            [
+              2.2,
+              "GET\n"
+            ]
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Сценарий 1",
+          "kk": "1-сценарий",
+          "en": "Scenario 1"
+        },
+        {
+          "ru": "Сценарий 2",
+          "kk": "2-сценарий",
+          "en": "Scenario 2"
+        }
+      ],
+      "program": {
+        "lang": "arduino",
+        "start": "const int FAN = 9;    // fan PWM\nconst int MAX = 100;  // allowed SET range 0…MAX\nString line = \"\";\nint fan = 0;\n\nbool isNumber(String s) {\n  if (s.length() == 0) return false;\n  for (int i = 0; i < s.length(); i++) {\n    char c = s.charAt(i);\n    if (i == 0 && c == '-' && s.length() > 1) continue;\n    if (c < '0' || c > '9') return false;\n  }\n  return true;\n}\n\nvoid handle(String cmd) {\n  cmd.trim();\n  if (cmd == \"PING\") {\n    Serial.println(\"PONG\");\n  } else if (cmd.startsWith(\"SET \")) {\n    String arg = cmd.substring(4);\n    if (!isNumber(arg)) {\n      Serial.println(\"ERR 3\");\n      return;\n    }\n    int v = arg.toInt();\n    fan = v;\n    analogWrite(FAN, fan);\n    Serial.print(\"OK \");\n    Serial.println(fan);\n  } else if (cmd == \"GET\") {\n    Serial.print(\"VAL \");\n    Serial.println(fan);\n  } else {\n    Serial.println(\"ERR 1\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(FAN, OUTPUT);\n}\n\nvoid loop() {\n  while (Serial.available() > 0) {\n    char c = Serial.read();\n    if (c == '\\n') {\n      handle(line);\n      line = \"\";\n    } else {\n      line += c;\n    }\n  }\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Какое значение получит вентилятор после SET 999 (ШИМ до 255)?",
+          "kk": "SET 999-дан кейін желдеткіш қандай мән алады (ШИМ 255-ке дейін)?",
+          "en": "What value will the fan get after SET 999 (PWM up to 255)?"
+        },
+        "unit": "",
+        "compare": "fan"
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "fan",
+          "truth": "fan",
+          "fail": {
+            "ru": "Уставка изменилась на недопустимую.",
+            "kk": "Баптау рұқсат етілмегенге өзгерді.",
+            "en": "The setpoint changed to a forbidden value."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "replyMatch",
+          "eq": true
+        }
+      ],
+      "hints": [
+        {
+          "ru": "analogWrite(9, 999) превращается в 255 — вентилятор на полную.",
+          "kk": "analogWrite(9, 999) 255-ке айналады — желдеткіш толық қуатта.",
+          "en": "analogWrite(9, 999) becomes 255 — the fan at full power."
+        },
+        {
+          "ru": "Проверку ставь до fan = v.",
+          "kk": "Тексерісті fan = v-ге дейін қой.",
+          "en": "Put the check before fan = v."
+        },
+        {
+          "ru": "if (v < 0 || v > MAX) { Serial.println(\"ERR 2\"); return; }",
+          "kk": "if (v < 0 || v > MAX) { Serial.println(\"ERR 2\"); return; }",
+          "en": "if (v < 0 || v > MAX) { Serial.println(\"ERR 2\"); return; }"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int FAN = 9;    // fan PWM\nconst int MAX = 100;  // allowed SET range 0…MAX\nString line = \"\";\nint fan = 0;\n\nbool isNumber(String s) {\n  if (s.length() == 0) return false;\n  for (int i = 0; i < s.length(); i++) {\n    char c = s.charAt(i);\n    if (i == 0 && c == '-' && s.length() > 1) continue;\n    if (c < '0' || c > '9') return false;\n  }\n  return true;\n}\n\nvoid handle(String cmd) {\n  cmd.trim();\n  if (cmd == \"PING\") {\n    Serial.println(\"PONG\");\n  } else if (cmd.startsWith(\"SET \")) {\n    String arg = cmd.substring(4);\n    if (!isNumber(arg)) {\n      Serial.println(\"ERR 3\");\n      return;\n    }\n    int v = arg.toInt();\n    if (v < 0 || v > MAX) {\n      Serial.println(\"ERR 2\");\n      return;\n    }\n    fan = v;\n    analogWrite(FAN, fan);\n    Serial.print(\"OK \");\n    Serial.println(fan);\n  } else if (cmd == \"GET\") {\n    Serial.print(\"VAL \");\n    Serial.println(fan);\n  } else {\n    Serial.println(\"ERR 1\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(FAN, OUTPUT);\n}\n\nvoid loop() {\n  while (Serial.available() > 0) {\n    char c = Serial.read();\n    if (c == '\\n') {\n      handle(line);\n      line = \"\";\n    } else {\n      line += c;\n    }\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int FAN = 9;    // fan PWM\nconst int MAX = 100;  // allowed SET range 0…MAX\nString line = \"\";\nint fan = 0;\n\nbool isNumber(String s) {\n  if (s.length() == 0) return false;\n  for (int i = 0; i < s.length(); i++) {\n    char c = s.charAt(i);\n    if (i == 0 && c == '-' && s.length() > 1) continue;\n    if (c < '0' || c > '9') return false;\n  }\n  return true;\n}\n\nvoid handle(String cmd) {\n  cmd.trim();\n  if (cmd == \"PING\") {\n    Serial.println(\"PONG\");\n  } else if (cmd.startsWith(\"SET \")) {\n    String arg = cmd.substring(4);\n    if (!isNumber(arg)) {\n      Serial.println(\"ERR 3\");\n      return;\n    }\n    int v = arg.toInt();\n    if (v < 0 || v > MAX) {\n      Serial.println(\"ERR 2\");\n      return;\n    }\n    fan = v;\n    analogWrite(FAN, fan);\n    Serial.print(\"OK \");\n    Serial.println(fan);\n  } else if (cmd == \"GET\") {\n    Serial.print(\"VAL \");\n    Serial.println(fan);\n  } else {\n    Serial.println(\"ERR 1\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(FAN, OUTPUT);\n}\n\nvoid loop() {\n  while (Serial.available() > 0) {\n    char c = Serial.read();\n    if (c == '\\n') {\n      handle(line);\n      line = \"\";\n    } else {\n      line += c;\n    }\n  }\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int FAN = 9;    // fan PWM\nconst int MAX = 100;  // allowed SET range 0…MAX\nString line = \"\";\nint fan = 0;\n\nbool isNumber(String s) {\n  if (s.length() == 0) return false;\n  for (int i = 0; i < s.length(); i++) {\n    char c = s.charAt(i);\n    if (i == 0 && c == '-' && s.length() > 1) continue;\n    if (c < '0' || c > '9') return false;\n  }\n  return true;\n}\n\nvoid handle(String cmd) {\n  cmd.trim();\n  if (cmd == \"PING\") {\n    Serial.println(\"PONG\");\n  } else if (cmd.startsWith(\"SET \")) {\n    String arg = cmd.substring(4);\n    if (!isNumber(arg)) {\n      Serial.println(\"ERR 3\");\n      return;\n    }\n    int v = arg.toInt();\n    fan = v;\n    analogWrite(FAN, fan);\n    Serial.print(\"OK \");\n    Serial.println(fan);\n  } else if (cmd == \"GET\") {\n    Serial.print(\"VAL \");\n    Serial.println(fan);\n  } else {\n    Serial.println(\"ERR 1\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(FAN, OUTPUT);\n}\n\nvoid loop() {\n  while (Serial.available() > 0) {\n    char c = Serial.read();\n    if (c == '\\n') {\n      handle(line);\n      line = \"\";\n    } else {\n      line += c;\n    }\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int FAN = 9;    // fan PWM\nconst int MAX = 100;  // allowed SET range 0…MAX\nString line = \"\";\nint fan = 0;\n\nbool isNumber(String s) {\n  if (s.length() == 0) return false;\n  for (int i = 0; i < s.length(); i++) {\n    char c = s.charAt(i);\n    if (i == 0 && c == '-' && s.length() > 1) continue;\n    if (c < '0' || c > '9') return false;\n  }\n  return true;\n}\n\nvoid handle(String cmd) {\n  cmd.trim();\n  if (cmd == \"PING\") {\n    Serial.println(\"PONG\");\n  } else if (cmd.startsWith(\"SET \")) {\n    String arg = cmd.substring(4);\n    if (!isNumber(arg)) {\n      Serial.println(\"ERR 3\");\n      return;\n    }\n    int v = arg.toInt();\n    fan = v;\n    analogWrite(FAN, fan);\n    Serial.print(\"OK \");\n    Serial.println(fan);\n  } else if (cmd == \"GET\") {\n    Serial.print(\"VAL \");\n    Serial.println(fan);\n  } else {\n    Serial.println(\"ERR 1\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(FAN, OUTPUT);\n}\n\nvoid loop() {\n  while (Serial.available() > 0) {\n    char c = Serial.read();\n    if (c == '\\n') {\n      handle(line);\n      line = \"\";\n    } else {\n      line += c;\n    }\n  }\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Без проверки SET 999 включил вентилятор на полную.",
+          "kk": "Тексерусіз SET 999 желдеткішті толық қосты.",
+          "en": "Without a check SET 999 put the fan to full power."
+        }
+      },
+      "skill": "conditions"
+    },
+    {
+      "id": "order",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Где проверять диапазон?",
+        "kk": "Ауқымды қай жерде тексеру керек?",
+        "en": "Where should the range be checked?"
+      },
+      "options": [
+        {
+          "ru": "До изменения состояния и до ответа OK",
+          "kk": "Күйді өзгерткенге дейін және OK жауабына дейін",
+          "en": "Before changing the state and before replying OK"
+        },
+        {
+          "ru": "После analogWrite",
+          "kk": "analogWrite-тан кейін",
+          "en": "After analogWrite"
+        },
+        {
+          "ru": "В терминале — плате не нужно",
+          "kk": "Терминалда — платаға керек емес",
+          "en": "In the terminal — the board does not need it"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Терминалу нельзя доверять: команду может прислать кто угодно. Последний рубеж — сама плата.",
+        "kk": "Терминалға сенуге болмайды: команданы кез келген адам жіберуі мүмкін. Соңғы шекара — платаның өзі.",
+        "en": "The terminal cannot be trusted: anyone can send a command. The last line of defence is the board itself."
+      },
+      "skill": "conditions"
+    },
+    {
+      "id": "kept",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "SET 60, SET -5, SET 101, GET. Какое число вернёт GET?",
+        "kk": "SET 60, SET -5, SET 101, GET. GET қандай сан қайтарады?",
+        "en": "SET 60, SET -5, SET 101, GET. What number will GET return?"
+      },
+      "answer": 60,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "-5 и 101 вне диапазона и отклонены, остаётся 60.",
+        "kk": "-5 пен 101 ауқымнан тыс және қабылданбады, 60 қалады.",
+        "en": "-5 and 101 are out of range and rejected; 60 remains."
+      },
+      "skill": "conditions"
+    }
+  ]
+}

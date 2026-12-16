@@ -1,0 +1,254 @@
+{
+  "id": "ard-lab-a09-08",
+  "track": "ard-lab-a09",
+  "unit": "ard-lab-a09-experiment",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "control",
+    "calibration"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Увод на прямой",
+    "kk": "Түзудегі бұрылу",
+    "en": "Drift on a straight"
+  },
+  "goal": {
+    "ru": "Удерживать робот на прямой по оценке курса — и понять, что это работает только с откалиброванной оценкой.",
+    "kk": "Бағыт бағасы бойынша роботты түзуде ұстау — және бұл тек калибрленген бағамен жұмыс істейтінін түсіну.",
+    "en": "Keep the robot on a straight by the heading estimate — and see that it works only with a calibrated estimate."
+  },
+  "summary": {
+    "ru": "Чтобы робот не уводило, программа может подруливать: если оценка курса ушла влево, притормозить правое колесо. Но регулятор держит то, что видит. С номинальными диаметрами оценка курса всё время ноль — регулятор доволен, а робот уходит. Сначала калибровка, потом удержание курса.",
+    "kk": "Робот бұрылмауы үшін бағдарлама рульмен түзете алады: бағыт бағасы солға кетсе, оң дөңгелекті баяулату. Бірақ реттегіш көргенін ұстайды. Номиналды диаметрлермен бағыт бағасы әрдайым нөл — реттегіш риза, ал робот кетеді. Алдымен калибрлеу, содан кейін бағытты ұстау.",
+    "en": "To keep the robot from drifting, the program can steer: if the heading estimate went left, slow the right wheel. But the controller holds what it sees. With the nominal diameters the heading estimate is always zero — the controller is happy, and the robot drifts. Calibration first, then heading hold."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "hold",
+      "title": {
+        "ru": "Держать прямую",
+        "kk": "Түзуді ұстау",
+        "en": "Holding the straight"
+      },
+      "task": {
+        "ru": "Правая шина 56,6 мм. Включи удержание курса и подбери диаметр в программе, чтобы робот на 2 м ушёл вбок не больше чем на 50 мм.",
+        "kk": "Оң шина 56,6 мм. Бағытты ұстауды қосып, робот 2 м-де бүйірге 50 мм-ден аспай кететіндей бағдарламадағы диаметрді таңда.",
+        "en": "The right tyre is 56.6 mm. Switch on heading hold and choose the diameter in the program so the robot drifts sideways no more than 50 mm over 2 m."
+      },
+      "scene": {
+        "kind": "odom",
+        "route": "long",
+        "dR": 56.6
+      },
+      "controls": [
+        {
+          "key": "hold",
+          "kind": "select",
+          "label": {
+            "ru": "Удержание курса",
+            "kk": "Бағытты ұстау",
+            "en": "Heading hold"
+          },
+          "options": [
+            {
+              "value": "off",
+              "label": {
+                "ru": "выключено",
+                "kk": "өшірулі",
+                "en": "off"
+              }
+            },
+            {
+              "value": "on",
+              "label": {
+                "ru": "включено",
+                "kk": "қосулы",
+                "en": "on"
+              }
+            }
+          ],
+          "unit": ""
+        },
+        {
+          "key": "estDR",
+          "kind": "select",
+          "label": {
+            "ru": "Диаметр правого колеса",
+            "kk": "Оң дөңгелек диаметрі",
+            "en": "Right wheel diameter"
+          },
+          "options": [
+            {
+              "value": 56,
+              "label": {
+                "ru": "56,0 мм",
+                "kk": "56,0 мм",
+                "en": "56.0 mm"
+              }
+            },
+            {
+              "value": 56.6,
+              "label": {
+                "ru": "56,6 мм",
+                "kk": "56,6 мм",
+                "en": "56.6 mm"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "hold": "off",
+        "estDR": 56
+      },
+      "predict": {
+        "label": {
+          "ru": "На сколько мм робот уйдёт вбок?",
+          "kk": "Робот бүйірге неше мм кетеді?",
+          "en": "How many mm will the robot drift sideways?"
+        },
+        "unit": "mm",
+        "compare": "lateral"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "lateral",
+          "max": 50
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Одно удержание не помогает — почему?",
+          "kk": "Тек ұстау көмектеспейді — неге?",
+          "en": "Hold alone does not help — why?"
+        },
+        {
+          "ru": "Оценка курса с номиналом не видит увода.",
+          "kk": "Номиналмен бағыт бағасы бұрылуды көрмейді.",
+          "en": "The heading estimate with the nominal does not see the drift."
+        },
+        {
+          "ru": "Удержание и 56,6 мм.",
+          "kk": "Ұстау және 56,6 мм.",
+          "en": "Hold and 56.6 mm."
+        }
+      ],
+      "reference": {
+        "config": {
+          "hold": "on",
+          "estDR": 56.6
+        },
+        "answers": {},
+        "history": [
+          {
+            "hold": "on",
+            "estDR": 56.6
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "hold": "on",
+          "estDR": 56
+        },
+        "answers": {},
+        "history": [
+          {
+            "hold": "on",
+            "estDR": 56
+          }
+        ],
+        "why": {
+          "ru": "Регулятор держит неверную оценку.",
+          "kk": "Реттегіш қате бағаны ұстайды.",
+          "en": "The controller holds a wrong estimate."
+        }
+      },
+      "skill": "control",
+      "wrongs": [
+        {
+          "config": {
+            "hold": "off",
+            "estDR": 56.6
+          },
+          "answers": {},
+          "history": [
+            {
+              "hold": "off",
+              "estDR": 56.6
+            }
+          ],
+          "why": {
+            "ru": "Оценка верна, но никто не рулит.",
+            "kk": "Баға дұрыс, бірақ ешкім басқармайды.",
+            "en": "The estimate is right, but nobody steers."
+          }
+        }
+      ]
+    },
+    {
+      "id": "see",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему регулятор с неоткалиброванной оценкой «доволен»?",
+        "kk": "Неге калибрленбеген бағасы бар реттегіш «риза»?",
+        "en": "Why is a controller with an uncalibrated estimate “happy”?"
+      },
+      "options": [
+        {
+          "ru": "Он видит курс 0 и не знает, что оценка неверна",
+          "kk": "Ол 0 бағытты көреді және бағаның қате екенін білмейді",
+          "en": "It sees heading 0 and does not know the estimate is wrong"
+        },
+        {
+          "ru": "Регулятор сломан",
+          "kk": "Реттегіш бұзылған",
+          "en": "The controller is broken"
+        },
+        {
+          "ru": "Робот едет прямо",
+          "kk": "Робот түзу жүреді",
+          "en": "The robot drives straight"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Регулятор не лучше своего датчика.",
+        "kk": "Реттегіш өз датчигінен жақсы емес.",
+        "en": "A controller is no better than its sensor."
+      },
+      "skill": "control"
+    },
+    {
+      "id": "lat",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Курс ушёл на 10° и робот проехал 2000 мм. Примерно на сколько мм он ушёл вбок, если угол рос равномерно?",
+        "kk": "Бағыт 10°-қа кетті және робот 2000 мм жүрді. Бұрыш біркелкі өссе, ол бүйірге шамамен неше мм кетті?",
+        "en": "The heading went off by 10° and the robot drove 2000 mm. Roughly how many mm sideways did it go if the angle grew evenly?"
+      },
+      "answer": 175,
+      "tolerance": 10,
+      "unit": {
+        "ru": "мм",
+        "kk": "мм",
+        "en": "mm"
+      },
+      "explanation": {
+        "ru": "Средний угол 5°: 2000 · sin 5° ≈ 174 мм.",
+        "kk": "Орташа бұрыш 5°: 2000 · sin 5° ≈ 174 мм.",
+        "en": "The mean angle is 5°: 2000 · sin 5° ≈ 174 mm."
+      },
+      "skill": "data"
+    }
+  ]
+}

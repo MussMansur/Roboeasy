@@ -1,0 +1,250 @@
+{
+  "id": "ai-lab-g07-11",
+  "track": "ai-lab-g07",
+  "unit": "ai-lab-g07-apply",
+  "minutes": 13,
+  "practiceMinutes": 16,
+  "skills": [
+    "vibe-coding"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Сравнение двух версий",
+    "kk": "Екі нұсқаны салыстыру",
+    "en": "Comparing two versions"
+  },
+  "goal": {
+    "ru": "Воспроизвести ошибку «при паузе входящие данные сдвигают выбранную точку», сравнить две версии паузы и проверить исправление на новом варианте.",
+    "kk": "«Паузада келетін деректер таңдалған нүктені жылжытады» қатесін қайталау, үзілістің екі нұсқасын салыстыру және түзетуді жаңа нұсқада тексеру.",
+    "en": "Reproduce the mistake “during pause incoming data moves the selected point”, compare two versions of pause and check the fix on a new variant."
+  },
+  "summary": {
+    "ru": "График показывает последние 20 точек, выбор — номер точки в окне. Версия 1 добавляет строки и на паузе: окно сдвигается, и под тем же номером оказывается другая точка. Версия 2 складывает строки паузы в очередь и добавляет их после продолжения — точка стоит, строки не теряются.",
+    "kk": "График соңғы 20 нүктені көрсетеді, таңдау — терезедегі нүкте нөмірі. 1-нұсқа паузада да жолдар қосады: терезе жылжиды және сол нөмірдің астында басқа нүкте тұрады. 2-нұсқа пауза жолдарын кезекке жинап, жалғастырғаннан кейін қосады — нүкте тұрады, жолдар жоғалмайды.",
+    "en": "The chart shows the last 20 points; the selection is a point number in the window. Version 1 adds rows even during the pause: the window shifts and another point sits under the same number. Version 2 puts pause rows into a queue and adds them after resuming — the point stays, no rows are lost."
+  },
+  "steps": [
+    {
+      "id": "versions",
+      "type": "theory",
+      "title": {
+        "ru": "Две версии",
+        "kk": "Екі нұсқа",
+        "en": "Two versions"
+      },
+      "body": {
+        "ru": "```\n# версия 1\n    if kind == \"row\":\n        add(e)\n\n# версия 2\n    elif kind == \"resume\":\n        paused = False\n        for r in queue:\n            add(r)\n        queue = []\n    ...\n    if kind == \"row\":\n        if paused:\n            queue.append(e)\n            continue\n        add(e)\n```",
+        "kk": "```\n# 1-нұсқа\n    if kind == \"row\":\n        add(e)\n\n# 2-нұсқа\n    elif kind == \"resume\":\n        paused = False\n        for r in queue:\n            add(r)\n        queue = []\n    ...\n    if kind == \"row\":\n        if paused:\n            queue.append(e)\n            continue\n        add(e)\n```",
+        "en": "```\n# version 1\n    if kind == \"row\":\n        add(e)\n\n# version 2\n    elif kind == \"resume\":\n        paused = False\n        for r in queue:\n            add(r)\n        queue = []\n    ...\n    if kind == \"row\":\n        if paused:\n            queue.append(e)\n            continue\n        add(e)\n```"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "pause",
+      "mode": "experiment",
+      "title": {
+        "ru": "Точка уплывает",
+        "kk": "Нүкте жылжиды",
+        "en": "The point drifts"
+      },
+      "task": {
+        "ru": "Наставник поставил паузу, выбрал точку — и она поползла по графику. Найди момент расхождения, перейди на версию 2 и проверь второй сценарий с другим моментом паузы.",
+        "kk": "Тәлімгер пауза қойып, нүктені таңдады — ол графикте жылжи бастады. Ауытқу сәтін тап, 2-нұсқаға өт және паузаның басқа сәті бар екінші сценарийді тексер.",
+        "en": "The mentor paused and selected a point — and it crept along the chart. Find the divergence, switch to version 2 and check the second scenario with a different pause moment."
+      },
+      "scene": {
+        "kind": "dash",
+        "log": {
+          "n": 40
+        }
+      },
+      "variants": [
+        {
+          "actions": [
+            [
+              2.6,
+              "pause"
+            ],
+            [
+              2.7,
+              "select",
+              10
+            ],
+            [
+              3.6,
+              "resume"
+            ]
+          ]
+        },
+        {
+          "actions": [
+            [
+              3,
+              "pause"
+            ],
+            [
+              3.05,
+              "select",
+              15
+            ],
+            [
+              3.7,
+              "resume"
+            ]
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Пауза в 2,6 с",
+          "kk": "2,6 с-тағы пауза",
+          "en": "Pause at 2.6 s"
+        },
+        {
+          "ru": "Пауза в 3,0 с",
+          "kk": "3,0 с-тағы пауза",
+          "en": "Pause at 3.0 s"
+        }
+      ],
+      "program": {
+        "lang": "python",
+        "start": "from panel import events, chart, ui\n\nui.button(\"pause\", \"Pause\", \"Space\")\nui.button(\"resume\", \"Resume\", \"Enter\")\nchart.units(\"s\", \"m/s\")\npaused = False\nqueue = []\nlast_t = None\ntotal = 0\nn = 0\n\ndef add(r):\n    global last_t, total, n\n    if last_t != None and r[\"t_ms\"] - last_t > 250:\n        chart.gap()\n    last_t = r[\"t_ms\"]\n    chart.add(r[\"t_ms\"] / 1000, r[\"speed_mm_s\"] / 1000)\n    total += r[\"speed_mm_s\"] / 1000\n    n += 1\n\nwhile True:\n    e = events.wait()\n    kind = e[\"type\"]\n    if kind == \"end\":\n        break\n    if kind == \"pause\":\n        paused = True\n    elif kind == \"resume\":\n        paused = False\n    if kind == \"select\":\n        chart.select(e[\"index\"])\n    if kind == \"row\":\n        if e[\"speed_mm_s\"] == None:\n            continue\n        add(e)\n\nif n == 0:\n    ui.message(\"No data\")\nelse:\n    ui.value(\"Average: \" + str(round(total / n, 2)))\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "На сколько разных точек успеет указать выбор за паузу в сценарии 1?",
+          "kk": "1-сценарийдегі пауза кезінде таңдау неше түрлі нүктені көрсетіп үлгереді?",
+          "en": "How many different points will the selection point to during the pause in scenario 1?"
+        },
+        "unit": "",
+        "compare": "selShift"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "selStable",
+          "eq": true,
+          "fail": {
+            "ru": "Выбранная точка сдвинулась на паузе.",
+            "kk": "Таңдалған нүкте паузада жылжыды.",
+            "en": "The selected point moved during the pause."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "lost",
+          "eq": 0,
+          "fail": {
+            "ru": "Строки паузы потеряны.",
+            "kk": "Пауза жолдары жоғалды.",
+            "en": "Pause rows are lost."
+          }
+        },
+        {
+          "type": "match",
+          "metric": "points",
+          "truth": "validRows"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Жёлтые точки добавлены во время паузы — они и сдвигают окно.",
+          "kk": "Сары нүктелер паузада қосылған — олар терезені жылжытады.",
+          "en": "The yellow points were added during the pause — they shift the window."
+        },
+        {
+          "ru": "Не добавляй строки, пока paused — но и не выбрасывай их.",
+          "kk": "paused кезінде жолдарды қоспа — бірақ лақтырма да.",
+          "en": "Do not add rows while paused — but do not throw them away either."
+        },
+        {
+          "ru": "Версия 2: queue.append(e) на паузе, add(r) для каждой строки очереди после resume.",
+          "kk": "2-нұсқа: паузада queue.append(e), resume-нан кейін кезектің әр жолы үшін add(r).",
+          "en": "Version 2: queue.append(e) during the pause, add(r) for each queued row after resume."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from panel import events, chart, ui\n\nui.button(\"pause\", \"Pause\", \"Space\")\nui.button(\"resume\", \"Resume\", \"Enter\")\nchart.units(\"s\", \"m/s\")\npaused = False\nqueue = []\nlast_t = None\ntotal = 0\nn = 0\n\ndef add(r):\n    global last_t, total, n\n    if last_t != None and r[\"t_ms\"] - last_t > 250:\n        chart.gap()\n    last_t = r[\"t_ms\"]\n    chart.add(r[\"t_ms\"] / 1000, r[\"speed_mm_s\"] / 1000)\n    total += r[\"speed_mm_s\"] / 1000\n    n += 1\n\nwhile True:\n    e = events.wait()\n    kind = e[\"type\"]\n    if kind == \"end\":\n        break\n    if kind == \"pause\":\n        paused = True\n    elif kind == \"resume\":\n        paused = False\n        for r in queue:\n            add(r)\n        queue = []\n    if kind == \"select\":\n        chart.select(e[\"index\"])\n    if kind == \"row\":\n        if e[\"speed_mm_s\"] == None:\n            continue\n        if paused:\n            queue.append(e)\n            continue\n        add(e)\n\nif n == 0:\n    ui.message(\"No data\")\nelse:\n    ui.value(\"Average: \" + str(round(total / n, 2)))\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from panel import events, chart, ui\n\nui.button(\"pause\", \"Pause\", \"Space\")\nui.button(\"resume\", \"Resume\", \"Enter\")\nchart.units(\"s\", \"m/s\")\npaused = False\nqueue = []\nlast_t = None\ntotal = 0\nn = 0\n\ndef add(r):\n    global last_t, total, n\n    if last_t != None and r[\"t_ms\"] - last_t > 250:\n        chart.gap()\n    last_t = r[\"t_ms\"]\n    chart.add(r[\"t_ms\"] / 1000, r[\"speed_mm_s\"] / 1000)\n    total += r[\"speed_mm_s\"] / 1000\n    n += 1\n\nwhile True:\n    e = events.wait()\n    kind = e[\"type\"]\n    if kind == \"end\":\n        break\n    if kind == \"pause\":\n        paused = True\n    elif kind == \"resume\":\n        paused = False\n        for r in queue:\n            add(r)\n        queue = []\n    if kind == \"select\":\n        chart.select(e[\"index\"])\n    if kind == \"row\":\n        if e[\"speed_mm_s\"] == None:\n            continue\n        if paused:\n            queue.append(e)\n            continue\n        add(e)\n\nif n == 0:\n    ui.message(\"No data\")\nelse:\n    ui.value(\"Average: \" + str(round(total / n, 2)))\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from panel import events, chart, ui\n\nui.button(\"pause\", \"Pause\", \"Space\")\nui.button(\"resume\", \"Resume\", \"Enter\")\nchart.units(\"s\", \"m/s\")\npaused = False\nqueue = []\nlast_t = None\ntotal = 0\nn = 0\n\ndef add(r):\n    global last_t, total, n\n    if last_t != None and r[\"t_ms\"] - last_t > 250:\n        chart.gap()\n    last_t = r[\"t_ms\"]\n    chart.add(r[\"t_ms\"] / 1000, r[\"speed_mm_s\"] / 1000)\n    total += r[\"speed_mm_s\"] / 1000\n    n += 1\n\nwhile True:\n    e = events.wait()\n    kind = e[\"type\"]\n    if kind == \"end\":\n        break\n    if kind == \"pause\":\n        paused = True\n    elif kind == \"resume\":\n        paused = False\n    if kind == \"select\":\n        chart.select(e[\"index\"])\n    if kind == \"row\":\n        if e[\"speed_mm_s\"] == None:\n            continue\n        add(e)\n\nif n == 0:\n    ui.message(\"No data\")\nelse:\n    ui.value(\"Average: \" + str(round(total / n, 2)))\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from panel import events, chart, ui\n\nui.button(\"pause\", \"Pause\", \"Space\")\nui.button(\"resume\", \"Resume\", \"Enter\")\nchart.units(\"s\", \"m/s\")\npaused = False\nqueue = []\nlast_t = None\ntotal = 0\nn = 0\n\ndef add(r):\n    global last_t, total, n\n    if last_t != None and r[\"t_ms\"] - last_t > 250:\n        chart.gap()\n    last_t = r[\"t_ms\"]\n    chart.add(r[\"t_ms\"] / 1000, r[\"speed_mm_s\"] / 1000)\n    total += r[\"speed_mm_s\"] / 1000\n    n += 1\n\nwhile True:\n    e = events.wait()\n    kind = e[\"type\"]\n    if kind == \"end\":\n        break\n    if kind == \"pause\":\n        paused = True\n    elif kind == \"resume\":\n        paused = False\n    if kind == \"select\":\n        chart.select(e[\"index\"])\n    if kind == \"row\":\n        if e[\"speed_mm_s\"] == None:\n            continue\n        add(e)\n\nif n == 0:\n    ui.message(\"No data\")\nelse:\n    ui.value(\"Average: \" + str(round(total / n, 2)))\n"
+          }
+        ],
+        "why": {
+          "ru": "Версия 1: окно сдвигается под выбором.",
+          "kk": "1-нұсқа: терезе таңдау астында жылжиды.",
+          "en": "Version 1: the window shifts under the selection."
+        }
+      },
+      "skill": "vibe-coding",
+      "wrongs": [
+        {
+          "config": {
+            "program": "from panel import events, chart, ui\n\nui.button(\"pause\", \"Pause\", \"Space\")\nui.button(\"resume\", \"Resume\", \"Enter\")\nchart.units(\"s\", \"m/s\")\npaused = False\nqueue = []\nlast_t = None\ntotal = 0\nn = 0\n\ndef add(r):\n    global last_t, total, n\n    if last_t != None and r[\"t_ms\"] - last_t > 250:\n        chart.gap()\n    last_t = r[\"t_ms\"]\n    chart.add(r[\"t_ms\"] / 1000, r[\"speed_mm_s\"] / 1000)\n    total += r[\"speed_mm_s\"] / 1000\n    n += 1\n\nwhile True:\n    e = events.wait()\n    kind = e[\"type\"]\n    if kind == \"end\":\n        break\n    if kind == \"pause\":\n        paused = True\n    elif kind == \"resume\":\n        paused = False\n    if kind == \"select\":\n        chart.select(e[\"index\"])\n    if kind == \"row\":\n        if e[\"speed_mm_s\"] == None:\n            continue\n        if paused:\n            continue\n        add(e)\n\nif n == 0:\n    ui.message(\"No data\")\nelse:\n    ui.value(\"Average: \" + str(round(total / n, 2)))\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "from panel import events, chart, ui\n\nui.button(\"pause\", \"Pause\", \"Space\")\nui.button(\"resume\", \"Resume\", \"Enter\")\nchart.units(\"s\", \"m/s\")\npaused = False\nqueue = []\nlast_t = None\ntotal = 0\nn = 0\n\ndef add(r):\n    global last_t, total, n\n    if last_t != None and r[\"t_ms\"] - last_t > 250:\n        chart.gap()\n    last_t = r[\"t_ms\"]\n    chart.add(r[\"t_ms\"] / 1000, r[\"speed_mm_s\"] / 1000)\n    total += r[\"speed_mm_s\"] / 1000\n    n += 1\n\nwhile True:\n    e = events.wait()\n    kind = e[\"type\"]\n    if kind == \"end\":\n        break\n    if kind == \"pause\":\n        paused = True\n    elif kind == \"resume\":\n        paused = False\n    if kind == \"select\":\n        chart.select(e[\"index\"])\n    if kind == \"row\":\n        if e[\"speed_mm_s\"] == None:\n            continue\n        if paused:\n            continue\n        add(e)\n\nif n == 0:\n    ui.message(\"No data\")\nelse:\n    ui.value(\"Average: \" + str(round(total / n, 2)))\n"
+            }
+          ],
+          "why": {
+            "ru": "Точка стоит, но строки паузы выброшены.",
+            "kk": "Нүкте тұр, бірақ пауза жолдары лақтырылды.",
+            "en": "The point stays, but the pause rows are thrown away."
+          }
+        }
+      ]
+    },
+    {
+      "id": "compare",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Как честно сравнить две версии?",
+        "kk": "Екі нұсқаны қалай әділ салыстыруға болады?",
+        "en": "How to compare two versions fairly?"
+      },
+      "options": [
+        {
+          "ru": "Запустить обе на одних и тех же журналах и действиях и сравнить числа",
+          "kk": "Екеуін бірдей журналдар мен әрекеттерде іске қосып, сандарды салыстыру",
+          "en": "Run both on the same logs and actions and compare the numbers"
+        },
+        {
+          "ru": "Выбрать ту, что короче",
+          "kk": "Қысқасын таңдау",
+          "en": "Pick the shorter one"
+        },
+        {
+          "ru": "Спросить, какая нравится",
+          "kk": "Қайсысы ұнайтынын сұрау",
+          "en": "Ask which one is liked"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Одинаковые входы — иначе разница может быть в данных, а не в коде.",
+        "kk": "Бірдей кірістер — әйтпесе айырмашылық кодта емес, деректерде болуы мүмкін.",
+        "en": "The same inputs — otherwise the difference may be in the data, not the code."
+      },
+      "skill": "vibe-coding"
+    }
+  ]
+}

@@ -1,0 +1,331 @@
+{
+  "id": "ard-lab-a01-12",
+  "track": "ard-lab-a01",
+  "unit": "ard-lab-a01-apply",
+  "minutes": 15,
+  "practiceMinutes": 35,
+  "skills": [
+    "electricity",
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Проект «Виртуальный вольтметр»",
+    "kk": "«Виртуалды вольтметр» жобасы",
+    "en": "Project “Virtual voltmeter”"
+  },
+  "goal": {
+    "ru": "Собрать вольтметр 0–15 В: три неизвестных напряжения с ошибкой ≤ 0,05 В, OVER при насыщении, NC при обрыве — на трёх стендах.",
+    "kk": "0–15 В вольтметрін құрастыру: үш белгісіз кернеу ≤ 0,05 В қатемен, қанығуда OVER, үзілуде NC — үш стендте.",
+    "en": "Build a 0–15 V voltmeter: three unknown voltages within 0.05 V, OVER at saturation, NC on a break — on three benches."
+  },
+  "summary": {
+    "ru": "Вольтметр опирается на делитель, калибровку по двум точкам, усреднение и честные флаги. Каждый приём закрывает свою ошибку: шкалу, растяжение и сдвиг, шум, насыщение, обрыв.",
+    "kk": "Вольтметр бөлгішке, екі нүктелі калибрлеуге, орташалауға және адал жалаушаларға сүйенеді. Әр тәсіл өз қатесін жабады: шкала, созылу мен ығысу, шу, қанығу, үзілу.",
+    "en": "The voltmeter relies on a divider, two-point calibration, averaging and honest flags. Each technique closes its own error: scale, stretch and shift, noise, saturation, a break."
+  },
+  "steps": [
+    {
+      "id": "brief",
+      "type": "theory",
+      "title": {
+        "ru": "Требования",
+        "kk": "Талаптар",
+        "en": "Requirements"
+      },
+      "body": {
+        "ru": "1. Три **неизвестных** напряжения (до 15 В через делитель 1:3) — ошибка ≤ **0,05 В**.\n2. Выше 15 В — **OVER**, обрыв провода — **NC**, и ни одного ложного флага.\n3. Три стенда: разная опора, ошибки усиления и смещения, шум.\n4. Защита: какие ошибки и каким приёмом закрыты, с числами.\n\nОпоры: A1 = 1,000 В, A2 = 4,000 В.",
+        "kk": "1. Үш **белгісіз** кернеу (1:3 бөлгіш арқылы 15 В-қа дейін) — қате ≤ **0,05 В**.\n2. 15 В-тан жоғары — **OVER**, сым үзілуі — **NC**, және бірде-бір жалған жалауша жоқ.\n3. Үш стенд: әртүрлі тірек, күшейту және ығысу қателері, шу.\n4. Қорғау: қандай қателер қай тәсілмен жабылды, сандармен.\n\nТіректер: A1 = 1,000 В, A2 = 4,000 В.",
+        "en": "1. Three **unknown** voltages (up to 15 V through a 1:3 divider) — error ≤ **0.05 V**.\n2. Above 15 V — **OVER**, a broken wire — **NC**, and not a single false flag.\n3. Three benches: different reference, gain and offset errors, noise.\n4. Defence: which errors were closed by which technique, with numbers.\n\nReferences: A1 = 1.000 V, A2 = 4.000 V."
+      }
+    },
+    {
+      "id": "first",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "С чего начать проект?",
+        "kk": "Жобаны неден бастау керек?",
+        "en": "Where to start the project?"
+      },
+      "options": [
+        {
+          "ru": "Прогнать стартовый скетч на всех стендах и записать ошибки",
+          "kk": "Бастапқы скетчті барлық стендте өткізіп, қателерді жазу",
+          "en": "Run the starting sketch on every bench and record the errors"
+        },
+        {
+          "ru": "Сразу увеличить N до 100",
+          "kk": "Бірден N-ді 100-ге дейін арттыру",
+          "en": "Raise N to 100 at once"
+        },
+        {
+          "ru": "Подобрать K, пока стенд A не совпадёт",
+          "kk": "A стенді сәйкес келгенше K таңдау",
+          "en": "Tune K until bench A matches"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Сначала диагноз, потом лечение: каждый стенд показывает свою ошибку, и подгонка под один стенд ломает другие.",
+        "kk": "Алдымен диагноз, сосын емдеу: әр стенд өз қатесін көрсетеді, ал бір стендке бейімдеу басқаларын бұзады.",
+        "en": "Diagnosis first, then the cure: each bench shows its own error, and fitting one bench breaks the others."
+      },
+      "skill": "data"
+    },
+    {
+      "type": "lab",
+      "id": "project",
+      "mode": "project",
+      "title": {
+        "ru": "Виртуальный вольтметр",
+        "kk": "Виртуалды вольтметр",
+        "en": "Virtual voltmeter"
+      },
+      "task": {
+        "ru": "Стартовый вольтметр знает только делитель. Пройди три стенда, найди, где он ошибается, добавь недостающие приёмы, проверь снова все стенды и защити решение числами.",
+        "kk": "Бастапқы вольтметр тек бөлгішті біледі. Үш стендтен өт, ол қай жерде қателесетінін тап, жетіспейтін тәсілдерді қос, барлық стендті қайта тексер және шешімді сандармен қорға.",
+        "en": "The starting voltmeter knows only the divider. Go through the three benches, find where it errs, add the missing techniques, check every bench again and defend the solution with numbers."
+      },
+      "scene": {
+        "kind": "adc",
+        "div": 3,
+        "refs": {
+          "15": 1,
+          "16": 4
+        },
+        "hide": true
+      },
+      "variants": [
+        {
+          "vin": [
+            6.3,
+            17,
+            11.8,
+            2.4
+          ],
+          "vref": 4.85,
+          "gain": 1.01,
+          "offset": 3,
+          "noise": 3
+        },
+        {
+          "vin": [
+            13.9,
+            8.2,
+            8.2,
+            16,
+            4.7
+          ],
+          "vref": 5,
+          "gain": 0.98,
+          "offset": -5,
+          "noise": 4,
+          "floating": [
+            2
+          ]
+        },
+        {
+          "vin": [
+            9.5,
+            1.3,
+            14.4,
+            20
+          ],
+          "vref": 4.9,
+          "gain": 1,
+          "offset": 8,
+          "noise": 2,
+          "floating": [
+            1
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Стенд A",
+          "kk": "A стенді",
+          "en": "Bench A"
+        },
+        {
+          "ru": "Стенд B, обрыв",
+          "kk": "B стенді, үзілу",
+          "en": "Bench B, a break"
+        },
+        {
+          "ru": "Стенд C",
+          "kk": "C стенді",
+          "en": "Bench C"
+        }
+      ],
+      "program": {
+        "lang": "arduino",
+        "start": "const float K = 3.0;     // divider 20k : 10k\nconst float V1 = 1.000;  // reference on A1, V\nconst float V2 = 4.000;  // reference on A2, V\nconst int N = 1;\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int c1 = analogRead(A1);\n  int c2 = analogRead(A2);\n  int lo = 1023;\n  int hi = 0;\n  long sum = 0;\n  for (int i = 0; i < N; i++) {\n    int c = analogRead(A0);\n    sum += c;\n    if (c < lo) lo = c;\n    if (c > hi) hi = c;\n  }\n  float code = sum / (float)N;\n  {\n    float va = (code + 0.5) * 5.0 / 1024.0;\n    Serial.println(va * K, 2);\n  }\n  delay(250);\n}\n"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "maxErr",
+          "max": 0.05,
+          "fail": {
+            "ru": "Ошибка больше 0,05 В на одном из стендов.",
+            "kk": "Стендтердің бірінде қате 0,05 В-тан көп.",
+            "en": "The error exceeds 0.05 V on one of the benches."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "overMissed",
+          "eq": 0
+        },
+        {
+          "type": "metric",
+          "metric": "falseOver",
+          "eq": 0
+        },
+        {
+          "type": "metric",
+          "metric": "ncMissed",
+          "eq": 0
+        },
+        {
+          "type": "metric",
+          "metric": "falseNc",
+          "eq": 0
+        },
+        {
+          "type": "explain",
+          "minWords": 25
+        }
+      ],
+      "explain": {
+        "prompt": {
+          "ru": "Защита: какие ошибки были на стендах, каким приёмом закрыта каждая и какая наибольшая ошибка осталась?",
+          "kk": "Қорғау: стендтерде қандай қателер болды, әрқайсысы қандай тәсілмен жабылды және ең үлкен қандай қате қалды?",
+          "en": "Defence: what errors were on the benches, which technique closed each and what largest error remains?"
+        },
+        "rubric": [
+          {
+            "ru": "Названа калибровка по двум точкам и зачем она",
+            "kk": "Екі нүктелі калибрлеу және не үшін екені аталды",
+            "en": "Two-point calibration and why are named"
+          },
+          {
+            "ru": "Объяснено усреднение и число отсчётов",
+            "kk": "Орташалау және есептер саны түсіндірілді",
+            "en": "Averaging and the number of readings are explained"
+          },
+          {
+            "ru": "Объяснены флаги OVER и NC",
+            "kk": "OVER және NC жалаушалары түсіндірілді",
+            "en": "The OVER and NC flags are explained"
+          },
+          {
+            "ru": "Названа оставшаяся ошибка в вольтах",
+            "kk": "Қалған қате вольтпен аталды",
+            "en": "The remaining error is named in volts"
+          }
+        ]
+      },
+      "hints": [
+        {
+          "ru": "Сначала прогони все стенды на стартовом скетче и запиши, что ломается на каждом.",
+          "kk": "Алдымен барлық стендті бастапқы скетчте өткізіп, әрқайсысында не бұзылатынын жаз.",
+          "en": "First run every bench on the starting sketch and write down what breaks on each."
+        },
+        {
+          "ru": "Нужны четыре приёма: калибровка по A1/A2, N ≥ 8 отсчётов, OVER при hi ≥ 1023, NC при hi − lo > 40.",
+          "kk": "Төрт тәсіл керек: A1/A2 бойынша калибрлеу, N ≥ 8 есеп, hi ≥ 1023 кезінде OVER, hi − lo > 40 кезінде NC.",
+          "en": "Four techniques are needed: calibration by A1/A2, N ≥ 8 readings, OVER at hi ≥ 1023, NC at hi − lo > 40."
+        },
+        {
+          "ru": "va = V1 + (code − c1) · (V2 − V1) / (c2 − c1), затем va · K.",
+          "kk": "va = V1 + (code − c1) · (V2 − V1) / (c2 − c1), сосын va · K.",
+          "en": "va = V1 + (code − c1) · (V2 − V1) / (c2 − c1), then va · K."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const float K = 3.0;     // divider 20k : 10k\nconst float V1 = 1.000;  // reference on A1, V\nconst float V2 = 4.000;  // reference on A2, V\nconst int N = 8;\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int c1 = analogRead(A1);\n  int c2 = analogRead(A2);\n  int lo = 1023;\n  int hi = 0;\n  long sum = 0;\n  for (int i = 0; i < N; i++) {\n    int c = analogRead(A0);\n    sum += c;\n    if (c < lo) lo = c;\n    if (c > hi) hi = c;\n  }\n  float code = sum / (float)N;\n  if (hi - lo > 40) {\n    Serial.println(\"NC\");\n  } else if (hi >= 1023) {\n    Serial.println(\"OVER\");\n  } else {\n    float va = V1 + (code - c1) * (V2 - V1) / (c2 - c1);\n    Serial.println(va * K, 2);\n  }\n  delay(250);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const float K = 3.0;     // divider 20k : 10k\nconst float V1 = 1.000;  // reference on A1, V\nconst float V2 = 4.000;  // reference on A2, V\nconst int N = 8;\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int c1 = analogRead(A1);\n  int c2 = analogRead(A2);\n  int lo = 1023;\n  int hi = 0;\n  long sum = 0;\n  for (int i = 0; i < N; i++) {\n    int c = analogRead(A0);\n    sum += c;\n    if (c < lo) lo = c;\n    if (c > hi) hi = c;\n  }\n  float code = sum / (float)N;\n  if (hi - lo > 40) {\n    Serial.println(\"NC\");\n  } else if (hi >= 1023) {\n    Serial.println(\"OVER\");\n  } else {\n    float va = V1 + (code - c1) * (V2 - V1) / (c2 - c1);\n    Serial.println(va * K, 2);\n  }\n  delay(250);\n}\n"
+          }
+        ],
+        "explain": "Опора и ошибки АЦП разные, поэтому калибрую по двум опорам A1 и A2. Шум убираю усреднением восьми отсчётов. Код 1023 даёт OVER, разброс больше 40 кодов даёт NC. Наибольшая ошибка около 0,03 В."
+      },
+      "wrong": {
+        "config": {
+          "program": "const float K = 3.0;     // divider 20k : 10k\nconst float V1 = 1.000;  // reference on A1, V\nconst float V2 = 4.000;  // reference on A2, V\nconst int N = 1;\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int c1 = analogRead(A1);\n  int c2 = analogRead(A2);\n  int lo = 1023;\n  int hi = 0;\n  long sum = 0;\n  for (int i = 0; i < N; i++) {\n    int c = analogRead(A0);\n    sum += c;\n    if (c < lo) lo = c;\n    if (c > hi) hi = c;\n  }\n  float code = sum / (float)N;\n  {\n    float va = (code + 0.5) * 5.0 / 1024.0;\n    Serial.println(va * K, 2);\n  }\n  delay(250);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const float K = 3.0;     // divider 20k : 10k\nconst float V1 = 1.000;  // reference on A1, V\nconst float V2 = 4.000;  // reference on A2, V\nconst int N = 1;\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int c1 = analogRead(A1);\n  int c2 = analogRead(A2);\n  int lo = 1023;\n  int hi = 0;\n  long sum = 0;\n  for (int i = 0; i < N; i++) {\n    int c = analogRead(A0);\n    sum += c;\n    if (c < lo) lo = c;\n    if (c > hi) hi = c;\n  }\n  float code = sum / (float)N;\n  {\n    float va = (code + 0.5) * 5.0 / 1024.0;\n    Serial.println(va * K, 2);\n  }\n  delay(250);\n}\n"
+          }
+        ],
+        "explain": "Вольтметр умножает напряжение на три и сразу печатает его, этого достаточно для всех стендов, потому что делитель рассчитан правильно и точно.",
+        "why": {
+          "ru": "Без калибровки и флагов: ошибка до 0,3 В, 17 В показаны как 15,5 В.",
+          "kk": "Калибрлеусіз және жалаушасыз: қате 0,3 В-қа дейін, 17 В 15,5 В болып көрсетілген.",
+          "en": "Without calibration and flags: errors up to 0.3 V, 17 V shown as 15.5 V."
+        }
+      },
+      "skill": "electricity",
+      "alt": [
+        {
+          "config": {
+            "program": "const float K = 3.0;     // divider 20k : 10k\nconst float V1 = 1.000;  // reference on A1, V\nconst float V2 = 4.000;  // reference on A2, V\nconst int N = 16;\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int c1 = analogRead(A1);\n  int c2 = analogRead(A2);\n  int lo = 1023;\n  int hi = 0;\n  long sum = 0;\n  for (int i = 0; i < N; i++) {\n    int c = analogRead(A0);\n    sum += c;\n    if (c < lo) lo = c;\n    if (c > hi) hi = c;\n  }\n  float code = sum / (float)N;\n  if (hi - lo > 40) {\n    Serial.println(\"NC\");\n  } else if (hi >= 1023) {\n    Serial.println(\"OVER\");\n  } else {\n    float va = V1 + (code - c1) * (V2 - V1) / (c2 - c1);\n    Serial.println(va * K, 2);\n  }\n  delay(250);\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "const float K = 3.0;     // divider 20k : 10k\nconst float V1 = 1.000;  // reference on A1, V\nconst float V2 = 4.000;  // reference on A2, V\nconst int N = 16;\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int c1 = analogRead(A1);\n  int c2 = analogRead(A2);\n  int lo = 1023;\n  int hi = 0;\n  long sum = 0;\n  for (int i = 0; i < N; i++) {\n    int c = analogRead(A0);\n    sum += c;\n    if (c < lo) lo = c;\n    if (c > hi) hi = c;\n  }\n  float code = sum / (float)N;\n  if (hi - lo > 40) {\n    Serial.println(\"NC\");\n  } else if (hi >= 1023) {\n    Serial.println(\"OVER\");\n  } else {\n    float va = V1 + (code - c1) * (V2 - V1) / (c2 - c1);\n    Serial.println(va * K, 2);\n  }\n  delay(250);\n}\n"
+            }
+          ],
+          "explain": "Калибровка по двум точкам A1 и A2 убирает разную опору, растяжение и сдвиг. Шестнадцать отсчётов гасят шум. OVER при коде 1023 и NC при большом разбросе. Ошибка не больше 0,03 В."
+        }
+      ],
+      "wrongs": [
+        {
+          "config": {
+            "program": "const float K = 3.0;     // divider 20k : 10k\nconst float V1 = 1.000;  // reference on A1, V\nconst float V2 = 4.000;  // reference on A2, V\nconst int N = 8;\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int c1 = analogRead(A1);\n  int c2 = analogRead(A2);\n  int lo = 1023;\n  int hi = 0;\n  long sum = 0;\n  for (int i = 0; i < N; i++) {\n    int c = analogRead(A0);\n    sum += c;\n    if (c < lo) lo = c;\n    if (c > hi) hi = c;\n  }\n  float code = sum / (float)N;\n  if (hi - lo > 40) {\n    Serial.println(\"NC\");\n  } else if (hi >= 1023) {\n    Serial.println(\"OVER\");\n  } else {\n    float va = (code + 0.5) * 5.0 / 1024.0;\n    Serial.println(va * K, 2);\n  }\n  delay(250);\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "const float K = 3.0;     // divider 20k : 10k\nconst float V1 = 1.000;  // reference on A1, V\nconst float V2 = 4.000;  // reference on A2, V\nconst int N = 8;\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int c1 = analogRead(A1);\n  int c2 = analogRead(A2);\n  int lo = 1023;\n  int hi = 0;\n  long sum = 0;\n  for (int i = 0; i < N; i++) {\n    int c = analogRead(A0);\n    sum += c;\n    if (c < lo) lo = c;\n    if (c > hi) hi = c;\n  }\n  float code = sum / (float)N;\n  if (hi - lo > 40) {\n    Serial.println(\"NC\");\n  } else if (hi >= 1023) {\n    Serial.println(\"OVER\");\n  } else {\n    float va = (code + 0.5) * 5.0 / 1024.0;\n    Serial.println(va * K, 2);\n  }\n  delay(250);\n}\n"
+            }
+          ],
+          "explain": "Усредняю восемь отсчётов и печатаю OVER и NC, а опору считаю равной пяти вольтам на всех стендах, так как это стандартная опора Uno.",
+          "why": {
+            "ru": "Флаги есть, калибровки нет: ошибка больше 0,05 В.",
+            "kk": "Жалаушалар бар, калибрлеу жоқ: қате 0,05 В-тан көп.",
+            "en": "Flags without calibration: the error is above 0.05 V."
+          }
+        },
+        {
+          "config": {
+            "program": "const float K = 3.0;     // divider 20k : 10k\nconst float V1 = 1.000;  // reference on A1, V\nconst float V2 = 4.000;  // reference on A2, V\nconst int N = 8;\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int c1 = analogRead(A1);\n  int c2 = analogRead(A2);\n  int lo = 1023;\n  int hi = 0;\n  long sum = 0;\n  for (int i = 0; i < N; i++) {\n    int c = analogRead(A0);\n    sum += c;\n    if (c < lo) lo = c;\n    if (c > hi) hi = c;\n  }\n  float code = sum / (float)N;\n  if (hi - lo > 40) {\n    Serial.println(\"NC\");\n  } else {\n    float va = V1 + (code - c1) * (V2 - V1) / (c2 - c1);\n    Serial.println(va * K, 2);\n  }\n  delay(250);\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "const float K = 3.0;     // divider 20k : 10k\nconst float V1 = 1.000;  // reference on A1, V\nconst float V2 = 4.000;  // reference on A2, V\nconst int N = 8;\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int c1 = analogRead(A1);\n  int c2 = analogRead(A2);\n  int lo = 1023;\n  int hi = 0;\n  long sum = 0;\n  for (int i = 0; i < N; i++) {\n    int c = analogRead(A0);\n    sum += c;\n    if (c < lo) lo = c;\n    if (c > hi) hi = c;\n  }\n  float code = sum / (float)N;\n  if (hi - lo > 40) {\n    Serial.println(\"NC\");\n  } else {\n    float va = V1 + (code - c1) * (V2 - V1) / (c2 - c1);\n    Serial.println(va * K, 2);\n  }\n  delay(250);\n}\n"
+            }
+          ],
+          "explain": "Калибрую по двум опорам и усредняю восемь отсчётов, флаг обрыва NC есть, а насыщение не проверяю, потому что делитель и так защищает вход.",
+          "why": {
+            "ru": "Без OVER: 17 В показаны как число.",
+            "kk": "OVER-сіз: 17 В сан ретінде көрсетілген.",
+            "en": "Without OVER: 17 V is shown as a number."
+          }
+        }
+      ]
+    }
+  ]
+}

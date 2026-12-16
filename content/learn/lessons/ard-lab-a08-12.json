@@ -1,0 +1,269 @@
+{
+  "id": "ard-lab-a08-12",
+  "track": "ard-lab-a08",
+  "unit": "ard-lab-a08-apply",
+  "minutes": 15,
+  "practiceMinutes": 35,
+  "skills": [
+    "mechanisms",
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Проект «Перекладчик кубиков»",
+    "kk": "«Текше ауыстырғыш» жобасы",
+    "en": "Project “A cube mover”"
+  },
+  "goal": {
+    "ru": "Перенести кубик между двумя точками и отклонить недостижимую цель.",
+    "kk": "Текшені екі нүкте арасында тасымалдау және жетпейтін мақсатты қабылдамау.",
+    "en": "Move a cube between two points and reject an unreachable target."
+  },
+  "summary": {
+    "ru": "Перекладчик собирает весь модуль: обратную задачу с проверкой досягаемости, перенос через безопасную высоту, спуск до касания и верный угол захвата. Защита — почему цель отклонена, как найдена высота и чем ограничена рука.",
+    "kk": "Ауыстырғыш бүкіл модульді жинайды: жету тексерісі бар кері есеп, қауіпсіз биіктік арқылы тасымал, жанасқанша түсу және дұрыс қармау бұрышы. Қорғау — мақсат неге қабылданбады, биіктік қалай табылды және қол немен шектелген.",
+    "en": "The mover brings the whole module together: the inverse problem with a reach check, transfer via the safe height, descent until touch and the right grip angle. The defence is why the target was rejected, how the height was found and what limits the arm."
+  },
+  "steps": [
+    {
+      "id": "brief",
+      "type": "theory",
+      "title": {
+        "ru": "Задача",
+        "kk": "Тапсырма",
+        "en": "The task"
+      },
+      "body": {
+        "ru": "**Стенд.** Рука из двух звеньев в вертикальной плоскости: плечо **L1 = 80 мм**, предплечье **L2 = 60 мм**. Ось плеча — точка (0, 0) на стойке; столик-основание с кубиками — на высоте −50 мм. Углы: q1 — плечо от оси x, q2 — локоть относительно плеча:\n\nx = L1·cos q1 + L2·cos(q1 + q2), y = L1·sin q1 + L2·sin(q1 + q2).\n\nСерво плеча на пине 9 (q1 = угол серво), локтя на пине 10 (q2 = угол − 180), захват на пине 11 (от 60 — закрыт). Серво принимают целые градусы 0…180 и поворачиваются со скоростью 240 °/с. Концевик касания — пин 4 (`TOUCH`).\n\nКонтрольный опыт: в идеальной модели без упоров радиус досягаемости от 20 до 140 мм — проверь 10, 100 и 150 мм, затем введи упор локтя.\n\n**Задание:** сначала проверить цель (150; 0) — она вне досягаемости, рука должна напечатать unreachable и не двигаться туда. Затем перенести кубик на цель. Вариант 1: кубик на 120 мм, цель 60 мм, столик −50. Вариант 2: кубик на 110 мм, цель 50 мм, столик −44.",
+        "kk": "**Стенд.** Вертикаль жазықтықтағы екі буынды қол: иық **L1 = 80 мм**, білек **L2 = 60 мм**. Иық осі — тіректегі (0, 0) нүкте; текшелер тұрған үстел-негіз −50 мм биіктікте. Бұрыштар: q1 — иықтың x осінен бұрышы, q2 — шынтақтың иыққа қатысты бұрышы:\n\nx = L1·cos q1 + L2·cos(q1 + q2), y = L1·sin q1 + L2·sin(q1 + q2).\n\nИық сервосы 9-пинде (q1 = серво бұрышы), шынтақ 10-пинде (q2 = бұрыш − 180), қармауыш 11-пинде (60-тан — жабық). Сервolar 0…180 бүтін градустарды қабылдап, 240 °/с жылдамдықпен бұрылады. Жанасу ажыратқышы — 4-пин (`TOUCH`).\n\nБақылау тәжірибесі: тірексіз идеал модельде жету радиусы 20-дан 140 мм-ге дейін — 10, 100 және 150 мм-ді тексер, содан кейін шынтақ тірегін енгіз.\n\n**Тапсырма:** алдымен (150; 0) мақсатын тексеру — ол жетуден тыс, қол unreachable басып, оған қозғалмауы керек. Содан кейін текшені мақсатқа апару. 1-нұсқа: текше 120 мм-де, мақсат 60 мм, үстел −50. 2-нұсқа: текше 110 мм-де, мақсат 50 мм, үстел −44.",
+        "en": "**The bench.** A two-link arm in a vertical plane: the upper arm **L1 = 80 mm**, the forearm **L2 = 60 mm**. The shoulder axis is the point (0, 0) on a post; the platform with the cubes is at a height of −50 mm. Angles: q1 — the upper arm from the x axis, q2 — the elbow relative to the upper arm:\n\nx = L1·cos q1 + L2·cos(q1 + q2), y = L1·sin q1 + L2·sin(q1 + q2).\n\nThe shoulder servo is on pin 9 (q1 = servo angle), the elbow on pin 10 (q2 = angle − 180), the gripper on pin 11 (from 60 — closed). Servos take whole degrees 0…180 and turn at 240 °/s. The touch switch is pin 4 (`TOUCH`).\n\nThe control experiment: in the ideal model without stops the reach radius is 20 to 140 mm — check 10, 100 and 150 mm, then add the elbow stop.\n\n**The job:** first check the target (150; 0) — it is out of reach, the arm must print unreachable and not move there. Then move the cube to the goal. Variant 1: the cube at 120 mm, the goal at 60 mm, the platform at −50. Variant 2: the cube at 110 mm, the goal at 50 mm, the platform at −44."
+      }
+    },
+    {
+      "id": "order",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Что проверять первым при новой цели?",
+        "kk": "Жаңа мақсатта алдымен нені тексеру керек?",
+        "en": "What to check first for a new target?"
+      },
+      "options": [
+        {
+          "ru": "Достижима ли она: |cos q2| ≤ 1",
+          "kk": "Оған жетуге бола ма: |cos q2| ≤ 1",
+          "en": "Whether it is reachable: |cos q2| ≤ 1"
+        },
+        {
+          "ru": "Угол захвата",
+          "kk": "Қармау бұрышы",
+          "en": "The grip angle"
+        },
+        {
+          "ru": "Скорость переноса",
+          "kk": "Тасымал жылдамдығы",
+          "en": "The transfer speed"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Сначала «можно ли», потом «как».",
+        "kk": "Алдымен «бола ма», содан кейін «қалай».",
+        "en": "First “can it”, then “how”."
+      },
+      "skill": "mechanisms"
+    },
+    {
+      "type": "lab",
+      "id": "project",
+      "mode": "project",
+      "title": {
+        "ru": "Перекладчик",
+        "kk": "Ауыстырғыш",
+        "en": "The mover"
+      },
+      "task": {
+        "ru": "Стартовый скетч не проверяет досягаемость, переносит без подъёма и опускается на фиксированную высоту. Пройди оба варианта и защити решение числами.",
+        "kk": "Бастапқы скетч жетуді тексермейді, көтерусіз тасымалдайды және бекітілген биіктікке түседі. Екі нұсқадан өтіп, шешімді сандармен қорға.",
+        "en": "The starting sketch does not check reach, transfers without lifting and descends to a fixed height. Go through both variants and defend the solution with numbers."
+      },
+      "scene": {
+        "kind": "arm",
+        "duration": 12,
+        "target": [
+          150,
+          0
+        ]
+      },
+      "variants": [
+        {
+          "cubes": [
+            [
+              120
+            ]
+          ],
+          "goal": 60,
+          "table": -50
+        },
+        {
+          "cubes": [
+            [
+              110
+            ]
+          ],
+          "goal": 50,
+          "table": -44
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Вариант 1",
+          "kk": "1-нұсқа",
+          "en": "Variant 1"
+        },
+        {
+          "ru": "Вариант 2",
+          "kk": "2-нұсқа",
+          "en": "Variant 2"
+        }
+      ],
+      "program": {
+        "lang": "arduino",
+        "start": "#include <Servo.h>\n\nServo shoulder;\nServo elbow;\nServo grip;\nconst float L1 = 80.0;   // mm\nconst float L2 = 60.0;   // mm\nconst float FROM = CUBE;     // cube x from the lesson, mm\nconst float TO = GOAL;       // goal x from the lesson, mm\nconst float TOP = -30.0;    // cube top height, mm\nconst float SAFE = -30.0;    // transit height, mm\nconst int STEPS = 50;       // steps per move (20 ms each)\nconst int GRIP = 80;       // gripper angle when closed\nfloat a1 = 90;               // current servo angles\nfloat a2 = 90;\n\n// elbow-up inverse kinematics into servo angles; false if out of reach\nbool solve(float x, float y, float &s1, float &s2) {\n  float c = (x * x + y * y - L1 * L1 - L2 * L2) / (2 * L1 * L2);\n  float q2 = -atan2(sqrt(1 - c * c), c);\n  float q1 = atan2(y, x) - atan2(L2 * sin(q2), L1 + L2 * cos(q2));\n  s1 = degrees(q1);\n  s2 = degrees(q2) + 180;\n  return true;\n}\n\n// turn both servos together, in small steps, to the pose for (x, y)\nbool jointTo(float x, float y) {\n  float s1;\n  float s2;\n  if (!solve(x, y, s1, s2)) {\n    Serial.println(\"unreachable\");\n    return false;\n  }\n  for (int i = 1; i <= STEPS; i++) {\n    shoulder.write(round(a1 + (s1 - a1) * i / STEPS));\n    elbow.write(round(a2 + (s2 - a2) * i / STEPS));\n    delay(20);\n  }\n  a1 = s1;\n  a2 = s2;\n  return true;\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(TOUCH, INPUT);\n  shoulder.attach(9);\n  elbow.attach(10);\n  grip.attach(11);\n  grip.write(0);\n  jointTo(150.0, 0.0);\n  jointTo(FROM, SAFE);\n  jointTo(FROM, TOP);\n  grip.write(GRIP);\n  delay(300);\n  jointTo(FROM, SAFE);\n  jointTo(TO, SAFE);\n  jointTo(TO, TOP);\n  grip.write(0);\n  delay(300);\n  jointTo(TO, SAFE);\n}\n\nvoid loop() {\n}\n"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "said",
+          "eq": true,
+          "fail": {
+            "ru": "Недостижимая цель не отклонена.",
+            "kk": "Жетпейтін мақсат қабылданбады деп айтылмады.",
+            "en": "The unreachable target was not rejected."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "throughBase",
+          "eq": false,
+          "fail": {
+            "ru": "Захват или кубик прошёл сквозь основание.",
+            "kk": "Қармауыш немесе текше негізден өтіп кетті.",
+            "en": "The gripper or the cube passed through the base."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "placed",
+          "eq": true,
+          "fail": {
+            "ru": "Кубик не стоит на цели.",
+            "kk": "Текше мақсатта тұрған жоқ.",
+            "en": "The cube is not standing on the goal."
+          }
+        },
+        {
+          "type": "explain",
+          "minWords": 25
+        }
+      ],
+      "explain": {
+        "prompt": {
+          "ru": "Защита: почему цель (150; 0) отклонена, на какой высоте шёл перенос, как найдена высота кубика и чем ограничена рука?",
+          "kk": "Қорғау: (150; 0) мақсаты неге қабылданбады, тасымал қай биіктікте жүрді, текше биіктігі қалай табылды және қол немен шектелген?",
+          "en": "Defence: why was the target (150; 0) rejected, at what height did the transfer run, how was the cube height found and what limits the arm?"
+        },
+        "rubric": [
+          {
+            "ru": "Объяснено отклонение цели числом",
+            "kk": "Мақсатты қабылдамау санмен түсіндірілді",
+            "en": "The rejection is explained with a number"
+          },
+          {
+            "ru": "Названа высота переноса",
+            "kk": "Тасымал биіктігі аталды",
+            "en": "The transfer height is named"
+          },
+          {
+            "ru": "Объяснён спуск до касания",
+            "kk": "Жанасқанша түсу түсіндірілді",
+            "en": "The descent until touch is explained"
+          },
+          {
+            "ru": "Названы ограничения руки",
+            "kk": "Қол шектеулері аталды",
+            "en": "The arm limits are named"
+          }
+        ]
+      },
+      "hints": [
+        {
+          "ru": "Добавь в solve() проверку c и не двигайся, если цель вне кольца.",
+          "kk": "solve()-ге c тексерісін қос және мақсат сақинадан тыс болса, қозғалма.",
+          "en": "Add a check of c to solve() and do not move if the target is outside the ring."
+        },
+        {
+          "ru": "Переноси через SAFE = 20.",
+          "kk": "SAFE = 20 арқылы тасымалда.",
+          "en": "Transfer via SAFE = 20."
+        },
+        {
+          "ru": "Опускайся до касания концевика.",
+          "kk": "Шеткі ажыратқыш жанасқанша түс.",
+          "en": "Go down until the switch touches."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "#include <Servo.h>\n\nServo shoulder;\nServo elbow;\nServo grip;\nconst float L1 = 80.0;   // mm\nconst float L2 = 60.0;   // mm\nconst float FROM = CUBE;     // cube x from the lesson, mm\nconst float TO = GOAL;       // goal x from the lesson, mm\nconst float TOP = -30.0;    // cube top height, mm\nconst float SAFE = 20.0;    // transit height, mm\nconst int STEPS = 50;       // steps per move (20 ms each)\nconst int GRIP = 80;       // gripper angle when closed\nfloat a1 = 90;               // current servo angles\nfloat a2 = 90;\n\n// elbow-up inverse kinematics into servo angles; false if out of reach\nbool solve(float x, float y, float &s1, float &s2) {\n  float c = (x * x + y * y - L1 * L1 - L2 * L2) / (2 * L1 * L2);\n  if (c > 1 || c < -1) {\n    return false;          // outside the ring of reach\n  }\n  float q2 = -atan2(sqrt(1 - c * c), c);\n  float q1 = atan2(y, x) - atan2(L2 * sin(q2), L1 + L2 * cos(q2));\n  s1 = degrees(q1);\n  s2 = degrees(q2) + 180;\n  return true;\n}\n\n// turn both servos together, in small steps, to the pose for (x, y)\nbool jointTo(float x, float y) {\n  float s1;\n  float s2;\n  if (!solve(x, y, s1, s2)) {\n    Serial.println(\"unreachable\");\n    return false;\n  }\n  for (int i = 1; i <= STEPS; i++) {\n    shoulder.write(round(a1 + (s1 - a1) * i / STEPS));\n    elbow.write(round(a2 + (s2 - a2) * i / STEPS));\n    delay(20);\n  }\n  a1 = s1;\n  a2 = s2;\n  return true;\n}\n\n// go down 1 mm at a time until the touch switch closes\nvoid lower(float x) {\n  float y = SAFE;\n  float s1;\n  float s2;\n  while (digitalRead(TOUCH) == LOW && y > -60) {\n    y = y - 1;\n    if (solve(x, y, s1, s2)) {\n      shoulder.write(round(s1));\n      elbow.write(round(s2));\n      a1 = s1;\n      a2 = s2;\n    }\n    delay(20);\n  }\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(TOUCH, INPUT);\n  shoulder.attach(9);\n  elbow.attach(10);\n  grip.attach(11);\n  grip.write(0);\n  jointTo(150.0, 0.0);\n  jointTo(FROM, SAFE);\n  lower(FROM);\n  grip.write(GRIP);\n  delay(300);\n  jointTo(FROM, SAFE);\n  jointTo(TO, SAFE);\n  lower(TO);\n  grip.write(0);\n  delay(300);\n  jointTo(TO, SAFE);\n}\n\nvoid loop() {\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "#include <Servo.h>\n\nServo shoulder;\nServo elbow;\nServo grip;\nconst float L1 = 80.0;   // mm\nconst float L2 = 60.0;   // mm\nconst float FROM = CUBE;     // cube x from the lesson, mm\nconst float TO = GOAL;       // goal x from the lesson, mm\nconst float TOP = -30.0;    // cube top height, mm\nconst float SAFE = 20.0;    // transit height, mm\nconst int STEPS = 50;       // steps per move (20 ms each)\nconst int GRIP = 80;       // gripper angle when closed\nfloat a1 = 90;               // current servo angles\nfloat a2 = 90;\n\n// elbow-up inverse kinematics into servo angles; false if out of reach\nbool solve(float x, float y, float &s1, float &s2) {\n  float c = (x * x + y * y - L1 * L1 - L2 * L2) / (2 * L1 * L2);\n  if (c > 1 || c < -1) {\n    return false;          // outside the ring of reach\n  }\n  float q2 = -atan2(sqrt(1 - c * c), c);\n  float q1 = atan2(y, x) - atan2(L2 * sin(q2), L1 + L2 * cos(q2));\n  s1 = degrees(q1);\n  s2 = degrees(q2) + 180;\n  return true;\n}\n\n// turn both servos together, in small steps, to the pose for (x, y)\nbool jointTo(float x, float y) {\n  float s1;\n  float s2;\n  if (!solve(x, y, s1, s2)) {\n    Serial.println(\"unreachable\");\n    return false;\n  }\n  for (int i = 1; i <= STEPS; i++) {\n    shoulder.write(round(a1 + (s1 - a1) * i / STEPS));\n    elbow.write(round(a2 + (s2 - a2) * i / STEPS));\n    delay(20);\n  }\n  a1 = s1;\n  a2 = s2;\n  return true;\n}\n\n// go down 1 mm at a time until the touch switch closes\nvoid lower(float x) {\n  float y = SAFE;\n  float s1;\n  float s2;\n  while (digitalRead(TOUCH) == LOW && y > -60) {\n    y = y - 1;\n    if (solve(x, y, s1, s2)) {\n      shoulder.write(round(s1));\n      elbow.write(round(s2));\n      a1 = s1;\n      a2 = s2;\n    }\n    delay(20);\n  }\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(TOUCH, INPUT);\n  shoulder.attach(9);\n  elbow.attach(10);\n  grip.attach(11);\n  grip.write(0);\n  jointTo(150.0, 0.0);\n  jointTo(FROM, SAFE);\n  lower(FROM);\n  grip.write(GRIP);\n  delay(300);\n  jointTo(FROM, SAFE);\n  jointTo(TO, SAFE);\n  lower(TO);\n  grip.write(0);\n  delay(300);\n  jointTo(TO, SAFE);\n}\n\nvoid loop() {\n}\n"
+          }
+        ],
+        "explain": "Цель (150; 0) дальше 140 мм, это сумма звеньев 80 и 60, поэтому cos q2 больше 1 и скетч печатает unreachable и не двигается. Перенос идёт через высоту 20 мм, иначе дуга суставов уводит кубик сквозь основание. Высоту кубика я не задаю, а опускаюсь по 1 мм до касания концевика, поэтому на столике −44 кубик не сбивается. Рука ограничена кольцом от 41 до 140 мм и упором локтя."
+      },
+      "wrong": {
+        "config": {
+          "program": "#include <Servo.h>\n\nServo shoulder;\nServo elbow;\nServo grip;\nconst float L1 = 80.0;   // mm\nconst float L2 = 60.0;   // mm\nconst float FROM = CUBE;     // cube x from the lesson, mm\nconst float TO = GOAL;       // goal x from the lesson, mm\nconst float TOP = -30.0;    // cube top height, mm\nconst float SAFE = -30.0;    // transit height, mm\nconst int STEPS = 50;       // steps per move (20 ms each)\nconst int GRIP = 80;       // gripper angle when closed\nfloat a1 = 90;               // current servo angles\nfloat a2 = 90;\n\n// elbow-up inverse kinematics into servo angles; false if out of reach\nbool solve(float x, float y, float &s1, float &s2) {\n  float c = (x * x + y * y - L1 * L1 - L2 * L2) / (2 * L1 * L2);\n  float q2 = -atan2(sqrt(1 - c * c), c);\n  float q1 = atan2(y, x) - atan2(L2 * sin(q2), L1 + L2 * cos(q2));\n  s1 = degrees(q1);\n  s2 = degrees(q2) + 180;\n  return true;\n}\n\n// turn both servos together, in small steps, to the pose for (x, y)\nbool jointTo(float x, float y) {\n  float s1;\n  float s2;\n  if (!solve(x, y, s1, s2)) {\n    Serial.println(\"unreachable\");\n    return false;\n  }\n  for (int i = 1; i <= STEPS; i++) {\n    shoulder.write(round(a1 + (s1 - a1) * i / STEPS));\n    elbow.write(round(a2 + (s2 - a2) * i / STEPS));\n    delay(20);\n  }\n  a1 = s1;\n  a2 = s2;\n  return true;\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(TOUCH, INPUT);\n  shoulder.attach(9);\n  elbow.attach(10);\n  grip.attach(11);\n  grip.write(0);\n  jointTo(150.0, 0.0);\n  jointTo(FROM, SAFE);\n  jointTo(FROM, TOP);\n  grip.write(GRIP);\n  delay(300);\n  jointTo(FROM, SAFE);\n  jointTo(TO, SAFE);\n  jointTo(TO, TOP);\n  grip.write(0);\n  delay(300);\n  jointTo(TO, SAFE);\n}\n\nvoid loop() {\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "#include <Servo.h>\n\nServo shoulder;\nServo elbow;\nServo grip;\nconst float L1 = 80.0;   // mm\nconst float L2 = 60.0;   // mm\nconst float FROM = CUBE;     // cube x from the lesson, mm\nconst float TO = GOAL;       // goal x from the lesson, mm\nconst float TOP = -30.0;    // cube top height, mm\nconst float SAFE = -30.0;    // transit height, mm\nconst int STEPS = 50;       // steps per move (20 ms each)\nconst int GRIP = 80;       // gripper angle when closed\nfloat a1 = 90;               // current servo angles\nfloat a2 = 90;\n\n// elbow-up inverse kinematics into servo angles; false if out of reach\nbool solve(float x, float y, float &s1, float &s2) {\n  float c = (x * x + y * y - L1 * L1 - L2 * L2) / (2 * L1 * L2);\n  float q2 = -atan2(sqrt(1 - c * c), c);\n  float q1 = atan2(y, x) - atan2(L2 * sin(q2), L1 + L2 * cos(q2));\n  s1 = degrees(q1);\n  s2 = degrees(q2) + 180;\n  return true;\n}\n\n// turn both servos together, in small steps, to the pose for (x, y)\nbool jointTo(float x, float y) {\n  float s1;\n  float s2;\n  if (!solve(x, y, s1, s2)) {\n    Serial.println(\"unreachable\");\n    return false;\n  }\n  for (int i = 1; i <= STEPS; i++) {\n    shoulder.write(round(a1 + (s1 - a1) * i / STEPS));\n    elbow.write(round(a2 + (s2 - a2) * i / STEPS));\n    delay(20);\n  }\n  a1 = s1;\n  a2 = s2;\n  return true;\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(TOUCH, INPUT);\n  shoulder.attach(9);\n  elbow.attach(10);\n  grip.attach(11);\n  grip.write(0);\n  jointTo(150.0, 0.0);\n  jointTo(FROM, SAFE);\n  jointTo(FROM, TOP);\n  grip.write(GRIP);\n  delay(300);\n  jointTo(FROM, SAFE);\n  jointTo(TO, SAFE);\n  jointTo(TO, TOP);\n  grip.write(0);\n  delay(300);\n  jointTo(TO, SAFE);\n}\n\nvoid loop() {\n}\n"
+          }
+        ],
+        "explain": "Рука берёт кубик и переносит его на цель по самому короткому пути, а цель 150 мм тоже пробуем достать, вдруг получится дотянуться до неё.",
+        "why": {
+          "ru": "Нет проверки досягаемости и подъёма.",
+          "kk": "Жету тексерісі мен көтеру жоқ.",
+          "en": "No reach check and no lift."
+        }
+      },
+      "skill": "mechanisms",
+      "wrongs": [
+        {
+          "config": {
+            "program": "#include <Servo.h>\n\nServo shoulder;\nServo elbow;\nServo grip;\nconst float L1 = 80.0;   // mm\nconst float L2 = 60.0;   // mm\nconst float FROM = CUBE;     // cube x from the lesson, mm\nconst float TO = GOAL;       // goal x from the lesson, mm\nconst float TOP = -30.0;    // cube top height, mm\nconst float SAFE = 20.0;    // transit height, mm\nconst int STEPS = 50;       // steps per move (20 ms each)\nconst int GRIP = 80;       // gripper angle when closed\nfloat a1 = 90;               // current servo angles\nfloat a2 = 90;\n\n// elbow-up inverse kinematics into servo angles; false if out of reach\nbool solve(float x, float y, float &s1, float &s2) {\n  float c = (x * x + y * y - L1 * L1 - L2 * L2) / (2 * L1 * L2);\n  if (c > 1 || c < -1) {\n    return false;          // outside the ring of reach\n  }\n  float q2 = -atan2(sqrt(1 - c * c), c);\n  float q1 = atan2(y, x) - atan2(L2 * sin(q2), L1 + L2 * cos(q2));\n  s1 = degrees(q1);\n  s2 = degrees(q2) + 180;\n  return true;\n}\n\n// turn both servos together, in small steps, to the pose for (x, y)\nbool jointTo(float x, float y) {\n  float s1;\n  float s2;\n  if (!solve(x, y, s1, s2)) {\n    Serial.println(\"unreachable\");\n    return false;\n  }\n  for (int i = 1; i <= STEPS; i++) {\n    shoulder.write(round(a1 + (s1 - a1) * i / STEPS));\n    elbow.write(round(a2 + (s2 - a2) * i / STEPS));\n    delay(20);\n  }\n  a1 = s1;\n  a2 = s2;\n  return true;\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(TOUCH, INPUT);\n  shoulder.attach(9);\n  elbow.attach(10);\n  grip.attach(11);\n  grip.write(0);\n  jointTo(150.0, 0.0);\n  jointTo(FROM, SAFE);\n  jointTo(FROM, TOP);\n  grip.write(GRIP);\n  delay(300);\n  jointTo(FROM, SAFE);\n  jointTo(TO, SAFE);\n  jointTo(TO, TOP);\n  grip.write(0);\n  delay(300);\n  jointTo(TO, SAFE);\n}\n\nvoid loop() {\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "#include <Servo.h>\n\nServo shoulder;\nServo elbow;\nServo grip;\nconst float L1 = 80.0;   // mm\nconst float L2 = 60.0;   // mm\nconst float FROM = CUBE;     // cube x from the lesson, mm\nconst float TO = GOAL;       // goal x from the lesson, mm\nconst float TOP = -30.0;    // cube top height, mm\nconst float SAFE = 20.0;    // transit height, mm\nconst int STEPS = 50;       // steps per move (20 ms each)\nconst int GRIP = 80;       // gripper angle when closed\nfloat a1 = 90;               // current servo angles\nfloat a2 = 90;\n\n// elbow-up inverse kinematics into servo angles; false if out of reach\nbool solve(float x, float y, float &s1, float &s2) {\n  float c = (x * x + y * y - L1 * L1 - L2 * L2) / (2 * L1 * L2);\n  if (c > 1 || c < -1) {\n    return false;          // outside the ring of reach\n  }\n  float q2 = -atan2(sqrt(1 - c * c), c);\n  float q1 = atan2(y, x) - atan2(L2 * sin(q2), L1 + L2 * cos(q2));\n  s1 = degrees(q1);\n  s2 = degrees(q2) + 180;\n  return true;\n}\n\n// turn both servos together, in small steps, to the pose for (x, y)\nbool jointTo(float x, float y) {\n  float s1;\n  float s2;\n  if (!solve(x, y, s1, s2)) {\n    Serial.println(\"unreachable\");\n    return false;\n  }\n  for (int i = 1; i <= STEPS; i++) {\n    shoulder.write(round(a1 + (s1 - a1) * i / STEPS));\n    elbow.write(round(a2 + (s2 - a2) * i / STEPS));\n    delay(20);\n  }\n  a1 = s1;\n  a2 = s2;\n  return true;\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(TOUCH, INPUT);\n  shoulder.attach(9);\n  elbow.attach(10);\n  grip.attach(11);\n  grip.write(0);\n  jointTo(150.0, 0.0);\n  jointTo(FROM, SAFE);\n  jointTo(FROM, TOP);\n  grip.write(GRIP);\n  delay(300);\n  jointTo(FROM, SAFE);\n  jointTo(TO, SAFE);\n  jointTo(TO, TOP);\n  grip.write(0);\n  delay(300);\n  jointTo(TO, SAFE);\n}\n\nvoid loop() {\n}\n"
+            }
+          ],
+          "explain": "Цель 150 мм отклонена, потому что она дальше 140 мм. Перенос идёт на высоте 20 мм над столиком, а кубик берётся на высоте минус 30 мм, как в уроке.",
+          "why": {
+            "ru": "Спуск на фиксированную высоту сбивает кубик на высоком столике.",
+            "kk": "Бекітілген биіктікке түсу биік үстелде текшені құлатады.",
+            "en": "A fixed-height descent knocks the cube on the high platform."
+          }
+        }
+      ]
+    }
+  ]
+}

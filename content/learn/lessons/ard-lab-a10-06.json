@@ -1,0 +1,232 @@
+{
+  "id": "ard-lab-a10-06",
+  "track": "ard-lab-a10",
+  "unit": "ard-lab-a10-experiment",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "data",
+    "conditions"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Зона неопределённости",
+    "kk": "Белгісіздік аймағы",
+    "en": "The dead band"
+  },
+  "goal": {
+    "ru": "Выбрать ширину зоны «на проверку» вокруг границы 15 мм.",
+    "kk": "15 мм шекарасы маңында «тексеруге» аймағының енін таңдау.",
+    "en": "Choose the width of the “check” band around the 15 mm boundary."
+  },
+  "summary": {
+    "ru": "Измерение шумит на ±0,3 мм, а деталь 15 мм лежит точно на границе. Без зоны её класс решает шум. Слишком широкая зона (±3 мм) отправляет на проверку и детали, которые точно малые или большие. Зона ±1 мм — по ТЗ партии: спорные идут к человеку, остальные — по ящикам.",
+    "kk": "Өлшеу ±0,3 мм шулайды, ал 15 мм бөлшек дәл шекарада жатыр. Аймақсыз оның класын шу шешеді. Тым кең аймақ (±3 мм) нақты кіші немесе үлкен бөлшектерді де тексеруге жібереді. ±1 мм аймақ — партия ТТ бойынша: даулылар адамға, қалғандары — жәшіктерге.",
+    "en": "The measurement is noisy by ±0.3 mm, and a 15 mm part lies right on the boundary. Without a band, noise decides its class. Too wide a band (±3 mm) sends to the check bin parts that are clearly small or large. A ±1 mm band follows the batch specification: disputed parts go to a person, the rest to their bins."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "band",
+      "title": {
+        "ru": "Спорная деталь",
+        "kk": "Даулы бөлшек",
+        "en": "A disputed part"
+      },
+      "task": {
+        "ru": "Подбери зону неопределённости и проверь на второй партии с деталями 12, 15,6, 17,5, 13, 15 и 9 мм.",
+        "kk": "Белгісіздік аймағын таңда және 12, 15,6, 17,5, 13, 15 және 9 мм бөлшектері бар екінші партияда тексер.",
+        "en": "Choose the dead band and check on a second batch with parts of 12, 15.6, 17.5, 13, 15 and 9 mm."
+      },
+      "scene": {
+        "kind": "sorter"
+      },
+      "variants": [
+        {},
+        {
+          "widths": [
+            12,
+            15.6,
+            17.5,
+            13,
+            15,
+            9
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Партия 1",
+          "kk": "1-партия",
+          "en": "Batch 1"
+        },
+        {
+          "ru": "Партия 2",
+          "kk": "2-партия",
+          "en": "Batch 2"
+        }
+      ],
+      "controls": [
+        {
+          "key": "band",
+          "kind": "range",
+          "label": {
+            "ru": "Зона неопределённости ±",
+            "kk": "Белгісіздік аймағы ±",
+            "en": "Dead band ±"
+          },
+          "min": 0,
+          "max": 3,
+          "step": 1,
+          "unit": "mm"
+        }
+      ],
+      "start": {
+        "band": 0
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько деталей уйдёт на проверку?",
+          "kk": "Неше бөлшек тексеруге кетеді?",
+          "en": "How many parts will go to the check bin?"
+        },
+        "unit": "",
+        "compare": "check"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "misSorted",
+          "eq": 0,
+          "fail": {
+            "ru": "Есть детали не в своём ящике.",
+            "kk": "Өз жәшігінде емес бөлшектер бар.",
+            "en": "Some parts are in the wrong bin."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Без зоны 15 мм уходит по шуму.",
+          "kk": "Аймақсыз 15 мм шу бойынша кетеді.",
+          "en": "Without a band 15 mm goes by noise."
+        },
+        {
+          "ru": "Широкая зона забирает и 13, и 17,5 мм.",
+          "kk": "Кең аймақ 13 және 17,5 мм-ді де алады.",
+          "en": "A wide band takes 13 and 17.5 mm too."
+        },
+        {
+          "ru": "±1 мм.",
+          "kk": "±1 мм.",
+          "en": "±1 mm."
+        }
+      ],
+      "reference": {
+        "config": {
+          "band": 1
+        },
+        "answers": {},
+        "history": [
+          {
+            "band": 1
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "band": 0
+        },
+        "answers": {},
+        "history": [
+          {
+            "band": 0
+          }
+        ],
+        "why": {
+          "ru": "Нет зоны.",
+          "kk": "Аймақ жоқ.",
+          "en": "No band."
+        }
+      },
+      "skill": "conditions",
+      "wrongs": [
+        {
+          "config": {
+            "band": 3
+          },
+          "answers": {},
+          "history": [
+            {
+              "band": 3
+            }
+          ],
+          "why": {
+            "ru": "Зона слишком широкая.",
+            "kk": "Аймақ тым кең.",
+            "en": "The band is too wide."
+          }
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Зачем отправлять спорную деталь на проверку, а не угадывать?",
+        "kk": "Неге даулы бөлшекті болжамай, тексеруге жіберу керек?",
+        "en": "Why send a disputed part to the check bin instead of guessing?"
+      },
+      "options": [
+        {
+          "ru": "Цена ошибки выше цены ручной проверки одной детали",
+          "kk": "Қате бағасы бір бөлшекті қолмен тексеру бағасынан жоғары",
+          "en": "The cost of an error is higher than checking one part by hand"
+        },
+        {
+          "ru": "Так быстрее",
+          "kk": "Солай жылдамырақ",
+          "en": "It is faster"
+        },
+        {
+          "ru": "Ящик «на проверку» пустой",
+          "kk": "«Тексеруге» жәшігі бос",
+          "en": "The check bin is empty"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Неуверенность — повод спросить человека.",
+        "kk": "Сенімсіздік — адамнан сұрауға себеп.",
+        "en": "Uncertainty is a reason to ask a person."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "noise",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Деталь 15,6 мм, шум измерения ±0,3 мм. В каком наибольшем значении, мм, может оказаться измерение?",
+        "kk": "15,6 мм бөлшек, өлшеу шуы ±0,3 мм. Өлшеу ең үлкен қандай мәнде болуы мүмкін, мм?",
+        "en": "A 15.6 mm part, measurement noise ±0.3 mm. What is the largest value, mm, the measurement can be?"
+      },
+      "answer": 15.9,
+      "tolerance": 0.01,
+      "unit": {
+        "ru": "мм",
+        "kk": "мм",
+        "en": "mm"
+      },
+      "explanation": {
+        "ru": "15,6 + 0,3 = 15,9 мм — всё ещё в зоне 14…16 мм.",
+        "kk": "15,6 + 0,3 = 15,9 мм — әлі де 14…16 мм аймағында.",
+        "en": "15.6 + 0.3 = 15.9 mm — still in the 14…16 mm band."
+      },
+      "skill": "data"
+    }
+  ]
+}

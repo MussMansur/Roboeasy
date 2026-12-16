@@ -1,0 +1,209 @@
+{
+  "id": "ai-lab-g07-08",
+  "track": "ai-lab-g07",
+  "unit": "ai-lab-g07-experiment",
+  "minutes": 10,
+  "practiceMinutes": 15,
+  "skills": [
+    "vibe-coding",
+    "conditions"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Пустой набор данных",
+    "kk": "Бос деректер жиыны",
+    "en": "An empty data set"
+  },
+  "goal": {
+    "ru": "Сделать так, чтобы пустой журнал давал сообщение «No data», а не падение на делении на ноль.",
+    "kk": "Бос журнал нөлге бөлуде құламай, «No data» хабарламасын беретіндей жасау.",
+    "en": "Make an empty log give the message “No data” instead of crashing on division by zero."
+  },
+  "summary": {
+    "ru": "Средняя скорость = сумма / число строк. Когда строк нет, число равно нулю и деление роняет панель. Пустой журнал — обычный случай: робот не стартовал или запись не сохранилась. Перед делением проверяют число строк.",
+    "kk": "Орташа жылдамдық = қосынды / жолдар саны. Жолдар болмаса, сан нөлге тең және бөлу панельді құлатады. Бос журнал — қалыпты жағдай: робот бастамады немесе жазба сақталмады. Бөлер алдында жолдар санын тексереді.",
+    "en": "Average speed = sum / number of rows. With no rows the number is zero and the division crashes the panel. An empty log is a normal case: the robot did not start or the record was not saved. Check the row count before dividing."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "empty",
+      "title": {
+        "ru": "Журнал без строк",
+        "kk": "Жолсыз журнал",
+        "en": "A log without rows"
+      },
+      "task": {
+        "ru": "На обычном журнале панель работает, на пустом — падает. Исправь вывод средней скорости и проверь оба журнала.",
+        "kk": "Қалыпты журналда панель жұмыс істейді, бос журналда құлайды. Орташа жылдамдық шығысын түзетіп, екі журналды да тексер.",
+        "en": "On a normal log the panel works; on an empty one it crashes. Fix the average-speed output and check both logs."
+      },
+      "scene": {
+        "kind": "dash"
+      },
+      "variants": [
+        {
+          "log": {
+            "n": 20
+          }
+        },
+        {
+          "log": {
+            "empty": true
+          }
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Обычный журнал",
+          "kk": "Қалыпты журнал",
+          "en": "Normal log"
+        },
+        {
+          "ru": "Пустой журнал",
+          "kk": "Бос журнал",
+          "en": "Empty log"
+        }
+      ],
+      "program": {
+        "lang": "python",
+        "start": "from panel import events, chart, ui\n\nui.button(\"pause\", \"Pause\", \"Space\")\nui.button(\"resume\", \"Resume\", \"Enter\")\nchart.units(\"s\", \"m/s\")\npaused = False\nqueue = []\nlast_t = None\ntotal = 0\nn = 0\n\ndef add(r):\n    global last_t, total, n\n    if last_t != None and r[\"t_ms\"] - last_t > 250:\n        chart.gap()\n    last_t = r[\"t_ms\"]\n    chart.add(r[\"t_ms\"] / 1000, r[\"speed_mm_s\"] / 1000)\n    total += r[\"speed_mm_s\"] / 1000\n    n += 1\n\nwhile True:\n    e = events.wait()\n    kind = e[\"type\"]\n    if kind == \"end\":\n        break\n    if kind == \"pause\":\n        paused = True\n    elif kind == \"resume\":\n        paused = False\n        for r in queue:\n            add(r)\n        queue = []\n    if kind == \"select\":\n        chart.select(e[\"index\"])\n    if kind == \"row\":\n        if e[\"speed_mm_s\"] == None:\n            continue\n        if paused:\n            queue.append(e)\n            continue\n        add(e)\n\nui.value(\"Average: \" + str(round(total / n, 2)))\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько точек будет на пустом журнале?",
+          "kk": "Бос журналда неше нүкте болады?",
+          "en": "How many points will the empty log give?"
+        },
+        "unit": "",
+        "compare": "points"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "crashed",
+          "eq": false,
+          "fail": {
+            "ru": "Панель упала.",
+            "kk": "Панель құлады.",
+            "en": "The panel crashed."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "emptyHandled",
+          "eq": true
+        },
+        {
+          "type": "match",
+          "metric": "points",
+          "truth": "validRows"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Ошибка «деление на ноль» в последней строке.",
+          "kk": "Соңғы жолда «нөлге бөлу» қатесі.",
+          "en": "The “division by zero” error is on the last line."
+        },
+        {
+          "ru": "Когда n == 0, делить нельзя.",
+          "kk": "n == 0 болғанда бөлуге болмайды.",
+          "en": "When n == 0 you must not divide."
+        },
+        {
+          "ru": "if n == 0: ui.message(\"No data\") else: ui.value(...)",
+          "kk": "if n == 0: ui.message(\"No data\") else: ui.value(...)",
+          "en": "if n == 0: ui.message(\"No data\") else: ui.value(...)"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from panel import events, chart, ui\n\nui.button(\"pause\", \"Pause\", \"Space\")\nui.button(\"resume\", \"Resume\", \"Enter\")\nchart.units(\"s\", \"m/s\")\npaused = False\nqueue = []\nlast_t = None\ntotal = 0\nn = 0\n\ndef add(r):\n    global last_t, total, n\n    if last_t != None and r[\"t_ms\"] - last_t > 250:\n        chart.gap()\n    last_t = r[\"t_ms\"]\n    chart.add(r[\"t_ms\"] / 1000, r[\"speed_mm_s\"] / 1000)\n    total += r[\"speed_mm_s\"] / 1000\n    n += 1\n\nwhile True:\n    e = events.wait()\n    kind = e[\"type\"]\n    if kind == \"end\":\n        break\n    if kind == \"pause\":\n        paused = True\n    elif kind == \"resume\":\n        paused = False\n        for r in queue:\n            add(r)\n        queue = []\n    if kind == \"select\":\n        chart.select(e[\"index\"])\n    if kind == \"row\":\n        if e[\"speed_mm_s\"] == None:\n            continue\n        if paused:\n            queue.append(e)\n            continue\n        add(e)\n\nif n == 0:\n    ui.message(\"No data\")\nelse:\n    ui.value(\"Average: \" + str(round(total / n, 2)))\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from panel import events, chart, ui\n\nui.button(\"pause\", \"Pause\", \"Space\")\nui.button(\"resume\", \"Resume\", \"Enter\")\nchart.units(\"s\", \"m/s\")\npaused = False\nqueue = []\nlast_t = None\ntotal = 0\nn = 0\n\ndef add(r):\n    global last_t, total, n\n    if last_t != None and r[\"t_ms\"] - last_t > 250:\n        chart.gap()\n    last_t = r[\"t_ms\"]\n    chart.add(r[\"t_ms\"] / 1000, r[\"speed_mm_s\"] / 1000)\n    total += r[\"speed_mm_s\"] / 1000\n    n += 1\n\nwhile True:\n    e = events.wait()\n    kind = e[\"type\"]\n    if kind == \"end\":\n        break\n    if kind == \"pause\":\n        paused = True\n    elif kind == \"resume\":\n        paused = False\n        for r in queue:\n            add(r)\n        queue = []\n    if kind == \"select\":\n        chart.select(e[\"index\"])\n    if kind == \"row\":\n        if e[\"speed_mm_s\"] == None:\n            continue\n        if paused:\n            queue.append(e)\n            continue\n        add(e)\n\nif n == 0:\n    ui.message(\"No data\")\nelse:\n    ui.value(\"Average: \" + str(round(total / n, 2)))\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from panel import events, chart, ui\n\nui.button(\"pause\", \"Pause\", \"Space\")\nui.button(\"resume\", \"Resume\", \"Enter\")\nchart.units(\"s\", \"m/s\")\npaused = False\nqueue = []\nlast_t = None\ntotal = 0\nn = 0\n\ndef add(r):\n    global last_t, total, n\n    if last_t != None and r[\"t_ms\"] - last_t > 250:\n        chart.gap()\n    last_t = r[\"t_ms\"]\n    chart.add(r[\"t_ms\"] / 1000, r[\"speed_mm_s\"] / 1000)\n    total += r[\"speed_mm_s\"] / 1000\n    n += 1\n\nwhile True:\n    e = events.wait()\n    kind = e[\"type\"]\n    if kind == \"end\":\n        break\n    if kind == \"pause\":\n        paused = True\n    elif kind == \"resume\":\n        paused = False\n        for r in queue:\n            add(r)\n        queue = []\n    if kind == \"select\":\n        chart.select(e[\"index\"])\n    if kind == \"row\":\n        if e[\"speed_mm_s\"] == None:\n            continue\n        if paused:\n            queue.append(e)\n            continue\n        add(e)\n\nui.value(\"Average: \" + str(round(total / n, 2)))\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from panel import events, chart, ui\n\nui.button(\"pause\", \"Pause\", \"Space\")\nui.button(\"resume\", \"Resume\", \"Enter\")\nchart.units(\"s\", \"m/s\")\npaused = False\nqueue = []\nlast_t = None\ntotal = 0\nn = 0\n\ndef add(r):\n    global last_t, total, n\n    if last_t != None and r[\"t_ms\"] - last_t > 250:\n        chart.gap()\n    last_t = r[\"t_ms\"]\n    chart.add(r[\"t_ms\"] / 1000, r[\"speed_mm_s\"] / 1000)\n    total += r[\"speed_mm_s\"] / 1000\n    n += 1\n\nwhile True:\n    e = events.wait()\n    kind = e[\"type\"]\n    if kind == \"end\":\n        break\n    if kind == \"pause\":\n        paused = True\n    elif kind == \"resume\":\n        paused = False\n        for r in queue:\n            add(r)\n        queue = []\n    if kind == \"select\":\n        chart.select(e[\"index\"])\n    if kind == \"row\":\n        if e[\"speed_mm_s\"] == None:\n            continue\n        if paused:\n            queue.append(e)\n            continue\n        add(e)\n\nui.value(\"Average: \" + str(round(total / n, 2)))\n"
+          }
+        ],
+        "why": {
+          "ru": "Деление на ноль на пустом журнале.",
+          "kk": "Бос журналда нөлге бөлу.",
+          "en": "Division by zero on the empty log."
+        }
+      },
+      "skill": "conditions"
+    },
+    {
+      "id": "empty-why",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему пустой журнал — не «редкий случай, который можно не проверять»?",
+        "kk": "Неге бос журнал — «тексермеуге болатын сирек жағдай» емес?",
+        "en": "Why is an empty log not “a rare case you can skip”?"
+      },
+      "options": [
+        {
+          "ru": "Он возникает при каждом незапущенном заезде и роняет всю панель",
+          "kk": "Ол әр іске қосылмаған жарыста пайда болып, бүкіл панельді құлатады",
+          "en": "It appears on every run that did not start and crashes the whole panel"
+        },
+        {
+          "ru": "Он невозможен",
+          "kk": "Ол мүмкін емес",
+          "en": "It is impossible"
+        },
+        {
+          "ru": "Python сам его обработает",
+          "kk": "Python оны өзі өңдейді",
+          "en": "Python handles it itself"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Крайние случаи проверяют в первую очередь.",
+        "kk": "Шеткі жағдайларды бірінші кезекте тексереді.",
+        "en": "Edge cases are checked first."
+      },
+      "skill": "vibe-coding"
+    },
+    {
+      "id": "avg",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Сумма скоростей 17,2 м/с по 20 строкам. Какова средняя, м/с?",
+        "kk": "20 жол бойынша жылдамдықтар қосындысы 17,2 м/с. Орташасы қандай, м/с?",
+        "en": "The speeds sum to 17.2 m/s over 20 rows. What is the average, m/s?"
+      },
+      "answer": 0.86,
+      "tolerance": 0.005,
+      "unit": {
+        "ru": "м/с",
+        "kk": "м/с",
+        "en": "m/s"
+      },
+      "explanation": {
+        "ru": "17,2 / 20 = 0,86 м/с.",
+        "kk": "17,2 / 20 = 0,86 м/с.",
+        "en": "17.2 / 20 = 0.86 m/s."
+      },
+      "skill": "data"
+    }
+  ]
+}

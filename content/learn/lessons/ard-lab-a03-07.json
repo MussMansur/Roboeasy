@@ -1,0 +1,217 @@
+{
+  "id": "ard-lab-a03-07",
+  "track": "ard-lab-a03",
+  "unit": "ard-lab-a03-experiment",
+  "minutes": 12,
+  "practiceMinutes": 15,
+  "skills": [
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Адрес I²C",
+    "kk": "I²C мекенжайы",
+    "en": "The I²C address"
+  },
+  "goal": {
+    "ru": "Найти правильный адрес термометра на шине I²C и прочитать температуру без ошибок.",
+    "kk": "I²C шинасындағы термометрдің дұрыс мекенжайын табу және температураны қатесіз оқу.",
+    "en": "Find the thermometer’s correct address on the I²C bus and read the temperature without errors."
+  },
+  "summary": {
+    "ru": "На шине I²C каждый прибор отвечает только на свой 7-битный адрес. Чужой адрес — тишина (NACK), endTransmission() возвращает 2. Адрес берут из документации или сканируют шину.",
+    "kk": "I²C шинасында әр аспап тек өзінің 7 биттік мекенжайына жауап береді. Бөгде мекенжай — тыныштық (NACK), endTransmission() 2 қайтарады. Мекенжайды құжаттамадан алады немесе шинаны сканерлейді.",
+    "en": "On the I²C bus each instrument answers only its own 7-bit address. A wrong address gets silence (NACK); endTransmission() returns 2. The address comes from the datasheet or a bus scan."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "addr",
+      "title": {
+        "ru": "Не тот адрес",
+        "kk": "Басқа мекенжай",
+        "en": "The wrong address"
+      },
+      "task": {
+        "ru": "Скетч обращается к 0x40, и каждый ответ — ERR 4. По паспорту термометра (адрес 0x48) исправь адрес и запиши его в десятичном виде.",
+        "kk": "Скетч 0x40-қа жүгінеді, әр жауап — ERR 4. Термометр паспорты бойынша (мекенжай 0x48) мекенжайды түзет және оны ондық түрде жаз.",
+        "en": "The sketch addresses 0x40 and every reply is ERR 4. Using the thermometer passport (address 0x48), fix the address and write it in decimal."
+      },
+      "scene": {
+        "kind": "proto",
+        "i2c": [
+          {
+            "addr": 72,
+            "temp": 23.5
+          }
+        ],
+        "duration": 3
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "#include <Wire.h>\n\nconst int ADDR1 = 0x40;  // thermometer address\n\nvoid setup() {\n  Serial.begin(9600);\n  Wire.begin();\n}\n\nfloat readTemp(int addr) {\n  Wire.beginTransmission(addr);\n  Wire.write(0x00);  // temperature register\n  if (Wire.endTransmission() != 0) return -999;\n  if (Wire.requestFrom(addr, 2) != 2) return -999;\n  int hi = Wire.read();\n  int lo = Wire.read();\n  return (hi * 256 + lo) / 10.0;\n}\n\nvoid show(String name, float t) {\n  Serial.print(name);\n  Serial.print(\" \");\n  if (t < -100) {\n    Serial.println(\"ERR 4\");\n  } else {\n    Serial.println(t, 1);\n  }\n}\n\nvoid loop() {\n  show(\"T1\", readTemp(ADDR1));\n  delay(250);\n}\n"
+      },
+      "answers": [
+        {
+          "key": "addr",
+          "kind": "number",
+          "label": {
+            "ru": "Адрес в десятичном виде",
+            "kk": "Ондық түрдегі мекенжай",
+            "en": "Address in decimal"
+          },
+          "unit": ""
+        }
+      ],
+      "predict": {
+        "label": {
+          "ru": "Сколько раз прибор не ответит (NACK) за 3 с?",
+          "kk": "3 с ішінде аспап неше рет жауап бермейді (NACK)?",
+          "en": "How many times will the instrument not answer (NACK) in 3 s?"
+        },
+        "unit": "",
+        "compare": "nacks"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "nacks",
+          "eq": 0
+        },
+        {
+          "type": "metric",
+          "metric": "dev1Lines",
+          "min": 10
+        },
+        {
+          "type": "answer",
+          "key": "addr",
+          "truth": "addr"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Счётчик NACK растёт на каждом опросе: прибора с адресом 0x40 нет.",
+          "kk": "NACK санағышы әр сұрауда өседі: 0x40 мекенжайлы аспап жоқ.",
+          "en": "The NACK counter grows on each poll: there is no instrument at 0x40."
+        },
+        {
+          "ru": "const int ADDR1 = 0x48;",
+          "kk": "const int ADDR1 = 0x48;",
+          "en": "const int ADDR1 = 0x48;"
+        },
+        {
+          "ru": "0x48 = 4 · 16 + 8 = 72.",
+          "kk": "0x48 = 4 · 16 + 8 = 72.",
+          "en": "0x48 = 4 · 16 + 8 = 72."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "#include <Wire.h>\n\nconst int ADDR1 = 0x48;  // thermometer address\n\nvoid setup() {\n  Serial.begin(9600);\n  Wire.begin();\n}\n\nfloat readTemp(int addr) {\n  Wire.beginTransmission(addr);\n  Wire.write(0x00);  // temperature register\n  if (Wire.endTransmission() != 0) return -999;\n  if (Wire.requestFrom(addr, 2) != 2) return -999;\n  int hi = Wire.read();\n  int lo = Wire.read();\n  return (hi * 256 + lo) / 10.0;\n}\n\nvoid show(String name, float t) {\n  Serial.print(name);\n  Serial.print(\" \");\n  if (t < -100) {\n    Serial.println(\"ERR 4\");\n  } else {\n    Serial.println(t, 1);\n  }\n}\n\nvoid loop() {\n  show(\"T1\", readTemp(ADDR1));\n  delay(250);\n}\n"
+        },
+        "answers": {
+          "0:addr": 72
+        },
+        "history": [
+          {
+            "program": "#include <Wire.h>\n\nconst int ADDR1 = 0x48;  // thermometer address\n\nvoid setup() {\n  Serial.begin(9600);\n  Wire.begin();\n}\n\nfloat readTemp(int addr) {\n  Wire.beginTransmission(addr);\n  Wire.write(0x00);  // temperature register\n  if (Wire.endTransmission() != 0) return -999;\n  if (Wire.requestFrom(addr, 2) != 2) return -999;\n  int hi = Wire.read();\n  int lo = Wire.read();\n  return (hi * 256 + lo) / 10.0;\n}\n\nvoid show(String name, float t) {\n  Serial.print(name);\n  Serial.print(\" \");\n  if (t < -100) {\n    Serial.println(\"ERR 4\");\n  } else {\n    Serial.println(t, 1);\n  }\n}\n\nvoid loop() {\n  show(\"T1\", readTemp(ADDR1));\n  delay(250);\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "#include <Wire.h>\n\nconst int ADDR1 = 0x40;  // thermometer address\n\nvoid setup() {\n  Serial.begin(9600);\n  Wire.begin();\n}\n\nfloat readTemp(int addr) {\n  Wire.beginTransmission(addr);\n  Wire.write(0x00);  // temperature register\n  if (Wire.endTransmission() != 0) return -999;\n  if (Wire.requestFrom(addr, 2) != 2) return -999;\n  int hi = Wire.read();\n  int lo = Wire.read();\n  return (hi * 256 + lo) / 10.0;\n}\n\nvoid show(String name, float t) {\n  Serial.print(name);\n  Serial.print(\" \");\n  if (t < -100) {\n    Serial.println(\"ERR 4\");\n  } else {\n    Serial.println(t, 1);\n  }\n}\n\nvoid loop() {\n  show(\"T1\", readTemp(ADDR1));\n  delay(250);\n}\n"
+        },
+        "answers": {
+          "0:addr": 64
+        },
+        "history": [
+          {
+            "program": "#include <Wire.h>\n\nconst int ADDR1 = 0x40;  // thermometer address\n\nvoid setup() {\n  Serial.begin(9600);\n  Wire.begin();\n}\n\nfloat readTemp(int addr) {\n  Wire.beginTransmission(addr);\n  Wire.write(0x00);  // temperature register\n  if (Wire.endTransmission() != 0) return -999;\n  if (Wire.requestFrom(addr, 2) != 2) return -999;\n  int hi = Wire.read();\n  int lo = Wire.read();\n  return (hi * 256 + lo) / 10.0;\n}\n\nvoid show(String name, float t) {\n  Serial.print(name);\n  Serial.print(\" \");\n  if (t < -100) {\n    Serial.println(\"ERR 4\");\n  } else {\n    Serial.println(t, 1);\n  }\n}\n\nvoid loop() {\n  show(\"T1\", readTemp(ADDR1));\n  delay(250);\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "По адресу 0x40 никого нет.",
+          "kk": "0x40 мекенжайында ешкім жоқ.",
+          "en": "Nobody is at 0x40."
+        }
+      },
+      "skill": "microcontrollers",
+      "wrongs": [
+        {
+          "config": {
+            "program": "#include <Wire.h>\n\nconst int ADDR1 = 0x48;  // thermometer address\n\nvoid setup() {\n  Serial.begin(9600);\n  Wire.begin();\n}\n\nfloat readTemp(int addr) {\n  Wire.beginTransmission(addr);\n  Wire.write(0x00);  // temperature register\n  if (Wire.endTransmission() != 0) return -999;\n  if (Wire.requestFrom(addr, 2) != 2) return -999;\n  int hi = Wire.read();\n  int lo = Wire.read();\n  return (hi * 256 + lo) / 10.0;\n}\n\nvoid show(String name, float t) {\n  Serial.print(name);\n  Serial.print(\" \");\n  if (t < -100) {\n    Serial.println(\"ERR 4\");\n  } else {\n    Serial.println(t, 1);\n  }\n}\n\nvoid loop() {\n  show(\"T1\", readTemp(ADDR1));\n  delay(250);\n}\n"
+          },
+          "answers": {
+            "0:addr": 48
+          },
+          "history": [
+            {
+              "program": "#include <Wire.h>\n\nconst int ADDR1 = 0x48;  // thermometer address\n\nvoid setup() {\n  Serial.begin(9600);\n  Wire.begin();\n}\n\nfloat readTemp(int addr) {\n  Wire.beginTransmission(addr);\n  Wire.write(0x00);  // temperature register\n  if (Wire.endTransmission() != 0) return -999;\n  if (Wire.requestFrom(addr, 2) != 2) return -999;\n  int hi = Wire.read();\n  int lo = Wire.read();\n  return (hi * 256 + lo) / 10.0;\n}\n\nvoid show(String name, float t) {\n  Serial.print(name);\n  Serial.print(\" \");\n  if (t < -100) {\n    Serial.println(\"ERR 4\");\n  } else {\n    Serial.println(t, 1);\n  }\n}\n\nvoid loop() {\n  show(\"T1\", readTemp(ADDR1));\n  delay(250);\n}\n"
+            }
+          ],
+          "why": {
+            "ru": "0x48 в десятичном виде — 72, а не 48.",
+            "kk": "Ондық түрде 0x48 — 48 емес, 72.",
+            "en": "0x48 in decimal is 72, not 48."
+          }
+        }
+      ]
+    },
+    {
+      "id": "addr-count",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Сколько разных адресов даёт 7-битный адрес I²C?",
+        "kk": "7 биттік I²C мекенжайы неше түрлі мекенжай береді?",
+        "en": "How many different addresses does a 7-bit I²C address give?"
+      },
+      "answer": 128,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "2⁷ = 128 (часть зарезервирована, обычно используют 0x08…0x77).",
+        "kk": "2⁷ = 128 (бір бөлігі резервте, әдетте 0x08…0x77 қолданады).",
+        "en": "2⁷ = 128 (some are reserved; usually 0x08…0x77 are used)."
+      },
+      "skill": "microcontrollers"
+    },
+    {
+      "id": "same-addr",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Два одинаковых термометра с адресом 0x48 на одной шине. Что будет?",
+        "kk": "Бір шинада 0x48 мекенжайлы екі бірдей термометр. Не болады?",
+        "en": "Two identical thermometers at 0x48 on one bus. What happens?"
+      },
+      "options": [
+        {
+          "ru": "Они ответят одновременно и испортят данные — второму меняют адрес перемычкой",
+          "kk": "Олар бір уақытта жауап беріп, деректерді бұзады — екіншісінің мекенжайын секіргішпен өзгертеді",
+          "en": "They answer at once and spoil the data — the second one’s address is changed with a jumper"
+        },
+        {
+          "ru": "Ответит тот, что ближе",
+          "kk": "Жақынырағы жауап береді",
+          "en": "The closer one answers"
+        },
+        {
+          "ru": "Ничего страшного",
+          "kk": "Қорқынышты ештеңе жоқ",
+          "en": "Nothing bad"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "У многих датчиков есть выводы A0–A2 для выбора адреса: 0x48, 0x49 и т. д.",
+        "kk": "Көп датчиктерде мекенжай таңдауға арналған A0–A2 шықпалары бар: 0x48, 0x49 және т. б.",
+        "en": "Many sensors have A0–A2 pins to pick the address: 0x48, 0x49 and so on."
+      },
+      "skill": "microcontrollers"
+    }
+  ]
+}

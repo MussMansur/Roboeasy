@@ -1,0 +1,244 @@
+{
+  "id": "esp-lab-e08-11",
+  "track": "esp-lab-e08",
+  "unit": "esp-lab-e08-apply",
+  "minutes": 12,
+  "practiceMinutes": 18,
+  "skills": [
+    "electricity",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Запас энергии",
+    "kk": "Энергия қоры",
+    "en": "The energy reserve"
+  },
+  "goal": {
+    "ru": "Воспроизвести ошибку «расчёт учитывает только сон», найти момент расхождения, изменить один параметр и проверить на новом варианте.",
+    "kk": "«Есептеу тек ұйқыны ескереді» қатесін қайталау, ауытқу сәтін табу, бір параметрді өзгерту және жаңа нұсқада тексеру.",
+    "en": "Reproduce the mistake “the calculation counts only sleep”, find the divergence, change one parameter and check on a new variant."
+  },
+  "summary": {
+    "ru": "Программа маяка показывает «заряда хватит на 430 ч»: она поделила ёмкость на ток сна 1 мА. Маяк спит 97 % времени, поэтому кажется, что сон и есть потребление. Но по заряду 74 % тратит радио. Расхождение видно на графике тока: каждый столбик подключения оценка не замечает. Правильно — ёмкость / средний ток по всем режимам: 100 ч. И даже это — идеальная оценка.",
+    "kk": "Маяк бағдарламасы «заряд 430 сағатқа жетеді» деп көрсетеді: ол сыйымдылықты 1 мА ұйқы тогына бөлді. Маяк уақыттың 97 %-ында ұйықтайды, сондықтан ұйқы — бұл тұтыну сияқты көрінеді. Бірақ заряд бойынша 74 %-ын радио жұмсайды. Алшақтық ток графигінде көрінеді: баға әр қосылу бағанын байқамайды. Дұрысы — сыйымдылық / барлық режимдер бойынша орташа ток: 100 сағ. Тіпті бұл — идеал баға.",
+    "en": "The beacon’s program shows “the charge will last 430 h”: it divided the capacity by the 1 mA sleep current. The beacon sleeps 97 % of the time, so it seems sleep is the consumption. But by charge 74 % goes to the radio. The divergence shows on the current chart: the estimate ignores every connection spike. The right way is capacity / mean current over all modes: 100 h. And even that is an idealised estimate."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "estimate",
+      "mode": "experiment",
+      "title": {
+        "ru": "430 часов на бумаге",
+        "kk": "Қағаздағы 430 сағат",
+        "en": "430 hours on paper"
+      },
+      "task": {
+        "ru": "Оценка программы в 4,3 раза больше настоящей. Найди момент расхождения на графике тока, измени один параметр и проверь на варианте с дополнительным пробуждением.",
+        "kk": "Бағдарлама бағасы шынайыдан 4,3 есе көп. Ток графигінен ауытқу сәтін тап, бір параметрді өзгерт және қосымша оянуы бар нұсқада тексер.",
+        "en": "The program’s estimate is 4.3 times the real one. Find the divergence on the current chart, change one parameter and check on the variant with an extra wake."
+      },
+      "scene": {
+        "kind": "power"
+      },
+      "variants": [
+        {},
+        {
+          "extraWake": "on"
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Учебный профиль",
+          "kk": "Оқу профилі",
+          "en": "Teaching profile"
+        },
+        {
+          "ru": "Дополнительное пробуждение",
+          "kk": "Қосымша ояну",
+          "en": "An extra wake"
+        }
+      ],
+      "controls": [
+        {
+          "key": "calc",
+          "kind": "select",
+          "label": {
+            "ru": "Как программа оценивает время работы",
+            "kk": "Бағдарлама жұмыс уақытын қалай бағалайды",
+            "en": "How the program estimates the run time"
+          },
+          "options": [
+            {
+              "value": "sleepOnly",
+              "label": {
+                "ru": "ёмкость / ток сна",
+                "kk": "сыйымдылық / ұйқы тогы",
+                "en": "capacity / sleep current"
+              }
+            },
+            {
+              "value": "peak",
+              "label": {
+                "ru": "ёмкость / пиковый ток",
+                "kk": "сыйымдылық / шың тогы",
+                "en": "capacity / peak current"
+              }
+            },
+            {
+              "value": "all",
+              "label": {
+                "ru": "ёмкость / средний ток по всем режимам",
+                "kk": "сыйымдылық / барлық режимдер бойынша орташа ток",
+                "en": "capacity / mean current over all modes"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "calc": "sleepOnly"
+      },
+      "predict": {
+        "label": {
+          "ru": "Оценка программы, ч",
+          "kk": "Бағдарлама бағасы, сағ",
+          "en": "The program’s estimate, h"
+        },
+        "unit": "h",
+        "compare": "estLifeH"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "estErrPct",
+          "max": 5
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сравни оценку с идеальной по всем режимам.",
+          "kk": "Бағаны барлық режимдер бойынша идеалмен салыстыр.",
+          "en": "Compare the estimate with the ideal one over all modes."
+        },
+        {
+          "ru": "Пики тока — тоже расход.",
+          "kk": "Ток шыңдары — бұл да шығын.",
+          "en": "Current peaks are consumption too."
+        },
+        {
+          "ru": "Средний ток по всем режимам.",
+          "kk": "Барлық режимдер бойынша орташа ток.",
+          "en": "The mean current over all modes."
+        }
+      ],
+      "reference": {
+        "config": {
+          "calc": "all"
+        },
+        "answers": {},
+        "history": [
+          {
+            "calc": "all"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "calc": "sleepOnly"
+        },
+        "answers": {},
+        "history": [
+          {
+            "calc": "sleepOnly"
+          }
+        ],
+        "why": {
+          "ru": "Учтён только сон.",
+          "kk": "Тек ұйқы ескерілген.",
+          "en": "Only sleep is counted."
+        }
+      },
+      "skill": "electricity",
+      "wrongs": [
+        {
+          "config": {
+            "calc": "peak"
+          },
+          "answers": {},
+          "history": [
+            {
+              "calc": "peak"
+            }
+          ],
+          "why": {
+            "ru": "Учтён только пик.",
+            "kk": "Тек шың ескерілген.",
+            "en": "Only the peak is counted."
+          }
+        }
+      ]
+    },
+    {
+      "id": "wh",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Средний ток 4,3 мА при 3,7 В. Сколько Вт·ч в сутки?",
+        "kk": "3,7 В-та орташа ток 4,3 мА. Тәулігіне неше Вт·сағ?",
+        "en": "A mean current of 4.3 mA at 3.7 V. How many Wh per day?"
+      },
+      "answer": 0.382,
+      "tolerance": 0.003,
+      "unit": {
+        "ru": "Вт·ч",
+        "kk": "Вт·сағ",
+        "en": "Wh"
+      },
+      "explanation": {
+        "ru": "4,3 · 24 = 103,2 мА·ч; · 3,7 В = 382 мВт·ч = 0,382 Вт·ч.",
+        "kk": "4,3 · 24 = 103,2 мА·сағ; · 3,7 В = 382 мВт·сағ = 0,382 Вт·сағ.",
+        "en": "4.3 · 24 = 103.2 mAh; · 3.7 V = 382 mWh = 0.382 Wh."
+      },
+      "skill": "electricity"
+    },
+    {
+      "id": "ideal",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему настоящий маяк проработает меньше 100 ч?",
+        "kk": "Неге нақты маяк 100 сағаттан аз жұмыс істейді?",
+        "en": "Why will a real beacon run for less than 100 h?"
+      },
+      "options": [
+        {
+          "ru": "Саморазряд, холод, старение и отсечка по напряжению съедают часть ёмкости",
+          "kk": "Өздігінен разряд, суық, ескіру және кернеу бойынша ажырату сыйымдылықтың бір бөлігін жейді",
+          "en": "Self-discharge, cold, ageing and the voltage cut-off eat part of the capacity"
+        },
+        {
+          "ru": "Не проработает меньше",
+          "kk": "Аз жұмыс істемейді",
+          "en": "It will not"
+        },
+        {
+          "ru": "Из-за мА·ч",
+          "kk": "мА·сағ-қа байланысты",
+          "en": "Because of mAh"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Оценку сверяют опытом с настоящей батареей.",
+        "kk": "Бағаны нақты батареямен тәжірибе арқылы тексереді.",
+        "en": "The estimate is checked by an experiment with a real battery."
+      },
+      "skill": "electricity"
+    }
+  ]
+}

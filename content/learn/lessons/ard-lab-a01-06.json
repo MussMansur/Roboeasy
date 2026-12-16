@@ -1,0 +1,198 @@
+{
+  "id": "ard-lab-a01-06",
+  "track": "ard-lab-a01",
+  "unit": "ard-lab-a01-experiment",
+  "minutes": 12,
+  "practiceMinutes": 16,
+  "skills": [
+    "electricity",
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Погрешность округления",
+    "kk": "Дөңгелектеу қателігі",
+    "en": "Rounding error"
+  },
+  "goal": {
+    "ru": "Сравнить восстановление по нижней границе ступени и по её середине и добиться максимальной ошибки не больше половины ступени (2,44 мВ).",
+    "kk": "Саты төменгі шекарасы және ортасы бойынша қалпына келтіруді салыстыру және ең үлкен қатені жарты сатыдан (2,44 мВ) аспайтындай ету.",
+    "en": "Compare recovery by the lower edge of a step and by its middle and get the maximum error down to half a step (2.44 mV)."
+  },
+  "summary": {
+    "ru": "Код k означает «напряжение где-то в ступени от k до k + 1». Формула code · 5 / 1024 берёт нижний край — ошибка до целой ступени 4,88 мВ. Середина (code + 0,5) · 5 / 1024 — ошибка до половины ступени.",
+    "kk": "k коды «кернеу k мен k + 1 сатысының бір жерінде» дегенді білдіреді. code · 5 / 1024 формуласы төменгі шетті алады — қате бүтін сатыға дейін 4,88 мВ. Ортасы (code + 0,5) · 5 / 1024 — қате жарты сатыға дейін.",
+    "en": "Code k means “the voltage is somewhere in the step from k to k + 1”. The formula code · 5 / 1024 takes the lower edge — an error up to a whole step of 4.88 mV. The middle (code + 0.5) · 5 / 1024 — an error up to half a step."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "midpoint",
+      "title": {
+        "ru": "Середина ступени",
+        "kk": "Сатының ортасы",
+        "en": "The middle of a step"
+      },
+      "task": {
+        "ru": "Напряжение плавно растёт от 0,5 до 4,5 В, скетч печатает 4 знака. Измени формулу так, чтобы максимальная ошибка стала ≤ 2,5 мВ.",
+        "kk": "Кернеу 0,5-тен 4,5 В-қа дейін бірқалыпты өседі, скетч 4 таңба басады. Ең үлкен қате ≤ 2,5 мВ болатындай формуланы өзгерт.",
+        "en": "The voltage rises smoothly from 0.5 to 4.5 V, the sketch prints 4 digits. Change the formula so the maximum error is ≤ 2.5 mV."
+      },
+      "scene": {
+        "kind": "adc",
+        "ramp": [
+          0.5,
+          4.5
+        ],
+        "duration": 5
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int code = analogRead(A0);\n  float v = code * 5.0 / 1024.0;\n  Serial.println(v, 4);\n  delay(100);\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Какая наибольшая ошибка у формулы по нижнему краю, В?",
+          "kk": "Төменгі шет формуласының ең үлкен қатесі қандай, В?",
+          "en": "What is the largest error of the lower-edge formula, V?"
+        },
+        "unit": "V",
+        "compare": "maxErr"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "maxErr",
+          "max": 0.0025,
+          "fail": {
+            "ru": "Ошибка больше половины ступени.",
+            "kk": "Қате жарты сатыдан көп.",
+            "en": "The error is more than half a step."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Все ошибки одного знака: показания всегда ниже настоящего напряжения.",
+          "kk": "Барлық қателер бір таңбалы: көрсеткіштер әрқашан нағыз кернеуден төмен.",
+          "en": "All errors have one sign: readings are always below the true voltage."
+        },
+        {
+          "ru": "Сдвинь результат на половину ступени вверх.",
+          "kk": "Нәтижені жарты сатыға жоғары жылжыт.",
+          "en": "Shift the result up by half a step."
+        },
+        {
+          "ru": "float v = (code + 0.5) * 5.0 / 1024.0;",
+          "kk": "float v = (code + 0.5) * 5.0 / 1024.0;",
+          "en": "float v = (code + 0.5) * 5.0 / 1024.0;"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int code = analogRead(A0);\n  float v = (code + 0.5) * 5.0 / 1024.0;\n  Serial.println(v, 4);\n  delay(100);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int code = analogRead(A0);\n  float v = (code + 0.5) * 5.0 / 1024.0;\n  Serial.println(v, 4);\n  delay(100);\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int code = analogRead(A0);\n  float v = code * 5.0 / 1024.0;\n  Serial.println(v, 4);\n  delay(100);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int code = analogRead(A0);\n  float v = code * 5.0 / 1024.0;\n  Serial.println(v, 4);\n  delay(100);\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Нижний край ступени: ошибка до 4,7 мВ.",
+          "kk": "Сатының төменгі шеті: қате 4,7 мВ-қа дейін.",
+          "en": "The lower edge of the step: an error up to 4.7 mV."
+        }
+      },
+      "skill": "electricity",
+      "wrongs": [
+        {
+          "config": {
+            "program": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int code = analogRead(A0);\n  float v = (code + 1) * 5.0 / 1024.0;\n  Serial.println(v, 4);\n  delay(100);\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int code = analogRead(A0);\n  float v = (code + 1) * 5.0 / 1024.0;\n  Serial.println(v, 4);\n  delay(100);\n}\n"
+            }
+          ],
+          "why": {
+            "ru": "+1 сдвигает на целую ступень — теперь все показания выше.",
+            "kk": "+1 бүтін сатыға жылжытады — енді барлық көрсеткіш жоғары.",
+            "en": "+1 shifts by a whole step — now every reading is high."
+          }
+        }
+      ]
+    },
+    {
+      "id": "half",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Чему равна половина ступени Uno при опоре 5 В, мВ?",
+        "kk": "5 В тірекпен Uno сатысының жартысы неге тең, мВ?",
+        "en": "What is half of an Uno step with a 5 V reference, mV?"
+      },
+      "answer": 2.44,
+      "tolerance": 0.01,
+      "unit": {
+        "ru": "мВ",
+        "kk": "мВ",
+        "en": "mV"
+      },
+      "explanation": {
+        "ru": "4,88 / 2 = 2,44 мВ. Лучше точность одного отсчёта не сделать — нужно больше отсчётов или другой АЦП.",
+        "kk": "4,88 / 2 = 2,44 мВ. Бір есептің дәлдігін бұдан жақсарту мүмкін емес — көбірек есеп немесе басқа АЦТ керек.",
+        "en": "4.88 / 2 = 2.44 mV. One reading cannot do better — more readings or another ADC are needed."
+      },
+      "skill": "electricity"
+    },
+    {
+      "id": "digits",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Скетч печатает напряжение с 6 знаками: 2,500977. Сколько знаков здесь честные?",
+        "kk": "Скетч кернеуді 6 таңбамен басады: 2,500977. Мұнда неше таңба адал?",
+        "en": "A sketch prints the voltage with 6 digits: 2.500977. How many digits are honest?"
+      },
+      "options": [
+        {
+          "ru": "До тысячных: ступень около 5 мВ",
+          "kk": "Мыңдықтарға дейін: саты шамамен 5 мВ",
+          "en": "To thousandths: the step is about 5 mV"
+        },
+        {
+          "ru": "Все шесть",
+          "kk": "Алтауы да",
+          "en": "All six"
+        },
+        {
+          "ru": "Только целые",
+          "kk": "Тек бүтіндер",
+          "en": "Only the integers"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Знаки меньше ступени — арифметика, а не измерение. Печатают 3 знака и пишут погрешность.",
+        "kk": "Сатыдан кіші таңбалар — өлшеу емес, арифметика. 3 таңба басып, қателікті жазады.",
+        "en": "Digits below the step are arithmetic, not measurement. Print 3 digits and state the error."
+      },
+      "skill": "data"
+    }
+  ]
+}

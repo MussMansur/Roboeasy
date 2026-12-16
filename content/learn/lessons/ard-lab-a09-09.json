@@ -1,0 +1,220 @@
+{
+  "id": "ard-lab-a09-09",
+  "track": "ard-lab-a09",
+  "unit": "ard-lab-a09-apply",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "data",
+    "calibration"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Боковое скольжение",
+    "kk": "Бүйірлік сырғу",
+    "en": "Side slip"
+  },
+  "goal": {
+    "ru": "Взять курс от гироскопа, когда колёса проскальзывают на повороте.",
+    "kk": "Бұрылыста дөңгелектер сырғығанда бағытты гироскоптан алу.",
+    "en": "Take the heading from a gyro when the wheels slip on a turn."
+  },
+  "summary": {
+    "ru": "На скользком полу при развороте колёса крутятся, а корпус поворачивается меньше. Энкодеры считают обороты колёс, а не движение робота, — оценка курса думает, что поворот полный. Гироскоп измеряет поворот самого корпуса. У него свой недостаток — медленный дрейф (здесь 0,2 °/с), поэтому за короткий маршрут он точнее, а за час ушёл бы на 12°.",
+    "kk": "Тайғақ еденде бұрылғанда дөңгелектер айналады, ал корпус азырақ бұрылады. Энкодерлер робот қозғалысын емес, дөңгелек айналымдарын санайды — бағыт бағасы бұрылыс толық деп ойлайды. Гироскоп корпустың өз бұрылысын өлшейді. Оның өз кемшілігі бар — баяу дрейф (мұнда 0,2 °/с), сондықтан қысқа маршрутта ол дәлірек, ал бір сағатта 12°-қа кетер еді.",
+    "en": "On a slippery floor during a turn the wheels spin while the body turns less. Encoders count wheel turns, not the robot’s motion — the heading estimate thinks the turn was full. A gyro measures the turn of the body itself. It has its own weakness — a slow drift (0.2 °/s here), so over a short route it is more precise, but in an hour it would drift by 12°."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "slip",
+      "title": {
+        "ru": "Скользкий угол",
+        "kk": "Тайғақ бұрыш",
+        "en": "A slippery corner"
+      },
+      "task": {
+        "ru": "На первом развороте квадрата колёса проскальзывают. Выбери, откуда брать курс.",
+        "kk": "Шаршының бірінші бұрылысында дөңгелектер сырғиды. Бағытты қайдан алу керектігін таңда.",
+        "en": "On the square’s first turn the wheels slip. Choose where to take the heading from."
+      },
+      "scene": {
+        "kind": "odom",
+        "route": "square",
+        "slip": [
+          3,
+          3.5,
+          0.6
+        ]
+      },
+      "controls": [
+        {
+          "key": "gyro",
+          "kind": "select",
+          "label": {
+            "ru": "Курс",
+            "kk": "Бағыт",
+            "en": "Heading"
+          },
+          "options": [
+            {
+              "value": "off",
+              "label": {
+                "ru": "по энкодерам",
+                "kk": "энкодерлер бойынша",
+                "en": "from encoders"
+              }
+            },
+            {
+              "value": "on",
+              "label": {
+                "ru": "по гироскопу",
+                "kk": "гироскоп бойынша",
+                "en": "from the gyro"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "gyro": "off"
+      },
+      "predict": {
+        "label": {
+          "ru": "На сколько градусов ошибётся оценка курса?",
+          "kk": "Бағыт бағасы неше градусқа қателеседі?",
+          "en": "By how many degrees will the heading estimate be off?"
+        },
+        "unit": "deg",
+        "compare": "headErr"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "headErr",
+          "max": 5,
+          "fail": {
+            "ru": "Оценка курса ошибается больше чем на 5°.",
+            "kk": "Бағыт бағасы 5°-тан артық қателеседі.",
+            "en": "The heading estimate is off by more than 5°."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "endErr",
+          "max": 30,
+          "fail": {
+            "ru": "Оценка положения разошлась с настоящим больше чем на 30 мм.",
+            "kk": "Орын бағасы шын орыннан 30 мм-ден артық алшақтады.",
+            "en": "The position estimate is off by more than 30 mm."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Энкодеры не знают о проскальзывании.",
+          "kk": "Энкодерлер сырғу туралы білмейді.",
+          "en": "Encoders do not know about slipping."
+        },
+        {
+          "ru": "Нужен датчик поворота корпуса.",
+          "kk": "Корпус бұрылысының датчигі керек.",
+          "en": "A sensor of the body’s turn is needed."
+        },
+        {
+          "ru": "Гироскоп.",
+          "kk": "Гироскоп.",
+          "en": "The gyro."
+        }
+      ],
+      "reference": {
+        "config": {
+          "gyro": "on"
+        },
+        "answers": {},
+        "history": [
+          {
+            "gyro": "on"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "gyro": "off"
+        },
+        "answers": {},
+        "history": [
+          {
+            "gyro": "off"
+          }
+        ],
+        "why": {
+          "ru": "Энкодеры обмануты проскальзыванием.",
+          "kk": "Энкодерлерді сырғу алдады.",
+          "en": "The encoders are fooled by the slip."
+        }
+      },
+      "skill": "data"
+    },
+    {
+      "id": "drift",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Дрейф гироскопа 0,2 °/с. На сколько градусов он уйдёт за 30 с?",
+        "kk": "Гироскоп дрейфі 0,2 °/с. 30 с-та ол неше градусқа кетеді?",
+        "en": "The gyro drifts 0.2 °/s. By how many degrees will it go off in 30 s?"
+      },
+      "answer": 6,
+      "tolerance": 0.05,
+      "unit": {
+        "ru": "°",
+        "kk": "°",
+        "en": "°"
+      },
+      "explanation": {
+        "ru": "0,2 · 30 = 6°.",
+        "kk": "0,2 · 30 = 6°.",
+        "en": "0.2 · 30 = 6°."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "combine",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Как совместить энкодеры и гироскоп?",
+        "kk": "Энкодерлер мен гироскопты қалай біріктіруге болады?",
+        "en": "How to combine encoders and the gyro?"
+      },
+      "options": [
+        {
+          "ru": "Путь — по энкодерам, курс — по гироскопу",
+          "kk": "Жол — энкодерлер бойынша, бағыт — гироскоп бойынша",
+          "en": "Path from the encoders, heading from the gyro"
+        },
+        {
+          "ru": "Всё по гироскопу",
+          "kk": "Бәрі гироскоп бойынша",
+          "en": "Everything from the gyro"
+        },
+        {
+          "ru": "Всё по энкодерам",
+          "kk": "Бәрі энкодерлер бойынша",
+          "en": "Everything from the encoders"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Каждый датчик — для того, что он измеряет лучше.",
+        "kk": "Әр датчик — өзі жақсырақ өлшейтін нәрсе үшін.",
+        "en": "Each sensor for what it measures better."
+      },
+      "skill": "data"
+    }
+  ]
+}

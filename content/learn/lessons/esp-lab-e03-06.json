@@ -1,0 +1,248 @@
+{
+  "id": "esp-lab-e03-06",
+  "track": "esp-lab-e03",
+  "unit": "esp-lab-e03-experiment",
+  "minutes": 12,
+  "practiceMinutes": 16,
+  "skills": [
+    "networks",
+    "conditions"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Проверка типов",
+    "kk": "Түрлерді тексеру",
+    "en": "Type checking"
+  },
+  "goal": {
+    "ru": "Отклонять {\"value\":\"abc\"} и {\"value\":\"35\"} с ответом 400 type, сохраняя прежнюю уставку.",
+    "kk": "{\"value\":\"abc\"} және {\"value\":\"35\"}-ті 400 type жауабымен қабылдамау, бұрынғы баптауды сақтау.",
+    "en": "Reject {\"value\":\"abc\"} and {\"value\":\"35\"} with 400 type while keeping the previous setpoint."
+  },
+  "summary": {
+    "ru": "В JSON 35 и \"35\" — разные типы: число и строка. Если без проверки превращать строку в число, \"abc\" станет 0 и выключит нагрев. Проверь тип до изменения состояния.",
+    "kk": "JSON-да 35 және \"35\" — әр түрлі түрлер: сан және жол. Тексерусіз жолды санға айналдырсаң, \"abc\" 0-ге айналып, қыздыруды өшіреді. Түрді күйді өзгерткенге дейін тексер.",
+    "en": "In JSON 35 and \"35\" are different types: a number and a string. Turning a string into a number without a check makes \"abc\" a 0 and switches heating off. Check the type before changing state."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "types",
+      "mode": "experiment",
+      "title": {
+        "ru": "Строка вместо числа",
+        "kk": "Санның орнына жол",
+        "en": "A string instead of a number"
+      },
+      "task": {
+        "ru": "Панель передаёт 35, затем строку \"abc\". Уставка становится 0. Добавь проверку типа и убедись на втором наборе.",
+        "kk": "Панель 35-ті, сосын \"abc\" жолын жібереді. Баптау 0 болады. Түр тексерісін қос және екінші жиында көз жеткіз.",
+        "en": "The dashboard sends 35, then the string \"abc\". The setpoint becomes 0. Add a type check and confirm on the second set."
+      },
+      "scene": {
+        "kind": "http",
+        "fields": [
+          "set",
+          "error"
+        ],
+        "duration": 5
+      },
+      "variants": [
+        {
+          "requests": [
+            {
+              "t": 1,
+              "m": "PUT",
+              "p": "/api/set",
+              "b": "{\"value\":35}"
+            },
+            {
+              "t": 2,
+              "m": "PUT",
+              "p": "/api/set",
+              "b": "{\"value\":\"abc\"}"
+            },
+            {
+              "t": 3,
+              "m": "GET",
+              "p": "/api/state"
+            }
+          ]
+        },
+        {
+          "requests": [
+            {
+              "t": 1,
+              "m": "PUT",
+              "p": "/api/set",
+              "b": "{\"value\":40}"
+            },
+            {
+              "t": 1.8,
+              "m": "PUT",
+              "p": "/api/set",
+              "b": "{\"value\":\"35\"}"
+            },
+            {
+              "t": 2.6,
+              "m": "PUT",
+              "p": "/api/set",
+              "b": "{\"value\":true}"
+            },
+            {
+              "t": 3.5,
+              "m": "GET",
+              "p": "/api/state"
+            }
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Набор 1",
+          "kk": "1-жиын",
+          "en": "Set 1"
+        },
+        {
+          "ru": "Набор 2",
+          "kk": "2-жиын",
+          "en": "Set 2"
+        }
+      ],
+      "program": {
+        "lang": "arduino",
+        "start": "const int LAMP = 2;      // dashboard lamp\nconst int MAX_SET = 60;   // allowed setpoint 0…60\n\nint setpoint = 20;\nint lamp = 0;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  String s = \"{\\\"set\\\":\" + String(setpoint);\n  s += \",\\\"temp\\\":\" + String(temp, 1);\n  s += \",\\\"t\\\":\" + String(tempMs);\n  s += \",\\\"lamp\\\":\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  String b = Server.body();\n  if (p == \"/api/state\") {\n    if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    Server.reply(200, state());\n  } else if (p == \"/api/set\") {\n    if (m != \"PUT\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    if (Json.has(b, \"value\") == 0) { Server.reply(400, \"{\\\"error\\\":\\\"field\\\"}\"); return; }\n    int v = Json.num(b, \"value\");\n    if (v < 0 || v > MAX_SET) { Server.reply(422, \"{\\\"error\\\":\\\"range\\\"}\"); return; }\n    setpoint = v;\n    Server.reply(200, \"{\\\"set\\\":\" + String(setpoint) + \"}\");\n  } else {\n    Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n}\n\nvoid loop() {\n  if (Sensor.ready()) {\n    temp = Sensor.value();\n    tempMs = Sensor.time();\n  }\n  if (Server.available()) {\n    handle();\n  }\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Какую уставку покажет панель после \"abc\"?",
+          "kk": "\"abc\"-тен кейін панель қандай баптау көрсетеді?",
+          "en": "What setpoint will the dashboard show after \"abc\"?"
+        },
+        "unit": "",
+        "compare": "shownSet"
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "shownSet",
+          "truth": "set",
+          "fail": {
+            "ru": "Уставка изменилась из-за неверного типа.",
+            "kk": "Қате түрден баптау өзгерді.",
+            "en": "The setpoint changed because of a wrong type."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "replyMatch",
+          "eq": true,
+          "fail": {
+            "ru": "Ответы расходятся с договором.",
+            "kk": "Жауаптар келісімнен ауытқиды.",
+            "en": "The replies diverge from the contract."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Json.num(\"abc\") даёт 0 — и это 0 записывается.",
+          "kk": "Json.num(\"abc\") 0 береді — және бұл 0 жазылады.",
+          "en": "Json.num(\"abc\") gives 0 — and that 0 is stored."
+        },
+        {
+          "ru": "Перед Json.num проверь Json.isNumber.",
+          "kk": "Json.num алдында Json.isNumber тексер.",
+          "en": "Before Json.num check Json.isNumber."
+        },
+        {
+          "ru": "if (Json.isNumber(b, \"value\") == 0) { Server.reply(400, \"{\\\"error\\\":\\\"type\\\"}\"); return; }",
+          "kk": "if (Json.isNumber(b, \"value\") == 0) { Server.reply(400, \"{\\\"error\\\":\\\"type\\\"}\"); return; }",
+          "en": "if (Json.isNumber(b, \"value\") == 0) { Server.reply(400, \"{\\\"error\\\":\\\"type\\\"}\"); return; }"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int LAMP = 2;      // dashboard lamp\nconst int MAX_SET = 60;   // allowed setpoint 0…60\n\nint setpoint = 20;\nint lamp = 0;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  String s = \"{\\\"set\\\":\" + String(setpoint);\n  s += \",\\\"temp\\\":\" + String(temp, 1);\n  s += \",\\\"t\\\":\" + String(tempMs);\n  s += \",\\\"lamp\\\":\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  String b = Server.body();\n  if (p == \"/api/state\") {\n    if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    Server.reply(200, state());\n  } else if (p == \"/api/set\") {\n    if (m != \"PUT\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    if (Json.has(b, \"value\") == 0) { Server.reply(400, \"{\\\"error\\\":\\\"field\\\"}\"); return; }\n    if (Json.isNumber(b, \"value\") == 0) { Server.reply(400, \"{\\\"error\\\":\\\"type\\\"}\"); return; }\n    int v = Json.num(b, \"value\");\n    if (v < 0 || v > MAX_SET) { Server.reply(422, \"{\\\"error\\\":\\\"range\\\"}\"); return; }\n    setpoint = v;\n    Server.reply(200, \"{\\\"set\\\":\" + String(setpoint) + \"}\");\n  } else {\n    Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n}\n\nvoid loop() {\n  if (Sensor.ready()) {\n    temp = Sensor.value();\n    tempMs = Sensor.time();\n  }\n  if (Server.available()) {\n    handle();\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int LAMP = 2;      // dashboard lamp\nconst int MAX_SET = 60;   // allowed setpoint 0…60\n\nint setpoint = 20;\nint lamp = 0;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  String s = \"{\\\"set\\\":\" + String(setpoint);\n  s += \",\\\"temp\\\":\" + String(temp, 1);\n  s += \",\\\"t\\\":\" + String(tempMs);\n  s += \",\\\"lamp\\\":\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  String b = Server.body();\n  if (p == \"/api/state\") {\n    if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    Server.reply(200, state());\n  } else if (p == \"/api/set\") {\n    if (m != \"PUT\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    if (Json.has(b, \"value\") == 0) { Server.reply(400, \"{\\\"error\\\":\\\"field\\\"}\"); return; }\n    if (Json.isNumber(b, \"value\") == 0) { Server.reply(400, \"{\\\"error\\\":\\\"type\\\"}\"); return; }\n    int v = Json.num(b, \"value\");\n    if (v < 0 || v > MAX_SET) { Server.reply(422, \"{\\\"error\\\":\\\"range\\\"}\"); return; }\n    setpoint = v;\n    Server.reply(200, \"{\\\"set\\\":\" + String(setpoint) + \"}\");\n  } else {\n    Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n}\n\nvoid loop() {\n  if (Sensor.ready()) {\n    temp = Sensor.value();\n    tempMs = Sensor.time();\n  }\n  if (Server.available()) {\n    handle();\n  }\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int LAMP = 2;      // dashboard lamp\nconst int MAX_SET = 60;   // allowed setpoint 0…60\n\nint setpoint = 20;\nint lamp = 0;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  String s = \"{\\\"set\\\":\" + String(setpoint);\n  s += \",\\\"temp\\\":\" + String(temp, 1);\n  s += \",\\\"t\\\":\" + String(tempMs);\n  s += \",\\\"lamp\\\":\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  String b = Server.body();\n  if (p == \"/api/state\") {\n    if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    Server.reply(200, state());\n  } else if (p == \"/api/set\") {\n    if (m != \"PUT\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    if (Json.has(b, \"value\") == 0) { Server.reply(400, \"{\\\"error\\\":\\\"field\\\"}\"); return; }\n    int v = Json.num(b, \"value\");\n    if (v < 0 || v > MAX_SET) { Server.reply(422, \"{\\\"error\\\":\\\"range\\\"}\"); return; }\n    setpoint = v;\n    Server.reply(200, \"{\\\"set\\\":\" + String(setpoint) + \"}\");\n  } else {\n    Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n}\n\nvoid loop() {\n  if (Sensor.ready()) {\n    temp = Sensor.value();\n    tempMs = Sensor.time();\n  }\n  if (Server.available()) {\n    handle();\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int LAMP = 2;      // dashboard lamp\nconst int MAX_SET = 60;   // allowed setpoint 0…60\n\nint setpoint = 20;\nint lamp = 0;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  String s = \"{\\\"set\\\":\" + String(setpoint);\n  s += \",\\\"temp\\\":\" + String(temp, 1);\n  s += \",\\\"t\\\":\" + String(tempMs);\n  s += \",\\\"lamp\\\":\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  String b = Server.body();\n  if (p == \"/api/state\") {\n    if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    Server.reply(200, state());\n  } else if (p == \"/api/set\") {\n    if (m != \"PUT\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    if (Json.has(b, \"value\") == 0) { Server.reply(400, \"{\\\"error\\\":\\\"field\\\"}\"); return; }\n    int v = Json.num(b, \"value\");\n    if (v < 0 || v > MAX_SET) { Server.reply(422, \"{\\\"error\\\":\\\"range\\\"}\"); return; }\n    setpoint = v;\n    Server.reply(200, \"{\\\"set\\\":\" + String(setpoint) + \"}\");\n  } else {\n    Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n}\n\nvoid loop() {\n  if (Sensor.ready()) {\n    temp = Sensor.value();\n    tempMs = Sensor.time();\n  }\n  if (Server.available()) {\n    handle();\n  }\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Строка превращена в число 0.",
+          "kk": "Жол 0 санына айналдырылды.",
+          "en": "The string was turned into the number 0."
+        }
+      },
+      "skill": "conditions"
+    },
+    {
+      "id": "string-35",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Панель шлёт {\"value\":\"35\"}. Почему не принять как 35?",
+        "kk": "Панель {\"value\":\"35\"} жібереді. Неге 35 деп қабылдамасқа?",
+        "en": "The dashboard sends {\"value\":\"35\"}. Why not accept it as 35?"
+      },
+      "options": [
+        {
+          "ru": "Договор требует число; угадывание скрывает ошибку в панели",
+          "kk": "Келісім сан талап етеді; болжау панельдегі қатені жасырады",
+          "en": "The contract requires a number; guessing hides a bug in the dashboard"
+        },
+        {
+          "ru": "Потому что 35 слишком много",
+          "kk": "Себебі 35 тым көп",
+          "en": "Because 35 is too much"
+        },
+        {
+          "ru": "Строки в JSON запрещены",
+          "kk": "JSON-да жолдарға тыйым салынған",
+          "en": "Strings are forbidden in JSON"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Ответ 400 type сразу покажет разработчику панели, что он отправляет не то.",
+        "kk": "400 type жауабы панель әзірлеушісіне не жіберіп жатқанын бірден көрсетеді.",
+        "en": "A 400 type reply immediately tells the dashboard developer they send the wrong thing."
+      },
+      "skill": "networks"
+    },
+    {
+      "id": "type-code",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Какой статус вернёт сервер на {\"value\":\"abc\"}?",
+        "kk": "{\"value\":\"abc\"} сұрауына сервер қандай мәртебе қайтарады?",
+        "en": "What status does the server return for {\"value\":\"abc\"}?"
+      },
+      "answer": 400,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "400 Bad Request с {\"error\":\"type\"}; уставка не меняется.",
+        "kk": "{\"error\":\"type\"} бар 400 Bad Request; баптау өзгермейді.",
+        "en": "400 Bad Request with {\"error\":\"type\"}; the setpoint does not change."
+      },
+      "skill": "networks"
+    }
+  ]
+}

@@ -1,0 +1,198 @@
+{
+  "id": "ard-lab-a02-04",
+  "track": "ard-lab-a02",
+  "unit": "ard-lab-a02-explore",
+  "minutes": 13,
+  "practiceMinutes": 17,
+  "skills": [
+    "microcontrollers",
+    "variables"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Переполнение millis()",
+    "kk": "millis() толып кетуі",
+    "en": "millis() overflow"
+  },
+  "goal": {
+    "ru": "Объяснить, что происходит с millis() через 49,7 суток, и написать сравнение интервала, которое верно и до, и после переполнения.",
+    "kk": "49,7 тәуліктен кейін millis()-пен не болатынын түсіндіру және толуға дейін де, кейін де дұрыс аралық салыстыруын жазу.",
+    "en": "Explain what happens to millis() after 49.7 days and write an interval comparison that is right both before and after overflow."
+  },
+  "summary": {
+    "ru": "unsigned long считает до 4294967295 и начинает с нуля. Разность «millis() − last» в беззнаковой арифметике всё равно равна прошедшему времени: 24 − 4294967280 = 40 мс. А «millis() >= last + 500» ломается, потому что переполняется сумма.",
+    "kk": "unsigned long 4294967295-ке дейін санайды және нөлден басталады. Таңбасыз арифметикадағы «millis() − last» айырмасы бәрібір өткен уақытқа тең: 24 − 4294967280 = 40 мс. Ал «millis() >= last + 500» бұзылады, себебі қосынды толып кетеді.",
+    "en": "unsigned long counts up to 4294967295 and starts from zero. The difference “millis() − last” in unsigned arithmetic still equals the elapsed time: 24 − 4294967280 = 40 ms. But “millis() >= last + 500” breaks because the sum overflows."
+  },
+  "steps": [
+    {
+      "id": "wrap",
+      "type": "theory",
+      "title": {
+        "ru": "Контрольный опыт: 4294967280 → 24",
+        "kk": "Бақылау тәжірибесі: 4294967280 → 24",
+        "en": "Control experiment: 4294967280 → 24"
+      },
+      "body": {
+        "ru": "Счётчик `millis()` — 32-битный: после **4294967295 мс** (≈ 49,7 суток) он снова 0. В опыте плата стартует, когда до переполнения осталось 2,3 с.\n\nПусть `last = 4294967280`, а теперь `millis() = 24`. Беззнаковая разность: `24 − 4294967280 = 40` (по модулю 2³²). Прошло **40 мс** — верно.\n\nСумма `last + 500 = 4294967780` не помещается и превращается в **484**. Условие `millis() >= last + 500` вдруг истинно сразу — светодиод начинает переключаться на каждом проходе.",
+        "kk": "`millis()` санауышы — 32 биттік: **4294967295 мс**-тан (≈ 49,7 тәулік) кейін қайтадан 0. Тәжірибеде плата толуға 2,3 с қалғанда іске қосылады.\n\n`last = 4294967280`, ал қазір `millis() = 24` болсын. Таңбасыз айырма: `24 − 4294967280 = 40` (2³² модулі бойынша). **40 мс** өтті — дұрыс.\n\n`last + 500 = 4294967780` қосындысы сыймайды және **484**-ке айналады. `millis() >= last + 500` шарты бірден ақиқат болады — жарықдиод әр өтуде ауыса бастайды.",
+        "en": "The `millis()` counter is 32-bit: after **4294967295 ms** (≈ 49.7 days) it is 0 again. In the experiment the board starts 2.3 s before the overflow.\n\nLet `last = 4294967280` and now `millis() = 24`. The unsigned difference: `24 − 4294967280 = 40` (modulo 2³²). **40 ms** have passed — correct.\n\nThe sum `last + 500 = 4294967780` does not fit and becomes **484**. The condition `millis() >= last + 500` is suddenly true at once — the LED starts switching on every pass."
+      }
+    },
+    {
+      "id": "wrap40",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "last = 4294967280, millis() = 24. Чему равно millis() − last в unsigned long, мс?",
+        "kk": "last = 4294967280, millis() = 24. unsigned long-тағы millis() − last неге тең, мс?",
+        "en": "last = 4294967280, millis() = 24. What is millis() − last in unsigned long, ms?"
+      },
+      "answer": 40,
+      "tolerance": 0,
+      "unit": {
+        "ru": "мс",
+        "kk": "мс",
+        "en": "ms"
+      },
+      "explanation": {
+        "ru": "4294967296 − 4294967280 + 24 = 40. Беззнаковое вычитание «перешагивает» через ноль правильно.",
+        "kk": "4294967296 − 4294967280 + 24 = 40. Таңбасыз азайту нөл арқылы дұрыс «аттап өтеді».",
+        "en": "4294967296 − 4294967280 + 24 = 40. Unsigned subtraction steps over zero correctly."
+      },
+      "skill": "variables"
+    },
+    {
+      "type": "lab",
+      "id": "overflow",
+      "mode": "experiment",
+      "title": {
+        "ru": "Мигание через переполнение",
+        "kk": "Толу арқылы жыпылықтау",
+        "en": "Blinking across the overflow"
+      },
+      "task": {
+        "ru": "Светодиод должен переключаться каждые 500 мс и в обычный день, и в момент переполнения. Найди строку, которая ломается, и перепиши условие.",
+        "kk": "Жарықдиод әдеттегі күні де, толу сәтінде де әр 500 мс сайын ауысуы керек. Бұзылатын жолды тауып, шартты қайта жаз.",
+        "en": "The LED must switch every 500 ms both on a normal day and at the moment of overflow. Find the line that breaks and rewrite the condition."
+      },
+      "scene": {
+        "kind": "conveyor",
+        "duration": 5
+      },
+      "variants": [
+        {
+          "startMs": 4294965000
+        },
+        {
+          "startMs": 1000
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Старт у переполнения",
+          "kk": "Толу маңында бастау",
+          "en": "Start near overflow"
+        },
+        {
+          "ru": "Обычный старт",
+          "kk": "Әдеттегі бастау",
+          "en": "Normal start"
+        }
+      ],
+      "program": {
+        "lang": "arduino",
+        "start": "const int LED = 13;\nunsigned long last = 0;\nbool led = false;\n\nvoid setup() {\n  pinMode(LED, OUTPUT);\n}\n\nvoid loop() {\n  if (millis() >= last + 500) {\n    last = millis();\n    led = !led;\n    digitalWrite(LED, led);\n  }\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Самый короткий промежуток между переключениями у переполнения, мс",
+          "kk": "Толу маңындағы ауысулар арасындағы ең қысқа аралық, мс",
+          "en": "The shortest gap between switches near overflow, ms"
+        },
+        "unit": "ms",
+        "compare": "ledMinMs"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "ledMinMs",
+          "min": 495,
+          "fail": {
+            "ru": "Есть слишком частые переключения — условие ломается у переполнения.",
+            "kk": "Тым жиі ауысулар бар — шарт толу маңында бұзылады.",
+            "en": "Some switches are far too frequent — the condition breaks at the overflow."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "ledMaxMs",
+          "max": 505
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Открой вкладку «Старт у переполнения»: что делает светодиод около 2,3 с?",
+          "kk": "«Толу маңында бастау» қойындысын аш: жарықдиод 2,3 с маңында не істейді?",
+          "en": "Open “Start near overflow”: what does the LED do around 2.3 s?"
+        },
+        {
+          "ru": "last + 500 переполняется и становится маленьким числом.",
+          "kk": "last + 500 толып кетіп, кіші санға айналады.",
+          "en": "last + 500 overflows and becomes a small number."
+        },
+        {
+          "ru": "Сравнивай разность: if (millis() - last >= 500)",
+          "kk": "Айырманы салыстыр: if (millis() - last >= 500)",
+          "en": "Compare the difference: if (millis() - last >= 500)"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int LED = 13;\nunsigned long last = 0;\nbool led = false;\n\nvoid setup() {\n  pinMode(LED, OUTPUT);\n}\n\nvoid loop() {\n  if (millis() - last >= 500) {\n    last = millis();\n    led = !led;\n    digitalWrite(LED, led);\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int LED = 13;\nunsigned long last = 0;\nbool led = false;\n\nvoid setup() {\n  pinMode(LED, OUTPUT);\n}\n\nvoid loop() {\n  if (millis() - last >= 500) {\n    last = millis();\n    led = !led;\n    digitalWrite(LED, led);\n  }\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int LED = 13;\nunsigned long last = 0;\nbool led = false;\n\nvoid setup() {\n  pinMode(LED, OUTPUT);\n}\n\nvoid loop() {\n  if (millis() >= last + 500) {\n    last = millis();\n    led = !led;\n    digitalWrite(LED, led);\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int LED = 13;\nunsigned long last = 0;\nbool led = false;\n\nvoid setup() {\n  pinMode(LED, OUTPUT);\n}\n\nvoid loop() {\n  if (millis() >= last + 500) {\n    last = millis();\n    led = !led;\n    digitalWrite(LED, led);\n  }\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Сумма last + 500 переполняется, и условие истинно на каждом проходе почти 0,3 с.",
+          "kk": "last + 500 қосындысы толып кетеді, шарт шамамен 0,3 с бойы әр өтуде ақиқат.",
+          "en": "The sum last + 500 overflows and the condition is true on every pass for almost 0.3 s."
+        }
+      },
+      "skill": "microcontrollers",
+      "wrongs": [
+        {
+          "config": {
+            "program": "const int LED = 13;\nunsigned long last = 0;\nbool led = false;\n\nvoid setup() {\n  pinMode(LED, OUTPUT);\n}\n\nvoid loop() {\n  if (last + 500 <= millis()) {\n    last = millis();\n    led = !led;\n    digitalWrite(LED, led);\n  }\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "const int LED = 13;\nunsigned long last = 0;\nbool led = false;\n\nvoid setup() {\n  pinMode(LED, OUTPUT);\n}\n\nvoid loop() {\n  if (last + 500 <= millis()) {\n    last = millis();\n    led = !led;\n    digitalWrite(LED, led);\n  }\n}\n"
+            }
+          ],
+          "why": {
+            "ru": "Та же сумма, просто записанная в другом порядке.",
+            "kk": "Сол қосынды, тек басқа ретпен жазылған.",
+            "en": "The same sum, only written in another order."
+          }
+        }
+      ]
+    }
+  ]
+}

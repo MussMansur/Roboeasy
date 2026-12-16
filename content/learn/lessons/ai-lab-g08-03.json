@@ -1,0 +1,295 @@
+{
+  "id": "ai-lab-g08-03",
+  "track": "ai-lab-g08",
+  "unit": "ai-lab-g08-explore",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "vibe-coding",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Ожидаемое поведение",
+    "kk": "Күтілетін мінез",
+    "en": "Expected behaviour"
+  },
+  "goal": {
+    "ru": "Посчитать по правилу, сколько команд должно быть на трёх входах, — до того, как править код.",
+    "kk": "Кодты түзетпес бұрын ереже бойынша үш кірісте неше команда болуы керек екенін санау.",
+    "en": "Work out by the rule how many commands three inputs should give — before touching the code."
+  },
+  "summary": {
+    "ru": "Без ожидаемого ответа нельзя сказать, что код ошибается. Правило отсчитывает окно от последнего засчитанного события. 0, 20, 40: 20 подавлено, а 40 — уже через 40 мс после засчитанного 0, поэтому засчитано.",
+    "kk": "Күтілетін жауапсыз код қателесетінін айту мүмкін емес. Ереже терезені соңғы есептелген оқиғадан санайды. 0, 20, 40: 20 басылды, ал 40 — есептелген 0-ден 40 мс кейін, сондықтан есептелді.",
+    "en": "Without an expected answer you cannot say the code is wrong. The rule measures the window from the last counted event. 0, 20, 40: 20 is suppressed, but 40 is already 40 ms after the counted 0, so it counts."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "expect",
+      "title": {
+        "ru": "Сколько должно быть",
+        "kk": "Қанша болуы керек",
+        "en": "How many there should be"
+      },
+      "task": {
+        "ru": "Окно 25 мс. Посчитай по правилу, сколько команд дают входы A, B и C. Шкала показывает события и окна после засчитанных.",
+        "kk": "Терезе 25 мс. Ереже бойынша A, B және C кірістері неше команда беретінін сана. Шкала оқиғаларды және есептелгеннен кейінгі терезелерді көрсетеді.",
+        "en": "Window 25 ms. Work out by the rule how many commands inputs A, B and C give. The scale shows the events and the windows after counted ones."
+      },
+      "scene": {
+        "kind": "debug",
+        "mode": "expect",
+        "version": "all",
+        "hidden": false,
+        "inputs": {
+          "a": [
+            0,
+            5,
+            130
+          ],
+          "b": [
+            0,
+            20,
+            40,
+            300
+          ],
+          "c": [
+            0,
+            25,
+            50
+          ]
+        }
+      },
+      "controls": [
+        {
+          "key": "input",
+          "kind": "select",
+          "label": {
+            "ru": "Вход",
+            "kk": "Кіріс",
+            "en": "Input"
+          },
+          "options": [
+            {
+              "value": "a",
+              "label": {
+                "ru": "A: 0, 5, 130",
+                "kk": "A: 0, 5, 130",
+                "en": "A: 0, 5, 130"
+              }
+            },
+            {
+              "value": "b",
+              "label": {
+                "ru": "B: 0, 20, 40, 300",
+                "kk": "B: 0, 20, 40, 300",
+                "en": "B: 0, 20, 40, 300"
+              }
+            },
+            {
+              "value": "c",
+              "label": {
+                "ru": "C: 0, 25, 50",
+                "kk": "C: 0, 25, 50",
+                "en": "C: 0, 25, 50"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "input": "a"
+      },
+      "answers": [
+        {
+          "key": "ea",
+          "kind": "number",
+          "label": {
+            "ru": "Ожидается для A",
+            "kk": "A үшін күтіледі",
+            "en": "Expected for A"
+          },
+          "unit": ""
+        },
+        {
+          "key": "eb",
+          "kind": "number",
+          "label": {
+            "ru": "Ожидается для B",
+            "kk": "B үшін күтіледі",
+            "en": "Expected for B"
+          },
+          "unit": ""
+        },
+        {
+          "key": "ec",
+          "kind": "number",
+          "label": {
+            "ru": "Ожидается для C",
+            "kk": "C үшін күтіледі",
+            "en": "Expected for C"
+          },
+          "unit": ""
+        }
+      ],
+      "predict": {
+        "label": {
+          "ru": "Сколько команд ожидается на входе A?",
+          "kk": "A кірісінде неше команда күтіледі?",
+          "en": "How many commands are expected on input A?"
+        },
+        "unit": "",
+        "compare": "expected"
+      },
+      "checks": [
+        {
+          "type": "answer",
+          "key": "ea",
+          "truth": "e_a"
+        },
+        {
+          "type": "answer",
+          "key": "eb",
+          "truth": "e_b"
+        },
+        {
+          "type": "answer",
+          "key": "ec",
+          "truth": "e_c"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "A: 5 ближе 25 к нулю, 130 — далеко.",
+          "kk": "A: 5 нөлге 25-тен жақын, 130 — алыс.",
+          "en": "A: 5 is within 25 of zero, 130 is far."
+        },
+        {
+          "ru": "B: окно считается от засчитанного 0, а не от подавленного 20.",
+          "kk": "B: терезе басылған 20-дан емес, есептелген 0-ден саналады.",
+          "en": "B: the window runs from the counted 0, not the suppressed 20."
+        },
+        {
+          "ru": "C: «не меньше окна» — 25 мс уже засчитываются.",
+          "kk": "C: «терезеден кем емес» — 25 мс есептеледі.",
+          "en": "C: “at least the window” — 25 ms already counts."
+        }
+      ],
+      "reference": {
+        "config": {
+          "input": "b"
+        },
+        "answers": {
+          "0:ea": 2,
+          "0:eb": 3,
+          "0:ec": 3
+        },
+        "history": [
+          {
+            "input": "b"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "input": "b"
+        },
+        "answers": {
+          "0:ea": 2,
+          "0:eb": 2,
+          "0:ec": 3
+        },
+        "history": [
+          {
+            "input": "b"
+          }
+        ],
+        "why": {
+          "ru": "Окно отсчитано от подавленного события.",
+          "kk": "Терезе басылған оқиғадан саналды.",
+          "en": "The window was measured from a suppressed event."
+        }
+      },
+      "skill": "data",
+      "wrongs": [
+        {
+          "config": {
+            "input": "c"
+          },
+          "answers": {
+            "0:ea": 2,
+            "0:eb": 3,
+            "0:ec": 2
+          },
+          "history": [
+            {
+              "input": "c"
+            }
+          ],
+          "why": {
+            "ru": "Ровно 25 мс — уже не меньше окна.",
+            "kk": "Дәл 25 мс — терезеден кем емес.",
+            "en": "Exactly 25 ms is not less than the window."
+          }
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "События 0, 10, 20, 30, 300, окно 25. Сколько команд?",
+        "kk": "Оқиғалар 0, 10, 20, 30, 300, терезе 25. Неше команда?",
+        "en": "Events 0, 10, 20, 30, 300, window 25. How many commands?"
+      },
+      "answer": 3,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "0 засчитано; 10, 20 подавлены; 30 — через 30 мс после 0 — засчитано; 300 — засчитано.",
+        "kk": "0 есептелді; 10, 20 басылды; 30 — 0-ден 30 мс кейін — есептелді; 300 — есептелді.",
+        "en": "0 counts; 10, 20 are suppressed; 30 is 30 ms after 0 — counts; 300 counts."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "from-what",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "От какого события отсчитывается окно подавления?",
+        "kk": "Басу терезесі қай оқиғадан саналады?",
+        "en": "From which event is the suppression window measured?"
+      },
+      "options": [
+        {
+          "ru": "От последнего засчитанного",
+          "kk": "Соңғы есептелгеннен",
+          "en": "From the last counted one"
+        },
+        {
+          "ru": "От любого последнего события",
+          "kk": "Кез келген соңғы оқиғадан",
+          "en": "From any last event"
+        },
+        {
+          "ru": "От начала записи",
+          "kk": "Жазба басынан",
+          "en": "From the start of the record"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Иначе длинный дребезг продлевает окно и съедает законные команды.",
+        "kk": "Әйтпесе ұзақ діріл терезені ұзартып, заңды командаларды жейді.",
+        "en": "Otherwise a long bounce extends the window and eats legitimate commands."
+      },
+      "skill": "vibe-coding"
+    }
+  ]
+}

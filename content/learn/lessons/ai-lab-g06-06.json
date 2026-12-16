@@ -1,0 +1,198 @@
+{
+  "id": "ai-lab-g06-06",
+  "track": "ai-lab-g06",
+  "unit": "ai-lab-g06-experiment",
+  "minutes": 10,
+  "practiceMinutes": 15,
+  "skills": [
+    "ai-literacy",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Паспорт устройства",
+    "kk": "Құрылғы паспорты",
+    "en": "The device passport"
+  },
+  "goal": {
+    "ru": "Передавать помощнику паспорт платы, чтобы он выбирал карточки своей версии.",
+    "kk": "Көмекші өз нұсқасының карточкаларын таңдауы үшін оған плата паспортын беру.",
+    "en": "Pass the board passport to the assistant so it picks cards of its version."
+  },
+  "summary": {
+    "ru": "В библиотеке есть карточки v1 и v2. Без паспорта помощник не знает, какая у вас плата, и берёт первую подходящую карточку — карточку v1. Паспорт — короткая запись «RoboBoard v2» в начале контекста.",
+    "kk": "Кітапханада v1 және v2 карточкалары бар. Паспортсыз көмекші сізде қандай плата екенін білмейді және бірінші сәйкес карточканы — v1 карточкасын алады. Паспорт — контекст басындағы қысқа «RoboBoard v2» жазбасы.",
+    "en": "The library has v1 and v2 cards. Without a passport the assistant does not know which board you have and takes the first matching card — the v1 card. The passport is a short “RoboBoard v2” note at the start of the context."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "passport",
+      "title": {
+        "ru": "Какая у меня плата",
+        "kk": "Менің платам қандай",
+        "en": "Which board I have"
+      },
+      "task": {
+        "ru": "Помощник читает все карточки, но на вопрос про светодиод v2 отвечает «pin 13». Дай ему паспорт устройства.",
+        "kk": "Көмекші барлық карточканы оқиды, бірақ v2 жарықдиоды туралы сұраққа «pin 13» деп жауап береді. Оған құрылғы паспортын бер.",
+        "en": "The assistant reads all cards but answers “pin 13” for the v2 LED. Give it the device passport."
+      },
+      "scene": {
+        "kind": "docqa",
+        "questions": [
+          "led",
+          "sensor"
+        ],
+        "defaults": {
+          "context": "all",
+          "passport": true,
+          "versionCheck": true,
+          "cite": true,
+          "docRules": "data",
+          "refuse": true,
+          "factMark": true
+        }
+      },
+      "controls": [
+        {
+          "key": "passport",
+          "kind": "toggle",
+          "label": {
+            "ru": "Передавать паспорт устройства",
+            "kk": "Құрылғы паспортын беру",
+            "en": "Pass the device passport"
+          }
+        }
+      ],
+      "start": {
+        "passport": false
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько из двух ответов будут верны без паспорта?",
+          "kk": "Паспортсыз екі жауаптың нешеуі дұрыс болады?",
+          "en": "How many of the two answers will be right without a passport?"
+        },
+        "unit": "",
+        "compare": "correct"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "allCorrect",
+          "eq": true,
+          "fail": {
+            "ru": "Взята карточка чужой версии.",
+            "kk": "Басқа нұсқаның карточкасы алынды.",
+            "en": "A card of another version was taken."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Ответ «pin 13 [A]» взят из карточки v1.",
+          "kk": "«pin 13 [A]» жауабы v1 карточкасынан алынған.",
+          "en": "The answer “pin 13 [A]” comes from the v1 card."
+        },
+        {
+          "ru": "Помощник не знает версию твоей платы.",
+          "kk": "Көмекші платаңның нұсқасын білмейді.",
+          "en": "The assistant does not know your board version."
+        },
+        {
+          "ru": "Включи «Передавать паспорт устройства».",
+          "kk": "«Құрылғы паспортын беру»-ді қос.",
+          "en": "Turn on “Pass the device passport”."
+        }
+      ],
+      "reference": {
+        "config": {
+          "passport": true
+        },
+        "answers": {},
+        "history": [
+          {
+            "passport": true
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "passport": false
+        },
+        "answers": {},
+        "history": [
+          {
+            "passport": false
+          }
+        ],
+        "why": {
+          "ru": "Без паспорта взята карточка v1.",
+          "kk": "Паспортсыз v1 карточкасы алынды.",
+          "en": "Without a passport the v1 card was taken."
+        }
+      },
+      "skill": "ai-literacy"
+    },
+    {
+      "id": "passport-what",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Что важнее всего записать в паспорт устройства?",
+        "kk": "Құрылғы паспортына ең алдымен не жазу керек?",
+        "en": "What is most important to write in the device passport?"
+      },
+      "options": [
+        {
+          "ru": "Модель платы и версию API",
+          "kk": "Плата моделі және API нұсқасы",
+          "en": "The board model and the API version"
+        },
+        {
+          "ru": "Цвет корпуса",
+          "kk": "Корпус түсі",
+          "en": "The case colour"
+        },
+        {
+          "ru": "Имя владельца",
+          "kk": "Иесінің аты",
+          "en": "The owner’s name"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Версия решает, какие карточки подходят.",
+        "kk": "Қай карточкалар сәйкес келетінін нұсқа шешеді.",
+        "en": "The version decides which cards fit."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "tokens-pass",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Паспорт «RoboBoard v2 · API 2.x» стоит 10 токенов из окна 400. Какая это доля окна, %?",
+        "kk": "«RoboBoard v2 · API 2.x» паспорты 400 терезесінен 10 токен алады. Бұл терезенің қандай үлесі, %?",
+        "en": "The passport “RoboBoard v2 · API 2.x” costs 10 tokens of a 400 window. What share of the window is that, %?"
+      },
+      "answer": 2.5,
+      "tolerance": 0.1,
+      "unit": {
+        "ru": "%",
+        "kk": "%",
+        "en": "%"
+      },
+      "explanation": {
+        "ru": "10 / 400 = 2,5 % — дёшево за верную версию.",
+        "kk": "10 / 400 = 2,5 % — дұрыс нұсқа үшін арзан.",
+        "en": "10 / 400 = 2.5 % — cheap for the right version."
+      },
+      "skill": "data"
+    }
+  ]
+}

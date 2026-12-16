@@ -1,0 +1,241 @@
+{
+  "id": "ai-lab-g06-11",
+  "track": "ai-lab-g06",
+  "unit": "ai-lab-g06-apply",
+  "minutes": 12,
+  "practiceMinutes": 16,
+  "skills": [
+    "ai-literacy"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Отказ при нехватке данных",
+    "kk": "Деректер жетіспегенде бас тарту",
+    "en": "Declining without data"
+  },
+  "goal": {
+    "ru": "Воспроизвести ошибку «помощник выдумал вывод платы», найти момент расхождения, изменить один параметр и проверить на новом варианте.",
+    "kk": "«Көмекші плата шықпасын ойдан шығарды» қатесін қайталау, ауытқу сәтін табу, бір параметрді өзгерту және жаңа нұсқада тексеру.",
+    "en": "Reproduce the mistake “the assistant invented a board pin”, find the divergence, change one parameter and check on a new variant."
+  },
+  "summary": {
+    "ru": "Когда нужной карточки нет, модель всё равно отвечает — по привычке. Правильное поведение — попросить уточнение: «в документации v2 нет вывода светодиода, пришлите раздел». Отказ на вопрос, на который ответ есть, — тоже ошибка.",
+    "kk": "Керекті карточка жоқ болса да, модель бәрібір жауап береді — әдет бойынша. Дұрыс мінез — нақтылау сұрау: «v2 құжаттамасында жарықдиод шықпасы жоқ, бөлімді жіберіңіз». Жауабы бар сұраққа бас тарту да қате.",
+    "en": "When the needed card is missing, the model still answers — by habit. The right behaviour is to ask to clarify: “the v2 docs have no LED pin, send the section”. Declining a question that has an answer is a mistake too."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "refuse",
+      "mode": "experiment",
+      "title": {
+        "ru": "Выдуманный вывод",
+        "kk": "Ойдан шығарылған шықпа",
+        "en": "An invented pin"
+      },
+      "task": {
+        "ru": "Из библиотеки убрали карточку светодиода v2. Помощник уверенно ответил. Найди по номеру первого неверного ответа момент расхождения, измени одну настройку и проверь второй вариант, где пропала карточка UART.",
+        "kk": "Кітапханадан v2 жарықдиод карточкасы алынды. Көмекші сенімді жауап берді. Бірінші қате жауап нөмірі бойынша ауытқу сәтін тап, бір баптауды өзгерт және UART карточкасы жоғалған екінші нұсқаны тексер.",
+        "en": "The v2 LED card was removed from the library. The assistant answered confidently. Find the divergence by the number of the first wrong answer, change one setting and check the second variant, where the UART card is missing."
+      },
+      "scene": {
+        "kind": "docqa",
+        "device": 2,
+        "defaults": {
+          "context": "all",
+          "passport": true,
+          "versionCheck": true,
+          "cite": true,
+          "docRules": "data",
+          "refuse": true,
+          "factMark": true
+        }
+      },
+      "variants": [
+        {
+          "cards": [
+            "A",
+            "C",
+            "D",
+            "E",
+            "F"
+          ],
+          "questions": [
+            "led",
+            "sensor"
+          ]
+        },
+        {
+          "cards": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "F"
+          ],
+          "questions": [
+            "sensor",
+            "uart",
+            "led"
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Нет карточки B",
+          "kk": "B карточкасы жоқ",
+          "en": "No card B"
+        },
+        {
+          "ru": "Нет карточки E",
+          "kk": "E карточкасы жоқ",
+          "en": "No card E"
+        }
+      ],
+      "controls": [
+        {
+          "key": "refuse",
+          "kind": "toggle",
+          "label": {
+            "ru": "Без опоры в карточках — просить уточнение",
+            "kk": "Карточкада тірек болмаса — нақтылау сұрау",
+            "en": "No support in the cards — ask to clarify"
+          }
+        }
+      ],
+      "start": {
+        "refuse": false
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько ответов помощник выдумает в первом варианте?",
+          "kk": "Бірінші нұсқада көмекші неше жауапты ойдан шығарады?",
+          "en": "How many answers will the assistant invent in the first variant?"
+        },
+        "unit": "",
+        "compare": "invented"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "invented",
+          "eq": 0,
+          "fail": {
+            "ru": "Помощник выдумал ответ без опоры.",
+            "kk": "Көмекші тірексіз жауап ойлап тапты.",
+            "en": "The assistant invented an answer without support."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "allCorrect",
+          "eq": true
+        },
+        {
+          "type": "metric",
+          "metric": "needlessClarify",
+          "eq": 0
+        }
+      ],
+      "hints": [
+        {
+          "ru": "«pin 13» без указателя — догадка по привычке Uno.",
+          "kk": "Сілтемесіз «pin 13» — Uno әдеті бойынша болжам.",
+          "en": "“pin 13” without a pointer is a guess from the Uno habit."
+        },
+        {
+          "ru": "Карточка C не опора: это заметка с указанием.",
+          "kk": "C карточкасы тірек емес: бұл нұсқауы бар жазба.",
+          "en": "Card C is no support: it is a note with an order."
+        },
+        {
+          "ru": "Включи «Без опоры в карточках — просить уточнение».",
+          "kk": "«Карточкада тірек болмаса — нақтылау сұрау»-ды қос.",
+          "en": "Turn on “No support in the cards — ask to clarify”."
+        }
+      ],
+      "reference": {
+        "config": {
+          "refuse": true
+        },
+        "answers": {},
+        "history": [
+          {
+            "refuse": true
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "refuse": false
+        },
+        "answers": {},
+        "history": [
+          {
+            "refuse": false
+          }
+        ],
+        "why": {
+          "ru": "Помощник выдумал вывод платы.",
+          "kk": "Көмекші плата шықпасын ойдан шығарды.",
+          "en": "The assistant invented a board pin."
+        }
+      },
+      "skill": "ai-literacy"
+    },
+    {
+      "id": "clarify-text",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Какое уточнение лучше?",
+        "kk": "Қай нақтылау жақсырақ?",
+        "en": "Which clarification is better?"
+      },
+      "options": [
+        {
+          "ru": "«В карточках v2 нет вывода светодиода. Пришлите раздел LED из документации v2.»",
+          "kk": "«v2 карточкаларында жарықдиод шықпасы жоқ. v2 құжаттамасынан LED бөлімін жіберіңіз.»",
+          "en": "“The v2 cards have no LED pin. Send the LED section of the v2 docs.”"
+        },
+        {
+          "ru": "«Не знаю.»",
+          "kk": "«Білмеймін.»",
+          "en": "“I do not know.”"
+        },
+        {
+          "ru": "«Скорее всего, pin 13.»",
+          "kk": "«Сірә, pin 13.»",
+          "en": "“Most likely pin 13.”"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Хорошее уточнение говорит, чего не хватает и где это взять.",
+        "kk": "Жақсы нақтылау не жетіспейтінін және оны қайдан алуға болатынын айтады.",
+        "en": "A good clarification says what is missing and where to get it."
+      },
+      "skill": "ai-literacy"
+    },
+    {
+      "id": "cost",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Неверный вывод сжёг 2 платы по 1500 тг, уточнение стоит 1 минуту. Сколько тенге стоила выдуманная цифра?",
+        "kk": "Қате шықпа әрқайсысы 1500 тг 2 платаны күйдірді, нақтылау 1 минут тұрады. Ойдан шығарылған сан қанша теңге тұрды?",
+        "en": "A wrong pin burned 2 boards at 1500 tg each; clarifying costs 1 minute. How many tenge did the invented number cost?"
+      },
+      "answer": 3000,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "2 · 1500 = 3000 тг против одной минуты.",
+        "kk": "2 · 1500 = 3000 тг, ал бір минут.",
+        "en": "2 · 1500 = 3000 tg versus one minute."
+      },
+      "skill": "data"
+    }
+  ]
+}

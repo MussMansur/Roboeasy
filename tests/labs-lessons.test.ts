@@ -15,6 +15,9 @@ import { type Attempt, evaluate } from '@/lib/labs/checks'
 import { readLesson, toClientLesson } from '@/lib/learn/content'
 import { COURSE } from '@/lib/learn/course'
 
+/** Families of the AI, Arduino and ESP32 lab modules (lesson 12 is a project of 35–55 minutes). */
+const NEW_FAMILIES = new Set(['general', 'arduino', 'esp32'])
+
 const DIR = path.join(__dirname, '..', 'content', 'learn', 'lessons')
 const advanced = new Set(COURSE.tracks.filter((t) => t.tier === 'advanced').map((t) => t.id))
 const files = fs
@@ -31,10 +34,11 @@ type LabStepT = Extract<NonNullable<ReturnType<typeof readLesson>>['steps'][numb
 const attemptOf = (a: LabStepT['reference']): Attempt => ({ config: a.config, answers: a.answers as Attempt['answers'], history: a.history.length ? a.history : [a.config], explain: a.explain })
 
 describe('lab lessons exist', () => {
-  it('192 lessons in the advanced modules, 12 per module, each with a lab step', () => {
+  it('192 SPIKE/WeDo lessons plus 12 per AI, Arduino and ESP32 module, each with a lab step', () => {
     const ids = COURSE.tracks.filter((t) => t.tier === 'advanced').flatMap((t) => t.units.flatMap((u) => u.lessons.map((l) => l.id)))
     for (const t of COURSE.tracks.filter((x) => x.tier === 'advanced')) expect(t.units.flatMap((u) => u.lessons), t.id).toHaveLength(12)
-    expect(ids.length).toBe(192)
+    const fresh = COURSE.tracks.filter((t) => t.tier === 'advanced' && NEW_FAMILIES.has(t.family)).length
+    expect(ids.length).toBe(192 + 12 * fresh)
     for (const id of ids) expect(readLesson(id)?.steps.some((s) => s.type === 'lab'), id).toBe(true)
   })
 })
@@ -59,10 +63,13 @@ describe.each(files)('lab lesson %s', (id) => {
 
   it('times are honest: screen and hands-on minutes within the module limits', () => {
     const total = lesson.minutes + (lesson.practiceMinutes ?? 0)
-    const wedo = COURSE.tracks.find((t) => t.id === lesson.track)?.family === 'wedo'
+    const family = COURSE.tracks.find((t) => t.id === lesson.track)?.family ?? ''
+    const wedo = family === 'wedo'
+    const project = NEW_FAMILIES.has(family) && /-12$/.test(lesson.id)
     if (advanced.has(lesson.track)) {
       expect(lesson.practiceMinutes, 'practice minutes are given').toBeGreaterThan(0)
       if (wedo) expect(total).toBeGreaterThanOrEqual(15), expect(total).toBeLessThanOrEqual(25)
+      else if (project) expect(total).toBeGreaterThanOrEqual(35), expect(total).toBeLessThanOrEqual(55)
       else expect(total).toBeGreaterThanOrEqual(25), expect(total).toBeLessThanOrEqual(40)
     }
   })

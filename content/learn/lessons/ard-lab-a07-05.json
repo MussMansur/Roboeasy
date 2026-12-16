@@ -1,0 +1,177 @@
+{
+  "id": "ard-lab-a07-05",
+  "track": "ard-lab-a07",
+  "unit": "ard-lab-a07-experiment",
+  "minutes": 10,
+  "practiceMinutes": 15,
+  "skills": [
+    "control",
+    "variables"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Предел команды",
+    "kk": "Команда шегі",
+    "en": "Command limits"
+  },
+  "goal": {
+    "ru": "Найти, почему мотор не разгоняется при большой ошибке, и ограничить команду диапазоном 0…255.",
+    "kk": "Үлкен қатеде мотор неге үдемейтінін тауып, команданы 0…255 ауқымымен шектеу.",
+    "en": "Find why the motor does not speed up with a large error and limit the command to 0…255."
+  },
+  "summary": {
+    "ru": "ШИМ принимает 0…255. Переменная типа byte хранит тоже 0…255, но лишнее не обрезает, а переполняется: 168 + 6 · 100 = 768 превращается в 0. Чем больше ошибка, тем хуже. Команду считают в int и ограничивают constrain(u, 0, 255).",
+    "kk": "ШИМ 0…255 қабылдайды. byte типті айнымалы да 0…255 сақтайды, бірақ артығын кеспейді, толып кетеді: 168 + 6 · 100 = 768 0-ге айналады. Қате неғұрлым үлкен болса, соғұрлым нашар. Команданы int-те есептеп, constrain(u, 0, 255) арқылы шектейді.",
+    "en": "PWM takes 0…255. A byte variable also holds 0…255, but it does not cut off the extra — it overflows: 168 + 6 · 100 = 768 turns into 0. The bigger the error, the worse. The command is computed in int and limited with constrain(u, 0, 255)."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "limit",
+      "title": {
+        "ru": "Мотор еле ползёт",
+        "kk": "Мотор әрең жылжиды",
+        "en": "The motor barely crawls"
+      },
+      "task": {
+        "ru": "KP = 6, но мотор едва разгоняется. Найди переполнение и добейся скорости 100 ± 3 об/мин.",
+        "kk": "KP = 6, бірақ мотор әрең үдейді. Толып кетуді тауып, 100 ± 3 айн/мин жылдамдыққа жет.",
+        "en": "KP = 6, but the motor barely speeds up. Find the overflow and reach 100 ± 3 rpm."
+      },
+      "scene": {
+        "kind": "speedctl",
+        "load": [
+          [
+            0,
+            0.01
+          ]
+        ],
+        "duration": 3
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "const int SET = 100;       // wanted speed, rpm\nconst int U0 = 168;        // PWM that gives SET with the usual load\nconst float KP = 6.0;    // PWM per rpm of error\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int rpm = readRpm();\n  int err = SET - rpm;\n  byte u = U0 + KP * err;\n  analogWrite(ENA, u);\n  Serial.println(rpm);\n  delay(20);\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Какая будет скорость?",
+          "kk": "Жылдамдық қандай болады?",
+          "en": "What will the speed be?"
+        },
+        "unit": "rpm",
+        "compare": "last"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "errLast",
+          "max": 3,
+          "fail": {
+            "ru": "Скорость далека от 100.",
+            "kk": "Жылдамдық 100-ден алыс.",
+            "en": "The speed is far from 100."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "На старте u = 168 + 6 · 100 = 768.",
+          "kk": "Басында u = 168 + 6 · 100 = 768.",
+          "en": "At the start u = 168 + 6 · 100 = 768."
+        },
+        {
+          "ru": "byte хранит только остаток от деления на 256.",
+          "kk": "byte тек 256-ға бөлгендегі қалдықты сақтайды.",
+          "en": "A byte keeps only the remainder of division by 256."
+        },
+        {
+          "ru": "int u = ...; u = constrain(u, 0, 255);",
+          "kk": "int u = ...; u = constrain(u, 0, 255);",
+          "en": "int u = ...; u = constrain(u, 0, 255);"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int SET = 100;       // wanted speed, rpm\nconst int U0 = 168;        // PWM that gives SET with the usual load\nconst float KP = 6.0;    // PWM per rpm of error\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int rpm = readRpm();\n  int err = SET - rpm;\n  int u = U0 + KP * err;\n  u = constrain(u, 0, 255);\n  analogWrite(ENA, u);\n  Serial.println(rpm);\n  delay(20);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int SET = 100;       // wanted speed, rpm\nconst int U0 = 168;        // PWM that gives SET with the usual load\nconst float KP = 6.0;    // PWM per rpm of error\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int rpm = readRpm();\n  int err = SET - rpm;\n  int u = U0 + KP * err;\n  u = constrain(u, 0, 255);\n  analogWrite(ENA, u);\n  Serial.println(rpm);\n  delay(20);\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int SET = 100;       // wanted speed, rpm\nconst int U0 = 168;        // PWM that gives SET with the usual load\nconst float KP = 6.0;    // PWM per rpm of error\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int rpm = readRpm();\n  int err = SET - rpm;\n  byte u = U0 + KP * err;\n  analogWrite(ENA, u);\n  Serial.println(rpm);\n  delay(20);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int SET = 100;       // wanted speed, rpm\nconst int U0 = 168;        // PWM that gives SET with the usual load\nconst float KP = 6.0;    // PWM per rpm of error\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int rpm = readRpm();\n  int err = SET - rpm;\n  byte u = U0 + KP * err;\n  analogWrite(ENA, u);\n  Serial.println(rpm);\n  delay(20);\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Команда переполняется.",
+          "kk": "Команда толып кетеді.",
+          "en": "The command overflows."
+        }
+      },
+      "skill": "variables"
+    },
+    {
+      "id": "wrap",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "byte u = 300. Что окажется в u?",
+        "kk": "byte u = 300. u-да не болады?",
+        "en": "byte u = 300. What ends up in u?"
+      },
+      "answer": 44,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "300 − 256 = 44.",
+        "kk": "300 − 256 = 44.",
+        "en": "300 − 256 = 44."
+      },
+      "skill": "variables"
+    },
+    {
+      "id": "sat",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Команда упёрлась в 255, а скорость всё ещё ниже уставки. Что это значит?",
+        "kk": "Команда 255-ке тірелді, ал жылдамдық әлі орнатымнан төмен. Бұл нені білдіреді?",
+        "en": "The command hit 255, but the speed is still below the setpoint. What does it mean?"
+      },
+      "options": [
+        {
+          "ru": "Мотору не хватает сил: регулятор больше ничего не может",
+          "kk": "Моторға күш жетпейді: реттегіш бұдан артық ештеңе істей алмайды",
+          "en": "The motor lacks power: the controller can do nothing more"
+        },
+        {
+          "ru": "Нужно увеличить KP",
+          "kk": "KP-ні көбейту керек",
+          "en": "KP must be increased"
+        },
+        {
+          "ru": "Энкодер сломан",
+          "kk": "Энкодер бұзылған",
+          "en": "The encoder is broken"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Насыщение — граница возможностей привода.",
+        "kk": "Қанығу — жетек мүмкіндіктерінің шекарасы.",
+        "en": "Saturation is the limit of the drive."
+      },
+      "skill": "control"
+    }
+  ]
+}

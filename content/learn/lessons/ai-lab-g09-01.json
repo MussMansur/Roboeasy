@@ -1,0 +1,227 @@
+{
+  "id": "ai-lab-g09-01",
+  "track": "ai-lab-g09",
+  "unit": "ai-lab-g09-explore",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "control",
+    "machine-learning"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Наблюдение и действие",
+    "kk": "Бақылау және әрекет",
+    "en": "Observation and action"
+  },
+  "goal": {
+    "ru": "Выбрать, что робот наблюдает, чтобы его действие исправляло ошибку.",
+    "kk": "Роботтың әрекеті қатені түзететіндей ол нені бақылайтынын таңдау.",
+    "en": "Choose what the robot observes so its action corrects the error."
+  },
+  "summary": {
+    "ru": "Управление — это цикл: наблюдение → действие → новое наблюдение. Без наблюдения робот рулит вслепую, и небольшой увод уносит его с линии. Смещение e уже позволяет возвращаться, но робот раскачивается; смещение и угол ψ вместе дают спокойное движение.",
+    "kk": "Басқару — бұл цикл: бақылау → әрекет → жаңа бақылау. Бақылаусыз робот соқыр басқарады, және кішкене бұрылу оны сызықтан шығарады. e ығысуы қайтуға мүмкіндік береді, бірақ робот тербеледі; ығысу мен ψ бұрышы бірге тыныш қозғалыс береді.",
+    "en": "Control is a loop: observation → action → a new observation. Without observation the robot steers blind and a small drift carries it off the line. The offset e already lets it come back, but the robot sways; offset and angle ψ together give a calm motion."
+  },
+  "steps": [
+    {
+      "id": "bench",
+      "type": "theory",
+      "title": {
+        "ru": "Трасса",
+        "kk": "Трасса",
+        "en": "The track"
+      },
+      "body": {
+        "ru": "Робот едет по линии шириной 50 мм со скоростью 150 мм/с. Датчик видит смещение от линии e (мм), угол к линии ψ и кривизну линии впереди κ — в пределах ±45 мм. Колёса чуть разные, и робот сам слегка уводит влево. Оператор показал, как он рулит; клон повторяет его действие из самых похожих примеров (три ближайших соседа). Демонстрации и трассы — учебные синтетические данные. Оранжевое кольцо — простой П-регулятор на той же трассе для сравнения.",
+        "kk": "Робот ені 50 мм сызық бойымен 150 мм/с жылдамдықпен жүреді. Датчик ±45 мм шегінде сызықтан ығысуды e (мм), сызыққа бұрышты ψ және алдағы сызықтың қисықтығын κ көреді. Дөңгелектер сәл әртүрлі, және робот өзі сәл солға бұрылады. Оператор қалай басқаратынын көрсетті; клон оның әрекетін ең ұқсас мысалдардан қайталайды (үш жақын көрші). Көрсетілімдер мен трассалар — оқу синтетикалық деректері. Сарғылт сақина — салыстыруға арналған сол трассадағы қарапайым П-реттегіш.",
+        "en": "The robot drives along a 50 mm line at 150 mm/s. The sensor sees the offset from the line e (mm), the angle to the line ψ and the line’s curvature ahead κ — within ±45 mm. The wheels differ a little and the robot drifts slightly left by itself. The operator showed how they steer; the clone repeats their action from the most similar examples (three nearest neighbours). Demonstrations and tracks are synthetic teaching data. The orange ring is a plain P controller on the same track, for comparison."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "obs",
+      "title": {
+        "ru": "Рулить вслепую",
+        "kk": "Соқыр басқару",
+        "en": "Steering blind"
+      },
+      "task": {
+        "ru": "Оператор рулит по правилу, но ничего не видит. Дай ему наблюдения, чтобы робот доехал до конца ровно.",
+        "kk": "Оператор ереже бойынша басқарады, бірақ ештеңе көрмейді. Робот соңына дейін тегіс жететіндей оған бақылаулар бер.",
+        "en": "The operator steers by a rule but sees nothing. Give them observations so the robot reaches the end smoothly."
+      },
+      "scene": {
+        "kind": "clone",
+        "policy": "expert"
+      },
+      "controls": [
+        {
+          "key": "obs",
+          "kind": "select",
+          "label": {
+            "ru": "Что видит оператор",
+            "kk": "Оператор нені көреді",
+            "en": "What the operator sees"
+          },
+          "options": [
+            {
+              "value": "none",
+              "label": {
+                "ru": "ничего",
+                "kk": "ештеңе",
+                "en": "nothing"
+              }
+            },
+            {
+              "value": "e",
+              "label": {
+                "ru": "смещение e",
+                "kk": "e ығысуы",
+                "en": "offset e"
+              }
+            },
+            {
+              "value": "e+psi",
+              "label": {
+                "ru": "смещение e и угол ψ",
+                "kk": "e ығысуы және ψ бұрышы",
+                "en": "offset e and angle ψ"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "obs": "none"
+      },
+      "predict": {
+        "label": {
+          "ru": "Какую долю трассы пройдёт робот, %?",
+          "kk": "Робот трассаның қанша үлесін өтеді, %?",
+          "en": "What share of the track will the robot cover, %?"
+        },
+        "unit": "pct",
+        "compare": "progress"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "completed",
+          "eq": true,
+          "fail": {
+            "ru": "Робот не доехал до конца трассы.",
+            "kk": "Робот трассаның соңына жетпеді.",
+            "en": "The robot did not reach the end of the track."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "maxErr",
+          "max": 15
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Без наблюдения увод не исправить.",
+          "kk": "Бақылаусыз бұрылуды түзету мүмкін емес.",
+          "en": "Without observation the drift cannot be corrected."
+        },
+        {
+          "ru": "Одного смещения мало для спокойной езды.",
+          "kk": "Тыныш жүру үшін бір ығысу аз.",
+          "en": "Offset alone is not enough for a calm ride."
+        },
+        {
+          "ru": "Смещение и угол.",
+          "kk": "Ығысу және бұрыш.",
+          "en": "Offset and angle."
+        }
+      ],
+      "reference": {
+        "config": {
+          "obs": "e+psi"
+        },
+        "answers": {},
+        "history": [
+          {
+            "obs": "e+psi"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "obs": "none"
+        },
+        "answers": {},
+        "history": [
+          {
+            "obs": "none"
+          }
+        ],
+        "why": {
+          "ru": "Вслепую.",
+          "kk": "Соқыр.",
+          "en": "Blind."
+        }
+      },
+      "skill": "control",
+      "wrongs": [
+        {
+          "config": {
+            "obs": "e"
+          },
+          "answers": {},
+          "history": [
+            {
+              "obs": "e"
+            }
+          ],
+          "why": {
+            "ru": "Раскачивается.",
+            "kk": "Тербеледі.",
+            "en": "It sways."
+          }
+        }
+      ]
+    },
+    {
+      "id": "loop",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему запись действий без наблюдения не спасает от увода?",
+        "kk": "Неге бақылаусыз әрекеттер жазбасы бұрылудан құтқармайды?",
+        "en": "Why does a recording of actions without observation not save from drift?"
+      },
+      "options": [
+        {
+          "ru": "Действие не зависит от того, где робот сейчас",
+          "kk": "Әрекет роботтың қазір қайда екеніне тәуелді емес",
+          "en": "The action does not depend on where the robot is now"
+        },
+        {
+          "ru": "Запись слишком короткая",
+          "kk": "Жазба тым қысқа",
+          "en": "The recording is too short"
+        },
+        {
+          "ru": "Робот едет слишком медленно",
+          "kk": "Робот тым баяу жүреді",
+          "en": "The robot is too slow"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Замкнутый контур видит ошибку и отвечает на неё.",
+        "kk": "Тұйық контур қатені көріп, оған жауап береді.",
+        "en": "A closed loop sees the error and answers it."
+      },
+      "skill": "control"
+    }
+  ]
+}

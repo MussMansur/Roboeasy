@@ -1,0 +1,273 @@
+{
+  "id": "esp-lab-e01-06",
+  "track": "esp-lab-e01",
+  "unit": "esp-lab-e01-experiment",
+  "minutes": 12,
+  "practiceMinutes": 16,
+  "skills": [
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Занятые линии",
+    "kk": "Бос емес желілер",
+    "en": "Busy lines"
+  },
+  "goal": {
+    "ru": "Воспроизвести ошибку «номера ножек перенесены буквально», найти момент расхождения, изменить один параметр и проверить на новом варианте.",
+    "kk": "«Аяқ нөмірлері сөзбе-сөз көшірілді» қатесін қайталау, сәйкессіздік сәтін табу, бір параметрді өзгерту және жаңа нұсқада тексеру.",
+    "en": "Reproduce the mistake “pin numbers copied literally”, find the divergence, change one parameter and check on a new variant."
+  },
+  "summary": {
+    "ru": "На Uno сервопривод висел на выводе 9. На DevKitC GPIO 9 — линия флеш-памяти: скетч, который трогает её, не даёт чипу читать программу. Номер ножки — свойство платы, его не переносят, а назначают по таблице.",
+    "kk": "Uno-да серво 9-шықпада болды. DevKitC-те GPIO 9 — флеш-жад желісі: оған тиетін скетч чипке бағдарламаны оқуға мүмкіндік бермейді. Аяқ нөмірі — платаның қасиеті, оны көшірмейді, кесте бойынша тағайындайды.",
+    "en": "On the Uno the servo was on pin 9. On the DevKitC GPIO 9 is a flash line: a sketch touching it stops the chip from reading its program. A pin number belongs to the board; it is assigned from the table, not copied."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "busy",
+      "mode": "experiment",
+      "title": {
+        "ru": "Сервопривод с Uno",
+        "kk": "Uno-дан серво",
+        "en": "The servo from the Uno"
+      },
+      "task": {
+        "ru": "Номера перенесены с Uno: светодиод 13, серво 9. Найди, какой узел ломает загрузку, измени один вывод и проверь на втором устройстве с кнопкой.",
+        "kk": "Нөмірлер Uno-дан көшірілді: жарықдиод 13, серво 9. Қай түйін жүктеуді бұзатынын тап, бір шықпаны өзгерт және түймесі бар екінші құрылғыда тексер.",
+        "en": "The numbers were copied from the Uno: LED 13, servo 9. Find which part breaks booting, change one pin and check on the second device with a button."
+      },
+      "scene": {
+        "kind": "pinmap",
+        "servoHz": 50,
+        "defaults": {
+          "board": "devkit",
+          "led": 13,
+          "btn": 27,
+          "core": "3",
+          "atten": "11",
+          "method": "mv",
+          "bits": 16
+        }
+      },
+      "variants": [
+        {
+          "need": [
+            "led",
+            "servo"
+          ]
+        },
+        {
+          "need": [
+            "led",
+            "btn",
+            "servo"
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Светодиод + серво",
+          "kk": "Жарықдиод + серво",
+          "en": "LED + servo"
+        },
+        {
+          "ru": "Новый вариант: + кнопка",
+          "kk": "Жаңа нұсқа: + түйме",
+          "en": "New variant: + button"
+        }
+      ],
+      "controls": [
+        {
+          "key": "servo",
+          "kind": "range",
+          "label": {
+            "ru": "Сервопривод, GPIO",
+            "kk": "Серво, GPIO",
+            "en": "Servo, GPIO"
+          },
+          "min": 0,
+          "max": 39,
+          "step": 1,
+          "unit": ""
+        }
+      ],
+      "start": {
+        "servo": 9
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько проблем покажет проверка карты с Uno?",
+          "kk": "Uno картасын тексеру неше мәселе көрсетеді?",
+          "en": "How many problems will the check of the Uno map show?"
+        },
+        "unit": "",
+        "compare": "issues"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "booted",
+          "eq": true,
+          "fail": {
+            "ru": "Плата не загрузилась: вывод занят флешем.",
+            "kk": "Плата жүктелмеді: шықпа флешпен бос емес.",
+            "en": "The board did not boot: the pin belongs to the flash."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "allOk",
+          "eq": true
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Проблема — servo-flash: GPIO 9 в строке «Флеш-память».",
+          "kk": "Мәселе — servo-flash: GPIO 9 «Флеш-жад» жолында.",
+          "en": "The problem is servo-flash: GPIO 9 is in the “Flash” row."
+        },
+        {
+          "ru": "Меняй только вывод сервопривода.",
+          "kk": "Тек серво шықпасын өзгерт.",
+          "en": "Change only the servo pin."
+        },
+        {
+          "ru": "Например, GPIO 18.",
+          "kk": "Мысалы, GPIO 18.",
+          "en": "For example, GPIO 18."
+        }
+      ],
+      "reference": {
+        "config": {
+          "servo": 18
+        },
+        "answers": {},
+        "history": [
+          {
+            "servo": 18
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "servo": 9
+        },
+        "answers": {},
+        "history": [
+          {
+            "servo": 9
+          }
+        ],
+        "why": {
+          "ru": "GPIO 9 — линия флеша: плата не загружается.",
+          "kk": "GPIO 9 — флеш желісі: плата жүктелмейді.",
+          "en": "GPIO 9 is a flash line: the board does not boot."
+        }
+      },
+      "skill": "microcontrollers",
+      "alt": [
+        {
+          "config": {
+            "servo": 25
+          },
+          "answers": {},
+          "history": [
+            {
+              "servo": 25
+            }
+          ]
+        }
+      ],
+      "wrongs": [
+        {
+          "config": {
+            "servo": 27
+          },
+          "answers": {},
+          "history": [
+            {
+              "servo": 27
+            }
+          ],
+          "why": {
+            "ru": "GPIO 27 уже занят кнопкой во втором варианте.",
+            "kk": "GPIO 27 екінші нұсқада түймемен бос емес.",
+            "en": "GPIO 27 is already used by the button in the second variant."
+          }
+        },
+        {
+          "config": {
+            "servo": 1
+          },
+          "answers": {},
+          "history": [
+            {
+              "servo": 1
+            }
+          ],
+          "why": {
+            "ru": "GPIO 1 — TX порта: монитор и загрузка сломаются.",
+            "kk": "GPIO 1 — порттың TX-і: монитор мен жүктеу бұзылады.",
+            "en": "GPIO 1 is the port TX: the monitor and upload will break."
+          }
+        }
+      ]
+    },
+    {
+      "id": "uart-lines",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему GPIO 1 и 3 на DevKitC лучше не занимать?",
+        "kk": "DevKitC-тегі GPIO 1 мен 3-ті неге алмаған жөн?",
+        "en": "Why should GPIO 1 and 3 on the DevKitC stay free?"
+      },
+      "options": [
+        {
+          "ru": "Это линии UART0: по ним идут загрузка скетча и монитор порта",
+          "kk": "Бұл UART0 желілері: олар арқылы скетч жүктеу және порт мониторы жүреді",
+          "en": "They are UART0: sketch upload and the port monitor use them"
+        },
+        {
+          "ru": "Они слишком слабые",
+          "kk": "Олар тым әлсіз",
+          "en": "They are too weak"
+        },
+        {
+          "ru": "Их нет",
+          "kk": "Олар жоқ",
+          "en": "They do not exist"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "То же на S3 — 43 и 44, а 19 и 20 занимает USB.",
+        "kk": "S3-те де солай — 43 және 44, ал 19 бен 20-ны USB алады.",
+        "en": "The same on the S3 — 43 and 44, and USB takes 19 and 20."
+      },
+      "skill": "microcontrollers"
+    },
+    {
+      "id": "flash-n",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Сколько выводов DevKitC (6…11) занято флеш-памятью?",
+        "kk": "DevKitC-тің неше шықпасы (6…11) флеш-жадпен бос емес?",
+        "en": "How many DevKitC pins (6…11) belong to the flash?"
+      },
+      "answer": 6,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "6, 7, 8, 9, 10, 11 — шесть. Uno-шные 9 и 10 здесь недоступны.",
+        "kk": "6, 7, 8, 9, 10, 11 — алты. Uno-дағы 9 бен 10 мұнда қолжетімсіз.",
+        "en": "6, 7, 8, 9, 10, 11 — six. The Uno’s 9 and 10 are unavailable here."
+      },
+      "skill": "microcontrollers"
+    }
+  ]
+}

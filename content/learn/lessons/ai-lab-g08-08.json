@@ -1,0 +1,211 @@
+{
+  "id": "ai-lab-g08-08",
+  "track": "ai-lab-g08",
+  "unit": "ai-lab-g08-experiment",
+  "minutes": 10,
+  "practiceMinutes": 15,
+  "skills": [
+    "vibe-coding"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Проверка библиотеки",
+    "kk": "Кітапхананы тексеру",
+    "en": "Checking a library"
+  },
+  "goal": {
+    "ru": "Проверить по описанию библиотеки, в каких единицах функция ждёт параметр, и исправить вызов, предложенный ИИ.",
+    "kk": "Кітапхана сипаттамасы бойынша функция параметрді қандай бірлікте күтетінін тексеріп, ЖИ ұсынған шақыруды түзету.",
+    "en": "Check from the library description which units a function expects and fix the call suggested by AI."
+  },
+  "summary": {
+    "ru": "ИИ предложил готовую функцию signals.debounce(times, window). По описанию библиотеки окно задаётся в секундах, а времена — в миллисекундах. Передав 25, мы просим окно 25 секунд, и все события после первого пропадают.",
+    "kk": "ЖИ дайын signals.debounce(times, window) функциясын ұсынды. Кітапхана сипаттамасы бойынша терезе секундпен, ал уақыттар миллисекундпен беріледі. 25 берсек, 25 секундтық терезе сұраймыз және біріншіден кейінгі барлық оқиға жоғалады.",
+    "en": "AI suggested a ready function signals.debounce(times, window). By the library description the window is in seconds while times are in milliseconds. Passing 25 asks for a 25-second window, and all events after the first vanish."
+  },
+  "steps": [
+    {
+      "id": "lib",
+      "type": "theory",
+      "title": {
+        "ru": "Описание библиотеки",
+        "kk": "Кітапхана сипаттамасы",
+        "en": "The library description"
+      },
+      "body": {
+        "ru": "`signals.debounce(times_ms, window_s)` — возвращает список засчитанных времён. **times_ms** — времена событий в миллисекундах, **window_s** — окно подавления в **секундах**. Окно отсчитывается от последнего засчитанного события.",
+        "kk": "`signals.debounce(times_ms, window_s)` — есептелген уақыттар тізімін қайтарады. **times_ms** — оқиғалар уақыты миллисекундпен, **window_s** — басу терезесі **секундпен**. Терезе соңғы есептелген оқиғадан саналады.",
+        "en": "`signals.debounce(times_ms, window_s)` — returns the list of counted times. **times_ms** — event times in milliseconds, **window_s** — the suppression window in **seconds**. The window runs from the last counted event."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "library",
+      "title": {
+        "ru": "Секунды или миллисекунды",
+        "kk": "Секунд немесе миллисекунд",
+        "en": "Seconds or milliseconds"
+      },
+      "task": {
+        "ru": "Счётчик на библиотеке считает 1 вместо 2. Сверь вызов с описанием и исправь.",
+        "kk": "Кітапханадағы санағыш 2-нің орнына 1 санайды. Шақыруды сипаттамамен салыстырып, түзет.",
+        "en": "The library counter gives 1 instead of 2. Compare the call with the description and fix it."
+      },
+      "scene": {
+        "kind": "debug",
+        "cases": [
+          [
+            [
+              0,
+              5,
+              130
+            ],
+            25
+          ]
+        ]
+      },
+      "program": {
+        "lang": "python",
+        "start": "import signals\n\ndef count(times, window=25):\n    return len(signals.debounce(times, window))\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько команд насчитает вызов с окном 25?",
+          "kk": "25 терезесімен шақыру неше команда санайды?",
+          "en": "How many commands will the call with window 25 give?"
+        },
+        "unit": "",
+        "compare": "count"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "hiddenOk",
+          "eq": true,
+          "fail": {
+            "ru": "Окно передано не в тех единицах.",
+            "kk": "Терезе басқа бірлікте берілді.",
+            "en": "The window is passed in the wrong units."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Окно в функции — в секундах.",
+          "kk": "Функциядағы терезе — секундпен.",
+          "en": "The function’s window is in seconds."
+        },
+        {
+          "ru": "25 мс = 0,025 с.",
+          "kk": "25 мс = 0,025 с.",
+          "en": "25 ms = 0.025 s."
+        },
+        {
+          "ru": "signals.debounce(times, window / 1000)",
+          "kk": "signals.debounce(times, window / 1000)",
+          "en": "signals.debounce(times, window / 1000)"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "import signals\n\ndef count(times, window=25):\n    return len(signals.debounce(times, window / 1000))\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "import signals\n\ndef count(times, window=25):\n    return len(signals.debounce(times, window / 1000))\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "import signals\n\ndef count(times, window=25):\n    return len(signals.debounce(times, window))\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "import signals\n\ndef count(times, window=25):\n    return len(signals.debounce(times, window))\n"
+          }
+        ],
+        "why": {
+          "ru": "Окно 25 секунд вместо 25 мс.",
+          "kk": "25 мс орнына 25 секундтық терезе.",
+          "en": "A 25-second window instead of 25 ms."
+        }
+      },
+      "skill": "vibe-coding",
+      "alt": [
+        {
+          "config": {
+            "program": "def count(times, window=25):\n    n = 0\n    last = None\n    for t in times:\n        if last == None or t - last >= window:\n            n += 1\n            last = t\n    return n\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "def count(times, window=25):\n    n = 0\n    last = None\n    for t in times:\n        if last == None or t - last >= window:\n            n += 1\n            last = t\n    return n\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sec",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Сколько секунд в 25 мс?",
+        "kk": "25 мс-та неше секунд?",
+        "en": "How many seconds is 25 ms?"
+      },
+      "answer": 0.025,
+      "tolerance": 0.0001,
+      "unit": {
+        "ru": "с",
+        "kk": "с",
+        "en": "s"
+      },
+      "explanation": {
+        "ru": "25 / 1000 = 0,025.",
+        "kk": "25 / 1000 = 0,025.",
+        "en": "25 / 1000 = 0.025."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "trust",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "ИИ уверенно предложил функцию библиотеки. Что проверить?",
+        "kk": "ЖИ кітапхана функциясын сенімді ұсынды. Нені тексеру керек?",
+        "en": "AI confidently suggested a library function. What to check?"
+      },
+      "options": [
+        {
+          "ru": "Что функция существует и какие единицы и смысл у параметров",
+          "kk": "Функция бар екенін және параметрлердің бірліктері мен мағынасын",
+          "en": "That the function exists and the units and meaning of its parameters"
+        },
+        {
+          "ru": "Ничего, раз ИИ уверен",
+          "kk": "Ештеңе, ЖИ сенімді болғандықтан",
+          "en": "Nothing, since AI is sure"
+        },
+        {
+          "ru": "Только название",
+          "kk": "Тек атауын",
+          "en": "Only the name"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Описание библиотеки — источник фактов, а не память модели.",
+        "kk": "Кітапхана сипаттамасы — модель жады емес, фактілер көзі.",
+        "en": "The library description is the source of facts, not the model’s memory."
+      },
+      "skill": "vibe-coding"
+    }
+  ]
+}

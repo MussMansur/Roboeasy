@@ -1,0 +1,172 @@
+{
+  "id": "ard-lab-a08-01",
+  "track": "ard-lab-a08",
+  "unit": "ard-lab-a08-explore",
+  "minutes": 10,
+  "practiceMinutes": 15,
+  "skills": [
+    "mechanisms"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Ось сервопривода",
+    "kk": "Сервожетек осі",
+    "en": "The servo axis"
+  },
+  "goal": {
+    "ru": "Повернуть вытянутую руку на угол, при котором её конец попадает в метку.",
+    "kk": "Ұшы белгіге тиетіндей созылған қолды бұрышқа бұру.",
+    "en": "Turn the straight arm to the angle at which its end hits the mark."
+  },
+  "summary": {
+    "ru": "Серво поворачивает звено вокруг своей оси: конец звена движется по окружности. При вытянутом локте рука — один отрезок 140 мм, и его конец в точке (140·cos q1, 140·sin q1).",
+    "kk": "Серво буынды өз осінің айналасында бұрады: буын ұшы шеңбер бойымен қозғалады. Шынтақ созылғанда қол — 140 мм бір кесінді, оның ұшы (140·cos q1, 140·sin q1) нүктесінде.",
+    "en": "A servo turns a link around its axis: the link end moves along a circle. With the elbow straight the arm is one 140 mm segment, and its end is at (140·cos q1, 140·sin q1)."
+  },
+  "steps": [
+    {
+      "id": "bench",
+      "type": "theory",
+      "title": {
+        "ru": "Стенд",
+        "kk": "Стенд",
+        "en": "The bench"
+      },
+      "body": {
+        "ru": "**Стенд.** Рука из двух звеньев в вертикальной плоскости: плечо **L1 = 80 мм**, предплечье **L2 = 60 мм**. Ось плеча — точка (0, 0) на стойке; столик-основание с кубиками — на высоте −50 мм. Углы: q1 — плечо от оси x, q2 — локоть относительно плеча:\n\nx = L1·cos q1 + L2·cos(q1 + q2), y = L1·sin q1 + L2·sin(q1 + q2).\n\nСерво плеча на пине 9 (q1 = угол серво), локтя на пине 10 (q2 = угол − 180), захват на пине 11 (от 60 — закрыт). Серво принимают целые градусы 0…180 и поворачиваются со скоростью 240 °/с. Концевик касания — пин 4 (`TOUCH`).\n\nКонтрольный опыт: в идеальной модели без упоров радиус досягаемости от 20 до 140 мм — проверь 10, 100 и 150 мм, затем введи упор локтя.",
+        "kk": "**Стенд.** Вертикаль жазықтықтағы екі буынды қол: иық **L1 = 80 мм**, білек **L2 = 60 мм**. Иық осі — тіректегі (0, 0) нүкте; текшелер тұрған үстел-негіз −50 мм биіктікте. Бұрыштар: q1 — иықтың x осінен бұрышы, q2 — шынтақтың иыққа қатысты бұрышы:\n\nx = L1·cos q1 + L2·cos(q1 + q2), y = L1·sin q1 + L2·sin(q1 + q2).\n\nИық сервосы 9-пинде (q1 = серво бұрышы), шынтақ 10-пинде (q2 = бұрыш − 180), қармауыш 11-пинде (60-тан — жабық). Сервolar 0…180 бүтін градустарды қабылдап, 240 °/с жылдамдықпен бұрылады. Жанасу ажыратқышы — 4-пин (`TOUCH`).\n\nБақылау тәжірибесі: тірексіз идеал модельде жету радиусы 20-дан 140 мм-ге дейін — 10, 100 және 150 мм-ді тексер, содан кейін шынтақ тірегін енгіз.",
+        "en": "**The bench.** A two-link arm in a vertical plane: the upper arm **L1 = 80 mm**, the forearm **L2 = 60 mm**. The shoulder axis is the point (0, 0) on a post; the platform with the cubes is at a height of −50 mm. Angles: q1 — the upper arm from the x axis, q2 — the elbow relative to the upper arm:\n\nx = L1·cos q1 + L2·cos(q1 + q2), y = L1·sin q1 + L2·sin(q1 + q2).\n\nThe shoulder servo is on pin 9 (q1 = servo angle), the elbow on pin 10 (q2 = angle − 180), the gripper on pin 11 (from 60 — closed). Servos take whole degrees 0…180 and turn at 240 °/s. The touch switch is pin 4 (`TOUCH`).\n\nThe control experiment: in the ideal model without stops the reach radius is 20 to 140 mm — check 10, 100 and 150 mm, then add the elbow stop."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "axis",
+      "title": {
+        "ru": "В метку",
+        "kk": "Белгіге",
+        "en": "Into the mark"
+      },
+      "task": {
+        "ru": "Локоть выпрямлен. Поверни плечо так, чтобы конец руки попал в метку (70; 121) с точностью 3 мм.",
+        "kk": "Шынтақ түзу. Қол ұшы белгіге (70; 121) 3 мм дәлдікпен тиетіндей иықты бұр.",
+        "en": "The elbow is straight. Turn the shoulder so the arm end hits the mark (70; 121) within 3 mm."
+      },
+      "scene": {
+        "kind": "arm",
+        "mode": "servo",
+        "s2": 180,
+        "target": [
+          70,
+          121.2
+        ]
+      },
+      "controls": [
+        {
+          "key": "s1",
+          "kind": "range",
+          "label": {
+            "ru": "Серво плеча",
+            "kk": "Иық сервосы",
+            "en": "Shoulder servo"
+          },
+          "min": 0,
+          "max": 180,
+          "step": 1,
+          "unit": "deg"
+        }
+      ],
+      "start": {
+        "s1": 30
+      },
+      "predict": {
+        "label": {
+          "ru": "Где окажется конец руки при 30°, x?",
+          "kk": "30°-та қол ұшы қайда болады, x?",
+          "en": "Where will the arm end be at 30°, x?"
+        },
+        "unit": "mm",
+        "compare": "tipX"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "tipErr",
+          "max": 3,
+          "fail": {
+            "ru": "Конец руки не в метке.",
+            "kk": "Қол ұшы белгіде емес.",
+            "en": "The arm end is not in the mark."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Метка на радиусе 140 мм.",
+          "kk": "Белгі 140 мм радиуста.",
+          "en": "The mark is at a radius of 140 mm."
+        },
+        {
+          "ru": "Угол метки: atan2(121, 70).",
+          "kk": "Белгі бұрышы: atan2(121, 70).",
+          "en": "The mark’s angle: atan2(121, 70)."
+        },
+        {
+          "ru": "60°.",
+          "kk": "60°.",
+          "en": "60°."
+        }
+      ],
+      "reference": {
+        "config": {
+          "s1": 60
+        },
+        "answers": {},
+        "history": [
+          {
+            "s1": 60
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "s1": 30
+        },
+        "answers": {},
+        "history": [
+          {
+            "s1": 30
+          }
+        ],
+        "why": {
+          "ru": "Не тот угол.",
+          "kk": "Бұрыш дұрыс емес.",
+          "en": "The wrong angle."
+        }
+      },
+      "skill": "mechanisms"
+    },
+    {
+      "id": "x45",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Вытянутая рука 140 мм повёрнута на 45°. Какая координата x конца?",
+        "kk": "140 мм созылған қол 45°-қа бұрылған. Ұшының x координатасы қандай?",
+        "en": "The straight 140 mm arm is turned to 45°. What is the end’s x?"
+      },
+      "answer": 99,
+      "tolerance": 1,
+      "unit": {
+        "ru": "мм",
+        "kk": "мм",
+        "en": "mm"
+      },
+      "explanation": {
+        "ru": "140 · cos 45° ≈ 99 мм.",
+        "kk": "140 · cos 45° ≈ 99 мм.",
+        "en": "140 · cos 45° ≈ 99 mm."
+      },
+      "skill": "mechanisms"
+    }
+  ]
+}

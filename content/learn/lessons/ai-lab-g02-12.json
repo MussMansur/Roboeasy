@@ -1,0 +1,327 @@
+{
+  "id": "ai-lab-g02-12",
+  "track": "ai-lab-g02",
+  "unit": "ai-lab-g02-apply",
+  "minutes": 15,
+  "practiceMinutes": 35,
+  "skills": [
+    "machine-learning",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Проект «Диспетчер препятствий»",
+    "kk": "«Кедергілер диспетчері» жобасы",
+    "en": "Project “Obstacle dispatcher”"
+  },
+  "goal": {
+    "ru": "Выбрать дневной и ночной пороги на записи настройки и доказать на двух скрытых записях: не больше одного пропуска и не больше 18 ложных остановок в каждой.",
+    "kk": "Баптау жазбасында күндізгі және түнгі шектерді таңдау және екі жасырын жазбада дәлелдеу: әрқайсысында бір өткізіп алудан және 18 жалған тоқтаудан аспасын.",
+    "en": "Choose the day and night thresholds on the tuning recording and prove on two hidden recordings: at most one miss and at most 18 false stops in each."
+  },
+  "summary": {
+    "ru": "Порог, подобранный «впритык» на одной записи, проваливается на новой. Запас по порогу и проверка на отдельных записях делают решение надёжным.",
+    "kk": "Бір жазбада «тап-тұйнақтай» таңдалған шек жаңасында сәтсіз болады. Шектегі қор және бөлек жазбаларда тексеру шешімді сенімді етеді.",
+    "en": "A threshold picked “right at the edge” on one recording fails on a new one. A margin on the threshold and checks on separate recordings make the solution reliable."
+  },
+  "steps": [
+    {
+      "id": "brief",
+      "type": "theory",
+      "title": {
+        "ru": "Требования",
+        "kk": "Талаптар",
+        "en": "Requirements"
+      },
+      "body": {
+        "ru": "1. Модель — оценка детектора и порог; разрешены отдельные пороги для дня и ночи.\n2. На каждой записи — не больше **1** пропуска.\n3. На каждой записи — не больше **18** ложных остановок.\n4. Защита: числа по всем трём записям, выбранные пороги и почему с запасом.\n\n**Записи:** настройка (100 кадров, 12 препятствий), скрытая 1 (100 кадров, 12 препятствий), скрытая 2 (100 кадров, 14 препятствий). Критерии видны до запуска; скрытые записи открываются вкладками.",
+        "kk": "1. Модель — детектор бағасы және шек; күн мен түн үшін бөлек шектерге рұқсат етіледі.\n2. Әр жазбада — **1** өткізіп алудан аспасын.\n3. Әр жазбада — **18** жалған тоқтаудан аспасын.\n4. Қорғау: үш жазба бойынша сандар, таңдалған шектер және неге қормен.\n\n**Жазбалар:** баптау (100 кадр, 12 кедергі), жасырын 1 (100 кадр, 12 кедергі), жасырын 2 (100 кадр, 14 кедергі). Критерийлер іске қосуға дейін көрінеді; жасырын жазбалар қойындылармен ашылады.",
+        "en": "1. The model is the detector score and a threshold; separate thresholds for day and night are allowed.\n2. On each recording — at most **1** miss.\n3. On each recording — at most **18** false stops.\n4. Defence: numbers for all three recordings, the chosen thresholds and why with a margin.\n\n**Recordings:** tuning (100 frames, 12 obstacles), hidden 1 (100 frames, 12 obstacles), hidden 2 (100 frames, 14 obstacles). The criteria are visible before the run; hidden recordings open as tabs."
+      }
+    },
+    {
+      "id": "risk",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "На записи настройки пороги 0,60 / 0,35 дают 1 пропуск и 3 ложные остановки — лучше всех. Чем это рискованно?",
+        "kk": "Баптау жазбасында 0,60 / 0,35 шектері 1 өткізіп алу және 3 жалған тоқтау береді — бәрінен жақсы. Бұл несімен қауіпті?",
+        "en": "On the tuning recording thresholds 0.60 / 0.35 give 1 miss and 3 false stops — the best. What is risky about it?"
+      },
+      "options": [
+        {
+          "ru": "Он подобран впритык: на новой записи слабые препятствия окажутся чуть ниже порога",
+          "kk": "Ол тап-тұйнақтай таңдалған: жаңа жазбада әлсіз кедергілер шектен сәл төмен болады",
+          "en": "It is tuned to the edge: on a new recording weak obstacles will fall just below it"
+        },
+        {
+          "ru": "Ничем — лучшее на настройке лучшее везде",
+          "kk": "Ештеңемен — баптаудағы ең жақсы барлық жерде ең жақсы",
+          "en": "Nothing — the best on tuning is the best everywhere"
+        },
+        {
+          "ru": "Слишком много ложных остановок",
+          "kk": "Жалған тоқтаулар тым көп",
+          "en": "Too many false stops"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Подбор на одной записи переобучает порог. Проверяют на отдельных записях и оставляют запас.",
+        "kk": "Бір жазбада таңдау шекті қайта оқытады. Бөлек жазбаларда тексеріп, қор қалдырады.",
+        "en": "Tuning on one recording overfits the threshold. Check on separate recordings and leave a margin."
+      },
+      "skill": "machine-learning"
+    },
+    {
+      "type": "lab",
+      "id": "project",
+      "mode": "project",
+      "title": {
+        "ru": "Диспетчер препятствий",
+        "kk": "Кедергілер диспетчері",
+        "en": "Obstacle dispatcher"
+      },
+      "task": {
+        "ru": "Стартовые пороги подобраны впритык на записи настройки. Запусти все три вкладки, найди расхождение, измени пороги и проверь снова все записи. Затем защити выбор числами.",
+        "kk": "Бастапқы шектер баптау жазбасында тап-тұйнақтай таңдалған. Үш қойындының бәрін іске қос, сәйкессіздікті тап, шектерді өзгерт және барлық жазбаны қайта тексер. Содан кейін таңдауды сандармен қорға.",
+        "en": "The starting thresholds are tuned to the edge on the tuning recording. Run all three tabs, find the divergence, change the thresholds and check all recordings again. Then defend the choice with numbers."
+      },
+      "scene": {
+        "kind": "detect"
+      },
+      "variants": [
+        {
+          "set": "tune"
+        },
+        {
+          "set": "hidden1"
+        },
+        {
+          "set": "hidden2"
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Настройка",
+          "kk": "Баптау",
+          "en": "Tuning"
+        },
+        {
+          "ru": "Скрытая 1",
+          "kk": "Жасырын 1",
+          "en": "Hidden 1"
+        },
+        {
+          "ru": "Скрытая 2",
+          "kk": "Жасырын 2",
+          "en": "Hidden 2"
+        }
+      ],
+      "controls": [
+        {
+          "key": "thr",
+          "kind": "range",
+          "label": {
+            "ru": "Порог тревоги",
+            "kk": "Дабыл шегі",
+            "en": "Alarm threshold"
+          },
+          "min": 0,
+          "max": 1,
+          "step": 0.05,
+          "unit": ""
+        },
+        {
+          "key": "thrNight",
+          "kind": "range",
+          "label": {
+            "ru": "Порог для ночных кадров",
+            "kk": "Түнгі кадрлар шегі",
+            "en": "Threshold for night frames"
+          },
+          "min": 0,
+          "max": 1,
+          "step": 0.05,
+          "unit": ""
+        }
+      ],
+      "start": {
+        "thr": 0.6,
+        "thrNight": 0.35
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько пропусков дадут стартовые пороги на скрытой записи 1?",
+          "kk": "Бастапқы шектер 1-жасырын жазбада неше өткізіп алу береді?",
+          "en": "How many misses will the starting thresholds give on hidden recording 1?"
+        },
+        "compare": "crashes"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "crashes",
+          "max": 1,
+          "fail": {
+            "ru": "На одной из записей больше одного пропуска.",
+            "kk": "Жазбалардың бірінде бір өткізіп алудан көп.",
+            "en": "One of the recordings has more than one miss."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "falseStops",
+          "max": 18,
+          "fail": {
+            "ru": "Слишком много ложных остановок.",
+            "kk": "Жалған тоқтаулар тым көп.",
+            "en": "Too many false stops."
+          }
+        },
+        {
+          "type": "explain",
+          "minWords": 25
+        }
+      ],
+      "explain": {
+        "prompt": {
+          "ru": "Защита: какие пороги ты выбрал, сколько пропусков и ложных остановок на каждой записи, почему стартовые пороги провалились и чего не учитывают записи?",
+          "kk": "Қорғау: қандай шектерді таңдадың, әр жазбада неше өткізіп алу және жалған тоқтау, бастапқы шектер неге сәтсіз болды және жазбалар нені ескермейді?",
+          "en": "Defence: which thresholds did you choose, how many misses and false stops on each recording, why did the starting thresholds fail and what do the recordings leave out?"
+        },
+        "rubric": [
+          {
+            "ru": "Названы оба порога",
+            "kk": "Екі шек те аталды",
+            "en": "Both thresholds are named"
+          },
+          {
+            "ru": "Приведены пропуски и ложные остановки по трём записям",
+            "kk": "Үш жазба бойынша өткізіп алулар мен жалған тоқтаулар келтірілді",
+            "en": "Misses and false stops for the three recordings are given"
+          },
+          {
+            "ru": "Объяснено, почему порог «впритык» провалился",
+            "kk": "«Тап-тұйнақтай» шектің неге сәтсіз болғаны түсіндірілді",
+            "en": "Why the edge-tuned threshold failed is explained"
+          },
+          {
+            "ru": "Названо ограничение данных",
+            "kk": "Деректер шектеуі аталды",
+            "en": "A limit of the data is named"
+          }
+        ]
+      },
+      "hints": [
+        {
+          "ru": "На скрытой записи 1 стартовые пороги пропускают 4 препятствия. Какие — дневные или ночные?",
+          "kk": "1-жасырын жазбада бастапқы шектер 4 кедергіні өткізеді. Қайсысы — күндізгі ме, түнгі ме?",
+          "en": "On hidden 1 the starting thresholds miss 4 obstacles. Which — day or night ones?"
+        },
+        {
+          "ru": "Оставь запас: опусти оба порога на 0,05–0,10 и проверь ложные остановки на всех вкладках.",
+          "kk": "Қор қалдыр: екі шекті 0,05–0,10-ға түсір және барлық қойындыда жалған тоқтауларды тексер.",
+          "en": "Leave a margin: lower both thresholds by 0.05–0.10 and check false stops on every tab."
+        },
+        {
+          "ru": "Например, день 0,55 и ночь 0,30.",
+          "kk": "Мысалы, күн 0,55 және түн 0,30.",
+          "en": "For example, day 0.55 and night 0.30."
+        }
+      ],
+      "reference": {
+        "config": {
+          "thr": 0.55,
+          "thrNight": 0.3
+        },
+        "answers": {},
+        "history": [
+          {
+            "thr": 0.55,
+            "thrNight": 0.3
+          }
+        ],
+        "explain": "Пороги: день 0,55, ночь 0,30. Настройка: 0 пропусков, 9 ложных; скрытая 1: 0 и 16; скрытая 2: 0 и 10. Стартовые 0,60/0,35 были подобраны впритык и на скрытой 1 пропустили 4 препятствия, в основном ночных. Записи не учитывают дождь и новые виды препятствий."
+      },
+      "wrong": {
+        "config": {
+          "thr": 0.6,
+          "thrNight": 0.35
+        },
+        "answers": {},
+        "history": [
+          {
+            "thr": 0.6,
+            "thrNight": 0.35
+          }
+        ],
+        "explain": "Пороги 0,60 и 0,35 лучшие на записи настройки: один пропуск и три ложные остановки. Значит, они лучшие везде, проверять больше не нужно.",
+        "why": {
+          "ru": "Пороги впритык: на скрытой записи 1 пропущено 4 препятствия.",
+          "kk": "Тап-тұйнақтай шектер: 1-жасырын жазбада 4 кедергі өткізілді.",
+          "en": "Edge-tuned thresholds: 4 obstacles missed on hidden 1."
+        }
+      },
+      "skill": "machine-learning",
+      "alt": [
+        {
+          "config": {
+            "thr": 0.5,
+            "thrNight": 0.3
+          },
+          "answers": {},
+          "history": [
+            {
+              "thr": 0.5,
+              "thrNight": 0.3
+            }
+          ],
+          "explain": "День 0,50, ночь 0,30. На настройке 0 пропусков и 11 ложных, на скрытой 1 — 0 и 17, на скрытой 2 — 0 и 11. Запас по ночному порогу спас от пропусков, которые были у 0,35. Нет данных про туман и другие камеры."
+        }
+      ],
+      "wrongs": [
+        {
+          "config": {
+            "thr": 0.3,
+            "thrNight": 0.3
+          },
+          "answers": {},
+          "history": [
+            {
+              "thr": 0.3,
+              "thrNight": 0.3
+            }
+          ],
+          "explain": "Один общий порог 0,30: пропусков нет нигде, робот никогда не врежется, это главное для безопасности.",
+          "why": {
+            "ru": "Общий порог 0,30 даёт до 29 ложных остановок — больше лимита.",
+            "kk": "0,30 ортақ шегі 29-ға дейін жалған тоқтау береді — шектен көп.",
+            "en": "A common 0.30 threshold gives up to 29 false stops — above the limit."
+          }
+        },
+        {
+          "config": {
+            "thr": 0.5,
+            "thrNight": 0.5
+          },
+          "answers": {},
+          "history": [
+            {
+              "thr": 0.5,
+              "thrNight": 0.5
+            }
+          ],
+          "explain": "Один порог 0,50 для всех кадров, как обычно делают, так проще объяснить и настроить на любом роботе.",
+          "why": {
+            "ru": "Ночью оценки ниже: общий порог 0,50 пропускает 2–4 препятствия.",
+            "kk": "Түнде бағалар төмен: 0,50 ортақ шегі 2–4 кедергіні өткізеді.",
+            "en": "Night scores are lower: a common 0.50 misses 2–4 obstacles."
+          }
+        }
+      ]
+    }
+  ]
+}

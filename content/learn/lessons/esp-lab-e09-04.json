@@ -1,0 +1,200 @@
+{
+  "id": "esp-lab-e09-04",
+  "track": "esp-lab-e09",
+  "unit": "esp-lab-e09-explore",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "microcontrollers",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Версия формата",
+    "kk": "Формат нұсқасы",
+    "en": "Format version"
+  },
+  "goal": {
+    "ru": "Хранить номер версии рядом с двоичной структурой настроек.",
+    "kk": "Баптаулардың екілік құрылымының жанында нұсқа нөмірін сақтау.",
+    "en": "Store a version number next to a binary settings structure."
+  },
+  "summary": {
+    "ru": "putBytes() сохраняет структуру байт за байтом. Если в новой прошивке поля стоят в другом порядке, старые байты прочитаются как другие поля: mode = 3, gain = 0. Номер версии в первом байте даёт программе понять, что формат изменился, и не читать мусор.",
+    "kk": "putBytes() құрылымды байтпен-байт сақтайды. Жаңа микробағдарламада өрістер басқа ретпен тұрса, ескі байттар басқа өрістер ретінде оқылады: mode = 3, gain = 0. Бірінші байттағы нұсқа нөмірі бағдарламаға формат өзгергенін түсінуге және қоқысты оқымауға мүмкіндік береді.",
+    "en": "putBytes() stores a structure byte by byte. If the new firmware has the fields in another order, the old bytes are read as other fields: mode = 3, gain = 0. A version number in the first byte lets the program see the format changed and not read garbage."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "version",
+      "title": {
+        "ru": "Поля поменялись местами",
+        "kk": "Өрістер орын ауыстырды",
+        "en": "The fields swapped places"
+      },
+      "task": {
+        "ru": "После обновления прошивки усиление стало 0, а режим — 3. Выбери формат хранения.",
+        "kk": "Микробағдарламаны жаңартқаннан кейін күшейту 0, ал режим 3 болды. Сақтау форматын таңда.",
+        "en": "After a firmware update the gain became 0 and the mode 3. Choose the storage format."
+      },
+      "scene": {
+        "kind": "journal",
+        "sc": "version"
+      },
+      "controls": [
+        {
+          "key": "versioned",
+          "kind": "select",
+          "label": {
+            "ru": "Структура в NVS",
+            "kk": "NVS-тегі құрылым",
+            "en": "The structure in NVS"
+          },
+          "options": [
+            {
+              "value": "none",
+              "label": {
+                "ru": "только поля",
+                "kk": "тек өрістер",
+                "en": "fields only"
+              }
+            },
+            {
+              "value": "tag",
+              "label": {
+                "ru": "первый байт — номер версии",
+                "kk": "бірінші байт — нұсқа нөмірі",
+                "en": "first byte is the version number"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "versioned": "none"
+      },
+      "predict": {
+        "label": {
+          "ru": "Усиление после обновления",
+          "kk": "Жаңартудан кейінгі күшейту",
+          "en": "Gain after the update"
+        },
+        "unit": "",
+        "compare": "gain"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "garbage",
+          "eq": false
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Программа не знает, в каком формате байты.",
+          "kk": "Бағдарлама байттардың қандай форматта екенін білмейді.",
+          "en": "The program does not know the bytes’ format."
+        },
+        {
+          "ru": "Нужна метка формата.",
+          "kk": "Формат белгісі керек.",
+          "en": "A format tag is needed."
+        },
+        {
+          "ru": "Номер версии.",
+          "kk": "Нұсқа нөмірі.",
+          "en": "A version number."
+        }
+      ],
+      "reference": {
+        "config": {
+          "versioned": "tag"
+        },
+        "answers": {},
+        "history": [
+          {
+            "versioned": "tag"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "versioned": "none"
+        },
+        "answers": {},
+        "history": [
+          {
+            "versioned": "none"
+          }
+        ],
+        "why": {
+          "ru": "Читается мусор.",
+          "kk": "Қоқыс оқылады.",
+          "en": "Garbage is read."
+        }
+      },
+      "skill": "data"
+    },
+    {
+      "id": "size",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Структура: версия uint8, скорость uint16, режим uint8, усиление float. Сколько байтов без выравнивания?",
+        "kk": "Құрылым: uint8 нұсқа, uint16 жылдамдық, uint8 режим, float күшейту. Туралаусыз неше байт?",
+        "en": "A struct: uint8 version, uint16 speed, uint8 mode, float gain. How many bytes without padding?"
+      },
+      "answer": 8,
+      "tolerance": 0,
+      "unit": {
+        "ru": "Б",
+        "kk": "Б",
+        "en": "B"
+      },
+      "explanation": {
+        "ru": "1 + 2 + 1 + 4 = 8 байтов.",
+        "kk": "1 + 2 + 1 + 4 = 8 байт.",
+        "en": "1 + 2 + 1 + 4 = 8 bytes."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "pad",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему sizeof() структуры может оказаться больше суммы полей?",
+        "kk": "Неге құрылымның sizeof() өрістер қосындысынан үлкен болуы мүмкін?",
+        "en": "Why can sizeof() of a struct be more than the sum of its fields?"
+      },
+      "options": [
+        {
+          "ru": "Компилятор выравнивает поля и добавляет пустые байты",
+          "kk": "Компилятор өрістерді туралап, бос байттар қосады",
+          "en": "The compiler aligns the fields and adds padding bytes"
+        },
+        {
+          "ru": "Из-за версии",
+          "kk": "Нұсқаға байланысты",
+          "en": "Because of the version"
+        },
+        {
+          "ru": "Так не бывает",
+          "kk": "Бұлай болмайды",
+          "en": "It cannot"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Выравнивание тоже меняет формат между прошивками.",
+        "kk": "Туралау да микробағдарламалар арасында форматты өзгертеді.",
+        "en": "Alignment also changes the format between firmwares."
+      },
+      "skill": "data"
+    }
+  ]
+}

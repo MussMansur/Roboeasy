@@ -1,0 +1,201 @@
+{
+  "id": "ard-lab-a02-03",
+  "track": "ard-lab-a02",
+  "unit": "ard-lab-a02-explore",
+  "minutes": 13,
+  "practiceMinutes": 16,
+  "skills": [
+    "microcontrollers",
+    "variables"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Интервал через разность",
+    "kk": "Айырма арқылы аралық",
+    "en": "An interval by subtraction"
+  },
+  "goal": {
+    "ru": "Найти, почему мигание с «last = millis()» медленнее заданного при долгом проходе loop(), и убрать накопление ошибки.",
+    "kk": "loop() өтуі ұзақ болғанда «last = millis()» бар жыпылықтау неге берілгеннен баяу екенін табу және қатенің жиналуын жою.",
+    "en": "Find why blinking with “last = millis()” is slower than set when a loop() pass is long, and remove the accumulating error."
+  },
+  "summary": {
+    "ru": "«last = millis()» отсчитывает новый интервал от момента, когда проверку заметили, и опоздание каждый раз добавляется. «last += интервал» держит расписание: средний интервал ровно заданный.",
+    "kk": "«last = millis()» жаңа аралықты тексеру байқалған сәттен санайды, кешігу әр жолы қосылады. «last += аралық» кестені сақтайды: орташа аралық дәл берілген.",
+    "en": "“last = millis()” starts the new interval from the moment the check was noticed, and the lateness adds up every time. “last += interval” keeps the schedule: the mean interval is exactly as set."
+  },
+  "steps": [
+    {
+      "id": "drift-why",
+      "type": "theory",
+      "title": {
+        "ru": "Откуда берётся опоздание",
+        "kk": "Кешігу қайдан шығады",
+        "en": "Where the lateness comes from"
+      },
+      "body": {
+        "ru": "Теперь в loop() есть работа: датчик веса читается **7 мс**. Значит, один проход длится около **8 мс**, и проверка «прошло 100 мс?» срабатывает с опозданием от 0 до 8 мс.\n\nС `last = millis()` следующий интервал начинается от момента опоздания: опоздания складываются, среднее ≈ 104 мс, за 6 с — 57 переключений вместо 60.\n\nС `last += HALF` моменты идут по расписанию 100, 200, 300 мс…: отдельный интервал может быть 96 или 104 мс, но **среднее — 100 мс**.",
+        "kk": "Енді loop()-та жұмыс бар: салмақ датчигі **7 мс** оқылады. Демек, бір өту шамамен **8 мс** созылады, және «100 мс өтті ме?» тексерісі 0-ден 8 мс-қа дейін кешігіп іске қосылады.\n\n`last = millis()` болғанда келесі аралық кешігу сәтінен басталады: кешігулер қосылады, орташа ≈ 104 мс, 6 с ішінде 60 емес, 57 ауысу.\n\n`last += HALF` болғанда сәттер 100, 200, 300 мс… кестесімен жүреді: жеке аралық 96 немесе 104 мс болуы мүмкін, бірақ **орташасы — 100 мс**.",
+        "en": "Now loop() does work: the weight sensor takes **7 ms** to read. So one pass lasts about **8 ms**, and the check “have 100 ms passed?” fires 0 to 8 ms late.\n\nWith `last = millis()` the next interval starts from the late moment: the delays add up, the mean is ≈ 104 ms, 57 switches in 6 s instead of 60.\n\nWith `last += HALF` the moments follow the schedule 100, 200, 300 ms…: one interval may be 96 or 104 ms, but **the mean is 100 ms**."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "drift",
+      "mode": "experiment",
+      "title": {
+        "ru": "Среднее ровно 100 мс",
+        "kk": "Орташасы дәл 100 мс",
+        "en": "A mean of exactly 100 ms"
+      },
+      "task": {
+        "ru": "Полупериод задан 100 мс, но в loop() есть работа 7 мс. Измерь средний промежуток между переключениями и исправь скетч, чтобы среднее было 100 ± 0,5 мс.",
+        "kk": "Жарты период 100 мс берілген, бірақ loop()-та 7 мс жұмыс бар. Ауысулар арасындағы орташа аралықты өлше және орташа 100 ± 0,5 мс болатындай скетчті түзет.",
+        "en": "The half-period is set to 100 ms, but loop() has 7 ms of work. Measure the mean gap between switches and fix the sketch so the mean is 100 ± 0.5 ms."
+      },
+      "scene": {
+        "kind": "conveyor",
+        "presses": [
+          {
+            "pin": 2,
+            "t": 0.3,
+            "dur": 0.15
+          },
+          {
+            "pin": 2,
+            "t": 1.95,
+            "dur": 0.15
+          },
+          {
+            "pin": 2,
+            "t": 3.4,
+            "dur": 0.15
+          },
+          {
+            "pin": 2,
+            "t": 4.97,
+            "dur": 0.15
+          }
+        ],
+        "duration": 6
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "const int BTN = 2;\nconst int BELT = 9;\nconst int LED = 13;\nint prev = HIGH;\nbool belt = false;\nconst unsigned long HALF = 100;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  pinMode(BTN, INPUT_PULLUP);\n  pinMode(BELT, OUTPUT);\n  pinMode(LED, OUTPUT);\n}\n\nvoid loop() {\n  if (millis() - last >= HALF) {\n    last = millis();\n    led = !led;\n    digitalWrite(LED, led);\n  }\n  delay(7);  // reading the weight sensor takes 7 ms\n\n  int b = digitalRead(BTN);\n  if (b == LOW && prev == HIGH) {\n    belt = !belt;\n    digitalWrite(BELT, belt);\n  }\n  prev = b;\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Средний промежуток между переключениями сейчас, мс",
+          "kk": "Қазір ауысулар арасындағы орташа аралық, мс",
+          "en": "The mean gap between switches now, ms"
+        },
+        "unit": "ms",
+        "compare": "ledMeanMs"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "ledMeanMs",
+          "min": 99.5,
+          "max": 100.5,
+          "fail": {
+            "ru": "Среднее не 100 мс: опоздания копятся.",
+            "kk": "Орташа 100 мс емес: кешігулер жиналады.",
+            "en": "The mean is not 100 ms: the delays accumulate."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "ledToggles",
+          "min": 59
+        },
+        {
+          "type": "match",
+          "metric": "beltToggles",
+          "truth": "presses"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сравни: средний промежуток ≈ 104 мс, а должен быть 100.",
+          "kk": "Салыстыр: орташа аралық ≈ 104 мс, ал 100 болуы керек.",
+          "en": "Compare: the mean gap is ≈ 104 ms, it should be 100."
+        },
+        {
+          "ru": "Новый интервал должен начинаться от запланированного момента, а не от момента, когда проверку заметили.",
+          "kk": "Жаңа аралық тексеру байқалған сәттен емес, жоспарланған сәттен басталуы керек.",
+          "en": "The new interval must start from the planned moment, not from when the check was noticed."
+        },
+        {
+          "ru": "Замени last = millis(); на last += HALF;",
+          "kk": "last = millis(); жолын last += HALF; деп ауыстыр",
+          "en": "Replace last = millis(); with last += HALF;"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int BTN = 2;\nconst int BELT = 9;\nconst int LED = 13;\nint prev = HIGH;\nbool belt = false;\nconst unsigned long HALF = 100;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  pinMode(BTN, INPUT_PULLUP);\n  pinMode(BELT, OUTPUT);\n  pinMode(LED, OUTPUT);\n}\n\nvoid loop() {\n  if (millis() - last >= HALF) {\n    last += HALF;\n    led = !led;\n    digitalWrite(LED, led);\n  }\n  delay(7);  // reading the weight sensor takes 7 ms\n\n  int b = digitalRead(BTN);\n  if (b == LOW && prev == HIGH) {\n    belt = !belt;\n    digitalWrite(BELT, belt);\n  }\n  prev = b;\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int BTN = 2;\nconst int BELT = 9;\nconst int LED = 13;\nint prev = HIGH;\nbool belt = false;\nconst unsigned long HALF = 100;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  pinMode(BTN, INPUT_PULLUP);\n  pinMode(BELT, OUTPUT);\n  pinMode(LED, OUTPUT);\n}\n\nvoid loop() {\n  if (millis() - last >= HALF) {\n    last += HALF;\n    led = !led;\n    digitalWrite(LED, led);\n  }\n  delay(7);  // reading the weight sensor takes 7 ms\n\n  int b = digitalRead(BTN);\n  if (b == LOW && prev == HIGH) {\n    belt = !belt;\n    digitalWrite(BELT, belt);\n  }\n  prev = b;\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int BTN = 2;\nconst int BELT = 9;\nconst int LED = 13;\nint prev = HIGH;\nbool belt = false;\nconst unsigned long HALF = 100;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  pinMode(BTN, INPUT_PULLUP);\n  pinMode(BELT, OUTPUT);\n  pinMode(LED, OUTPUT);\n}\n\nvoid loop() {\n  if (millis() - last >= HALF) {\n    last = millis();\n    led = !led;\n    digitalWrite(LED, led);\n  }\n  delay(7);  // reading the weight sensor takes 7 ms\n\n  int b = digitalRead(BTN);\n  if (b == LOW && prev == HIGH) {\n    belt = !belt;\n    digitalWrite(BELT, belt);\n  }\n  prev = b;\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int BTN = 2;\nconst int BELT = 9;\nconst int LED = 13;\nint prev = HIGH;\nbool belt = false;\nconst unsigned long HALF = 100;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  pinMode(BTN, INPUT_PULLUP);\n  pinMode(BELT, OUTPUT);\n  pinMode(LED, OUTPUT);\n}\n\nvoid loop() {\n  if (millis() - last >= HALF) {\n    last = millis();\n    led = !led;\n    digitalWrite(LED, led);\n  }\n  delay(7);  // reading the weight sensor takes 7 ms\n\n  int b = digitalRead(BTN);\n  if (b == LOW && prev == HIGH) {\n    belt = !belt;\n    digitalWrite(BELT, belt);\n  }\n  prev = b;\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Каждый интервал начинается с опозданием до 8 мс, среднее ≈ 104 мс.",
+          "kk": "Әр аралық 8 мс-қа дейін кешігіп басталады, орташа ≈ 104 мс.",
+          "en": "Each interval starts up to 8 ms late; the mean is ≈ 104 ms."
+        }
+      },
+      "skill": "microcontrollers",
+      "wrongs": [
+        {
+          "config": {
+            "program": "const int BTN = 2;\nconst int BELT = 9;\nconst int LED = 13;\nint prev = HIGH;\nbool belt = false;\nconst unsigned long HALF = 96;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  pinMode(BTN, INPUT_PULLUP);\n  pinMode(BELT, OUTPUT);\n  pinMode(LED, OUTPUT);\n}\n\nvoid loop() {\n  if (millis() - last >= HALF) {\n    last = millis();\n    led = !led;\n    digitalWrite(LED, led);\n  }\n  delay(7);  // reading the weight sensor takes 7 ms\n\n  int b = digitalRead(BTN);\n  if (b == LOW && prev == HIGH) {\n    belt = !belt;\n    digitalWrite(BELT, belt);\n  }\n  prev = b;\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "const int BTN = 2;\nconst int BELT = 9;\nconst int LED = 13;\nint prev = HIGH;\nbool belt = false;\nconst unsigned long HALF = 96;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  pinMode(BTN, INPUT_PULLUP);\n  pinMode(BELT, OUTPUT);\n  pinMode(LED, OUTPUT);\n}\n\nvoid loop() {\n  if (millis() - last >= HALF) {\n    last = millis();\n    led = !led;\n    digitalWrite(LED, led);\n  }\n  delay(7);  // reading the weight sensor takes 7 ms\n\n  int b = digitalRead(BTN);\n  if (b == LOW && prev == HIGH) {\n    belt = !belt;\n    digitalWrite(BELT, belt);\n  }\n  prev = b;\n}\n"
+            }
+          ],
+          "why": {
+            "ru": "Подгонка числа под одну скорость loop(): при другой работе в loop() среднее снова уйдёт.",
+            "kk": "Санды бір loop() жылдамдығына икемдеу: loop()-тағы басқа жұмыста орташа қайта ығысады.",
+            "en": "Tuning the number to one loop() speed: with other work in loop() the mean drifts again."
+          }
+        }
+      ]
+    },
+    {
+      "id": "lost",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Полупериод 100 мс, среднее с опозданиями 104 мс. Сколько переключений «потеряется» за 52 с по сравнению с расписанием?",
+        "kk": "Жарты период 100 мс, кешігулермен орташа 104 мс. Кестемен салыстырғанда 52 с ішінде неше ауысу «жоғалады»?",
+        "en": "Half-period 100 ms, the mean with delays is 104 ms. How many switches are “lost” in 52 s compared with the schedule?"
+      },
+      "answer": 20,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "По расписанию 52000 / 100 = 520, на деле 52000 / 104 = 500. Разница 20 переключений — часы на таком таймере отстанут.",
+        "kk": "Кесте бойынша 52000 / 100 = 520, шын мәнінде 52000 / 104 = 500. Айырма 20 ауысу — мұндай таймердегі сағат қалып қояды.",
+        "en": "By the schedule 52000 / 100 = 520, in fact 52000 / 104 = 500. 20 switches apart — a clock on such a timer falls behind."
+      },
+      "skill": "variables"
+    }
+  ]
+}

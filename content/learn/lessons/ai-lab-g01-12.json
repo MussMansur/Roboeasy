@@ -1,0 +1,619 @@
+{
+  "id": "ai-lab-g01-12",
+  "track": "ai-lab-g01",
+  "unit": "ai-lab-g01-apply",
+  "minutes": 15,
+  "practiceMinutes": 35,
+  "skills": [
+    "machine-learning",
+    "data",
+    "ai-literacy"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Проект «Распознаватель пробуксовки»",
+    "kk": "«Тайғанауды танушы» жобасы",
+    "en": "Project “Slip detector”"
+  },
+  "goal": {
+    "ru": "Собрать распознаватель: деление целыми поездками, без повторов, ≤ 1 пропущенного окна и ≤ 2 ложных тревог на скрытой поездке и после сбоя датчика; защитить выбор по данным.",
+    "kk": "Танушыны жинау: тұтас жүрістермен бөлу, қайталаусыз, жасырын жүрісте және датчик ақауынан кейін ≤ 1 өткізілген терезе және ≤ 2 жалған дабыл; таңдауды деректер бойынша қорғау.",
+    "en": "Build a detector: split by whole rides, no repeats, ≤ 1 missed window and ≤ 2 false alarms on the hidden ride and after a sensor failure; defend the choice with data."
+  },
+  "summary": {
+    "ru": "Распознаватель проверен на скрытом полу и при пропусках датчика; выбор метода объяснён числами.",
+    "kk": "Танушы жасырын еденде және датчик бос орындарында тексерілді; әдіс таңдауы сандармен түсіндірілді.",
+    "en": "The detector is tested on a hidden floor and with sensor gaps; the method choice is explained with numbers."
+  },
+  "steps": [
+    {
+      "id": "brief",
+      "type": "theory",
+      "title": {
+        "ru": "Задание и критерии",
+        "kk": "Тапсырма және өлшемдер",
+        "en": "The brief and the criteria"
+      },
+      "body": {
+        "ru": "Собери распознаватель пробуксовки для тележки. Можно выбрать **порог** или **kNN**, признаки, окно, обучающие поездки.\n\n**Критерии до запуска:**\n1. деление целыми поездками, ни одного повтора окон;\n2. на скрытой поездке D: пропущено ≤ 1 окна пробуксовки, ложных тревог ≤ 2;\n3. испытание 2 — тот же пол, но датчик корпуса молчит 6 раз: те же пределы;\n4. защита: какой метод, почему, какие числа это подтверждают, что будет при новом полу.\n\nРабота сохраняется автоматически: настройки, ответы и защита останутся после перезагрузки.",
+        "kk": "Арбаға тайғанауды танушы жина. **Шекті** немесе **kNN**-ді, белгілерді, терезені, оқыту жүрістерін таңдауға болады.\n\n**Іске қосуға дейінгі өлшемдер:**\n1. тұтас жүрістермен бөлу, бірде-бір терезе қайталанбайды;\n2. жасырын D жүрісінде: ≤ 1 тайғанау терезесі өткізілді, жалған дабылдар ≤ 2;\n3. 2-сынақ — сол еден, бірақ корпус датчигі 6 рет үнсіз: шектер сол;\n4. қорғау: қай әдіс, неге, қандай сандар растайды, жаңа еденде не болады.\n\nЖұмыс автоматты сақталады: баптаулар, жауаптар және қорғау қайта жүктегеннен кейін қалады.",
+        "en": "Build a slip detector for the cart. You may choose the **threshold** or **kNN**, the features, the window and the training rides.\n\n**Criteria before the run:**\n1. split by whole rides, not one repeated window;\n2. on the hidden ride D: ≤ 1 missed slip window, ≤ 2 false alarms;\n3. test 2 — the same floor, but the body sensor is silent 6 times: the same limits;\n4. the defence: which method, why, which numbers confirm it, what happens on a new floor.\n\nYour work saves automatically: settings, answers and the defence stay after a reload."
+      }
+    },
+    {
+      "id": "plan",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Что проверить первым, прежде чем смотреть на пропуски скрытой поездки?",
+        "kk": "Жасырын жүрістің өткізулеріне қарамас бұрын алдымен нені тексеру керек?",
+        "en": "What to check first, before looking at misses on the hidden ride?"
+      },
+      "options": [
+        {
+          "ru": "Что окна проверки не повторяют обучение",
+          "kk": "Тексеру терезелері оқытуды қайталамайтынын",
+          "en": "That check windows do not repeat training"
+        },
+        {
+          "ru": "Что доля верных выше 95 %",
+          "kk": "Дұрыстар үлесі 95 %-дан жоғары екенін",
+          "en": "That accuracy is above 95 %"
+        },
+        {
+          "ru": "Что k как можно больше",
+          "kk": "k мүмкіндігінше үлкен екенін",
+          "en": "That k is as large as possible"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Без честного деления любые числа ниже ничего не значат.",
+        "kk": "Адал бөлусіз төмендегі кез келген сан ештеңе білдірмейді.",
+        "en": "Without an honest split, every number below means nothing."
+      },
+      "skill": "machine-learning"
+    },
+    {
+      "type": "lab",
+      "id": "project",
+      "mode": "project",
+      "title": {
+        "ru": "Распознаватель пробуксовки",
+        "kk": "Тайғанауды танушы",
+        "en": "The slip detector"
+      },
+      "task": {
+        "ru": "Настрой распознаватель так, чтобы оба испытания прошли. Сравни два метода на скрытой поездке, запиши, у какого меньше пропусков, и защити выбор.",
+        "kk": "Екі сынақ та өтетіндей танушыны бапта. Жасырын жүрісте екі әдісті салыстырып, қайсысы аз өткізетінін жаз және таңдауды қорға.",
+        "en": "Tune the detector so both tests pass. Compare two methods on the hidden ride, write which misses less and defend your choice."
+      },
+      "scene": {
+        "kind": "slip",
+        "rides": [
+          "A",
+          "B"
+        ],
+        "test": "D",
+        "win": 3,
+        "stride": 1
+      },
+      "variants": [
+        {},
+        {
+          "gaps": {
+            "D": [
+              12,
+              13,
+              25,
+              26,
+              44,
+              45
+            ]
+          }
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Испытание 1: скрытый пол",
+          "kk": "1-сынақ: жасырын еден",
+          "en": "Test 1: hidden floor"
+        },
+        {
+          "ru": "Испытание 2: сбой датчика",
+          "kk": "2-сынақ: датчик ақауы",
+          "en": "Test 2: sensor failure"
+        }
+      ],
+      "controls": [
+        {
+          "key": "method",
+          "kind": "select",
+          "label": {
+            "ru": "Метод",
+            "kk": "Әдіс",
+            "en": "Method"
+          },
+          "options": [
+            {
+              "value": "rule",
+              "label": {
+                "ru": "порог разности",
+                "kk": "айырма шегі",
+                "en": "difference threshold"
+              }
+            },
+            {
+              "value": "knn",
+              "label": {
+                "ru": "ближайшие соседи",
+                "kk": "жақын көршілер",
+                "en": "nearest neighbours"
+              }
+            }
+          ],
+          "unit": ""
+        },
+        {
+          "key": "feat",
+          "kind": "select",
+          "label": {
+            "ru": "Признаки окна",
+            "kk": "Терезе белгілері",
+            "en": "Window features"
+          },
+          "options": [
+            {
+              "value": "raw",
+              "label": {
+                "ru": "две средние скорости",
+                "kk": "екі орташа жылдамдық",
+                "en": "two mean speeds"
+              }
+            },
+            {
+              "value": "diff",
+              "label": {
+                "ru": "разность обод − корпус",
+                "kk": "жиек − корпус айырмасы",
+                "en": "difference rim − body"
+              }
+            },
+            {
+              "value": "ratio",
+              "label": {
+                "ru": "доля проскальзывания",
+                "kk": "сырғанау үлесі",
+                "en": "slip share"
+              }
+            },
+            {
+              "value": "wheel",
+              "label": {
+                "ru": "только обод",
+                "kk": "тек жиек",
+                "en": "rim only"
+              }
+            }
+          ],
+          "unit": ""
+        },
+        {
+          "key": "thr",
+          "kind": "range",
+          "label": {
+            "ru": "Порог «обод − корпус»",
+            "kk": "«Жиек − корпус» шегі",
+            "en": "Threshold “rim − body”"
+          },
+          "min": 0,
+          "max": 500,
+          "step": 10,
+          "unit": "mm/s"
+        },
+        {
+          "key": "share",
+          "kind": "range",
+          "label": {
+            "ru": "Порог доли проскальзывания",
+            "kk": "Сырғанау үлесінің шегі",
+            "en": "Slip share threshold"
+          },
+          "min": 0,
+          "max": 1,
+          "step": 0.05,
+          "unit": ""
+        },
+        {
+          "key": "k",
+          "kind": "range",
+          "label": {
+            "ru": "Число соседей k",
+            "kk": "Көршілер саны k",
+            "en": "Number of neighbours k"
+          },
+          "min": 1,
+          "max": 9,
+          "step": 2,
+          "unit": ""
+        },
+        {
+          "key": "split",
+          "kind": "select",
+          "label": {
+            "ru": "Как делить данные",
+            "kk": "Деректерді қалай бөлу",
+            "en": "How to split the data"
+          },
+          "options": [
+            {
+              "value": "random",
+              "label": {
+                "ru": "перемешать готовые окна",
+                "kk": "дайын терезелерді араластыру",
+                "en": "shuffle ready windows"
+              }
+            },
+            {
+              "value": "ride",
+              "label": {
+                "ru": "целыми поездками, потом окна",
+                "kk": "тұтас жүрістермен, сосын терезелер",
+                "en": "by whole rides, then windows"
+              }
+            }
+          ],
+          "unit": ""
+        },
+        {
+          "key": "addC",
+          "kind": "toggle",
+          "label": {
+            "ru": "Добавить поездку C",
+            "kk": "C жүрісін қосу",
+            "en": "Add ride C"
+          }
+        },
+        {
+          "key": "missing",
+          "kind": "select",
+          "label": {
+            "ru": "Что делать с пустой ячейкой",
+            "kk": "Бос ұяшықпен не істеу",
+            "en": "What to do with an empty cell"
+          },
+          "options": [
+            {
+              "value": "zero",
+              "label": {
+                "ru": "записать 0",
+                "kk": "0 жазу",
+                "en": "write 0"
+              }
+            },
+            {
+              "value": "hold",
+              "label": {
+                "ru": "повторить прошлое значение",
+                "kk": "алдыңғы мәнді қайталау",
+                "en": "repeat the previous value"
+              }
+            },
+            {
+              "value": "drop",
+              "label": {
+                "ru": "убрать строку",
+                "kk": "жолды алып тастау",
+                "en": "remove the row"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "method": "rule",
+        "feat": "raw",
+        "thr": 200,
+        "share": 0.5,
+        "k": 3,
+        "split": "random",
+        "addC": false,
+        "missing": "zero"
+      },
+      "answers": [
+        {
+          "key": "best",
+          "kind": "choice",
+          "label": {
+            "ru": "Меньше пропусков на D у…",
+            "kk": "D-да өткізуі аз…",
+            "en": "Fewer misses on D with…"
+          },
+          "options": [
+            {
+              "value": "rule",
+              "label": {
+                "ru": "порога",
+                "kk": "шекте",
+                "en": "the threshold"
+              }
+            },
+            {
+              "value": "knn",
+              "label": {
+                "ru": "ближайших соседей",
+                "kk": "жақын көршілерде",
+                "en": "nearest neighbours"
+              }
+            },
+            {
+              "value": "tie",
+              "label": {
+                "ru": "поровну",
+                "kk": "тең",
+                "en": "equal"
+              }
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "splitByRide",
+          "eq": true
+        },
+        {
+          "type": "metric",
+          "metric": "leak",
+          "max": 0
+        },
+        {
+          "type": "metric",
+          "metric": "missed",
+          "max": 1
+        },
+        {
+          "type": "metric",
+          "metric": "falseAlarms",
+          "max": 2
+        },
+        {
+          "type": "runs",
+          "key": "method",
+          "min": 2
+        },
+        {
+          "type": "answer",
+          "key": "best",
+          "truth": "better",
+          "variant": 0
+        },
+        {
+          "type": "explain",
+          "minWords": 25
+        }
+      ],
+      "explain": {
+        "prompt": {
+          "ru": "Защита: какой метод и признаки, какие числа это подтверждают, что сделано с пропусками и что случится на новом полу?",
+          "kk": "Қорғау: қай әдіс пен белгілер, мұны қандай сандар растайды, бос орындармен не істелді және жаңа еденде не болады?",
+          "en": "Defence: which method and features, which numbers confirm it, what was done with gaps and what will happen on a new floor?"
+        },
+        "rubric": [
+          {
+            "ru": "Названы числа пропусков и ложных тревог для обоих испытаний",
+            "kk": "Екі сынақ үшін өткізу мен жалған дабыл сандары аталды",
+            "en": "Misses and false alarms for both tests are named"
+          },
+          {
+            "ru": "Объяснено, почему деление целыми поездками",
+            "kk": "Неге тұтас жүрістермен бөлу екені түсіндірілді",
+            "en": "It explains why the split is by whole rides"
+          },
+          {
+            "ru": "Сказано, как обработаны пропуски датчика",
+            "kk": "Датчик бос орындары қалай өңделгені айтылды",
+            "en": "It says how sensor gaps were handled"
+          },
+          {
+            "ru": "Названо ограничение на незнакомом полу",
+            "kk": "Таныс емес едендегі шектеу аталды",
+            "en": "A limit on an unknown floor is named"
+          }
+        ]
+      },
+      "hints": [
+        {
+          "ru": "Начни с деления поездками и заполнения пропусков прошлым значением.",
+          "kk": "Жүрістермен бөлуден және бос орындарды алдыңғы мәнмен толтырудан баста.",
+          "en": "Start with the split by rides and filling gaps with the previous value."
+        },
+        {
+          "ru": "Для порога лучше признак «доля проскальзывания» с порогом около 0,2.",
+          "kk": "Шек үшін 0,2 шамасындағы шекпен «сырғанау үлесі» белгісі жақсы.",
+          "en": "For the threshold the “slip share” feature with about 0.2 works better."
+        },
+        {
+          "ru": "Для kNN добавь поездку C и возьми k = 5.",
+          "kk": "kNN үшін C жүрісін қосып, k = 5 ал.",
+          "en": "For kNN add ride C and take k = 5."
+        }
+      ],
+      "reference": {
+        "config": {
+          "method": "rule",
+          "feat": "ratio",
+          "thr": 200,
+          "share": 0.2,
+          "k": 3,
+          "split": "ride",
+          "addC": false,
+          "missing": "hold"
+        },
+        "answers": {
+          "0:best": "rule",
+          "1:best": "rule"
+        },
+        "history": [
+          {
+            "method": "knn",
+            "feat": "ratio",
+            "thr": 200,
+            "share": 0.2,
+            "k": 3,
+            "split": "ride",
+            "addC": false,
+            "missing": "hold"
+          },
+          {
+            "method": "rule",
+            "feat": "ratio",
+            "thr": 200,
+            "share": 0.2,
+            "k": 3,
+            "split": "ride",
+            "addC": false,
+            "missing": "hold"
+          }
+        ],
+        "explain": "Порог по доле проскальзывания 0,2: на скрытой поездке D пропусков 0, ложных тревог не больше одной, при сбое датчика столько же, потому что пропуски закрыты прошлым значением. kNN на A и B пропускает все пять окон: соседи только с ковра и плитки. Делю целыми поездками, иначе копии окон завышают оценку до 100 %. На совсем новом полу долю 0,2 надо проверить заново."
+      },
+      "wrong": {
+        "config": {
+          "method": "rule",
+          "feat": "raw",
+          "thr": 200,
+          "share": 0.5,
+          "k": 3,
+          "split": "random",
+          "addC": false,
+          "missing": "zero"
+        },
+        "answers": {
+          "0:best": "tie",
+          "1:best": "tie"
+        },
+        "history": [
+          {
+            "method": "rule",
+            "feat": "raw",
+            "thr": 200,
+            "share": 0.5,
+            "k": 3,
+            "split": "random",
+            "addC": false,
+            "missing": "zero"
+          },
+          {
+            "method": "knn",
+            "feat": "raw",
+            "thr": 200,
+            "share": 0.5,
+            "k": 3,
+            "split": "random",
+            "addC": false,
+            "missing": "zero"
+          }
+        ],
+        "explain": "Проверка показала 100 процентов, значит модель отличная и готова к работе на любом полу без доработок.",
+        "why": {
+          "ru": "Перемешанные окна и порог ковра: пробуксовки гладкого пола пропущены, а оценка завышена.",
+          "kk": "Араластырылған терезелер мен кілем шегі: тегіс еден тайғанаулары өткізілді, баға асырылды.",
+          "en": "Shuffled windows and the carpet threshold: smooth-floor slips are missed and the score is inflated."
+        }
+      },
+      "skill": "machine-learning",
+      "alt": [
+        {
+          "config": {
+            "method": "knn",
+            "feat": "raw",
+            "thr": 200,
+            "share": 0.5,
+            "k": 5,
+            "split": "ride",
+            "addC": true,
+            "missing": "hold"
+          },
+          "answers": {
+            "0:best": "knn",
+            "1:best": "knn"
+          },
+          "history": [
+            {
+              "method": "rule",
+              "feat": "raw",
+              "thr": 200,
+              "share": 0.5,
+              "k": 5,
+              "split": "ride",
+              "addC": true,
+              "missing": "hold"
+            },
+            {
+              "method": "knn",
+              "feat": "raw",
+              "thr": 200,
+              "share": 0.5,
+              "k": 5,
+              "split": "ride",
+              "addC": true,
+              "missing": "hold"
+            }
+          ],
+          "explain": "kNN с k = 5 и поездкой C в обучении: на D пропусков нет и ложных тревог нет, при сбое датчика пропуски закрыты прошлым значением. Порог 200 мм/с пропускает все пять окон гладкого пола. Деление целыми поездками, потому что перемешанные окна завышают оценку. На новом полу без примеров модель снова может ошибаться."
+        }
+      ],
+      "wrongs": [
+        {
+          "config": {
+            "method": "rule",
+            "feat": "ratio",
+            "thr": 200,
+            "share": 0.2,
+            "k": 3,
+            "split": "ride",
+            "addC": false,
+            "missing": "zero"
+          },
+          "answers": {
+            "0:best": "rule",
+            "1:best": "rule"
+          },
+          "history": [
+            {
+              "method": "knn",
+              "feat": "ratio",
+              "thr": 200,
+              "share": 0.2,
+              "k": 3,
+              "split": "ride",
+              "addC": false,
+              "missing": "zero"
+            },
+            {
+              "method": "rule",
+              "feat": "ratio",
+              "thr": 200,
+              "share": 0.2,
+              "k": 3,
+              "split": "ride",
+              "addC": false,
+              "missing": "zero"
+            }
+          ],
+          "explain": "Порог по доле, деление по поездкам, на скрытом полу пропусков нет, ложных тревог мало, нули на месте пропусков не страшны.",
+          "why": {
+            "ru": "При сбое датчика нули на месте пропусков дают ложные тревоги.",
+            "kk": "Датчик ақауында бос орындағы нөлдер жалған дабыл береді.",
+            "en": "With the sensor failure, zeros in the gaps give false alarms."
+          }
+        }
+      ]
+    }
+  ]
+}

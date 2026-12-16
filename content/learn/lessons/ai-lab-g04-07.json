@@ -1,0 +1,260 @@
+{
+  "id": "ai-lab-g04-07",
+  "track": "ai-lab-g04",
+  "unit": "ai-lab-g04-experiment",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "data",
+    "machine-learning"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Разметка объектов",
+    "kk": "Нысандарды белгілеу",
+    "en": "Labelling objects"
+  },
+  "goal": {
+    "ru": "Сопровождать две детали между кадрами, чтобы у каждой был один и тот же номер.",
+    "kk": "Әрқайсысында бір нөмір болатындай екі бөлшекті кадрлар арасында бақылау.",
+    "en": "Track two parts between frames so each keeps the same number."
+  },
+  "summary": {
+    "ru": "В каждом кадре пятна находятся заново, без имён. Чтобы знать, что это та же деталь, центр нового кадра связывают с ближайшим центром прошлого — если сдвиг не больше допустимого. Слишком малый допуск рвёт трек, деталь получает новый номер и пересечение теряется.",
+    "kk": "Әр кадрда дақтар атсыз қайтадан табылады. Бұл сол бөлшек екенін білу үшін жаңа кадр орталығын өткен кадрдың ең жақын орталығымен байланыстырады — егер жылжу рұқсат етілгеннен аспаса. Тым кіші рұқсат тректі үзеді, бөлшек жаңа нөмір алады және қиып өту жоғалады.",
+    "en": "In each frame blobs are found anew, with no names. To know it is the same part, a centre in the new frame is linked to the nearest centre of the previous one — if the shift is within the allowed limit. Too small a limit breaks the track, the part gets a new number and the crossing is lost."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "tracking",
+      "title": {
+        "ru": "Номер детали",
+        "kk": "Бөлшек нөмірі",
+        "en": "The part number"
+      },
+      "task": {
+        "ru": "Лента везёт две детали по 12 пикселей за кадр. Подбери наибольший сдвиг так, чтобы треки не рвались и счёт был верным.",
+        "kk": "Таспа екі бөлшекті кадрына 12 пиксельден тасымалдайды. Тректер үзілмейтіндей және санау дұрыс болатындай ең үлкен жылжуды таңда.",
+        "en": "The belt carries two parts 12 pixels per frame. Pick the largest shift so tracks do not break and the count is right."
+      },
+      "scene": {
+        "kind": "vision",
+        "frames": [
+          [
+            [
+              "A",
+              50,
+              40,
+              null,
+              null
+            ],
+            [
+              "B",
+              44,
+              90,
+              null,
+              null
+            ]
+          ],
+          [
+            [
+              "A",
+              62,
+              40,
+              null,
+              null
+            ],
+            [
+              "B",
+              56,
+              90,
+              null,
+              null
+            ]
+          ],
+          [
+            [
+              "A",
+              74,
+              40,
+              null,
+              null
+            ],
+            [
+              "B",
+              68,
+              90,
+              null,
+              null
+            ]
+          ],
+          [
+            [
+              "A",
+              86,
+              40,
+              null,
+              null
+            ],
+            [
+              "B",
+              80,
+              90,
+              null,
+              null
+            ]
+          ]
+        ]
+      },
+      "controls": [
+        {
+          "key": "maxJump",
+          "kind": "range",
+          "label": {
+            "ru": "Наибольший сдвиг за кадр",
+            "kk": "Кадрдағы ең үлкен жылжу",
+            "en": "Largest shift per frame"
+          },
+          "min": 2,
+          "max": 60,
+          "step": 1,
+          "unit": "px"
+        }
+      ],
+      "start": {
+        "maxJump": 5
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько новых треков появится при допуске 5 пикселей?",
+          "kk": "5 пиксель рұқсатында неше жаңа трек пайда болады?",
+          "en": "How many new tracks will appear with a 5-pixel limit?"
+        },
+        "unit": "",
+        "compare": "newTracks"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "newTracks",
+          "eq": 0,
+          "fail": {
+            "ru": "Треки рвутся.",
+            "kk": "Тректер үзіледі.",
+            "en": "Tracks break."
+          }
+        },
+        {
+          "type": "match",
+          "metric": "count",
+          "truth": "count"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Деталь сдвигается на 12 пикселей за кадр.",
+          "kk": "Бөлшек кадрына 12 пиксельге жылжиды.",
+          "en": "A part shifts 12 pixels per frame."
+        },
+        {
+          "ru": "Допуск должен быть больше сдвига, но меньше расстояния между деталями.",
+          "kk": "Рұқсат жылжудан үлкен, бірақ бөлшектер арасындағы қашықтықтан кіші болуы керек.",
+          "en": "The limit must exceed the shift but stay below the distance between parts."
+        },
+        {
+          "ru": "Наибольший сдвиг около 20 пикселей.",
+          "kk": "Ең үлкен жылжу шамамен 20 пиксель.",
+          "en": "A largest shift of about 20 pixels."
+        }
+      ],
+      "reference": {
+        "config": {
+          "maxJump": 20
+        },
+        "answers": {},
+        "history": [
+          {
+            "maxJump": 20
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "maxJump": 5
+        },
+        "answers": {},
+        "history": [
+          {
+            "maxJump": 5
+          }
+        ],
+        "why": {
+          "ru": "Допуск меньше сдвига за кадр.",
+          "kk": "Рұқсат кадрдағы жылжудан кіші.",
+          "en": "The limit is below the shift per frame."
+        }
+      },
+      "skill": "machine-learning"
+    },
+    {
+      "id": "jump",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Лента 0,3 м/с, камера 25 кадров/с, 1 пиксель = 2 мм. На сколько пикселей деталь сдвигается за кадр?",
+        "kk": "Таспа 0,3 м/с, камера 25 кадр/с, 1 пиксель = 2 мм. Бөлшек кадрына неше пиксельге жылжиды?",
+        "en": "Belt 0.3 m/s, camera 25 frames/s, 1 pixel = 2 mm. How many pixels does a part move per frame?"
+      },
+      "answer": 6,
+      "tolerance": 0.1,
+      "unit": {
+        "ru": "px",
+        "kk": "px",
+        "en": "px"
+      },
+      "explanation": {
+        "ru": "0,3 / 25 = 0,012 м = 12 мм = 6 пикселей.",
+        "kk": "0,3 / 25 = 0,012 м = 12 мм = 6 пиксель.",
+        "en": "0.3 / 25 = 0.012 m = 12 mm = 6 pixels."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "jump-big",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Что будет, если наибольший сдвиг больше расстояния между деталями?",
+        "kk": "Ең үлкен жылжу бөлшектер арасындағы қашықтықтан үлкен болса не болады?",
+        "en": "What happens if the largest shift exceeds the distance between parts?"
+      },
+      "options": [
+        {
+          "ru": "Трек может перескочить на соседнюю деталь",
+          "kk": "Трек көрші бөлшекке секіруі мүмкін",
+          "en": "A track may jump to the neighbouring part"
+        },
+        {
+          "ru": "Ничего",
+          "kk": "Ештеңе",
+          "en": "Nothing"
+        },
+        {
+          "ru": "Кадр потемнеет",
+          "kk": "Кадр қараңғыланады",
+          "en": "The frame darkens"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Допуск ставят между сдвигом за кадр и расстоянием между деталями.",
+        "kk": "Рұқсатты кадрдағы жылжу мен бөлшектер арасындағы қашықтық арасына қояды.",
+        "en": "The limit goes between the per-frame shift and the distance between parts."
+      },
+      "skill": "machine-learning"
+    }
+  ]
+}

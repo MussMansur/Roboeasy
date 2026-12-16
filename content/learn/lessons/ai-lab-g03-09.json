@@ -1,0 +1,272 @@
+{
+  "id": "ai-lab-g03-09",
+  "track": "ai-lab-g03",
+  "unit": "ai-lab-g03-apply",
+  "minutes": 12,
+  "practiceMinutes": 17,
+  "skills": [
+    "data",
+    "machine-learning"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Масса как признак",
+    "kk": "Белгі ретінде масса",
+    "en": "Mass as a feature"
+  },
+  "goal": {
+    "ru": "Предсказать путь тележек разной массы (1–3 кг) со средней ошибкой не больше 0,1 м, выбрав нужные признаки.",
+    "kk": "Қажетті белгілерді таңдап, әртүрлі массалы (1–3 кг) арбалардың жолын 0,1 м-ден аспайтын орташа қатемен болжау.",
+    "en": "Forecast the distance for carts of different mass (1–3 kg) with mean error at most 0.1 m by choosing the right features."
+  },
+  "summary": {
+    "ru": "Тормозная сила постоянна, поэтому замедление a = 2 / m и путь торможения v²·m / 4. Нужен признак-произведение v²·m: просто добавить m мало — масса не «прибавляется» к пути, а умножает торможение.",
+    "kk": "Тежеу күші тұрақты, сондықтан баяулау a = 2 / m және тежелу жолы v²·m / 4. v²·m көбейтінді-белгісі керек: жай m қосу жеткіліксіз — масса жолға «қосылмайды», тежелуді көбейтеді.",
+    "en": "The braking force is constant, so the deceleration is a = 2 / m and the braking distance v²·m / 4. A product feature v²·m is needed: just adding m is not enough — mass does not “add” to distance, it multiplies braking."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "mass",
+      "title": {
+        "ru": "Тяжёлая тележка",
+        "kk": "Ауыр арба",
+        "en": "A heavy cart"
+      },
+      "task": {
+        "ru": "В журнале тележки массой 1–3 кг. Включай и выключай признаки, пока средняя ошибка на проверке не станет ≤ 0,1 м.",
+        "kk": "Журналда массасы 1–3 кг арбалар. Тексерудегі орташа қате ≤ 0,1 м болғанша белгілерді қосып-өшір.",
+        "en": "The log has carts of 1–3 kg. Switch features on and off until the mean check error is ≤ 0.1 m."
+      },
+      "scene": {
+        "kind": "brake",
+        "set": "mass",
+        "model": "feat"
+      },
+      "controls": [
+        {
+          "key": "fV",
+          "kind": "toggle",
+          "label": {
+            "ru": "признак v",
+            "kk": "v белгісі",
+            "en": "feature v"
+          }
+        },
+        {
+          "key": "fV2",
+          "kind": "toggle",
+          "label": {
+            "ru": "признак v²",
+            "kk": "v² белгісі",
+            "en": "feature v²"
+          }
+        },
+        {
+          "key": "fM",
+          "kind": "toggle",
+          "label": {
+            "ru": "признак m (масса)",
+            "kk": "m белгісі (масса)",
+            "en": "feature m (mass)"
+          }
+        },
+        {
+          "key": "fV2M",
+          "kind": "toggle",
+          "label": {
+            "ru": "признак v²·m",
+            "kk": "v²·m белгісі",
+            "en": "feature v²·m"
+          }
+        }
+      ],
+      "start": {
+        "fV": true,
+        "fV2": true,
+        "fM": false,
+        "fV2M": false
+      },
+      "predict": {
+        "label": {
+          "ru": "Какая ошибка на проверке без массы, м?",
+          "kk": "Массасыз тексерудегі қате қандай, м?",
+          "en": "What is the check error without mass, m?"
+        },
+        "unit": "m",
+        "compare": "testMae"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "testMae",
+          "max": 0.1,
+          "fail": {
+            "ru": "Модель не учитывает массу правильно.",
+            "kk": "Модель массаны дұрыс ескермейді.",
+            "en": "The model does not account for mass correctly."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Без массы ошибка больше метра: тяжёлые тележки тормозят дольше.",
+          "kk": "Массасыз қате бір метрден көп: ауыр арбалар ұзағырақ тежеледі.",
+          "en": "Without mass the error is over a metre: heavy carts brake longer."
+        },
+        {
+          "ru": "Признак m даёт сдвиг, одинаковый на любой скорости. А масса действует сильнее на большой скорости.",
+          "kk": "m белгісі кез келген жылдамдықта бірдей ығысу береді. Ал масса үлкен жылдамдықта күштірек әсер етеді.",
+          "en": "The feature m gives a shift equal at any speed. But mass acts more at high speed."
+        },
+        {
+          "ru": "Включи v²·m.",
+          "kk": "v²·m қос.",
+          "en": "Switch on v²·m."
+        }
+      ],
+      "reference": {
+        "config": {
+          "fV": true,
+          "fV2": true,
+          "fM": false,
+          "fV2M": true
+        },
+        "answers": {},
+        "history": [
+          {
+            "fV": true,
+            "fV2": true,
+            "fM": false,
+            "fV2M": true
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "fV": true,
+          "fV2": true,
+          "fM": true,
+          "fV2M": false
+        },
+        "answers": {},
+        "history": [
+          {
+            "fV": true,
+            "fV2": true,
+            "fM": true,
+            "fV2M": false
+          }
+        ],
+        "why": {
+          "ru": "Масса как отдельное слагаемое: ошибка 0,76 м.",
+          "kk": "Масса жеке қосылғыш ретінде: қате 0,76 м.",
+          "en": "Mass as a separate term: an error of 0.76 m."
+        }
+      },
+      "skill": "machine-learning",
+      "alt": [
+        {
+          "config": {
+            "fV": true,
+            "fV2": false,
+            "fM": false,
+            "fV2M": true
+          },
+          "answers": {},
+          "history": [
+            {
+              "fV": true,
+              "fV2": false,
+              "fM": false,
+              "fV2M": true
+            }
+          ]
+        }
+      ],
+      "wrongs": [
+        {
+          "config": {
+            "fV": true,
+            "fV2": true,
+            "fM": false,
+            "fV2M": false
+          },
+          "answers": {},
+          "history": [
+            {
+              "fV": true,
+              "fV2": true,
+              "fM": false,
+              "fV2M": false
+            }
+          ],
+          "why": {
+            "ru": "Без массы ошибка 1,27 м.",
+            "kk": "Массасыз қате 1,27 м.",
+            "en": "Without mass the error is 1.27 m."
+          }
+        }
+      ]
+    },
+    {
+      "id": "mass-q",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "По формуле d = 0,2·v + v²·m/4: путь тележки 2 кг при 2 м/с, м?",
+        "kk": "d = 0,2·v + v²·m/4 формуласы бойынша: 2 кг арбаның 2 м/с кезіндегі жолы, м?",
+        "en": "By d = 0.2·v + v²·m/4: the distance of a 2 kg cart at 2 m/s, m?"
+      },
+      "answer": 2.4,
+      "tolerance": 0.005,
+      "unit": {
+        "ru": "м",
+        "kk": "м",
+        "en": "m"
+      },
+      "explanation": {
+        "ru": "0,4 + 4 × 2 / 4 = 0,4 + 2 = 2,4 м. Вдвое тяжелее — вдвое длиннее торможение.",
+        "kk": "0,4 + 4 × 2 / 4 = 0,4 + 2 = 2,4 м. Екі есе ауыр — тежелу екі есе ұзақ.",
+        "en": "0.4 + 4 × 2 / 4 = 0.4 + 2 = 2.4 m. Twice as heavy — twice the braking."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "feat-why",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему признак «v²·m» работает лучше, чем «v²» и «m» по отдельности?",
+        "kk": "Неге «v²·m» белгісі «v²» мен «m»-ден бөлек жақсы жұмыс істейді?",
+        "en": "Why does the feature “v²·m” work better than “v²” and “m” separately?"
+      },
+      "options": [
+        {
+          "ru": "Масса умножает путь торможения, а модель складывает признаки",
+          "kk": "Масса тежелу жолын көбейтеді, ал модель белгілерді қосады",
+          "en": "Mass multiplies the braking distance, and the model adds features"
+        },
+        {
+          "ru": "Признаков меньше",
+          "kk": "Белгілер азырақ",
+          "en": "There are fewer features"
+        },
+        {
+          "ru": "Так быстрее считать",
+          "kk": "Солай тезірек есептеледі",
+          "en": "It is faster to compute"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Линейная модель умеет только складывать с весами. Произведение надо дать ей готовым признаком.",
+        "kk": "Сызықтық модель тек салмақпен қосуды біледі. Көбейтіндіні оған дайын белгі ретінде беру керек.",
+        "en": "A linear model can only add with weights. A product has to be given as a ready feature."
+      },
+      "skill": "machine-learning"
+    }
+  ]
+}

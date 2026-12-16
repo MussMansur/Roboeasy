@@ -1,0 +1,567 @@
+{
+  "id": "ard-lab-a10-12",
+  "track": "ard-lab-a10",
+  "unit": "ard-lab-a10-apply",
+  "minutes": 15,
+  "practiceMinutes": 35,
+  "skills": [
+    "microcontrollers",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Проект «Сортировочная линия Uno»",
+    "kk": "«Uno сұрыптау желісі» жобасы",
+    "en": "Project “The Uno sorting line”"
+  },
+  "goal": {
+    "ru": "Разложить шесть деталей, направить спорную на проверку и продолжить после затора с верным балансом.",
+    "kk": "Алты бөлшекті жіктеп, даулыны тексеруге жіберу және дұрыс баланспен кептелістен кейін жалғастыру.",
+    "en": "Sort six parts, send the disputed one to the check bin and resume after a jam with the right balance."
+  },
+  "summary": {
+    "ru": "Проект собирает модуль: очередь, зона неопределённости, ранняя команда заслонке, подтверждение выхода, сторожевой таймер затора, правильное возобновление и счёт по выходу. Защита — числами: сколько деталей в каждом ящике и совпадает ли это со счётчиками.",
+    "kk": "Жоба модульді жинайды: кезек, белгісіздік аймағы, қақпаққа ерте команда, шығуды растау, кептеліс күзет таймері, дұрыс жалғастыру және шығу бойынша есеп. Қорғау — сандармен: әр жәшікте неше бөлшек және бұл санауыштармен сәйкес пе.",
+    "en": "The project brings the module together: the queue, the dead band, an early flap command, exit confirmation, a jam watchdog, the right resume and counting at the exit. The defence is numbers: how many parts are in each bin and whether that matches the counters."
+  },
+  "steps": [
+    {
+      "id": "brief",
+      "type": "theory",
+      "title": {
+        "ru": "Задача",
+        "kk": "Тапсырма",
+        "en": "The task"
+      },
+      "body": {
+        "ru": "Uno управляет лентой сортировки. Детали с уникальными номерами 1…6 едут со скоростью 100 мм/с. Луч датчика входа (x = 0) измеряет ширину детали по времени перекрытия: ширина = время · скорость. Граница — 15 мм: меньше — «малые», больше — «большие», возле границы — «на проверку». Через 150 мм стоит заслонка на сервоприводе (поворот занимает 300 мс), за ней три ящика с датчиками выхода. В ящиках видно: «деталей в ящике / насчитала программа».\n\n**Контрольный опыт:** шесть уникальных номеров, ширины 10, 22, 15, 11, 20 и 10 мм. Граница 15 мм с зоной ±1 мм. Ожидаются три малые, две большие и одна спорная. Затор — после второй детали.",
+        "kk": "Uno сұрыптау таспасын басқарады. 1…6 бірегей нөмірлі бөлшектер 100 мм/с жылдамдықпен жүреді. Кіру датчигінің сәулесі (x = 0) бөлшек енін жабу уақыты бойынша өлшейді: ені = уақыт · жылдамдық. Шекара — 15 мм: кіші — «кішілер», үлкен — «үлкендер», шекара маңында — «тексеруге». 150 мм-ден кейін сервожетекті қақпақ тұр (бұрылу 300 мс алады), оның артында шығу датчиктері бар үш жәшік. Жәшіктерде көрінеді: «жәшіктегі бөлшектер / бағдарлама санағаны».\n\n**Бақылау тәжірибесі:** алты бірегей нөмір, ендері 10, 22, 15, 11, 20 және 10 мм. Шекара 15 мм, аймағы ±1 мм. Үш кіші, екі үлкен және бір даулы күтіледі. Кептеліс — екінші бөлшектен кейін.",
+        "en": "An Uno runs a sorting belt. Parts with unique numbers 1…6 move at 100 mm/s. The entry sensor’s beam (x = 0) measures a part’s width by the time it is blocked: width = time · speed. The boundary is 15 mm: smaller is “small”, larger is “large”, near the boundary is “check”. 150 mm on stands a servo flap (turning takes 300 ms), behind it three bins with exit sensors. The bins show “parts in the bin / counted by the program”.\n\n**Control experiment:** six unique numbers, widths 10, 22, 15, 11, 20 and 10 mm. The boundary is 15 mm with a ±1 mm band. Expect three small, two large and one disputed. The jam comes after the second part."
+      }
+    },
+    {
+      "id": "plan",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Какой ящик получит деталь 15 мм?",
+        "kk": "15 мм бөлшек қай жәшікке түседі?",
+        "en": "Which bin gets the 15 mm part?"
+      },
+      "options": [
+        {
+          "ru": "«На проверку»",
+          "kk": "«Тексеруге»",
+          "en": "“Check”"
+        },
+        {
+          "ru": "«Малые»",
+          "kk": "«Кішілер»",
+          "en": "“Small”"
+        },
+        {
+          "ru": "«Большие»",
+          "kk": "«Үлкендер»",
+          "en": "“Large”"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "|15 − 15| ≤ 1 — спорная.",
+        "kk": "|15 − 15| ≤ 1 — даулы.",
+        "en": "|15 − 15| ≤ 1 — disputed."
+      },
+      "skill": "conditions"
+    },
+    {
+      "type": "lab",
+      "id": "project",
+      "mode": "project",
+      "title": {
+        "ru": "Сортировочная линия",
+        "kk": "Сұрыптау желісі",
+        "en": "The sorting line"
+      },
+      "task": {
+        "ru": "Стартовая версия собрана наспех. Настрой линию так, чтобы оба варианта прошли без ошибок, и запиши, сколько деталей в каждом ящике.",
+        "kk": "Бастапқы нұсқа асығыс жиналған. Екі нұсқа да қатесіз өтетіндей желіні бапта және әр жәшікте неше бөлшек екенін жаз.",
+        "en": "The starting version was put together in a hurry. Set up the line so both variants pass without errors and record how many parts are in each bin."
+      },
+      "scene": {
+        "kind": "sorter"
+      },
+      "variants": [
+        {
+          "jamAfter": 2
+        },
+        {
+          "jamAfter": 1,
+          "widths": [
+            12,
+            15.6,
+            17.5,
+            13,
+            15,
+            9
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Партия по ТЗ",
+          "kk": "ТТ бойынша партия",
+          "en": "The specified batch"
+        },
+        {
+          "ru": "Новая партия",
+          "kk": "Жаңа партия",
+          "en": "A new batch"
+        }
+      ],
+      "controls": [
+        {
+          "key": "queue",
+          "kind": "select",
+          "label": {
+            "ru": "Детали между датчиком и заслонкой",
+            "kk": "Датчик пен қақпақ арасындағы бөлшектер",
+            "en": "Parts between the sensor and the flap"
+          },
+          "options": [
+            {
+              "value": "single",
+              "label": {
+                "ru": "одна переменная «последняя деталь»",
+                "kk": "бір «соңғы бөлшек» айнымалысы",
+                "en": "one variable “last part”"
+              }
+            },
+            {
+              "value": "fifo",
+              "label": {
+                "ru": "очередь FIFO",
+                "kk": "FIFO кезегі",
+                "en": "a FIFO queue"
+              }
+            }
+          ],
+          "unit": ""
+        },
+        {
+          "key": "band",
+          "kind": "range",
+          "label": {
+            "ru": "Зона неопределённости ±",
+            "kk": "Белгісіздік аймағы ±",
+            "en": "Dead band ±"
+          },
+          "min": 0,
+          "max": 3,
+          "step": 1,
+          "unit": "mm"
+        },
+        {
+          "key": "flap",
+          "kind": "select",
+          "label": {
+            "ru": "Когда поворачивать заслонку",
+            "kk": "Қақпақты қашан бұру керек",
+            "en": "When to turn the flap"
+          },
+          "options": [
+            {
+              "value": "late",
+              "label": {
+                "ru": "когда деталь подошла к заслонке",
+                "kk": "бөлшек қақпаққа жақындағанда",
+                "en": "when the part reaches the flap"
+              }
+            },
+            {
+              "value": "early",
+              "label": {
+                "ru": "как только предыдущая деталь прошла заслонку",
+                "kk": "алдыңғы бөлшек қақпақтан өткен бойда",
+                "en": "as soon as the previous part passed the flap"
+              }
+            }
+          ],
+          "unit": ""
+        },
+        {
+          "key": "confirm",
+          "kind": "select",
+          "label": {
+            "ru": "Подтверждение выхода",
+            "kk": "Шығуды растау",
+            "en": "Exit confirmation"
+          },
+          "options": [
+            {
+              "value": "off",
+              "label": {
+                "ru": "нет",
+                "kk": "жоқ",
+                "en": "no"
+              }
+            },
+            {
+              "value": "on",
+              "label": {
+                "ru": "ждать датчик своего ящика",
+                "kk": "өз жәшігінің датчигін күту",
+                "en": "wait for the own bin’s sensor"
+              }
+            }
+          ],
+          "unit": ""
+        },
+        {
+          "key": "jamTimeout",
+          "kind": "range",
+          "label": {
+            "ru": "Затор: ждать выхода не дольше (0 — не следить)",
+            "kk": "Кептеліс: шығуды ұзақ күтпеу (0 — бақыламау)",
+            "en": "Jam: wait for the exit no longer than (0 = off)"
+          },
+          "min": 0,
+          "max": 1.5,
+          "step": 0.1,
+          "unit": "s"
+        },
+        {
+          "key": "resume",
+          "kind": "select",
+          "label": {
+            "ru": "После разбора затора",
+            "kk": "Кептелісті тазалағаннан кейін",
+            "en": "After clearing the jam"
+          },
+          "options": [
+            {
+              "value": "restart",
+              "label": {
+                "ru": "начать всё заново: очередь и счётчики с нуля",
+                "kk": "бәрін басынан: кезек пен санауыштар нөлден",
+                "en": "start over: queue and counters from zero"
+              }
+            },
+            {
+              "value": "discard",
+              "label": {
+                "ru": "выбросить застрявшую деталь",
+                "kk": "кептелген бөлшекті тастау",
+                "en": "throw away the stuck part"
+              }
+            },
+            {
+              "value": "dropStuck",
+              "label": {
+                "ru": "вернуть деталь на ленту, убрать её старую запись",
+                "kk": "бөлшекті таспаға қайтару, ескі жазбасын алып тастау",
+                "en": "put the part back on the belt, drop its old record"
+              }
+            }
+          ],
+          "unit": ""
+        },
+        {
+          "key": "countAt",
+          "kind": "select",
+          "label": {
+            "ru": "Где считать детали",
+            "kk": "Бөлшектерді қай жерде санау",
+            "en": "Where to count parts"
+          },
+          "options": [
+            {
+              "value": "entry",
+              "label": {
+                "ru": "на входе",
+                "kk": "кіруде",
+                "en": "at the entry"
+              }
+            },
+            {
+              "value": "exit",
+              "label": {
+                "ru": "по подтверждённому выходу",
+                "kk": "расталған шығу бойынша",
+                "en": "at the confirmed exit"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "queue": "single",
+        "band": 0,
+        "flap": "late",
+        "confirm": "off",
+        "jamTimeout": 0,
+        "resume": "restart",
+        "countAt": "entry"
+      },
+      "answers": [
+        {
+          "key": "small",
+          "kind": "number",
+          "label": {
+            "ru": "Малых (вариант 1)",
+            "kk": "Кішілер (1-нұсқа)",
+            "en": "Small (variant 1)"
+          },
+          "unit": ""
+        },
+        {
+          "key": "large",
+          "kind": "number",
+          "label": {
+            "ru": "Больших (вариант 1)",
+            "kk": "Үлкендер (1-нұсқа)",
+            "en": "Large (variant 1)"
+          },
+          "unit": ""
+        },
+        {
+          "key": "check",
+          "kind": "number",
+          "label": {
+            "ru": "На проверке (вариант 1)",
+            "kk": "Тексеруде (1-нұсқа)",
+            "en": "Check (variant 1)"
+          },
+          "unit": ""
+        }
+      ],
+      "predict": {
+        "label": {
+          "ru": "Сколько деталей насчитает программа?",
+          "kk": "Бағдарлама неше бөлшек санайды?",
+          "en": "How many parts will the program count?"
+        },
+        "unit": "",
+        "compare": "counted"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "processed",
+          "eq": 6,
+          "fail": {
+            "ru": "Обработаны не все шесть деталей.",
+            "kk": "Алты бөлшектің бәрі өңделмеді.",
+            "en": "Not all six parts were processed."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "misSorted",
+          "eq": 0,
+          "fail": {
+            "ru": "Есть детали не в своём ящике.",
+            "kk": "Өз жәшігінде емес бөлшектер бар.",
+            "en": "Some parts are in the wrong bin."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "balanceOk",
+          "eq": true,
+          "fail": {
+            "ru": "Счётчики не сходятся с ящиками.",
+            "kk": "Санауыштар жәшіктермен сәйкес келмейді.",
+            "en": "The counters do not match the bins."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "jamDetected",
+          "eq": true
+        },
+        {
+          "type": "metric",
+          "metric": "pile",
+          "eq": 0
+        },
+        {
+          "type": "answer",
+          "key": "small",
+          "truth": "small",
+          "variant": 0
+        },
+        {
+          "type": "answer",
+          "key": "large",
+          "truth": "large",
+          "variant": 0
+        },
+        {
+          "type": "answer",
+          "key": "check",
+          "truth": "check",
+          "variant": 0
+        },
+        {
+          "type": "explain",
+          "minWords": 25
+        }
+      ],
+      "explain": {
+        "prompt": {
+          "ru": "Защита: сколько деталей в каждом ящике, почему 15 мм ушла на проверку, как линия пережила затор и почему счётчики сошлись?",
+          "kk": "Қорғау: әр жәшікте неше бөлшек, неге 15 мм тексеруге кетті, желі кептелістен қалай өтті және неге санауыштар сәйкес келді?",
+          "en": "Defence: how many parts in each bin, why did 15 mm go to the check bin, how did the line survive the jam and why do the counters match?"
+        },
+        "rubric": [
+          {
+            "ru": "Названы числа по ящикам",
+            "kk": "Жәшіктер бойынша сандар аталды",
+            "en": "The numbers per bin are named"
+          },
+          {
+            "ru": "Объяснена зона ±1 мм",
+            "kk": "±1 мм аймағы түсіндірілді",
+            "en": "The ±1 mm band is explained"
+          },
+          {
+            "ru": "Описаны обнаружение затора и возобновление",
+            "kk": "Кептелісті анықтау және жалғастыру сипатталды",
+            "en": "Jam detection and resuming are described"
+          },
+          {
+            "ru": "Объяснён счёт по выходу",
+            "kk": "Шығу бойынша есеп түсіндірілді",
+            "en": "Counting at the exit is explained"
+          }
+        ]
+      },
+      "hints": [
+        {
+          "ru": "Очередь, зона ±1 мм, ранняя команда заслонке.",
+          "kk": "Кезек, ±1 мм аймақ, қақпаққа ерте команда.",
+          "en": "A queue, a ±1 mm band, an early flap command."
+        },
+        {
+          "ru": "Сторожевой таймер 0,5 с и возврат детали на ленту.",
+          "kk": "0,5 с күзет таймері және бөлшекті таспаға қайтару.",
+          "en": "A 0.5 s watchdog and putting the part back on the belt."
+        },
+        {
+          "ru": "Считать по подтверждённому выходу.",
+          "kk": "Расталған шығу бойынша санау.",
+          "en": "Count at the confirmed exit."
+        }
+      ],
+      "reference": {
+        "config": {
+          "queue": "fifo",
+          "band": 1,
+          "flap": "early",
+          "confirm": "on",
+          "jamTimeout": 0.5,
+          "resume": "dropStuck",
+          "countAt": "exit"
+        },
+        "answers": {
+          "0:small": 3,
+          "1:small": 3,
+          "0:large": 2,
+          "1:large": 2,
+          "0:check": 1,
+          "1:check": 1
+        },
+        "history": [
+          {
+            "queue": "fifo",
+            "band": 1,
+            "flap": "early",
+            "confirm": "on",
+            "jamTimeout": 0.5,
+            "resume": "dropStuck",
+            "countAt": "exit"
+          }
+        ],
+        "explain": "В ящиках три малые детали, две большие и одна на проверке. Деталь 15 мм лежит в зоне ±1 мм от границы, поэтому её проверит человек. Сторожевой таймер 0,5 с остановил ленту при заторе, деталь вернули на ленту, а её старую запись убрали из очереди. Счёт по подтверждённому выходу дал шесть деталей, как и в ящиках."
+      },
+      "wrong": {
+        "config": {
+          "queue": "single",
+          "band": 0,
+          "flap": "late",
+          "confirm": "off",
+          "jamTimeout": 0,
+          "resume": "restart",
+          "countAt": "entry"
+        },
+        "answers": {
+          "0:small": 3,
+          "1:small": 3,
+          "0:large": 2,
+          "1:large": 2,
+          "0:check": 1,
+          "1:check": 1
+        },
+        "history": [
+          {
+            "queue": "single",
+            "band": 0,
+            "flap": "late",
+            "confirm": "off",
+            "jamTimeout": 0,
+            "resume": "restart",
+            "countAt": "entry"
+          }
+        ],
+        "explain": "Линия считает детали на входе, поэтому знает про все шесть деталей, а затор человек всё равно увидит сам и уберёт.",
+        "why": {
+          "ru": "Линия собрана наспех.",
+          "kk": "Желі асығыс жиналған.",
+          "en": "The line was put together in a hurry."
+        }
+      },
+      "skill": "microcontrollers",
+      "wrongs": [
+        {
+          "config": {
+            "queue": "fifo",
+            "band": 1,
+            "flap": "early",
+            "confirm": "on",
+            "jamTimeout": 0.5,
+            "resume": "dropStuck",
+            "countAt": "entry"
+          },
+          "answers": {
+            "0:small": 3,
+            "1:small": 3,
+            "0:large": 2,
+            "1:large": 2,
+            "0:check": 1,
+            "1:check": 1
+          },
+          "history": [
+            {
+              "queue": "fifo",
+              "band": 1,
+              "flap": "early",
+              "confirm": "on",
+              "jamTimeout": 0.5,
+              "resume": "dropStuck",
+              "countAt": "entry"
+            }
+          ],
+          "explain": "Все детали разложены правильно, а счётчик на входе показывает семь, потому что одна деталь проехала дважды, это не страшно.",
+          "why": {
+            "ru": "Повторный старт дважды учитывает деталь.",
+            "kk": "Қайта іске қосу бөлшекті екі рет есептейді.",
+            "en": "A restart counts a part twice."
+          }
+        }
+      ]
+    }
+  ]
+}

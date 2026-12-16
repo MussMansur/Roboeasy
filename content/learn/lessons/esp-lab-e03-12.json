@@ -1,0 +1,380 @@
+{
+  "id": "esp-lab-e03-12",
+  "track": "esp-lab-e03",
+  "unit": "esp-lab-e03-apply",
+  "minutes": 15,
+  "practiceMinutes": 35,
+  "skills": [
+    "networks",
+    "conditions"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Проект «Панель мастерской»",
+    "kk": "«Шеберхана панелі» жобасы",
+    "en": "Project “Workshop dashboard”"
+  },
+  "goal": {
+    "ru": "Собрать сервер панели по всему договору и пройти три сценария: двойная установка 35, строка вместо числа, недопустимое значение, повтор переключения и задержка записи датчика.",
+    "kk": "Панель серверін бүкіл келісім бойынша құрастыру және үш сценарийден өту: екі рет 35 баптау, санның орнына жол, рұқсат етілмеген мән, ауыстыруды қайталау және датчик жазуының кідірісі.",
+    "en": "Build the dashboard server to the full contract and pass three scenarios: setting 35 twice, a string instead of a number, an invalid value, a repeated toggle and a delayed sensor write."
+  },
+  "summary": {
+    "ru": "Надёжный сервер не доверяет запросам: проверяет путь, метод, поле, тип и диапазон, делает команды безопасными для повтора и честно сообщает возраст данных.",
+    "kk": "Сенімді сервер сұрауларға сенбейді: жолды, әдісті, өрісті, түрді және ауқымды тексереді, командаларды қайталауға қауіпсіз етеді және деректер жасын адал хабарлайды.",
+    "en": "A reliable server does not trust requests: it checks path, method, field, type and range, makes commands safe to repeat and honestly reports data age."
+  },
+  "steps": [
+    {
+      "id": "brief",
+      "type": "theory",
+      "title": {
+        "ru": "Договор и сценарии",
+        "kk": "Келісім және сценарийлер",
+        "en": "Contract and scenarios"
+      },
+      "body": {
+        "ru": "Договор мастерской (что панель ждёт от устройства):\n\n| Запрос | Ответ |\n|---|---|\n| GET /api/state | 200 {\"set\",\"temp\",\"t\",\"lamp\"} (+ \"age\",\"stale\") |\n| PUT /api/set {\"value\": n} | 200 {\"set\": n} |\n| — нет поля value | 400 {\"error\":\"field\"} |\n| — value не число | 400 {\"error\":\"type\"} |\n| — n вне 0…60 | 422 {\"error\":\"range\"} |\n| POST /api/toggle (id) | 200 {\"lamp\"}; повтор того же id не переключает |\n| другой путь | 404 {\"error\":\"path\"} |\n| известный путь, другой метод | 405 {\"error\":\"method\"} |\n\n**Сценарии:** A — 35 дважды, затем \"35\" строкой и GET; B — 999, повтор переключения №5, GET; C — датчик молчит 3–8 с, GET и переключения. Срок свежести 2 с.",
+        "kk": "Шеберхана келісімі (панель құрылғыдан не күтеді):\n\n| Сұрау | Жауап |\n|---|---|\n| GET /api/state | 200 {\"set\",\"temp\",\"t\",\"lamp\"} (+ \"age\",\"stale\") |\n| PUT /api/set {\"value\": n} | 200 {\"set\": n} |\n| — value өрісі жоқ | 400 {\"error\":\"field\"} |\n| — value сан емес | 400 {\"error\":\"type\"} |\n| — n 0…60-тан тыс | 422 {\"error\":\"range\"} |\n| POST /api/toggle (id) | 200 {\"lamp\"}; сол id қайталанса ауыспайды |\n| басқа жол | 404 {\"error\":\"path\"} |\n| белгілі жол, басқа әдіс | 405 {\"error\":\"method\"} |\n\n**Сценарийлер:** A — 35 екі рет, сосын \"35\" жол түрінде және GET; B — 999, №5 ауыстыруды қайталау, GET; C — датчик 3–8 с үндемейді, GET және ауыстырулар. Жаңалық мерзімі 2 с.",
+        "en": "The workshop contract (what the dashboard expects from the device):\n\n| Request | Reply |\n|---|---|\n| GET /api/state | 200 {\"set\",\"temp\",\"t\",\"lamp\"} (+ \"age\",\"stale\") |\n| PUT /api/set {\"value\": n} | 200 {\"set\": n} |\n| — no value field | 400 {\"error\":\"field\"} |\n| — value not a number | 400 {\"error\":\"type\"} |\n| — n outside 0…60 | 422 {\"error\":\"range\"} |\n| POST /api/toggle (id) | 200 {\"lamp\"}; a repeat of the same id does not toggle |\n| another path | 404 {\"error\":\"path\"} |\n| known path, other method | 405 {\"error\":\"method\"} |\n\n**Scenarios:** A — 35 twice, then \"35\" as a string and GET; B — 999, a repeat of toggle #5, GET; C — the sensor is quiet 3–8 s, GET and toggles. Freshness term 2 s."
+      }
+    },
+    {
+      "id": "plan",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Сценарий B: первым расходится ответ на 999. Что делать?",
+        "kk": "B сценарийі: 999-ға жауап бірінші ауытқиды. Не істеу керек?",
+        "en": "Scenario B: the reply to 999 diverges first. What to do?"
+      },
+      "options": [
+        {
+          "ru": "Исправить проверку диапазона и перезапустить все три сценария",
+          "kk": "Ауқым тексерісін түзетіп, үш сценарийдің бәрін қайта іске қосу",
+          "en": "Fix the range check and rerun all three scenarios"
+        },
+        {
+          "ru": "Удалить запрос 999 из сценария",
+          "kk": "Сценарийден 999 сұрауын жою",
+          "en": "Delete the 999 request from the scenario"
+        },
+        {
+          "ru": "Сразу переписать всё",
+          "kk": "Бәрін бірден қайта жазу",
+          "en": "Rewrite everything at once"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "По одному исправлению за раз и полная перепроверка — так ошибки не прячутся друг за другом.",
+        "kk": "Бір уақытта бір түзету және толық қайта тексеру — сонда қателер бір-бірінің артына жасырынбайды.",
+        "en": "One fix at a time and a full recheck — that way errors do not hide behind each other."
+      },
+      "skill": "data"
+    },
+    {
+      "type": "lab",
+      "id": "project",
+      "mode": "project",
+      "title": {
+        "ru": "Панель мастерской",
+        "kk": "Шеберхана панелі",
+        "en": "Workshop dashboard"
+      },
+      "task": {
+        "ru": "Стартовый сервер принимает строки, не проверяет диапазон, переключает лампу на каждый повтор и не сообщает возраст. Пройди сценарии A, B, C, найди моменты расхождения, исправь и защити решение данными.",
+        "kk": "Бастапқы сервер жолдарды қабылдайды, ауқымды тексермейді, әр қайталауда шамды ауыстырады және жасты хабарламайды. A, B, C сценарийлерінен өт, ауытқу сәттерін тап, түзет және шешімді деректермен қорға.",
+        "en": "The starting server accepts strings, skips the range check, toggles the lamp on every repeat and does not report age. Go through scenarios A, B and C, find the divergence moments, fix them and defend the solution with data."
+      },
+      "scene": {
+        "kind": "http",
+        "fields": [
+          "set",
+          "temp",
+          "t",
+          "age",
+          "stale",
+          "lamp",
+          "error"
+        ],
+        "duration": 9
+      },
+      "variants": [
+        {
+          "requests": [
+            {
+              "t": 0.8,
+              "m": "PUT",
+              "p": "/api/set",
+              "b": "{\"value\":35}"
+            },
+            {
+              "t": 1.6,
+              "m": "PUT",
+              "p": "/api/set",
+              "b": "{\"value\":35}"
+            },
+            {
+              "t": 2.4,
+              "m": "PUT",
+              "p": "/api/set",
+              "b": "{\"value\":\"35\"}"
+            },
+            {
+              "t": 3.2,
+              "m": "GET",
+              "p": "/api/state"
+            },
+            {
+              "t": 4,
+              "m": "PUT",
+              "p": "/api/set",
+              "b": "{\"value\":\"abc\"}"
+            },
+            {
+              "t": 4.8,
+              "m": "GET",
+              "p": "/api/state"
+            }
+          ]
+        },
+        {
+          "requests": [
+            {
+              "t": 0.8,
+              "m": "PUT",
+              "p": "/api/set",
+              "b": "{\"value\":50}"
+            },
+            {
+              "t": 1.6,
+              "m": "PUT",
+              "p": "/api/set",
+              "b": "{\"value\":999}"
+            },
+            {
+              "t": 2.4,
+              "m": "POST",
+              "p": "/api/toggle",
+              "b": "{}",
+              "id": 5
+            },
+            {
+              "t": 3.2,
+              "m": "POST",
+              "p": "/api/toggle",
+              "b": "{}",
+              "id": 5
+            },
+            {
+              "t": 4,
+              "m": "GET",
+              "p": "/api/state"
+            },
+            {
+              "t": 4.8,
+              "m": "DELETE",
+              "p": "/api/set"
+            },
+            {
+              "t": 5.6,
+              "m": "GET",
+              "p": "/api/state"
+            }
+          ]
+        },
+        {
+          "gaps": [
+            [
+              3,
+              8
+            ]
+          ],
+          "requests": [
+            {
+              "t": 2,
+              "m": "GET",
+              "p": "/api/state"
+            },
+            {
+              "t": 2.8,
+              "m": "POST",
+              "p": "/api/toggle",
+              "b": "{}",
+              "id": 1
+            },
+            {
+              "t": 4.4,
+              "m": "GET",
+              "p": "/api/state"
+            },
+            {
+              "t": 5.2,
+              "m": "POST",
+              "p": "/api/toggle",
+              "b": "{}",
+              "id": 2
+            },
+            {
+              "t": 6,
+              "m": "POST",
+              "p": "/api/toggle",
+              "b": "{}",
+              "id": 2
+            },
+            {
+              "t": 7.4,
+              "m": "GET",
+              "p": "/api/state"
+            }
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Сценарий A",
+          "kk": "A сценарийі",
+          "en": "Scenario A"
+        },
+        {
+          "ru": "Сценарий B",
+          "kk": "B сценарийі",
+          "en": "Scenario B"
+        },
+        {
+          "ru": "Сценарий C",
+          "kk": "C сценарийі",
+          "en": "Scenario C"
+        }
+      ],
+      "program": {
+        "lang": "arduino",
+        "start": "const int LAMP = 2;      // dashboard lamp\nconst int MAX_SET = 60;   // allowed setpoint 0…60\n\nint setpoint = 20;\nint lamp = 0;\nint lastId = -1;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  String s = \"{\\\"set\\\":\" + String(setpoint);\n  s += \",\\\"temp\\\":\" + String(temp, 1);\n  s += \",\\\"t\\\":\" + String(tempMs);\n  s += \",\\\"lamp\\\":\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  String b = Server.body();\n  if (p == \"/api/state\") {\n    if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    Server.reply(200, state());\n  } else if (p == \"/api/set\") {\n    if (m != \"PUT\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    if (Json.has(b, \"value\") == 0) { Server.reply(400, \"{\\\"error\\\":\\\"field\\\"}\"); return; }\n    int v = Json.num(b, \"value\");\n    setpoint = v;\n    Server.reply(200, \"{\\\"set\\\":\" + String(setpoint) + \"}\");\n  } else if (p == \"/api/toggle\") {\n    if (m != \"POST\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    lamp = 1 - lamp;\n    digitalWrite(LAMP, lamp);\n    Server.reply(200, \"{\\\"lamp\\\":\" + String(lamp) + \"}\");\n  } else {\n    Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n}\n\nvoid loop() {\n  if (Sensor.ready()) {\n    temp = Sensor.value();\n    tempMs = Sensor.time();\n  }\n  if (Server.available()) {\n    handle();\n  }\n}\n"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "replyMatch",
+          "eq": true,
+          "fail": {
+            "ru": "Ответы расходятся с договором.",
+            "kk": "Жауаптар келісімнен ауытқиды.",
+            "en": "The replies diverge from the contract."
+          }
+        },
+        {
+          "type": "match",
+          "metric": "shownSet",
+          "truth": "set"
+        },
+        {
+          "type": "match",
+          "metric": "lamp",
+          "truth": "lamp"
+        },
+        {
+          "type": "explain",
+          "minWords": 25
+        }
+      ],
+      "explain": {
+        "prompt": {
+          "ru": "Защита: где в каждом сценарии ответ впервые разошёлся с договором, какое одно изменение закрыло каждое расхождение и что панель показывает при задержке данных?",
+          "kk": "Қорғау: әр сценарийде жауап келісімнен алғаш қай жерде ауытқыды, әр ауытқуды қандай бір өзгеріс жапты және деректер кідіргенде панель не көрсетеді?",
+          "en": "Defence: where in each scenario did a reply first diverge from the contract, which single change closed each divergence and what does the dashboard show when data is delayed?"
+        },
+        "rubric": [
+          {
+            "ru": "Названы моменты расхождения по данным",
+            "kk": "Деректер бойынша ауытқу сәттері аталды",
+            "en": "Divergence moments are named from the data"
+          },
+          {
+            "ru": "Объяснены проверки типа и диапазона",
+            "kk": "Түр мен ауқым тексерістері түсіндірілді",
+            "en": "Type and range checks are explained"
+          },
+          {
+            "ru": "Объяснена защита от повтора",
+            "kk": "Қайталаудан қорғау түсіндірілді",
+            "en": "Repeat protection is explained"
+          },
+          {
+            "ru": "Объяснены возраст и признак устаревания",
+            "kk": "Жас пен ескіру белгісі түсіндірілді",
+            "en": "Age and the stale flag are explained"
+          }
+        ]
+      },
+      "hints": [
+        {
+          "ru": "A: строка \"35\" должна дать 400 type, а уставка остаться 35.",
+          "kk": "A: \"35\" жолы 400 type беруі керек, ал баптау 35 болып қалуы керек.",
+          "en": "A: the string \"35\" must give 400 type while the setpoint stays 35."
+        },
+        {
+          "ru": "B: 999 — 422 range; повтор №5 — лампа не меняется; DELETE — 405.",
+          "kk": "B: 999 — 422 range; №5 қайталау — шам өзгермейді; DELETE — 405.",
+          "en": "B: 999 — 422 range; the repeat of #5 leaves the lamp; DELETE — 405."
+        },
+        {
+          "ru": "C: после 4,5 с ответ состояния должен содержать \"stale\":true и возраст.",
+          "kk": "C: 4,5 с-тан кейін күй жауабында \"stale\":true және жас болуы керек.",
+          "en": "C: after 4.5 s the state reply must hold \"stale\":true and the age."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int LAMP = 2;      // dashboard lamp\nconst int MAX_SET = 60;   // allowed setpoint 0…60\nconst float FRESH = 2.0;  // readings are fresh for 2 s\n\nint setpoint = 20;\nint lamp = 0;\nint lastId = -1;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  float age = (millis() - tempMs) / 1000.0;\n  String s = \"{\\\"set\\\":\" + String(setpoint);\n  s += \",\\\"temp\\\":\" + String(temp, 1);\n  s += \",\\\"t\\\":\" + String(tempMs);\n  s += \",\\\"age\\\":\" + String(age, 1);\n  if (age > FRESH) {\n    s += \",\\\"stale\\\":true\";\n  } else {\n    s += \",\\\"stale\\\":false\";\n  }\n  s += \",\\\"lamp\\\":\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  String b = Server.body();\n  if (p == \"/api/state\") {\n    if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    Server.reply(200, state());\n  } else if (p == \"/api/set\") {\n    if (m != \"PUT\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    if (Json.has(b, \"value\") == 0) { Server.reply(400, \"{\\\"error\\\":\\\"field\\\"}\"); return; }\n    if (Json.isNumber(b, \"value\") == 0) { Server.reply(400, \"{\\\"error\\\":\\\"type\\\"}\"); return; }\n    int v = Json.num(b, \"value\");\n    if (v < 0 || v > MAX_SET) { Server.reply(422, \"{\\\"error\\\":\\\"range\\\"}\"); return; }\n    setpoint = v;\n    Server.reply(200, \"{\\\"set\\\":\" + String(setpoint) + \"}\");\n  } else if (p == \"/api/toggle\") {\n    if (m != \"POST\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    int id = Server.id();\n    if (id != lastId) {\n      lamp = 1 - lamp;\n      lastId = id;\n    }\n    digitalWrite(LAMP, lamp);\n    Server.reply(200, \"{\\\"lamp\\\":\" + String(lamp) + \"}\");\n  } else {\n    Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n}\n\nvoid loop() {\n  if (Sensor.ready()) {\n    temp = Sensor.value();\n    tempMs = Sensor.time();\n  }\n  if (Server.available()) {\n    handle();\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int LAMP = 2;      // dashboard lamp\nconst int MAX_SET = 60;   // allowed setpoint 0…60\nconst float FRESH = 2.0;  // readings are fresh for 2 s\n\nint setpoint = 20;\nint lamp = 0;\nint lastId = -1;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  float age = (millis() - tempMs) / 1000.0;\n  String s = \"{\\\"set\\\":\" + String(setpoint);\n  s += \",\\\"temp\\\":\" + String(temp, 1);\n  s += \",\\\"t\\\":\" + String(tempMs);\n  s += \",\\\"age\\\":\" + String(age, 1);\n  if (age > FRESH) {\n    s += \",\\\"stale\\\":true\";\n  } else {\n    s += \",\\\"stale\\\":false\";\n  }\n  s += \",\\\"lamp\\\":\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  String b = Server.body();\n  if (p == \"/api/state\") {\n    if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    Server.reply(200, state());\n  } else if (p == \"/api/set\") {\n    if (m != \"PUT\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    if (Json.has(b, \"value\") == 0) { Server.reply(400, \"{\\\"error\\\":\\\"field\\\"}\"); return; }\n    if (Json.isNumber(b, \"value\") == 0) { Server.reply(400, \"{\\\"error\\\":\\\"type\\\"}\"); return; }\n    int v = Json.num(b, \"value\");\n    if (v < 0 || v > MAX_SET) { Server.reply(422, \"{\\\"error\\\":\\\"range\\\"}\"); return; }\n    setpoint = v;\n    Server.reply(200, \"{\\\"set\\\":\" + String(setpoint) + \"}\");\n  } else if (p == \"/api/toggle\") {\n    if (m != \"POST\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    int id = Server.id();\n    if (id != lastId) {\n      lamp = 1 - lamp;\n      lastId = id;\n    }\n    digitalWrite(LAMP, lamp);\n    Server.reply(200, \"{\\\"lamp\\\":\" + String(lamp) + \"}\");\n  } else {\n    Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n}\n\nvoid loop() {\n  if (Sensor.ready()) {\n    temp = Sensor.value();\n    tempMs = Sensor.time();\n  }\n  if (Server.available()) {\n    handle();\n  }\n}\n"
+          }
+        ],
+        "explain": "В сценарии A расхождение на строке \"35\": добавил проверку типа, уставка осталась 35. В B на 999 добавил проверку диапазона 422, повтор номера 5 больше не переключает лампу, потому что храню последний id. В C после 4,5 с ответ даёт возраст и stale true."
+      },
+      "wrong": {
+        "config": {
+          "program": "const int LAMP = 2;      // dashboard lamp\nconst int MAX_SET = 60;   // allowed setpoint 0…60\n\nint setpoint = 20;\nint lamp = 0;\nint lastId = -1;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  String s = \"{\\\"set\\\":\" + String(setpoint);\n  s += \",\\\"temp\\\":\" + String(temp, 1);\n  s += \",\\\"t\\\":\" + String(tempMs);\n  s += \",\\\"lamp\\\":\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  String b = Server.body();\n  if (p == \"/api/state\") {\n    if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    Server.reply(200, state());\n  } else if (p == \"/api/set\") {\n    if (m != \"PUT\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    if (Json.has(b, \"value\") == 0) { Server.reply(400, \"{\\\"error\\\":\\\"field\\\"}\"); return; }\n    int v = Json.num(b, \"value\");\n    setpoint = v;\n    Server.reply(200, \"{\\\"set\\\":\" + String(setpoint) + \"}\");\n  } else if (p == \"/api/toggle\") {\n    if (m != \"POST\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    lamp = 1 - lamp;\n    digitalWrite(LAMP, lamp);\n    Server.reply(200, \"{\\\"lamp\\\":\" + String(lamp) + \"}\");\n  } else {\n    Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n}\n\nvoid loop() {\n  if (Sensor.ready()) {\n    temp = Sensor.value();\n    tempMs = Sensor.time();\n  }\n  if (Server.available()) {\n    handle();\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int LAMP = 2;      // dashboard lamp\nconst int MAX_SET = 60;   // allowed setpoint 0…60\n\nint setpoint = 20;\nint lamp = 0;\nint lastId = -1;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  String s = \"{\\\"set\\\":\" + String(setpoint);\n  s += \",\\\"temp\\\":\" + String(temp, 1);\n  s += \",\\\"t\\\":\" + String(tempMs);\n  s += \",\\\"lamp\\\":\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  String b = Server.body();\n  if (p == \"/api/state\") {\n    if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    Server.reply(200, state());\n  } else if (p == \"/api/set\") {\n    if (m != \"PUT\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    if (Json.has(b, \"value\") == 0) { Server.reply(400, \"{\\\"error\\\":\\\"field\\\"}\"); return; }\n    int v = Json.num(b, \"value\");\n    setpoint = v;\n    Server.reply(200, \"{\\\"set\\\":\" + String(setpoint) + \"}\");\n  } else if (p == \"/api/toggle\") {\n    if (m != \"POST\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    lamp = 1 - lamp;\n    digitalWrite(LAMP, lamp);\n    Server.reply(200, \"{\\\"lamp\\\":\" + String(lamp) + \"}\");\n  } else {\n    Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n}\n\nvoid loop() {\n  if (Sensor.ready()) {\n    temp = Sensor.value();\n    tempMs = Sensor.time();\n  }\n  if (Server.available()) {\n    handle();\n  }\n}\n"
+          }
+        ],
+        "explain": "Сервер принимает все команды как есть, потому что панель сама знает, что отправлять, а повторы помогают быть уверенным, что лампа точно переключилась вовремя.",
+        "why": {
+          "ru": "Строки, диапазон, повторы и возраст не обработаны.",
+          "kk": "Жолдар, ауқым, қайталаулар және жас өңделмеген.",
+          "en": "Strings, range, repeats and age are not handled."
+        }
+      },
+      "skill": "networks",
+      "wrongs": [
+        {
+          "config": {
+            "program": "const int LAMP = 2;      // dashboard lamp\nconst int MAX_SET = 60;   // allowed setpoint 0…60\nconst float FRESH = 2.0;  // readings are fresh for 2 s\n\nint setpoint = 20;\nint lamp = 0;\nint lastId = -1;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  float age = (millis() - tempMs) / 1000.0;\n  String s = \"{\\\"set\\\":\" + String(setpoint);\n  s += \",\\\"temp\\\":\" + String(temp, 1);\n  s += \",\\\"t\\\":\" + String(tempMs);\n  s += \",\\\"age\\\":\" + String(age, 1);\n  if (age > FRESH) {\n    s += \",\\\"stale\\\":true\";\n  } else {\n    s += \",\\\"stale\\\":false\";\n  }\n  s += \",\\\"lamp\\\":\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  String b = Server.body();\n  if (p == \"/api/state\") {\n    if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    Server.reply(200, state());\n  } else if (p == \"/api/set\") {\n    if (m != \"PUT\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    if (Json.has(b, \"value\") == 0) { Server.reply(400, \"{\\\"error\\\":\\\"field\\\"}\"); return; }\n    if (Json.isNumber(b, \"value\") == 0) { Server.reply(400, \"{\\\"error\\\":\\\"type\\\"}\"); return; }\n    int v = Json.num(b, \"value\");\n    if (v < 0 || v > MAX_SET) { Server.reply(422, \"{\\\"error\\\":\\\"range\\\"}\"); return; }\n    setpoint = v;\n    Server.reply(200, \"{\\\"set\\\":\" + String(setpoint) + \"}\");\n  } else if (p == \"/api/toggle\") {\n    if (m != \"POST\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    lamp = 1 - lamp;\n    digitalWrite(LAMP, lamp);\n    Server.reply(200, \"{\\\"lamp\\\":\" + String(lamp) + \"}\");\n  } else {\n    Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n}\n\nvoid loop() {\n  if (Sensor.ready()) {\n    temp = Sensor.value();\n    tempMs = Sensor.time();\n  }\n  if (Server.available()) {\n    handle();\n  }\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "const int LAMP = 2;      // dashboard lamp\nconst int MAX_SET = 60;   // allowed setpoint 0…60\nconst float FRESH = 2.0;  // readings are fresh for 2 s\n\nint setpoint = 20;\nint lamp = 0;\nint lastId = -1;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  float age = (millis() - tempMs) / 1000.0;\n  String s = \"{\\\"set\\\":\" + String(setpoint);\n  s += \",\\\"temp\\\":\" + String(temp, 1);\n  s += \",\\\"t\\\":\" + String(tempMs);\n  s += \",\\\"age\\\":\" + String(age, 1);\n  if (age > FRESH) {\n    s += \",\\\"stale\\\":true\";\n  } else {\n    s += \",\\\"stale\\\":false\";\n  }\n  s += \",\\\"lamp\\\":\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  String b = Server.body();\n  if (p == \"/api/state\") {\n    if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    Server.reply(200, state());\n  } else if (p == \"/api/set\") {\n    if (m != \"PUT\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    if (Json.has(b, \"value\") == 0) { Server.reply(400, \"{\\\"error\\\":\\\"field\\\"}\"); return; }\n    if (Json.isNumber(b, \"value\") == 0) { Server.reply(400, \"{\\\"error\\\":\\\"type\\\"}\"); return; }\n    int v = Json.num(b, \"value\");\n    if (v < 0 || v > MAX_SET) { Server.reply(422, \"{\\\"error\\\":\\\"range\\\"}\"); return; }\n    setpoint = v;\n    Server.reply(200, \"{\\\"set\\\":\" + String(setpoint) + \"}\");\n  } else if (p == \"/api/toggle\") {\n    if (m != \"POST\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    lamp = 1 - lamp;\n    digitalWrite(LAMP, lamp);\n    Server.reply(200, \"{\\\"lamp\\\":\" + String(lamp) + \"}\");\n  } else {\n    Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n}\n\nvoid loop() {\n  if (Sensor.ready()) {\n    temp = Sensor.value();\n    tempMs = Sensor.time();\n  }\n  if (Server.available()) {\n    handle();\n  }\n}\n"
+            }
+          ],
+          "explain": "Проверил тип и диапазон уставки, добавил возраст данных и признак устаревания, на каждый запрос переключения лампа меняет своё состояние.",
+          "why": {
+            "ru": "Всё, кроме повтора: лампа переключается дважды.",
+            "kk": "Қайталаудан басқасының бәрі: шам екі рет ауысады.",
+            "en": "Everything but repeats: the lamp toggles twice."
+          }
+        }
+      ]
+    }
+  ]
+}

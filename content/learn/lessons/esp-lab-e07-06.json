@@ -1,0 +1,198 @@
+{
+  "id": "esp-lab-e07-06",
+  "track": "esp-lab-e07",
+  "unit": "esp-lab-e07-experiment",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Медленный экран",
+    "kk": "Баяу экран",
+    "en": "A slow screen"
+  },
+  "goal": {
+    "ru": "Вынести экран в отдельную задачу, чтобы он не задерживал отсчёты.",
+    "kk": "Экран есептерді кідіртпейтіндей оны бөлек тапсырмаға шығару.",
+    "en": "Move the screen into its own task so it does not delay samples."
+  },
+  "summary": {
+    "ru": "В loop() экран на 35 мс останавливает всё: за секунду теряется почти половина отсчётов, промежуток — почти 50 мс. В задачах экран работает с низким приоритетом: задача отсчётов прерывает его каждые 10 мс, берёт отсчёт и уходит спать.",
+    "kk": "loop()-та 35 мс экран бәрін тоқтатады: секундына есептердің жартысына жуығы жоғалады, аралық — шамамен 50 мс. Тапсырмаларда экран төмен басымдықпен жұмыс істейді: есеп тапсырмасы оны 10 мс сайын үзіп, есеп алып, ұйықтауға кетеді.",
+    "en": "In loop() a 35 ms screen stops everything: almost half the samples are lost per second and the gap is almost 50 ms. With tasks the screen runs at low priority: the sampling task interrupts it every 10 ms, takes a sample and goes back to sleep."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "screen",
+      "title": {
+        "ru": "Экран тормозит отсчёты",
+        "kk": "Экран есептерді тежейді",
+        "en": "The screen slows the samples"
+      },
+      "task": {
+        "ru": "Переделай регистратор из одного loop() в три задачи и сравни промежутки.",
+        "kk": "Тіркегішті бір loop()-тан үш тапсырмаға қайта жаса және аралықтарды салыстыр.",
+        "en": "Rebuild the logger from one loop() into three tasks and compare the gaps."
+      },
+      "scene": {
+        "kind": "rtos"
+      },
+      "controls": [
+        {
+          "key": "arch",
+          "kind": "select",
+          "label": {
+            "ru": "Устройство программы",
+            "kk": "Бағдарлама құрылымы",
+            "en": "Program structure"
+          },
+          "options": [
+            {
+              "value": "loop",
+              "label": {
+                "ru": "всё в loop()",
+                "kk": "бәрі loop()-та",
+                "en": "everything in loop()"
+              }
+            },
+            {
+              "value": "tasks",
+              "label": {
+                "ru": "три задачи и очередь",
+                "kk": "үш тапсырма және кезек",
+                "en": "three tasks and a queue"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "arch": "loop"
+      },
+      "predict": {
+        "label": {
+          "ru": "Наибольший промежуток, мс",
+          "kk": "Ең үлкен аралық, мс",
+          "en": "Longest gap, ms"
+        },
+        "unit": "ms",
+        "compare": "maxGap"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "maxGap",
+          "max": 11
+        },
+        {
+          "type": "metric",
+          "metric": "samples",
+          "min": 100
+        }
+      ],
+      "hints": [
+        {
+          "ru": "В loop() экран не прерывается.",
+          "kk": "loop()-та экран үзілмейді.",
+          "en": "In loop() the screen is not interrupted."
+        },
+        {
+          "ru": "Задачу отсчётов планировщик запускает поверх экрана.",
+          "kk": "Жоспарлағыш есеп тапсырмасын экранның үстінен іске қосады.",
+          "en": "The scheduler runs the sampling task over the screen."
+        },
+        {
+          "ru": "Три задачи и очередь.",
+          "kk": "Үш тапсырма және кезек.",
+          "en": "Three tasks and a queue."
+        }
+      ],
+      "reference": {
+        "config": {
+          "arch": "tasks"
+        },
+        "answers": {},
+        "history": [
+          {
+            "arch": "tasks"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "arch": "loop"
+        },
+        "answers": {},
+        "history": [
+          {
+            "arch": "loop"
+          }
+        ],
+        "why": {
+          "ru": "Экран задерживает отсчёты.",
+          "kk": "Экран есептерді кідіртеді.",
+          "en": "The screen delays samples."
+        }
+      },
+      "skill": "microcontrollers"
+    },
+    {
+      "id": "preempt",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Что значит «задача отсчётов прерывает экран»?",
+        "kk": "«Есеп тапсырмасы экранды үзеді» дегені не?",
+        "en": "What does “the sampling task preempts the screen” mean?"
+      },
+      "options": [
+        {
+          "ru": "Планировщик останавливает экран на такт и запускает более важную задачу",
+          "kk": "Жоспарлағыш экранды тактіге тоқтатып, маңыздырақ тапсырманы іске қосады",
+          "en": "The scheduler stops the screen for a tick and runs the more important task"
+        },
+        {
+          "ru": "Экран выключается",
+          "kk": "Экран сөнеді",
+          "en": "The screen turns off"
+        },
+        {
+          "ru": "Экран рисует быстрее",
+          "kk": "Экран жылдамырақ сызады",
+          "en": "The screen draws faster"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Экран продолжит с того же места.",
+        "kk": "Экран сол жерден жалғастырады.",
+        "en": "The screen continues from the same place."
+      },
+      "skill": "microcontrollers"
+    },
+    {
+      "id": "lostloop",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "В loop() было 55 отсчётов из 100. Сколько потеряно?",
+        "kk": "loop()-та 100-ден 55 есеп болды. Қаншасы жоғалды?",
+        "en": "loop() gave 55 samples out of 100. How many were lost?"
+      },
+      "answer": 45,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "100 − 55 = 45 — их даже не измерили.",
+        "kk": "100 − 55 = 45 — оларды тіпті өлшемеді.",
+        "en": "100 − 55 = 45 — they were never even measured."
+      },
+      "skill": "data"
+    }
+  ]
+}

@@ -1,0 +1,231 @@
+{
+  "id": "ai-lab-g09-03",
+  "track": "ai-lab-g09",
+  "unit": "ai-lab-g09-explore",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "machine-learning",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Признаки линии",
+    "kk": "Сызық белгілері",
+    "en": "Line features"
+  },
+  "goal": {
+    "ru": "Выбрать признаки, по которым клон отличает ситуации.",
+    "kk": "Клон жағдайларды ажырататын белгілерді таңдау.",
+    "en": "Choose the features by which the clone tells situations apart."
+  },
+  "summary": {
+    "ru": "Клон ищет похожие примеры по признакам. Если признак один — смещение, ситуации «отъехал влево и уже возвращаюсь» и «отъехал влево и ухожу дальше» для него одинаковы. Угол ψ различает их, а кривизна κ подсказывает поворот заранее.",
+    "kk": "Клон ұқсас мысалдарды белгілер бойынша іздейді. Белгі біреу — ығысу болса, «солға кетіп, қайтып келемін» және «солға кетіп, әрі қарай кетемін» жағдайлары ол үшін бірдей. ψ бұрышы оларды ажыратады, ал κ қисықтығы бұрылысты алдын ала айтады.",
+    "en": "The clone looks for similar examples by features. With one feature — offset — the situations “drifted left and coming back” and “drifted left and going further” are the same to it. The angle ψ tells them apart, and the curvature κ hints at a turn in advance."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "feat",
+      "title": {
+        "ru": "Одинаковые ситуации",
+        "kk": "Бірдей жағдайлар",
+        "en": "The same situations"
+      },
+      "task": {
+        "ru": "Робот стартует со сдвигом 25 мм. Выбери признаки, с которыми клон возвращается и едет точно.",
+        "kk": "Робот 25 мм ығысумен басталады. Клон қайтып, дәл жүретін белгілерді таңда.",
+        "en": "The robot starts 25 mm off. Choose the features with which the clone returns and drives precisely."
+      },
+      "scene": {
+        "kind": "clone",
+        "offset": 25
+      },
+      "controls": [
+        {
+          "key": "features",
+          "kind": "select",
+          "label": {
+            "ru": "Признаки",
+            "kk": "Белгілер",
+            "en": "Features"
+          },
+          "options": [
+            {
+              "value": "e",
+              "label": {
+                "ru": "смещение e",
+                "kk": "e ығысуы",
+                "en": "offset e"
+              }
+            },
+            {
+              "value": "e,psi",
+              "label": {
+                "ru": "e и угол ψ",
+                "kk": "e және ψ бұрышы",
+                "en": "e and angle ψ"
+              }
+            },
+            {
+              "value": "e,psi,k",
+              "label": {
+                "ru": "e, ψ и кривизна κ",
+                "kk": "e, ψ және κ қисықтығы",
+                "en": "e, ψ and curvature κ"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "features": "e"
+      },
+      "predict": {
+        "label": {
+          "ru": "Среднее смещение от линии, мм",
+          "kk": "Сызықтан орташа ығысу, мм",
+          "en": "Mean offset from the line, mm"
+        },
+        "unit": "mm",
+        "compare": "meanErr"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "completed",
+          "eq": true,
+          "fail": {
+            "ru": "Робот не доехал до конца трассы.",
+            "kk": "Робот трассаның соңына жетпеді.",
+            "en": "The robot did not reach the end of the track."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "meanErr",
+          "max": 5
+        }
+      ],
+      "hints": [
+        {
+          "ru": "С одним признаком клон путает «возвращаюсь» и «ухожу».",
+          "kk": "Бір белгімен клон «қайтамын» мен «кетемін» шатастырады.",
+          "en": "With one feature the clone mixes up “coming back” and “going away”."
+        },
+        {
+          "ru": "Угол помогает, но повороты всё ещё запаздывают.",
+          "kk": "Бұрыш көмектеседі, бірақ бұрылыстар әлі кешігеді.",
+          "en": "The angle helps, but turns still lag."
+        },
+        {
+          "ru": "Все три признака.",
+          "kk": "Барлық үш белгі.",
+          "en": "All three features."
+        }
+      ],
+      "reference": {
+        "config": {
+          "features": "e,psi,k"
+        },
+        "answers": {},
+        "history": [
+          {
+            "features": "e,psi,k"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "features": "e"
+        },
+        "answers": {},
+        "history": [
+          {
+            "features": "e"
+          }
+        ],
+        "why": {
+          "ru": "Мало признаков.",
+          "kk": "Белгілер аз.",
+          "en": "Too few features."
+        }
+      },
+      "skill": "machine-learning",
+      "wrongs": [
+        {
+          "config": {
+            "features": "e,psi"
+          },
+          "answers": {},
+          "history": [
+            {
+              "features": "e,psi"
+            }
+          ],
+          "why": {
+            "ru": "Повороты без подсказки.",
+            "kk": "Кеңессіз бұрылыстар.",
+            "en": "Turns without a hint."
+          }
+        }
+      ]
+    },
+    {
+      "id": "scale",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Зачем признаки делят на масштаб (e/20, ψ/0,3)?",
+        "kk": "Неге белгілерді масштабқа бөледі (e/20, ψ/0,3)?",
+        "en": "Why are features divided by a scale (e/20, ψ/0.3)?"
+      },
+      "options": [
+        {
+          "ru": "Чтобы миллиметры не перевесили радианы при поиске похожих",
+          "kk": "Ұқсастарды іздегенде миллиметрлер радиандардан басым болмауы үшін",
+          "en": "So millimetres do not outweigh radians when finding similar ones"
+        },
+        {
+          "ru": "Чтобы числа были меньше",
+          "kk": "Сандар кіші болуы үшін",
+          "en": "To make numbers smaller"
+        },
+        {
+          "ru": "Так быстрее",
+          "kk": "Солай жылдамырақ",
+          "en": "It is faster"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Расстояние честно только в сравнимых единицах.",
+        "kk": "Қашықтық тек салыстырмалы бірліктерде әділ.",
+        "en": "Distance is fair only in comparable units."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "dist",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Пример отличается от ситуации на 10 мм по e и на 0,15 рад по ψ. Какое расстояние после масштаба (e/20, ψ/0,3)?",
+        "kk": "Мысал жағдайдан e бойынша 10 мм-ге және ψ бойынша 0,15 рад-қа ерекшеленеді. Масштабтан кейінгі қашықтық қандай (e/20, ψ/0,3)?",
+        "en": "An example differs from the situation by 10 mm in e and 0.15 rad in ψ. What is the distance after scaling (e/20, ψ/0.3)?"
+      },
+      "answer": 0.71,
+      "tolerance": 0.02,
+      "explanation": {
+        "ru": "√(0,5² + 0,5²) ≈ 0,71.",
+        "kk": "√(0,5² + 0,5²) ≈ 0,71.",
+        "en": "√(0.5² + 0.5²) ≈ 0.71."
+      },
+      "skill": "data"
+    }
+  ]
+}

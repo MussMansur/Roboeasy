@@ -1,0 +1,200 @@
+{
+  "id": "esp-lab-e05-06",
+  "track": "esp-lab-e05",
+  "unit": "esp-lab-e05-experiment",
+  "minutes": 9,
+  "practiceMinutes": 17,
+  "skills": [
+    "networks",
+    "variables"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Чтение значения",
+    "kk": "Мәнді оқу",
+    "en": "Reading the value"
+  },
+  "goal": {
+    "ru": "Сделать так, чтобы телефон при чтении получал текущую скорость привода.",
+    "kk": "Телефон оқығанда жетектің ағымдағы жылдамдығын алатындай ету.",
+    "en": "Make the phone get the drive’s current speed when it reads."
+  },
+  "summary": {
+    "ru": "Чтение возвращает то значение, которое плата последней положила в характеристику через setValue(). Если сделать это один раз в setup(), телефон всегда читает 0, даже когда привод крутится. Значение обновляют в loop() вместе с приводом.",
+    "kk": "Оқу плата setValue() арқылы сипаттамаға соңғы салған мәнді қайтарады. Мұны setup()-та бір рет жасаса, жетек айналса да, телефон әрқашан 0 оқиды. Мәнді loop()-та жетекпен бірге жаңартады.",
+    "en": "A read returns the value the board last put into the characteristic with setValue(). Done once in setup(), the phone always reads 0, even while the drive turns. Update the value in loop() along with the drive."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "read",
+      "title": {
+        "ru": "Всегда ноль",
+        "kk": "Әрқашан нөл",
+        "en": "Always zero"
+      },
+      "task": {
+        "ru": "Телефон читает скорость на 1,8 с и получает 0, хотя привод крутится на −50. Исправь.",
+        "kk": "Телефон 1,8 с-та жылдамдықты оқып, 0 алады, бірақ жетек −50-де айналып тұр. Түзет.",
+        "en": "The phone reads the speed at 1.8 s and gets 0, though the drive runs at −50. Fix it."
+      },
+      "scene": {
+        "kind": "ble",
+        "events": [
+          [
+            0.6,
+            "write",
+            60
+          ],
+          [
+            1.2,
+            "write",
+            -50
+          ],
+          [
+            1.8,
+            "read"
+          ],
+          [
+            2.2,
+            "write",
+            40
+          ],
+          [
+            2.6,
+            "drop"
+          ],
+          [
+            3.2,
+            "reconnect"
+          ],
+          [
+            3.7,
+            "write",
+            20
+          ]
+        ],
+        "duration": 2
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "const int LIMIT = 100;          // the command range is -LIMIT…LIMIT\nconst long DEADLINE = 300;      // ms without contact → rest\nconst int STEP = 10;             // the drive changes by at most STEP per tick\nint cmd = 0;          // the last command from the phone\nint out = 0;          // what the drive gets\nunsigned long lastSeen = 0;\nunsigned long lastNotify = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  if (!Ble.begin(\"RoboEasy\")) {\n    Serial.println(\"no BLE on this chip\");\n  }\n  Ble.service(\"FFE0\");\n  Ble.characteristic(\"FFE1\", READ + WRITE + NOTIFY);\n  Ble.setValue(out);\n}\n\nvoid loop() {\n  if (Ble.newSession()) {\n    cmd = 0;                  // a new session starts from rest\n  }\n  if (Ble.connected()) {\n    lastSeen = millis();\n  }\n  if (Ble.written()) {\n    int b = Ble.byteAt(0);\n    if (b > 127) {\n      b = b - 256;            // one signed byte: 200 means -56\n    }\n    cmd = constrain(b, -LIMIT, LIMIT);\n  }\n  int target = cmd;\n  if (millis() - lastSeen > DEADLINE) {\n    cmd = 0;                  // the link is lost: rest\n    target = 0;\n    out = 0;\n  }\n  if (target > out + STEP) {\n    out = out + STEP;\n  } else if (target < out - STEP) {\n    out = out - STEP;\n  } else {\n    out = target;\n  }\n  Drive.set(out);\n  if (Ble.subscribed() && millis() - lastNotify >= 50) {\n    Ble.notify(out);\n    lastNotify = millis();\n  }\n  delay(20);\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "На сколько прочитанное отличается от скорости?",
+          "kk": "Оқылған мән жылдамдықтан қаншаға өзгеше?",
+          "en": "How far is the read value from the speed?"
+        },
+        "unit": "",
+        "compare": "readErr"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "readErr",
+          "max": 2
+        }
+      ],
+      "hints": [
+        {
+          "ru": "setValue() вызывается только в setup().",
+          "kk": "setValue() тек setup()-та шақырылады.",
+          "en": "setValue() is called only in setup()."
+        },
+        {
+          "ru": "Перенеси его в loop(), после Drive.set().",
+          "kk": "Оны loop()-қа, Drive.set()-тен кейін ауыстыр.",
+          "en": "Move it into loop(), after Drive.set()."
+        },
+        {
+          "ru": "Ble.setValue(out);",
+          "kk": "Ble.setValue(out);",
+          "en": "Ble.setValue(out);"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int LIMIT = 100;          // the command range is -LIMIT…LIMIT\nconst long DEADLINE = 300;      // ms without contact → rest\nconst int STEP = 10;             // the drive changes by at most STEP per tick\nint cmd = 0;          // the last command from the phone\nint out = 0;          // what the drive gets\nunsigned long lastSeen = 0;\nunsigned long lastNotify = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  if (!Ble.begin(\"RoboEasy\")) {\n    Serial.println(\"no BLE on this chip\");\n  }\n  Ble.service(\"FFE0\");\n  Ble.characteristic(\"FFE1\", READ + WRITE + NOTIFY);\n}\n\nvoid loop() {\n  if (Ble.newSession()) {\n    cmd = 0;                  // a new session starts from rest\n  }\n  if (Ble.connected()) {\n    lastSeen = millis();\n  }\n  if (Ble.written()) {\n    int b = Ble.byteAt(0);\n    if (b > 127) {\n      b = b - 256;            // one signed byte: 200 means -56\n    }\n    cmd = constrain(b, -LIMIT, LIMIT);\n  }\n  int target = cmd;\n  if (millis() - lastSeen > DEADLINE) {\n    cmd = 0;                  // the link is lost: rest\n    target = 0;\n    out = 0;\n  }\n  if (target > out + STEP) {\n    out = out + STEP;\n  } else if (target < out - STEP) {\n    out = out - STEP;\n  } else {\n    out = target;\n  }\n  Drive.set(out);\n  Ble.setValue(out);\n  if (Ble.subscribed() && millis() - lastNotify >= 50) {\n    Ble.notify(out);\n    lastNotify = millis();\n  }\n  delay(20);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int LIMIT = 100;          // the command range is -LIMIT…LIMIT\nconst long DEADLINE = 300;      // ms without contact → rest\nconst int STEP = 10;             // the drive changes by at most STEP per tick\nint cmd = 0;          // the last command from the phone\nint out = 0;          // what the drive gets\nunsigned long lastSeen = 0;\nunsigned long lastNotify = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  if (!Ble.begin(\"RoboEasy\")) {\n    Serial.println(\"no BLE on this chip\");\n  }\n  Ble.service(\"FFE0\");\n  Ble.characteristic(\"FFE1\", READ + WRITE + NOTIFY);\n}\n\nvoid loop() {\n  if (Ble.newSession()) {\n    cmd = 0;                  // a new session starts from rest\n  }\n  if (Ble.connected()) {\n    lastSeen = millis();\n  }\n  if (Ble.written()) {\n    int b = Ble.byteAt(0);\n    if (b > 127) {\n      b = b - 256;            // one signed byte: 200 means -56\n    }\n    cmd = constrain(b, -LIMIT, LIMIT);\n  }\n  int target = cmd;\n  if (millis() - lastSeen > DEADLINE) {\n    cmd = 0;                  // the link is lost: rest\n    target = 0;\n    out = 0;\n  }\n  if (target > out + STEP) {\n    out = out + STEP;\n  } else if (target < out - STEP) {\n    out = out - STEP;\n  } else {\n    out = target;\n  }\n  Drive.set(out);\n  Ble.setValue(out);\n  if (Ble.subscribed() && millis() - lastNotify >= 50) {\n    Ble.notify(out);\n    lastNotify = millis();\n  }\n  delay(20);\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int LIMIT = 100;          // the command range is -LIMIT…LIMIT\nconst long DEADLINE = 300;      // ms without contact → rest\nconst int STEP = 10;             // the drive changes by at most STEP per tick\nint cmd = 0;          // the last command from the phone\nint out = 0;          // what the drive gets\nunsigned long lastSeen = 0;\nunsigned long lastNotify = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  if (!Ble.begin(\"RoboEasy\")) {\n    Serial.println(\"no BLE on this chip\");\n  }\n  Ble.service(\"FFE0\");\n  Ble.characteristic(\"FFE1\", READ + WRITE + NOTIFY);\n  Ble.setValue(out);\n}\n\nvoid loop() {\n  if (Ble.newSession()) {\n    cmd = 0;                  // a new session starts from rest\n  }\n  if (Ble.connected()) {\n    lastSeen = millis();\n  }\n  if (Ble.written()) {\n    int b = Ble.byteAt(0);\n    if (b > 127) {\n      b = b - 256;            // one signed byte: 200 means -56\n    }\n    cmd = constrain(b, -LIMIT, LIMIT);\n  }\n  int target = cmd;\n  if (millis() - lastSeen > DEADLINE) {\n    cmd = 0;                  // the link is lost: rest\n    target = 0;\n    out = 0;\n  }\n  if (target > out + STEP) {\n    out = out + STEP;\n  } else if (target < out - STEP) {\n    out = out - STEP;\n  } else {\n    out = target;\n  }\n  Drive.set(out);\n  if (Ble.subscribed() && millis() - lastNotify >= 50) {\n    Ble.notify(out);\n    lastNotify = millis();\n  }\n  delay(20);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int LIMIT = 100;          // the command range is -LIMIT…LIMIT\nconst long DEADLINE = 300;      // ms without contact → rest\nconst int STEP = 10;             // the drive changes by at most STEP per tick\nint cmd = 0;          // the last command from the phone\nint out = 0;          // what the drive gets\nunsigned long lastSeen = 0;\nunsigned long lastNotify = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  if (!Ble.begin(\"RoboEasy\")) {\n    Serial.println(\"no BLE on this chip\");\n  }\n  Ble.service(\"FFE0\");\n  Ble.characteristic(\"FFE1\", READ + WRITE + NOTIFY);\n  Ble.setValue(out);\n}\n\nvoid loop() {\n  if (Ble.newSession()) {\n    cmd = 0;                  // a new session starts from rest\n  }\n  if (Ble.connected()) {\n    lastSeen = millis();\n  }\n  if (Ble.written()) {\n    int b = Ble.byteAt(0);\n    if (b > 127) {\n      b = b - 256;            // one signed byte: 200 means -56\n    }\n    cmd = constrain(b, -LIMIT, LIMIT);\n  }\n  int target = cmd;\n  if (millis() - lastSeen > DEADLINE) {\n    cmd = 0;                  // the link is lost: rest\n    target = 0;\n    out = 0;\n  }\n  if (target > out + STEP) {\n    out = out + STEP;\n  } else if (target < out - STEP) {\n    out = out - STEP;\n  } else {\n    out = target;\n  }\n  Drive.set(out);\n  if (Ble.subscribed() && millis() - lastNotify >= 50) {\n    Ble.notify(out);\n    lastNotify = millis();\n  }\n  delay(20);\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Значение не обновляется.",
+          "kk": "Мән жаңармайды.",
+          "en": "The value is not updated."
+        }
+      },
+      "skill": "networks"
+    },
+    {
+      "id": "poll",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Телефон хочет видеть скорость 10 раз в секунду. Чем плохо читать её 10 раз в секунду?",
+        "kk": "Телефон жылдамдықты секундына 10 рет көргісі келеді. Оны секундына 10 рет оқудың несі жаман?",
+        "en": "The phone wants the speed 10 times a second. What is bad about reading it 10 times a second?"
+      },
+      "options": [
+        {
+          "ru": "Каждое чтение — запрос и ответ, вдвое больше обменов",
+          "kk": "Әр оқу — сұрау мен жауап, алмасу екі есе көп",
+          "en": "Each read is a request and a reply, twice the exchanges"
+        },
+        {
+          "ru": "Чтение запрещено чаще раза в секунду",
+          "kk": "Секундына бір реттен жиі оқуға болмайды",
+          "en": "Reading more than once a second is forbidden"
+        },
+        {
+          "ru": "Ничем",
+          "kk": "Ештеңе",
+          "en": "Nothing"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Для потока данных есть уведомления.",
+        "kk": "Деректер ағыны үшін хабарламалар бар.",
+        "en": "Notifications exist for a stream of data."
+      },
+      "skill": "networks"
+    },
+    {
+      "id": "now",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Привод на −50. Что прочитает телефон после исправления?",
+        "kk": "Жетек −50-де. Түзетуден кейін телефон не оқиды?",
+        "en": "The drive is at −50. What will the phone read after the fix?"
+      },
+      "answer": -50,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "Значение совпадает с приводом.",
+        "kk": "Мән жетекпен сәйкес.",
+        "en": "The value matches the drive."
+      },
+      "skill": "variables"
+    }
+  ]
+}

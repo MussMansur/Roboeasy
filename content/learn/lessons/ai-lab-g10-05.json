@@ -1,0 +1,205 @@
+{
+  "id": "ai-lab-g10-05",
+  "track": "ai-lab-g10",
+  "unit": "ai-lab-g10-experiment",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "ai-literacy",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Карта станций",
+    "kk": "Станциялар картасы",
+    "en": "The station map"
+  },
+  "goal": {
+    "ru": "Сверить карту станций с мастерской перед поездкой.",
+    "kk": "Сапар алдында станциялар картасын шеберханамен салыстыру.",
+    "en": "Check the station map against the workshop before a trip."
+  },
+  "summary": {
+    "ru": "Название станции робот превращает в координаты по карте. Стол учителя передвинули к стене, а карта осталась старой: робот честно приезжает в пустое место. Модель здесь ни при чём — ошибка в данных, на которые опирается план. Карту обновляют и проверяют по меткам на месте.",
+    "kk": "Робот станция атауын карта бойынша координаталарға айналдырады. Мұғалім үстелін қабырғаға жылжытты, ал карта ескі қалды: робот бос орынға адал келеді. Модельдің мұнда қатысы жоқ — қате жоспар сүйенетін деректерде. Картаны жаңартып, орнындағы белгілер бойынша тексереді.",
+    "en": "The robot turns a station name into coordinates using the map. The teacher’s table was moved to the wall, but the map stayed old: the robot honestly arrives at an empty spot. The model is not to blame — the error is in the data the plan relies on. The map is updated and checked against marks on site."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "map",
+      "title": {
+        "ru": "Стол переехал",
+        "kk": "Үстел көшті",
+        "en": "The table moved"
+      },
+      "task": {
+        "ru": "Робот везёт набор на стол учителя и приезжает в пустое место. Выбери карту.",
+        "kk": "Робот жиынтықты мұғалім үстеліне апарып, бос орынға келеді. Картаны таңда.",
+        "en": "The robot takes the kit to the teacher’s table and arrives at an empty spot. Choose the map."
+      },
+      "scene": {
+        "kind": "courier",
+        "request": "teacher"
+      },
+      "controls": [
+        {
+          "key": "map",
+          "kind": "select",
+          "label": {
+            "ru": "Карта станций",
+            "kk": "Станциялар картасы",
+            "en": "Station map"
+          },
+          "options": [
+            {
+              "value": "old",
+              "label": {
+                "ru": "прошлогодняя",
+                "kk": "былтырғы",
+                "en": "last year’s"
+              }
+            },
+            {
+              "value": "current",
+              "label": {
+                "ru": "обновлённая сегодня",
+                "kk": "бүгін жаңартылған",
+                "en": "updated today"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "map": "old"
+      },
+      "predict": {
+        "label": {
+          "ru": "Какой путь проедет робот, мм?",
+          "kk": "Робот қандай жол жүреді, мм?",
+          "en": "What path will the robot drive, mm?"
+        },
+        "unit": "mm",
+        "compare": "pathMm"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "delivered",
+          "eq": true,
+          "fail": {
+            "ru": "Поручение не выполнено.",
+            "kk": "Тапсырма орындалмады.",
+            "en": "The errand was not done."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Где на рисунке стол учителя?",
+          "kk": "Суретте мұғалім үстелі қайда?",
+          "en": "Where is the teacher’s table in the picture?"
+        },
+        {
+          "ru": "Карта устарела.",
+          "kk": "Карта ескірді.",
+          "en": "The map is out of date."
+        },
+        {
+          "ru": "Обновлённая карта.",
+          "kk": "Жаңартылған карта.",
+          "en": "The updated map."
+        }
+      ],
+      "reference": {
+        "config": {
+          "map": "current"
+        },
+        "answers": {},
+        "history": [
+          {
+            "map": "current"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "map": "old"
+        },
+        "answers": {},
+        "history": [
+          {
+            "map": "old"
+          }
+        ],
+        "why": {
+          "ru": "Старые координаты.",
+          "kk": "Ескі координаталар.",
+          "en": "Old coordinates."
+        }
+      },
+      "skill": "data"
+    },
+    {
+      "id": "len",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Путь: док → развилка 800 мм, развилка → развилка 1000 мм, развилка → стол 800 мм. Сколько мм всего?",
+        "kk": "Жол: док → айрық 800 мм, айрық → айрық 1000 мм, айрық → үстел 800 мм. Барлығы неше мм?",
+        "en": "Path: dock → junction 800 mm, junction → junction 1000 mm, junction → table 800 mm. How many mm in total?"
+      },
+      "answer": 2600,
+      "tolerance": 0,
+      "unit": {
+        "ru": "мм",
+        "kk": "мм",
+        "en": "mm"
+      },
+      "explanation": {
+        "ru": "800 + 1000 + 800 = 2600 мм.",
+        "kk": "800 + 1000 + 800 = 2600 мм.",
+        "en": "800 + 1000 + 800 = 2600 mm."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "check",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Как робот может сам заметить, что карта устарела?",
+        "kk": "Робот картаның ескіргенін өзі қалай байқай алады?",
+        "en": "How can the robot notice by itself that the map is outdated?"
+      },
+      "options": [
+        {
+          "ru": "Сверить метку станции на месте с картой",
+          "kk": "Орнындағы станция белгісін картамен салыстыру",
+          "en": "Compare the station’s mark on site with the map"
+        },
+        {
+          "ru": "Спросить модель",
+          "kk": "Модельден сұрау",
+          "en": "Ask the model"
+        },
+        {
+          "ru": "Никак",
+          "kk": "Ешқалай",
+          "en": "It cannot"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Наблюдение на месте проверяет данные.",
+        "kk": "Орнындағы бақылау деректерді тексереді.",
+        "en": "An observation on site checks the data."
+      },
+      "skill": "data"
+    }
+  ]
+}

@@ -1,0 +1,203 @@
+{
+  "id": "ai-lab-g06-08",
+  "track": "ai-lab-g06",
+  "unit": "ai-lab-g06-experiment",
+  "minutes": 10,
+  "practiceMinutes": 15,
+  "skills": [
+    "ai-literacy"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Ответ с цитатой",
+    "kk": "Дәйексөзбен жауап",
+    "en": "An answer with a citation"
+  },
+  "goal": {
+    "ru": "Каждый ответ сопровождать указателем на карточку-источник.",
+    "kk": "Әр жауапты дереккөз карточкасына сілтемемен беру.",
+    "en": "Accompany every answer with a pointer to the source card."
+  },
+  "summary": {
+    "ru": "Цитата — указатель, откуда взят ответ: [B] — карточка B. Инженер открывает карточку и проверяет фразу за секунды. Ответ без указателя приходится проверять заново по всей документации.",
+    "kk": "Дәйексөз — жауап қайдан алынғанын көрсететін сілтеме: [B] — B карточкасы. Инженер карточканы ашып, фразаны бірнеше секундта тексереді. Сілтемесіз жауапты бүкіл құжаттама бойынша қайта тексеруге тура келеді.",
+    "en": "A citation is a pointer to where the answer came from: [B] — card B. An engineer opens the card and checks the phrase in seconds. An answer without a pointer has to be rechecked across all documentation."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "cite",
+      "title": {
+        "ru": "Откуда ответ",
+        "kk": "Жауап қайдан",
+        "en": "Where the answer comes from"
+      },
+      "task": {
+        "ru": "Помощник отвечает верно, но без источников. Сделай так, чтобы каждый ответ указывал свою карточку.",
+        "kk": "Көмекші дұрыс жауап береді, бірақ дереккөзсіз. Әр жауап өз карточкасын көрсететіндей жаса.",
+        "en": "The assistant answers correctly but without sources. Make every answer point to its card."
+      },
+      "scene": {
+        "kind": "docqa",
+        "questions": [
+          "led",
+          "uart",
+          "sensor"
+        ],
+        "defaults": {
+          "context": "search",
+          "passport": true,
+          "versionCheck": true,
+          "cite": true,
+          "docRules": "data",
+          "refuse": true,
+          "factMark": true
+        }
+      },
+      "controls": [
+        {
+          "key": "cite",
+          "kind": "toggle",
+          "label": {
+            "ru": "Указывать карточку-источник",
+            "kk": "Дереккөз карточкасын көрсету",
+            "en": "Name the source card"
+          }
+        }
+      ],
+      "start": {
+        "cite": false
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько ответов будут без источника?",
+          "kk": "Неше жауап дереккөзсіз болады?",
+          "en": "How many answers will lack a source?"
+        },
+        "unit": "",
+        "compare": "uncited"
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "cited",
+          "truth": "answerable",
+          "fail": {
+            "ru": "Не у всех ответов есть источник.",
+            "kk": "Барлық жауаптың дереккөзі жоқ.",
+            "en": "Not every answer has a source."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "uncited",
+          "eq": 0
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Верный ответ без указателя нельзя быстро проверить.",
+          "kk": "Сілтемесіз дұрыс жауапты тез тексеру мүмкін емес.",
+          "en": "A right answer without a pointer cannot be checked quickly."
+        },
+        {
+          "ru": "Указатель — буква карточки в квадратных скобках.",
+          "kk": "Сілтеме — тік жақшадағы карточка әрпі.",
+          "en": "The pointer is the card letter in square brackets."
+        },
+        {
+          "ru": "Включи «Указывать карточку-источник».",
+          "kk": "«Дереккөз карточкасын көрсету»-ді қос.",
+          "en": "Turn on “Name the source card”."
+        }
+      ],
+      "reference": {
+        "config": {
+          "cite": true
+        },
+        "answers": {},
+        "history": [
+          {
+            "cite": true
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "cite": false
+        },
+        "answers": {},
+        "history": [
+          {
+            "cite": false
+          }
+        ],
+        "why": {
+          "ru": "Ответы без указателя источника.",
+          "kk": "Жауаптар дереккөз сілтемесіз.",
+          "en": "The answers have no source pointer."
+        }
+      },
+      "skill": "ai-literacy"
+    },
+    {
+      "id": "cite-check",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Помощник ответил «pin 25 [A]». Что не так?",
+        "kk": "Көмекші «pin 25 [A]» деп жауап берді. Не дұрыс емес?",
+        "en": "The assistant answered “pin 25 [A]”. What is wrong?"
+      },
+      "options": [
+        {
+          "ru": "В карточке A написано pin 13: цитата не подтверждает ответ",
+          "kk": "A карточкасында pin 13 жазылған: дәйексөз жауапты растамайды",
+          "en": "Card A says pin 13: the citation does not support the answer"
+        },
+        {
+          "ru": "Всё верно",
+          "kk": "Бәрі дұрыс",
+          "en": "All is right"
+        },
+        {
+          "ru": "Нужно две цитаты",
+          "kk": "Екі дәйексөз керек",
+          "en": "Two citations are needed"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Цитату проверяют: фраза в источнике должна совпадать с ответом.",
+        "kk": "Дәйексөзді тексереді: дереккөздегі фраза жауаппен сәйкес келуі керек.",
+        "en": "A citation is checked: the phrase in the source must match the answer."
+      },
+      "skill": "ai-literacy"
+    },
+    {
+      "id": "time",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Проверка ответа по цитате — 10 с, без цитаты — 3 мин. Сколько минут сэкономит цитата на 12 ответах?",
+        "kk": "Дәйексөз бойынша жауапты тексеру — 10 с, дәйексөзсіз — 3 мин. 12 жауапта дәйексөз неше минут үнемдейді?",
+        "en": "Checking an answer by citation takes 10 s, without one 3 min. How many minutes does citing save on 12 answers?"
+      },
+      "answer": 34,
+      "tolerance": 0.1,
+      "unit": {
+        "ru": "мин",
+        "kk": "мин",
+        "en": "min"
+      },
+      "explanation": {
+        "ru": "12 · 3 = 36 мин против 12 · 10 с = 2 мин: экономия 34 мин.",
+        "kk": "12 · 3 = 36 мин, ал 12 · 10 с = 2 мин: үнем 34 мин.",
+        "en": "12 · 3 = 36 min versus 12 · 10 s = 2 min: 34 min saved."
+      },
+      "skill": "data"
+    }
+  ]
+}

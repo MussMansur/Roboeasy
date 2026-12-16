@@ -1,0 +1,294 @@
+{
+  "id": "ai-lab-g03-11",
+  "track": "ai-lab-g03",
+  "unit": "ai-lab-g03-apply",
+  "minutes": 12,
+  "practiceMinutes": 16,
+  "skills": [
+    "data",
+    "machine-learning"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Выход за диапазон",
+    "kk": "Ауқымнан шығу",
+    "en": "Leaving the range"
+  },
+  "goal": {
+    "ru": "Обучив модель на скоростях до 3 м/с, предсказать путь при 5 и 6 м/с с ошибкой не больше 1 м и показать, где начинается зона неопределённости.",
+    "kk": "Модельді 3 м/с-қа дейінгі жылдамдықтарда оқытып, 5 және 6 м/с кезіндегі жолды 1 м-ден аспайтын қатемен болжау және анықсыздық аймағы қай жерден басталатынын көрсету.",
+    "en": "Having trained the model on speeds up to 3 m/s, forecast the distance at 5 and 6 m/s within 1 m and show where the zone of uncertainty begins."
+  },
+  "summary": {
+    "ru": "За пределами обучающих скоростей модель гадает. Прямая ошибается на 3–4 м, многочлен степени 5 — на десятки метров; модель с физическим признаком v² ошибается меньше метра. Прогноз вне диапазона помечают.",
+    "kk": "Оқыту жылдамдықтарынан тыс модель болжайды. Түзу 3–4 м-ге, 5 дәрежелі көпмүше — ондаған метрге қателеседі; физикалық v² белгісі бар модель бір метрден аз қателеседі. Ауқымнан тыс болжамды белгілейді.",
+    "en": "Beyond the training speeds a model guesses. A line errs by 3–4 m, a degree-5 polynomial by tens of metres; a model with the physical feature v² errs by under a metre. A forecast outside the range is marked."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "range",
+      "mode": "transfer",
+      "title": {
+        "ru": "5 и 6 м/с",
+        "kk": "5 және 6 м/с",
+        "en": "5 and 6 m/s"
+      },
+      "task": {
+        "ru": "Обучение — до 3 м/с, а нужно знать путь при 5 и 6 м/с. Выбери модель, которая ошибается не больше чем на 1 м, и запиши границу обучающего диапазона.",
+        "kk": "Оқыту — 3 м/с-қа дейін, ал 5 және 6 м/с кезіндегі жолды білу керек. 1 м-ден артық қателеспейтін модельді таңда және оқыту ауқымының шекарасын жаз.",
+        "en": "Training goes up to 3 m/s, but the distance at 5 and 6 m/s is needed. Choose a model that errs by at most 1 m and write down the edge of the training range."
+      },
+      "scene": {
+        "kind": "brake",
+        "set": "wide",
+        "band": true
+      },
+      "controls": [
+        {
+          "key": "model",
+          "kind": "select",
+          "label": {
+            "ru": "Модель",
+            "kk": "Модель",
+            "en": "Model"
+          },
+          "options": [
+            {
+              "value": "fitline",
+              "label": {
+                "ru": "прямая d = k·v + b",
+                "kk": "түзу d = k·v + b",
+                "en": "line d = k·v + b"
+              }
+            },
+            {
+              "value": "quad",
+              "label": {
+                "ru": "с квадратом: d = a + b·v + c·v²",
+                "kk": "квадратпен: d = a + b·v + c·v²",
+                "en": "with a square: d = a + b·v + c·v²"
+              }
+            },
+            {
+              "value": "poly",
+              "label": {
+                "ru": "многочлен степени n",
+                "kk": "n дәрежелі көпмүше",
+                "en": "a degree-n polynomial"
+              }
+            }
+          ],
+          "unit": ""
+        },
+        {
+          "key": "deg",
+          "kind": "range",
+          "label": {
+            "ru": "Степень многочлена",
+            "kk": "Көпмүше дәрежесі",
+            "en": "Polynomial degree"
+          },
+          "min": 1,
+          "max": 6,
+          "step": 1,
+          "unit": ""
+        }
+      ],
+      "start": {
+        "model": "poly",
+        "deg": 5
+      },
+      "answers": [
+        {
+          "key": "edge",
+          "kind": "number",
+          "label": {
+            "ru": "Граница обучающего диапазона",
+            "kk": "Оқыту ауқымының шекарасы",
+            "en": "Edge of the training range"
+          },
+          "unit": "m/s"
+        }
+      ],
+      "predict": {
+        "label": {
+          "ru": "Насколько ошибётся многочлен степени 5 при 6 м/с — больше или меньше 10 м? Введи свою оценку наибольшей ошибки, м.",
+          "kk": "5 дәрежелі көпмүше 6 м/с кезінде қаншаға қателеседі — 10 м-ден көп пе, аз ба? Ең үлкен қатенің бағасын енгіз, м.",
+          "en": "How far off will the degree-5 polynomial be at 6 m/s — more or less than 10 m? Enter your estimate of the largest error, m."
+        },
+        "unit": "m",
+        "compare": "maxTestErr"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "maxTestErr",
+          "max": 1,
+          "fail": {
+            "ru": "Вне диапазона модель ошибается больше чем на метр.",
+            "kk": "Ауқымнан тыс модель бір метрден көп қателеседі.",
+            "en": "Outside the range the model errs by more than a metre."
+          }
+        },
+        {
+          "type": "answer",
+          "key": "edge",
+          "truth": "vTrainMax",
+          "tol": 0.01
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Жёлтая зона справа — скорости, которых не было в обучении.",
+          "kk": "Оң жақтағы сары аймақ — оқытуда болмаған жылдамдықтар.",
+          "en": "The yellow zone on the right holds speeds that were not in training."
+        },
+        {
+          "ru": "Гибкая модель внутри диапазона хороша, а снаружи её ничего не держит.",
+          "kk": "Иілгіш модель ауқым ішінде жақсы, ал сыртында оны ештеңе ұстамайды.",
+          "en": "A flexible model is good inside the range, but nothing holds it outside."
+        },
+        {
+          "ru": "Модель «с квадратом» держится физики. Граница обучения — 3 м/с.",
+          "kk": "«Квадратпен» моделі физиканы ұстанады. Оқыту шекарасы — 3 м/с.",
+          "en": "The “with a square” model follows physics. The training edge is 3 m/s."
+        }
+      ],
+      "reference": {
+        "config": {
+          "model": "quad",
+          "deg": 5
+        },
+        "answers": {
+          "0:edge": 3
+        },
+        "history": [
+          {
+            "model": "quad",
+            "deg": 5
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "model": "poly",
+          "deg": 5
+        },
+        "answers": {
+          "0:edge": 3
+        },
+        "history": [
+          {
+            "model": "poly",
+            "deg": 5
+          }
+        ],
+        "why": {
+          "ru": "Многочлен степени 5 вне диапазона ошибается на 119 м.",
+          "kk": "5 дәрежелі көпмүше ауқымнан тыс 119 м-ге қателеседі.",
+          "en": "The degree-5 polynomial errs by 119 m outside the range."
+        }
+      },
+      "skill": "machine-learning",
+      "alt": [
+        {
+          "config": {
+            "model": "poly",
+            "deg": 2
+          },
+          "answers": {
+            "0:edge": 3
+          },
+          "history": [
+            {
+              "model": "poly",
+              "deg": 2
+            }
+          ]
+        }
+      ],
+      "wrongs": [
+        {
+          "config": {
+            "model": "fitline",
+            "deg": 5
+          },
+          "answers": {
+            "0:edge": 3
+          },
+          "history": [
+            {
+              "model": "fitline",
+              "deg": 5
+            }
+          ],
+          "why": {
+            "ru": "Прямая при 6 м/с ошибается на 4,3 м.",
+            "kk": "Түзу 6 м/с кезінде 4,3 м-ге қателеседі.",
+            "en": "The line errs by 4.3 m at 6 m/s."
+          }
+        }
+      ]
+    },
+    {
+      "id": "outside",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Робот разогнался до 7 м/с, а модель обучена до 3 м/с. Что честнее всего показать?",
+        "kk": "Робот 7 м/с-қа дейін үдеді, ал модель 3 м/с-қа дейін оқытылған. Ең адал не көрсету керек?",
+        "en": "The robot sped up to 7 m/s, but the model was trained up to 3 m/s. What is most honest to show?"
+      },
+      "options": [
+        {
+          "ru": "Прогноз с пометкой «вне диапазона» и запасом по дистанции",
+          "kk": "«Ауқымнан тыс» белгісі және қашықтық қоры бар болжам",
+          "en": "A forecast marked “out of range” with a distance margin"
+        },
+        {
+          "ru": "Прогноз без пометок",
+          "kk": "Белгісіз болжам",
+          "en": "A forecast with no marks"
+        },
+        {
+          "ru": "Ничего не показывать",
+          "kk": "Ештеңе көрсетпеу",
+          "en": "Show nothing"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Вне диапазона ошибка неизвестна. Прогноз дают, но помечают и закладывают запас — или ограничивают скорость робота.",
+        "kk": "Ауқымнан тыс қате белгісіз. Болжамды береді, бірақ белгілейді және қор қалдырады — немесе робот жылдамдығын шектейді.",
+        "en": "Outside the range the error is unknown. Give the forecast but mark it and leave a margin — or limit the robot’s speed."
+      },
+      "skill": "machine-learning"
+    },
+    {
+      "id": "edge-q",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Настоящий путь при 6 м/с по формуле d = 0,2·v + v²/4, м?",
+        "kk": "d = 0,2·v + v²/4 формуласы бойынша 6 м/с кезіндегі нағыз жол, м?",
+        "en": "The real distance at 6 m/s by d = 0.2·v + v²/4, m?"
+      },
+      "answer": 10.2,
+      "tolerance": 0.01,
+      "unit": {
+        "ru": "м",
+        "kk": "м",
+        "en": "m"
+      },
+      "explanation": {
+        "ru": "1,2 + 36 / 4 = 1,2 + 9 = 10,2 м — в 2,1 раза больше, чем при 4 м/с.",
+        "kk": "1,2 + 36 / 4 = 1,2 + 9 = 10,2 м — 4 м/с кезіндегіден 2,1 есе көп.",
+        "en": "1.2 + 36 / 4 = 1.2 + 9 = 10.2 m — 2.1 times as much as at 4 m/s."
+      },
+      "skill": "data"
+    }
+  ]
+}

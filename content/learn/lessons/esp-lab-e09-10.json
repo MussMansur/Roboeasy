@@ -1,0 +1,244 @@
+{
+  "id": "esp-lab-e09-10",
+  "track": "esp-lab-e09",
+  "unit": "esp-lab-e09-apply",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "data",
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Перенос старой схемы",
+    "kk": "Ескі схеманы көшіру",
+    "en": "Migrating an old schema"
+  },
+  "goal": {
+    "ru": "Перенести настройки из версии 1 в версию 2, не потеряв их.",
+    "kk": "Баптауларды 1-нұсқадан 2-нұсқаға жоғалтпай көшіру.",
+    "en": "Move settings from version 1 to version 2 without losing them."
+  },
+  "summary": {
+    "ru": "Номер версии позволяет узнать старый формат. Дальше два плохих пути: сбросить всё на значения по умолчанию (пользователь теряет свои настройки) или прочитать старые байты как новые (мусор). Правильно — функция переноса: прочитать v1 по старой схеме, скопировать поля, новым полям дать значения по умолчанию, сохранить v2.",
+    "kk": "Нұсқа нөмірі ескі форматты білуге мүмкіндік береді. Әрі қарай екі жаман жол: бәрін әдепкі мәндерге тастау (пайдаланушы өз баптауларын жоғалтады) немесе ескі байттарды жаңа ретінде оқу (қоқыс). Дұрысы — көшіру функциясы: v1-ді ескі схема бойынша оқу, өрістерді көшіру, жаңа өрістерге әдепкі мәндер беру, v2-ні сақтау.",
+    "en": "The version number reveals the old format. Then there are two bad paths: reset everything to defaults (the user loses their settings) or read the old bytes as new (garbage). The right way is a migration function: read v1 by the old schema, copy the fields, give new fields defaults, save v2."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "migrate",
+      "title": {
+        "ru": "Обновление без потерь",
+        "kk": "Жоғалтусыз жаңарту",
+        "en": "An update without losses"
+      },
+      "task": {
+        "ru": "После обновления прошивки до v2 пропали настройки пользователя (скорость 150, имя R2). Выбери, что делать со старой записью v1.",
+        "kk": "Микробағдарламаны v2-ге жаңартқаннан кейін пайдаланушы баптаулары (жылдамдық 150, аты R2) жоғалды. v1 ескі жазбасымен не істеу керектігін таңда.",
+        "en": "After a firmware update to v2 the user’s settings (speed 150, name R2) vanished. Choose what to do with the old v1 record."
+      },
+      "scene": {
+        "kind": "journal",
+        "sc": "migrate"
+      },
+      "controls": [
+        {
+          "key": "migrate",
+          "kind": "select",
+          "label": {
+            "ru": "Запись v1 при старте v2",
+            "kk": "v2 іске қосылғанда v1 жазбасы",
+            "en": "A v1 record when v2 starts"
+          },
+          "options": [
+            {
+              "value": "reset",
+              "label": {
+                "ru": "сбросить на значения по умолчанию",
+                "kk": "әдепкі мәндерге тастау",
+                "en": "reset to defaults"
+              }
+            },
+            {
+              "value": "raw",
+              "label": {
+                "ru": "читать как v2",
+                "kk": "v2 ретінде оқу",
+                "en": "read it as v2"
+              }
+            },
+            {
+              "value": "migrate",
+              "label": {
+                "ru": "перенести v1 → v2",
+                "kk": "v1 → v2 көшіру",
+                "en": "migrate v1 → v2"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "migrate": "reset"
+      },
+      "predict": {
+        "label": {
+          "ru": "Скорость после обновления",
+          "kk": "Жаңартудан кейінгі жылдамдық",
+          "en": "Speed after the update"
+        },
+        "unit": "",
+        "compare": "speed"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "settingsKept",
+          "eq": true
+        },
+        {
+          "type": "metric",
+          "metric": "garbage",
+          "eq": false
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сброс теряет настройки, чтение как v2 даёт мусор.",
+          "kk": "Тастау баптауларды жоғалтады, v2 ретінде оқу қоқыс береді.",
+          "en": "A reset loses settings, reading as v2 gives garbage."
+        },
+        {
+          "ru": "Прочитать по старой схеме.",
+          "kk": "Ескі схема бойынша оқу.",
+          "en": "Read by the old schema."
+        },
+        {
+          "ru": "Перенос.",
+          "kk": "Көшіру.",
+          "en": "Migration."
+        }
+      ],
+      "reference": {
+        "config": {
+          "migrate": "migrate"
+        },
+        "answers": {},
+        "history": [
+          {
+            "migrate": "migrate"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "migrate": "reset"
+        },
+        "answers": {},
+        "history": [
+          {
+            "migrate": "reset"
+          }
+        ],
+        "why": {
+          "ru": "Настройки потеряны.",
+          "kk": "Баптаулар жоғалды.",
+          "en": "The settings are lost."
+        }
+      },
+      "skill": "data",
+      "wrongs": [
+        {
+          "config": {
+            "migrate": "raw"
+          },
+          "answers": {},
+          "history": [
+            {
+              "migrate": "raw"
+            }
+          ],
+          "why": {
+            "ru": "Мусор.",
+            "kk": "Қоқыс.",
+            "en": "Garbage."
+          }
+        }
+      ]
+    },
+    {
+      "id": "chain",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Устройство пропустило v2 и обновляется с v1 сразу до v3. Как переносить?",
+        "kk": "Құрылғы v2-ні өткізіп, v1-ден бірден v3-ке жаңартылады. Қалай көшіру керек?",
+        "en": "A device skipped v2 and updates from v1 straight to v3. How to migrate?"
+      },
+      "options": [
+        {
+          "ru": "Цепочкой: v1 → v2 → v3",
+          "kk": "Тізбекпен: v1 → v2 → v3",
+          "en": "As a chain: v1 → v2 → v3"
+        },
+        {
+          "ru": "Сбросить всё",
+          "kk": "Бәрін тастау",
+          "en": "Reset everything"
+        },
+        {
+          "ru": "Читать v1 как v3",
+          "kk": "v1-ді v3 ретінде оқу",
+          "en": "Read v1 as v3"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Каждый шаг переноса проверен отдельно.",
+        "kk": "Көшірудің әр қадамы бөлек тексерілген.",
+        "en": "Each migration step is tested on its own."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "save",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Когда стирать старую запись v1 после переноса?",
+        "kk": "Көшіргеннен кейін v1 ескі жазбасын қашан өшіру керек?",
+        "en": "When to erase the old v1 record after migrating?"
+      },
+      "options": [
+        {
+          "ru": "Только после того, как v2 записана и проверена по CRC",
+          "kk": "v2 жазылып, CRC бойынша тексерілгеннен кейін ғана",
+          "en": "Only after v2 is written and checked by its CRC"
+        },
+        {
+          "ru": "Сразу перед переносом",
+          "kk": "Көшіру алдында бірден",
+          "en": "Right before migrating"
+        },
+        {
+          "ru": "Никогда",
+          "kk": "Ешқашан",
+          "en": "Never"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Тот же принцип, что и у слотов A/B.",
+        "kk": "A/B слоттарымен бірдей принцип.",
+        "en": "The same principle as the A/B slots."
+      },
+      "skill": "data"
+    }
+  ]
+}

@@ -1,0 +1,220 @@
+{
+  "id": "esp-lab-e05-01",
+  "track": "esp-lab-e05",
+  "unit": "esp-lab-e05-explore",
+  "minutes": 8,
+  "practiceMinutes": 18,
+  "skills": [
+    "networks"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Поддержка BLE у выбранного чипа",
+    "kk": "Таңдалған чиптің BLE қолдауы",
+    "en": "BLE support of the chosen chip"
+  },
+  "goal": {
+    "ru": "Выбрать чип ESP32, на котором вообще есть BLE.",
+    "kk": "BLE бар ESP32 чипін таңдау.",
+    "en": "Choose an ESP32 chip that has BLE at all."
+  },
+  "summary": {
+    "ru": "Не у каждого ESP32 есть Bluetooth. Классический ESP32 умеет BLE 4.2 и классический Bluetooth, ESP32-S3 и ESP32-C3 — только BLE 5.0, а у ESP32-S2 Bluetooth нет совсем: Ble.begin() вернёт 0. Чип проверяют до того, как писать скетч.",
+    "kk": "Әр ESP32-де Bluetooth жоқ. Классикалық ESP32 BLE 4.2 және классикалық Bluetooth біледі, ESP32-S3 пен ESP32-C3 — тек BLE 5.0, ал ESP32-S2-де Bluetooth мүлдем жоқ: Ble.begin() 0 қайтарады. Чипті скетч жазбас бұрын тексереді.",
+    "en": "Not every ESP32 has Bluetooth. The classic ESP32 does BLE 4.2 and classic Bluetooth, the ESP32-S3 and ESP32-C3 only BLE 5.0, and the ESP32-S2 has no Bluetooth at all: Ble.begin() returns 0. Check the chip before writing the sketch."
+  },
+  "steps": [
+    {
+      "id": "bench",
+      "type": "theory",
+      "title": {
+        "ru": "Стенд",
+        "kk": "Стенд",
+        "en": "The bench"
+      },
+      "body": {
+        "ru": "Телефон — центральное устройство: ищет платы по сервису FFE0, подключается, находит характеристику FFE1, подписывается на уведомления и пишет положение ручки одним байтом со знаком. ESP32 — периферийное устройство: рекламирует себя, принимает команду и передаёт её виртуальному приводу Drive.set() (−100…100). Скетч крутится раз в 20 мс.",
+        "kk": "Телефон — орталық құрылғы: платаларды FFE0 сервисі бойынша іздейді, қосылады, FFE1 сипаттамасын табады, хабарламаларға жазылады және тұтқа күйін таңбасы бар бір байтпен жазады. ESP32 — перифериялық құрылғы: өзін жарнамалайды, команданы қабылдап, оны Drive.set() виртуалды жетегіне береді (−100…100). Скетч 20 мс сайын айналады.",
+        "en": "The phone is the central: it scans for boards by the service FFE0, connects, finds the characteristic FFE1, subscribes to notifications and writes the stick position as one signed byte. The ESP32 is the peripheral: it advertises, takes the command and passes it to the virtual drive Drive.set() (−100…100). The sketch loops every 20 ms."
+      }
+    },
+    {
+      "id": "classic",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Какой чип умеет и BLE, и классический Bluetooth?",
+        "kk": "Қай чип BLE-ді де, классикалық Bluetooth-ты да біледі?",
+        "en": "Which chip does both BLE and classic Bluetooth?"
+      },
+      "options": [
+        {
+          "ru": "Классический ESP32",
+          "kk": "Классикалық ESP32",
+          "en": "The classic ESP32"
+        },
+        {
+          "ru": "ESP32-S3",
+          "kk": "ESP32-S3",
+          "en": "ESP32-S3"
+        },
+        {
+          "ru": "ESP32-C3",
+          "kk": "ESP32-C3",
+          "en": "ESP32-C3"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "S3 и C3 — только BLE 5.0.",
+        "kk": "S3 және C3 — тек BLE 5.0.",
+        "en": "The S3 and C3 have BLE 5.0 only."
+      },
+      "skill": "networks"
+    },
+    {
+      "type": "lab",
+      "id": "chip",
+      "title": {
+        "ru": "Чип без BLE",
+        "kk": "BLE жоқ чип",
+        "en": "A chip without BLE"
+      },
+      "task": {
+        "ru": "Плата на ESP32-S2 молчит: телефон её не видит. Выбери чип, у которого есть BLE.",
+        "kk": "ESP32-S2 платасы үнсіз: телефон оны көрмейді. BLE бар чипті таңда.",
+        "en": "The ESP32-S2 board is silent: the phone does not see it. Choose a chip that has BLE."
+      },
+      "scene": {
+        "kind": "ble",
+        "duration": 1
+      },
+      "controls": [
+        {
+          "key": "chip",
+          "kind": "select",
+          "label": {
+            "ru": "Чип",
+            "kk": "Чип",
+            "en": "Chip"
+          },
+          "options": [
+            {
+              "value": "devkit",
+              "label": {
+                "ru": "ESP32 (WROOM-32)",
+                "kk": "ESP32 (WROOM-32)",
+                "en": "ESP32 (WROOM-32)"
+              }
+            },
+            {
+              "value": "s2",
+              "label": {
+                "ru": "ESP32-S2",
+                "kk": "ESP32-S2",
+                "en": "ESP32-S2"
+              }
+            },
+            {
+              "value": "s3",
+              "label": {
+                "ru": "ESP32-S3",
+                "kk": "ESP32-S3",
+                "en": "ESP32-S3"
+              }
+            },
+            {
+              "value": "c3",
+              "label": {
+                "ru": "ESP32-C3",
+                "kk": "ESP32-C3",
+                "en": "ESP32-C3"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "chip": "s2"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "bleOk",
+          "eq": true,
+          "fail": {
+            "ru": "У этого чипа нет BLE.",
+            "kk": "Бұл чипте BLE жоқ.",
+            "en": "This chip has no BLE."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "found",
+          "eq": true
+        }
+      ],
+      "hints": [
+        {
+          "ru": "S2 — чип только с Wi-Fi.",
+          "kk": "S2 — тек Wi-Fi бар чип.",
+          "en": "The S2 is a Wi-Fi-only chip."
+        },
+        {
+          "ru": "Подойдёт классический ESP32, S3 или C3.",
+          "kk": "Классикалық ESP32, S3 немесе C3 жарайды.",
+          "en": "The classic ESP32, the S3 or the C3 will do."
+        },
+        {
+          "ru": "Выбери ESP32-S3.",
+          "kk": "ESP32-S3 таңда.",
+          "en": "Choose the ESP32-S3."
+        }
+      ],
+      "reference": {
+        "config": {
+          "chip": "s3"
+        },
+        "answers": {},
+        "history": [
+          {
+            "chip": "s3"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "chip": "s2"
+        },
+        "answers": {},
+        "history": [
+          {
+            "chip": "s2"
+          }
+        ],
+        "why": {
+          "ru": "Нет BLE.",
+          "kk": "BLE жоқ.",
+          "en": "No BLE."
+        }
+      },
+      "skill": "networks",
+      "alt": [
+        {
+          "config": {
+            "chip": "c3"
+          },
+          "answers": {},
+          "history": [
+            {
+              "chip": "c3"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

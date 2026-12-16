@@ -1,0 +1,213 @@
+{
+  "id": "ard-lab-a01-01",
+  "track": "ard-lab-a01",
+  "unit": "ard-lab-a01-explore",
+  "minutes": 12,
+  "practiceMinutes": 15,
+  "skills": [
+    "microcontrollers",
+    "electricity"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Паспорт Uno R3",
+    "kk": "Uno R3 паспорты",
+    "en": "The Uno R3 passport"
+  },
+  "goal": {
+    "ru": "Найти по паспорту, какой вход подключён и сколько кодов даёт АЦП, и вывести код для 2,5 В.",
+    "kk": "Паспорт бойынша қай кіріс қосылғанын және АЦТ неше код беретінін табу, 2,5 В үшін кодты шығару.",
+    "en": "Use the passport to find which input is wired and how many codes the ADC gives, and print the code for 2.5 V."
+  },
+  "summary": {
+    "ru": "10 бит — 1024 кода, от 0 до 1023. При опоре 5 В напряжение 2,5 В даёт код 512 — середину шкалы.",
+    "kk": "10 бит — 1024 код, 0-ден 1023-ке дейін. 5 В тірекпен 2,5 В кернеу 512 код береді — шкаланың ортасы.",
+    "en": "10 bits means 1024 codes, from 0 to 1023. With a 5 V reference, 2.5 V gives code 512 — the middle of the scale."
+  },
+  "steps": [
+    {
+      "id": "passport",
+      "type": "theory",
+      "title": {
+        "ru": "Паспорт платы",
+        "kk": "Плата паспорты",
+        "en": "The board passport"
+      },
+      "body": {
+        "ru": "Arduino Uno R3: микроконтроллер ATmega328P, питание 5 В, аналоговые входы **A0–A5**. Встроенный АЦП — **10 бит**: он переводит напряжение 0…Vref в целый код 0…1023. В модели стенда\n\ncode = floor(V · 1024 / Vref), при V ≥ Vref код равен 1023.\n\nОпора по умолчанию — питание платы, в идеале 5,0 В.",
+        "kk": "Arduino Uno R3: ATmega328P микроконтроллері, қорек 5 В, аналогтық кірістер **A0–A5**. Кірістірілген АЦТ — **10 бит**: ол 0…Vref кернеуін 0…1023 бүтін кодқа аударады. Стенд моделінде\n\ncode = floor(V · 1024 / Vref), V ≥ Vref болса, код 1023-ке тең.\n\nӘдепкі тірек — плата қорегі, идеалда 5,0 В.",
+        "en": "Arduino Uno R3: an ATmega328P microcontroller, 5 V supply, analog inputs **A0–A5**. The built-in ADC is **10-bit**: it turns a voltage 0…Vref into an integer code 0…1023. In the bench model\n\ncode = floor(V · 1024 / Vref); at V ≥ Vref the code is 1023.\n\nThe default reference is the board supply, ideally 5.0 V."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "code",
+      "title": {
+        "ru": "Код середины шкалы",
+        "kk": "Шкала ортасының коды",
+        "en": "The mid-scale code"
+      },
+      "task": {
+        "ru": "Источник 2,5 В подключён к A0. Стартовый скетч читает другой вход. Исправь вход, запусти и запиши код и наибольший возможный код.",
+        "kk": "2,5 В көзі A0-ге қосылған. Бастапқы скетч басқа кірісті оқиды. Кірісті түзет, іске қос және кодты әрі ең үлкен мүмкін кодты жаз.",
+        "en": "A 2.5 V source is wired to A0. The starting sketch reads another input. Fix the input, run it and write down the code and the largest possible code."
+      },
+      "scene": {
+        "kind": "adc",
+        "vin": [
+          2.5,
+          2.5,
+          2.5,
+          2.5
+        ]
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int code = analogRead(A1);\n  Serial.println(code);\n  delay(250);\n}\n"
+      },
+      "answers": [
+        {
+          "key": "code",
+          "kind": "number",
+          "label": {
+            "ru": "Код при 2,5 В",
+            "kk": "2,5 В кезіндегі код",
+            "en": "Code at 2.5 V"
+          },
+          "unit": ""
+        },
+        {
+          "key": "codeMax",
+          "kind": "number",
+          "label": {
+            "ru": "Наибольший код",
+            "kk": "Ең үлкен код",
+            "en": "Largest code"
+          },
+          "unit": ""
+        }
+      ],
+      "predict": {
+        "label": {
+          "ru": "Какой код покажет вход A0 при 2,5 В?",
+          "kk": "2,5 В кезінде A0 кірісі қандай код көрсетеді?",
+          "en": "What code will A0 show at 2.5 V?"
+        },
+        "unit": "",
+        "compare": "code"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "lastNum",
+          "eq": 512,
+          "fail": {
+            "ru": "В мониторе не код 512: читается не тот вход.",
+            "kk": "Мониторда 512 коды емес: басқа кіріс оқылады.",
+            "en": "The monitor does not show 512: the wrong input is read."
+          }
+        },
+        {
+          "type": "answer",
+          "key": "code",
+          "truth": "code"
+        },
+        {
+          "type": "answer",
+          "key": "codeMax",
+          "truth": "codeMax"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "В мониторе маленькие случайные числа: вход A1 ни к чему не подключён.",
+          "kk": "Мониторда кішкентай кездейсоқ сандар: A1 кірісі ешнәрсеге қосылмаған.",
+          "en": "The monitor shows small random numbers: A1 is not connected to anything."
+        },
+        {
+          "ru": "Источник на A0 — замени A1 на A0.",
+          "kk": "Көз A0-де — A1-ді A0-ге ауыстыр.",
+          "en": "The source is on A0 — replace A1 with A0."
+        },
+        {
+          "ru": "2,5 × 1024 / 5 = 512; наибольший код 2¹⁰ − 1 = 1023.",
+          "kk": "2,5 × 1024 / 5 = 512; ең үлкен код 2¹⁰ − 1 = 1023.",
+          "en": "2.5 × 1024 / 5 = 512; the largest code is 2¹⁰ − 1 = 1023."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int code = analogRead(A0);\n  Serial.println(code);\n  delay(250);\n}\n"
+        },
+        "answers": {
+          "0:code": 512,
+          "0:codeMax": 1023
+        },
+        "history": [
+          {
+            "program": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int code = analogRead(A0);\n  Serial.println(code);\n  delay(250);\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int code = analogRead(A0);\n  Serial.println(code);\n  delay(250);\n}\n"
+        },
+        "answers": {
+          "0:code": 512,
+          "0:codeMax": 1024
+        },
+        "history": [
+          {
+            "program": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int code = analogRead(A0);\n  Serial.println(code);\n  delay(250);\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Наибольший код не 1024: коды идут от 0 до 1023.",
+          "kk": "Ең үлкен код 1024 емес: кодтар 0-ден 1023-ке дейін.",
+          "en": "The largest code is not 1024: codes run from 0 to 1023."
+        }
+      },
+      "skill": "microcontrollers",
+      "wrongs": [
+        {
+          "config": {
+            "program": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int code = analogRead(A1);\n  Serial.println(code);\n  delay(250);\n}\n"
+          },
+          "answers": {
+            "0:code": 512,
+            "0:codeMax": 1023
+          },
+          "history": [
+            {
+              "program": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int code = analogRead(A1);\n  Serial.println(code);\n  delay(250);\n}\n"
+            }
+          ],
+          "why": {
+            "ru": "Читается A1 — к нему ничего не подключено.",
+            "kk": "A1 оқылады — оған ештеңе қосылмаған.",
+            "en": "A1 is read — nothing is wired to it."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bits",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Сколько разных кодов даёт 12-битный АЦП?",
+        "kk": "12-биттік АЦТ неше түрлі код береді?",
+        "en": "How many different codes does a 12-bit ADC give?"
+      },
+      "answer": 4096,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "2¹² = 4096 кодов: от 0 до 4095. Такой АЦП стоит в ESP32 — поэтому его шкалу нельзя переносить на Uno.",
+        "kk": "2¹² = 4096 код: 0-ден 4095-ке дейін. Мұндай АЦТ ESP32-де — сондықтан оның шкаласын Uno-ға көшіруге болмайды.",
+        "en": "2¹² = 4096 codes: from 0 to 4095. The ESP32 has such an ADC — so its scale must not be carried over to the Uno."
+      },
+      "skill": "microcontrollers"
+    }
+  ]
+}

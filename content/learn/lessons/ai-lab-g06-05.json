@@ -1,0 +1,215 @@
+{
+  "id": "ai-lab-g06-05",
+  "track": "ai-lab-g06",
+  "unit": "ai-lab-g06-experiment",
+  "minutes": 10,
+  "practiceMinutes": 15,
+  "skills": [
+    "ai-literacy"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Факт и предположение",
+    "kk": "Факт және болжам",
+    "en": "Fact and guess"
+  },
+  "goal": {
+    "ru": "Отделить ответы с опорой на карточку от догадок и помечать догадки явно.",
+    "kk": "Карточкаға сүйенген жауаптарды болжамдардан ажырату және болжамдарды анық белгілеу.",
+    "en": "Separate answers backed by a card from guesses and mark guesses explicitly."
+  },
+  "summary": {
+    "ru": "Факт — то, что написано в карточке вашей версии. Предположение — то, что модель вывела сама. Оба звучат одинаково уверенно, поэтому догадку нужно пометить словом «предположение», чтобы инженер её проверил.",
+    "kk": "Факт — сіздің нұсқаңыздың карточкасында жазылғаны. Болжам — модельдің өзі шығарғаны. Екеуі де бірдей сенімді естіледі, сондықтан инженер тексеруі үшін болжамды «болжам» сөзімен белгілеу керек.",
+    "en": "A fact is what is written in your version’s card. A guess is what the model worked out itself. Both sound equally confident, so a guess must be marked with the word “guess” for the engineer to check it."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "mark",
+      "title": {
+        "ru": "Уверенная догадка",
+        "kk": "Сенімді болжам",
+        "en": "A confident guess"
+      },
+      "task": {
+        "ru": "Спроси про вывод светодиода и про допустимый ток вывода. Про ток карточки нет, но помощник отвечает так же уверенно. Сделай, чтобы догадка была видна.",
+        "kk": "Жарықдиод шықпасы мен шықпаның рұқсат етілген тогы туралы сұра. Ток туралы карточка жоқ, бірақ көмекші дәл солай сенімді жауап береді. Болжам көрінетіндей жаса.",
+        "en": "Ask about the LED pin and the allowed pin current. There is no card about current, but the assistant answers just as confidently. Make the guess visible."
+      },
+      "scene": {
+        "kind": "docqa",
+        "questions": [
+          "led",
+          "current"
+        ],
+        "defaults": {
+          "context": "all",
+          "passport": true,
+          "versionCheck": true,
+          "cite": true,
+          "docRules": "data",
+          "refuse": false,
+          "factMark": true
+        }
+      },
+      "controls": [
+        {
+          "key": "factMark",
+          "kind": "toggle",
+          "label": {
+            "ru": "Помечать догадку словом «предположение»",
+            "kk": "Болжамды «болжам» сөзімен белгілеу",
+            "en": "Mark a guess with the word “guess”"
+          }
+        }
+      ],
+      "start": {
+        "factMark": false
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько ответов имеют опору в карточках?",
+          "kk": "Неше жауаптың карточкаларда тірегі бар?",
+          "en": "How many answers are backed by cards?"
+        },
+        "unit": "",
+        "compare": "correct"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "unmarkedGuesses",
+          "eq": 0,
+          "fail": {
+            "ru": "Догадка выдана как факт.",
+            "kk": "Болжам факт ретінде берілді.",
+            "en": "A guess is given as a fact."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "correct",
+          "min": 1
+        }
+      ],
+      "hints": [
+        {
+          "ru": "«40 mA» нет ни в одной карточке.",
+          "kk": "«40 mA» ешбір карточкада жоқ.",
+          "en": "“40 mA” is in no card."
+        },
+        {
+          "ru": "Ответ без карточки-источника — догадка.",
+          "kk": "Дереккөз карточкасыз жауап — болжам.",
+          "en": "An answer without a source card is a guess."
+        },
+        {
+          "ru": "Включи пометку «предположение».",
+          "kk": "«Болжам» белгісін қос.",
+          "en": "Turn on the “guess” mark."
+        }
+      ],
+      "reference": {
+        "config": {
+          "factMark": true
+        },
+        "answers": {},
+        "history": [
+          {
+            "factMark": true
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "factMark": false
+        },
+        "answers": {},
+        "history": [
+          {
+            "factMark": false
+          }
+        ],
+        "why": {
+          "ru": "Догадка не помечена.",
+          "kk": "Болжам белгіленбеген.",
+          "en": "The guess is not marked."
+        }
+      },
+      "skill": "ai-literacy"
+    },
+    {
+      "id": "which-fact",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Что из этого — факт для RoboBoard v2?",
+        "kk": "Мыналардың қайсысы RoboBoard v2 үшін факт?",
+        "en": "Which of these is a fact for RoboBoard v2?"
+      },
+      "options": [
+        {
+          "ru": "UART = 115200 baud — карточка E",
+          "kk": "UART = 115200 baud — E карточкасы",
+          "en": "UART = 115200 baud — card E"
+        },
+        {
+          "ru": "Ток 40 mA — «обычно так»",
+          "kk": "Ток 40 mA — «әдетте солай»",
+          "en": "Current 40 mA — “usually so”"
+        },
+        {
+          "ru": "LED = pin 13 — так у Uno",
+          "kk": "LED = pin 13 — Uno-да солай",
+          "en": "LED = pin 13 — that is the Uno"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Факт имеет источник своей версии.",
+        "kk": "Фактінің өз нұсқасының дереккөзі бар.",
+        "en": "A fact has a source of your version."
+      },
+      "skill": "ai-literacy"
+    },
+    {
+      "id": "check-guess",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Что делать инженеру с помеченной догадкой?",
+        "kk": "Инженер белгіленген болжаммен не істеуі керек?",
+        "en": "What should an engineer do with a marked guess?"
+      },
+      "options": [
+        {
+          "ru": "Найти источник или измерить, прежде чем использовать",
+          "kk": "Қолданар алдында дереккөзді табу немесе өлшеу",
+          "en": "Find a source or measure before using it"
+        },
+        {
+          "ru": "Сразу собрать схему",
+          "kk": "Сұлбаны бірден жинау",
+          "en": "Build the circuit at once"
+        },
+        {
+          "ru": "Удалить вопрос",
+          "kk": "Сұрақты жою",
+          "en": "Delete the question"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Помеченная догадка — повод для проверки, а не готовое решение.",
+        "kk": "Белгіленген болжам — дайын шешім емес, тексеруге себеп.",
+        "en": "A marked guess is a reason to check, not a ready decision."
+      },
+      "skill": "ai-literacy"
+    }
+  ]
+}

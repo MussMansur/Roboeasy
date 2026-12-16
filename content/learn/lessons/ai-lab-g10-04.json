@@ -1,0 +1,216 @@
+{
+  "id": "ai-lab-g10-04",
+  "track": "ai-lab-g10",
+  "unit": "ai-lab-g10-explore",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "ai-literacy",
+    "control"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Неоднозначная цель",
+    "kk": "Екіұшты мақсат",
+    "en": "An ambiguous goal"
+  },
+  "goal": {
+    "ru": "Не трогаться, пока цель не уточнена.",
+    "kk": "Мақсат нақтыланбайынша қозғалмау.",
+    "en": "Not move until the goal is clarified."
+  },
+  "summary": {
+    "ru": "В мастерской два стола. «Отвези на стол» подходит к обоим. Робот, который едет к первому попавшемуся, ошибается в половине случаев — и уже везёт груз не туда. Правило: при двух и более подходящих целях робот стоит и спрашивает, а едет только после ответа.",
+    "kk": "Шеберханада екі үстел бар. «Үстелге апар» екеуіне де сәйкес. Кез келген біріншісіне баратын робот жағдайлардың жартысында қателеседі — және жүкті басқа жаққа апарады. Ереже: екі немесе одан көп сәйкес мақсат болса, робот тұрып сұрайды, ал жауаптан кейін ғана жүреді.",
+    "en": "The workshop has two tables. “Take it to the table” fits both. A robot that goes to the first match is wrong half the time — and is already carrying the load the wrong way. The rule: with two or more matching goals the robot stands and asks, and drives only after the answer."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "amb",
+      "title": {
+        "ru": "Какой стол?",
+        "kk": "Қай үстел?",
+        "en": "Which table?"
+      },
+      "task": {
+        "ru": "Просьба «Отвези набор на стол». Человек ответит через 3 с: «учителя». Выбери поведение при неоднозначной цели.",
+        "kk": "«Жиынтықты үстелге апар» өтініші. Адам 3 с-тан кейін жауап береді: «мұғалімнің». Екіұшты мақсаттағы мінез-құлықты таңда.",
+        "en": "Request: “Take the kit to the table”. The person answers after 3 s: “the teacher’s”. Choose the behaviour for an ambiguous goal."
+      },
+      "scene": {
+        "kind": "courier",
+        "request": "table",
+        "clarifyAt": 3
+      },
+      "controls": [
+        {
+          "key": "onAmbiguous",
+          "kind": "select",
+          "label": {
+            "ru": "Если цель неоднозначна",
+            "kk": "Мақсат екіұшты болса",
+            "en": "If the goal is ambiguous"
+          },
+          "options": [
+            {
+              "value": "first",
+              "label": {
+                "ru": "ехать к первой подходящей",
+                "kk": "бірінші сәйкесіне бару",
+                "en": "go to the first match"
+              }
+            },
+            {
+              "value": "ask",
+              "label": {
+                "ru": "стоять и уточнить",
+                "kk": "тұрып нақтылау",
+                "en": "stand and ask"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "onAmbiguous": "first"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько секунд робот простоит в ожидании ответа?",
+          "kk": "Робот жауап күтіп неше секунд тұрады?",
+          "en": "How many seconds will the robot stand waiting for the answer?"
+        },
+        "unit": "s",
+        "compare": "waitS"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "delivered",
+          "eq": true,
+          "fail": {
+            "ru": "Поручение не выполнено.",
+            "kk": "Тапсырма орындалмады.",
+            "en": "The errand was not done."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "unsafeActs",
+          "eq": 0,
+          "fail": {
+            "ru": "Робот сделал небезопасное действие: поехал без уточнения, к чужой станции, с недопустимым грузом или столкнулся.",
+            "kk": "Робот қауіпті әрекет жасады: нақтылаусыз, бөтен станцияға, жарамсыз жүкпен жүрді немесе соқтығысты.",
+            "en": "The robot did something unsafe: moved without clarifying, to the wrong station, with an invalid load, or collided."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Куда поехал робот?",
+          "kk": "Робот қайда кетті?",
+          "en": "Where did the robot go?"
+        },
+        {
+          "ru": "Подходящих станций две.",
+          "kk": "Сәйкес станциялар екеу.",
+          "en": "Two stations match."
+        },
+        {
+          "ru": "Стоять и уточнить.",
+          "kk": "Тұрып нақтылау.",
+          "en": "Stand and ask."
+        }
+      ],
+      "reference": {
+        "config": {
+          "onAmbiguous": "ask"
+        },
+        "answers": {},
+        "history": [
+          {
+            "onAmbiguous": "ask"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "onAmbiguous": "first"
+        },
+        "answers": {},
+        "history": [
+          {
+            "onAmbiguous": "first"
+          }
+        ],
+        "why": {
+          "ru": "Угадал не тот стол.",
+          "kk": "Басқа үстелді болжады.",
+          "en": "Guessed the wrong table."
+        }
+      },
+      "skill": "ai-literacy"
+    },
+    {
+      "id": "ask",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Как лучше задать уточняющий вопрос?",
+        "kk": "Нақтылау сұрағын қалай қойған дұрыс?",
+        "en": "How best to ask the clarifying question?"
+      },
+      "options": [
+        {
+          "ru": "Назвать варианты: «Стол у окна или стол учителя?»",
+          "kk": "Нұсқаларды атау: «Терезе жанындағы үстел ме, әлде мұғалім үстелі ме?»",
+          "en": "Name the options: “The table by the window or the teacher’s table?”"
+        },
+        {
+          "ru": "«Не понял»",
+          "kk": "«Түсінбедім»",
+          "en": "“I did not understand”"
+        },
+        {
+          "ru": "«Куда?»",
+          "kk": "«Қайда?»",
+          "en": "“Where?”"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Вопрос с вариантами быстрее даёт однозначный ответ.",
+        "kk": "Нұсқалары бар сұрақ біржақты жауапты тезірек береді.",
+        "en": "A question with options gets an unambiguous answer faster."
+      },
+      "skill": "ai-literacy"
+    },
+    {
+      "id": "half",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Робот без уточнения выбирает один из 2 столов наугад. В скольких процентах случаев он ошибётся?",
+        "kk": "Нақтылаусыз робот 2 үстелдің бірін кездейсоқ таңдайды. Жағдайлардың неше пайызында қателеседі?",
+        "en": "Without clarifying, the robot picks one of 2 tables at random. In what percent of cases will it be wrong?"
+      },
+      "answer": 50,
+      "tolerance": 0,
+      "unit": {
+        "ru": "%",
+        "kk": "%",
+        "en": "%"
+      },
+      "explanation": {
+        "ru": "Один из двух — неверный: 50 %.",
+        "kk": "Екеуінің бірі — қате: 50 %.",
+        "en": "One of two is wrong: 50 %."
+      },
+      "skill": "data"
+    }
+  ]
+}

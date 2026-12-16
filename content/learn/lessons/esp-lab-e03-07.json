@@ -1,0 +1,197 @@
+{
+  "id": "esp-lab-e03-07",
+  "track": "esp-lab-e03",
+  "unit": "esp-lab-e03-experiment",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "data",
+    "networks"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Метка времени",
+    "kk": "Уақыт белгісі",
+    "en": "A time stamp"
+  },
+  "goal": {
+    "ru": "Ставить в поле \"t\" время измерения, а не время ответа.",
+    "kk": "\"t\" өрісіне жауап уақытын емес, өлшеу уақытын қою.",
+    "en": "Put the measurement time into the \"t\" field, not the reply time."
+  },
+  "summary": {
+    "ru": "Метка времени говорит, когда данные получены. Если подставить millis() в момент ответа, старое значение будет выглядеть свежим. Время берут вместе с измерением: Sensor.time().",
+    "kk": "Уақыт белгісі деректер қашан алынғанын айтады. Жауап сәтіндегі millis()-ті қойсаң, ескі мән жаңа болып көрінеді. Уақытты өлшеумен бірге алады: Sensor.time().",
+    "en": "A time stamp says when the data was obtained. Putting millis() at reply time makes an old value look fresh. Take the time together with the measurement: Sensor.time()."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "stamp",
+      "title": {
+        "ru": "Свежее старое",
+        "kk": "Жаңа ескі",
+        "en": "Fresh old data"
+      },
+      "task": {
+        "ru": "Поле \"t\" в ответе всегда равно моменту ответа. Исправь, чтобы оно показывало момент измерения.",
+        "kk": "Жауаптағы \"t\" өрісі әрдайым жауап сәтіне тең. Өлшеу сәтін көрсететіндей түзет.",
+        "en": "The \"t\" field in the reply always equals the reply moment. Fix it to show the measurement moment."
+      },
+      "scene": {
+        "kind": "http",
+        "requests": [
+          {
+            "t": 1.2,
+            "m": "GET",
+            "p": "/api/state"
+          },
+          {
+            "t": 2.8,
+            "m": "GET",
+            "p": "/api/state"
+          },
+          {
+            "t": 4.3,
+            "m": "GET",
+            "p": "/api/state"
+          }
+        ],
+        "fields": [
+          "temp",
+          "t"
+        ],
+        "duration": 5
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "const int LAMP = 2;      // dashboard lamp\n\nint setpoint = 20;\nint lamp = 0;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  String s = \"{\\\"set\\\":\" + String(setpoint);\n  s += \",\\\"temp\\\":\" + String(temp, 1);\n  s += \",\\\"t\\\":\" + String(millis());\n  s += \",\\\"lamp\\\":\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  if (p == \"/api/state\") {\n    if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    Server.reply(200, state());\n  } else {\n    Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n}\n\nvoid loop() {\n  if (Sensor.ready()) {\n    temp = Sensor.value();\n    tempMs = Sensor.time();\n  }\n  if (Server.available()) {\n    handle();\n  }\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько ответов совпадёт с договором у стартового скетча?",
+          "kk": "Бастапқы скетчте неше жауап келісіммен сәйкес келеді?",
+          "en": "How many replies of the starting sketch will match the contract?"
+        },
+        "unit": "",
+        "compare": "matched"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "replyMatch",
+          "eq": true,
+          "fail": {
+            "ru": "Ответы расходятся с договором.",
+            "kk": "Жауаптар келісімнен ауытқиды.",
+            "en": "The replies diverge from the contract."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Запрос в 1,2 с, а измерение было в 1,0 с: разница 200 мс.",
+          "kk": "Сұрау 1,2 с-та, ал өлшеу 1,0 с-та болды: айырмашылық 200 мс.",
+          "en": "The request came at 1.2 s, but the measurement was at 1.0 s: 200 ms apart."
+        },
+        {
+          "ru": "В state() поле t берётся из millis().",
+          "kk": "state()-те t өрісі millis()-тен алынады.",
+          "en": "In state() the t field comes from millis()."
+        },
+        {
+          "ru": "s += \",\\\"t\\\":\" + String(tempMs);",
+          "kk": "s += \",\\\"t\\\":\" + String(tempMs);",
+          "en": "s += \",\\\"t\\\":\" + String(tempMs);"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int LAMP = 2;      // dashboard lamp\n\nint setpoint = 20;\nint lamp = 0;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  String s = \"{\\\"set\\\":\" + String(setpoint);\n  s += \",\\\"temp\\\":\" + String(temp, 1);\n  s += \",\\\"t\\\":\" + String(tempMs);\n  s += \",\\\"lamp\\\":\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  if (p == \"/api/state\") {\n    if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    Server.reply(200, state());\n  } else {\n    Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n}\n\nvoid loop() {\n  if (Sensor.ready()) {\n    temp = Sensor.value();\n    tempMs = Sensor.time();\n  }\n  if (Server.available()) {\n    handle();\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int LAMP = 2;      // dashboard lamp\n\nint setpoint = 20;\nint lamp = 0;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  String s = \"{\\\"set\\\":\" + String(setpoint);\n  s += \",\\\"temp\\\":\" + String(temp, 1);\n  s += \",\\\"t\\\":\" + String(tempMs);\n  s += \",\\\"lamp\\\":\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  if (p == \"/api/state\") {\n    if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    Server.reply(200, state());\n  } else {\n    Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n}\n\nvoid loop() {\n  if (Sensor.ready()) {\n    temp = Sensor.value();\n    tempMs = Sensor.time();\n  }\n  if (Server.available()) {\n    handle();\n  }\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int LAMP = 2;      // dashboard lamp\n\nint setpoint = 20;\nint lamp = 0;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  String s = \"{\\\"set\\\":\" + String(setpoint);\n  s += \",\\\"temp\\\":\" + String(temp, 1);\n  s += \",\\\"t\\\":\" + String(millis());\n  s += \",\\\"lamp\\\":\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  if (p == \"/api/state\") {\n    if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    Server.reply(200, state());\n  } else {\n    Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n}\n\nvoid loop() {\n  if (Sensor.ready()) {\n    temp = Sensor.value();\n    tempMs = Sensor.time();\n  }\n  if (Server.available()) {\n    handle();\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int LAMP = 2;      // dashboard lamp\n\nint setpoint = 20;\nint lamp = 0;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  String s = \"{\\\"set\\\":\" + String(setpoint);\n  s += \",\\\"temp\\\":\" + String(temp, 1);\n  s += \",\\\"t\\\":\" + String(millis());\n  s += \",\\\"lamp\\\":\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  if (p == \"/api/state\") {\n    if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    Server.reply(200, state());\n  } else {\n    Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n}\n\nvoid loop() {\n  if (Sensor.ready()) {\n    temp = Sensor.value();\n    tempMs = Sensor.time();\n  }\n  if (Server.available()) {\n    handle();\n  }\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Метка — время ответа, а не измерения.",
+          "kk": "Белгі — өлшеу емес, жауап уақыты.",
+          "en": "The stamp is the reply time, not the measurement time."
+        }
+      },
+      "skill": "data"
+    },
+    {
+      "id": "age-calc",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Измерение в t = 4000 мс, ответ в 4300 мс. Возраст данных, с?",
+        "kk": "Өлшеу t = 4000 мс-та, жауап 4300 мс-та. Деректер жасы, с?",
+        "en": "Measured at t = 4000 ms, replied at 4300 ms. The age of the data, s?"
+      },
+      "answer": 0.3,
+      "tolerance": 0.01,
+      "unit": {
+        "ru": "с",
+        "kk": "с",
+        "en": "s"
+      },
+      "explanation": {
+        "ru": "(4300 − 4000) / 1000 = 0,3 с.",
+        "kk": "(4300 − 4000) / 1000 = 0,3 с.",
+        "en": "(4300 − 4000) / 1000 = 0.3 s."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "clock",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему millis() на ESP32 — не дата и время?",
+        "kk": "Неге ESP32-дегі millis() — күн мен уақыт емес?",
+        "en": "Why is millis() on the ESP32 not a date and time?"
+      },
+      "options": [
+        {
+          "ru": "Это миллисекунды с момента включения платы",
+          "kk": "Бұл плата қосылғаннан бергі миллисекундтар",
+          "en": "It is milliseconds since the board powered on"
+        },
+        {
+          "ru": "Это время в интернете",
+          "kk": "Бұл интернеттегі уақыт",
+          "en": "It is internet time"
+        },
+        {
+          "ru": "Это всегда 0",
+          "kk": "Бұл әрқашан 0",
+          "en": "It is always 0"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Для настоящего времени нужна синхронизация (NTP); для возраста данных достаточно millis().",
+        "kk": "Нақты уақыт үшін синхрондау (NTP) керек; деректер жасы үшін millis() жеткілікті.",
+        "en": "Real time needs synchronisation (NTP); millis() is enough for data age."
+      },
+      "skill": "microcontrollers"
+    }
+  ]
+}

@@ -1,0 +1,210 @@
+{
+  "id": "ai-lab-g09-06",
+  "track": "ai-lab-g09",
+  "unit": "ai-lab-g09-experiment",
+  "minutes": 11,
+  "practiceMinutes": 16,
+  "skills": [
+    "machine-learning",
+    "control"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Ошибка накапливается",
+    "kk": "Қате жиналады",
+    "en": "The error accumulates"
+  },
+  "goal": {
+    "ru": "Добавить в демонстрации возвраты на линию, чтобы клон исправлял сдвиг.",
+    "kk": "Клон ығысуды түзететіндей көрсетілімдерге сызыққа қайтуларды қосу.",
+    "en": "Add returns to the line to the demonstrations so the clone corrects an offset."
+  },
+  "summary": {
+    "ru": "Хороший оператор всегда едет по центру — поэтому в его демонстрациях нет ни одного примера «я в 25 мм от линии». Стоит клону чуть сойти, он попадает в незнакомую ситуацию, действует плохо, сходит ещё дальше — ошибка накапливается. Помогают примеры, где оператор специально стартует со сдвигом и возвращается.",
+    "kk": "Жақсы оператор әрқашан ортамен жүреді — сондықтан оның көрсетілімдерінде «мен сызықтан 25 мм-демін» деген бір де мысал жоқ. Клон сәл шықса, бейтаныс жағдайға түседі, нашар әрекет етеді, одан әрі шығады — қате жиналады. Оператор әдейі ығысумен бастап, қайтатын мысалдар көмектеседі.",
+    "en": "A good operator always drives in the centre — so their demonstrations have not one example of “I am 25 mm off the line”. Once the clone drifts a little, it lands in an unknown situation, acts badly and drifts further — the error accumulates. Examples where the operator starts off-line on purpose and returns help."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "drift",
+      "title": {
+        "ru": "Шаг в сторону",
+        "kk": "Бір қадам жанға",
+        "en": "A step aside"
+      },
+      "task": {
+        "ru": "Старт на 25 мм левее линии. Клон не возвращается. Выбери демонстрации.",
+        "kk": "Старт сызықтан 25 мм солға. Клон қайтпайды. Көрсетілімдерді таңда.",
+        "en": "The start is 25 mm left of the line. The clone does not return. Choose demonstrations."
+      },
+      "scene": {
+        "kind": "clone",
+        "offset": 25
+      },
+      "controls": [
+        {
+          "key": "data",
+          "kind": "select",
+          "label": {
+            "ru": "Демонстрации для обучения",
+            "kk": "Оқытуға арналған көрсетілімдер",
+            "en": "Demonstrations to learn from"
+          },
+          "options": [
+            {
+              "value": "soft",
+              "label": {
+                "ru": "прямая и мягкие повороты",
+                "kk": "түзу және жұмсақ бұрылыстар",
+                "en": "a straight and soft turns"
+              }
+            },
+            {
+              "value": "soft+rec",
+              "label": {
+                "ru": "+ примеры восстановления",
+                "kk": "+ қалпына келтіру мысалдары",
+                "en": "+ recovery examples"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "data": "soft"
+      },
+      "predict": {
+        "label": {
+          "ru": "Наибольшее смещение, мм",
+          "kk": "Ең үлкен ығысу, мм",
+          "en": "Largest offset, mm"
+        },
+        "unit": "mm",
+        "compare": "maxErr"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "completed",
+          "eq": true,
+          "fail": {
+            "ru": "Робот не доехал до конца трассы.",
+            "kk": "Робот трассаның соңына жетпеді.",
+            "en": "The robot did not reach the end of the track."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "recoverT",
+          "max": 2
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Есть ли в примерах ситуации «далеко от линии»?",
+          "kk": "Мысалдарда «сызықтан алыс» жағдайлар бар ма?",
+          "en": "Are there “far from the line” situations in the examples?"
+        },
+        {
+          "ru": "Нужны примеры возврата.",
+          "kk": "Қайту мысалдары керек.",
+          "en": "Return examples are needed."
+        },
+        {
+          "ru": "+ примеры восстановления.",
+          "kk": "+ қалпына келтіру мысалдары.",
+          "en": "+ recovery examples."
+        }
+      ],
+      "reference": {
+        "config": {
+          "data": "soft+rec"
+        },
+        "answers": {},
+        "history": [
+          {
+            "data": "soft+rec"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "data": "soft"
+        },
+        "answers": {},
+        "history": [
+          {
+            "data": "soft"
+          }
+        ],
+        "why": {
+          "ru": "Нет примеров возврата.",
+          "kk": "Қайту мысалдары жоқ.",
+          "en": "No return examples."
+        }
+      },
+      "skill": "machine-learning"
+    },
+    {
+      "id": "shift",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Как называется расхождение между ситуациями в обучении и в работе?",
+        "kk": "Оқытудағы және жұмыстағы жағдайлар арасындағы алшақтық қалай аталады?",
+        "en": "What is the mismatch between situations in training and in use called?"
+      },
+      "options": [
+        {
+          "ru": "Сдвиг распределения",
+          "kk": "Таралудың ығысуы",
+          "en": "Distribution shift"
+        },
+        {
+          "ru": "Переобучение",
+          "kk": "Қайта оқыту",
+          "en": "Overfitting"
+        },
+        {
+          "ru": "Шум датчика",
+          "kk": "Датчик шуы",
+          "en": "Sensor noise"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Клон сам уводит себя туда, где не учился.",
+        "kk": "Клон өзін оқымаған жерге өзі апарады.",
+        "en": "The clone itself drives into where it did not learn."
+      },
+      "skill": "machine-learning"
+    },
+    {
+      "id": "grow",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Каждую секунду клон отходит от линии в 1,5 раза дальше. Сейчас 4 мм. Сколько мм через 3 с?",
+        "kk": "Клон әр секунд сайын сызықтан 1,5 есе алысырақ кетеді. Қазір 4 мм. 3 с-тан кейін неше мм?",
+        "en": "Every second the clone drifts 1.5 times further from the line. It is 4 mm now. How many mm after 3 s?"
+      },
+      "answer": 13.5,
+      "tolerance": 0.1,
+      "unit": {
+        "ru": "мм",
+        "kk": "мм",
+        "en": "mm"
+      },
+      "explanation": {
+        "ru": "4 · 1,5³ = 13,5 мм — ошибка растёт сама.",
+        "kk": "4 · 1,5³ = 13,5 мм — қате өзі өседі.",
+        "en": "4 · 1.5³ = 13.5 mm — the error grows by itself."
+      },
+      "skill": "data"
+    }
+  ]
+}

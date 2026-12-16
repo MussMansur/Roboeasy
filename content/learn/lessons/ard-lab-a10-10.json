@@ -1,0 +1,247 @@
+{
+  "id": "ard-lab-a10-10",
+  "track": "ard-lab-a10",
+  "unit": "ard-lab-a10-apply",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "microcontrollers",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Возобновление работы",
+    "kk": "Жұмысты жалғастыру",
+    "en": "Resuming work"
+  },
+  "goal": {
+    "ru": "Продолжить партию после разбора затора, не потеряв ни детали, ни счёта.",
+    "kk": "Кептелісті тазалағаннан кейін бөлшекті де, есепті де жоғалтпай партияны жалғастыру.",
+    "en": "Continue the batch after clearing the jam without losing a part or the count."
+  },
+  "summary": {
+    "ru": "Человек вынул застрявшую деталь. Начать всё заново — значит обнулить счётчики: две уже разложенные детали пропадут из учёта. Выбросить деталь — партия неполная. Правильно: вернуть деталь на ленту перед датчиком и убрать её старую запись из очереди, остальное оставить как было.",
+    "kk": "Адам кептелген бөлшекті алып шықты. Бәрін басынан бастау — санауыштарды нөлдеу: екі салынған бөлшек есептен жоғалады. Бөлшекті тастау — партия толық емес. Дұрысы: бөлшекті датчиктің алдына таспаға қайтару және оның ескі жазбасын кезектен алып тастау, қалғанын сол күйі қалдыру.",
+    "en": "A person took out the stuck part. Starting over means zeroing the counters: two parts already sorted vanish from the record. Throwing the part away leaves the batch incomplete. The right way: put the part back on the belt before the sensor and drop its old record from the queue, leaving the rest as it was."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "resume",
+      "title": {
+        "ru": "После затора",
+        "kk": "Кептелістен кейін",
+        "en": "After the jam"
+      },
+      "task": {
+        "ru": "Затор обнаружен и разобран. Выбери, как продолжить работу.",
+        "kk": "Кептеліс анықталды және тазаланды. Жұмысты қалай жалғастыру керектігін таңда.",
+        "en": "The jam was detected and cleared. Choose how to resume."
+      },
+      "scene": {
+        "kind": "sorter",
+        "jamAfter": 2,
+        "jamTimeout": 0.5
+      },
+      "controls": [
+        {
+          "key": "resume",
+          "kind": "select",
+          "label": {
+            "ru": "После разбора затора",
+            "kk": "Кептелісті тазалағаннан кейін",
+            "en": "After clearing the jam"
+          },
+          "options": [
+            {
+              "value": "restart",
+              "label": {
+                "ru": "начать всё заново: очередь и счётчики с нуля",
+                "kk": "бәрін басынан: кезек пен санауыштар нөлден",
+                "en": "start over: queue and counters from zero"
+              }
+            },
+            {
+              "value": "discard",
+              "label": {
+                "ru": "выбросить застрявшую деталь",
+                "kk": "кептелген бөлшекті тастау",
+                "en": "throw away the stuck part"
+              }
+            },
+            {
+              "value": "dropStuck",
+              "label": {
+                "ru": "вернуть деталь на ленту, убрать её старую запись",
+                "kk": "бөлшекті таспаға қайтару, ескі жазбасын алып тастау",
+                "en": "put the part back on the belt, drop its old record"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "resume": "restart"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько деталей насчитает программа?",
+          "kk": "Бағдарлама неше бөлшек санайды?",
+          "en": "How many parts will the program count?"
+        },
+        "unit": "",
+        "compare": "counted"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "processed",
+          "eq": 6,
+          "fail": {
+            "ru": "Обработаны не все шесть деталей.",
+            "kk": "Алты бөлшектің бәрі өңделмеді.",
+            "en": "Not all six parts were processed."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "misSorted",
+          "eq": 0,
+          "fail": {
+            "ru": "Есть детали не в своём ящике.",
+            "kk": "Өз жәшігінде емес бөлшектер бар.",
+            "en": "Some parts are in the wrong bin."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "balanceOk",
+          "eq": true,
+          "fail": {
+            "ru": "Счётчики не сходятся с ящиками.",
+            "kk": "Санауыштар жәшіктермен сәйкес келмейді.",
+            "en": "The counters do not match the bins."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Что стало со счётчиками после перезапуска?",
+          "kk": "Қайта іске қосқаннан кейін санауыштарға не болды?",
+          "en": "What happened to the counters after the restart?"
+        },
+        {
+          "ru": "Деталь нужно вернуть, а не выбросить.",
+          "kk": "Бөлшекті тастамай, қайтару керек.",
+          "en": "The part must be put back, not thrown away."
+        },
+        {
+          "ru": "Вернуть деталь, убрать старую запись.",
+          "kk": "Бөлшекті қайтару, ескі жазбаны алып тастау.",
+          "en": "Put the part back, drop the old record."
+        }
+      ],
+      "reference": {
+        "config": {
+          "resume": "dropStuck"
+        },
+        "answers": {},
+        "history": [
+          {
+            "resume": "dropStuck"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "resume": "restart"
+        },
+        "answers": {},
+        "history": [
+          {
+            "resume": "restart"
+          }
+        ],
+        "why": {
+          "ru": "Учёт потерян.",
+          "kk": "Есеп жоғалды.",
+          "en": "The record is lost."
+        }
+      },
+      "skill": "microcontrollers",
+      "wrongs": [
+        {
+          "config": {
+            "resume": "discard"
+          },
+          "answers": {},
+          "history": [
+            {
+              "resume": "discard"
+            }
+          ],
+          "why": {
+            "ru": "Деталь потеряна.",
+            "kk": "Бөлшек жоғалды.",
+            "en": "The part is lost."
+          }
+        }
+      ]
+    },
+    {
+      "id": "eeprom",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Где Uno может сохранить счётчики, чтобы пережить выключение питания?",
+        "kk": "Uno қоректі өшіруден аман қалу үшін санауыштарды қайда сақтай алады?",
+        "en": "Where can an Uno keep the counters to survive a power cut?"
+      },
+      "options": [
+        {
+          "ru": "В EEPROM — 1 КБ энергонезависимой памяти",
+          "kk": "EEPROM-да — 1 КБ энергияға тәуелсіз жад",
+          "en": "In EEPROM — 1 KB of non-volatile memory"
+        },
+        {
+          "ru": "В обычной переменной",
+          "kk": "Кәдімгі айнымалыда",
+          "en": "In an ordinary variable"
+        },
+        {
+          "ru": "В регистре таймера",
+          "kk": "Таймер регистрінде",
+          "en": "In a timer register"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "ОЗУ стирается при выключении, EEPROM — нет.",
+        "kk": "ЖЖҚ өшіргенде өшіріледі, EEPROM — жоқ.",
+        "en": "RAM is wiped on power-off, EEPROM is not."
+      },
+      "skill": "microcontrollers"
+    },
+    {
+      "id": "writes",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "EEPROM выдерживает 100 000 записей. Партия 6 деталей, запись после каждой. Сколько партий выдержит одна ячейка?",
+        "kk": "EEPROM 100 000 жазбаға шыдайды. Партия 6 бөлшек, әрқайсысынан кейін жазба. Бір ұяшық неше партияға шыдайды?",
+        "en": "EEPROM takes 100,000 writes. A batch of 6 parts, a write after each. How many batches will one cell survive?"
+      },
+      "answer": 16667,
+      "tolerance": 1,
+      "explanation": {
+        "ru": "100 000 / 6 ≈ 16 667 партий.",
+        "kk": "100 000 / 6 ≈ 16 667 партия.",
+        "en": "100,000 / 6 ≈ 16,667 batches."
+      },
+      "skill": "data"
+    }
+  ]
+}

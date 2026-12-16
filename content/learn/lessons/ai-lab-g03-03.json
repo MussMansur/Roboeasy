@@ -1,0 +1,245 @@
+{
+  "id": "ai-lab-g03-03",
+  "track": "ai-lab-g03",
+  "unit": "ai-lab-g03-explore",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "data",
+    "machine-learning"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Среднее как прогноз",
+    "kk": "Болжам ретінде орташа",
+    "en": "The mean as a forecast"
+  },
+  "goal": {
+    "ru": "Построить самый простой прогноз — среднее всех путей — и измерить, насколько он ошибается на 4 м/с.",
+    "kk": "Ең қарапайым болжамды — барлық жолдың орташасын — құру және оның 4 м/с кезінде қаншалықты қателесетінін өлшеу.",
+    "en": "Build the simplest forecast — the mean of all distances — and measure how wrong it is at 4 m/s."
+  },
+  "summary": {
+    "ru": "Среднее — базовая линия: любая настоящая модель должна быть лучше его. Здесь среднее 1,7 м, а при 4 м/с путь 4,8 м — ошибка 3,1 м.",
+    "kk": "Орташа — базалық сызық: кез келген нағыз модель одан жақсы болуы керек. Мұнда орташа 1,7 м, ал 4 м/с кезінде жол 4,8 м — қате 3,1 м.",
+    "en": "The mean is the baseline: any real model must beat it. Here the mean is 1.7 m, and at 4 m/s the distance is 4.8 m — an error of 3.1 m."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "mean",
+      "title": {
+        "ru": "Одно число на все скорости",
+        "kk": "Барлық жылдамдыққа бір сан",
+        "en": "One number for all speeds"
+      },
+      "task": {
+        "ru": "Модель «среднее» отвечает одним числом. Запиши, что она предсказывает и на сколько ошибается при 4 м/с. Затем выбери модель, которая ошибается на проверке меньше.",
+        "kk": "«Орташа» моделі бір санмен жауап береді. Оның не болжайтынын және 4 м/с кезінде қаншаға қателесетінін жаз. Сосын тексеруде азырақ қателесетін модельді таңда.",
+        "en": "The “mean” model answers with one number. Write down what it forecasts and how wrong it is at 4 m/s. Then choose a model that errs less on the check."
+      },
+      "scene": {
+        "kind": "brake",
+        "set": "base"
+      },
+      "controls": [
+        {
+          "key": "model",
+          "kind": "select",
+          "label": {
+            "ru": "Модель",
+            "kk": "Модель",
+            "en": "Model"
+          },
+          "options": [
+            {
+              "value": "mean",
+              "label": {
+                "ru": "среднее",
+                "kk": "орташа",
+                "en": "the mean"
+              }
+            },
+            {
+              "value": "fitline",
+              "label": {
+                "ru": "прямая d = k·v + b",
+                "kk": "түзу d = k·v + b",
+                "en": "line d = k·v + b"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "model": "mean"
+      },
+      "answers": [
+        {
+          "key": "mean",
+          "kind": "number",
+          "label": {
+            "ru": "Прогноз среднего",
+            "kk": "Орташаның болжамы",
+            "en": "Forecast of the mean"
+          },
+          "unit": "m"
+        },
+        {
+          "key": "err4",
+          "kind": "number",
+          "label": {
+            "ru": "Ошибка среднего при 4 м/с",
+            "kk": "4 м/с кезіндегі орташаның қатесі",
+            "en": "Error of the mean at 4 m/s"
+          },
+          "unit": "m"
+        }
+      ],
+      "predict": {
+        "label": {
+          "ru": "На сколько метров ошибётся среднее при 4 м/с?",
+          "kk": "4 м/с кезінде орташа неше метрге қателеседі?",
+          "en": "By how many metres will the mean be off at 4 m/s?"
+        },
+        "unit": "m",
+        "compare": "maxTestErr"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "testMae",
+          "max": 0.6,
+          "fail": {
+            "ru": "Модель на проверке не лучше среднего.",
+            "kk": "Модель тексеруде орташадан жақсы емес.",
+            "en": "The model is no better than the mean on the check."
+          }
+        },
+        {
+          "type": "answer",
+          "key": "mean",
+          "truth": "mean",
+          "tol": 0.05
+        },
+        {
+          "type": "answer",
+          "key": "err4",
+          "truth": "meanErr4",
+          "tol": 0.05
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Линия среднего горизонтальна: при любой скорости одно и то же.",
+          "kk": "Орташа сызығы көлденең: кез келген жылдамдықта бірдей.",
+          "en": "The mean line is horizontal: the same at any speed."
+        },
+        {
+          "ru": "Ошибка при 4 м/с = 4,8 − прогноз.",
+          "kk": "4 м/с кезіндегі қате = 4,8 − болжам.",
+          "en": "The error at 4 m/s = 4.8 − the forecast."
+        },
+        {
+          "ru": "Модель «прямая» учитывает скорость — ошибка на проверке падает до 0,5 м.",
+          "kk": "«Түзу» моделі жылдамдықты ескереді — тексерудегі қате 0,5 м-ге дейін түседі.",
+          "en": "The “line” model takes speed into account — the check error drops to 0.5 m."
+        }
+      ],
+      "reference": {
+        "config": {
+          "model": "fitline"
+        },
+        "answers": {
+          "0:mean": 1.7,
+          "0:err4": 3.1
+        },
+        "history": [
+          {
+            "model": "fitline"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "model": "mean"
+        },
+        "answers": {
+          "0:mean": 1.7,
+          "0:err4": 3.1
+        },
+        "history": [
+          {
+            "model": "mean"
+          }
+        ],
+        "why": {
+          "ru": "Среднее ошибается на проверке в среднем на 1,7 м.",
+          "kk": "Орташа тексеруде орта есеппен 1,7 м-ге қателеседі.",
+          "en": "The mean errs by 1.7 m on average on the check."
+        }
+      },
+      "skill": "machine-learning"
+    },
+    {
+      "id": "baseline",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Зачем считать ошибку самого простого прогноза, если он заведомо плохой?",
+        "kk": "Ең қарапайым болжам әдейі нашар болса, оның қатесін не үшін есептейді?",
+        "en": "Why measure the error of the simplest forecast if it is obviously bad?"
+      },
+      "options": [
+        {
+          "ru": "Чтобы было с чем сравнить: модель хуже среднего не нужна",
+          "kk": "Салыстыратын нәрсе болу үшін: орташадан нашар модель керек емес",
+          "en": "To have something to compare with: a model worse than the mean is useless"
+        },
+        {
+          "ru": "Среднее всегда лучшая модель",
+          "kk": "Орташа әрқашан ең жақсы модель",
+          "en": "The mean is always the best model"
+        },
+        {
+          "ru": "Это требование языка программирования",
+          "kk": "Бұл бағдарламалау тілінің талабы",
+          "en": "The programming language requires it"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Базовая линия показывает, сколько на самом деле даёт модель. Если сложная модель не лучше среднего, она ничему не научилась.",
+        "kk": "Базалық сызық модельдің шын мәнінде қанша беретінін көрсетеді. Күрделі модель орташадан жақсы болмаса, ол ештеңе үйренбеген.",
+        "en": "The baseline shows what a model really adds. If a complex model is no better than the mean, it learnt nothing."
+      },
+      "skill": "machine-learning"
+    },
+    {
+      "id": "mean-q",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Пути при 1, 2 и 3 м/с: 0,45; 1,4; 2,85 м. Чему равно их среднее, м?",
+        "kk": "1, 2 және 3 м/с кезіндегі жолдар: 0,45; 1,4; 2,85 м. Олардың орташасы неге тең, м?",
+        "en": "Distances at 1, 2 and 3 m/s: 0.45; 1.4; 2.85 m. What is their mean, m?"
+      },
+      "answer": 1.57,
+      "tolerance": 0.01,
+      "unit": {
+        "ru": "м",
+        "kk": "м",
+        "en": "m"
+      },
+      "explanation": {
+        "ru": "(0,45 + 1,4 + 2,85) / 3 = 4,7 / 3 ≈ 1,57 м.",
+        "kk": "(0,45 + 1,4 + 2,85) / 3 = 4,7 / 3 ≈ 1,57 м.",
+        "en": "(0.45 + 1.4 + 2.85) / 3 = 4.7 / 3 ≈ 1.57 m."
+      },
+      "skill": "data"
+    }
+  ]
+}

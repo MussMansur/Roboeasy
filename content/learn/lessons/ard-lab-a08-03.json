@@ -1,0 +1,236 @@
+{
+  "id": "ard-lab-a08-03",
+  "track": "ard-lab-a08",
+  "unit": "ard-lab-a08-explore",
+  "minutes": 10,
+  "practiceMinutes": 15,
+  "skills": [
+    "mechanisms"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Механические пределы",
+    "kk": "Механикалық шектер",
+    "en": "Mechanical limits"
+  },
+  "goal": {
+    "ru": "Сложить руку как можно сильнее, не прижимая локоть к упору, и найти наименьший радиус.",
+    "kk": "Шынтақты тірекке баспай, қолды барынша бүгу және ең кіші радиусты табу.",
+    "en": "Fold the arm as much as possible without pressing the elbow into its stop, and find the smallest radius."
+  },
+  "summary": {
+    "ru": "Локоть упирается в корпус на q2 = −150° (угол серво 30). Команда меньше 30 не двигает локоть, а давит в упор: серво греется и шумит. Упор задаёт наименьший радиус: √(L1² + L2² + 2·L1·L2·cos 150°) ≈ 41 мм.",
+    "kk": "Шынтақ корпусқа q2 = −150°-та (серво бұрышы 30) тіреледі. 30-дан кіші команда шынтақты қозғамайды, тірекке басады: серво қызады және шуылдайды. Тірек ең кіші радиусты береді: √(L1² + L2² + 2·L1·L2·cos 150°) ≈ 41 мм.",
+    "en": "The elbow hits the body at q2 = −150° (servo angle 30). A command below 30 does not move the elbow but presses it into the stop: the servo heats up and buzzes. The stop sets the smallest radius: √(L1² + L2² + 2·L1·L2·cos 150°) ≈ 41 mm."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "stop",
+      "title": {
+        "ru": "Упор локтя",
+        "kk": "Шынтақ тірегі",
+        "en": "The elbow stop"
+      },
+      "task": {
+        "ru": "Плечо вертикально. Сложи локоть так, чтобы радиус был не больше 43 мм, но серво не давило в упор. Запиши наименьший радиус.",
+        "kk": "Иық тік. Радиус 43 мм-ден аспайтындай, бірақ серво тірекке баспайтындай шынтақты бүк. Ең кіші радиусты жаз.",
+        "en": "The shoulder is vertical. Fold the elbow so the radius is at most 43 mm but the servo does not press into the stop. Write the smallest radius."
+      },
+      "scene": {
+        "kind": "arm",
+        "mode": "servo"
+      },
+      "controls": [
+        {
+          "key": "s2",
+          "kind": "range",
+          "label": {
+            "ru": "Серво локтя",
+            "kk": "Шынтақ сервосы",
+            "en": "Elbow servo"
+          },
+          "min": 0,
+          "max": 180,
+          "step": 1,
+          "unit": "deg"
+        }
+      ],
+      "start": {
+        "s2": 10
+      },
+      "answers": [
+        {
+          "key": "rmin",
+          "kind": "number",
+          "label": {
+            "ru": "Наименьший радиус",
+            "kk": "Ең кіші радиус",
+            "en": "Smallest radius"
+          },
+          "unit": "mm"
+        }
+      ],
+      "predict": {
+        "label": {
+          "ru": "На сколько градусов серво давит в упор при команде 10?",
+          "kk": "10 командасында серво тірекке неше градусқа басады?",
+          "en": "By how many degrees does the servo press into the stop at a command of 10?"
+        },
+        "unit": "deg",
+        "compare": "strain"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "strain",
+          "eq": 0,
+          "fail": {
+            "ru": "Серво давит в упор.",
+            "kk": "Серво тірекке басады.",
+            "en": "The servo presses into the stop."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "tipR",
+          "max": 43
+        },
+        {
+          "type": "answer",
+          "key": "rmin",
+          "truth": "rMin",
+          "tol": 1.5
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Упор — угол серво 30.",
+          "kk": "Тірек — серво бұрышы 30.",
+          "en": "The stop is servo angle 30."
+        },
+        {
+          "ru": "Радиус смотри в измерениях.",
+          "kk": "Радиусты өлшемдерден қара.",
+          "en": "Look up the radius in the measurements."
+        },
+        {
+          "ru": "Около 41 мм.",
+          "kk": "Шамамен 41 мм.",
+          "en": "About 41 mm."
+        }
+      ],
+      "reference": {
+        "config": {
+          "s2": 30
+        },
+        "answers": {
+          "0:rmin": 41.1
+        },
+        "history": [
+          {
+            "s2": 30
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "s2": 10
+        },
+        "answers": {
+          "0:rmin": 41.1
+        },
+        "history": [
+          {
+            "s2": 10
+          }
+        ],
+        "why": {
+          "ru": "Серво давит в упор.",
+          "kk": "Серво тірекке басады.",
+          "en": "The servo presses into the stop."
+        }
+      },
+      "skill": "mechanisms",
+      "wrongs": [
+        {
+          "config": {
+            "s2": 30
+          },
+          "answers": {
+            "0:rmin": 20
+          },
+          "history": [
+            {
+              "s2": 30
+            }
+          ],
+          "why": {
+            "ru": "20 мм — радиус без упора.",
+            "kk": "20 мм — тірексіз радиус.",
+            "en": "20 mm is the radius without the stop."
+          }
+        }
+      ]
+    },
+    {
+      "id": "rmax",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Каков наибольший радиус досягаемости руки 80 + 60 мм?",
+        "kk": "80 + 60 мм қолдың ең үлкен жету радиусы қандай?",
+        "en": "What is the largest reach of an 80 + 60 mm arm?"
+      },
+      "answer": 140,
+      "tolerance": 0,
+      "unit": {
+        "ru": "мм",
+        "kk": "мм",
+        "en": "mm"
+      },
+      "explanation": {
+        "ru": "Рука вытянута: 80 + 60 = 140.",
+        "kk": "Қол созылған: 80 + 60 = 140.",
+        "en": "The arm is straight: 80 + 60 = 140."
+      },
+      "skill": "mechanisms"
+    },
+    {
+      "id": "strain-why",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему нельзя оставлять серво прижатым к упору?",
+        "kk": "Неге сервоны тірекке басылған күйде қалдыруға болмайды?",
+        "en": "Why must a servo not be left pressed into a stop?"
+      },
+      "options": [
+        {
+          "ru": "Мотор серво тянет ток остановки и перегревается",
+          "kk": "Серво моторы тоқтау тогын тартып, қызып кетеді",
+          "en": "The servo motor draws stall current and overheats"
+        },
+        {
+          "ru": "Серво забывает угол",
+          "kk": "Серво бұрышты ұмытады",
+          "en": "The servo forgets the angle"
+        },
+        {
+          "ru": "Ничего страшного",
+          "kk": "Ештеңе болмайды",
+          "en": "Nothing bad happens"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Ограничивай команды в программе, а не упором.",
+        "kk": "Командаларды тірекпен емес, бағдарламада шекте.",
+        "en": "Limit commands in the program, not with the stop."
+      },
+      "skill": "electricity"
+    }
+  ]
+}

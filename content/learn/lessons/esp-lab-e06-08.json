@@ -1,0 +1,209 @@
+{
+  "id": "esp-lab-e06-08",
+  "track": "esp-lab-e06",
+  "unit": "esp-lab-e06-experiment",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "networks",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Дубликаты",
+    "kk": "Телнұсқалар",
+    "en": "Duplicates"
+  },
+  "goal": {
+    "ru": "Не считать повторный кадр DONE новым проездом.",
+    "kk": "DONE қайталама кадрын жаңа өту деп санамау.",
+    "en": "Do not count a repeated DONE frame as a new crossing."
+  },
+  "summary": {
+    "ru": "Иногда кадр приходит дважды: радио повторило его, не получив подтверждения. Диспетчер считает проезды B по кадрам DONE и показывает 3, хотя B проехал дважды. Повтор узнают по номеру: DONE с тем же номером, что последний, — не новый проезд.",
+    "kk": "Кейде кадр екі рет келеді: радио растау алмай, оны қайталады. Диспетчер B өтулерін DONE кадрлары бойынша санап, B екі рет өтсе де, 3 көрсетеді. Қайталауды нөмір бойынша таниды: соңғысымен бірдей нөмірлі DONE — жаңа өту емес.",
+    "en": "Sometimes a frame arrives twice: the radio repeated it without getting an ack. The dispatcher counts B’s crossings by DONE frames and shows 3, though B crossed twice. A repeat is known by its number: a DONE with the same number as the last is not a new crossing."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "dup",
+      "title": {
+        "ru": "Три проезда из двух",
+        "kk": "Екі өтуден үш",
+        "en": "Three crossings out of two"
+      },
+      "task": {
+        "ru": "Первый DONE от B пришёл дважды, и диспетчер показывает 3 проезда. Не считай повтор.",
+        "kk": "B-ден бірінші DONE екі рет келді, және диспетчер 3 өтуді көрсетеді. Қайталауды санама.",
+        "en": "B’s first DONE arrived twice and the dispatcher shows 3 crossings. Do not count the repeat."
+      },
+      "scene": {
+        "kind": "espnow",
+        "bFirst": 0.5,
+        "aFirst": 2.5,
+        "dup": [
+          [
+            "B",
+            "DONE",
+            1,
+            0.5
+          ]
+        ],
+        "duration": 7
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "const int CH = 6;                    // Wi-Fi channel (B is on the workshop router)\nString PEER = \"24:6F:28:B2:11:07\";   // robot B's MAC\nconst int TRACE = 4;                // last speeds sent in every frame\nconst int FRAME = 12 + 4 * TRACE;     // type, number, session + TRACE floats, bytes\nconst long TIMEOUT = 300;             // ms to wait for OK\nconst int MAX_TRIES = 5;               // asks in a row\n\nlong session = 0;\nint seq = 0;          // the number of my current request\nint state = 0;        // 0 drive, 1 ask, 2 cross, 3 pause\nint tries = 0;\nunsigned long sentAt = 0;\nint oweSeq = -1;      // B asked while I was busy\nlong oweSess = 0;\nint lastDone = -1;    // number of B's last finished crossing\nint bPassed = 0;      // crossings of B, for the dispatcher\n\nvoid ask() {\n  Now.send(\"REQ\", seq, session);\n  sentAt = millis();\n  tries = tries + 1;\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  Now.begin(CH);\n  Now.addPeer(PEER);\n  Now.frame(FRAME);\n  session = Now.session();\n}\n\nvoid loop() {\n  while (Now.available()) {\n    Now.take();\n    String t = Now.type();\n    int s = Now.seq();\n    long ss = Now.sess();\n    if (t == \"REQ\") {\n      if (state == 1 || state == 2) {\n        oweSeq = s;             // I have priority: answer after crossing\n        oweSess = ss;\n      } else {\n        Now.send(\"OK\", s, ss);\n      }\n    } else if (t == \"OK\") {\n      if (state == 1 && s == seq && ss == session) {\n        state = 2;\n        Robot.cross();\n      }\n    } else if (t == \"DONE\") {\n      bPassed = bPassed + 1;\n      Serial.print(\"B passed: \");\n      Serial.println(bPassed);\n    }\n  }\n  if (state == 0 && Robot.atLine()) {\n    seq = seq + 1;            // a new request, a new number\n    tries = 0;\n    state = 1;\n    ask();\n  }\n  if (state == 1 && millis() - sentAt >= TIMEOUT) {\n    if (tries < MAX_TRIES) {\n      ask();                  // the same number again\n    } else {\n      state = 3;              // no answer: pause, never go\n      sentAt = millis();\n    }\n  }\n  if (state == 3 && millis() - sentAt >= 1000) {\n    tries = 0;\n    state = 1;\n    ask();\n  }\n  if (state == 2 && Robot.passed()) {\n    Now.send(\"DONE\", seq, session);\n    state = 0;\n    if (oweSeq >= 0) {\n      Now.send(\"OK\", oweSeq, oweSess);\n      oweSeq = -1;\n    }\n  }\n  delay(10);\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько проездов B покажет диспетчер?",
+          "kk": "Диспетчер B-ның неше өтуін көрсетеді?",
+          "en": "How many crossings of B will the dispatcher show?"
+        },
+        "unit": "",
+        "compare": "bShown"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "countOk",
+          "eq": true,
+          "fail": {
+            "ru": "Счёт не совпадает с проездами.",
+            "kk": "Есеп өтулермен сәйкес емес.",
+            "en": "The count does not match the crossings."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "safe",
+          "eq": true,
+          "fail": {
+            "ru": "Роботы оказались в перекрёстке вместе.",
+            "kk": "Роботтар қиылыста бірге болды.",
+            "en": "The robots were in the crossing together."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "У повтора тот же номер.",
+          "kk": "Қайталаудың нөмірі сол.",
+          "en": "The repeat has the same number."
+        },
+        {
+          "ru": "Запомни номер последнего DONE.",
+          "kk": "Соңғы DONE нөмірін есте сақта.",
+          "en": "Remember the number of the last DONE."
+        },
+        {
+          "ru": "if (s != lastDone) { lastDone = s; bPassed = bPassed + 1; ... }",
+          "kk": "if (s != lastDone) { lastDone = s; bPassed = bPassed + 1; ... }",
+          "en": "if (s != lastDone) { lastDone = s; bPassed = bPassed + 1; ... }"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int CH = 6;                    // Wi-Fi channel (B is on the workshop router)\nString PEER = \"24:6F:28:B2:11:07\";   // robot B's MAC\nconst int TRACE = 4;                // last speeds sent in every frame\nconst int FRAME = 12 + 4 * TRACE;     // type, number, session + TRACE floats, bytes\nconst long TIMEOUT = 300;             // ms to wait for OK\nconst int MAX_TRIES = 5;               // asks in a row\n\nlong session = 0;\nint seq = 0;          // the number of my current request\nint state = 0;        // 0 drive, 1 ask, 2 cross, 3 pause\nint tries = 0;\nunsigned long sentAt = 0;\nint oweSeq = -1;      // B asked while I was busy\nlong oweSess = 0;\nint lastDone = -1;    // number of B's last finished crossing\nint bPassed = 0;      // crossings of B, for the dispatcher\n\nvoid ask() {\n  Now.send(\"REQ\", seq, session);\n  sentAt = millis();\n  tries = tries + 1;\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  Now.begin(CH);\n  Now.addPeer(PEER);\n  Now.frame(FRAME);\n  session = Now.session();\n}\n\nvoid loop() {\n  while (Now.available()) {\n    Now.take();\n    String t = Now.type();\n    int s = Now.seq();\n    long ss = Now.sess();\n    if (t == \"REQ\") {\n      if (state == 1 || state == 2) {\n        oweSeq = s;             // I have priority: answer after crossing\n        oweSess = ss;\n      } else {\n        Now.send(\"OK\", s, ss);\n      }\n    } else if (t == \"OK\") {\n      if (state == 1 && s == seq && ss == session) {\n        state = 2;\n        Robot.cross();\n      }\n    } else if (t == \"DONE\") {\n      if (s != lastDone) {      // a copy of the same DONE is not a new crossing\n        lastDone = s;\n        bPassed = bPassed + 1;\n        Serial.print(\"B passed: \");\n        Serial.println(bPassed);\n      }\n    }\n  }\n  if (state == 0 && Robot.atLine()) {\n    seq = seq + 1;            // a new request, a new number\n    tries = 0;\n    state = 1;\n    ask();\n  }\n  if (state == 1 && millis() - sentAt >= TIMEOUT) {\n    if (tries < MAX_TRIES) {\n      ask();                  // the same number again\n    } else {\n      state = 3;              // no answer: pause, never go\n      sentAt = millis();\n    }\n  }\n  if (state == 3 && millis() - sentAt >= 1000) {\n    tries = 0;\n    state = 1;\n    ask();\n  }\n  if (state == 2 && Robot.passed()) {\n    Now.send(\"DONE\", seq, session);\n    state = 0;\n    if (oweSeq >= 0) {\n      Now.send(\"OK\", oweSeq, oweSess);\n      oweSeq = -1;\n    }\n  }\n  delay(10);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int CH = 6;                    // Wi-Fi channel (B is on the workshop router)\nString PEER = \"24:6F:28:B2:11:07\";   // robot B's MAC\nconst int TRACE = 4;                // last speeds sent in every frame\nconst int FRAME = 12 + 4 * TRACE;     // type, number, session + TRACE floats, bytes\nconst long TIMEOUT = 300;             // ms to wait for OK\nconst int MAX_TRIES = 5;               // asks in a row\n\nlong session = 0;\nint seq = 0;          // the number of my current request\nint state = 0;        // 0 drive, 1 ask, 2 cross, 3 pause\nint tries = 0;\nunsigned long sentAt = 0;\nint oweSeq = -1;      // B asked while I was busy\nlong oweSess = 0;\nint lastDone = -1;    // number of B's last finished crossing\nint bPassed = 0;      // crossings of B, for the dispatcher\n\nvoid ask() {\n  Now.send(\"REQ\", seq, session);\n  sentAt = millis();\n  tries = tries + 1;\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  Now.begin(CH);\n  Now.addPeer(PEER);\n  Now.frame(FRAME);\n  session = Now.session();\n}\n\nvoid loop() {\n  while (Now.available()) {\n    Now.take();\n    String t = Now.type();\n    int s = Now.seq();\n    long ss = Now.sess();\n    if (t == \"REQ\") {\n      if (state == 1 || state == 2) {\n        oweSeq = s;             // I have priority: answer after crossing\n        oweSess = ss;\n      } else {\n        Now.send(\"OK\", s, ss);\n      }\n    } else if (t == \"OK\") {\n      if (state == 1 && s == seq && ss == session) {\n        state = 2;\n        Robot.cross();\n      }\n    } else if (t == \"DONE\") {\n      if (s != lastDone) {      // a copy of the same DONE is not a new crossing\n        lastDone = s;\n        bPassed = bPassed + 1;\n        Serial.print(\"B passed: \");\n        Serial.println(bPassed);\n      }\n    }\n  }\n  if (state == 0 && Robot.atLine()) {\n    seq = seq + 1;            // a new request, a new number\n    tries = 0;\n    state = 1;\n    ask();\n  }\n  if (state == 1 && millis() - sentAt >= TIMEOUT) {\n    if (tries < MAX_TRIES) {\n      ask();                  // the same number again\n    } else {\n      state = 3;              // no answer: pause, never go\n      sentAt = millis();\n    }\n  }\n  if (state == 3 && millis() - sentAt >= 1000) {\n    tries = 0;\n    state = 1;\n    ask();\n  }\n  if (state == 2 && Robot.passed()) {\n    Now.send(\"DONE\", seq, session);\n    state = 0;\n    if (oweSeq >= 0) {\n      Now.send(\"OK\", oweSeq, oweSess);\n      oweSeq = -1;\n    }\n  }\n  delay(10);\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int CH = 6;                    // Wi-Fi channel (B is on the workshop router)\nString PEER = \"24:6F:28:B2:11:07\";   // robot B's MAC\nconst int TRACE = 4;                // last speeds sent in every frame\nconst int FRAME = 12 + 4 * TRACE;     // type, number, session + TRACE floats, bytes\nconst long TIMEOUT = 300;             // ms to wait for OK\nconst int MAX_TRIES = 5;               // asks in a row\n\nlong session = 0;\nint seq = 0;          // the number of my current request\nint state = 0;        // 0 drive, 1 ask, 2 cross, 3 pause\nint tries = 0;\nunsigned long sentAt = 0;\nint oweSeq = -1;      // B asked while I was busy\nlong oweSess = 0;\nint lastDone = -1;    // number of B's last finished crossing\nint bPassed = 0;      // crossings of B, for the dispatcher\n\nvoid ask() {\n  Now.send(\"REQ\", seq, session);\n  sentAt = millis();\n  tries = tries + 1;\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  Now.begin(CH);\n  Now.addPeer(PEER);\n  Now.frame(FRAME);\n  session = Now.session();\n}\n\nvoid loop() {\n  while (Now.available()) {\n    Now.take();\n    String t = Now.type();\n    int s = Now.seq();\n    long ss = Now.sess();\n    if (t == \"REQ\") {\n      if (state == 1 || state == 2) {\n        oweSeq = s;             // I have priority: answer after crossing\n        oweSess = ss;\n      } else {\n        Now.send(\"OK\", s, ss);\n      }\n    } else if (t == \"OK\") {\n      if (state == 1 && s == seq && ss == session) {\n        state = 2;\n        Robot.cross();\n      }\n    } else if (t == \"DONE\") {\n      bPassed = bPassed + 1;\n      Serial.print(\"B passed: \");\n      Serial.println(bPassed);\n    }\n  }\n  if (state == 0 && Robot.atLine()) {\n    seq = seq + 1;            // a new request, a new number\n    tries = 0;\n    state = 1;\n    ask();\n  }\n  if (state == 1 && millis() - sentAt >= TIMEOUT) {\n    if (tries < MAX_TRIES) {\n      ask();                  // the same number again\n    } else {\n      state = 3;              // no answer: pause, never go\n      sentAt = millis();\n    }\n  }\n  if (state == 3 && millis() - sentAt >= 1000) {\n    tries = 0;\n    state = 1;\n    ask();\n  }\n  if (state == 2 && Robot.passed()) {\n    Now.send(\"DONE\", seq, session);\n    state = 0;\n    if (oweSeq >= 0) {\n      Now.send(\"OK\", oweSeq, oweSess);\n      oweSeq = -1;\n    }\n  }\n  delay(10);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int CH = 6;                    // Wi-Fi channel (B is on the workshop router)\nString PEER = \"24:6F:28:B2:11:07\";   // robot B's MAC\nconst int TRACE = 4;                // last speeds sent in every frame\nconst int FRAME = 12 + 4 * TRACE;     // type, number, session + TRACE floats, bytes\nconst long TIMEOUT = 300;             // ms to wait for OK\nconst int MAX_TRIES = 5;               // asks in a row\n\nlong session = 0;\nint seq = 0;          // the number of my current request\nint state = 0;        // 0 drive, 1 ask, 2 cross, 3 pause\nint tries = 0;\nunsigned long sentAt = 0;\nint oweSeq = -1;      // B asked while I was busy\nlong oweSess = 0;\nint lastDone = -1;    // number of B's last finished crossing\nint bPassed = 0;      // crossings of B, for the dispatcher\n\nvoid ask() {\n  Now.send(\"REQ\", seq, session);\n  sentAt = millis();\n  tries = tries + 1;\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  Now.begin(CH);\n  Now.addPeer(PEER);\n  Now.frame(FRAME);\n  session = Now.session();\n}\n\nvoid loop() {\n  while (Now.available()) {\n    Now.take();\n    String t = Now.type();\n    int s = Now.seq();\n    long ss = Now.sess();\n    if (t == \"REQ\") {\n      if (state == 1 || state == 2) {\n        oweSeq = s;             // I have priority: answer after crossing\n        oweSess = ss;\n      } else {\n        Now.send(\"OK\", s, ss);\n      }\n    } else if (t == \"OK\") {\n      if (state == 1 && s == seq && ss == session) {\n        state = 2;\n        Robot.cross();\n      }\n    } else if (t == \"DONE\") {\n      bPassed = bPassed + 1;\n      Serial.print(\"B passed: \");\n      Serial.println(bPassed);\n    }\n  }\n  if (state == 0 && Robot.atLine()) {\n    seq = seq + 1;            // a new request, a new number\n    tries = 0;\n    state = 1;\n    ask();\n  }\n  if (state == 1 && millis() - sentAt >= TIMEOUT) {\n    if (tries < MAX_TRIES) {\n      ask();                  // the same number again\n    } else {\n      state = 3;              // no answer: pause, never go\n      sentAt = millis();\n    }\n  }\n  if (state == 3 && millis() - sentAt >= 1000) {\n    tries = 0;\n    state = 1;\n    ask();\n  }\n  if (state == 2 && Robot.passed()) {\n    Now.send(\"DONE\", seq, session);\n    state = 0;\n    if (oweSeq >= 0) {\n      Now.send(\"OK\", oweSeq, oweSess);\n      oweSeq = -1;\n    }\n  }\n  delay(10);\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Повтор посчитан.",
+          "kk": "Қайталау саналды.",
+          "en": "The repeat was counted."
+        }
+      },
+      "skill": "data"
+    },
+    {
+      "id": "idem",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Как называется действие, которое от повтора не меняется?",
+        "kk": "Қайталаудан өзгермейтін әрекет қалай аталады?",
+        "en": "What is an action called that a repeat does not change?"
+      },
+      "options": [
+        {
+          "ru": "Идемпотентное",
+          "kk": "Идемпотентті",
+          "en": "Idempotent"
+        },
+        {
+          "ru": "Мгновенное",
+          "kk": "Лезде",
+          "en": "Instant"
+        },
+        {
+          "ru": "Синхронное",
+          "kk": "Синхронды",
+          "en": "Synchronous"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "OK на повтор запроса у B — тоже идемпотентный.",
+        "kk": "B-дағы сұрау қайталауына OK — да идемпотентті.",
+        "en": "B’s OK to a repeated request is idempotent too."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "why2",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему кадр может прийти дважды?",
+        "kk": "Неге кадр екі рет келуі мүмкін?",
+        "en": "Why can a frame arrive twice?"
+      },
+      "options": [
+        {
+          "ru": "Подтверждение радио потерялось, и кадр отправили снова",
+          "kk": "Радио растауы жоғалып, кадр қайта жіберілді",
+          "en": "The radio ack was lost and the frame was sent again"
+        },
+        {
+          "ru": "B сломан",
+          "kk": "B бұзылған",
+          "en": "B is broken"
+        },
+        {
+          "ru": "Так не бывает",
+          "kk": "Олай болмайды",
+          "en": "It never happens"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Отправитель не знает, что кадр уже дошёл.",
+        "kk": "Жіберуші кадр жеткенін білмейді.",
+        "en": "The sender does not know the frame already arrived."
+      },
+      "skill": "networks"
+    }
+  ]
+}

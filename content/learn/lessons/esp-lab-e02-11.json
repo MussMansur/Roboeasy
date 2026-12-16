@@ -1,0 +1,188 @@
+{
+  "id": "esp-lab-e02-11",
+  "track": "esp-lab-e02",
+  "unit": "esp-lab-e02-apply",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "networks",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Синхронизация статуса",
+    "kk": "Күйді синхрондау",
+    "en": "Syncing the status"
+  },
+  "goal": {
+    "ru": "После обрыва передать серверу накопленное состояние станции честно: каждое значение с моментом измерения, а не отправки, — и проверить точность отметок.",
+    "kk": "Үзілуден кейін серверге станцияның жиналған күйін адал беру: әр мәнді жіберу емес, өлшеу сәтімен — және белгілердің дәлдігін тексеру.",
+    "en": "After an outage hand the server the station’s stored state honestly: each value with its measurement moment, not the send moment — and check the stamps’ accuracy."
+  },
+  "summary": {
+    "ru": "Значения из буфера уходят пачкой после обрыва. С отметкой millis() в момент отправки все они «случились» в 18,5 с — график сдвигается на длину обрыва. Отметку нужно хранить в буфере рядом со значением.",
+    "kk": "Буфердегі мәндер үзілуден кейін топпен кетеді. Жіберу сәтіндегі millis() белгісімен олардың бәрі 18,5 с-та «болған» — график үзілу ұзақтығына жылжиды. Белгіні буферде мәннің жанында сақтау керек.",
+    "en": "Buffered values leave in a batch after an outage. With a millis() stamp at sending, all of them “happened” at 18.5 s — the graph shifts by the outage length. The stamp must be kept in the buffer next to the value."
+  },
+  "steps": [
+    {
+      "id": "ramp",
+      "type": "theory",
+      "title": {
+        "ru": "Как проверяют отметки",
+        "kk": "Белгілер қалай тексеріледі",
+        "en": "How stamps are checked"
+      },
+      "body": {
+        "ru": "Камера нагревается равномерно: **0,25 °C/с**, датчик даёт 0,5 В + 10 мВ/°C, АЦП 12 бит на 3,3 В. Отсчёт АЦП растёт на ≈ 3,1 в секунду, поэтому по значению можно восстановить, **когда** оно измерено (с точностью ≈ 0,3 с из-за шага АЦП).\n\nСервер сравнивает это время с отметкой `stamp` из `Cloud.send(value, stamp)`. Ошибка отметки = |stamp − время измерения|.",
+        "kk": "Камера біркелкі қызады: **0,25 °C/с**, датчик 0,5 В + 10 мВ/°C береді, АЦТ 12 бит 3,3 В-қа. АЦТ саны секундына ≈ 3,1-ге өседі, сондықтан мән бойынша оның **қашан** өлшенгенін қалпына келтіруге болады (АЦТ қадамына байланысты ≈ 0,3 с дәлдікпен).\n\nСервер бұл уақытты `Cloud.send(value, stamp)` ішіндегі `stamp` белгісімен салыстырады. Белгі қатесі = |stamp − өлшеу уақыты|.",
+        "en": "The chamber heats evenly: **0.25 °C/s**, the sensor gives 0.5 V + 10 mV/°C, a 12-bit ADC on 3.3 V. The ADC count grows by ≈ 3.1 a second, so from a value one can recover **when** it was measured (to ≈ 0.3 s because of the ADC step).\n\nThe server compares that time with the `stamp` in `Cloud.send(value, stamp)`. The stamp error = |stamp − measurement time|."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "stamp",
+      "title": {
+        "ru": "Время измерения",
+        "kk": "Өлшеу уақыты",
+        "en": "Measurement time"
+      },
+      "task": {
+        "ru": "Обрыв 5–17 с. Буфер хранит только значения, а отметку ставит в момент отправки. Сделай ошибку отметок не больше 0,5 с.",
+        "kk": "Үзілу 5–17 с. Буфер тек мәндерді сақтайды, ал белгіні жіберу сәтінде қояды. Белгілер қатесін 0,5 с-тан аспайтындай жаса.",
+        "en": "Outage 5–17 s. The buffer keeps only the values and stamps them at sending. Make the stamp error no more than 0.5 s."
+      },
+      "scene": {
+        "kind": "wifi",
+        "outages": [
+          [
+            5,
+            17
+          ]
+        ],
+        "duration": 25
+      },
+      "program": {
+        "lang": "esp32",
+        "start": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nconst int LINK_LED = 2;\nconst int BUF = 32;\n\nint bufVal[BUF];\nint head = 0;\nint count = 0;\nunsigned long readAt = 0;\nunsigned long tryAt = 0;\nunsigned long backoff = 1000;\n\nvoid store(int v, unsigned long stamp) {\n  if (count == BUF) {\n    head = (head + 1) % BUF;\n    count--;\n  }\n  int i = (head + count) % BUF;\n  bufVal[i] = v;\n  count++;\n}\n\nvoid flush() {\n  while (count > 0) {\n    if (!Cloud.send(bufVal[head], millis())) {\n      return;\n    }\n    head = (head + 1) % BUF;\n    count--;\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LINK_LED, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  bool online = WiFi.status() == WL_CONNECTED;\n  digitalWrite(LINK_LED, online);\n\n  if (online) {\n    backoff = 1000;\n    tryAt = now;\n  } else if (now - tryAt >= backoff) {\n    WiFi.begin(SSID, PASS);\n    tryAt = now;\n    backoff = backoff * 2;\n    if (backoff > 8000) {\n      backoff = 8000;\n    }\n  }\n\n  if (now - readAt >= 1000) {\n    readAt += 1000;\n    store(analogRead(SENSOR), now);\n  }\n  if (online) {\n    flush();\n  }\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Наибольшая ошибка отметки времени в стартовом скетче, с",
+          "kk": "Бастапқы скетчтегі уақыт белгісінің ең үлкен қатесі, с",
+          "en": "The largest stamp error in the starting sketch, s"
+        },
+        "unit": "s",
+        "compare": "stampErrS"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "stampErrS",
+          "max": 0.5,
+          "fail": {
+            "ru": "Отметки времени не совпадают с моментами измерений.",
+            "kk": "Уақыт белгілері өлшеу сәттерімен сәйкес келмейді.",
+            "en": "The timestamps do not match the measurement moments."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "stamped",
+          "eq": true
+        },
+        {
+          "type": "metric",
+          "metric": "lost",
+          "eq": 0
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Значение, измеренное в 6 с, отправлено в 18,5 с — какая у него отметка?",
+          "kk": "6 с-та өлшенген мән 18,5 с-та жіберілді — оның белгісі қандай?",
+          "en": "A value measured at 6 s is sent at 18.5 s — what stamp does it get?"
+        },
+        {
+          "ru": "Заведи второй массив unsigned long bufStamp[BUF] и пиши туда now при измерении.",
+          "kk": "Екінші unsigned long bufStamp[BUF] массивін енгіз және өлшеу кезінде оған now жаз.",
+          "en": "Add a second array unsigned long bufStamp[BUF] and write now into it at measurement."
+        },
+        {
+          "ru": "Cloud.send(bufVal[head], bufStamp[head]);",
+          "kk": "Cloud.send(bufVal[head], bufStamp[head]);",
+          "en": "Cloud.send(bufVal[head], bufStamp[head]);"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nconst int LINK_LED = 2;\nconst int BUF = 32;\n\nint bufVal[BUF];\nunsigned long bufStamp[BUF];\nint head = 0;\nint count = 0;\nunsigned long readAt = 0;\nunsigned long tryAt = 0;\nunsigned long backoff = 1000;\n\nvoid store(int v, unsigned long stamp) {\n  if (count == BUF) {\n    head = (head + 1) % BUF;\n    count--;\n  }\n  int i = (head + count) % BUF;\n  bufVal[i] = v;\n  bufStamp[i] = stamp;\n  count++;\n}\n\nvoid flush() {\n  while (count > 0) {\n    if (!Cloud.send(bufVal[head], bufStamp[head])) {\n      return;\n    }\n    head = (head + 1) % BUF;\n    count--;\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LINK_LED, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  bool online = WiFi.status() == WL_CONNECTED;\n  digitalWrite(LINK_LED, online);\n\n  if (online) {\n    backoff = 1000;\n    tryAt = now;\n  } else if (now - tryAt >= backoff) {\n    WiFi.begin(SSID, PASS);\n    tryAt = now;\n    backoff = backoff * 2;\n    if (backoff > 8000) {\n      backoff = 8000;\n    }\n  }\n\n  if (now - readAt >= 1000) {\n    readAt += 1000;\n    store(analogRead(SENSOR), now);\n  }\n  if (online) {\n    flush();\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nconst int LINK_LED = 2;\nconst int BUF = 32;\n\nint bufVal[BUF];\nunsigned long bufStamp[BUF];\nint head = 0;\nint count = 0;\nunsigned long readAt = 0;\nunsigned long tryAt = 0;\nunsigned long backoff = 1000;\n\nvoid store(int v, unsigned long stamp) {\n  if (count == BUF) {\n    head = (head + 1) % BUF;\n    count--;\n  }\n  int i = (head + count) % BUF;\n  bufVal[i] = v;\n  bufStamp[i] = stamp;\n  count++;\n}\n\nvoid flush() {\n  while (count > 0) {\n    if (!Cloud.send(bufVal[head], bufStamp[head])) {\n      return;\n    }\n    head = (head + 1) % BUF;\n    count--;\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LINK_LED, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  bool online = WiFi.status() == WL_CONNECTED;\n  digitalWrite(LINK_LED, online);\n\n  if (online) {\n    backoff = 1000;\n    tryAt = now;\n  } else if (now - tryAt >= backoff) {\n    WiFi.begin(SSID, PASS);\n    tryAt = now;\n    backoff = backoff * 2;\n    if (backoff > 8000) {\n      backoff = 8000;\n    }\n  }\n\n  if (now - readAt >= 1000) {\n    readAt += 1000;\n    store(analogRead(SENSOR), now);\n  }\n  if (online) {\n    flush();\n  }\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nconst int LINK_LED = 2;\nconst int BUF = 32;\n\nint bufVal[BUF];\nint head = 0;\nint count = 0;\nunsigned long readAt = 0;\nunsigned long tryAt = 0;\nunsigned long backoff = 1000;\n\nvoid store(int v, unsigned long stamp) {\n  if (count == BUF) {\n    head = (head + 1) % BUF;\n    count--;\n  }\n  int i = (head + count) % BUF;\n  bufVal[i] = v;\n  count++;\n}\n\nvoid flush() {\n  while (count > 0) {\n    if (!Cloud.send(bufVal[head], millis())) {\n      return;\n    }\n    head = (head + 1) % BUF;\n    count--;\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LINK_LED, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  bool online = WiFi.status() == WL_CONNECTED;\n  digitalWrite(LINK_LED, online);\n\n  if (online) {\n    backoff = 1000;\n    tryAt = now;\n  } else if (now - tryAt >= backoff) {\n    WiFi.begin(SSID, PASS);\n    tryAt = now;\n    backoff = backoff * 2;\n    if (backoff > 8000) {\n      backoff = 8000;\n    }\n  }\n\n  if (now - readAt >= 1000) {\n    readAt += 1000;\n    store(analogRead(SENSOR), now);\n  }\n  if (online) {\n    flush();\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nconst int LINK_LED = 2;\nconst int BUF = 32;\n\nint bufVal[BUF];\nint head = 0;\nint count = 0;\nunsigned long readAt = 0;\nunsigned long tryAt = 0;\nunsigned long backoff = 1000;\n\nvoid store(int v, unsigned long stamp) {\n  if (count == BUF) {\n    head = (head + 1) % BUF;\n    count--;\n  }\n  int i = (head + count) % BUF;\n  bufVal[i] = v;\n  count++;\n}\n\nvoid flush() {\n  while (count > 0) {\n    if (!Cloud.send(bufVal[head], millis())) {\n      return;\n    }\n    head = (head + 1) % BUF;\n    count--;\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LINK_LED, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  bool online = WiFi.status() == WL_CONNECTED;\n  digitalWrite(LINK_LED, online);\n\n  if (online) {\n    backoff = 1000;\n    tryAt = now;\n  } else if (now - tryAt >= backoff) {\n    WiFi.begin(SSID, PASS);\n    tryAt = now;\n    backoff = backoff * 2;\n    if (backoff > 8000) {\n      backoff = 8000;\n    }\n  }\n\n  if (now - readAt >= 1000) {\n    readAt += 1000;\n    store(analogRead(SENSOR), now);\n  }\n  if (online) {\n    flush();\n  }\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Отметка в момент отправки: все значения обрыва «случились» после восстановления связи.",
+          "kk": "Жіберу сәтіндегі белгі: үзілудің барлық мәні байланыс қалпына келгеннен кейін «болған».",
+          "en": "Stamped at sending: all outage values “happened” after the link came back."
+        }
+      },
+      "skill": "data",
+      "wrongs": [
+        {
+          "config": {
+            "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nconst int LINK_LED = 2;\nunsigned long readAt = 0;\nunsigned long tryAt = 0;\nunsigned long backoff = 1000;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LINK_LED, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  bool online = WiFi.status() == WL_CONNECTED;\n  digitalWrite(LINK_LED, online);\n\n  if (online) {\n    backoff = 1000;\n    tryAt = now;\n  } else if (now - tryAt >= backoff) {\n    WiFi.begin(SSID, PASS);\n    tryAt = now;\n    backoff = backoff * 2;\n    if (backoff > 8000) {\n      backoff = 8000;\n    }\n  }\n\n  if (now - readAt >= 1000) {\n    readAt += 1000;\n    int raw = analogRead(SENSOR);\n    if (online) {\n      Cloud.send(raw, now);\n    }\n  }\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nconst int LINK_LED = 2;\nunsigned long readAt = 0;\nunsigned long tryAt = 0;\nunsigned long backoff = 1000;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LINK_LED, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  bool online = WiFi.status() == WL_CONNECTED;\n  digitalWrite(LINK_LED, online);\n\n  if (online) {\n    backoff = 1000;\n    tryAt = now;\n  } else if (now - tryAt >= backoff) {\n    WiFi.begin(SSID, PASS);\n    tryAt = now;\n    backoff = backoff * 2;\n    if (backoff > 8000) {\n      backoff = 8000;\n    }\n  }\n\n  if (now - readAt >= 1000) {\n    readAt += 1000;\n    int raw = analogRead(SENSOR);\n    if (online) {\n      Cloud.send(raw, now);\n    }\n  }\n}\n"
+            }
+          ],
+          "why": {
+            "ru": "Без буфера отметки верны, но 12 измерений обрыва потеряны.",
+            "kk": "Буферсіз белгілер дұрыс, бірақ үзілудің 12 өлшемі жоғалды.",
+            "en": "Without a buffer the stamps are right, but the 12 outage measurements are lost."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stamp-err",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Значение измерено в 6 с, отправлено после обрыва в 18,5 с с отметкой времени отправки. Ошибка отметки, с?",
+        "kk": "Мән 6 с-та өлшенді, үзілуден кейін 18,5 с-та жіберу уақытының белгісімен жіберілді. Белгі қатесі, с?",
+        "en": "A value measured at 6 s is sent after the outage at 18.5 s with the sending-time stamp. The stamp error, s?"
+      },
+      "answer": 12.5,
+      "tolerance": 0.1,
+      "unit": {
+        "ru": "с",
+        "kk": "с",
+        "en": "s"
+      },
+      "explanation": {
+        "ru": "18,5 − 6 = 12,5 с. Для температуры, растущей на 0,25 °C/с, это ошибка графика 3 °C.",
+        "kk": "18,5 − 6 = 12,5 с. 0,25 °C/с өсетін температура үшін бұл графиктің 3 °C қатесі.",
+        "en": "18.5 − 6 = 12.5 s. For a temperature rising 0.25 °C/s that is a 3 °C graph error."
+      },
+      "skill": "data"
+    }
+  ]
+}

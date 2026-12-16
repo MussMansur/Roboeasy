@@ -1,0 +1,189 @@
+{
+  "id": "esp-lab-e07-09",
+  "track": "esp-lab-e07",
+  "unit": "esp-lab-e07-apply",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Приоритет задачи",
+    "kk": "Тапсырма басымдығы",
+    "en": "Task priority"
+  },
+  "goal": {
+    "ru": "Дать задаче отсчётов приоритет, при котором экран её не задерживает.",
+    "kk": "Экран кідіртпейтін есеп тапсырмасына басымдық беру.",
+    "en": "Give the sampling task a priority at which the screen does not delay it."
+  },
+  "summary": {
+    "ru": "Кто-то поставил экрану приоритет 2, а задаче отсчётов — 1. Пока экран рисует 35 мс, отсчёты ждут: промежуток почти 50 мс, четверть отсчётов пропала. Приоритет выбирают по срочности: у отсчётов жёсткий срок 10 мс — им наибольший.",
+    "kk": "Біреу экранға 2 басымдық, ал есеп тапсырмасына — 1 қойған. Экран 35 мс сызып жатқанда, есептер күтеді: аралық шамамен 50 мс, есептердің төрттен бірі жоғалды. Басымдықты шұғылдық бойынша таңдайды: есептерде 10 мс қатаң мерзім — оларға ең жоғарысы.",
+    "en": "Someone gave the screen priority 2 and the sampling task 1. While the screen draws for 35 ms, samples wait: the gap is almost 50 ms and a quarter of the samples are gone. Choose priority by urgency: samples have a hard 10 ms deadline — they get the highest."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "prio",
+      "title": {
+        "ru": "Экран важнее?",
+        "kk": "Экран маңыздырақ па?",
+        "en": "The screen matters more?"
+      },
+      "task": {
+        "ru": "Экран (приоритет 2) задерживает отсчёты. Подбери приоритет задачи отсчётов.",
+        "kk": "Экран (2 басымдық) есептерді кідіртеді. Есеп тапсырмасының басымдығын таңда.",
+        "en": "The screen (priority 2) delays samples. Choose the sampling task’s priority."
+      },
+      "scene": {
+        "kind": "rtos",
+        "prioD": 2
+      },
+      "controls": [
+        {
+          "key": "prioS",
+          "kind": "range",
+          "label": {
+            "ru": "Приоритет задачи отсчётов",
+            "kk": "Есеп тапсырмасының басымдығы",
+            "en": "Sampling task priority"
+          },
+          "min": 1,
+          "max": 3,
+          "step": 1,
+          "unit": ""
+        }
+      ],
+      "start": {
+        "prioS": 1
+      },
+      "predict": {
+        "label": {
+          "ru": "Наибольший промежуток, мс",
+          "kk": "Ең үлкен аралық, мс",
+          "en": "Longest gap, ms"
+        },
+        "unit": "ms",
+        "compare": "maxGap"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "maxGap",
+          "max": 11
+        },
+        {
+          "type": "metric",
+          "metric": "samples",
+          "min": 100
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сравни приоритеты на дорожках.",
+          "kk": "Жолдардағы басымдықтарды салыстыр.",
+          "en": "Compare the priorities on the lanes."
+        },
+        {
+          "ru": "Отсчёт должен прерывать экран.",
+          "kk": "Есеп экранды үзуі керек.",
+          "en": "A sample must interrupt the screen."
+        },
+        {
+          "ru": "Приоритет 3.",
+          "kk": "3 басымдық.",
+          "en": "Priority 3."
+        }
+      ],
+      "reference": {
+        "config": {
+          "prioS": 3
+        },
+        "answers": {},
+        "history": [
+          {
+            "prioS": 3
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "prioS": 1
+        },
+        "answers": {},
+        "history": [
+          {
+            "prioS": 1
+          }
+        ],
+        "why": {
+          "ru": "Ниже экрана.",
+          "kk": "Экраннан төмен.",
+          "en": "Below the screen."
+        }
+      },
+      "skill": "microcontrollers"
+    },
+    {
+      "id": "rm",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Какое правило выбора приоритетов здесь работает?",
+        "kk": "Мұнда басымдықтарды таңдаудың қай ережесі жұмыс істейді?",
+        "en": "Which priority rule works here?"
+      },
+      "options": [
+        {
+          "ru": "Чем короче срок задачи, тем выше её приоритет",
+          "kk": "Тапсырма мерзімі неғұрлым қысқа болса, басымдығы соғұрлым жоғары",
+          "en": "The shorter a task’s deadline, the higher its priority"
+        },
+        {
+          "ru": "Чем длиннее работа, тем выше",
+          "kk": "Жұмыс неғұрлым ұзақ болса, соғұрлым жоғары",
+          "en": "The longer the work, the higher"
+        },
+        {
+          "ru": "Экран всегда главный",
+          "kk": "Экран әрқашан басты",
+          "en": "The screen always comes first"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "10 мс отсчётов < 40 мс записи < 100 мс экрана.",
+        "kk": "Есептердің 10 мс < жазудың 40 мс < экранның 100 мс.",
+        "en": "10 ms samples < 40 ms writes < 100 ms screen."
+      },
+      "skill": "microcontrollers"
+    },
+    {
+      "id": "quarter",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "При приоритете 1 вышло 76 отсчётов из 100. Сколько процентов потеряно?",
+        "kk": "1 басымдықта 100-ден 76 есеп шықты. Неше пайыз жоғалды?",
+        "en": "At priority 1 there were 76 samples out of 100. What percentage was lost?"
+      },
+      "answer": 24,
+      "tolerance": 0,
+      "unit": {
+        "ru": "%",
+        "kk": "%",
+        "en": "%"
+      },
+      "explanation": {
+        "ru": "100 − 76 = 24 %.",
+        "kk": "100 − 76 = 24 %.",
+        "en": "100 − 76 = 24 %."
+      },
+      "skill": "data"
+    }
+  ]
+}

@@ -1,0 +1,332 @@
+{
+  "id": "ai-lab-g01-06",
+  "track": "ai-lab-g01",
+  "unit": "ai-lab-g01-experiment",
+  "minutes": 13,
+  "practiceMinutes": 16,
+  "skills": [
+    "data",
+    "machine-learning"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Признаки из скорости",
+    "kk": "Жылдамдықтан белгілер",
+    "en": "Features from speed"
+  },
+  "goal": {
+    "ru": "Сравнить четыре набора признаков окна и найти тот, с которым правило не пропускает пробуксовки на новом полу.",
+    "kk": "Терезенің төрт белгі жиынын салыстырып, ереже жаңа еденде тайғанауды өткізбейтінін табу.",
+    "en": "Compare four window feature sets and find one with which the rule misses no slip on the new floor."
+  },
+  "summary": {
+    "ru": "Доля проскальзывания (обод − корпус) / обод не зависит от того, как быстро едет робот, поэтому переносится на другой пол лучше разности в мм/с.",
+    "kk": "Сырғанау үлесі (жиек − корпус) / жиек роботтың қаншалықты жылдам жүретініне тәуелді емес, сондықтан басқа еденге мм/с-тағы айырмадан жақсы ауысады.",
+    "en": "The slip share (rim − body) / rim does not depend on how fast the robot drives, so it transfers to another floor better than a difference in mm/s."
+  },
+  "steps": [
+    {
+      "id": "feat",
+      "type": "theory",
+      "title": {
+        "ru": "Признак окна",
+        "kk": "Терезе белгісі",
+        "en": "A window feature"
+      },
+      "body": {
+        "ru": "**Окно** — несколько соседних строк. Из него считаем **признаки**:\n- средние скорости обода и корпуса, мм/с;\n- **разность** обод − корпус, мм/с;\n- **доля проскальзывания** s = (обод − корпус) / обод — безразмерная, от 0 до 1.\n\nПример, полированный пол: обод 360, корпус 215 → разность 145 мм/с, s = 145 / 360 ≈ 0,40. Ковёр: 520 и 120 → 400 мм/с, s ≈ 0,77. Обычная езда: s ≈ 0,02.\n\nПорог s > 0,2 разделяет обе пробуксовки, а порог разности 200 мм/с — только ковровую. Признаки пересчитываются из исходных строк при каждом изменении окна.",
+        "kk": "**Терезе** — бірнеше көрші жол. Одан **белгілерді** есептейміз:\n- жиек пен корпустың орташа жылдамдықтары, мм/с;\n- **айырма** жиек − корпус, мм/с;\n- **сырғанау үлесі** s = (жиек − корпус) / жиек — өлшемсіз, 0-ден 1-ге дейін.\n\nМысал, жылтыр еден: жиек 360, корпус 215 → айырма 145 мм/с, s = 145 / 360 ≈ 0,40. Кілем: 520 және 120 → 400 мм/с, s ≈ 0,77. Әдеттегі жүріс: s ≈ 0,02.\n\ns > 0,2 шегі екі тайғанауды да бөледі, ал 200 мм/с айырма шегі — тек кілемдегіні. Терезе өзгерген сайын белгілер бастапқы жолдардан қайта есептеледі.",
+        "en": "A **window** is a few neighbouring rows. From it we compute **features**:\n- the mean rim and body speeds, mm/s;\n- the **difference** rim − body, mm/s;\n- the **slip share** s = (rim − body) / rim — no unit, from 0 to 1.\n\nExample, polished floor: rim 360, body 215 → difference 145 mm/s, s = 145 / 360 ≈ 0.40. Carpet: 520 and 120 → 400 mm/s, s ≈ 0.77. Normal driving: s ≈ 0.02.\n\nThe threshold s > 0.2 separates both slips, the 200 mm/s difference threshold only the carpet one. Features are recomputed from the raw rows every time the window changes."
+      }
+    },
+    {
+      "id": "share",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Обод 300 мм/с, корпус 180 мм/с. Какая доля проскальзывания?",
+        "kk": "Жиек 300 мм/с, корпус 180 мм/с. Сырғанау үлесі қандай?",
+        "en": "Rim 300 mm/s, body 180 mm/s. What is the slip share?"
+      },
+      "answer": 0.4,
+      "tolerance": 0.01,
+      "explanation": {
+        "ru": "(300 − 180) / 300 = 0,4.",
+        "kk": "(300 − 180) / 300 = 0,4.",
+        "en": "(300 − 180) / 300 = 0.4."
+      },
+      "skill": "data"
+    },
+    {
+      "type": "lab",
+      "id": "feature",
+      "title": {
+        "ru": "Признак, который переносится",
+        "kk": "Ауысатын белгі",
+        "en": "A feature that transfers"
+      },
+      "task": {
+        "ru": "Правило обучено на ковре и плитке (A, B). Порог 0,2 для доли или 200 мм/с для разности. Выбери признак, при котором на поездке D нет пропусков.",
+        "kk": "Ереже кілем мен плиткада (A, B) үйретілген. Үлес үшін шек 0,2 немесе айырма үшін 200 мм/с. D жүрісінде өткізу болмайтын белгіні таңда.",
+        "en": "The rule was tuned on carpet and tiles (A, B). The threshold is 0.2 for the share or 200 mm/s for the difference. Choose the feature with no misses on ride D."
+      },
+      "scene": {
+        "kind": "slip",
+        "rides": [
+          "A",
+          "B"
+        ],
+        "test": "D",
+        "method": "rule",
+        "thr": 200,
+        "share": 0.2
+      },
+      "controls": [
+        {
+          "key": "feat",
+          "kind": "select",
+          "label": {
+            "ru": "Признаки окна",
+            "kk": "Терезе белгілері",
+            "en": "Window features"
+          },
+          "options": [
+            {
+              "value": "raw",
+              "label": {
+                "ru": "две средние скорости",
+                "kk": "екі орташа жылдамдық",
+                "en": "two mean speeds"
+              }
+            },
+            {
+              "value": "diff",
+              "label": {
+                "ru": "разность обод − корпус",
+                "kk": "жиек − корпус айырмасы",
+                "en": "difference rim − body"
+              }
+            },
+            {
+              "value": "ratio",
+              "label": {
+                "ru": "доля проскальзывания",
+                "kk": "сырғанау үлесі",
+                "en": "slip share"
+              }
+            },
+            {
+              "value": "wheel",
+              "label": {
+                "ru": "только обод",
+                "kk": "тек жиек",
+                "en": "rim only"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "feat": "diff"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "missed",
+          "max": 0
+        },
+        {
+          "type": "metric",
+          "metric": "falseAlarms",
+          "max": 1
+        },
+        {
+          "type": "runs",
+          "key": "feat",
+          "min": 2
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сравни пропуски для «разности» и «доли».",
+          "kk": "«Айырма» мен «үлес» үшін өткізулерді салыстыр.",
+          "en": "Compare misses for “difference” and “share”."
+        },
+        {
+          "ru": "С долей порог сам становится 0,2 — она безразмерная.",
+          "kk": "Үлеспен шек өзі 0,2 болады — ол өлшемсіз.",
+          "en": "With the share the threshold becomes 0.2 — it has no unit."
+        },
+        {
+          "ru": "Выбери «доля проскальзывания».",
+          "kk": "«Сырғанау үлесін» таңда.",
+          "en": "Choose “slip share”."
+        }
+      ],
+      "reference": {
+        "config": {
+          "feat": "ratio"
+        },
+        "answers": {},
+        "history": [
+          {
+            "feat": "diff"
+          },
+          {
+            "feat": "ratio"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "feat": "diff"
+        },
+        "answers": {},
+        "history": [
+          {
+            "feat": "diff"
+          },
+          {
+            "feat": "wheel"
+          }
+        ],
+        "why": {
+          "ru": "Разность в мм/с на гладком полу меньше порога ковра.",
+          "kk": "Тегіс едендегі мм/с айырмасы кілем шегінен аз.",
+          "en": "The mm/s difference on a smooth floor is below the carpet threshold."
+        }
+      },
+      "skill": "machine-learning"
+    },
+    {
+      "type": "lab",
+      "id": "window",
+      "mode": "transfer",
+      "title": {
+        "ru": "Длина окна",
+        "kk": "Терезе ұзындығы",
+        "en": "Window length"
+      },
+      "task": {
+        "ru": "Пробуксовка на полу D длится 0,5 с. Признак — разность, порог 100 мм/с. Измени длину окна и найди самое длинное окно, при котором пропусков ещё нет.",
+        "kk": "D еденіндегі тайғанау 0,5 с созылады. Белгі — айырма, шек 100 мм/с. Терезе ұзындығын өзгертіп, өткізу әлі болмайтын ең ұзын терезені тап.",
+        "en": "The slip on floor D lasts 0.5 s. The feature is the difference, threshold 100 mm/s. Change the window length and find the longest window that still has no misses."
+      },
+      "scene": {
+        "kind": "slip",
+        "rides": [
+          "A",
+          "B"
+        ],
+        "test": "D",
+        "feat": "diff",
+        "method": "rule",
+        "thr": 100
+      },
+      "controls": [
+        {
+          "key": "win",
+          "kind": "range",
+          "label": {
+            "ru": "Окно, отсчётов",
+            "kk": "Терезе, өлшем",
+            "en": "Window, samples"
+          },
+          "min": 1,
+          "max": 8,
+          "step": 1,
+          "unit": ""
+        }
+      ],
+      "start": {
+        "win": 1
+      },
+      "answers": [
+        {
+          "key": "w",
+          "kind": "number",
+          "label": {
+            "ru": "Самое длинное окно без пропусков",
+            "kk": "Өткізусіз ең ұзын терезе",
+            "en": "Longest window without misses"
+          },
+          "unit": ""
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "w",
+          "truth": "maxCleanWin"
+        },
+        {
+          "type": "runs",
+          "key": "win",
+          "min": 3
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Длинное окно усредняет пробуксовку с обычной ездой.",
+          "kk": "Ұзын терезе тайғанауды әдеттегі жүріспен орталайды.",
+          "en": "A long window averages the slip with normal driving."
+        },
+        {
+          "ru": "Пробуйте 2, 4, 6, 8 и смотрите «пропущено».",
+          "kk": "2, 4, 6, 8 байқап, «өткізілді» дегенге қара.",
+          "en": "Try 2, 4, 6, 8 and watch “missed”."
+        },
+        {
+          "ru": "Окно длиннее пробуксовки (5 отсчётов) рискованно.",
+          "kk": "Тайғанаудан (5 өлшем) ұзын терезе қауіпті.",
+          "en": "A window longer than the slip (5 samples) is risky."
+        }
+      ],
+      "reference": {
+        "config": {
+          "win": 4
+        },
+        "answers": {
+          "0:w": 7
+        },
+        "history": [
+          {
+            "win": 1
+          },
+          {
+            "win": 4
+          },
+          {
+            "win": 8
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "win": 8
+        },
+        "answers": {
+          "0:w": 8
+        },
+        "history": [
+          {
+            "win": 1
+          },
+          {
+            "win": 8
+          },
+          {
+            "win": 6
+          }
+        ],
+        "why": {
+          "ru": "Взято самое длинное окно, не проверив пропуски.",
+          "kk": "Өткізулерді тексермей ең ұзын терезе алынды.",
+          "en": "The longest window was taken without checking misses."
+        }
+      },
+      "skill": "machine-learning"
+    }
+  ]
+}

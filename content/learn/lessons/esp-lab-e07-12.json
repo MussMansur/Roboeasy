@@ -1,0 +1,482 @@
+{
+  "id": "esp-lab-e07-12",
+  "track": "esp-lab-e07",
+  "unit": "esp-lab-e07-apply",
+  "minutes": 15,
+  "practiceMinutes": 35,
+  "skills": [
+    "microcontrollers",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Проект «Регистратор реального времени»",
+    "kk": "«Нақты уақыт тіркегіші» жобасы",
+    "en": "Project “A real-time logger”"
+  },
+  "goal": {
+    "ru": "Собрать регистратор, который при медленном экране не пропускает ни одного отсчёта и честно считает записи.",
+    "kk": "Баяу экранда бір есепті де өткізбейтін және жазбаларды адал санайтын тіркегіш жинау.",
+    "en": "Build a logger that misses no sample with a slow screen and counts its records honestly."
+  },
+  "summary": {
+    "ru": "Проект собирает модуль: задачи вместо loop(), ожидание по сетке, приоритет по сроку, очередь с запасом, мьютекс на шине, потеря вместо ожидания при полной очереди. Защита — числами: отсчёты, наибольший промежуток, обработано, потеряно и осталось.",
+    "kk": "Жоба модульді жинайды: loop() орнына тапсырмалар, тор бойынша күту, мерзім бойынша басымдық, қоры бар кезек, шинада мьютекс, толы кезекте күту орнына жоғалту. Қорғау — сандармен: есептер, ең үлкен аралық, өңделді, жоғалды және қалды.",
+    "en": "The project brings the module together: tasks instead of loop(), waiting on a grid, priority by deadline, a queue with a margin, a mutex on the bus, loss instead of waiting on a full queue. The defence is numbers: samples, the longest gap, processed, lost and left."
+  },
+  "steps": [
+    {
+      "id": "brief",
+      "type": "theory",
+      "title": {
+        "ru": "Задача",
+        "kk": "Тапсырма",
+        "en": "The task"
+      },
+      "body": {
+        "ru": "Регистратор на ESP32: задача отсчётов читает датчик каждые 10 мс и кладёт отсчёт в очередь; потребитель раз в 40 мс забирает отсчёты и пишет на SD-карту (1 мс на запись); экран раз в 100 мс перерисовывается 35 мс. SD и экран делят одну шину SPI. Учебный планировщик: одно ядро, такт 1 мс, работает готовая задача с наибольшим приоритетом, равные — по очереди, переключение бесплатно. Счёт ведётся на полуоткрытом отрезке [0; 1000) мс.\n\n**Контрольный опыт:** за 1 с с интервалом 10 мс на полуоткрытом отрезке [0; 1000) ожидается 100 отсчётов. Потребитель работает раз в 40 мс. Учти остаток очереди, обработанные и отброшенные записи: отсчёты = обработано + потеряно + осталось. Второй вариант — экран рисуется 60 мс.",
+        "kk": "ESP32-дегі тіркегіш: есеп тапсырмасы датчикті 10 мс сайын оқып, есепті кезекке салады; тұтынушы 40 мс сайын есептерді алып, SD картаға жазады (жазуға 1 мс); экран 100 мс сайын 35 мс қайта сызылады. SD мен экран бір SPI шинасын бөліседі. Оқу жоспарлағышы: бір ядро, такт 1 мс, ең жоғары басымдықты дайын тапсырма жұмыс істейді, теңдері — кезекпен, ауысу тегін. Есеп [0; 1000) мс жартылай ашық кесіндісінде жүргізіледі.\n\n**Бақылау тәжірибесі:** 1 с ішінде 10 мс аралықпен [0; 1000) жартылай ашық кесіндісінде 100 есеп күтіледі. Тұтынушы 40 мс сайын жұмыс істейді. Кезек қалдығын, өңделген және тасталған жазбаларды ескер: есептер = өңделді + жоғалды + қалды. Екінші нұсқа — экран 60 мс сызылады.",
+        "en": "A logger on an ESP32: the sampling task reads the sensor every 10 ms and puts the sample into a queue; the consumer takes samples every 40 ms and writes them to an SD card (1 ms per write); the screen redraws every 100 ms for 35 ms. SD and screen share one SPI bus. The teaching scheduler: one core, a 1 ms tick, the ready task with the highest priority runs, equals take turns, switching is free. Counting is on the half-open interval [0; 1000) ms.\n\n**Control experiment:** in 1 s with a 10 ms interval on the half-open interval [0; 1000) 100 samples are expected. The consumer runs every 40 ms. Account for the queue remainder, processed and dropped records: samples = processed + lost + left. The second variant: the screen draws for 60 ms."
+      }
+    },
+    {
+      "id": "hundred",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Сколько отсчётов с шагом 10 мс попадает в [0; 1000) мс?",
+        "kk": "10 мс қадаммен [0; 1000) мс-қа неше есеп түседі?",
+        "en": "How many 10 ms samples fall into [0; 1000) ms?"
+      },
+      "answer": 100,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "0, 10, …, 990 — 100 отсчётов; 1000 уже не входит.",
+        "kk": "0, 10, …, 990 — 100 есеп; 1000 енді кірмейді.",
+        "en": "0, 10, …, 990 — 100 samples; 1000 is already out."
+      },
+      "skill": "data"
+    },
+    {
+      "type": "lab",
+      "id": "project",
+      "mode": "project",
+      "title": {
+        "ru": "Регистратор",
+        "kk": "Тіркегіш",
+        "en": "The logger"
+      },
+      "task": {
+        "ru": "Стартовый регистратор сделан в одном loop(). Собери его на задачах, пройди оба варианта экрана и защити решение числами.",
+        "kk": "Бастапқы тіркегіш бір loop()-та жасалған. Оны тапсырмаларға жина, экранның екі нұсқасынан өт және шешімді сандармен қорға.",
+        "en": "The starting logger is one loop(). Build it on tasks, go through both screen variants and defend the solution with numbers."
+      },
+      "scene": {
+        "kind": "rtos"
+      },
+      "variants": [
+        {
+          "screenWork": 35
+        },
+        {
+          "screenWork": 60
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Экран 35 мс",
+          "kk": "Экран 35 мс",
+          "en": "Screen 35 ms"
+        },
+        {
+          "ru": "Экран 60 мс",
+          "kk": "Экран 60 мс",
+          "en": "Screen 60 ms"
+        }
+      ],
+      "controls": [
+        {
+          "key": "arch",
+          "kind": "select",
+          "label": {
+            "ru": "Устройство программы",
+            "kk": "Бағдарлама құрылымы",
+            "en": "Program structure"
+          },
+          "options": [
+            {
+              "value": "loop",
+              "label": {
+                "ru": "всё в loop()",
+                "kk": "бәрі loop()-та",
+                "en": "everything in loop()"
+              }
+            },
+            {
+              "value": "tasks",
+              "label": {
+                "ru": "три задачи и очередь",
+                "kk": "үш тапсырма және кезек",
+                "en": "three tasks and a queue"
+              }
+            }
+          ],
+          "unit": ""
+        },
+        {
+          "key": "wait",
+          "kind": "select",
+          "label": {
+            "ru": "Как задача ждёт следующего отсчёта",
+            "kk": "Тапсырма келесі есепті қалай күтеді",
+            "en": "How the task waits for the next sample"
+          },
+          "options": [
+            {
+              "value": "spin",
+              "label": {
+                "ru": "крутится в цикле, проверяя millis()",
+                "kk": "millis()-ті тексеріп, циклде айналады",
+                "en": "spins in a loop checking millis()"
+              }
+            },
+            {
+              "value": "delay",
+              "label": {
+                "ru": "vTaskDelay(10) после работы",
+                "kk": "жұмыстан кейін vTaskDelay(10)",
+                "en": "vTaskDelay(10) after the work"
+              }
+            },
+            {
+              "value": "until",
+              "label": {
+                "ru": "vTaskDelayUntil(&last, 10)",
+                "kk": "vTaskDelayUntil(&last, 10)",
+                "en": "vTaskDelayUntil(&last, 10)"
+              }
+            }
+          ],
+          "unit": ""
+        },
+        {
+          "key": "prioS",
+          "kind": "range",
+          "label": {
+            "ru": "Приоритет задачи отсчётов",
+            "kk": "Есеп тапсырмасының басымдығы",
+            "en": "Sampling task priority"
+          },
+          "min": 1,
+          "max": 3,
+          "step": 1,
+          "unit": ""
+        },
+        {
+          "key": "queueLen",
+          "kind": "range",
+          "label": {
+            "ru": "Длина очереди",
+            "kk": "Кезек ұзындығы",
+            "en": "Queue length"
+          },
+          "min": 1,
+          "max": 24,
+          "step": 1,
+          "unit": ""
+        },
+        {
+          "key": "onFull",
+          "kind": "select",
+          "label": {
+            "ru": "Очередь полна",
+            "kk": "Кезек толы",
+            "en": "Queue full"
+          },
+          "options": [
+            {
+              "value": "wait",
+              "label": {
+                "ru": "ждать места (portMAX_DELAY)",
+                "kk": "орын күту (portMAX_DELAY)",
+                "en": "wait for space (portMAX_DELAY)"
+              }
+            },
+            {
+              "value": "drop",
+              "label": {
+                "ru": "не ждать, считать потерю (таймаут 0)",
+                "kk": "күтпеу, жоғалтуды санау (таймаут 0)",
+                "en": "do not wait, count the loss (timeout 0)"
+              }
+            }
+          ],
+          "unit": ""
+        },
+        {
+          "key": "bus",
+          "kind": "select",
+          "label": {
+            "ru": "Шина SPI (SD и экран)",
+            "kk": "SPI шинасы (SD және экран)",
+            "en": "SPI bus (SD and screen)"
+          },
+          "options": [
+            {
+              "value": "none",
+              "label": {
+                "ru": "каждый пишет, когда хочет",
+                "kk": "әркім қалаған кезде жазады",
+                "en": "each writes when it likes"
+              }
+            },
+            {
+              "value": "mutex",
+              "label": {
+                "ru": "через мьютекс",
+                "kk": "мьютекс арқылы",
+                "en": "through a mutex"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "arch": "loop",
+        "wait": "delay",
+        "prioS": 1,
+        "queueLen": 4,
+        "onFull": "wait",
+        "bus": "none"
+      },
+      "answers": [
+        {
+          "key": "processed",
+          "kind": "number",
+          "label": {
+            "ru": "Обработано за 1 с (вариант 1)",
+            "kk": "1 с-та өңделді (1-нұсқа)",
+            "en": "Processed in 1 s (variant 1)"
+          },
+          "unit": ""
+        },
+        {
+          "key": "left",
+          "kind": "number",
+          "label": {
+            "ru": "Осталось в очереди (вариант 1)",
+            "kk": "Кезекте қалды (1-нұсқа)",
+            "en": "Left in the queue (variant 1)"
+          },
+          "unit": ""
+        }
+      ],
+      "predict": {
+        "label": {
+          "ru": "Сколько отсчётов за секунду?",
+          "kk": "Секундына неше есеп?",
+          "en": "How many samples in a second?"
+        },
+        "unit": "",
+        "compare": "samples"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "samples",
+          "min": 100
+        },
+        {
+          "type": "metric",
+          "metric": "maxGap",
+          "max": 11
+        },
+        {
+          "type": "metric",
+          "metric": "dropped",
+          "eq": 0
+        },
+        {
+          "type": "metric",
+          "metric": "corrupt",
+          "eq": 0
+        },
+        {
+          "type": "metric",
+          "metric": "screenUpdates",
+          "min": 9
+        },
+        {
+          "type": "metric",
+          "metric": "accountOk",
+          "eq": true
+        },
+        {
+          "type": "answer",
+          "key": "processed",
+          "truth": "processed",
+          "variant": 0
+        },
+        {
+          "type": "answer",
+          "key": "left",
+          "truth": "remain",
+          "variant": 0
+        },
+        {
+          "type": "explain",
+          "minWords": 25
+        }
+      ],
+      "explain": {
+        "prompt": {
+          "ru": "Защита: сколько отсчётов и какой наибольший промежуток, как сходится счёт «обработано + потеряно + осталось», почему такие приоритеты и длина очереди?",
+          "kk": "Қорғау: неше есеп және ең үлкен аралық қандай, «өңделді + жоғалды + қалды» есебі қалай сәйкеседі, неге осындай басымдықтар мен кезек ұзындығы?",
+          "en": "Defence: how many samples and what longest gap, how does “processed + lost + left” add up, why these priorities and queue length?"
+        },
+        "rubric": [
+          {
+            "ru": "Названы 100 отсчётов и промежуток",
+            "kk": "100 есеп және аралық аталды",
+            "en": "100 samples and the gap are named"
+          },
+          {
+            "ru": "Сведён счёт записей",
+            "kk": "Жазбалар есебі келтірілді",
+            "en": "The record count adds up"
+          },
+          {
+            "ru": "Объяснены приоритеты",
+            "kk": "Басымдықтар түсіндірілді",
+            "en": "Priorities are explained"
+          },
+          {
+            "ru": "Объяснена длина очереди",
+            "kk": "Кезек ұзындығы түсіндірілді",
+            "en": "The queue length is explained"
+          }
+        ]
+      },
+      "hints": [
+        {
+          "ru": "Задачи, vTaskDelayUntil, приоритет 3 у отсчётов.",
+          "kk": "Тапсырмалар, vTaskDelayUntil, есептерге 3 басымдық.",
+          "en": "Tasks, vTaskDelayUntil, priority 3 for samples."
+        },
+        {
+          "ru": "При экране 60 мс потребитель дольше ждёт шину — очереди нужен запас.",
+          "kk": "Экран 60 мс болғанда тұтынушы шинаны ұзағырақ күтеді — кезекке қор керек.",
+          "en": "With a 60 ms screen the consumer waits longer for the bus — the queue needs a margin."
+        },
+        {
+          "ru": "Мьютекс на шине и потеря вместо ожидания.",
+          "kk": "Шинада мьютекс және күту орнына жоғалту.",
+          "en": "A mutex on the bus and loss instead of waiting."
+        }
+      ],
+      "reference": {
+        "config": {
+          "arch": "tasks",
+          "wait": "until",
+          "prioS": 3,
+          "queueLen": 12,
+          "onFull": "drop",
+          "bus": "mutex",
+          "batch": "0",
+          "recv": "block"
+        },
+        "answers": {
+          "0:processed": 97,
+          "1:processed": 97,
+          "0:left": 3,
+          "1:left": 3
+        },
+        "history": [
+          {
+            "arch": "tasks",
+            "wait": "until",
+            "prioS": 3,
+            "queueLen": 12,
+            "onFull": "drop",
+            "bus": "mutex",
+            "batch": "0",
+            "recv": "block"
+          }
+        ],
+        "explain": "За секунду 100 отсчётов, наибольший промежуток 10 мс в обоих вариантах. Обработано 97, потеряно 0, осталось в очереди 3, вместе 100. У отсчётов приоритет 3, потому что их срок 10 мс самый короткий. Очередь на 12 мест, потому что при экране 60 мс запись ждёт шину до 80 мс."
+      },
+      "wrong": {
+        "config": {
+          "arch": "loop",
+          "wait": "delay",
+          "prioS": 1,
+          "queueLen": 4,
+          "onFull": "wait",
+          "bus": "none"
+        },
+        "answers": {
+          "0:processed": 54,
+          "1:processed": 54,
+          "0:left": 1,
+          "1:left": 1
+        },
+        "history": [
+          {
+            "arch": "loop",
+            "wait": "delay",
+            "prioS": 1,
+            "queueLen": 4,
+            "onFull": "wait",
+            "bus": "none"
+          }
+        ],
+        "explain": "Регистратор работает в одном цикле, частота в среднем нормальная, экран обновляется, данные пишутся на карту, значит всё хорошо и переделывать не нужно.",
+        "why": {
+          "ru": "Всё в loop().",
+          "kk": "Бәрі loop()-та.",
+          "en": "Everything in loop()."
+        }
+      },
+      "skill": "microcontrollers",
+      "wrongs": [
+        {
+          "config": {
+            "arch": "tasks",
+            "wait": "until",
+            "prioS": 3,
+            "queueLen": 8,
+            "onFull": "drop",
+            "bus": "mutex",
+            "batch": "0",
+            "recv": "block"
+          },
+          "answers": {
+            "0:processed": 97,
+            "1:processed": 97,
+            "0:left": 3,
+            "1:left": 3
+          },
+          "history": [
+            {
+              "arch": "tasks",
+              "wait": "until",
+              "prioS": 3,
+              "queueLen": 8,
+              "onFull": "drop",
+              "bus": "mutex",
+              "batch": "0",
+              "recv": "block"
+            }
+          ],
+          "explain": "За секунду 100 отсчётов, промежуток 10 мс, обработано 97 и осталось 3, приоритет отсчётов 3, очередь на 8 мест, как в уроке про очередь измерений.",
+          "why": {
+            "ru": "Очереди не хватает при экране 60 мс.",
+            "kk": "Экран 60 мс болғанда кезек жетпейді.",
+            "en": "The queue is too short with a 60 ms screen."
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,237 @@
+{
+  "id": "ai-lab-g03-10",
+  "track": "ai-lab-g03",
+  "unit": "ai-lab-g03-apply",
+  "minutes": 12,
+  "practiceMinutes": 17,
+  "skills": [
+    "data",
+    "machine-learning"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Переобучение",
+    "kk": "Қайта оқыту",
+    "en": "Overfitting"
+  },
+  "goal": {
+    "ru": "Сравнить многочлены степени 1–6 на шумных замерах и выбрать степень с наименьшей ошибкой на проверке, а не на обучении.",
+    "kk": "Шулы өлшемдерде 1–6 дәрежелі көпмүшелерді салыстыру және оқытудағы емес, тексерудегі қатесі ең аз дәрежені таңдау.",
+    "en": "Compare polynomials of degree 1–6 on noisy measurements and choose the degree with the smallest check error, not training error."
+  },
+  "summary": {
+    "ru": "С ростом степени ошибка на обучении падает почти до нуля, а на проверке сначала падает, потом растёт: кривая начинает «запоминать» шум. Лучшая степень — 2.",
+    "kk": "Дәреже өскен сайын оқытудағы қате нөлге дейін түседі, ал тексерудегі қате алдымен түсіп, сосын өседі: қисық шуды «есте сақтай» бастайды. Ең жақсы дәреже — 2.",
+    "en": "As the degree grows the training error drops almost to zero, while the check error first falls, then rises: the curve starts “memorising” noise. The best degree is 2."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "overfit",
+      "mode": "experiment",
+      "title": {
+        "ru": "Слишком гибкая кривая",
+        "kk": "Тым иілгіш қисық",
+        "en": "A too flexible curve"
+      },
+      "task": {
+        "ru": "Замеры с погрешностью до 15 см. Попробуй хотя бы 4 разные степени и оставь ту, при которой ошибка на проверке ≤ 0,09 м. Запиши ошибку на обучении при степени 5.",
+        "kk": "Өлшемдер 15 см-ге дейінгі қателікпен. Кемінде 4 түрлі дәрежені байқап көр және тексерудегі қате ≤ 0,09 м болатынын қалдыр. 5 дәрежедегі оқыту қатесін жаз.",
+        "en": "Measurements with up to 15 cm error. Try at least 4 different degrees and keep the one with check error ≤ 0.09 m. Write down the training error at degree 5."
+      },
+      "scene": {
+        "kind": "brake",
+        "set": "deg",
+        "model": "poly"
+      },
+      "controls": [
+        {
+          "key": "deg",
+          "kind": "range",
+          "label": {
+            "ru": "Степень многочлена",
+            "kk": "Көпмүше дәрежесі",
+            "en": "Polynomial degree"
+          },
+          "min": 1,
+          "max": 6,
+          "step": 1,
+          "unit": ""
+        }
+      ],
+      "start": {
+        "deg": 5
+      },
+      "answers": [
+        {
+          "key": "train5",
+          "kind": "number",
+          "label": {
+            "ru": "Ошибка на обучении при степени 5",
+            "kk": "5 дәрежедегі оқыту қатесі",
+            "en": "Training error at degree 5"
+          },
+          "unit": "m"
+        }
+      ],
+      "predict": {
+        "label": {
+          "ru": "Какая ошибка на обучении при степени 5, м?",
+          "kk": "5 дәрежеде оқыту қатесі қандай, м?",
+          "en": "What is the training error at degree 5, m?"
+        },
+        "unit": "m",
+        "compare": "trainMae"
+      },
+      "checks": [
+        {
+          "type": "runs",
+          "key": "deg",
+          "min": 4
+        },
+        {
+          "type": "metric",
+          "metric": "testMae",
+          "max": 0.09,
+          "fail": {
+            "ru": "На проверке модель ошибается сильнее нужного.",
+            "kk": "Тексеруде модель қажеттіден көп қателеседі.",
+            "en": "The model errs more than needed on the check."
+          }
+        },
+        {
+          "type": "answer",
+          "key": "train5",
+          "truth": "train5",
+          "tol": 0.002,
+          "fail": {
+            "ru": "Нужна ошибка на обучении именно при степени 5.",
+            "kk": "Оқыту қатесі дәл 5 дәрежеде керек.",
+            "en": "The training error at degree 5 is needed."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Степень 5 проходит через все 6 точек: ошибка обучения почти 0. А на проверке?",
+          "kk": "5 дәреже барлық 6 нүкте арқылы өтеді: оқыту қатесі шамамен 0. Ал тексеруде ше?",
+          "en": "Degree 5 passes through all 6 points: training error is almost 0. And on the check?"
+        },
+        {
+          "ru": "Сделай таблицу: степень → обучение → проверка. Лучшая — где проверка меньше всего.",
+          "kk": "Кесте жаса: дәреже → оқыту → тексеру. Ең жақсысы — тексеру ең аз болатын жер.",
+          "en": "Make a table: degree → training → check. The best is where the check is lowest."
+        },
+        {
+          "ru": "Степень 2. Ошибку обучения при степени 5 (≈ 0,005 м) запиши заранее.",
+          "kk": "2 дәреже. 5 дәрежедегі оқыту қатесін (≈ 0,005 м) алдын ала жаз.",
+          "en": "Degree 2. Write down the training error at degree 5 (≈ 0.005 m) beforehand."
+        }
+      ],
+      "reference": {
+        "config": {
+          "deg": 2
+        },
+        "answers": {
+          "0:train5": 0.005
+        },
+        "history": [
+          {
+            "deg": 5
+          },
+          {
+            "deg": 1
+          },
+          {
+            "deg": 3
+          },
+          {
+            "deg": 2
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "deg": 5
+        },
+        "answers": {
+          "0:train5": 0.005
+        },
+        "history": [
+          {
+            "deg": 5
+          },
+          {
+            "deg": 1
+          },
+          {
+            "deg": 3
+          },
+          {
+            "deg": 4
+          }
+        ],
+        "why": {
+          "ru": "Степень 5 запомнила шум: на обучении 0,005 м, на проверке 0,14 м.",
+          "kk": "5 дәреже шуды есте сақтады: оқытуда 0,005 м, тексеруде 0,14 м.",
+          "en": "Degree 5 memorised noise: 0.005 m on training, 0.14 m on the check."
+        }
+      },
+      "skill": "machine-learning"
+    },
+    {
+      "id": "points-q",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Сколько точек нужно, чтобы многочлен степени 5 прошёл через все точно?",
+        "kk": "5 дәрежелі көпмүше барлығы арқылы дәл өтуі үшін неше нүкте керек?",
+        "en": "How many points does a degree-5 polynomial pass through exactly?"
+      },
+      "answer": 6,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "У многочлена степени n ровно n + 1 коэффициент — он может пройти через n + 1 точку. Ноль ошибки на обучении — признак запоминания, а не понимания.",
+        "kk": "n дәрежелі көпмүшенің дәл n + 1 коэффициенті бар — ол n + 1 нүкте арқылы өте алады. Оқытудағы нөл қате — түсінудің емес, есте сақтаудың белгісі.",
+        "en": "A degree-n polynomial has exactly n + 1 coefficients — it can pass through n + 1 points. Zero training error is a sign of memorising, not understanding."
+      },
+      "skill": "machine-learning"
+    },
+    {
+      "id": "overfit-sign",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Какой признак переобучения?",
+        "kk": "Қайта оқытудың белгісі қандай?",
+        "en": "Which is a sign of overfitting?"
+      },
+      "options": [
+        {
+          "ru": "Ошибка на обучении маленькая, а на проверке большая",
+          "kk": "Оқытудағы қате кіші, ал тексерудегі үлкен",
+          "en": "Training error is small, check error is large"
+        },
+        {
+          "ru": "Обе ошибки большие",
+          "kk": "Екі қате де үлкен",
+          "en": "Both errors are large"
+        },
+        {
+          "ru": "Обе ошибки маленькие",
+          "kk": "Екі қате де кіші",
+          "en": "Both errors are small"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Обе большие — недообучение (модель слишком простая). Разрыв между обучением и проверкой — переобучение.",
+        "kk": "Екеуі де үлкен — жеткіліксіз оқыту (модель тым қарапайым). Оқыту мен тексеру арасындағы алшақтық — қайта оқыту.",
+        "en": "Both large means underfitting (too simple a model). A gap between training and check means overfitting."
+      },
+      "skill": "machine-learning"
+    }
+  ]
+}

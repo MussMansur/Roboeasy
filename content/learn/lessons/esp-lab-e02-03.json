@@ -1,0 +1,234 @@
+{
+  "id": "esp-lab-e02-03",
+  "track": "esp-lab-e02",
+  "unit": "esp-lab-e02-explore",
+  "minutes": 11,
+  "practiceMinutes": 14,
+  "skills": [
+    "networks",
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Состояния подключения",
+    "kk": "Қосылу күйлері",
+    "en": "Connection states"
+  },
+  "goal": {
+    "ru": "Показывать состояние связи светодиодом GPIO2 так, чтобы он отставал от настоящего состояния не больше чем на 0,6 с при обрыве и восстановлении.",
+    "kk": "Байланыс күйін GPIO2 жарықдиодымен үзілу мен қалпына келу кезінде нағыз күйден 0,6 с-тан артық қалмайтындай көрсету.",
+    "en": "Show the link state with the GPIO2 LED so it lags the true state by no more than 0.6 s at loss and recovery."
+  },
+  "summary": {
+    "ru": "Индикатор должен повторять статус на каждом проходе loop(), а не только в момент подключения или попытки.",
+    "kk": "Индикатор күйді тек қосылу немесе әрекет сәтінде емес, loop()-тың әр өтуінде қайталауы керек.",
+    "en": "The indicator must mirror the status on every loop() pass, not only at the moment of joining or an attempt."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "link-led",
+      "mode": "transfer",
+      "title": {
+        "ru": "Светодиод не врёт",
+        "kk": "Жарықдиод алдамайды",
+        "en": "The LED does not lie"
+      },
+      "task": {
+        "ru": "Точка доступа пропадает на время. Светодиод GPIO2 должен гаснуть при потере связи и загораться при восстановлении — с отставанием не больше 0,6 с — в обоих сценариях.",
+        "kk": "Қатынау нүктесі уақытша жоғалады. GPIO2 жарықдиоды байланыс жоғалғанда сөніп, қалпына келгенде жануы керек — 0,6 с-тан аспайтын кешігумен — екі сценарийде де.",
+        "en": "The access point disappears for a while. The GPIO2 LED must go off when the link is lost and light up when it is back — lagging no more than 0.6 s — in both scenarios."
+      },
+      "scene": {
+        "kind": "wifi",
+        "duration": 14
+      },
+      "variants": [
+        {
+          "outages": [
+            [
+              4,
+              9
+            ]
+          ]
+        },
+        {
+          "outages": [
+            [
+              2,
+              4
+            ],
+            [
+              8,
+              11
+            ]
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Обрыв 4–9 с",
+          "kk": "4–9 с үзілу",
+          "en": "Outage 4–9 s"
+        },
+        {
+          "ru": "Два обрыва",
+          "kk": "Екі үзілу",
+          "en": "Two outages"
+        }
+      ],
+      "program": {
+        "lang": "esp32",
+        "start": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nconst int LINK_LED = 2;\nconst unsigned long RETRY = 2000;\nunsigned long readAt = 0;\nunsigned long tryAt = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LINK_LED, OUTPUT);\n  WiFi.begin(SSID, PASS);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  bool online = WiFi.status() == WL_CONNECTED;\n  if (online) {\n    digitalWrite(LINK_LED, HIGH);\n  }\n\n  if (!online && now - tryAt >= RETRY) {\n    WiFi.begin(SSID, PASS);\n    tryAt = now;\n  }\n\n  if (now - readAt >= 1000) {\n    readAt += 1000;\n    Serial.println(analogRead(SENSOR));\n  }\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько секунд светодиод показывает неправду в стартовом скетче (сценарий 1)?",
+          "kk": "Бастапқы скетчте жарықдиод неше секунд жалған көрсетеді (1-сценарий)?",
+          "en": "For how many seconds does the LED show a falsehood in the starting sketch (scenario 1)?"
+        },
+        "unit": "s",
+        "compare": "ledLagS"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "ledLagS",
+          "max": 0.6,
+          "fail": {
+            "ru": "Светодиод долго показывает неверное состояние.",
+            "kk": "Жарықдиод ұзақ уақыт қате күйді көрсетеді.",
+            "en": "The LED shows the wrong state for a long time."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "connected",
+          "eq": true
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Где в скетче светодиод гаснет? Найди digitalWrite(LINK_LED, LOW) — его нет.",
+          "kk": "Скетчте жарықдиод қай жерде сөнеді? digitalWrite(LINK_LED, LOW) тап — ол жоқ.",
+          "en": "Where does the sketch switch the LED off? Look for digitalWrite(LINK_LED, LOW) — it is not there."
+        },
+        {
+          "ru": "Записывай в светодиод сам результат проверки на каждом проходе.",
+          "kk": "Әр өтуде жарықдиодқа тексеру нәтижесінің өзін жаз.",
+          "en": "Write the check result itself to the LED on every pass."
+        },
+        {
+          "ru": "digitalWrite(LINK_LED, online); сразу после bool online = …",
+          "kk": "bool online = … жолынан кейін бірден digitalWrite(LINK_LED, online);",
+          "en": "digitalWrite(LINK_LED, online); right after bool online = …"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nconst int LINK_LED = 2;\nconst unsigned long RETRY = 2000;\nunsigned long readAt = 0;\nunsigned long tryAt = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LINK_LED, OUTPUT);\n  WiFi.begin(SSID, PASS);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  bool online = WiFi.status() == WL_CONNECTED;\n  digitalWrite(LINK_LED, online);\n\n  if (!online && now - tryAt >= RETRY) {\n    WiFi.begin(SSID, PASS);\n    tryAt = now;\n  }\n\n  if (now - readAt >= 1000) {\n    readAt += 1000;\n    Serial.println(analogRead(SENSOR));\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nconst int LINK_LED = 2;\nconst unsigned long RETRY = 2000;\nunsigned long readAt = 0;\nunsigned long tryAt = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LINK_LED, OUTPUT);\n  WiFi.begin(SSID, PASS);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  bool online = WiFi.status() == WL_CONNECTED;\n  digitalWrite(LINK_LED, online);\n\n  if (!online && now - tryAt >= RETRY) {\n    WiFi.begin(SSID, PASS);\n    tryAt = now;\n  }\n\n  if (now - readAt >= 1000) {\n    readAt += 1000;\n    Serial.println(analogRead(SENSOR));\n  }\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nconst int LINK_LED = 2;\nconst unsigned long RETRY = 2000;\nunsigned long readAt = 0;\nunsigned long tryAt = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LINK_LED, OUTPUT);\n  WiFi.begin(SSID, PASS);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  bool online = WiFi.status() == WL_CONNECTED;\n  if (online) {\n    digitalWrite(LINK_LED, HIGH);\n  }\n\n  if (!online && now - tryAt >= RETRY) {\n    WiFi.begin(SSID, PASS);\n    tryAt = now;\n  }\n\n  if (now - readAt >= 1000) {\n    readAt += 1000;\n    Serial.println(analogRead(SENSOR));\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nconst int LINK_LED = 2;\nconst unsigned long RETRY = 2000;\nunsigned long readAt = 0;\nunsigned long tryAt = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LINK_LED, OUTPUT);\n  WiFi.begin(SSID, PASS);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  bool online = WiFi.status() == WL_CONNECTED;\n  if (online) {\n    digitalWrite(LINK_LED, HIGH);\n  }\n\n  if (!online && now - tryAt >= RETRY) {\n    WiFi.begin(SSID, PASS);\n    tryAt = now;\n  }\n\n  if (now - readAt >= 1000) {\n    readAt += 1000;\n    Serial.println(analogRead(SENSOR));\n  }\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Светодиод только включается: после обрыва он горит, хотя связи нет.",
+          "kk": "Жарықдиод тек қосылады: үзілуден кейін байланыс жоқ болса да жанып тұрады.",
+          "en": "The LED only turns on: after the outage it stays lit with no link."
+        }
+      },
+      "skill": "networks",
+      "wrongs": [
+        {
+          "config": {
+            "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nconst int LINK_LED = 2;\nconst unsigned long RETRY = 2000;\nunsigned long readAt = 0;\nunsigned long tryAt = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LINK_LED, OUTPUT);\n  WiFi.begin(SSID, PASS);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  bool online = WiFi.status() == WL_CONNECTED;\n\n  if (!online && now - tryAt >= RETRY) {\n    WiFi.begin(SSID, PASS);\n    tryAt = now;\n    digitalWrite(LINK_LED, online);\n  }\n\n  if (now - readAt >= 1000) {\n    readAt += 1000;\n    Serial.println(analogRead(SENSOR));\n  }\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nconst int LINK_LED = 2;\nconst unsigned long RETRY = 2000;\nunsigned long readAt = 0;\nunsigned long tryAt = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LINK_LED, OUTPUT);\n  WiFi.begin(SSID, PASS);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  bool online = WiFi.status() == WL_CONNECTED;\n\n  if (!online && now - tryAt >= RETRY) {\n    WiFi.begin(SSID, PASS);\n    tryAt = now;\n    digitalWrite(LINK_LED, online);\n  }\n\n  if (now - readAt >= 1000) {\n    readAt += 1000;\n    Serial.println(analogRead(SENSOR));\n  }\n}\n"
+            }
+          ],
+          "why": {
+            "ru": "Светодиод обновляется только при попытке раз в 2 с: отставание до 2 с.",
+            "kk": "Жарықдиод тек 2 с сайынғы әрекетте жаңарады: кешігу 2 с-қа дейін.",
+            "en": "The LED updates only on an attempt every 2 s: up to 2 s of lag."
+          }
+        }
+      ]
+    },
+    {
+      "id": "lag",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Связь пропала в 4,0 с, станция заметила потерю в 4,3 с, светодиод обновляется на каждом проходе. Через сколько секунд от выключения точки доступа погаснет светодиод?",
+        "kk": "Байланыс 4,0 с-та жоғалды, станция жоғалуды 4,3 с-та байқады, жарықдиод әр өтуде жаңарады. Қатынау нүктесі сөнгеннен неше секундтан кейін жарықдиод сөнеді?",
+        "en": "The link was lost at 4.0 s, the station noticed at 4.3 s, the LED updates every pass. How many seconds after the access point went off will the LED go dark?"
+      },
+      "answer": 0.3,
+      "tolerance": 0.02,
+      "unit": {
+        "ru": "с",
+        "kk": "с",
+        "en": "s"
+      },
+      "explanation": {
+        "ru": "Светодиод не может знать больше, чем статус: 0,3 с — время, за которое станция замечает пропажу маяков точки доступа.",
+        "kk": "Жарықдиод күйден артық біле алмайды: 0,3 с — станция қатынау нүктесінің маяктары жоғалғанын байқайтын уақыт.",
+        "en": "The LED cannot know more than the status: 0.3 s is how long the station takes to notice the access point’s beacons are gone."
+      },
+      "skill": "networks"
+    },
+    {
+      "id": "led-why",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему индикатор нельзя обновлять только в момент попытки подключения?",
+        "kk": "Неге индикаторды тек қосылу әрекеті сәтінде жаңартуға болмайды?",
+        "en": "Why can the indicator not be updated only at the moment of a join attempt?"
+      },
+      "options": [
+        {
+          "ru": "Связь меняется между попытками, и светодиод покажет старое состояние",
+          "kk": "Байланыс әрекеттер арасында өзгереді, ал жарықдиод ескі күйді көрсетеді",
+          "en": "The link changes between attempts and the LED would show an old state"
+        },
+        {
+          "ru": "digitalWrite мешает подключению",
+          "kk": "digitalWrite қосылуға кедергі жасайды",
+          "en": "digitalWrite disturbs joining"
+        },
+        {
+          "ru": "Светодиод быстро изнашивается",
+          "kk": "Жарықдиод тез тозады",
+          "en": "The LED wears out quickly"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Индикатор — это зеркало статуса: его пишут на каждом проходе, тогда отставание равно только времени обнаружения потери.",
+        "kk": "Индикатор — күйдің айнасы: оны әр өтуде жазады, сонда кешігу тек жоғалуды анықтау уақытына тең.",
+        "en": "The indicator mirrors the status: write it on every pass and the lag equals only the loss detection time."
+      },
+      "skill": "networks"
+    }
+  ]
+}

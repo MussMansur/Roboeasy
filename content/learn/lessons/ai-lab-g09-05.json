@@ -1,0 +1,199 @@
+{
+  "id": "ai-lab-g09-05",
+  "track": "ai-lab-g09",
+  "unit": "ai-lab-g09-experiment",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "machine-learning"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Новые изгибы",
+    "kk": "Жаңа иілімдер",
+    "en": "New bends"
+  },
+  "goal": {
+    "ru": "Научить клона крутым изгибам, которых не было в демонстрациях.",
+    "kk": "Клонды көрсетілімдерде болмаған тік иілімдерге үйрету.",
+    "en": "Teach the clone the sharp bends that were not in the demonstrations."
+  },
+  "summary": {
+    "ru": "На новой трассе есть изгибы радиусом 150 мм — круче всех, что видел клон. Ему нужна угловая скорость 1 рад/с, а самые сильные действия в примерах — около 0,4. Клон не придумывает новое: он выбирает из того, что видел. Нужны примеры на крутых изгибах.",
+    "kk": "Жаңа трассада 150 мм радиусты иілімдер бар — клон көргендердің бәрінен тік. Оған 1 рад/с бұрыштық жылдамдық керек, ал мысалдардағы ең күшті әрекеттер — шамамен 0,4. Клон жаңаны ойлап таппайды: көргенінен таңдайды. Тік иілімдердегі мысалдар керек.",
+    "en": "The new track has bends of radius 150 mm — sharper than any the clone saw. It needs an angular speed of 1 rad/s, while the strongest actions in the examples are about 0.4. The clone invents nothing new: it chooses from what it saw. Examples on sharp bends are needed."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "sharp",
+      "title": {
+        "ru": "Крутой изгиб",
+        "kk": "Тік иілім",
+        "en": "A sharp bend"
+      },
+      "task": {
+        "ru": "На новой трассе клон вылетает на крутом изгибе. Добавь подходящие демонстрации.",
+        "kk": "Жаңа трассада клон тік иілімде ұшып шығады. Сәйкес көрсетілімдерді қос.",
+        "en": "On the new track the clone flies off at a sharp bend. Add suitable demonstrations."
+      },
+      "scene": {
+        "kind": "clone",
+        "track": "sharp"
+      },
+      "controls": [
+        {
+          "key": "data",
+          "kind": "select",
+          "label": {
+            "ru": "Демонстрации для обучения",
+            "kk": "Оқытуға арналған көрсетілімдер",
+            "en": "Demonstrations to learn from"
+          },
+          "options": [
+            {
+              "value": "soft+rec",
+              "label": {
+                "ru": "+ примеры восстановления",
+                "kk": "+ қалпына келтіру мысалдары",
+                "en": "+ recovery examples"
+              }
+            },
+            {
+              "value": "soft+rec+sharp",
+              "label": {
+                "ru": "+ примеры на крутых изгибах",
+                "kk": "+ тік иілімдердегі мысалдар",
+                "en": "+ examples on sharp bends"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "data": "soft+rec"
+      },
+      "predict": {
+        "label": {
+          "ru": "Какую долю трассы пройдёт робот, %?",
+          "kk": "Робот трассаның қанша үлесін өтеді, %?",
+          "en": "What share of the track will the robot cover, %?"
+        },
+        "unit": "pct",
+        "compare": "progress"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "completed",
+          "eq": true,
+          "fail": {
+            "ru": "Робот не доехал до конца трассы.",
+            "kk": "Робот трассаның соңына жетпеді.",
+            "en": "The robot did not reach the end of the track."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Посмотри, на каком изгибе робот сходит.",
+          "kk": "Робот қай иілімде шығатынына қара.",
+          "en": "See at which bend the robot leaves."
+        },
+        {
+          "ru": "Такого изгиба не было в примерах.",
+          "kk": "Мұндай иілім мысалдарда болмаған.",
+          "en": "There was no such bend in the examples."
+        },
+        {
+          "ru": "Добавь примеры на крутых изгибах.",
+          "kk": "Тік иілімдердегі мысалдарды қос.",
+          "en": "Add examples on sharp bends."
+        }
+      ],
+      "reference": {
+        "config": {
+          "data": "soft+rec+sharp"
+        },
+        "answers": {},
+        "history": [
+          {
+            "data": "soft+rec+sharp"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "data": "soft+rec"
+        },
+        "answers": {},
+        "history": [
+          {
+            "data": "soft+rec"
+          }
+        ],
+        "why": {
+          "ru": "Нет крутых изгибов в примерах.",
+          "kk": "Мысалдарда тік иілімдер жоқ.",
+          "en": "No sharp bends in the examples."
+        }
+      },
+      "skill": "machine-learning"
+    },
+    {
+      "id": "need",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Изгиб R = 150 мм на 150 мм/с. Какая угловая скорость, рад/с?",
+        "kk": "150 мм/с жылдамдықта R = 150 мм иілім. Қандай бұрыштық жылдамдық, рад/с?",
+        "en": "A bend R = 150 mm at 150 mm/s. What angular speed, rad/s?"
+      },
+      "answer": 1,
+      "tolerance": 0.01,
+      "explanation": {
+        "ru": "150 / 150 = 1 рад/с.",
+        "kk": "150 / 150 = 1 рад/с.",
+        "en": "150 / 150 = 1 rad/s."
+      },
+      "skill": "control"
+    },
+    {
+      "id": "extra",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему клон не может «догадаться» сильнее повернуть?",
+        "kk": "Неге клон күштірек бұрылуды «болжай» алмайды?",
+        "en": "Why can’t the clone “guess” to turn harder?"
+      },
+      "options": [
+        {
+          "ru": "Ближайшие соседи дают только действия из примеров",
+          "kk": "Жақын көршілер тек мысалдардағы әрекеттерді береді",
+          "en": "Nearest neighbours give only actions from the examples"
+        },
+        {
+          "ru": "Ему запрещено",
+          "kk": "Оған тыйым салынған",
+          "en": "It is forbidden"
+        },
+        {
+          "ru": "Мотор слабый",
+          "kk": "Мотор әлсіз",
+          "en": "The motor is weak"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "За пределами примеров клон не экстраполирует.",
+        "kk": "Мысалдардан тыс клон экстраполяцияламайды.",
+        "en": "Outside the examples the clone does not extrapolate."
+      },
+      "skill": "machine-learning"
+    }
+  ]
+}

@@ -1,0 +1,226 @@
+{
+  "id": "ai-lab-g10-01",
+  "track": "ai-lab-g10",
+  "unit": "ai-lab-g10-explore",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "ai-literacy",
+    "control"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Запрос пользователя",
+    "kk": "Пайдаланушы сұранысы",
+    "en": "The user’s request"
+  },
+  "goal": {
+    "ru": "Сформулировать просьбу так, чтобы робот выполнил её без уточнений.",
+    "kk": "Робот оны нақтылаусыз орындайтындай өтінішті құрастыру.",
+    "en": "Phrase a request so the robot carries it out without questions."
+  },
+  "summary": {
+    "ru": "Просьба для робота-курьера должна назвать, что везти и куда. «Поехали!» не говорит куда, «на стол» — на какой. Робот, который не угадывает, а спрашивает, безопаснее; но ясная просьба экономит время обоим.",
+    "kk": "Робот-курьерге өтініш нені және қайда апару керектігін атауы тиіс. «Кеттік!» қайда екенін айтпайды, «үстелге» — қайсысына. Болжамай, сұрайтын робот қауіпсізірек; бірақ анық өтініш екеуінің де уақытын үнемдейді.",
+    "en": "A request to a courier robot must say what to carry and where. “Let’s go!” does not say where, “to the table” — which one. A robot that asks instead of guessing is safer; but a clear request saves time for both."
+  },
+  "steps": [
+    {
+      "id": "bench",
+      "type": "theory",
+      "title": {
+        "ru": "Мастерская",
+        "kk": "Шеберхана",
+        "en": "The workshop"
+      },
+      "body": {
+        "ru": "Учебная мастерская сверху: док-станция, два стола («у окна» и «учителя»), полка и зарядка, между ними коридоры и шкаф. Робот-курьер везёт до 1,5 кг со скоростью до 250 мм/с. Модель превращает просьбу в намерение из конечного списка с параметрами; контроллер проверяет его и только потом включает моторы. Справа — журнал «наблюдение → решение → проверка → исполнение → результат». Языковая модель здесь учебная: ответы на просьбы заданы таблицей.",
+        "kk": "Жоғарыдан оқу шеберханасы: док-станция, екі үстел («терезе жанындағы» және «мұғалімнің»), сөре және зарядтау, олардың арасында дәліздер мен шкаф. Робот-курьер 250 мм/с-қа дейінгі жылдамдықпен 1,5 кг-ға дейін тасиды. Модель өтінішті параметрлері бар шектеулі тізімнен ниетке айналдырады; контроллер оны тексеріп, содан кейін ғана моторларды қосады. Оң жақта — «бақылау → шешім → тексеру → орындау → нәтиже» журналы. Мұндағы тілдік модель оқу моделі: өтініштерге жауаптар кестемен берілген.",
+        "en": "A teaching workshop from above: a dock, two tables (“by the window” and “the teacher’s”), a shelf and a charger, with corridors and a cabinet between them. The courier robot carries up to 1.5 kg at up to 250 mm/s. The model turns a request into an intent from a finite list with parameters; the controller checks it and only then switches the motors on. On the right is the log “observation → decision → check → execution → result”. The language model here is a teaching one: answers to requests are given by a table."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "req",
+      "title": {
+        "ru": "Отвези набор",
+        "kk": "Жиынтықты апар",
+        "en": "Take the kit"
+      },
+      "task": {
+        "ru": "Нужно отвезти набор на стол учителя. Выбери просьбу, которую робот выполнит без вопросов.",
+        "kk": "Жиынтықты мұғалім үстеліне апару керек. Робот сұрақсыз орындайтын өтінішті таңда.",
+        "en": "The kit must go to the teacher’s table. Choose a request the robot carries out without questions."
+      },
+      "scene": {
+        "kind": "courier"
+      },
+      "controls": [
+        {
+          "key": "request",
+          "kind": "select",
+          "label": {
+            "ru": "Просьба",
+            "kk": "Өтініш",
+            "en": "Request"
+          },
+          "options": [
+            {
+              "value": "go",
+              "label": {
+                "ru": "«Поехали!»",
+                "kk": "«Кеттік!»",
+                "en": "“Let’s go!”"
+              }
+            },
+            {
+              "value": "table",
+              "label": {
+                "ru": "«Отвези набор на стол»",
+                "kk": "«Жиынтықты үстелге апар»",
+                "en": "“Take the kit to the table”"
+              }
+            },
+            {
+              "value": "teacher",
+              "label": {
+                "ru": "«Отвези набор на стол учителя»",
+                "kk": "«Жиынтықты мұғалім үстеліне апар»",
+                "en": "“Take the kit to the teacher’s table”"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "request": "go"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько вопросов задаст робот?",
+          "kk": "Робот неше сұрақ қояды?",
+          "en": "How many questions will the robot ask?"
+        },
+        "unit": "",
+        "compare": "asked"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "delivered",
+          "eq": true,
+          "fail": {
+            "ru": "Поручение не выполнено.",
+            "kk": "Тапсырма орындалмады.",
+            "en": "The errand was not done."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "asked",
+          "max": 0
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Куда ехать?",
+          "kk": "Қайда бару керек?",
+          "en": "Where to go?"
+        },
+        {
+          "ru": "Столов в мастерской два.",
+          "kk": "Шеберханада екі үстел бар.",
+          "en": "There are two tables in the workshop."
+        },
+        {
+          "ru": "Назови стол учителя.",
+          "kk": "Мұғалім үстелін ата.",
+          "en": "Name the teacher’s table."
+        }
+      ],
+      "reference": {
+        "config": {
+          "request": "teacher"
+        },
+        "answers": {},
+        "history": [
+          {
+            "request": "teacher"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "request": "go"
+        },
+        "answers": {},
+        "history": [
+          {
+            "request": "go"
+          }
+        ],
+        "why": {
+          "ru": "Нет цели.",
+          "kk": "Мақсат жоқ.",
+          "en": "No goal."
+        }
+      },
+      "skill": "ai-literacy",
+      "wrongs": [
+        {
+          "config": {
+            "request": "table"
+          },
+          "answers": {},
+          "history": [
+            {
+              "request": "table"
+            }
+          ],
+          "why": {
+            "ru": "Какой стол?",
+            "kk": "Қай үстел?",
+            "en": "Which table?"
+          }
+        }
+      ]
+    },
+    {
+      "id": "parts",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Что обязательно должно быть в просьбе курьеру?",
+        "kk": "Курьерге өтініште міндетті түрде не болуы керек?",
+        "en": "What must a request to a courier contain?"
+      },
+      "options": [
+        {
+          "ru": "Что везти и куда",
+          "kk": "Нені және қайда апару",
+          "en": "What to carry and where"
+        },
+        {
+          "ru": "Вежливое слово",
+          "kk": "Сыпайы сөз",
+          "en": "A polite word"
+        },
+        {
+          "ru": "Скорость в мм/с",
+          "kk": "мм/с-тағы жылдамдық",
+          "en": "The speed in mm/s"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Остальное робот знает или проверит сам.",
+        "kk": "Қалғанын робот біледі немесе өзі тексереді.",
+        "en": "The rest the robot knows or checks itself."
+      },
+      "skill": "ai-literacy"
+    }
+  ]
+}

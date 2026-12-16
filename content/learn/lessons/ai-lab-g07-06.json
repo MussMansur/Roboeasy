@@ -1,0 +1,252 @@
+{
+  "id": "ai-lab-g07-06",
+  "track": "ai-lab-g07",
+  "unit": "ai-lab-g07-experiment",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "vibe-coding"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Чтение первого изменения",
+    "kk": "Алғашқы өзгерісті оқу",
+    "en": "Reading the first change"
+  },
+  "goal": {
+    "ru": "Прочитать патч по частям, принять полезные части и отклонить вредную, проверив результат запуском.",
+    "kk": "Патчты бөліктеп оқу, пайдалы бөліктерін қабылдап, зияндысын қабылдамау және нәтижені іске қосу арқылы тексеру.",
+    "en": "Read a patch part by part, accept the useful parts and reject the harmful one, checking the result by running."
+  },
+  "summary": {
+    "ru": "ИИ предложил патч из трёх частей. Части читают по одной: что было, что станет, зачем. Часть 3 «упрощает» паузу — строки, пришедшие на паузе, теряются. Принимают части 1 и 2, часть 3 отклоняют; отклонённую часть можно вернуть в любой момент.",
+    "kk": "ЖИ үш бөліктен тұратын патч ұсынды. Бөліктерді бір-бірлеп оқиды: не болды, не болады, не үшін. 3-бөлік паузаны «жеңілдетеді» — паузада келген жолдар жоғалады. 1 және 2-бөлікті қабылдап, 3-бөлікті қабылдамайды; қабылданбаған бөлікті кез келген уақытта қайтаруға болады.",
+    "en": "AI proposed a three-part patch. Parts are read one by one: what was, what will be, why. Part 3 “simplifies” pause — rows arriving during the pause are lost. Accept parts 1 and 2, reject part 3; a rejected part can be brought back at any time."
+  },
+  "steps": [
+    {
+      "id": "diff",
+      "type": "theory",
+      "title": {
+        "ru": "Патч из трёх частей",
+        "kk": "Үш бөліктен тұратын патч",
+        "en": "A three-part patch"
+      },
+      "body": {
+        "ru": "```\n# часть 1 — единицы\n-    chart.add(r[\"t_ms\"], r[\"speed_mm_s\"])\n+    chart.add(r[\"t_ms\"] / 1000, r[\"speed_mm_s\"] / 1000)\n# часть 2 — разрывы\n+    if last_t != None and r[\"t_ms\"] - last_t > 250:\n+        chart.gap()\n# часть 3 — «упрощение» паузы\n-        if paused:\n-            queue.append(e)\n-            continue\n+        if paused:\n+            continue\n```",
+        "kk": "```\n# 1-бөлік — бірліктер\n-    chart.add(r[\"t_ms\"], r[\"speed_mm_s\"])\n+    chart.add(r[\"t_ms\"] / 1000, r[\"speed_mm_s\"] / 1000)\n# 2-бөлік — үзілістер\n+    if last_t != None and r[\"t_ms\"] - last_t > 250:\n+        chart.gap()\n# 3-бөлік — паузаны «жеңілдету»\n-        if paused:\n-            queue.append(e)\n-            continue\n+        if paused:\n+            continue\n```",
+        "en": "```\n# part 1 — units\n-    chart.add(r[\"t_ms\"], r[\"speed_mm_s\"])\n+    chart.add(r[\"t_ms\"] / 1000, r[\"speed_mm_s\"] / 1000)\n# part 2 — breaks\n+    if last_t != None and r[\"t_ms\"] - last_t > 250:\n+        chart.gap()\n# part 3 — “simpler” pause\n-        if paused:\n-            queue.append(e)\n-            continue\n+        if paused:\n+            continue\n```"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "patch",
+      "title": {
+        "ru": "Принять часть патча",
+        "kk": "Патчтың бөлігін қабылдау",
+        "en": "Accepting part of a patch"
+      },
+      "task": {
+        "ru": "Все три части приняты, и на графике не хватает десяти строк. Реши по каждой части, принять её или отклонить, и запусти тест.",
+        "kk": "Үш бөлік те қабылданды, графикте он жол жетіспейді. Әр бөлік бойынша оны қабылдау немесе қабылдамауды шешіп, тестті іске қос.",
+        "en": "All three parts are accepted, and the chart lacks ten rows. Decide on each part whether to accept or reject it, and run the test."
+      },
+      "scene": {
+        "kind": "dash",
+        "mode": "patch",
+        "log": {
+          "n": 40,
+          "gapAfter": [
+            12
+          ]
+        },
+        "actions": [
+          [
+            2.6,
+            "pause"
+          ],
+          [
+            3.6,
+            "resume"
+          ]
+        ]
+      },
+      "controls": [
+        {
+          "key": "h1",
+          "kind": "toggle",
+          "label": {
+            "ru": "Часть 1: единицы",
+            "kk": "1-бөлік: бірліктер",
+            "en": "Part 1: units"
+          }
+        },
+        {
+          "key": "h2",
+          "kind": "toggle",
+          "label": {
+            "ru": "Часть 2: разрывы",
+            "kk": "2-бөлік: үзілістер",
+            "en": "Part 2: breaks"
+          }
+        },
+        {
+          "key": "h3",
+          "kind": "toggle",
+          "label": {
+            "ru": "Часть 3: «упрощение» паузы",
+            "kk": "3-бөлік: паузаны «жеңілдету»",
+            "en": "Part 3: “simpler” pause"
+          }
+        }
+      ],
+      "start": {
+        "h1": true,
+        "h2": true,
+        "h3": true
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько строк потеряется, если принять все части?",
+          "kk": "Барлық бөлікті қабылдаса, неше жол жоғалады?",
+          "en": "How many rows are lost if all parts are accepted?"
+        },
+        "unit": "",
+        "compare": "lost"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "lost",
+          "eq": 0,
+          "fail": {
+            "ru": "Строки, пришедшие на паузе, потеряны.",
+            "kk": "Паузада келген жолдар жоғалды.",
+            "en": "Rows that came during the pause are lost."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "unitOk",
+          "eq": true
+        },
+        {
+          "type": "metric",
+          "metric": "gapsOk",
+          "eq": true
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Потерянные строки пришли между 2,6 и 3,6 с — во время паузы.",
+          "kk": "Жоғалған жолдар 2,6 мен 3,6 с аралығында — паузада келді.",
+          "en": "The lost rows came between 2.6 and 3.6 s — during the pause."
+        },
+        {
+          "ru": "Какая часть меняет поведение на паузе?",
+          "kk": "Қай бөлік паузадағы мінезді өзгертеді?",
+          "en": "Which part changes the pause behaviour?"
+        },
+        {
+          "ru": "Отклони часть 3, оставь 1 и 2.",
+          "kk": "3-бөлікті қабылдама, 1 мен 2-ні қалдыр.",
+          "en": "Reject part 3, keep 1 and 2."
+        }
+      ],
+      "reference": {
+        "config": {
+          "h1": true,
+          "h2": true,
+          "h3": false
+        },
+        "answers": {},
+        "history": [
+          {
+            "h1": true,
+            "h2": true,
+            "h3": false
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "h1": true,
+          "h2": true,
+          "h3": true
+        },
+        "answers": {},
+        "history": [
+          {
+            "h1": true,
+            "h2": true,
+            "h3": true
+          }
+        ],
+        "why": {
+          "ru": "Часть 3 выбрасывает строки на паузе.",
+          "kk": "3-бөлік паузадағы жолдарды лақтырады.",
+          "en": "Part 3 throws away rows during the pause."
+        }
+      },
+      "skill": "vibe-coding",
+      "wrongs": [
+        {
+          "config": {
+            "h1": false,
+            "h2": true,
+            "h3": false
+          },
+          "answers": {},
+          "history": [
+            {
+              "h1": false,
+              "h2": true,
+              "h3": false
+            }
+          ],
+          "why": {
+            "ru": "Без части 1 скорость в мм/с под подписью м/с.",
+            "kk": "1-бөліксіз жылдамдық м/с жазуымен мм/с-та.",
+            "en": "Without part 1 the speed is in mm/s under an m/s label."
+          }
+        }
+      ]
+    },
+    {
+      "id": "read",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Что делать с частью патча, смысл которой непонятен?",
+        "kk": "Мағынасы түсініксіз патч бөлігімен не істеу керек?",
+        "en": "What to do with a patch part whose meaning is unclear?"
+      },
+      "options": [
+        {
+          "ru": "Не принимать, пока не понятно, что она меняет и зачем",
+          "kk": "Не өзгертетіні және не үшін екені түсінікті болғанша қабылдамау",
+          "en": "Not accept it until it is clear what it changes and why"
+        },
+        {
+          "ru": "Принять: ИИ знает лучше",
+          "kk": "Қабылдау: ЖИ жақсырақ біледі",
+          "en": "Accept it: AI knows better"
+        },
+        {
+          "ru": "Удалить весь файл",
+          "kk": "Бүкіл файлды жою",
+          "en": "Delete the whole file"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Каждую принятую строку можно объяснить.",
+        "kk": "Әр қабылданған жолды түсіндіруге болады.",
+        "en": "Every accepted line can be explained."
+      },
+      "skill": "vibe-coding"
+    }
+  ]
+}

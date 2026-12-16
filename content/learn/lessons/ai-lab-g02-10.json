@@ -1,0 +1,246 @@
+{
+  "id": "ai-lab-g02-10",
+  "track": "ai-lab-g02",
+  "unit": "ai-lab-g02-apply",
+  "minutes": 12,
+  "practiceMinutes": 16,
+  "skills": [
+    "machine-learning",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Редкое событие",
+    "kk": "Сирек оқиға",
+    "en": "A rare event"
+  },
+  "goal": {
+    "ru": "На записи из 1000 кадров с 5 препятствиями обнаружить не меньше 4 из 5 при не более чем 5 ложных остановках.",
+    "kk": "5 кедергісі бар 1000 кадрлық жазбада 5-тен кемінде 4-ін 5-тен аспайтын жалған тоқтаумен анықтау.",
+    "en": "On a 1000-frame recording with 5 obstacles detect at least 4 of 5 with at most 5 false stops."
+  },
+  "summary": {
+    "ru": "Когда событие редкое, молчащая модель даёт 99,5 % верных. Работают только пропуски и ложные тревоги в штуках — и порог, подобранный под них.",
+    "kk": "Оқиға сирек болғанда, үнсіз модель 99,5 % дұрыс береді. Тек даналардағы өткізіп алулар мен жалған дабылдар — және соларға таңдалған шек — жұмыс істейді.",
+    "en": "When the event is rare, a silent model scores 99.5 % accuracy. Only misses and false alarms counted in pieces work — and a threshold chosen for them."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "rare",
+      "title": {
+        "ru": "5 из 1000",
+        "kk": "1000-нан 5",
+        "en": "5 in 1000"
+      },
+      "task": {
+        "ru": "Подбери порог: найдено не меньше 4 из 5 препятствий и не больше 5 ложных остановок на 1000 кадров. Запиши долю верных модели «всегда свободно» на этой записи.",
+        "kk": "Шекті таңда: 5 кедергінің кемінде 4-і табылды және 1000 кадрға 5-тен аспайтын жалған тоқтау. Осы жазбадағы «әрқашан бос» моделінің дұрыстар үлесін жаз.",
+        "en": "Pick a threshold: at least 4 of 5 obstacles found and at most 5 false stops in 1000 frames. Write down the accuracy of “always free” on this recording."
+      },
+      "scene": {
+        "kind": "detect",
+        "set": "rare"
+      },
+      "controls": [
+        {
+          "key": "thr",
+          "kind": "range",
+          "label": {
+            "ru": "Порог тревоги",
+            "kk": "Дабыл шегі",
+            "en": "Alarm threshold"
+          },
+          "min": 0,
+          "max": 1,
+          "step": 0.05,
+          "unit": ""
+        }
+      ],
+      "start": {
+        "thr": 0.3
+      },
+      "answers": [
+        {
+          "key": "accFree",
+          "kind": "number",
+          "label": {
+            "ru": "Доля верных «всегда свободно»",
+            "kk": "«Әрқашан бос» дұрыстар үлесі",
+            "en": "Accuracy of “always free”"
+          },
+          "unit": "pct"
+        }
+      ],
+      "predict": {
+        "label": {
+          "ru": "Сколько ложных остановок даст порог 0,30 на 1000 кадрах?",
+          "kk": "0,30 шегі 1000 кадрда неше жалған тоқтау береді?",
+          "en": "How many false stops will threshold 0.30 give on 1000 frames?"
+        },
+        "compare": "falseStops"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "recall",
+          "min": 80
+        },
+        {
+          "type": "metric",
+          "metric": "falseStops",
+          "max": 5
+        },
+        {
+          "type": "answer",
+          "key": "accFree",
+          "truth": "accFree",
+          "tol": 0.05
+        }
+      ],
+      "hints": [
+        {
+          "ru": "При 0,30 робот встаёт больше 100 раз: на 1000 кадрах даже малая доля ложных — это много штук.",
+          "kk": "0,30-да робот 100 реттен көп тоқтайды: 1000 кадрда жалғандардың аз үлесі де — көп дана.",
+          "en": "At 0.30 the robot stops over 100 times: in 1000 frames even a small share of false alarms is many pieces."
+        },
+        {
+          "ru": "Поднимай порог и следи, чтобы найденных препятствий оставалось хотя бы 4.",
+          "kk": "Шекті көтер және табылған кедергілер кемінде 4 қалуын бақыла.",
+          "en": "Raise the threshold and make sure at least 4 obstacles remain found."
+        },
+        {
+          "ru": "«Всегда свободно» права на всех 995 свободных кадрах: 995 / 1000.",
+          "kk": "«Әрқашан бос» 995 бос кадрдың бәрінде дұрыс: 995 / 1000.",
+          "en": "“Always free” is right on all 995 free frames: 995 / 1000."
+        }
+      ],
+      "reference": {
+        "config": {
+          "thr": 0.5
+        },
+        "answers": {
+          "0:accFree": 99.5
+        },
+        "history": [
+          {
+            "thr": 0.5
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "thr": 0.3
+        },
+        "answers": {
+          "0:accFree": 99.5
+        },
+        "history": [
+          {
+            "thr": 0.3
+          }
+        ],
+        "why": {
+          "ru": "Все препятствия найдены, но 150 лишних остановок.",
+          "kk": "Барлық кедергі табылды, бірақ 150 артық тоқтау.",
+          "en": "All obstacles found, but 150 needless stops."
+        }
+      },
+      "skill": "machine-learning",
+      "alt": [
+        {
+          "config": {
+            "thr": 0.45
+          },
+          "answers": {
+            "0:accFree": 99.5
+          },
+          "history": [
+            {
+              "thr": 0.45
+            }
+          ]
+        }
+      ],
+      "wrongs": [
+        {
+          "config": {
+            "thr": 0.6
+          },
+          "answers": {
+            "0:accFree": 99.5
+          },
+          "history": [
+            {
+              "thr": 0.6
+            }
+          ],
+          "why": {
+            "ru": "При 0,60 найдено только 3 из 5.",
+            "kk": "0,60-та 5-тен тек 3-і табылды.",
+            "en": "At 0.60 only 3 of 5 are found."
+          }
+        }
+      ]
+    },
+    {
+      "id": "rare-q",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Пожарный датчик: 1 пожар на 10 000 замеров. Какую долю верных, %, наберёт датчик, который никогда не срабатывает?",
+        "kk": "Өрт датчигі: 10 000 өлшемге 1 өрт. Ешқашан іске қосылмайтын датчик дұрыстардың қандай үлесін жинайды, %?",
+        "en": "A fire sensor: 1 fire in 10 000 readings. What accuracy, %, will a sensor that never fires score?"
+      },
+      "answer": 99.99,
+      "tolerance": 0.005,
+      "unit": {
+        "ru": "%",
+        "kk": "%",
+        "en": "%"
+      },
+      "explanation": {
+        "ru": "9999 / 10 000 = 99,99 % — и ни одного обнаруженного пожара. Для редких событий доля верных бесполезна.",
+        "kk": "9999 / 10 000 = 99,99 % — және бірде-бір анықталған өрт жоқ. Сирек оқиғалар үшін дұрыстар үлесі пайдасыз.",
+        "en": "9999 / 10 000 = 99.99 % — and not one fire detected. For rare events accuracy is useless."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "rare-metric",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Какую пару чисел лучше всего показать заказчику детектора редких событий?",
+        "kk": "Сирек оқиғалар детекторының тапсырысшысына қандай сандар жұбын көрсеткен жақсы?",
+        "en": "Which pair of numbers is best to show the customer of a rare-event detector?"
+      },
+      "options": [
+        {
+          "ru": "Найдено событий из всех и ложных тревог на 1000 кадров",
+          "kk": "Барлығынан табылған оқиғалар және 1000 кадрға жалған дабылдар",
+          "en": "Events found out of all, and false alarms per 1000 frames"
+        },
+        {
+          "ru": "Долю верных",
+          "kk": "Дұрыстар үлесін",
+          "en": "The accuracy"
+        },
+        {
+          "ru": "Только число тревог",
+          "kk": "Тек дабылдар санын",
+          "en": "Only the number of alarms"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Полнота и частота ложных тревог в штуках понятны и не прячут редкое событие за огромным TN.",
+        "kk": "Толықтық және даналардағы жалған дабылдар жиілігі түсінікті және сирек оқиғаны үлкен TN артына жасырмайды.",
+        "en": "Recall and false alarms counted in pieces are clear and do not hide a rare event behind a huge TN."
+      },
+      "skill": "machine-learning"
+    }
+  ]
+}

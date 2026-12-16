@@ -1,0 +1,340 @@
+{
+  "id": "ai-lab-g08-02",
+  "track": "ai-lab-g08",
+  "unit": "ai-lab-g08-explore",
+  "minutes": 10,
+  "practiceMinutes": 15,
+  "skills": [
+    "vibe-coding"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Минимальный пример",
+    "kk": "Ең аз мысал",
+    "en": "A minimal example"
+  },
+  "goal": {
+    "ru": "Сократить длинный журнал до самого короткого входа, на котором дефект ещё виден.",
+    "kk": "Ұзын журналды ақау әлі көрінетін ең қысқа кіріске дейін қысқарту.",
+    "en": "Shrink a long log to the shortest input on which the defect still shows."
+  },
+  "summary": {
+    "ru": "В журнале заезда семь событий, ошибка где-то среди них. Убирай события по одному и запускай снова: если ошибка осталась — событие было лишним. Минимальный пример понятен человеку и ИИ и сразу становится тестом.",
+    "kk": "Жарыс журналында жеті оқиға бар, қате солардың бір жерінде. Оқиғаларды бір-бірлеп алып тастап, қайта іске қос: қате қалса — оқиға артық болды. Ең аз мысал адамға да, ЖИ-ге де түсінікті және бірден тестке айналады.",
+    "en": "The run log has seven events; the mistake is somewhere among them. Remove events one by one and rerun: if the mistake remains, the event was not needed. A minimal example is clear to a person and to AI and becomes a test at once."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "minimal",
+      "title": {
+        "ru": "Семь событий",
+        "kk": "Жеті оқиға",
+        "en": "Seven events"
+      },
+      "task": {
+        "ru": "Оставь как можно меньше событий так, чтобы счётчик всё ещё ошибался.",
+        "kk": "Санағыш әлі қателесетіндей оқиғаларды мүмкіндігінше аз қалдыр.",
+        "en": "Keep as few events as possible so that the counter still goes wrong."
+      },
+      "scene": {
+        "kind": "debug",
+        "mode": "repro",
+        "version": "all",
+        "hidden": false,
+        "pool": [
+          0,
+          130,
+          135,
+          400,
+          600,
+          605,
+          900
+        ]
+      },
+      "controls": [
+        {
+          "key": "e0",
+          "kind": "toggle",
+          "label": {
+            "ru": "событие 0 мс",
+            "kk": "оқиға 0 мс",
+            "en": "event 0 ms"
+          }
+        },
+        {
+          "key": "e1",
+          "kind": "toggle",
+          "label": {
+            "ru": "событие 130 мс",
+            "kk": "оқиға 130 мс",
+            "en": "event 130 ms"
+          }
+        },
+        {
+          "key": "e2",
+          "kind": "toggle",
+          "label": {
+            "ru": "событие 135 мс",
+            "kk": "оқиға 135 мс",
+            "en": "event 135 ms"
+          }
+        },
+        {
+          "key": "e3",
+          "kind": "toggle",
+          "label": {
+            "ru": "событие 400 мс",
+            "kk": "оқиға 400 мс",
+            "en": "event 400 ms"
+          }
+        },
+        {
+          "key": "e4",
+          "kind": "toggle",
+          "label": {
+            "ru": "событие 600 мс",
+            "kk": "оқиға 600 мс",
+            "en": "event 600 ms"
+          }
+        },
+        {
+          "key": "e5",
+          "kind": "toggle",
+          "label": {
+            "ru": "событие 605 мс",
+            "kk": "оқиға 605 мс",
+            "en": "event 605 ms"
+          }
+        },
+        {
+          "key": "e6",
+          "kind": "toggle",
+          "label": {
+            "ru": "событие 900 мс",
+            "kk": "оқиға 900 мс",
+            "en": "event 900 ms"
+          }
+        }
+      ],
+      "start": {
+        "e0": true,
+        "e1": true,
+        "e2": true,
+        "e3": true,
+        "e4": true,
+        "e5": true,
+        "e6": true
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько команд насчитает счётчик на всём журнале?",
+          "kk": "Санағыш бүкіл журналда неше команда санайды?",
+          "en": "How many commands will the counter give on the whole log?"
+        },
+        "unit": "",
+        "compare": "count"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "diverges",
+          "eq": true,
+          "fail": {
+            "ru": "Дефект пропал — вернул не то событие.",
+            "kk": "Ақау жоғалды — керек оқиғаны алып тастадың.",
+            "en": "The defect vanished — you removed a needed event."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "events",
+          "max": 2,
+          "fail": {
+            "ru": "Пример ещё можно сократить.",
+            "kk": "Мысалды әлі қысқартуға болады.",
+            "en": "The example can still be shortened."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Ошибку дают пары событий ближе 25 мс.",
+          "kk": "Қатені 25 мс-тан жақын оқиға жұптары береді.",
+          "en": "The mistake comes from event pairs closer than 25 ms."
+        },
+        {
+          "ru": "Таких пар две: 130–135 и 600–605.",
+          "kk": "Мұндай жұп екеу: 130–135 және 600–605.",
+          "en": "There are two such pairs: 130–135 and 600–605."
+        },
+        {
+          "ru": "Оставь только 130 и 135.",
+          "kk": "Тек 130 мен 135-ті қалдыр.",
+          "en": "Keep only 130 and 135."
+        }
+      ],
+      "reference": {
+        "config": {
+          "e0": false,
+          "e1": true,
+          "e2": true,
+          "e3": false,
+          "e4": false,
+          "e5": false,
+          "e6": false
+        },
+        "answers": {},
+        "history": [
+          {
+            "e0": false,
+            "e1": true,
+            "e2": true,
+            "e3": false,
+            "e4": false,
+            "e5": false,
+            "e6": false
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "e0": true,
+          "e1": true,
+          "e2": true,
+          "e3": true,
+          "e4": true,
+          "e5": true,
+          "e6": true
+        },
+        "answers": {},
+        "history": [
+          {
+            "e0": true,
+            "e1": true,
+            "e2": true,
+            "e3": true,
+            "e4": true,
+            "e5": true,
+            "e6": true
+          }
+        ],
+        "why": {
+          "ru": "Пример не сокращён.",
+          "kk": "Мысал қысқартылмаған.",
+          "en": "The example is not shortened."
+        }
+      },
+      "skill": "vibe-coding",
+      "alt": [
+        {
+          "config": {
+            "e0": false,
+            "e1": false,
+            "e2": false,
+            "e3": false,
+            "e4": true,
+            "e5": true,
+            "e6": false
+          },
+          "answers": {},
+          "history": [
+            {
+              "e0": false,
+              "e1": false,
+              "e2": false,
+              "e3": false,
+              "e4": true,
+              "e5": true,
+              "e6": false
+            }
+          ]
+        }
+      ],
+      "wrongs": [
+        {
+          "config": {
+            "e0": true,
+            "e1": true,
+            "e2": false,
+            "e3": false,
+            "e4": false,
+            "e5": false,
+            "e6": false
+          },
+          "answers": {},
+          "history": [
+            {
+              "e0": true,
+              "e1": true,
+              "e2": false,
+              "e3": false,
+              "e4": false,
+              "e5": false,
+              "e6": false
+            }
+          ],
+          "why": {
+            "ru": "Без пары дребезга дефекта нет.",
+            "kk": "Діріл жұбынсыз ақау жоқ.",
+            "en": "Without a bounce pair there is no defect."
+          }
+        }
+      ]
+    },
+    {
+      "id": "halving",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Журнал из 64 событий делят пополам и проверяют половину с ошибкой. Сколько делений до одной пары?",
+        "kk": "64 оқиғалық журналды екіге бөліп, қатесі бар жартысын тексереді. Бір жұпқа дейін неше бөлу?",
+        "en": "A 64-event log is halved, keeping the half with the mistake. How many halvings to reach one pair?"
+      },
+      "answer": 5,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "64 → 32 → 16 → 8 → 4 → 2: пять делений.",
+        "kk": "64 → 32 → 16 → 8 → 4 → 2: бес бөлу.",
+        "en": "64 → 32 → 16 → 8 → 4 → 2: five halvings."
+      },
+      "skill": "vibe-coding"
+    },
+    {
+      "id": "why-min",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Зачем давать ИИ минимальный пример, а не весь журнал?",
+        "kk": "Неге ЖИ-ге бүкіл журнал емес, ең аз мысал беру керек?",
+        "en": "Why give AI a minimal example rather than the whole log?"
+      },
+      "options": [
+        {
+          "ru": "Причина видна сразу, и пример станет коротким тестом",
+          "kk": "Себеп бірден көрінеді және мысал қысқа тестке айналады",
+          "en": "The cause shows at once and the example becomes a short test"
+        },
+        {
+          "ru": "ИИ не читает длинные тексты",
+          "kk": "ЖИ ұзын мәтіндерді оқымайды",
+          "en": "AI does not read long texts"
+        },
+        {
+          "ru": "Так быстрее печатать",
+          "kk": "Солай жылдамырақ басу",
+          "en": "It is faster to type"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Лишние события прячут причину.",
+        "kk": "Артық оқиғалар себепті жасырады.",
+        "en": "Extra events hide the cause."
+      },
+      "skill": "vibe-coding"
+    }
+  ]
+}

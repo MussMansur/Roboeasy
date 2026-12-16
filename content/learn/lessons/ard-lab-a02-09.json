@@ -1,0 +1,209 @@
+{
+  "id": "ard-lab-a02-09",
+  "track": "ard-lab-a02",
+  "unit": "ard-lab-a02-apply",
+  "minutes": 14,
+  "practiceMinutes": 18,
+  "skills": [
+    "microcontrollers",
+    "conditions"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Таблица состояний",
+    "kk": "Күйлер кестесі",
+    "en": "A state table"
+  },
+  "goal": {
+    "ru": "Описать работу конвейера таблицей «состояние + событие → новое состояние» и реализовать её с печатью каждого перехода.",
+    "kk": "Конвейер жұмысын «күй + оқиға → жаңа күй» кестесімен сипаттау және әр ауысуды басып шығарып жүзеге асыру.",
+    "en": "Describe the conveyor with a table “state + event → new state” and implement it, printing every transition."
+  },
+  "summary": {
+    "ru": "Конечный автомат хранит одно число — текущее состояние. Каждое событие (короткое, удержание) по таблице переводит его в следующее; выходы (лента) зависят только от состояния.",
+    "kk": "Соңғы автомат бір санды — ағымдағы күйді сақтайды. Әр оқиға (қысқа, ұстау) кесте бойынша оны келесіге ауыстырады; шығыстар (таспа) тек күйге тәуелді.",
+    "en": "A state machine keeps one number — the current state. Each event (short, hold) moves it to the next by the table; the outputs (belt) depend only on the state."
+  },
+  "steps": [
+    {
+      "id": "table",
+      "type": "theory",
+      "title": {
+        "ru": "СТОП, РАБОТА, ПАУЗА",
+        "kk": "ТОҚТА, ЖҰМЫС, ҮЗІЛІС",
+        "en": "STOP, RUN, PAUSE"
+      },
+      "body": {
+        "ru": "| Состояние | короткое | удержание ≥ 1 с |\n|---|---|---|\n| СТОП (0) | → РАБОТА | остаётся |\n| РАБОТА (1) | → ПАУЗА | → СТОП |\n| ПАУЗА (2) | → РАБОТА | → СТОП |\n\nЛента едет только в РАБОТЕ. Функция `setState(next)` меняет состояние, выставляет выход и печатает номер — так монитор показывает **последовательность переходов**.\n\nВ опыте: короткое, короткое, короткое, удержание 1,4 с, короткое, короткое. Ожидаемая последовательность: 1, 2, 1, 0, 1, 2.",
+        "kk": "| Күй | қысқа | ұстау ≥ 1 с |\n|---|---|---|\n| ТОҚТА (0) | → ЖҰМЫС | қалады |\n| ЖҰМЫС (1) | → ҮЗІЛІС | → ТОҚТА |\n| ҮЗІЛІС (2) | → ЖҰМЫС | → ТОҚТА |\n\nТаспа тек ЖҰМЫС күйінде жүреді. `setState(next)` функциясы күйді өзгертеді, шығысты қояды және нөмірді басады — монитор **ауысулар тізбегін** көрсетеді.\n\nТәжірибеде: қысқа, қысқа, қысқа, 1,4 с ұстау, қысқа, қысқа. Күтілетін тізбек: 1, 2, 1, 0, 1, 2.",
+        "en": "| State | short | hold ≥ 1 s |\n|---|---|---|\n| STOP (0) | → RUN | stays |\n| RUN (1) | → PAUSE | → STOP |\n| PAUSE (2) | → RUN | → STOP |\n\nThe belt runs only in RUN. The function `setState(next)` changes the state, sets the output and prints the number — so the monitor shows **the sequence of transitions**.\n\nThe experiment: short, short, short, hold 1.4 s, short, short. The expected sequence: 1, 2, 1, 0, 1, 2."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "states",
+      "title": {
+        "ru": "Автомат по таблице",
+        "kk": "Кесте бойынша автомат",
+        "en": "A machine by the table"
+      },
+      "task": {
+        "ru": "Скетч перебирает состояния по кругу 0 → 1 → 2 → 0, а таблица требует другого. Исправь обработку короткого нажатия, чтобы монитор показал 1, 2, 1, 0, 1, 2.",
+        "kk": "Скетч күйлерді шеңбер бойымен 0 → 1 → 2 → 0 ауыстырады, ал кесте басқаны талап етеді. Монитор 1, 2, 1, 0, 1, 2 көрсететіндей қысқа басуды өңдеуді түзет.",
+        "en": "The sketch cycles states 0 → 1 → 2 → 0, but the table demands otherwise. Fix the short-press handling so the monitor shows 1, 2, 1, 0, 1, 2."
+      },
+      "scene": {
+        "kind": "conveyor",
+        "presses": [
+          {
+            "pin": 2,
+            "t": 0.4,
+            "dur": 0.3,
+            "bounce": 6
+          },
+          {
+            "pin": 2,
+            "t": 1.2,
+            "dur": 0.2,
+            "bounce": 6
+          },
+          {
+            "pin": 2,
+            "t": 2,
+            "dur": 0.25,
+            "bounce": 6
+          },
+          {
+            "pin": 2,
+            "t": 2.8,
+            "dur": 1.4,
+            "bounce": 6
+          },
+          {
+            "pin": 2,
+            "t": 4.8,
+            "dur": 0.2,
+            "bounce": 6
+          },
+          {
+            "pin": 2,
+            "t": 5.6,
+            "dur": 0.3,
+            "bounce": 6
+          }
+        ],
+        "duration": 6.5
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "const int BTN = 2;\nconst int BELT = 9;\nconst unsigned long DEBOUNCE = 20;\nconst unsigned long SHORT_MAX = 600;\nconst unsigned long HOLD = 1000;\n\nconst int STOP = 0;\nconst int RUN = 1;\nconst int PAUSE = 2;\nint state = STOP;\n\nint stable = HIGH;\nint lastRaw = HIGH;\nunsigned long changedAt = 0;\nunsigned long pressedAt = 0;\nbool holdDone = false;\n\nvoid setState(int next) {\n  if (next == state) return;\n  state = next;\n  digitalWrite(BELT, state == RUN);\n  Serial.println(state);\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(BTN, INPUT_PULLUP);\n  pinMode(BELT, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  int raw = digitalRead(BTN);\n  if (raw != lastRaw) {\n    lastRaw = raw;\n    changedAt = now;\n  }\n  if (now - changedAt >= DEBOUNCE && raw != stable) {\n    stable = raw;\n    if (stable == LOW) {\n      pressedAt = now;\n      holdDone = false;\n    } else if (!holdDone && now - pressedAt < SHORT_MAX) {\n      setState((state + 1) % 3);\n    }\n  }\n  if (stable == LOW && !holdDone && now - pressedAt >= HOLD) {\n    holdDone = true;\n    setState(STOP);\n  }\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько строк напечатает стартовый скетч?",
+          "kk": "Бастапқы скетч неше жол басады?",
+          "en": "How many lines will the starting sketch print?"
+        },
+        "compare": "printed"
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "seq",
+          "truth": "seq",
+          "fail": {
+            "ru": "Последовательность переходов не совпала с таблицей.",
+            "kk": "Ауысулар тізбегі кестемен сәйкес келмеді.",
+            "en": "The transition sequence does not match the table."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "beltToggles",
+          "eq": 6
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Найди в таблице строку ПАУЗА: куда ведёт короткое нажатие?",
+          "kk": "Кестеден ҮЗІЛІС жолын тап: қысқа басу қайда апарады?",
+          "en": "Find the PAUSE row in the table: where does a short press lead?"
+        },
+        {
+          "ru": "Короткое: если сейчас РАБОТА — в ПАУЗУ, иначе — в РАБОТУ.",
+          "kk": "Қысқа: қазір ЖҰМЫС болса — ҮЗІЛІСке, әйтпесе — ЖҰМЫСқа.",
+          "en": "Short: if RUN now — to PAUSE, otherwise — to RUN."
+        },
+        {
+          "ru": "if (state == RUN) { setState(PAUSE); } else { setState(RUN); }",
+          "kk": "if (state == RUN) { setState(PAUSE); } else { setState(RUN); }",
+          "en": "if (state == RUN) { setState(PAUSE); } else { setState(RUN); }"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int BTN = 2;\nconst int BELT = 9;\nconst unsigned long DEBOUNCE = 20;\nconst unsigned long SHORT_MAX = 600;\nconst unsigned long HOLD = 1000;\n\nconst int STOP = 0;\nconst int RUN = 1;\nconst int PAUSE = 2;\nint state = STOP;\n\nint stable = HIGH;\nint lastRaw = HIGH;\nunsigned long changedAt = 0;\nunsigned long pressedAt = 0;\nbool holdDone = false;\n\nvoid setState(int next) {\n  if (next == state) return;\n  state = next;\n  digitalWrite(BELT, state == RUN);\n  Serial.println(state);\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(BTN, INPUT_PULLUP);\n  pinMode(BELT, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  int raw = digitalRead(BTN);\n  if (raw != lastRaw) {\n    lastRaw = raw;\n    changedAt = now;\n  }\n  if (now - changedAt >= DEBOUNCE && raw != stable) {\n    stable = raw;\n    if (stable == LOW) {\n      pressedAt = now;\n      holdDone = false;\n    } else if (!holdDone && now - pressedAt < SHORT_MAX) {\n      if (state == RUN) {\n        setState(PAUSE);\n      } else {\n        setState(RUN);\n      }\n    }\n  }\n  if (stable == LOW && !holdDone && now - pressedAt >= HOLD) {\n    holdDone = true;\n    setState(STOP);\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int BTN = 2;\nconst int BELT = 9;\nconst unsigned long DEBOUNCE = 20;\nconst unsigned long SHORT_MAX = 600;\nconst unsigned long HOLD = 1000;\n\nconst int STOP = 0;\nconst int RUN = 1;\nconst int PAUSE = 2;\nint state = STOP;\n\nint stable = HIGH;\nint lastRaw = HIGH;\nunsigned long changedAt = 0;\nunsigned long pressedAt = 0;\nbool holdDone = false;\n\nvoid setState(int next) {\n  if (next == state) return;\n  state = next;\n  digitalWrite(BELT, state == RUN);\n  Serial.println(state);\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(BTN, INPUT_PULLUP);\n  pinMode(BELT, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  int raw = digitalRead(BTN);\n  if (raw != lastRaw) {\n    lastRaw = raw;\n    changedAt = now;\n  }\n  if (now - changedAt >= DEBOUNCE && raw != stable) {\n    stable = raw;\n    if (stable == LOW) {\n      pressedAt = now;\n      holdDone = false;\n    } else if (!holdDone && now - pressedAt < SHORT_MAX) {\n      if (state == RUN) {\n        setState(PAUSE);\n      } else {\n        setState(RUN);\n      }\n    }\n  }\n  if (stable == LOW && !holdDone && now - pressedAt >= HOLD) {\n    holdDone = true;\n    setState(STOP);\n  }\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int BTN = 2;\nconst int BELT = 9;\nconst unsigned long DEBOUNCE = 20;\nconst unsigned long SHORT_MAX = 600;\nconst unsigned long HOLD = 1000;\n\nconst int STOP = 0;\nconst int RUN = 1;\nconst int PAUSE = 2;\nint state = STOP;\n\nint stable = HIGH;\nint lastRaw = HIGH;\nunsigned long changedAt = 0;\nunsigned long pressedAt = 0;\nbool holdDone = false;\n\nvoid setState(int next) {\n  if (next == state) return;\n  state = next;\n  digitalWrite(BELT, state == RUN);\n  Serial.println(state);\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(BTN, INPUT_PULLUP);\n  pinMode(BELT, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  int raw = digitalRead(BTN);\n  if (raw != lastRaw) {\n    lastRaw = raw;\n    changedAt = now;\n  }\n  if (now - changedAt >= DEBOUNCE && raw != stable) {\n    stable = raw;\n    if (stable == LOW) {\n      pressedAt = now;\n      holdDone = false;\n    } else if (!holdDone && now - pressedAt < SHORT_MAX) {\n      setState((state + 1) % 3);\n    }\n  }\n  if (stable == LOW && !holdDone && now - pressedAt >= HOLD) {\n    holdDone = true;\n    setState(STOP);\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int BTN = 2;\nconst int BELT = 9;\nconst unsigned long DEBOUNCE = 20;\nconst unsigned long SHORT_MAX = 600;\nconst unsigned long HOLD = 1000;\n\nconst int STOP = 0;\nconst int RUN = 1;\nconst int PAUSE = 2;\nint state = STOP;\n\nint stable = HIGH;\nint lastRaw = HIGH;\nunsigned long changedAt = 0;\nunsigned long pressedAt = 0;\nbool holdDone = false;\n\nvoid setState(int next) {\n  if (next == state) return;\n  state = next;\n  digitalWrite(BELT, state == RUN);\n  Serial.println(state);\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(BTN, INPUT_PULLUP);\n  pinMode(BELT, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  int raw = digitalRead(BTN);\n  if (raw != lastRaw) {\n    lastRaw = raw;\n    changedAt = now;\n  }\n  if (now - changedAt >= DEBOUNCE && raw != stable) {\n    stable = raw;\n    if (stable == LOW) {\n      pressedAt = now;\n      holdDone = false;\n    } else if (!holdDone && now - pressedAt < SHORT_MAX) {\n      setState((state + 1) % 3);\n    }\n  }\n  if (stable == LOW && !holdDone && now - pressedAt >= HOLD) {\n    holdDone = true;\n    setState(STOP);\n  }\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "По кругу из ПАУЗЫ попадаем в СТОП, а по таблице — в РАБОТУ.",
+          "kk": "Шеңбер бойымен ҮЗІЛІСтен ТОҚТАға түсеміз, ал кесте бойынша — ЖҰМЫСқа.",
+          "en": "Cycling, PAUSE leads to STOP, but by the table it leads to RUN."
+        }
+      },
+      "skill": "conditions",
+      "wrongs": [
+        {
+          "config": {
+            "program": "const int BTN = 2;\nconst int BELT = 9;\nconst unsigned long DEBOUNCE = 20;\nconst unsigned long SHORT_MAX = 600;\nconst unsigned long HOLD = 1000;\n\nconst int STOP = 0;\nconst int RUN = 1;\nconst int PAUSE = 2;\nint state = STOP;\n\nint stable = HIGH;\nint lastRaw = HIGH;\nunsigned long changedAt = 0;\nunsigned long pressedAt = 0;\nbool holdDone = false;\n\nvoid setState(int next) {\n  if (next == state) return;\n  state = next;\n  digitalWrite(BELT, state == RUN);\n  Serial.println(state);\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(BTN, INPUT_PULLUP);\n  pinMode(BELT, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  int raw = digitalRead(BTN);\n  if (raw != lastRaw) {\n    lastRaw = raw;\n    changedAt = now;\n  }\n  if (now - changedAt >= DEBOUNCE && raw != stable) {\n    stable = raw;\n    if (stable == LOW) {\n      pressedAt = now;\n      holdDone = false;\n    } else if (!holdDone && now - pressedAt < SHORT_MAX) {\n      if (state == RUN) {\n        setState(PAUSE);\n      } else {\n        setState(RUN);\n      }\n    }\n  }\n  if (stable == LOW && !holdDone && now - pressedAt >= HOLD) {\n    holdDone = true;\n    // hold: nothing yet\n  }\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "const int BTN = 2;\nconst int BELT = 9;\nconst unsigned long DEBOUNCE = 20;\nconst unsigned long SHORT_MAX = 600;\nconst unsigned long HOLD = 1000;\n\nconst int STOP = 0;\nconst int RUN = 1;\nconst int PAUSE = 2;\nint state = STOP;\n\nint stable = HIGH;\nint lastRaw = HIGH;\nunsigned long changedAt = 0;\nunsigned long pressedAt = 0;\nbool holdDone = false;\n\nvoid setState(int next) {\n  if (next == state) return;\n  state = next;\n  digitalWrite(BELT, state == RUN);\n  Serial.println(state);\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(BTN, INPUT_PULLUP);\n  pinMode(BELT, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  int raw = digitalRead(BTN);\n  if (raw != lastRaw) {\n    lastRaw = raw;\n    changedAt = now;\n  }\n  if (now - changedAt >= DEBOUNCE && raw != stable) {\n    stable = raw;\n    if (stable == LOW) {\n      pressedAt = now;\n      holdDone = false;\n    } else if (!holdDone && now - pressedAt < SHORT_MAX) {\n      if (state == RUN) {\n        setState(PAUSE);\n      } else {\n        setState(RUN);\n      }\n    }\n  }\n  if (stable == LOW && !holdDone && now - pressedAt >= HOLD) {\n    holdDone = true;\n    // hold: nothing yet\n  }\n}\n"
+            }
+          ],
+          "why": {
+            "ru": "Удержание не обработано: СТОП из РАБОТЫ недостижим.",
+            "kk": "Ұстау өңделмеген: ЖҰМЫСтан ТОҚТАға жету мүмкін емес.",
+            "en": "The hold is not handled: STOP is unreachable from RUN."
+          }
+        }
+      ]
+    },
+    {
+      "id": "states-n",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Нажатия: короткое, удержание, короткое, короткое, удержание. Сколько раз монитор напечатает номер состояния (начиная со СТОП)?",
+        "kk": "Басулар: қысқа, ұстау, қысқа, қысқа, ұстау. Монитор күй нөмірін неше рет басады (ТОҚТАдан бастап)?",
+        "en": "Presses: short, hold, short, short, hold. How many times will the monitor print a state number (starting in STOP)?"
+      },
+      "answer": 5,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "0→1 (короткое), 1→0 (удержание), 0→1, 1→2, 2→0: пять переходов, пять строк.",
+        "kk": "0→1 (қысқа), 1→0 (ұстау), 0→1, 1→2, 2→0: бес ауысу, бес жол.",
+        "en": "0→1 (short), 1→0 (hold), 0→1, 1→2, 2→0: five transitions, five lines."
+      },
+      "skill": "conditions"
+    }
+  ]
+}

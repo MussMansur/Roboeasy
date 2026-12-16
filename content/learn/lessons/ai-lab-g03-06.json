@@ -1,0 +1,278 @@
+{
+  "id": "ai-lab-g03-06",
+  "track": "ai-lab-g03",
+  "unit": "ai-lab-g03-experiment",
+  "minutes": 12,
+  "practiceMinutes": 15,
+  "skills": [
+    "data",
+    "machine-learning"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Остатки",
+    "kk": "Қалдықтар",
+    "en": "Residuals"
+  },
+  "goal": {
+    "ru": "Построить лучшую прямую методом наименьших квадратов, прочитать по остаткам, что зависимость изогнута, и найти скорость с наибольшей ошибкой на проверке.",
+    "kk": "Ең кіші квадраттар әдісімен ең жақсы түзуді құру, қалдықтар бойынша тәуелділік иілгенін оқу және тексеруде қатесі ең үлкен жылдамдықты табу.",
+    "en": "Build the best line by least squares, read from the residuals that the relationship is curved and find the speed with the largest check error."
+  },
+  "summary": {
+    "ru": "Остаток = замер − прогноз. Если остатки случайно разбросаны вокруг нуля — модель подходит. Если по краям они вверх, а в середине вниз — модель упускает изгиб.",
+    "kk": "Қалдық = өлшем − болжам. Қалдықтар нөл маңында кездейсоқ шашыраса — модель жарайды. Шеттерде жоғары, ортасында төмен болса — модель иілуді жіберіп алады.",
+    "en": "Residual = measurement − forecast. If residuals scatter randomly around zero the model fits. If they are up at the ends and down in the middle the model misses a bend."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "residuals",
+      "title": {
+        "ru": "Узор ошибок",
+        "kk": "Қателер өрнегі",
+        "en": "The pattern of errors"
+      },
+      "task": {
+        "ru": "Включи модель «прямая» (метод наименьших квадратов). Посмотри на остатки и определи их узор; запиши скорость проверочной точки с самой большой ошибкой.",
+        "kk": "«Түзу» моделін қос (ең кіші квадраттар әдісі). Қалдықтарға қарап, олардың өрнегін анықта; қатесі ең үлкен тексеру нүктесінің жылдамдығын жаз.",
+        "en": "Switch on the “line” model (least squares). Look at the residuals and name their pattern; write down the speed of the check point with the largest error."
+      },
+      "scene": {
+        "kind": "brake",
+        "set": "base",
+        "residuals": true
+      },
+      "controls": [
+        {
+          "key": "model",
+          "kind": "select",
+          "label": {
+            "ru": "Модель",
+            "kk": "Модель",
+            "en": "Model"
+          },
+          "options": [
+            {
+              "value": "mean",
+              "label": {
+                "ru": "среднее",
+                "kk": "орташа",
+                "en": "the mean"
+              }
+            },
+            {
+              "value": "fitline",
+              "label": {
+                "ru": "прямая d = k·v + b",
+                "kk": "түзу d = k·v + b",
+                "en": "line d = k·v + b"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "model": "mean"
+      },
+      "answers": [
+        {
+          "key": "pattern",
+          "kind": "choice",
+          "label": {
+            "ru": "Узор остатков прямой",
+            "kk": "Түзу қалдықтарының өрнегі",
+            "en": "Pattern of the line’s residuals"
+          },
+          "options": [
+            {
+              "value": "curve",
+              "label": {
+                "ru": "края вверх, середина вниз — изгиб",
+                "kk": "шеттері жоғары, ортасы төмен — иілу",
+                "en": "ends up, middle down — a bend"
+              }
+            },
+            {
+              "value": "random",
+              "label": {
+                "ru": "случайно вокруг нуля",
+                "kk": "нөл маңында кездейсоқ",
+                "en": "random around zero"
+              }
+            }
+          ]
+        },
+        {
+          "key": "vWorst",
+          "kind": "number",
+          "label": {
+            "ru": "Скорость с наибольшей ошибкой на проверке",
+            "kk": "Тексерудегі қатесі ең үлкен жылдамдық",
+            "en": "Speed with the largest check error"
+          },
+          "unit": "m/s"
+        }
+      ],
+      "predict": {
+        "label": {
+          "ru": "Какая средняя ошибка прямой на проверке, м?",
+          "kk": "Тексерудегі түзудің орташа қатесі қандай, м?",
+          "en": "What is the line’s mean check error, m?"
+        },
+        "unit": "m",
+        "compare": "testMae"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "model",
+          "eq": "fitline"
+        },
+        {
+          "type": "answer",
+          "key": "pattern",
+          "truth": "pattern"
+        },
+        {
+          "type": "answer",
+          "key": "vWorst",
+          "truth": "worstV",
+          "tol": 0.05
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Красные отрезки идут от точки к прямой: вверх — замер выше прогноза.",
+          "kk": "Қызыл кесінділер нүктеден түзуге барады: жоғары — өлшем болжамнан жоғары.",
+          "en": "Red segments go from a point to the line: up means the measurement is above the forecast."
+        },
+        {
+          "ru": "Сравни знаки у 0,5 и 3,5 м/с с серединой.",
+          "kk": "0,5 және 3,5 м/с таңбаларын ортасымен салыстыр.",
+          "en": "Compare the signs at 0.5 and 3.5 m/s with the middle."
+        },
+        {
+          "ru": "Края вверх, середина вниз — изгиб. Дальше всего от прямой проверочная точка 4 м/с.",
+          "kk": "Шеттері жоғары, ортасы төмен — иілу. Түзуден ең алыс — 4 м/с тексеру нүктесі.",
+          "en": "Ends up, middle down — a bend. The check point farthest from the line is at 4 m/s."
+        }
+      ],
+      "reference": {
+        "config": {
+          "model": "fitline"
+        },
+        "answers": {
+          "0:pattern": "curve",
+          "0:vWorst": 4
+        },
+        "history": [
+          {
+            "model": "fitline"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "model": "fitline"
+        },
+        "answers": {
+          "0:pattern": "random",
+          "0:vWorst": 4
+        },
+        "history": [
+          {
+            "model": "fitline"
+          }
+        ],
+        "why": {
+          "ru": "Остатки не случайны: у краёв и середины разные знаки.",
+          "kk": "Қалдықтар кездейсоқ емес: шеттері мен ортасының таңбалары әртүрлі.",
+          "en": "The residuals are not random: the ends and the middle have different signs."
+        }
+      },
+      "skill": "data",
+      "wrongs": [
+        {
+          "config": {
+            "model": "mean"
+          },
+          "answers": {
+            "0:pattern": "curve",
+            "0:vWorst": 4
+          },
+          "history": [
+            {
+              "model": "mean"
+            }
+          ],
+          "why": {
+            "ru": "Нужна прямая, а не среднее.",
+            "kk": "Орташа емес, түзу керек.",
+            "en": "The line is needed, not the mean."
+          }
+        }
+      ]
+    },
+    {
+      "id": "resid-q",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Замер 2,85 м, прогноз 3,0 м. Чему равен остаток, м?",
+        "kk": "Өлшем 2,85 м, болжам 3,0 м. Қалдық неге тең, м?",
+        "en": "Measurement 2.85 m, forecast 3.0 m. What is the residual, m?"
+      },
+      "answer": -0.15,
+      "tolerance": 0.001,
+      "unit": {
+        "ru": "м",
+        "kk": "м",
+        "en": "m"
+      },
+      "explanation": {
+        "ru": "2,85 − 3,0 = −0,15 м: замер ниже прогноза, отрезок вниз.",
+        "kk": "2,85 − 3,0 = −0,15 м: өлшем болжамнан төмен, кесінді төмен.",
+        "en": "2.85 − 3.0 = −0.15 m: the measurement is below the forecast, the segment points down."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "resid-next",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Остатки показывают изгиб. Что делать дальше?",
+        "kk": "Қалдықтар иілуді көрсетеді. Әрі қарай не істеу керек?",
+        "en": "The residuals show a bend. What next?"
+      },
+      "options": [
+        {
+          "ru": "Добавить признак, который описывает изгиб (например, v²)",
+          "kk": "Иілуді сипаттайтын белгі қосу (мысалы, v²)",
+          "en": "Add a feature that describes the bend (e.g. v²)"
+        },
+        {
+          "ru": "Удалить крайние точки",
+          "kk": "Шеткі нүктелерді жою",
+          "en": "Delete the end points"
+        },
+        {
+          "ru": "Ничего: прямая всегда лучше",
+          "kk": "Ештеңе: түзу әрқашан жақсы",
+          "en": "Nothing: a line is always better"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Узор в остатках — это недостающий признак. Физика торможения подсказывает v².",
+        "kk": "Қалдықтардағы өрнек — жетіспейтін белгі. Тежелу физикасы v²-ты көрсетеді.",
+        "en": "A pattern in the residuals is a missing feature. Braking physics suggests v²."
+      },
+      "skill": "machine-learning"
+    }
+  ]
+}

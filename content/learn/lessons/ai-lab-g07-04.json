@@ -1,0 +1,202 @@
+{
+  "id": "ai-lab-g07-04",
+  "track": "ai-lab-g07",
+  "unit": "ai-lab-g07-explore",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "vibe-coding",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Контракт телеметрии",
+    "kk": "Телеметрия келісімі",
+    "en": "The telemetry contract"
+  },
+  "goal": {
+    "ru": "Читать поля журнала строго по контракту и пропускать строки, где датчик выпал.",
+    "kk": "Журнал өрістерін келісім бойынша қатаң оқу және датчик түсіп қалған жолдарды өткізу.",
+    "en": "Read the log fields strictly by the contract and skip rows where the sensor dropped out."
+  },
+  "summary": {
+    "ru": "Контракт задаёт имена полей, типы и единицы. Код, написанный «по догадке» (e[\"speed\"]), падает на первой строке. Поле speed_mm_s может быть None — такую строку пропускают, а не делят на 1000.",
+    "kk": "Келісім өріс атауларын, түрлерін және бірліктерін береді. «Болжам бойынша» жазылған код (e[\"speed\"]) бірінші жолда құлайды. speed_mm_s өрісі None болуы мүмкін — мұндай жолды 1000-ға бөлмей, өткізеді.",
+    "en": "The contract sets field names, types and units. Code written “by guess” (e[\"speed\"]) crashes on the first row. The speed_mm_s field may be None — such a row is skipped, not divided by 1000."
+  },
+  "steps": [
+    {
+      "id": "rules",
+      "type": "theory",
+      "title": {
+        "ru": "Контракт",
+        "kk": "Келісім",
+        "en": "The contract"
+      },
+      "body": {
+        "ru": "**Контракт телеметрии** — договор между роботом и панелью:\n\n| Поле | Тип | Единица | Правило |\n|---|---|---|---|\n| t_ms | целое | мс от старта | растёт; шаг 100 мс, пропуск > 250 мс — разрыв |\n| speed_mm_s | целое или None | мм/с | None — датчик выпал, строку пропускаем |\n\nПанель показывает время в секундах и скорость в м/с: 1200 мм/с → 1,2 м/с.\n\nКод панели — учебный Python. Он исполняется в ограниченной среде лаборатории: видит только модуль `panel` (events, chart, ui), без сети, хранилища и аккаунта, с пределами времени и вывода.",
+        "kk": "**Телеметрия келісімі** — робот пен панель арасындағы шарт:\n\n| Өріс | Түрі | Бірлік | Ереже |\n|---|---|---|---|\n| t_ms | бүтін | бастаудан мс | өседі; қадам 100 мс, > 250 мс өткізу — үзіліс |\n| speed_mm_s | бүтін немесе None | мм/с | None — датчик түсіп қалды, жолды өткіземіз |\n\nПанель уақытты секундпен, жылдамдықты м/с-пен көрсетеді: 1200 мм/с → 1,2 м/с.\n\nПанель коды — оқу Python-ы. Ол зертхананың шектеулі ортасында орындалады: тек `panel` модулін (events, chart, ui) көреді, желісіз, қоймасыз және аккаунтсыз, уақыт пен шығыс шектеулерімен.",
+        "en": "**Telemetry contract** — the agreement between the robot and the panel:\n\n| Field | Type | Unit | Rule |\n|---|---|---|---|\n| t_ms | integer | ms from start | grows; step 100 ms, a skip > 250 ms is a break |\n| speed_mm_s | integer or None | mm/s | None — the sensor dropped out, skip the row |\n\nThe panel shows time in seconds and speed in m/s: 1200 mm/s → 1.2 m/s.\n\nThe panel code is teaching Python. It runs in the lab’s restricted environment: it sees only the `panel` module (events, chart, ui), no network, storage or account, with limits on time and output."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "contract",
+      "title": {
+        "ru": "Поле по догадке",
+        "kk": "Болжам бойынша өріс",
+        "en": "A field by guess"
+      },
+      "task": {
+        "ru": "Панель падает на первой строке. Исправь имена полей по контракту и проверь второй журнал, где датчик дважды выпал.",
+        "kk": "Панель бірінші жолда құлайды. Өріс атауларын келісім бойынша түзет және датчик екі рет түсіп қалған екінші журналды тексер.",
+        "en": "The panel crashes on the first row. Fix the field names per the contract and check the second log, where the sensor dropped out twice."
+      },
+      "scene": {
+        "kind": "dash",
+        "log": {
+          "n": 30
+        }
+      },
+      "variants": [
+        {
+          "log": {
+            "n": 30
+          }
+        },
+        {
+          "log": {
+            "n": 30,
+            "nullAt": [
+              5,
+              18
+            ]
+          }
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Журнал 1",
+          "kk": "1-журнал",
+          "en": "Log 1"
+        },
+        {
+          "ru": "Журнал с выпадением",
+          "kk": "Түсіп қалуы бар журнал",
+          "en": "Log with dropouts"
+        }
+      ],
+      "program": {
+        "lang": "python",
+        "start": "from panel import events, chart, ui\n\nui.button(\"pause\", \"Pause\", \"Space\")\nui.button(\"resume\", \"Resume\", \"Enter\")\nchart.units(\"s\", \"m/s\")\npaused = False\nqueue = []\nlast_t = None\ntotal = 0\nn = 0\n\ndef add(r):\n    global last_t, total, n\n    last_t = r[\"t_ms\"]\n    chart.add(r[\"t_ms\"] / 1000, r[\"speed\"] / 1000)\n    total += r[\"speed\"] / 1000\n    n += 1\n\nwhile True:\n    e = events.wait()\n    kind = e[\"type\"]\n    if kind == \"end\":\n        break\n    if kind == \"pause\":\n        paused = True\n    elif kind == \"resume\":\n        paused = False\n        for r in queue:\n            add(r)\n        queue = []\n    if kind == \"select\":\n        chart.select(e[\"index\"])\n    if kind == \"row\":\n        if paused:\n            queue.append(e)\n            continue\n        add(e)\n\nif n == 0:\n    ui.message(\"No data\")\nelse:\n    ui.value(\"Average: \" + str(round(total / n, 2)))\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько строк во втором журнале годятся для графика?",
+          "kk": "Екінші журналда графикке неше жол жарайды?",
+          "en": "How many rows of the second log are fit for the chart?"
+        },
+        "unit": "",
+        "compare": "points"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "crashed",
+          "eq": false,
+          "fail": {
+            "ru": "Панель упала.",
+            "kk": "Панель құлады.",
+            "en": "The panel crashed."
+          }
+        },
+        {
+          "type": "match",
+          "metric": "points",
+          "truth": "validRows"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Ошибка key: в строке нет поля \"speed\".",
+          "kk": "key қатесі: жолда \"speed\" өрісі жоқ.",
+          "en": "A key error: the row has no \"speed\" field."
+        },
+        {
+          "ru": "По контракту поле называется speed_mm_s.",
+          "kk": "Келісім бойынша өріс speed_mm_s деп аталады.",
+          "en": "Per the contract the field is speed_mm_s."
+        },
+        {
+          "ru": "Перед add(e): if e[\"speed_mm_s\"] == None: continue",
+          "kk": "add(e) алдында: if e[\"speed_mm_s\"] == None: continue",
+          "en": "Before add(e): if e[\"speed_mm_s\"] == None: continue"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from panel import events, chart, ui\n\nui.button(\"pause\", \"Pause\", \"Space\")\nui.button(\"resume\", \"Resume\", \"Enter\")\nchart.units(\"s\", \"m/s\")\npaused = False\nqueue = []\nlast_t = None\ntotal = 0\nn = 0\n\ndef add(r):\n    global last_t, total, n\n    last_t = r[\"t_ms\"]\n    chart.add(r[\"t_ms\"] / 1000, r[\"speed_mm_s\"] / 1000)\n    total += r[\"speed_mm_s\"] / 1000\n    n += 1\n\nwhile True:\n    e = events.wait()\n    kind = e[\"type\"]\n    if kind == \"end\":\n        break\n    if kind == \"pause\":\n        paused = True\n    elif kind == \"resume\":\n        paused = False\n        for r in queue:\n            add(r)\n        queue = []\n    if kind == \"select\":\n        chart.select(e[\"index\"])\n    if kind == \"row\":\n        if e[\"speed_mm_s\"] == None:\n            continue\n        if paused:\n            queue.append(e)\n            continue\n        add(e)\n\nif n == 0:\n    ui.message(\"No data\")\nelse:\n    ui.value(\"Average: \" + str(round(total / n, 2)))\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from panel import events, chart, ui\n\nui.button(\"pause\", \"Pause\", \"Space\")\nui.button(\"resume\", \"Resume\", \"Enter\")\nchart.units(\"s\", \"m/s\")\npaused = False\nqueue = []\nlast_t = None\ntotal = 0\nn = 0\n\ndef add(r):\n    global last_t, total, n\n    last_t = r[\"t_ms\"]\n    chart.add(r[\"t_ms\"] / 1000, r[\"speed_mm_s\"] / 1000)\n    total += r[\"speed_mm_s\"] / 1000\n    n += 1\n\nwhile True:\n    e = events.wait()\n    kind = e[\"type\"]\n    if kind == \"end\":\n        break\n    if kind == \"pause\":\n        paused = True\n    elif kind == \"resume\":\n        paused = False\n        for r in queue:\n            add(r)\n        queue = []\n    if kind == \"select\":\n        chart.select(e[\"index\"])\n    if kind == \"row\":\n        if e[\"speed_mm_s\"] == None:\n            continue\n        if paused:\n            queue.append(e)\n            continue\n        add(e)\n\nif n == 0:\n    ui.message(\"No data\")\nelse:\n    ui.value(\"Average: \" + str(round(total / n, 2)))\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from panel import events, chart, ui\n\nui.button(\"pause\", \"Pause\", \"Space\")\nui.button(\"resume\", \"Resume\", \"Enter\")\nchart.units(\"s\", \"m/s\")\npaused = False\nqueue = []\nlast_t = None\ntotal = 0\nn = 0\n\ndef add(r):\n    global last_t, total, n\n    last_t = r[\"t_ms\"]\n    chart.add(r[\"t_ms\"] / 1000, r[\"speed\"] / 1000)\n    total += r[\"speed\"] / 1000\n    n += 1\n\nwhile True:\n    e = events.wait()\n    kind = e[\"type\"]\n    if kind == \"end\":\n        break\n    if kind == \"pause\":\n        paused = True\n    elif kind == \"resume\":\n        paused = False\n        for r in queue:\n            add(r)\n        queue = []\n    if kind == \"select\":\n        chart.select(e[\"index\"])\n    if kind == \"row\":\n        if paused:\n            queue.append(e)\n            continue\n        add(e)\n\nif n == 0:\n    ui.message(\"No data\")\nelse:\n    ui.value(\"Average: \" + str(round(total / n, 2)))\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from panel import events, chart, ui\n\nui.button(\"pause\", \"Pause\", \"Space\")\nui.button(\"resume\", \"Resume\", \"Enter\")\nchart.units(\"s\", \"m/s\")\npaused = False\nqueue = []\nlast_t = None\ntotal = 0\nn = 0\n\ndef add(r):\n    global last_t, total, n\n    last_t = r[\"t_ms\"]\n    chart.add(r[\"t_ms\"] / 1000, r[\"speed\"] / 1000)\n    total += r[\"speed\"] / 1000\n    n += 1\n\nwhile True:\n    e = events.wait()\n    kind = e[\"type\"]\n    if kind == \"end\":\n        break\n    if kind == \"pause\":\n        paused = True\n    elif kind == \"resume\":\n        paused = False\n        for r in queue:\n            add(r)\n        queue = []\n    if kind == \"select\":\n        chart.select(e[\"index\"])\n    if kind == \"row\":\n        if paused:\n            queue.append(e)\n            continue\n        add(e)\n\nif n == 0:\n    ui.message(\"No data\")\nelse:\n    ui.value(\"Average: \" + str(round(total / n, 2)))\n"
+          }
+        ],
+        "why": {
+          "ru": "Поле не из контракта.",
+          "kk": "Өріс келісімнен емес.",
+          "en": "The field is not from the contract."
+        }
+      },
+      "skill": "data",
+      "wrongs": [
+        {
+          "config": {
+            "program": "from panel import events, chart, ui\n\nui.button(\"pause\", \"Pause\", \"Space\")\nui.button(\"resume\", \"Resume\", \"Enter\")\nchart.units(\"s\", \"m/s\")\npaused = False\nqueue = []\nlast_t = None\ntotal = 0\nn = 0\n\ndef add(r):\n    global last_t, total, n\n    last_t = r[\"t_ms\"]\n    chart.add(r[\"t_ms\"] / 1000, r[\"speed_mm_s\"] / 1000)\n    total += r[\"speed_mm_s\"] / 1000\n    n += 1\n\nwhile True:\n    e = events.wait()\n    kind = e[\"type\"]\n    if kind == \"end\":\n        break\n    if kind == \"pause\":\n        paused = True\n    elif kind == \"resume\":\n        paused = False\n        for r in queue:\n            add(r)\n        queue = []\n    if kind == \"select\":\n        chart.select(e[\"index\"])\n    if kind == \"row\":\n        if paused:\n            queue.append(e)\n            continue\n        add(e)\n\nif n == 0:\n    ui.message(\"No data\")\nelse:\n    ui.value(\"Average: \" + str(round(total / n, 2)))\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "from panel import events, chart, ui\n\nui.button(\"pause\", \"Pause\", \"Space\")\nui.button(\"resume\", \"Resume\", \"Enter\")\nchart.units(\"s\", \"m/s\")\npaused = False\nqueue = []\nlast_t = None\ntotal = 0\nn = 0\n\ndef add(r):\n    global last_t, total, n\n    last_t = r[\"t_ms\"]\n    chart.add(r[\"t_ms\"] / 1000, r[\"speed_mm_s\"] / 1000)\n    total += r[\"speed_mm_s\"] / 1000\n    n += 1\n\nwhile True:\n    e = events.wait()\n    kind = e[\"type\"]\n    if kind == \"end\":\n        break\n    if kind == \"pause\":\n        paused = True\n    elif kind == \"resume\":\n        paused = False\n        for r in queue:\n            add(r)\n        queue = []\n    if kind == \"select\":\n        chart.select(e[\"index\"])\n    if kind == \"row\":\n        if paused:\n            queue.append(e)\n            continue\n        add(e)\n\nif n == 0:\n    ui.message(\"No data\")\nelse:\n    ui.value(\"Average: \" + str(round(total / n, 2)))\n"
+            }
+          ],
+          "why": {
+            "ru": "None делится на 1000 — падение.",
+            "kk": "None 1000-ға бөлінеді — құлау.",
+            "en": "None is divided by 1000 — a crash."
+          }
+        }
+      ]
+    },
+    {
+      "id": "valid",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "В журнале 30 строк, у двух speed_mm_s = None. Сколько точек должно быть на графике?",
+        "kk": "Журналда 30 жол, екеуінде speed_mm_s = None. Графикте неше нүкте болуы керек?",
+        "en": "The log has 30 rows, two have speed_mm_s = None. How many points should the chart have?"
+      },
+      "answer": 28,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "30 − 2 = 28.",
+        "kk": "30 − 2 = 28.",
+        "en": "30 − 2 = 28."
+      },
+      "skill": "data"
+    }
+  ]
+}

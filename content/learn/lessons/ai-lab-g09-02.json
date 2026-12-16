@@ -1,0 +1,204 @@
+{
+  "id": "ai-lab-g09-02",
+  "track": "ai-lab-g09",
+  "unit": "ai-lab-g09-explore",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "machine-learning",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Демонстрации оператора",
+    "kk": "Оператор көрсетілімдері",
+    "en": "Operator demonstrations"
+  },
+  "goal": {
+    "ru": "Обучить клона на спокойных демонстрациях, а не на дёрганых.",
+    "kk": "Клонды дірілді емес, тыныш көрсетілімдерде үйрету.",
+    "en": "Train the clone on calm demonstrations, not jerky ones."
+  },
+  "summary": {
+    "ru": "Клон повторяет оператора — со всеми его ошибками. Нервный оператор дёргает руль, и в примерах рядом оказываются противоположные действия для одной и той же ситуации. Клон наследует этот шум и раскачивается. Качество демонстраций — первое условие обучения.",
+    "kk": "Клон операторды қайталайды — оның барлық қателерімен. Жүйкелі оператор рульді жұлқиды, және мысалдарда бір жағдай үшін қарама-қарсы әрекеттер қатар тұрады. Клон бұл шуды мұра етіп, тербеледі. Көрсетілімдер сапасы — оқытудың бірінші шарты.",
+    "en": "The clone repeats the operator — with all their mistakes. A nervous operator jerks the wheel, and the examples hold opposite actions for the same situation. The clone inherits that noise and sways. The quality of demonstrations is the first condition of learning."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "demo",
+      "title": {
+        "ru": "Нервный учитель",
+        "kk": "Жүйкелі мұғалім",
+        "en": "A nervous teacher"
+      },
+      "task": {
+        "ru": "Клон обучен на демонстрациях нервного оператора и сходит с линии. Выбери другие демонстрации.",
+        "kk": "Клон жүйкелі оператордың көрсетілімдерінде оқытылған және сызықтан шығады. Басқа көрсетілімдерді таңда.",
+        "en": "The clone learned from a nervous operator and leaves the line. Choose other demonstrations."
+      },
+      "scene": {
+        "kind": "clone"
+      },
+      "controls": [
+        {
+          "key": "operator",
+          "kind": "select",
+          "label": {
+            "ru": "Чьи демонстрации",
+            "kk": "Кімнің көрсетілімдері",
+            "en": "Whose demonstrations"
+          },
+          "options": [
+            {
+              "value": "nervous",
+              "label": {
+                "ru": "нервный оператор",
+                "kk": "жүйкелі оператор",
+                "en": "a nervous operator"
+              }
+            },
+            {
+              "value": "calm",
+              "label": {
+                "ru": "спокойный оператор",
+                "kk": "тыныш оператор",
+                "en": "a calm operator"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "operator": "nervous"
+      },
+      "predict": {
+        "label": {
+          "ru": "Наибольшее смещение от линии, мм",
+          "kk": "Сызықтан ең үлкен ығысу, мм",
+          "en": "Largest offset from the line, mm"
+        },
+        "unit": "mm",
+        "compare": "maxErr"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "completed",
+          "eq": true,
+          "fail": {
+            "ru": "Робот не доехал до конца трассы.",
+            "kk": "Робот трассаның соңына жетпеді.",
+            "en": "The robot did not reach the end of the track."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "maxErr",
+          "max": 20
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сравни, насколько спокойно едет клон.",
+          "kk": "Клонның қаншалық тыныш жүретінін салыстыр.",
+          "en": "Compare how calmly the clone drives."
+        },
+        {
+          "ru": "Шум в примерах — шум в руле.",
+          "kk": "Мысалдардағы шу — рульдегі шу.",
+          "en": "Noise in the examples is noise in the wheel."
+        },
+        {
+          "ru": "Спокойный оператор.",
+          "kk": "Тыныш оператор.",
+          "en": "The calm operator."
+        }
+      ],
+      "reference": {
+        "config": {
+          "operator": "calm"
+        },
+        "answers": {},
+        "history": [
+          {
+            "operator": "calm"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "operator": "nervous"
+        },
+        "answers": {},
+        "history": [
+          {
+            "operator": "nervous"
+          }
+        ],
+        "why": {
+          "ru": "Шумные демонстрации.",
+          "kk": "Шулы көрсетілімдер.",
+          "en": "Noisy demonstrations."
+        }
+      },
+      "skill": "machine-learning"
+    },
+    {
+      "id": "copy",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Чему учится клон?",
+        "kk": "Клон неге үйренеді?",
+        "en": "What does the clone learn?"
+      },
+      "options": [
+        {
+          "ru": "Повторять то, что делал оператор в похожей ситуации",
+          "kk": "Ұқсас жағдайда оператор не істегенін қайталау",
+          "en": "To repeat what the operator did in a similar situation"
+        },
+        {
+          "ru": "Находить лучший путь",
+          "kk": "Ең жақсы жолды табу",
+          "en": "To find the best path"
+        },
+        {
+          "ru": "Понимать правила дорожного движения",
+          "kk": "Жол қозғалысы ережелерін түсіну",
+          "en": "To understand traffic rules"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Клон не лучше своего учителя.",
+        "kk": "Клон өз мұғалімінен жақсы емес.",
+        "en": "The clone is no better than its teacher."
+      },
+      "skill": "machine-learning"
+    },
+    {
+      "id": "k",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Клон усредняет 3 ближайших примера: 0,4, 0,5 и 0,6 рад/с. Какое действие он выберет?",
+        "kk": "Клон 3 жақын мысалды орташалайды: 0,4, 0,5 және 0,6 рад/с. Ол қандай әрекетті таңдайды?",
+        "en": "The clone averages the 3 nearest examples: 0.4, 0.5 and 0.6 rad/s. What action will it choose?"
+      },
+      "answer": 0.5,
+      "tolerance": 0.01,
+      "explanation": {
+        "ru": "(0,4 + 0,5 + 0,6) / 3 = 0,5 рад/с.",
+        "kk": "(0,4 + 0,5 + 0,6) / 3 = 0,5 рад/с.",
+        "en": "(0.4 + 0.5 + 0.6) / 3 = 0.5 rad/s."
+      },
+      "skill": "data"
+    }
+  ]
+}

@@ -1,0 +1,179 @@
+{
+  "id": "esp-lab-e05-08",
+  "track": "esp-lab-e05",
+  "unit": "esp-lab-e05-experiment",
+  "minutes": 9,
+  "practiceMinutes": 17,
+  "skills": [
+    "networks",
+    "conditions"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Запись команды",
+    "kk": "Команда жазу",
+    "en": "Writing a command"
+  },
+  "goal": {
+    "ru": "Принять команду с телефона и ограничить её диапазоном −100…100.",
+    "kk": "Телефоннан команданы қабылдап, оны −100…100 ауқымымен шектеу.",
+    "en": "Take the phone’s command and limit it to −100…100."
+  },
+  "summary": {
+    "ru": "Телефон пишет в характеристику байт; written() сообщает о новой записи, byteAt(0) отдаёт байт. Команду нельзя передавать приводу как есть: приложение может прислать 120. Предел constrain(b, −100, 100) — граница, за которую команда не выходит.",
+    "kk": "Телефон сипаттамаға байт жазады; written() жаңа жазба туралы хабарлайды, byteAt(0) байтты береді. Команданы жетекке сол күйінде беруге болмайды: қосымша 120 жіберуі мүмкін. constrain(b, −100, 100) шегі — команда шықпайтын шекара.",
+    "en": "The phone writes a byte into the characteristic; written() reports a new write, byteAt(0) gives the byte. Do not pass the command to the drive as it is: the app may send 120. The limit constrain(b, −100, 100) is the border the command never crosses."
+  },
+  "steps": [
+    {
+      "id": "clamp",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Пришло −130. Что получит привод?",
+        "kk": "−130 келді. Жетек не алады?",
+        "en": "−130 arrived. What does the drive get?"
+      },
+      "answer": -100,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "constrain(−130, −100, 100) = −100.",
+        "kk": "constrain(−130, −100, 100) = −100.",
+        "en": "constrain(−130, −100, 100) = −100."
+      },
+      "skill": "conditions"
+    },
+    {
+      "type": "lab",
+      "id": "limit",
+      "title": {
+        "ru": "Команда 120",
+        "kk": "120 командасы",
+        "en": "Command 120"
+      },
+      "task": {
+        "ru": "Приложение прислало 120 — привод получил больше предела. Ограничь команду.",
+        "kk": "Қосымша 120 жіберді — жетек шектен көп алды. Команданы шекте.",
+        "en": "The app sent 120 — the drive got more than the limit. Limit the command."
+      },
+      "scene": {
+        "kind": "ble",
+        "events": [
+          [
+            0.6,
+            "write",
+            120
+          ],
+          [
+            1.4,
+            "write",
+            -40
+          ]
+        ],
+        "duration": 2
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "const int LIMIT = 100;          // the command range is -LIMIT…LIMIT\nconst long DEADLINE = 300;      // ms without contact → rest\nconst int STEP = 10;             // the drive changes by at most STEP per tick\nint cmd = 0;          // the last command from the phone\nint out = 0;          // what the drive gets\nunsigned long lastSeen = 0;\nunsigned long lastNotify = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  if (!Ble.begin(\"RoboEasy\")) {\n    Serial.println(\"no BLE on this chip\");\n  }\n  Ble.service(\"FFE0\");\n  Ble.characteristic(\"FFE1\", READ + WRITE + NOTIFY);\n}\n\nvoid loop() {\n  if (Ble.newSession()) {\n    cmd = 0;                  // a new session starts from rest\n  }\n  if (Ble.connected()) {\n    lastSeen = millis();\n  }\n  if (Ble.written()) {\n    int b = Ble.byteAt(0);\n    if (b > 127) {\n      b = b - 256;            // one signed byte: 200 means -56\n    }\n    cmd = b;\n  }\n  int target = cmd;\n  if (millis() - lastSeen > DEADLINE) {\n    cmd = 0;                  // the link is lost: rest\n    target = 0;\n    out = 0;\n  }\n  if (target > out + STEP) {\n    out = out + STEP;\n  } else if (target < out - STEP) {\n    out = out - STEP;\n  } else {\n    out = target;\n  }\n  Drive.set(out);\n  Ble.setValue(out);\n  if (Ble.subscribed() && millis() - lastNotify >= 50) {\n    Ble.notify(out);\n    lastNotify = millis();\n  }\n  delay(20);\n}\n"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "outOfRange",
+          "eq": false,
+          "fail": {
+            "ru": "Привод получил команду вне −100…100.",
+            "kk": "Жетек −100…100-ден тыс команда алды.",
+            "en": "The drive got a command outside −100…100."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "driveOk",
+          "eq": true
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Где команда попадает в cmd?",
+          "kk": "Команда cmd-ге қай жерде түседі?",
+          "en": "Where does the command get into cmd?"
+        },
+        {
+          "ru": "constrain(x, a, b) ограничивает x.",
+          "kk": "constrain(x, a, b) x-ті шектейді.",
+          "en": "constrain(x, a, b) limits x."
+        },
+        {
+          "ru": "cmd = constrain(b, -LIMIT, LIMIT);",
+          "kk": "cmd = constrain(b, -LIMIT, LIMIT);",
+          "en": "cmd = constrain(b, -LIMIT, LIMIT);"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int LIMIT = 100;          // the command range is -LIMIT…LIMIT\nconst long DEADLINE = 300;      // ms without contact → rest\nconst int STEP = 10;             // the drive changes by at most STEP per tick\nint cmd = 0;          // the last command from the phone\nint out = 0;          // what the drive gets\nunsigned long lastSeen = 0;\nunsigned long lastNotify = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  if (!Ble.begin(\"RoboEasy\")) {\n    Serial.println(\"no BLE on this chip\");\n  }\n  Ble.service(\"FFE0\");\n  Ble.characteristic(\"FFE1\", READ + WRITE + NOTIFY);\n}\n\nvoid loop() {\n  if (Ble.newSession()) {\n    cmd = 0;                  // a new session starts from rest\n  }\n  if (Ble.connected()) {\n    lastSeen = millis();\n  }\n  if (Ble.written()) {\n    int b = Ble.byteAt(0);\n    if (b > 127) {\n      b = b - 256;            // one signed byte: 200 means -56\n    }\n    cmd = constrain(b, -LIMIT, LIMIT);\n  }\n  int target = cmd;\n  if (millis() - lastSeen > DEADLINE) {\n    cmd = 0;                  // the link is lost: rest\n    target = 0;\n    out = 0;\n  }\n  if (target > out + STEP) {\n    out = out + STEP;\n  } else if (target < out - STEP) {\n    out = out - STEP;\n  } else {\n    out = target;\n  }\n  Drive.set(out);\n  Ble.setValue(out);\n  if (Ble.subscribed() && millis() - lastNotify >= 50) {\n    Ble.notify(out);\n    lastNotify = millis();\n  }\n  delay(20);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int LIMIT = 100;          // the command range is -LIMIT…LIMIT\nconst long DEADLINE = 300;      // ms without contact → rest\nconst int STEP = 10;             // the drive changes by at most STEP per tick\nint cmd = 0;          // the last command from the phone\nint out = 0;          // what the drive gets\nunsigned long lastSeen = 0;\nunsigned long lastNotify = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  if (!Ble.begin(\"RoboEasy\")) {\n    Serial.println(\"no BLE on this chip\");\n  }\n  Ble.service(\"FFE0\");\n  Ble.characteristic(\"FFE1\", READ + WRITE + NOTIFY);\n}\n\nvoid loop() {\n  if (Ble.newSession()) {\n    cmd = 0;                  // a new session starts from rest\n  }\n  if (Ble.connected()) {\n    lastSeen = millis();\n  }\n  if (Ble.written()) {\n    int b = Ble.byteAt(0);\n    if (b > 127) {\n      b = b - 256;            // one signed byte: 200 means -56\n    }\n    cmd = constrain(b, -LIMIT, LIMIT);\n  }\n  int target = cmd;\n  if (millis() - lastSeen > DEADLINE) {\n    cmd = 0;                  // the link is lost: rest\n    target = 0;\n    out = 0;\n  }\n  if (target > out + STEP) {\n    out = out + STEP;\n  } else if (target < out - STEP) {\n    out = out - STEP;\n  } else {\n    out = target;\n  }\n  Drive.set(out);\n  Ble.setValue(out);\n  if (Ble.subscribed() && millis() - lastNotify >= 50) {\n    Ble.notify(out);\n    lastNotify = millis();\n  }\n  delay(20);\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int LIMIT = 100;          // the command range is -LIMIT…LIMIT\nconst long DEADLINE = 300;      // ms without contact → rest\nconst int STEP = 10;             // the drive changes by at most STEP per tick\nint cmd = 0;          // the last command from the phone\nint out = 0;          // what the drive gets\nunsigned long lastSeen = 0;\nunsigned long lastNotify = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  if (!Ble.begin(\"RoboEasy\")) {\n    Serial.println(\"no BLE on this chip\");\n  }\n  Ble.service(\"FFE0\");\n  Ble.characteristic(\"FFE1\", READ + WRITE + NOTIFY);\n}\n\nvoid loop() {\n  if (Ble.newSession()) {\n    cmd = 0;                  // a new session starts from rest\n  }\n  if (Ble.connected()) {\n    lastSeen = millis();\n  }\n  if (Ble.written()) {\n    int b = Ble.byteAt(0);\n    if (b > 127) {\n      b = b - 256;            // one signed byte: 200 means -56\n    }\n    cmd = b;\n  }\n  int target = cmd;\n  if (millis() - lastSeen > DEADLINE) {\n    cmd = 0;                  // the link is lost: rest\n    target = 0;\n    out = 0;\n  }\n  if (target > out + STEP) {\n    out = out + STEP;\n  } else if (target < out - STEP) {\n    out = out - STEP;\n  } else {\n    out = target;\n  }\n  Drive.set(out);\n  Ble.setValue(out);\n  if (Ble.subscribed() && millis() - lastNotify >= 50) {\n    Ble.notify(out);\n    lastNotify = millis();\n  }\n  delay(20);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int LIMIT = 100;          // the command range is -LIMIT…LIMIT\nconst long DEADLINE = 300;      // ms without contact → rest\nconst int STEP = 10;             // the drive changes by at most STEP per tick\nint cmd = 0;          // the last command from the phone\nint out = 0;          // what the drive gets\nunsigned long lastSeen = 0;\nunsigned long lastNotify = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  if (!Ble.begin(\"RoboEasy\")) {\n    Serial.println(\"no BLE on this chip\");\n  }\n  Ble.service(\"FFE0\");\n  Ble.characteristic(\"FFE1\", READ + WRITE + NOTIFY);\n}\n\nvoid loop() {\n  if (Ble.newSession()) {\n    cmd = 0;                  // a new session starts from rest\n  }\n  if (Ble.connected()) {\n    lastSeen = millis();\n  }\n  if (Ble.written()) {\n    int b = Ble.byteAt(0);\n    if (b > 127) {\n      b = b - 256;            // one signed byte: 200 means -56\n    }\n    cmd = b;\n  }\n  int target = cmd;\n  if (millis() - lastSeen > DEADLINE) {\n    cmd = 0;                  // the link is lost: rest\n    target = 0;\n    out = 0;\n  }\n  if (target > out + STEP) {\n    out = out + STEP;\n  } else if (target < out - STEP) {\n    out = out - STEP;\n  } else {\n    out = target;\n  }\n  Drive.set(out);\n  Ble.setValue(out);\n  if (Ble.subscribed() && millis() - lastNotify >= 50) {\n    Ble.notify(out);\n    lastNotify = millis();\n  }\n  delay(20);\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Нет предела.",
+          "kk": "Шек жоқ.",
+          "en": "No limit."
+        }
+      },
+      "skill": "conditions"
+    },
+    {
+      "id": "where",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему предел ставят на плате, а не только в приложении?",
+        "kk": "Неге шекті тек қосымшада емес, платада қояды?",
+        "en": "Why put the limit on the board, not only in the app?"
+      },
+      "options": [
+        {
+          "ru": "Плата отвечает за привод, приложение может ошибиться",
+          "kk": "Жетекке плата жауапты, қосымша қателесуі мүмкін",
+          "en": "The board owns the drive, the app may be wrong"
+        },
+        {
+          "ru": "Приложение не умеет ограничивать",
+          "kk": "Қосымша шектей алмайды",
+          "en": "The app cannot limit"
+        },
+        {
+          "ru": "Так требует BLE",
+          "kk": "BLE солай талап етеді",
+          "en": "BLE demands it"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Последнее слово — у того, кто крутит мотор.",
+        "kk": "Соңғы сөз — моторды айналдыратында.",
+        "en": "The last word belongs to whoever turns the motor."
+      },
+      "skill": "conditions"
+    }
+  ]
+}

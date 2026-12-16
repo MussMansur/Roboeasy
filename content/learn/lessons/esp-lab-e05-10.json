@@ -1,0 +1,210 @@
+{
+  "id": "esp-lab-e05-10",
+  "track": "esp-lab-e05",
+  "unit": "esp-lab-e05-apply",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "networks",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Частота уведомлений",
+    "kk": "Хабарлама жиілігі",
+    "en": "Notification rate"
+  },
+  "goal": {
+    "ru": "Посылать уведомления не чаще, чем их уносит связь, чтобы не терять их в очереди.",
+    "kk": "Кезекте жоғалтпау үшін хабарламаларды байланыс алып кететіннен жиі жібермеу.",
+    "en": "Send notifications no faster than the link carries them, so none is lost in the queue."
+  },
+  "summary": {
+    "ru": "Связь BLE просыпается раз в интервал соединения (здесь 30 мс) и уносит одно уведомление. Если notify() звать в каждом проходе loop(), очередь на 4 места переполняется и уведомления теряются — notify() вернёт 0. Частоту выбирают по интервалу: раз в 50 мс хватает экрану и не переполняет очередь.",
+    "kk": "BLE байланысы қосылым аралығы сайын (мұнда 30 мс) оянады және бір хабарламаны алып кетеді. notify()-ді loop()-тың әр өтуінде шақырса, 4 орындық кезек толып, хабарламалар жоғалады — notify() 0 қайтарады. Жиілікті аралық бойынша таңдайды: 50 мс сайын экранға жетеді және кезекті толтырмайды.",
+    "en": "The BLE link wakes once per connection interval (here 30 ms) and carries one notification. Calling notify() on every pass of loop() overflows the 4-place queue and notifications are lost — notify() returns 0. Choose the rate by the interval: every 50 ms is enough for the screen and does not overflow the queue."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "rate",
+      "title": {
+        "ru": "Переполненная очередь",
+        "kk": "Толған кезек",
+        "en": "An overflowing queue"
+      },
+      "task": {
+        "ru": "Скетч зовёт notify() в каждом проходе loop(), и уведомления теряются. Посылай их раз в 50 мс.",
+        "kk": "Скетч notify()-ді loop()-тың әр өтуінде шақырады, және хабарламалар жоғалады. Оларды 50 мс сайын жібер.",
+        "en": "The sketch calls notify() on every loop pass and notifications are lost. Send them every 50 ms."
+      },
+      "scene": {
+        "kind": "ble",
+        "events": [
+          [
+            0.6,
+            "write",
+            60
+          ],
+          [
+            1.2,
+            "write",
+            -50
+          ],
+          [
+            1.8,
+            "read"
+          ],
+          [
+            2.2,
+            "write",
+            40
+          ],
+          [
+            2.6,
+            "drop"
+          ],
+          [
+            3.2,
+            "reconnect"
+          ],
+          [
+            3.7,
+            "write",
+            20
+          ]
+        ],
+        "duration": 2.5
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "const int LIMIT = 100;          // the command range is -LIMIT…LIMIT\nconst long DEADLINE = 300;      // ms without contact → rest\nconst int STEP = 10;             // the drive changes by at most STEP per tick\nint cmd = 0;          // the last command from the phone\nint out = 0;          // what the drive gets\nunsigned long lastSeen = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  if (!Ble.begin(\"RoboEasy\")) {\n    Serial.println(\"no BLE on this chip\");\n  }\n  Ble.service(\"FFE0\");\n  Ble.characteristic(\"FFE1\", READ + WRITE + NOTIFY);\n}\n\nvoid loop() {\n  if (Ble.newSession()) {\n    cmd = 0;                  // a new session starts from rest\n  }\n  if (Ble.connected()) {\n    lastSeen = millis();\n  }\n  if (Ble.written()) {\n    int b = Ble.byteAt(0);\n    if (b > 127) {\n      b = b - 256;            // one signed byte: 200 means -56\n    }\n    cmd = constrain(b, -LIMIT, LIMIT);\n  }\n  int target = cmd;\n  if (millis() - lastSeen > DEADLINE) {\n    cmd = 0;                  // the link is lost: rest\n    target = 0;\n    out = 0;\n  }\n  if (target > out + STEP) {\n    out = out + STEP;\n  } else if (target < out - STEP) {\n    out = out - STEP;\n  } else {\n    out = target;\n  }\n  Drive.set(out);\n  Ble.setValue(out);\n  Ble.notify(out);\n  delay(20);\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько уведомлений потеряется?",
+          "kk": "Неше хабарлама жоғалады?",
+          "en": "How many notifications will be lost?"
+        },
+        "unit": "",
+        "compare": "dropped"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "dropped",
+          "eq": 0,
+          "fail": {
+            "ru": "Уведомления теряются в очереди.",
+            "kk": "Хабарламалар кезекте жоғалады.",
+            "en": "Notifications are lost in the queue."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "notified",
+          "min": 20
+        }
+      ],
+      "hints": [
+        {
+          "ru": "loop() идёт раз в 20 мс, связь — раз в 30 мс.",
+          "kk": "loop() 20 мс сайын жүреді, байланыс — 30 мс сайын.",
+          "en": "loop() runs every 20 ms, the link every 30 ms."
+        },
+        {
+          "ru": "Отмеряй время с последнего уведомления.",
+          "kk": "Соңғы хабарламадан бергі уақытты өлше.",
+          "en": "Measure the time since the last notification."
+        },
+        {
+          "ru": "if (Ble.subscribed() && millis() - lastNotify >= 50) { ... }",
+          "kk": "if (Ble.subscribed() && millis() - lastNotify >= 50) { ... }",
+          "en": "if (Ble.subscribed() && millis() - lastNotify >= 50) { ... }"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int LIMIT = 100;          // the command range is -LIMIT…LIMIT\nconst long DEADLINE = 300;      // ms without contact → rest\nconst int STEP = 10;             // the drive changes by at most STEP per tick\nint cmd = 0;          // the last command from the phone\nint out = 0;          // what the drive gets\nunsigned long lastSeen = 0;\nunsigned long lastNotify = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  if (!Ble.begin(\"RoboEasy\")) {\n    Serial.println(\"no BLE on this chip\");\n  }\n  Ble.service(\"FFE0\");\n  Ble.characteristic(\"FFE1\", READ + WRITE + NOTIFY);\n}\n\nvoid loop() {\n  if (Ble.newSession()) {\n    cmd = 0;                  // a new session starts from rest\n  }\n  if (Ble.connected()) {\n    lastSeen = millis();\n  }\n  if (Ble.written()) {\n    int b = Ble.byteAt(0);\n    if (b > 127) {\n      b = b - 256;            // one signed byte: 200 means -56\n    }\n    cmd = constrain(b, -LIMIT, LIMIT);\n  }\n  int target = cmd;\n  if (millis() - lastSeen > DEADLINE) {\n    cmd = 0;                  // the link is lost: rest\n    target = 0;\n    out = 0;\n  }\n  if (target > out + STEP) {\n    out = out + STEP;\n  } else if (target < out - STEP) {\n    out = out - STEP;\n  } else {\n    out = target;\n  }\n  Drive.set(out);\n  Ble.setValue(out);\n  if (Ble.subscribed() && millis() - lastNotify >= 50) {\n    Ble.notify(out);\n    lastNotify = millis();\n  }\n  delay(20);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int LIMIT = 100;          // the command range is -LIMIT…LIMIT\nconst long DEADLINE = 300;      // ms without contact → rest\nconst int STEP = 10;             // the drive changes by at most STEP per tick\nint cmd = 0;          // the last command from the phone\nint out = 0;          // what the drive gets\nunsigned long lastSeen = 0;\nunsigned long lastNotify = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  if (!Ble.begin(\"RoboEasy\")) {\n    Serial.println(\"no BLE on this chip\");\n  }\n  Ble.service(\"FFE0\");\n  Ble.characteristic(\"FFE1\", READ + WRITE + NOTIFY);\n}\n\nvoid loop() {\n  if (Ble.newSession()) {\n    cmd = 0;                  // a new session starts from rest\n  }\n  if (Ble.connected()) {\n    lastSeen = millis();\n  }\n  if (Ble.written()) {\n    int b = Ble.byteAt(0);\n    if (b > 127) {\n      b = b - 256;            // one signed byte: 200 means -56\n    }\n    cmd = constrain(b, -LIMIT, LIMIT);\n  }\n  int target = cmd;\n  if (millis() - lastSeen > DEADLINE) {\n    cmd = 0;                  // the link is lost: rest\n    target = 0;\n    out = 0;\n  }\n  if (target > out + STEP) {\n    out = out + STEP;\n  } else if (target < out - STEP) {\n    out = out - STEP;\n  } else {\n    out = target;\n  }\n  Drive.set(out);\n  Ble.setValue(out);\n  if (Ble.subscribed() && millis() - lastNotify >= 50) {\n    Ble.notify(out);\n    lastNotify = millis();\n  }\n  delay(20);\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int LIMIT = 100;          // the command range is -LIMIT…LIMIT\nconst long DEADLINE = 300;      // ms without contact → rest\nconst int STEP = 10;             // the drive changes by at most STEP per tick\nint cmd = 0;          // the last command from the phone\nint out = 0;          // what the drive gets\nunsigned long lastSeen = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  if (!Ble.begin(\"RoboEasy\")) {\n    Serial.println(\"no BLE on this chip\");\n  }\n  Ble.service(\"FFE0\");\n  Ble.characteristic(\"FFE1\", READ + WRITE + NOTIFY);\n}\n\nvoid loop() {\n  if (Ble.newSession()) {\n    cmd = 0;                  // a new session starts from rest\n  }\n  if (Ble.connected()) {\n    lastSeen = millis();\n  }\n  if (Ble.written()) {\n    int b = Ble.byteAt(0);\n    if (b > 127) {\n      b = b - 256;            // one signed byte: 200 means -56\n    }\n    cmd = constrain(b, -LIMIT, LIMIT);\n  }\n  int target = cmd;\n  if (millis() - lastSeen > DEADLINE) {\n    cmd = 0;                  // the link is lost: rest\n    target = 0;\n    out = 0;\n  }\n  if (target > out + STEP) {\n    out = out + STEP;\n  } else if (target < out - STEP) {\n    out = out - STEP;\n  } else {\n    out = target;\n  }\n  Drive.set(out);\n  Ble.setValue(out);\n  Ble.notify(out);\n  delay(20);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int LIMIT = 100;          // the command range is -LIMIT…LIMIT\nconst long DEADLINE = 300;      // ms without contact → rest\nconst int STEP = 10;             // the drive changes by at most STEP per tick\nint cmd = 0;          // the last command from the phone\nint out = 0;          // what the drive gets\nunsigned long lastSeen = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  if (!Ble.begin(\"RoboEasy\")) {\n    Serial.println(\"no BLE on this chip\");\n  }\n  Ble.service(\"FFE0\");\n  Ble.characteristic(\"FFE1\", READ + WRITE + NOTIFY);\n}\n\nvoid loop() {\n  if (Ble.newSession()) {\n    cmd = 0;                  // a new session starts from rest\n  }\n  if (Ble.connected()) {\n    lastSeen = millis();\n  }\n  if (Ble.written()) {\n    int b = Ble.byteAt(0);\n    if (b > 127) {\n      b = b - 256;            // one signed byte: 200 means -56\n    }\n    cmd = constrain(b, -LIMIT, LIMIT);\n  }\n  int target = cmd;\n  if (millis() - lastSeen > DEADLINE) {\n    cmd = 0;                  // the link is lost: rest\n    target = 0;\n    out = 0;\n  }\n  if (target > out + STEP) {\n    out = out + STEP;\n  } else if (target < out - STEP) {\n    out = out - STEP;\n  } else {\n    out = target;\n  }\n  Drive.set(out);\n  Ble.setValue(out);\n  Ble.notify(out);\n  delay(20);\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Слишком часто.",
+          "kk": "Тым жиі.",
+          "en": "Too often."
+        }
+      },
+      "skill": "networks"
+    },
+    {
+      "id": "max",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Интервал соединения 30 мс, одно уведомление за интервал. Сколько уведомлений в секунду унесёт связь (целых)?",
+        "kk": "Қосылым аралығы 30 мс, аралыққа бір хабарлама. Байланыс секундына неше хабарлама алып кетеді (бүтін)?",
+        "en": "Connection interval 30 ms, one notification per interval. How many notifications a second does the link carry (whole)?"
+      },
+      "answer": 33,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "1000 / 30 ≈ 33.",
+        "kk": "1000 / 30 ≈ 33.",
+        "en": "1000 / 30 ≈ 33."
+      },
+      "skill": "networks"
+    },
+    {
+      "id": "check",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Как скетч может узнать, что уведомление потерялось?",
+        "kk": "Скетч хабарламаның жоғалғанын қалай біле алады?",
+        "en": "How can the sketch know a notification was lost?"
+      },
+      "options": [
+        {
+          "ru": "notify() вернёт 0",
+          "kk": "notify() 0 қайтарады",
+          "en": "notify() returns 0"
+        },
+        {
+          "ru": "Никак",
+          "kk": "Ешқалай",
+          "en": "It cannot"
+        },
+        {
+          "ru": "Телефон пришлёт ошибку",
+          "kk": "Телефон қате жібереді",
+          "en": "The phone sends an error"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Результат вызова — тоже данные.",
+        "kk": "Шақыру нәтижесі — да деректер.",
+        "en": "A call’s result is data too."
+      },
+      "skill": "networks"
+    }
+  ]
+}

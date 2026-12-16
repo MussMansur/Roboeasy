@@ -1,0 +1,247 @@
+{
+  "id": "ard-lab-a06-03",
+  "track": "ard-lab-a06",
+  "unit": "ard-lab-a06-explore",
+  "minutes": 10,
+  "practiceMinutes": 15,
+  "skills": [
+    "electricity"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Пуск под нагрузкой",
+    "kk": "Жүктемемен іске қосу",
+    "en": "Starting under load"
+  },
+  "goal": {
+    "ru": "Найти наибольший груз, который мотор поднимает без передачи.",
+    "kk": "Мотор беріліссіз көтеретін ең үлкен жүкті табу.",
+    "en": "Find the heaviest load the motor lifts without gears."
+  },
+  "summary": {
+    "ru": "Груз на барабане создаёт момент m·g·r. Мотор трогается, только если его момент больше нагрузки плюс трение. Без передачи и с барабаном 10 мм предел около 1 кг: груз тяжелее мотор не сдвинет, хотя ток идёт.",
+    "kk": "Барабандағы жүк m·g·r момент жасайды. Мотор оның моменті жүктеме мен үйкелістен үлкен болғанда ғана қозғалады. Беріліссіз және 10 мм барабанмен шек шамамен 1 кг: одан ауыр жүкті мотор қозғай алмайды, ток жүрсе де.",
+    "en": "A load on the drum creates a torque m·g·r. The motor starts only if its torque exceeds the load plus friction. Without gears and with a 10 mm drum the limit is about 1 kg: a heavier load will not budge, though current flows."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "start",
+      "title": {
+        "ru": "Предел груза",
+        "kk": "Жүк шегі",
+        "en": "The load limit"
+      },
+      "task": {
+        "ru": "Мотор прямо на барабане 10 мм, ШИМ 255. Найди наибольшую массу, которую он ещё поднимает, поставь её и запиши предел.",
+        "kk": "Мотор 10 мм барабанда тікелей, ШИМ 255. Ол әлі көтеретін ең үлкен массаны тауып, оны қой және шекті жаз.",
+        "en": "The motor directly on a 10 mm drum, PWM 255. Find the largest mass it still lifts, set it and write the limit."
+      },
+      "scene": {
+        "kind": "winch",
+        "duration": 6,
+        "set": {
+          "z1": 12,
+          "z2": 12,
+          "eta": 1,
+          "r": 10
+        }
+      },
+      "controls": [
+        {
+          "key": "mass",
+          "kind": "range",
+          "label": {
+            "ru": "Масса груза",
+            "kk": "Жүк массасы",
+            "en": "Load mass"
+          },
+          "min": 0,
+          "max": 1.5,
+          "step": 0.05,
+          "unit": "kg"
+        }
+      ],
+      "start": {
+        "mass": 0.2
+      },
+      "answers": [
+        {
+          "key": "mmax",
+          "kind": "number",
+          "label": {
+            "ru": "Наибольшая масса",
+            "kk": "Ең үлкен масса",
+            "en": "Largest mass"
+          },
+          "unit": "kg"
+        }
+      ],
+      "predict": {
+        "label": {
+          "ru": "Какую скорость покажет мотор с грузом 0,2 кг?",
+          "kk": "Мотор 0,2 кг жүкпен қандай жылдамдық көрсетеді?",
+          "en": "What speed will the motor show with a 0.2 kg load?"
+        },
+        "unit": "rpm",
+        "compare": "motorRpm"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "stalled",
+          "eq": false,
+          "fail": {
+            "ru": "Мотор не сдвинул груз.",
+            "kk": "Мотор жүкті қозғай алмады.",
+            "en": "The motor did not move the load."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "loadForce",
+          "min": 9,
+          "fail": {
+            "ru": "Груз ещё далеко от предела.",
+            "kk": "Жүк әлі шектен алыс.",
+            "en": "The load is still far from the limit."
+          }
+        },
+        {
+          "type": "answer",
+          "key": "mmax",
+          "truth": "massMax",
+          "tol": 0.06
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Момент груза = m · 9,81 · 0,01.",
+          "kk": "Жүк моменті = m · 9,81 · 0,01.",
+          "en": "Load torque = m · 9.81 · 0.01."
+        },
+        {
+          "ru": "Свободного момента у мотора 0,102 Н·м.",
+          "kk": "Мотордың бос моменті 0,102 Н·м.",
+          "en": "The motor has 0.102 N·m to spare."
+        },
+        {
+          "ru": "0,102 / 0,0981 ≈ 1,04 кг; поставь 1,0 кг.",
+          "kk": "0,102 / 0,0981 ≈ 1,04 кг; 1,0 кг қой.",
+          "en": "0.102 / 0.0981 ≈ 1.04 kg; set 1.0 kg."
+        }
+      ],
+      "reference": {
+        "config": {
+          "mass": 1
+        },
+        "answers": {
+          "0:mmax": 1.04
+        },
+        "history": [
+          {
+            "mass": 1
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "mass": 1.1
+        },
+        "answers": {
+          "0:mmax": 1.1
+        },
+        "history": [
+          {
+            "mass": 1.1
+          }
+        ],
+        "why": {
+          "ru": "1,1 кг мотор не трогает.",
+          "kk": "Мотор 1,1 кг-ды қозғамайды.",
+          "en": "The motor cannot start 1.1 kg."
+        }
+      },
+      "skill": "electricity",
+      "wrongs": [
+        {
+          "config": {
+            "mass": 1
+          },
+          "answers": {
+            "0:mmax": 1.22
+          },
+          "history": [
+            {
+              "mass": 1
+            }
+          ],
+          "why": {
+            "ru": "Трение забыто.",
+            "kk": "Үйкеліс ұмытылды.",
+            "en": "Friction is forgotten."
+          }
+        }
+      ]
+    },
+    {
+      "id": "tq",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Груз 0,5 кг на барабане радиусом 20 мм. Какой момент нагрузки, Н·м?",
+        "kk": "Радиусы 20 мм барабандағы 0,5 кг жүк. Жүктеме моменті қандай, Н·м?",
+        "en": "A 0.5 kg load on a 20 mm drum. What is the load torque, N·m?"
+      },
+      "answer": 0.098,
+      "tolerance": 0.002,
+      "unit": {
+        "ru": "Н·м",
+        "kk": "Н·м",
+        "en": "N·m"
+      },
+      "explanation": {
+        "ru": "0,5 · 9,81 · 0,02 ≈ 0,098.",
+        "kk": "0,5 · 9,81 · 0,02 ≈ 0,098.",
+        "en": "0.5 · 9.81 · 0.02 ≈ 0.098."
+      },
+      "skill": "electricity"
+    },
+    {
+      "id": "stall-cur",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Мотор не сдвинул груз, но ШИМ 255. Что с ним происходит?",
+        "kk": "Мотор жүкті қозғамады, бірақ ШИМ 255. Онымен не болады?",
+        "en": "The motor did not move the load, but PWM is 255. What happens to it?"
+      },
+      "options": [
+        {
+          "ru": "Течёт наибольший ток, мотор греется",
+          "kk": "Ең үлкен ток жүреді, мотор қызады",
+          "en": "The largest current flows, the motor heats up"
+        },
+        {
+          "ru": "Ток не течёт",
+          "kk": "Ток жүрмейді",
+          "en": "No current flows"
+        },
+        {
+          "ru": "Мотор отдыхает",
+          "kk": "Мотор демалады",
+          "en": "The motor rests"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Застопоренный мотор — самый нагруженный.",
+        "kk": "Тоқтап қалған мотор — ең жүктелген.",
+        "en": "A stalled motor is the most loaded one."
+      },
+      "skill": "electricity"
+    }
+  ]
+}

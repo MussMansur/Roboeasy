@@ -1,0 +1,216 @@
+{
+  "id": "esp-lab-e07-08",
+  "track": "esp-lab-e07",
+  "unit": "esp-lab-e07-experiment",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Общий ресурс",
+    "kk": "Ортақ ресурс",
+    "en": "A shared resource"
+  },
+  "goal": {
+    "ru": "Не дать SD и экрану перебивать друг друга на общей шине.",
+    "kk": "SD мен экранның ортақ шинада бір-бірін бөлуіне жол бермеу.",
+    "en": "Keep SD and the screen from cutting into each other on the shared bus."
+  },
+  "summary": {
+    "ru": "SD-карта и экран сидят на одной шине SPI. Если потребитель прерывает экран посреди передачи и начинает писать на карту, на шине смешиваются две передачи: на экране мусор, в файле испорченные блоки. Мьютекс — ключ от шины: кто взял, тот и передаёт, остальные ждут.",
+    "kk": "SD карта мен экран бір SPI шинасында отыр. Тұтынушы экранды беру ортасында үзіп, картаға жаза бастаса, шинада екі беру араласады: экранда қоқыс, файлда бұзылған блоктар. Мьютекс — шина кілті: кім алса, сол береді, қалғандары күтеді.",
+    "en": "The SD card and the screen sit on one SPI bus. If the consumer interrupts the screen mid-transfer and starts writing to the card, two transfers mix on the bus: garbage on screen, broken blocks in the file. A mutex is the bus key: whoever holds it transfers, the rest wait."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "mutex",
+      "title": {
+        "ru": "Две передачи на одной шине",
+        "kk": "Бір шинадағы екі беру",
+        "en": "Two transfers on one bus"
+      },
+      "task": {
+        "ru": "На экране появляется мусор, а в файле — битые блоки. Раздели шину между задачами.",
+        "kk": "Экранда қоқыс, ал файлда — бұзылған блоктар пайда болады. Шинаны тапсырмалар арасында бөліс.",
+        "en": "Garbage shows on screen and broken blocks in the file. Share the bus between the tasks."
+      },
+      "scene": {
+        "kind": "rtos"
+      },
+      "controls": [
+        {
+          "key": "bus",
+          "kind": "select",
+          "label": {
+            "ru": "Шина SPI (SD и экран)",
+            "kk": "SPI шинасы (SD және экран)",
+            "en": "SPI bus (SD and screen)"
+          },
+          "options": [
+            {
+              "value": "none",
+              "label": {
+                "ru": "каждый пишет, когда хочет",
+                "kk": "әркім қалаған кезде жазады",
+                "en": "each writes when it likes"
+              }
+            },
+            {
+              "value": "mutex",
+              "label": {
+                "ru": "через мьютекс",
+                "kk": "мьютекс арқылы",
+                "en": "through a mutex"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "bus": "none"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько раз передачи смешаются?",
+          "kk": "Берулер неше рет араласады?",
+          "en": "How many times will transfers mix?"
+        },
+        "unit": "",
+        "compare": "corrupt"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "corrupt",
+          "eq": 0
+        },
+        {
+          "type": "metric",
+          "metric": "dropped",
+          "eq": 0
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Потребитель важнее экрана и прерывает его.",
+          "kk": "Тұтынушы экраннан маңыздырақ және оны үзеді.",
+          "en": "The consumer is more important and interrupts the screen."
+        },
+        {
+          "ru": "Шину надо брать и отдавать.",
+          "kk": "Шинаны алу және беру керек.",
+          "en": "The bus must be taken and given back."
+        },
+        {
+          "ru": "Через мьютекс.",
+          "kk": "Мьютекс арқылы.",
+          "en": "Through a mutex."
+        }
+      ],
+      "reference": {
+        "config": {
+          "bus": "mutex"
+        },
+        "answers": {},
+        "history": [
+          {
+            "bus": "mutex"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "bus": "none"
+        },
+        "answers": {},
+        "history": [
+          {
+            "bus": "none"
+          }
+        ],
+        "why": {
+          "ru": "Шина без защиты.",
+          "kk": "Қорғаусыз шина.",
+          "en": "An unprotected bus."
+        }
+      },
+      "skill": "microcontrollers"
+    },
+    {
+      "id": "wait",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Что делает потребитель, если экран держит мьютекс?",
+        "kk": "Экран мьютексті ұстап тұрса, тұтынушы не істейді?",
+        "en": "What does the consumer do if the screen holds the mutex?"
+      },
+      "options": [
+        {
+          "ru": "Ждёт, пока экран отдаст шину",
+          "kk": "Экран шинаны бергенше күтеді",
+          "en": "Waits until the screen gives the bus back"
+        },
+        {
+          "ru": "Пишет всё равно",
+          "kk": "Бәрібір жазады",
+          "en": "Writes anyway"
+        },
+        {
+          "ru": "Удаляет экран",
+          "kk": "Экранды жояды",
+          "en": "Deletes the screen"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Поэтому долгая передача экрана задерживает запись — нужна очередь с запасом.",
+        "kk": "Сондықтан экранның ұзақ беруі жазуды кідіртеді — қоры бар кезек керек.",
+        "en": "So a long screen transfer delays writing — the queue needs a margin."
+      },
+      "skill": "microcontrollers"
+    },
+    {
+      "id": "short",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Как сократить ожидание мьютекса?",
+        "kk": "Мьютексті күтуді қалай қысқартуға болады?",
+        "en": "How to shorten waiting for the mutex?"
+      },
+      "options": [
+        {
+          "ru": "Держать его как можно меньше: брать перед передачей, отдавать сразу после",
+          "kk": "Оны мүмкіндігінше аз ұстау: берер алдында алу, бірден кейін беру",
+          "en": "Hold it as briefly as possible: take before a transfer, give right after"
+        },
+        {
+          "ru": "Держать всё время",
+          "kk": "Үнемі ұстау",
+          "en": "Hold it all the time"
+        },
+        {
+          "ru": "Брать два раза",
+          "kk": "Екі рет алу",
+          "en": "Take it twice"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Короткий захват — короткое ожидание.",
+        "kk": "Қысқа ұстау — қысқа күту.",
+        "en": "A short hold, a short wait."
+      },
+      "skill": "microcontrollers"
+    }
+  ]
+}

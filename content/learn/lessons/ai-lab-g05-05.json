@@ -1,0 +1,267 @@
+{
+  "id": "ai-lab-g05-05",
+  "track": "ai-lab-g05",
+  "unit": "ai-lab-g05-experiment",
+  "minutes": 10,
+  "practiceMinutes": 15,
+  "skills": [
+    "signals"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Период мотора",
+    "kk": "Мотор периоды",
+    "en": "The motor period"
+  },
+  "goal": {
+    "ru": "По осциллограмме измерить период вибрации и вычислить её частоту.",
+    "kk": "Осциллограмма бойынша діріл периодын өлшеп, оның жиілігін есептеу.",
+    "en": "Measure the vibration period from the waveform and compute its frequency."
+  },
+  "summary": {
+    "ru": "Период — время между соседними одинаковыми точками волны, например между двумя вершинами. Частота — сколько периодов в секунду: f = 1 / T. Период 25 мс даёт 40 Гц. Удобно мерить несколько периодов и делить.",
+    "kk": "Период — толқынның көрші бірдей нүктелері, мысалы екі шыңы арасындағы уақыт. Жиілік — секундтағы периодтар саны: f = 1 / T. 25 мс период 40 Гц береді. Бірнеше периодты өлшеп, бөлу ыңғайлы.",
+    "en": "The period is the time between neighbouring identical points of a wave, for example two crests. The frequency is periods per second: f = 1 / T. A 25 ms period gives 40 Hz. It is handy to measure several periods and divide."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "period",
+      "title": {
+        "ru": "Мотор на другой скорости",
+        "kk": "Басқа жылдамдықтағы мотор",
+        "en": "The motor at another speed"
+      },
+      "task": {
+        "ru": "Мотор переключили на другую скорость. По сетке времени измерь период и вычисли частоту.",
+        "kk": "Мотор басқа жылдамдыққа ауыстырылды. Уақыт торы бойынша периодты өлшеп, жиілікті есепте.",
+        "en": "The motor was switched to another speed. Measure the period from the time grid and compute the frequency."
+      },
+      "scene": {
+        "kind": "vibro",
+        "mode": "wave",
+        "tones": [
+          [
+            40,
+            1
+          ]
+        ],
+        "defaults": {
+          "fs": 400
+        }
+      },
+      "controls": [
+        {
+          "key": "span",
+          "kind": "select",
+          "label": {
+            "ru": "Длина показа",
+            "kk": "Көрсету ұзақтығы",
+            "en": "Display span"
+          },
+          "options": [
+            {
+              "value": 0.05,
+              "label": {
+                "ru": "0.05 с",
+                "kk": "0.05 с",
+                "en": "0.05 s"
+              }
+            },
+            {
+              "value": 0.1,
+              "label": {
+                "ru": "0.1 с",
+                "kk": "0.1 с",
+                "en": "0.1 s"
+              }
+            },
+            {
+              "value": 0.2,
+              "label": {
+                "ru": "0.2 с",
+                "kk": "0.2 с",
+                "en": "0.2 s"
+              }
+            }
+          ],
+          "unit": "s"
+        }
+      ],
+      "start": {
+        "span": 0.1
+      },
+      "answers": [
+        {
+          "key": "per",
+          "kind": "number",
+          "label": {
+            "ru": "Период",
+            "kk": "Период",
+            "en": "Period"
+          },
+          "unit": "ms"
+        },
+        {
+          "key": "f",
+          "kind": "number",
+          "label": {
+            "ru": "Частота",
+            "kk": "Жиілік",
+            "en": "Frequency"
+          },
+          "unit": "Hz"
+        }
+      ],
+      "predict": {
+        "label": {
+          "ru": "Сколько отсчётов придётся на один период?",
+          "kk": "Бір периодқа неше есеп келеді?",
+          "en": "How many samples will fall on one period?"
+        },
+        "unit": "",
+        "compare": "perPeriod"
+      },
+      "checks": [
+        {
+          "type": "answer",
+          "key": "per",
+          "truth": "periodMs",
+          "tol": 1
+        },
+        {
+          "type": "answer",
+          "key": "f",
+          "truth": "f",
+          "tol": 1
+        }
+      ],
+      "hints": [
+        {
+          "ru": "За 100 мс укладывается 4 полных периода.",
+          "kk": "100 мс-қа 4 толық период сияды.",
+          "en": "4 full periods fit in 100 ms."
+        },
+        {
+          "ru": "Период = 100 / 4 мс.",
+          "kk": "Период = 100 / 4 мс.",
+          "en": "Period = 100 / 4 ms."
+        },
+        {
+          "ru": "25 мс, 40 Гц.",
+          "kk": "25 мс, 40 Гц.",
+          "en": "25 ms, 40 Hz."
+        }
+      ],
+      "reference": {
+        "config": {
+          "span": 0.1
+        },
+        "answers": {
+          "0:per": 25,
+          "0:f": 40
+        },
+        "history": [
+          {
+            "span": 0.1
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "span": 0.1
+        },
+        "answers": {
+          "0:per": 25,
+          "0:f": 0.04
+        },
+        "history": [
+          {
+            "span": 0.1
+          }
+        ],
+        "why": {
+          "ru": "Миллисекунды не переведены в секунды.",
+          "kk": "Миллисекундтар секундқа аударылмаған.",
+          "en": "Milliseconds were not converted to seconds."
+        }
+      },
+      "skill": "signals",
+      "wrongs": [
+        {
+          "config": {
+            "span": 0.1
+          },
+          "answers": {
+            "0:per": 33,
+            "0:f": 30
+          },
+          "history": [
+            {
+              "span": 0.1
+            }
+          ],
+          "why": {
+            "ru": "Это частота холостого хода, а не этой записи.",
+            "kk": "Бұл осы жазбаның емес, бос жүрістің жиілігі.",
+            "en": "That is the idle frequency, not this recording’s."
+          }
+        }
+      ]
+    },
+    {
+      "id": "rpm",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Вибрация 30 Гц совпадает с оборотами вала. Сколько это оборотов в минуту?",
+        "kk": "30 Гц діріл білік айналымымен сәйкес. Бұл минутына неше айналым?",
+        "en": "A 30 Hz vibration matches the shaft rotation. How many revolutions per minute is that?"
+      },
+      "answer": 1800,
+      "tolerance": 1,
+      "explanation": {
+        "ru": "30 · 60 = 1800 об/мин.",
+        "kk": "30 · 60 = 1800 айн/мин.",
+        "en": "30 · 60 = 1800 rpm."
+      },
+      "skill": "signals"
+    },
+    {
+      "id": "many",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему лучше мерить 4 периода и делить на 4?",
+        "kk": "Неге 4 периодты өлшеп, 4-ке бөлген жақсы?",
+        "en": "Why measure 4 periods and divide by 4?"
+      },
+      "options": [
+        {
+          "ru": "Ошибка отсчёта по сетке делится на 4",
+          "kk": "Тор бойынша есептеу қатесі 4-ке бөлінеді",
+          "en": "The grid reading error is divided by 4"
+        },
+        {
+          "ru": "Так быстрее",
+          "kk": "Солай жылдамырақ",
+          "en": "It is faster"
+        },
+        {
+          "ru": "Один период не виден",
+          "kk": "Бір период көрінбейді",
+          "en": "One period is not visible"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Длинный отрезок — точнее измерение.",
+        "kk": "Ұзын кесінді — дәлірек өлшеу.",
+        "en": "A longer span gives a more precise measurement."
+      },
+      "skill": "data"
+    }
+  ]
+}

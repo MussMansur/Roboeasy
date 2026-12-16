@@ -1,0 +1,227 @@
+{
+  "id": "ard-lab-a06-12",
+  "track": "ard-lab-a06",
+  "unit": "ard-lab-a06-apply",
+  "minutes": 15,
+  "practiceMinutes": 35,
+  "skills": [
+    "microcontrollers",
+    "electricity"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Проект «Миниатюрная лебёдка»",
+    "kk": "«Шағын шығыр» жобасы",
+    "en": "Project “A miniature winch”"
+  },
+  "goal": {
+    "ru": "Поднять груз 0,8 кг на отметку двумя редукторами и сравнить время подъёма и доступную силу.",
+    "kk": "0,8 кг жүкті екі редуктормен белгіге көтеру және көтеру уақыты мен қолжетімді күшті салыстыру.",
+    "en": "Lift a 0.8 kg load to the mark with two gearboxes and compare the lift time and the available force."
+  },
+  "summary": {
+    "ru": "Один скетч управляет лебёдкой с разными редукторами. Редуктор 12:36 быстрее, 12:60 сильнее — это видно по времени подъёма и по запасу силы. Защита — числа обоих опытов и вывод, какой редуктор для какого груза.",
+    "kk": "Бір скетч әртүрлі редукторлы шығырды басқарады. 12:36 редукторы жылдамырақ, 12:60 күштірек — бұл көтеру уақыты мен күш қорынан көрінеді. Қорғау — екі тәжірибенің сандары және қай редуктор қай жүкке арналғаны туралы қорытынды.",
+    "en": "One sketch drives the winch with different gearboxes. The 12:36 gearbox is faster, 12:60 stronger — it shows in the lift time and the force margin. The defence is the numbers of both runs and a conclusion on which gearbox suits which load."
+  },
+  "steps": [
+    {
+      "id": "brief",
+      "type": "theory",
+      "title": {
+        "ru": "Задача",
+        "kk": "Тапсырма",
+        "en": "The task"
+      },
+      "body": {
+        "ru": "**Стенд.** Мотор постоянного тока через зубчатую передачу крутит барабан, на барабан наматывается трос с грузом. Учебные числа мотора: без нагрузки при ШИМ 255 — **120 об/мин**, наибольший момент — **0,12 Н·м**, трение съедает 0,018 Н·м. Драйвер: ШИМ на пине 5 (`ENA`), направление — пины 7 и 8 (`IN1`, `IN2`). Концевик на пине 4 (`LIMIT`) даёт HIGH, когда груз на отметке.\n\nКонтрольный опыт модуля: привод 120 об/мин, передача **12 к 36**, барабан радиусом **10 мм** → выход **40 об/мин**, идеальная скорость троса около **41,9 мм/с**.\n\n**Редукторы:** A — 12:36 (КПД 90 %), B — 12:60 (КПД 90 %). Груз 0,8 кг, барабан 10 мм, отметка 200 мм, верхний упор 260 мм.",
+        "kk": "**Стенд.** Тұрақты ток моторы тісті беріліс арқылы барабанды айналдырады, барабанға жүгі бар трос оралады. Мотордың оқу сандары: жүктемесіз ШИМ 255-те — **120 айн/мин**, ең үлкен момент — **0,12 Н·м**, үйкеліс 0,018 Н·м жейді. Драйвер: ШИМ 5-пинде (`ENA`), бағыт — 7 және 8-пиндер (`IN1`, `IN2`). 4-пиндегі шеткі ажыратқыш (`LIMIT`) жүк белгіде болғанда HIGH береді.\n\nМодульдің бақылау тәжірибесі: жетек 120 айн/мин, беріліс **12-ден 36-ға**, радиусы **10 мм** барабан → шығыс **40 айн/мин**, тростың идеал жылдамдығы шамамен **41,9 мм/с**.\n\n**Редукторлар:** A — 12:36 (ПӘК 90 %), B — 12:60 (ПӘК 90 %). Жүк 0,8 кг, барабан 10 мм, белгі 200 мм, жоғарғы тірек 260 мм.",
+        "en": "**The bench.** A DC motor turns a drum through a gear train, and a rope with a load winds onto the drum. The motor’s teaching numbers: no-load at PWM 255 — **120 rpm**, the largest torque — **0.12 N·m**, friction eats 0.018 N·m. The driver: PWM on pin 5 (`ENA`), direction on pins 7 and 8 (`IN1`, `IN2`). A limit switch on pin 4 (`LIMIT`) reads HIGH when the load is at the mark.\n\nThe module’s control experiment: drive 120 rpm, gears **12 to 36**, a drum of radius **10 mm** → output **40 rpm**, an ideal rope speed of about **41.9 mm/s**.\n\n**Gearboxes:** A — 12:36 (90 % efficiency), B — 12:60 (90 % efficiency). A 0.8 kg load, a 10 mm drum, the mark at 200 mm, the top stop at 260 mm."
+      }
+    },
+    {
+      "id": "which",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Какой редуктор поднимет груз быстрее?",
+        "kk": "Қай редуктор жүкті жылдамырақ көтереді?",
+        "en": "Which gearbox lifts the load faster?"
+      },
+      "options": [
+        {
+          "ru": "12:36, если его силы хватает",
+          "kk": "12:36, егер оның күші жетсе",
+          "en": "12:36, if its force is enough"
+        },
+        {
+          "ru": "12:60 всегда",
+          "kk": "12:60 әрқашан",
+          "en": "12:60 always"
+        },
+        {
+          "ru": "Одинаково",
+          "kk": "Бірдей",
+          "en": "The same"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Меньше отношение — быстрее выход, но меньше сила.",
+        "kk": "Қатынас кіші — шығыс жылдам, бірақ күш аз.",
+        "en": "A smaller ratio — a faster output, but less force."
+      },
+      "skill": "electricity"
+    },
+    {
+      "type": "lab",
+      "id": "project",
+      "mode": "project",
+      "title": {
+        "ru": "Лебёдка",
+        "kk": "Шығыр",
+        "en": "The winch"
+      },
+      "task": {
+        "ru": "Стартовый скетч тянет без остановки. Сделай так, чтобы с обоими редукторами груз вставал на отметке, и защити решение числами.",
+        "kk": "Бастапқы скетч тоқтаусыз тартады. Екі редуктормен де жүк белгіде тоқтайтындай ет және шешімді сандармен қорға.",
+        "en": "The starting sketch pulls without stopping. Make the load halt at the mark with both gearboxes and defend the solution with numbers."
+      },
+      "scene": {
+        "kind": "winch",
+        "duration": 14
+      },
+      "variants": [
+        {
+          "set": {
+            "mass": 0.8,
+            "z1": 12,
+            "z2": 36
+          }
+        },
+        {
+          "set": {
+            "mass": 0.8,
+            "z1": 12,
+            "z2": 60
+          }
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Редуктор A 12:36",
+          "kk": "A редукторы 12:36",
+          "en": "Gearbox A 12:36"
+        },
+        {
+          "ru": "Редуктор B 12:60",
+          "kk": "B редукторы 12:60",
+          "en": "Gearbox B 12:60"
+        }
+      ],
+      "program": {
+        "lang": "arduino",
+        "start": "const int SPEED = 255;      // PWM 0..255\n\nvoid setup() {\n  pinMode(IN1, OUTPUT);\n  pinMode(IN2, OUTPUT);\n  pinMode(LIMIT, INPUT);\n  digitalWrite(IN1, HIGH);\n  digitalWrite(IN2, LOW);\n  analogWrite(ENA, SPEED);\n}\n\nvoid loop() {\n}\n"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "reached",
+          "eq": true
+        },
+        {
+          "type": "metric",
+          "metric": "overtravel",
+          "eq": false
+        },
+        {
+          "type": "metric",
+          "metric": "stopErr",
+          "max": 5
+        },
+        {
+          "type": "explain",
+          "minWords": 25
+        }
+      ],
+      "explain": {
+        "prompt": {
+          "ru": "Защита: за сколько секунд каждый редуктор поднял груз, какую силу каждый даёт и какой вы выберете для груза 2 кг?",
+          "kk": "Қорғау: әр редуктор жүкті неше секундта көтерді, әрқайсысы қандай күш береді және 2 кг жүк үшін қайсысын таңдайсыз?",
+          "en": "Defence: in how many seconds did each gearbox lift the load, what force does each give, and which would you choose for a 2 kg load?"
+        },
+        "rubric": [
+          {
+            "ru": "Названо время подъёма обоих",
+            "kk": "Екеуінің көтеру уақыты аталды",
+            "en": "The lift time of both is named"
+          },
+          {
+            "ru": "Названа доступная сила обоих",
+            "kk": "Екеуінің қолжетімді күші аталды",
+            "en": "The available force of both is named"
+          },
+          {
+            "ru": "Объяснён обмен силы на скорость",
+            "kk": "Күш пен жылдамдықтың айырбасы түсіндірілді",
+            "en": "The trade of force for speed is explained"
+          },
+          {
+            "ru": "Сделан выбор для тяжёлого груза",
+            "kk": "Ауыр жүк үшін таңдау жасалды",
+            "en": "A choice for the heavy load is made"
+          }
+        ]
+      },
+      "hints": [
+        {
+          "ru": "Без концевика груз бьётся в упор.",
+          "kk": "Шеткі ажыратқышсыз жүк тірекке соғылады.",
+          "en": "Without the limit switch the load hits the stop."
+        },
+        {
+          "ru": "Останови тягу, когда LIMIT == HIGH.",
+          "kk": "LIMIT == HIGH болғанда тартуды тоқтат.",
+          "en": "Stop the drive when LIMIT == HIGH."
+        },
+        {
+          "ru": "Время и силу смотри в измерениях обоих вариантов.",
+          "kk": "Уақыт пен күшті екі нұсқаның өлшемдерінен қара.",
+          "en": "Look up the time and force in both variants’ measurements."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int SPEED = 255;      // PWM 0..255\n\nvoid setup() {\n  pinMode(IN1, OUTPUT);\n  pinMode(IN2, OUTPUT);\n  pinMode(LIMIT, INPUT);\n  digitalWrite(IN1, HIGH);\n  digitalWrite(IN2, LOW);\n  analogWrite(ENA, SPEED);\n}\n\nvoid loop() {\n  if (digitalRead(LIMIT) == HIGH) {   // the load is at the mark\n    digitalWrite(IN1, LOW);           // equal levels with ENA on: brake\n    digitalWrite(IN2, LOW);\n    analogWrite(ENA, 255);\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int SPEED = 255;      // PWM 0..255\n\nvoid setup() {\n  pinMode(IN1, OUTPUT);\n  pinMode(IN2, OUTPUT);\n  pinMode(LIMIT, INPUT);\n  digitalWrite(IN1, HIGH);\n  digitalWrite(IN2, LOW);\n  analogWrite(ENA, SPEED);\n}\n\nvoid loop() {\n  if (digitalRead(LIMIT) == HIGH) {   // the load is at the mark\n    digitalWrite(IN1, LOW);           // equal levels with ENA on: brake\n    digitalWrite(IN2, LOW);\n    analogWrite(ENA, 255);\n  }\n}\n"
+          }
+        ],
+        "explain": "Скетч останавливает тягу по концевику, и груз встаёт на отметке с обоими редукторами. Редуктор A 12:36 поднял груз примерно за 6,7 с и даёт около 27,5 Н. Редуктор B 12:60 поднял его примерно за 9,6 с, зато даёт около 45,9 Н. Передача меняет силу на скорость. Для груза 2 кг, это 19,6 Н, я выберу B: у A мало запаса силы."
+      },
+      "wrong": {
+        "config": {
+          "program": "const int SPEED = 255;      // PWM 0..255\n\nvoid setup() {\n  pinMode(IN1, OUTPUT);\n  pinMode(IN2, OUTPUT);\n  pinMode(LIMIT, INPUT);\n  digitalWrite(IN1, HIGH);\n  digitalWrite(IN2, LOW);\n  analogWrite(ENA, SPEED);\n}\n\nvoid loop() {\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int SPEED = 255;      // PWM 0..255\n\nvoid setup() {\n  pinMode(IN1, OUTPUT);\n  pinMode(IN2, OUTPUT);\n  pinMode(LIMIT, INPUT);\n  digitalWrite(IN1, HIGH);\n  digitalWrite(IN2, LOW);\n  analogWrite(ENA, SPEED);\n}\n\nvoid loop() {\n}\n"
+          }
+        ],
+        "explain": "Скетч просто включает мотор на полную мощность, и лебёдка тянет груз вверх, пока он не дойдёт до самого верха, так получается быстрее всего.",
+        "why": {
+          "ru": "Нет остановки на отметке.",
+          "kk": "Белгіде тоқтау жоқ.",
+          "en": "No stop at the mark."
+        }
+      },
+      "skill": "microcontrollers"
+    }
+  ]
+}

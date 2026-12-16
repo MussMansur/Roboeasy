@@ -1,0 +1,200 @@
+{
+  "id": "ard-lab-a05-04",
+  "track": "ard-lab-a05",
+  "unit": "ard-lab-a05-explore",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Два канала",
+    "kk": "Екі арна",
+    "en": "Two channels"
+  },
+  "goal": {
+    "ru": "Считать фронты обоих каналов, чтобы на малой скорости шаг измерения уменьшился вдвое.",
+    "kk": "Төмен жылдамдықта өлшеу қадамы екі есе азаюы үшін екі арнаның фронттарын санау.",
+    "en": "Count the edges of both channels so the measurement step halves at low speed."
+  },
+  "summary": {
+    "ru": "Канал B сдвинут на четверть щели. Вместе A и B дают 4 фронта на щель: 40 на оборот у диска с 10 щелями. На 30 об/мин за окно 0,25 с это 5 фронтов вместо 2–3 — показания перестают прыгать.",
+    "kk": "B арнасы саңылаудың ширегіне ығысқан. A мен B бірге саңылауға 4 фронт береді: 10 саңылаулы дискте айналымға 40. 30 айн/мин-да 0,25 с терезеде бұл 2–3 орнына 5 фронт — көрсеткіштер секіруін тоқтатады.",
+    "en": "Channel B is shifted by a quarter of a slot. Together A and B give 4 edges per slot: 40 per turn for a 10-slot disk. At 30 rpm over a 0.25 s window that is 5 edges instead of 2–3 — the readings stop jumping."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "two",
+      "title": {
+        "ru": "Медленное колесо",
+        "kk": "Баяу доңғалақ",
+        "en": "A slow wheel"
+      },
+      "task": {
+        "ru": "Колесо 30 об/мин, окно 0,25 с. Показания прыгают между 24 и 36. Считай фронты обоих каналов и добейся ошибки не больше 3 об/мин.",
+        "kk": "Доңғалақ 30 айн/мин, терезе 0,25 с. Көрсеткіштер 24 пен 36 арасында секіреді. Екі арнаның фронттарын санап, қатені 3 айн/мин-нан асырма.",
+        "en": "The wheel is at 30 rpm, the window 0.25 s. Readings jump between 24 and 36. Count the edges of both channels and keep the error within 3 rpm."
+      },
+      "scene": {
+        "kind": "encoder",
+        "slots": 10,
+        "profile": [
+          [
+            0,
+            30
+          ]
+        ],
+        "duration": 5
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "const long EDGES = 20;      // counted edges per turn\nconst long WINDOW = 250;     // ms\nlong count = 0;\nint lastA = 0;\nint lastB = 0;\nunsigned long t0 = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(ENC_A, INPUT);\n  pinMode(ENC_B, INPUT);\n  lastA = digitalRead(ENC_A);\n  lastB = digitalRead(ENC_B);\n  t0 = millis();\n}\n\nvoid loop() {\n  int a = digitalRead(ENC_A);\n  if (a != lastA) count++;\n  lastA = a;\n  if (millis() - t0 >= WINDOW) {\n    long rpm = count * 60000L / (EDGES * WINDOW);\n    Serial.println(rpm);\n    count = 0;\n    t0 += WINDOW;\n  }\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Какая наибольшая ошибка при счёте только A?",
+          "kk": "Тек A санағанда ең үлкен қате қандай?",
+          "en": "What is the largest error counting A only?"
+        },
+        "unit": "rpm",
+        "compare": "maxErr"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "maxErr",
+          "max": 3,
+          "fail": {
+            "ru": "Шаг измерения слишком крупный.",
+            "kk": "Өлшеу қадамы тым үлкен.",
+            "en": "The measurement step is too coarse."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Читай и B: int b = digitalRead(ENC_B);",
+          "kk": "B-ны да оқы: int b = digitalRead(ENC_B);",
+          "en": "Read B as well: int b = digitalRead(ENC_B);"
+        },
+        {
+          "ru": "Считай, если изменился A или B; запоминай оба.",
+          "kk": "A немесе B өзгерсе, сана; екеуін де есте сақта.",
+          "en": "Count if A or B changed; remember both."
+        },
+        {
+          "ru": "EDGES = 40.",
+          "kk": "EDGES = 40.",
+          "en": "EDGES = 40."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const long EDGES = 40;      // counted edges per turn\nconst long WINDOW = 250;     // ms\nlong count = 0;\nint lastA = 0;\nint lastB = 0;\nunsigned long t0 = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(ENC_A, INPUT);\n  pinMode(ENC_B, INPUT);\n  lastA = digitalRead(ENC_A);\n  lastB = digitalRead(ENC_B);\n  t0 = millis();\n}\n\nvoid loop() {\n  int a = digitalRead(ENC_A);\n  int b = digitalRead(ENC_B);\n  if (a != lastA || b != lastB) count++;\n  lastA = a;\n  lastB = b;\n  if (millis() - t0 >= WINDOW) {\n    long rpm = count * 60000L / (EDGES * WINDOW);\n    Serial.println(rpm);\n    count = 0;\n    t0 += WINDOW;\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const long EDGES = 40;      // counted edges per turn\nconst long WINDOW = 250;     // ms\nlong count = 0;\nint lastA = 0;\nint lastB = 0;\nunsigned long t0 = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(ENC_A, INPUT);\n  pinMode(ENC_B, INPUT);\n  lastA = digitalRead(ENC_A);\n  lastB = digitalRead(ENC_B);\n  t0 = millis();\n}\n\nvoid loop() {\n  int a = digitalRead(ENC_A);\n  int b = digitalRead(ENC_B);\n  if (a != lastA || b != lastB) count++;\n  lastA = a;\n  lastB = b;\n  if (millis() - t0 >= WINDOW) {\n    long rpm = count * 60000L / (EDGES * WINDOW);\n    Serial.println(rpm);\n    count = 0;\n    t0 += WINDOW;\n  }\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const long EDGES = 20;      // counted edges per turn\nconst long WINDOW = 250;     // ms\nlong count = 0;\nint lastA = 0;\nint lastB = 0;\nunsigned long t0 = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(ENC_A, INPUT);\n  pinMode(ENC_B, INPUT);\n  lastA = digitalRead(ENC_A);\n  lastB = digitalRead(ENC_B);\n  t0 = millis();\n}\n\nvoid loop() {\n  int a = digitalRead(ENC_A);\n  if (a != lastA) count++;\n  lastA = a;\n  if (millis() - t0 >= WINDOW) {\n    long rpm = count * 60000L / (EDGES * WINDOW);\n    Serial.println(rpm);\n    count = 0;\n    t0 += WINDOW;\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const long EDGES = 20;      // counted edges per turn\nconst long WINDOW = 250;     // ms\nlong count = 0;\nint lastA = 0;\nint lastB = 0;\nunsigned long t0 = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(ENC_A, INPUT);\n  pinMode(ENC_B, INPUT);\n  lastA = digitalRead(ENC_A);\n  lastB = digitalRead(ENC_B);\n  t0 = millis();\n}\n\nvoid loop() {\n  int a = digitalRead(ENC_A);\n  if (a != lastA) count++;\n  lastA = a;\n  if (millis() - t0 >= WINDOW) {\n    long rpm = count * 60000L / (EDGES * WINDOW);\n    Serial.println(rpm);\n    count = 0;\n    t0 += WINDOW;\n  }\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Только канал A: шаг 12 об/мин.",
+          "kk": "Тек A арнасы: 12 айн/мин қадам.",
+          "en": "Channel A only: a 12 rpm step."
+        }
+      },
+      "skill": "microcontrollers",
+      "wrongs": [
+        {
+          "config": {
+            "program": "const long EDGES = 20;      // counted edges per turn\nconst long WINDOW = 250;     // ms\nlong count = 0;\nint lastA = 0;\nint lastB = 0;\nunsigned long t0 = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(ENC_A, INPUT);\n  pinMode(ENC_B, INPUT);\n  lastA = digitalRead(ENC_A);\n  lastB = digitalRead(ENC_B);\n  t0 = millis();\n}\n\nvoid loop() {\n  int a = digitalRead(ENC_A);\n  int b = digitalRead(ENC_B);\n  if (a != lastA || b != lastB) count++;\n  lastA = a;\n  lastB = b;\n  if (millis() - t0 >= WINDOW) {\n    long rpm = count * 60000L / (EDGES * WINDOW);\n    Serial.println(rpm);\n    count = 0;\n    t0 += WINDOW;\n  }\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "const long EDGES = 20;      // counted edges per turn\nconst long WINDOW = 250;     // ms\nlong count = 0;\nint lastA = 0;\nint lastB = 0;\nunsigned long t0 = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(ENC_A, INPUT);\n  pinMode(ENC_B, INPUT);\n  lastA = digitalRead(ENC_A);\n  lastB = digitalRead(ENC_B);\n  t0 = millis();\n}\n\nvoid loop() {\n  int a = digitalRead(ENC_A);\n  int b = digitalRead(ENC_B);\n  if (a != lastA || b != lastB) count++;\n  lastA = a;\n  lastB = b;\n  if (millis() - t0 >= WINDOW) {\n    long rpm = count * 60000L / (EDGES * WINDOW);\n    Serial.println(rpm);\n    count = 0;\n    t0 += WINDOW;\n  }\n}\n"
+            }
+          ],
+          "why": {
+            "ru": "Фронтов 40, а в формуле 20.",
+            "kk": "Фронттар 40, ал формулада 20.",
+            "en": "40 edges, but 20 in the formula."
+          }
+        }
+      ]
+    },
+    {
+      "id": "step",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "40 фронтов за оборот, окно 0,25 с. Каков шаг скорости, об/мин?",
+        "kk": "Айналымға 40 фронт, терезе 0,25 с. Жылдамдық қадамы қандай, айн/мин?",
+        "en": "40 edges per turn, a 0.25 s window. What is the speed step, rpm?"
+      },
+      "answer": 6,
+      "tolerance": 0,
+      "unit": {
+        "ru": "об/мин",
+        "kk": "айн/мин",
+        "en": "rpm"
+      },
+      "explanation": {
+        "ru": "60 / (40 · 0,25) = 6.",
+        "kk": "60 / (40 · 0,25) = 6.",
+        "en": "60 / (40 · 0.25) = 6."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "why-b",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Зачем второй канал, если и одного хватает для скорости?",
+        "kk": "Жылдамдыққа бір арна жетсе, екінші арна не үшін керек?",
+        "en": "Why a second channel if one is enough for speed?"
+      },
+      "options": [
+        {
+          "ru": "Он даёт направление и вдвое больше фронтов",
+          "kk": "Ол бағыт және екі есе көп фронт береді",
+          "en": "It gives direction and twice the edges"
+        },
+        {
+          "ru": "Для надёжности питания",
+          "kk": "Қоректену сенімділігі үшін",
+          "en": "For power reliability"
+        },
+        {
+          "ru": "Ни за чем",
+          "kk": "Ешнәрсе үшін",
+          "en": "For nothing"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Квадратура — это и знак, и точность.",
+        "kk": "Квадратура — таңба да, дәлдік те.",
+        "en": "Quadrature is both sign and precision."
+      },
+      "skill": "microcontrollers"
+    }
+  ]
+}

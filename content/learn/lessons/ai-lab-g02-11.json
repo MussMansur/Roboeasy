@@ -1,0 +1,253 @@
+{
+  "id": "ai-lab-g02-11",
+  "track": "ai-lab-g02",
+  "unit": "ai-lab-g02-apply",
+  "minutes": 13,
+  "practiceMinutes": 17,
+  "skills": [
+    "machine-learning",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Проверка по группам",
+    "kk": "Топтар бойынша тексеру",
+    "en": "Checking by group"
+  },
+  "goal": {
+    "ru": "Проверить детектор отдельно на дневных и ночных кадрах и добиться полноты не ниже 90 % в обеих группах.",
+    "kk": "Детекторды күндізгі және түнгі кадрларда бөлек тексеру және екі топта да толықтықтың 90 %-дан төмен болмауына қол жеткізу.",
+    "en": "Check the detector separately on day and night frames and get recall of at least 90 % in both groups."
+  },
+  "summary": {
+    "ru": "Общая полнота 80 % прятала провал: днём 100 %, ночью 30 %. Ночью камера темнее и оценки ниже — нужен свой порог для этой группы, проверенный отдельно.",
+    "kk": "Жалпы 80 % толықтық сәтсіздікті жасырды: күндіз 100 %, түнде 30 %. Түнде камера қараңғырақ және бағалар төмен — осы топқа бөлек тексерілген өз шегі керек.",
+    "en": "The overall 80 % recall hid a failure: 100 % by day, 30 % at night. At night the camera is darker and scores are lower — that group needs its own threshold, checked separately."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "groups",
+      "title": {
+        "ru": "День и ночь",
+        "kk": "Күн мен түн",
+        "en": "Day and night"
+      },
+      "task": {
+        "ru": "Запись: 100 дневных и 100 ночных кадров, по 10 препятствий. Сейчас один порог 0,50. Добейся полноты ≥ 90 % днём и ночью при не более чем 3 ложных остановках всего.",
+        "kk": "Жазба: 100 күндізгі және 100 түнгі кадр, әрқайсысында 10 кедергі. Қазір бір шек 0,50. Күндіз де, түнде де толықтық ≥ 90 %, барлығы 3-тен аспайтын жалған тоқтаумен қол жеткіз.",
+        "en": "The recording: 100 day and 100 night frames, 10 obstacles each. Now there is one threshold 0.50. Get recall ≥ 90 % by day and at night with at most 3 false stops in total."
+      },
+      "scene": {
+        "kind": "detect",
+        "set": "groups"
+      },
+      "controls": [
+        {
+          "key": "thr",
+          "kind": "range",
+          "label": {
+            "ru": "Порог тревоги",
+            "kk": "Дабыл шегі",
+            "en": "Alarm threshold"
+          },
+          "min": 0,
+          "max": 1,
+          "step": 0.05,
+          "unit": ""
+        },
+        {
+          "key": "thrNight",
+          "kind": "range",
+          "label": {
+            "ru": "Порог для ночных кадров",
+            "kk": "Түнгі кадрлар шегі",
+            "en": "Threshold for night frames"
+          },
+          "min": 0,
+          "max": 1,
+          "step": 0.05,
+          "unit": ""
+        }
+      ],
+      "start": {
+        "thr": 0.5,
+        "thrNight": 0.5
+      },
+      "predict": {
+        "label": {
+          "ru": "Какая полнота ночью при общем пороге 0,50, %?",
+          "kk": "0,50 ортақ шегінде түнгі толықтық қандай, %?",
+          "en": "What is the night recall at the common threshold 0.50, %?"
+        },
+        "unit": "pct",
+        "compare": "nightRecall"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "dayRecall",
+          "min": 90
+        },
+        {
+          "type": "metric",
+          "metric": "nightRecall",
+          "min": 90,
+          "fail": {
+            "ru": "Ночью детектор пропускает слишком много.",
+            "kk": "Түнде детектор тым көп өткізеді.",
+            "en": "At night the detector misses too many."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "falseStops",
+          "max": 3
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сравни полноту днём и ночью в результатах: одна из групп проваливается.",
+          "kk": "Нәтижелерде күндізгі және түнгі толықтықты салыстыр: топтардың бірі сәтсіз.",
+          "en": "Compare day and night recall in the results: one of the groups fails."
+        },
+        {
+          "ru": "Если просто опустить общий порог, днём посыплются ложные остановки.",
+          "kk": "Ортақ шекті жай түсірсе, күндіз жалған тоқтаулар көбейеді.",
+          "en": "Just lowering the common threshold floods the day with false stops."
+        },
+        {
+          "ru": "Оставь дневной порог 0,50, а ночной опусти до 0,25–0,30.",
+          "kk": "Күндізгі шекті 0,50 қалдыр, ал түнгісін 0,25–0,30-ға дейін түсір.",
+          "en": "Keep the day threshold at 0.50 and lower the night one to 0.25–0.30."
+        }
+      ],
+      "reference": {
+        "config": {
+          "thr": 0.5,
+          "thrNight": 0.3
+        },
+        "answers": {},
+        "history": [
+          {
+            "thr": 0.5,
+            "thrNight": 0.3
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "thr": 0.3,
+          "thrNight": 0.3
+        },
+        "answers": {},
+        "history": [
+          {
+            "thr": 0.3,
+            "thrNight": 0.3
+          }
+        ],
+        "why": {
+          "ru": "Общий порог 0,30: ночь спасена, но днём 19 ложных остановок.",
+          "kk": "0,30 ортақ шегі: түн құтқарылды, бірақ күндіз 19 жалған тоқтау.",
+          "en": "A common threshold of 0.30: the night is saved, but there are 19 false stops by day."
+        }
+      },
+      "skill": "machine-learning",
+      "alt": [
+        {
+          "config": {
+            "thr": 0.55,
+            "thrNight": 0.25
+          },
+          "answers": {},
+          "history": [
+            {
+              "thr": 0.55,
+              "thrNight": 0.25
+            }
+          ]
+        }
+      ],
+      "wrongs": [
+        {
+          "config": {
+            "thr": 0.5,
+            "thrNight": 0.5
+          },
+          "answers": {},
+          "history": [
+            {
+              "thr": 0.5,
+              "thrNight": 0.5
+            }
+          ],
+          "why": {
+            "ru": "Один порог 0,50: ночная полнота 30 %.",
+            "kk": "Бір 0,50 шегі: түнгі толықтық 30 %.",
+            "en": "One threshold of 0.50: night recall is 30 %."
+          }
+        }
+      ]
+    },
+    {
+      "id": "groups-why",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему общая полнота 80 % не гарантирует безопасность ночью?",
+        "kk": "Неге жалпы 80 % толықтық түнде қауіпсіздікке кепілдік бермейді?",
+        "en": "Why does an overall recall of 80 % not guarantee safety at night?"
+      },
+      "options": [
+        {
+          "ru": "Среднее по всем кадрам смешивает хорошую группу с плохой",
+          "kk": "Барлық кадр бойынша орташа жақсы топты нашармен араластырады",
+          "en": "The average over all frames mixes a good group with a bad one"
+        },
+        {
+          "ru": "Ночью препятствий нет",
+          "kk": "Түнде кедергі жоқ",
+          "en": "There are no obstacles at night"
+        },
+        {
+          "ru": "Полнота считается только днём",
+          "kk": "Толықтық тек күндіз есептеледі",
+          "en": "Recall is computed only by day"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Проверка по группам (освещение, покрытие, тип робота) находит провалы, которые средняя метрика прячет.",
+        "kk": "Топтар бойынша тексеру (жарық, жабын, робот түрі) орташа метрика жасыратын сәтсіздіктерді табады.",
+        "en": "A check by group (lighting, floor, robot type) finds failures the average metric hides."
+      },
+      "skill": "machine-learning"
+    },
+    {
+      "id": "groups-q",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Днём найдено 10 из 10 препятствий, ночью 3 из 10. Какова общая полнота, %?",
+        "kk": "Күндіз 10-нан 10 кедергі, түнде 10-нан 3 табылды. Жалпы толықтық қандай, %?",
+        "en": "By day 10 of 10 obstacles were found, at night 3 of 10. What is the overall recall, %?"
+      },
+      "answer": 65,
+      "tolerance": 0.1,
+      "unit": {
+        "ru": "%",
+        "kk": "%",
+        "en": "%"
+      },
+      "explanation": {
+        "ru": "(10 + 3) / 20 = 65 %. Ни одна группа не равна 65 %: днём 100 %, ночью 30 %.",
+        "kk": "(10 + 3) / 20 = 65 %. Ешбір топ 65 %-ға тең емес: күндіз 100 %, түнде 30 %.",
+        "en": "(10 + 3) / 20 = 65 %. Neither group is at 65 %: 100 % by day, 30 % at night."
+      },
+      "skill": "data"
+    }
+  ]
+}

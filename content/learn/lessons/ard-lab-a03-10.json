@@ -1,0 +1,203 @@
+{
+  "id": "ard-lab-a03-10",
+  "track": "ard-lab-a03",
+  "unit": "ard-lab-a03-apply",
+  "minutes": 12,
+  "practiceMinutes": 15,
+  "skills": [
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Выбор устройства SPI",
+    "kk": "SPI құрылғысын таңдау",
+    "en": "Selecting an SPI device"
+  },
+  "goal": {
+    "ru": "Опросить два устройства SPI по очереди без конфликтов на линии MISO.",
+    "kk": "Екі SPI құрылғысын MISO желісінде қақтығыссыз кезекпен сұрау.",
+    "en": "Poll two SPI devices in turn without conflicts on the MISO line."
+  },
+  "summary": {
+    "ru": "В SPI устройство слушает, пока его линия CS в LOW. Если CS не вернуть в HIGH, при обращении к другому устройству ответят оба — данные испорчены. В setup обе линии ставят HIGH.",
+    "kk": "SPI-да құрылғы оның CS желісі LOW болғанша тыңдайды. CS HIGH-қа қайтарылмаса, басқа құрылғыға жүгінгенде екеуі де жауап береді — деректер бұзылады. setup-та екі желі де HIGH-қа қойылады.",
+    "en": "In SPI a device listens while its CS line is LOW. If CS is not returned HIGH, both devices answer when the other one is addressed — data is spoiled. In setup both lines are set HIGH."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "spi",
+      "title": {
+        "ru": "Два голоса на одной линии",
+        "kk": "Бір желіде екі дауыс",
+        "en": "Two voices on one line"
+      },
+      "task": {
+        "ru": "Устройство A отвечает 90, B — 195. Скетч печатает нули. Найди, почему выбраны оба, и исправь.",
+        "kk": "A құрылғысы 90, B — 195 деп жауап береді. Скетч нөлдер басады. Неге екеуі де таңдалғанын тауып, түзет.",
+        "en": "Device A answers 90, B answers 195. The sketch prints zeros. Find why both are selected and fix it."
+      },
+      "scene": {
+        "kind": "proto",
+        "spi": [
+          {
+            "cs": 10,
+            "id": 90
+          },
+          {
+            "cs": 7,
+            "id": 195
+          }
+        ],
+        "duration": 2.5
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "#include <SPI.h>\n\nconst int CS_A = 10;  // chip select of device A\nconst int CS_B = 7;   // chip select of device B\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(CS_A, OUTPUT);\n  pinMode(CS_B, OUTPUT);\n  digitalWrite(CS_A, HIGH);  // not selected\n  digitalWrite(CS_B, HIGH);\n  SPI.begin();\n}\n\nint ask(int cs) {\n  digitalWrite(cs, LOW);   // select\n  int id = SPI.transfer(0x00);\n  return id;\n}\n\nvoid loop() {\n  Serial.print(\"A \");\n  Serial.println(ask(CS_A));\n  Serial.print(\"B \");\n  Serial.println(ask(CS_B));\n  delay(500);\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько конфликтов на линии будет за 2,5 с?",
+          "kk": "2,5 с ішінде желіде неше қақтығыс болады?",
+          "en": "How many line conflicts will there be in 2.5 s?"
+        },
+        "unit": "",
+        "compare": "conflicts"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "conflicts",
+          "eq": 0
+        },
+        {
+          "type": "metric",
+          "metric": "spiWrong",
+          "eq": 0
+        },
+        {
+          "type": "metric",
+          "metric": "spiRight",
+          "min": 8
+        }
+      ],
+      "hints": [
+        {
+          "ru": "После первого ask(CS_A) линия CS_A так и осталась в LOW.",
+          "kk": "Бірінші ask(CS_A)-дан кейін CS_A желісі LOW күйінде қалды.",
+          "en": "After the first ask(CS_A) the CS_A line stayed LOW."
+        },
+        {
+          "ru": "После transfer() отпусти устройство.",
+          "kk": "transfer()-ден кейін құрылғыны босат.",
+          "en": "Release the device after transfer()."
+        },
+        {
+          "ru": "digitalWrite(cs, HIGH); перед return id;",
+          "kk": "return id; алдында digitalWrite(cs, HIGH);",
+          "en": "digitalWrite(cs, HIGH); before return id;"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "#include <SPI.h>\n\nconst int CS_A = 10;  // chip select of device A\nconst int CS_B = 7;   // chip select of device B\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(CS_A, OUTPUT);\n  pinMode(CS_B, OUTPUT);\n  digitalWrite(CS_A, HIGH);  // not selected\n  digitalWrite(CS_B, HIGH);\n  SPI.begin();\n}\n\nint ask(int cs) {\n  digitalWrite(cs, LOW);   // select\n  int id = SPI.transfer(0x00);\n  digitalWrite(cs, HIGH);  // release\n  return id;\n}\n\nvoid loop() {\n  Serial.print(\"A \");\n  Serial.println(ask(CS_A));\n  Serial.print(\"B \");\n  Serial.println(ask(CS_B));\n  delay(500);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "#include <SPI.h>\n\nconst int CS_A = 10;  // chip select of device A\nconst int CS_B = 7;   // chip select of device B\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(CS_A, OUTPUT);\n  pinMode(CS_B, OUTPUT);\n  digitalWrite(CS_A, HIGH);  // not selected\n  digitalWrite(CS_B, HIGH);\n  SPI.begin();\n}\n\nint ask(int cs) {\n  digitalWrite(cs, LOW);   // select\n  int id = SPI.transfer(0x00);\n  digitalWrite(cs, HIGH);  // release\n  return id;\n}\n\nvoid loop() {\n  Serial.print(\"A \");\n  Serial.println(ask(CS_A));\n  Serial.print(\"B \");\n  Serial.println(ask(CS_B));\n  delay(500);\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "#include <SPI.h>\n\nconst int CS_A = 10;  // chip select of device A\nconst int CS_B = 7;   // chip select of device B\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(CS_A, OUTPUT);\n  pinMode(CS_B, OUTPUT);\n  digitalWrite(CS_A, HIGH);  // not selected\n  digitalWrite(CS_B, HIGH);\n  SPI.begin();\n}\n\nint ask(int cs) {\n  digitalWrite(cs, LOW);   // select\n  int id = SPI.transfer(0x00);\n  return id;\n}\n\nvoid loop() {\n  Serial.print(\"A \");\n  Serial.println(ask(CS_A));\n  Serial.print(\"B \");\n  Serial.println(ask(CS_B));\n  delay(500);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "#include <SPI.h>\n\nconst int CS_A = 10;  // chip select of device A\nconst int CS_B = 7;   // chip select of device B\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(CS_A, OUTPUT);\n  pinMode(CS_B, OUTPUT);\n  digitalWrite(CS_A, HIGH);  // not selected\n  digitalWrite(CS_B, HIGH);\n  SPI.begin();\n}\n\nint ask(int cs) {\n  digitalWrite(cs, LOW);   // select\n  int id = SPI.transfer(0x00);\n  return id;\n}\n\nvoid loop() {\n  Serial.print(\"A \");\n  Serial.println(ask(CS_A));\n  Serial.print(\"B \");\n  Serial.println(ask(CS_B));\n  delay(500);\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "CS не отпускается: выбраны оба устройства.",
+          "kk": "CS босатылмайды: екі құрылғы да таңдалған.",
+          "en": "CS is never released: both devices are selected."
+        }
+      },
+      "skill": "microcontrollers",
+      "wrongs": [
+        {
+          "config": {
+            "program": "#include <SPI.h>\n\nconst int CS_A = 10;  // chip select of device A\nconst int CS_B = 7;   // chip select of device B\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(CS_A, OUTPUT);\n  pinMode(CS_B, OUTPUT);\n  SPI.begin();\n}\n\nint ask(int cs) {\n  digitalWrite(cs, LOW);   // select\n  int id = SPI.transfer(0x00);\n  digitalWrite(cs, HIGH);  // release\n  return id;\n}\n\nvoid loop() {\n  Serial.print(\"A \");\n  Serial.println(ask(CS_A));\n  Serial.print(\"B \");\n  Serial.println(ask(CS_B));\n  delay(500);\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "#include <SPI.h>\n\nconst int CS_A = 10;  // chip select of device A\nconst int CS_B = 7;   // chip select of device B\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(CS_A, OUTPUT);\n  pinMode(CS_B, OUTPUT);\n  SPI.begin();\n}\n\nint ask(int cs) {\n  digitalWrite(cs, LOW);   // select\n  int id = SPI.transfer(0x00);\n  digitalWrite(cs, HIGH);  // release\n  return id;\n}\n\nvoid loop() {\n  Serial.print(\"A \");\n  Serial.println(ask(CS_A));\n  Serial.print(\"B \");\n  Serial.println(ask(CS_B));\n  delay(500);\n}\n"
+            }
+          ],
+          "why": {
+            "ru": "В начале обе линии CS в LOW: первый опрос испорчен.",
+            "kk": "Басында екі CS желісі де LOW: бірінші сұрау бұзылды.",
+            "en": "At the start both CS lines are LOW: the first poll is spoiled."
+          }
+        }
+      ]
+    },
+    {
+      "id": "spi-vs-i2c",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Чем выбор устройства в SPI отличается от I²C?",
+        "kk": "SPI-да құрылғыны таңдау I²C-ден немен ерекшеленеді?",
+        "en": "How does device selection in SPI differ from I²C?"
+      },
+      "options": [
+        {
+          "ru": "SPI — отдельный провод CS на устройство, I²C — адрес в сообщении",
+          "kk": "SPI — құрылғыға бөлек CS сымы, I²C — хабарламадағы мекенжай",
+          "en": "SPI uses a separate CS wire per device, I²C an address in the message"
+        },
+        {
+          "ru": "Ничем",
+          "kk": "Ештеңемен",
+          "en": "In nothing"
+        },
+        {
+          "ru": "В SPI адрес длиннее",
+          "kk": "SPI-да мекенжай ұзынырақ",
+          "en": "SPI addresses are longer"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Поэтому SPI быстрее и проще, но тратит по выводу на каждое устройство.",
+        "kk": "Сондықтан SPI жылдамырақ және қарапайым, бірақ әр құрылғыға бір шықпа жұмсайды.",
+        "en": "That is why SPI is faster and simpler but costs a pin per device."
+      },
+      "skill": "microcontrollers"
+    },
+    {
+      "id": "spi-pins",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Сколько выводов нужно для SPI с тремя устройствами (MOSI, MISO, SCK и CS)?",
+        "kk": "Үш құрылғысы бар SPI үшін неше шықпа керек (MOSI, MISO, SCK және CS)?",
+        "en": "How many pins does SPI with three devices need (MOSI, MISO, SCK and CS)?"
+      },
+      "answer": 6,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "3 общих + 3 линии CS = 6.",
+        "kk": "3 ортақ + 3 CS желісі = 6.",
+        "en": "3 shared + 3 CS lines = 6."
+      },
+      "skill": "microcontrollers"
+    }
+  ]
+}

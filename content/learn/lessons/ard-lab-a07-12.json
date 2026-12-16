@@ -1,0 +1,291 @@
+{
+  "id": "ard-lab-a07-12",
+  "track": "ard-lab-a07",
+  "unit": "ard-lab-a07-apply",
+  "minutes": 15,
+  "practiceMinutes": 35,
+  "skills": [
+    "control",
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Проект «Привод с постоянной скоростью»",
+    "kk": "«Тұрақты жылдамдықты жетек» жобасы",
+    "en": "Project “A constant-speed drive”"
+  },
+  "goal": {
+    "ru": "После изменения нагрузки вернуть скорость в полосу 95–105 и удержать её на двух вариантах.",
+    "kk": "Жүктеме өзгергеннен кейін жылдамдықты 95–105 жолағына қайтарып, екі нұсқада ұстау.",
+    "en": "After a load change bring the speed back into the 95–105 band and hold it on two variants."
+  },
+  "summary": {
+    "ru": "Привод собирает всё: обратную связь, верный знак, ограничение команды, интеграл с ограничением и настройку KP, KI. Защита — время установления, выброс и объяснение, зачем ограничен интеграл.",
+    "kk": "Жетек бәрін жинайды: кері байланыс, дұрыс таңба, команданы шектеу, шектелген интеграл және KP, KI баптауы. Қорғау — орнығу уақыты, шығу және интеграл неге шектелгенін түсіндіру.",
+    "en": "The drive brings it all together: feedback, the right sign, a command limit, a limited integral and tuning KP, KI. The defence is the settling time, the overshoot and why the integral is limited."
+  },
+  "steps": [
+    {
+      "id": "brief",
+      "type": "theory",
+      "title": {
+        "ru": "Задача",
+        "kk": "Тапсырма",
+        "en": "The task"
+      },
+      "body": {
+        "ru": "**Стенд.** Мотор постоянного тока с маховиком; энкодер даёт `readRpm()` — скорость в об/мин, усреднённую за 50 мс. ШИМ подаётся на пин 5 (`ENA`). Без нагрузки при ШИМ 255 мотор крутится 200 об/мин; маховик разгоняется с постоянной времени 0,25 с. Нагрузка — тормозной момент на валу: обычная 0,01 Н·м, на третьей секунде она может вырасти до 0,04 Н·м.\n\nКонтрольный опыт модуля: уставка **100 об/мин**, на **3-й секунде** нагрузка растёт; критерий — последние **0,5 с** скорость внутри полосы **95–105**.\n\n**Варианты:** 1 — нагрузка растёт на 3-й секунде до 0,04 Н·м; 2 — тяжёлый маховик (0,4 с), нагрузка растёт на 2-й секунде до 0,05 и падает на 3,5-й до 0,02 Н·м. Критерий для обоих: последние 0,5 с внутри 95–105, выброс не больше 10 %.",
+        "kk": "**Стенд.** Маховигі бар тұрақты ток моторы; энкодер `readRpm()` береді — 50 мс ішінде орташаланған айн/мин жылдамдық. ШИМ 5-пинге (`ENA`) беріледі. Жүктемесіз ШИМ 255-те мотор 200 айн/мин айналады; маховик 0,25 с уақыт тұрақтысымен үдейді. Жүктеме — біліктегі тежеу моменті: әдеттегі 0,01 Н·м, үшінші секундта ол 0,04 Н·м-ге дейін өсуі мүмкін.\n\nМодульдің бақылау тәжірибесі: орнатым **100 айн/мин**, **3-секундта** жүктеме өседі; өлшем — соңғы **0,5 с** жылдамдық **95–105** жолағында.\n\n**Нұсқалар:** 1 — жүктеме 3-секундта 0,04 Н·м-ге дейін өседі; 2 — ауыр маховик (0,4 с), жүктеме 2-секундта 0,05-ке дейін өседі және 3,5-секундта 0,02 Н·м-ге дейін төмендейді. Екеуіне де өлшем: соңғы 0,5 с 95–105 ішінде, шығу 10 %-дан аспайды.",
+        "en": "**The bench.** A DC motor with a flywheel; the encoder gives `readRpm()` — the speed in rpm averaged over 50 ms. PWM goes to pin 5 (`ENA`). With no load at PWM 255 the motor turns at 200 rpm; the flywheel speeds up with a time constant of 0.25 s. The load is a braking torque on the shaft: usually 0.01 N·m, at the third second it may grow to 0.04 N·m.\n\nThe module’s control experiment: a setpoint of **100 rpm**, the load grows at **second 3**; the criterion — over the last **0.5 s** the speed stays inside the **95–105** band.\n\n**Variants:** 1 — the load grows to 0.04 N·m at second 3; 2 — a heavy flywheel (0.4 s), the load grows to 0.05 at second 2 and falls to 0.02 N·m at second 3.5. The criterion for both: the last 0.5 s inside 95–105, overshoot within 10 %."
+      }
+    },
+    {
+      "id": "plan",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "С чего начать, если стартовый скетч — открытый контур?",
+        "kk": "Бастапқы скетч ашық контур болса, неден бастау керек?",
+        "en": "Where to start if the starting sketch is open loop?"
+      },
+      "options": [
+        {
+          "ru": "Читать readRpm(), считать ошибку и поправлять команду",
+          "kk": "readRpm()-ді оқып, қатені есептеп, команданы түзету",
+          "en": "Read readRpm(), compute the error and correct the command"
+        },
+        {
+          "ru": "Подобрать другой U0",
+          "kk": "Басқа U0 таңдау",
+          "en": "Choose another U0"
+        },
+        {
+          "ru": "Убрать delay()",
+          "kk": "delay()-ді алып тастау",
+          "en": "Remove delay()"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Без измерения в команде нагрузку не победить.",
+        "kk": "Командада өлшеусіз жүктемені жеңу мүмкін емес.",
+        "en": "Without the measurement in the command the load cannot be beaten."
+      },
+      "skill": "control"
+    },
+    {
+      "type": "lab",
+      "id": "project",
+      "mode": "project",
+      "title": {
+        "ru": "Постоянная скорость",
+        "kk": "Тұрақты жылдамдық",
+        "en": "Constant speed"
+      },
+      "task": {
+        "ru": "Стартовый скетч — открытый контур. Сделай регулятор, пройди оба варианта и защити решение числами.",
+        "kk": "Бастапқы скетч — ашық контур. Реттегіш жаса, екі нұсқадан өт және шешімді сандармен қорға.",
+        "en": "The starting sketch is open loop. Build a controller, go through both variants and defend the solution with numbers."
+      },
+      "scene": {
+        "kind": "speedctl"
+      },
+      "variants": [
+        {
+          "load": [
+            [
+              0,
+              0.01
+            ],
+            [
+              3,
+              0.04
+            ]
+          ]
+        },
+        {
+          "load": [
+            [
+              0,
+              0.01
+            ],
+            [
+              2,
+              0.05
+            ],
+            [
+              3.5,
+              0.02
+            ]
+          ],
+          "tau": 0.4
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Вариант 1",
+          "kk": "1-нұсқа",
+          "en": "Variant 1"
+        },
+        {
+          "ru": "Вариант 2",
+          "kk": "2-нұсқа",
+          "en": "Variant 2"
+        }
+      ],
+      "program": {
+        "lang": "arduino",
+        "start": "const int SET = 100;       // wanted speed, rpm\nconst int U0 = 168;        // PWM that gives SET with the usual load\n\nvoid setup() {\n  Serial.begin(9600);\n  analogWrite(ENA, U0);    // open loop: the same command whatever happens\n}\n\nvoid loop() {\n  Serial.println(readRpm());\n  delay(20);\n}\n"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "inBand",
+          "eq": true,
+          "fail": {
+            "ru": "Последние 0,5 с скорость выходит из полосы 95–105.",
+            "kk": "Соңғы 0,5 с жылдамдық 95–105 жолағынан шығады.",
+            "en": "In the last 0.5 s the speed leaves the 95–105 band."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "overshootPct",
+          "max": 10
+        },
+        {
+          "type": "explain",
+          "minWords": 25
+        }
+      ],
+      "explain": {
+        "prompt": {
+          "ru": "Защита: какие KP и KI вы выбрали, каково время установления и выброс на каждом варианте и зачем ограничен интеграл?",
+          "kk": "Қорғау: қандай KP және KI таңдадыңыз, әр нұсқада орнығу уақыты мен шығу қандай және интеграл неге шектелген?",
+          "en": "Defence: which KP and KI did you choose, what are the settling time and overshoot on each variant, and why is the integral limited?"
+        },
+        "rubric": [
+          {
+            "ru": "Названы KP и KI",
+            "kk": "KP және KI аталды",
+            "en": "KP and KI are named"
+          },
+          {
+            "ru": "Приведены время установления и выброс обоих вариантов",
+            "kk": "Екі нұсқаның орнығу уақыты мен шығуы келтірілді",
+            "en": "The settling time and overshoot of both variants are given"
+          },
+          {
+            "ru": "Объяснено ограничение интеграла",
+            "kk": "Интегралды шектеу түсіндірілді",
+            "en": "Limiting the integral is explained"
+          },
+          {
+            "ru": "Названа граница: что регулятор не исправит",
+            "kk": "Шекара аталды: реттегіш нені түзетпейді",
+            "en": "A limit is named: what the controller cannot fix"
+          }
+        ]
+      },
+      "hints": [
+        {
+          "ru": "Возьми ПИ из урока 7: KP = 3, KI = 20.",
+          "kk": "7-сабақтағы ПИ-ді ал: KP = 3, KI = 20.",
+          "en": "Take the PI from lesson 7: KP = 3, KI = 20."
+        },
+        {
+          "ru": "Без ограничения интеграла выброс около 20–40 %.",
+          "kk": "Интегралды шектеусіз шығу шамамен 20–40 %.",
+          "en": "Without limiting the integral the overshoot is about 20–40 %."
+        },
+        {
+          "ru": "Не копи ошибку, пока команда на пределе.",
+          "kk": "Команда шекте тұрғанда қатені жинама.",
+          "en": "Do not sum the error while the command is at a limit."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int SET = 100;       // wanted speed, rpm\nconst int U0 = 168;        // PWM that gives SET with the usual load\nconst float KP = 3.0;    // PWM per rpm of error\nconst float KI = 20.0;   // PWM per (rpm · s) of summed error\nfloat integ = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int rpm = readRpm();\n  int err = SET - rpm;\n  int u = U0 + KP * err + KI * integ;\n  if (u > 0 && u < 255) {      // the command is not at a limit: keep summing\n    integ += err * 0.02;\n  }\n  u = constrain(u, 0, 255);\n  analogWrite(ENA, u);\n  Serial.println(rpm);\n  delay(20);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int SET = 100;       // wanted speed, rpm\nconst int U0 = 168;        // PWM that gives SET with the usual load\nconst float KP = 3.0;    // PWM per rpm of error\nconst float KI = 20.0;   // PWM per (rpm · s) of summed error\nfloat integ = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int rpm = readRpm();\n  int err = SET - rpm;\n  int u = U0 + KP * err + KI * integ;\n  if (u > 0 && u < 255) {      // the command is not at a limit: keep summing\n    integ += err * 0.02;\n  }\n  u = constrain(u, 0, 255);\n  analogWrite(ENA, u);\n  Serial.println(rpm);\n  delay(20);\n}\n"
+          }
+        ],
+        "explain": "Регулятор ПИ: KP равно 3, KI равно 20, цикл 20 мс. На первом варианте скорость вернулась в полосу примерно за 0,3 с, выброс около 4 %. На втором около 0,4 с и выброс около 7 %. Интеграл не копится, пока команда упёрлась в 0 или 255, иначе на разгоне он набирает лишнее и даёт выброс до 40 %. Если нагрузке нужен ШИМ больше 255, регулятор скорость уже не удержит."
+      },
+      "wrong": {
+        "config": {
+          "program": "const int SET = 100;       // wanted speed, rpm\nconst int U0 = 168;        // PWM that gives SET with the usual load\n\nvoid setup() {\n  Serial.begin(9600);\n  analogWrite(ENA, U0);    // open loop: the same command whatever happens\n}\n\nvoid loop() {\n  Serial.println(readRpm());\n  delay(20);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int SET = 100;       // wanted speed, rpm\nconst int U0 = 168;        // PWM that gives SET with the usual load\n\nvoid setup() {\n  Serial.begin(9600);\n  analogWrite(ENA, U0);    // open loop: the same command whatever happens\n}\n\nvoid loop() {\n  Serial.println(readRpm());\n  delay(20);\n}\n"
+          }
+        ],
+        "explain": "Я подобрал ШИМ 168, при котором скорость ровно 100 об/мин, поэтому привод держит скорость и регулятор не нужен, всё и так работает.",
+        "why": {
+          "ru": "Открытый контур.",
+          "kk": "Ашық контур.",
+          "en": "Open loop."
+        }
+      },
+      "skill": "control",
+      "alt": [
+        {
+          "config": {
+            "program": "const int SET = 100;       // wanted speed, rpm\nconst int U0 = 168;        // PWM that gives SET with the usual load\nconst float KP = 3.0;    // PWM per rpm of error\nconst float KI = 10.0;   // PWM per (rpm · s) of summed error\nfloat integ = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int rpm = readRpm();\n  int err = SET - rpm;\n  int u = U0 + KP * err + KI * integ;\n  if (u > 0 && u < 255) {      // the command is not at a limit: keep summing\n    integ += err * 0.02;\n  }\n  u = constrain(u, 0, 255);\n  analogWrite(ENA, u);\n  Serial.println(rpm);\n  delay(20);\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "const int SET = 100;       // wanted speed, rpm\nconst int U0 = 168;        // PWM that gives SET with the usual load\nconst float KP = 3.0;    // PWM per rpm of error\nconst float KI = 10.0;   // PWM per (rpm · s) of summed error\nfloat integ = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int rpm = readRpm();\n  int err = SET - rpm;\n  int u = U0 + KP * err + KI * integ;\n  if (u > 0 && u < 255) {      // the command is not at a limit: keep summing\n    integ += err * 0.02;\n  }\n  u = constrain(u, 0, 255);\n  analogWrite(ENA, u);\n  Serial.println(rpm);\n  delay(20);\n}\n"
+            }
+          ],
+          "explain": "Регулятор ПИ: KP 3 и KI 10, цикл 20 мс. Установление около 0,5 с, выброс около 2 % на первом варианте и немного больше на втором. Интеграл не копится, пока команда на пределе, чтобы на разгоне не набрать лишнего. Если нужен ШИМ выше 255, регулятор не поможет."
+        }
+      ],
+      "wrongs": [
+        {
+          "config": {
+            "program": "const int SET = 100;       // wanted speed, rpm\nconst int U0 = 168;        // PWM that gives SET with the usual load\nconst float KP = 6.0;    // PWM per rpm of error\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int rpm = readRpm();\n  int err = SET - rpm;\n  int u = U0 + KP * err;\n  u = constrain(u, 0, 255);\n  analogWrite(ENA, u);\n  Serial.println(rpm);\n  delay(20);\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "const int SET = 100;       // wanted speed, rpm\nconst int U0 = 168;        // PWM that gives SET with the usual load\nconst float KP = 6.0;    // PWM per rpm of error\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int rpm = readRpm();\n  int err = SET - rpm;\n  int u = U0 + KP * err;\n  u = constrain(u, 0, 255);\n  analogWrite(ENA, u);\n  Serial.println(rpm);\n  delay(20);\n}\n"
+            }
+          ],
+          "explain": "Пропорциональный регулятор с KP 6 поправляет команду по ошибке скорости, он быстрый и не даёт выброса, этого достаточно для нашего привода с маховиком.",
+          "why": {
+            "ru": "П-регулятор оставляет ошибку.",
+            "kk": "П-реттегіш қате қалдырады.",
+            "en": "A P controller leaves an error."
+          }
+        },
+        {
+          "config": {
+            "program": "const int SET = 100;       // wanted speed, rpm\nconst int U0 = 168;        // PWM that gives SET with the usual load\nconst float KP = 3.0;    // PWM per rpm of error\nconst float KI = 20.0;   // PWM per (rpm · s) of summed error\nfloat integ = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int rpm = readRpm();\n  int err = SET - rpm;\n  integ += err * 0.02;\n  int u = U0 + KP * err + KI * integ;\n  u = constrain(u, 0, 255);\n  analogWrite(ENA, u);\n  Serial.println(rpm);\n  delay(20);\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "const int SET = 100;       // wanted speed, rpm\nconst int U0 = 168;        // PWM that gives SET with the usual load\nconst float KP = 3.0;    // PWM per rpm of error\nconst float KI = 20.0;   // PWM per (rpm · s) of summed error\nfloat integ = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int rpm = readRpm();\n  int err = SET - rpm;\n  integ += err * 0.02;\n  int u = U0 + KP * err + KI * integ;\n  u = constrain(u, 0, 255);\n  analogWrite(ENA, u);\n  Serial.println(rpm);\n  delay(20);\n}\n"
+            }
+          ],
+          "explain": "ПИ-регулятор с KP 3 и KI 20 убирает остаточную ошибку, в конце скорость внутри полосы на обоих вариантах, время установления около 0,3 секунды.",
+          "why": {
+            "ru": "Интеграл без ограничения даёт большой выброс.",
+            "kk": "Шектеусіз интеграл үлкен шығу береді.",
+            "en": "An unlimited integral gives a big overshoot."
+          }
+        }
+      ]
+    }
+  ]
+}

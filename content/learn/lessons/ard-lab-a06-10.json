@@ -1,0 +1,198 @@
+{
+  "id": "ard-lab-a06-10",
+  "track": "ard-lab-a06",
+  "unit": "ard-lab-a06-apply",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "electricity",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Радиус барабана",
+    "kk": "Барабан радиусы",
+    "en": "Drum radius"
+  },
+  "goal": {
+    "ru": "Подобрать радиус барабана, при котором груз 1 кг быстрее всего доходит до отметки.",
+    "kk": "1 кг жүк белгіге ең тез жететін барабан радиусын таңдау.",
+    "en": "Choose the drum radius at which a 1 kg load reaches the mark fastest."
+  },
+  "summary": {
+    "ru": "Больший барабан наматывает больше троса за оборот, но требует большего момента: m·g·r. Мотор под тяжёлой нагрузкой замедляется. Скорость подъёма = обороты · 2πr — у неё есть наибольшее значение посередине.",
+    "kk": "Үлкен барабан айналымға көбірек трос орайды, бірақ үлкенірек момент талап етеді: m·g·r. Ауыр жүктемеде мотор баяулайды. Көтеру жылдамдығы = айналым · 2πr — оның ең үлкен мәні ортасында.",
+    "en": "A larger drum winds more rope per turn but needs more torque: m·g·r. Under a heavy load the motor slows down. Lift speed = turns · 2πr — it has a maximum in the middle."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "drum",
+      "title": {
+        "ru": "Барабан побольше",
+        "kk": "Үлкенірек барабан",
+        "en": "A bigger drum"
+      },
+      "task": {
+        "ru": "Груз 1 кг, передача 12:36. Подбери радиус барабана, чтобы груз дошёл до отметки не дольше чем за 7,1 с.",
+        "kk": "1 кг жүк, беріліс 12:36. Жүк белгіге 7,1 с-тан аспай жететіндей барабан радиусын таңда.",
+        "en": "A 1 kg load, gears 12:36. Choose the drum radius so the load reaches the mark within 7.1 s."
+      },
+      "scene": {
+        "kind": "winch",
+        "duration": 10,
+        "set": {
+          "mass": 1
+        }
+      },
+      "controls": [
+        {
+          "key": "r",
+          "kind": "range",
+          "label": {
+            "ru": "Радиус барабана",
+            "kk": "Барабан радиусы",
+            "en": "Drum radius"
+          },
+          "min": 4,
+          "max": 30,
+          "step": 1,
+          "unit": "mm"
+        }
+      ],
+      "start": {
+        "r": 25
+      },
+      "predict": {
+        "label": {
+          "ru": "За сколько секунд дойдёт груз при r = 25 мм?",
+          "kk": "r = 25 мм-де жүк неше секундта жетеді?",
+          "en": "In how many seconds will the load arrive with r = 25 mm?"
+        },
+        "unit": "s",
+        "compare": "tReach"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "tReach",
+          "max": 7.1,
+          "fail": {
+            "ru": "Груз доходит слишком долго.",
+            "kk": "Жүк тым ұзақ жетеді.",
+            "en": "The load takes too long."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "При 25 мм мотор почти встаёт.",
+          "kk": "25 мм-де мотор тоқтай жаздайды.",
+          "en": "At 25 mm the motor nearly stalls."
+        },
+        {
+          "ru": "При 5 мм мотор быстрый, но трос наматывается медленно.",
+          "kk": "5 мм-де мотор жылдам, бірақ трос баяу оралады.",
+          "en": "At 5 mm the motor is fast, but the rope winds slowly."
+        },
+        {
+          "ru": "Около 14 мм.",
+          "kk": "Шамамен 14 мм.",
+          "en": "About 14 mm."
+        }
+      ],
+      "reference": {
+        "config": {
+          "r": 14
+        },
+        "answers": {},
+        "history": [
+          {
+            "r": 14
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "r": 25
+        },
+        "answers": {},
+        "history": [
+          {
+            "r": 25
+          }
+        ],
+        "why": {
+          "ru": "Мотор перегружен.",
+          "kk": "Мотор шамадан тыс жүктелген.",
+          "en": "The motor is overloaded."
+        }
+      },
+      "skill": "data",
+      "wrongs": [
+        {
+          "config": {
+            "r": 5
+          },
+          "answers": {},
+          "history": [
+            {
+              "r": 5
+            }
+          ],
+          "why": {
+            "ru": "Барабан слишком мал.",
+            "kk": "Барабан тым кішкентай.",
+            "en": "The drum is too small."
+          }
+        }
+      ]
+    },
+    {
+      "id": "circ",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Барабан радиусом 14 мм, выход 20 об/мин. Скорость троса, мм/с?",
+        "kk": "Радиусы 14 мм барабан, шығыс 20 айн/мин. Трос жылдамдығы, мм/с?",
+        "en": "A 14 mm drum, output 20 rpm. Rope speed, mm/s?"
+      },
+      "answer": 29.3,
+      "tolerance": 0.3,
+      "unit": {
+        "ru": "мм/с",
+        "kk": "мм/с",
+        "en": "mm/s"
+      },
+      "explanation": {
+        "ru": "2π · 14 · 20 / 60 ≈ 29,3.",
+        "kk": "2π · 14 · 20 / 60 ≈ 29,3.",
+        "en": "2π · 14 · 20 / 60 ≈ 29.3."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "r-force",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Свободный момент на барабане 0,27 Н·м, радиус 14 мм. Какая сила на тросе, Н?",
+        "kk": "Барабандағы бос момент 0,27 Н·м, радиус 14 мм. Тростағы күш қандай, Н?",
+        "en": "Free torque at the drum 0.27 N·m, radius 14 mm. What is the rope force, N?"
+      },
+      "answer": 19.3,
+      "tolerance": 0.2,
+      "unit": {
+        "ru": "Н",
+        "kk": "Н",
+        "en": "N"
+      },
+      "explanation": {
+        "ru": "0,27 / 0,014 ≈ 19,3 Н.",
+        "kk": "0,27 / 0,014 ≈ 19,3 Н.",
+        "en": "0.27 / 0.014 ≈ 19.3 N."
+      },
+      "skill": "data"
+    }
+  ]
+}

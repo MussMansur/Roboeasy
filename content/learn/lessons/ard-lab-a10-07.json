@@ -1,0 +1,209 @@
+{
+  "id": "ard-lab-a10-07",
+  "track": "ard-lab-a10",
+  "unit": "ard-lab-a10-experiment",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "microcontrollers",
+    "control"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Заслонка на сервоприводе",
+    "kk": "Сервожетекті қақпақ",
+    "en": "The servo flap"
+  },
+  "goal": {
+    "ru": "Поворачивать заслонку заранее, пока к ней едет деталь.",
+    "kk": "Қақпаққа бөлшек келе жатқанда оны алдын ала бұру.",
+    "en": "Turn the flap in advance while the part travels to it."
+  },
+  "summary": {
+    "ru": "Сервоприводу нужно 300 мс, чтобы перейти в новое положение. Деталь проходит заслонку за 0,1–0,2 с. Если дать команду, когда деталь уже у заслонки, она проскочит в старый ящик. Команду дают сразу, как только предыдущая деталь прошла заслонку: у сервопривода есть всё время, пока следующая деталь едет.",
+    "kk": "Сервожетекке жаңа қалыпқа өту үшін 300 мс керек. Бөлшек қақпақтан 0,1–0,2 с-та өтеді. Бөлшек қақпақта болғанда команда берсе, ол ескі жәшікке өтіп кетеді. Команданы алдыңғы бөлшек қақпақтан өткен бойда береді: келесі бөлшек жүріп келе жатқанда сервожетекте бүкіл уақыт бар.",
+    "en": "The servo needs 300 ms to reach a new position. A part passes the flap in 0.1–0.2 s. Give the command when the part is already at the flap and it slips into the old bin. The command is given as soon as the previous part has passed the flap: the servo has all the time the next part takes to arrive."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "flap",
+      "title": {
+        "ru": "Поздно повернул",
+        "kk": "Кеш бұрылды",
+        "en": "Turned too late"
+      },
+      "task": {
+        "ru": "Детали проскакивают в старый ящик. Выбери момент команды заслонке.",
+        "kk": "Бөлшектер ескі жәшікке өтіп кетеді. Қақпаққа команда сәтін таңда.",
+        "en": "Parts slip into the old bin. Choose when to command the flap."
+      },
+      "scene": {
+        "kind": "sorter"
+      },
+      "controls": [
+        {
+          "key": "flap",
+          "kind": "select",
+          "label": {
+            "ru": "Когда поворачивать заслонку",
+            "kk": "Қақпақты қашан бұру керек",
+            "en": "When to turn the flap"
+          },
+          "options": [
+            {
+              "value": "late",
+              "label": {
+                "ru": "когда деталь подошла к заслонке",
+                "kk": "бөлшек қақпаққа жақындағанда",
+                "en": "when the part reaches the flap"
+              }
+            },
+            {
+              "value": "early",
+              "label": {
+                "ru": "как только предыдущая деталь прошла заслонку",
+                "kk": "алдыңғы бөлшек қақпақтан өткен бойда",
+                "en": "as soon as the previous part passed the flap"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "flap": "late"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько деталей пройдёт мимо, пока заслонка движется?",
+          "kk": "Қақпақ қозғалып жатқанда неше бөлшек өтіп кетеді?",
+          "en": "How many parts will pass while the flap is moving?"
+        },
+        "unit": "",
+        "compare": "lateFlap"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "misSorted",
+          "eq": 0,
+          "fail": {
+            "ru": "Есть детали не в своём ящике.",
+            "kk": "Өз жәшігінде емес бөлшектер бар.",
+            "en": "Some parts are in the wrong bin."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "lateFlap",
+          "eq": 0
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сравни 300 мс со временем прохода детали.",
+          "kk": "300 мс-ты бөлшектің өту уақытымен салыстыр.",
+          "en": "Compare 300 ms with the time a part takes to pass."
+        },
+        {
+          "ru": "Команду надо дать раньше.",
+          "kk": "Команданы ертерек беру керек.",
+          "en": "The command must come earlier."
+        },
+        {
+          "ru": "Как только предыдущая прошла.",
+          "kk": "Алдыңғысы өткен бойда.",
+          "en": "As soon as the previous one passed."
+        }
+      ],
+      "reference": {
+        "config": {
+          "flap": "early"
+        },
+        "answers": {},
+        "history": [
+          {
+            "flap": "early"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "flap": "late"
+        },
+        "answers": {},
+        "history": [
+          {
+            "flap": "late"
+          }
+        ],
+        "why": {
+          "ru": "Сервопривод не успевает.",
+          "kk": "Сервожетек үлгермейді.",
+          "en": "The servo cannot keep up."
+        }
+      },
+      "skill": "microcontrollers"
+    },
+    {
+      "id": "travel",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Сервопривод поворачивается со скоростью 0,15 с на 60°. Сколько мс займёт поворот на 120°?",
+        "kk": "Сервожетек 60°-қа 0,15 с жылдамдықпен бұрылады. 120°-қа бұрылу неше мс алады?",
+        "en": "The servo turns at 0.15 s per 60°. How many ms will a 120° turn take?"
+      },
+      "answer": 300,
+      "tolerance": 0,
+      "unit": {
+        "ru": "мс",
+        "kk": "мс",
+        "en": "ms"
+      },
+      "explanation": {
+        "ru": "0,15 · 2 = 0,3 с = 300 мс.",
+        "kk": "0,15 · 2 = 0,3 с = 300 мс.",
+        "en": "0.15 · 2 = 0.3 s = 300 ms."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "nowait",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему нельзя ждать поворота заслонки через delay(300)?",
+        "kk": "Неге қақпақтың бұрылуын delay(300) арқылы күтуге болмайды?",
+        "en": "Why not wait for the flap with delay(300)?"
+      },
+      "options": [
+        {
+          "ru": "Программа ослепнет: датчик входа не будет читаться 300 мс",
+          "kk": "Бағдарлама соқырланады: кіру датчигі 300 мс оқылмайды",
+          "en": "The program goes blind: the entry sensor is not read for 300 ms"
+        },
+        {
+          "ru": "Сервопривод сломается",
+          "kk": "Сервожетек бұзылады",
+          "en": "The servo breaks"
+        },
+        {
+          "ru": "Так нельзя писать на C++",
+          "kk": "C++-та солай жазуға болмайды",
+          "en": "You cannot write that in C++"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Ожидание делают через millis(), не останавливая цикл.",
+        "kk": "Күтуді циклды тоқтатпай millis() арқылы жасайды.",
+        "en": "Waiting is done with millis() without stopping the loop."
+      },
+      "skill": "microcontrollers"
+    }
+  ]
+}

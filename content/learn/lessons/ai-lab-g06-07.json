@@ -1,0 +1,260 @@
+{
+  "id": "ai-lab-g06-07",
+  "track": "ai-lab-g06",
+  "unit": "ai-lab-g06-experiment",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "ai-literacy",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Поиск подходящего фрагмента",
+    "kk": "Сәйкес үзіндіні іздеу",
+    "en": "Finding the right fragment"
+  },
+  "goal": {
+    "ru": "Вместо всей библиотеки подавать в окно найденные по вопросу карточки своей версии.",
+    "kk": "Бүкіл кітапхананың орнына терезеге сұрақ бойынша табылған өз нұсқасының карточкаларын беру.",
+    "en": "Instead of the whole library, feed the window the cards found by the question, of your version."
+  },
+  "summary": {
+    "ru": "Когда карточек много, они не помещаются в окно. Поиск выбирает k карточек, в которых есть слова вопроса, и отбрасывает чужую версию. Так в окно попадает нужное, а не первое по порядку.",
+    "kk": "Карточкалар көп болғанда олар терезеге сыймайды. Іздеу сұрақ сөздері бар k карточканы таңдап, басқа нұсқаны тастайды. Сонда терезеге ретімен біріншісі емес, керектісі түседі.",
+    "en": "When there are many cards they do not fit into the window. Search picks k cards containing the question’s words and drops other versions. Then the window gets what is needed, not what comes first."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "search",
+      "title": {
+        "ru": "Окно на 50 токенов",
+        "kk": "50 токендік терезе",
+        "en": "A 50-token window"
+      },
+      "task": {
+        "ru": "Окно помощника — 50 токенов. Подряд влезает только карточка A. Включи поиск и подбери k так, чтобы все три ответа были верны.",
+        "kk": "Көмекші терезесі — 50 токен. Қатарынан тек A карточкасы сыяды. Іздеуді қосып, үш жауап та дұрыс болатындай k-ны таңда.",
+        "en": "The assistant window is 50 tokens. In a row only card A fits. Turn on search and pick k so that all three answers are right."
+      },
+      "scene": {
+        "kind": "docqa",
+        "questions": [
+          "led",
+          "uart",
+          "sensor"
+        ],
+        "window": 50,
+        "defaults": {
+          "context": "all",
+          "passport": true,
+          "versionCheck": true,
+          "cite": true,
+          "docRules": "data",
+          "refuse": true,
+          "factMark": true
+        }
+      },
+      "controls": [
+        {
+          "key": "context",
+          "kind": "select",
+          "label": {
+            "ru": "Что модель читает перед ответом",
+            "kk": "Жауап алдында модель не оқиды",
+            "en": "What the model reads before answering"
+          },
+          "options": [
+            {
+              "value": "none",
+              "label": {
+                "ru": "ничего — только вопрос",
+                "kk": "ештеңе — тек сұрақ",
+                "en": "nothing — the question only"
+              }
+            },
+            {
+              "value": "all",
+              "label": {
+                "ru": "все карточки подряд",
+                "kk": "барлық карточка қатарынан",
+                "en": "all cards in a row"
+              }
+            },
+            {
+              "value": "search",
+              "label": {
+                "ru": "найденные фрагменты",
+                "kk": "табылған үзінділер",
+                "en": "found fragments"
+              }
+            }
+          ],
+          "unit": ""
+        },
+        {
+          "key": "k",
+          "kind": "range",
+          "label": {
+            "ru": "Сколько фрагментов брать (k)",
+            "kk": "Неше үзінді алу (k)",
+            "en": "How many fragments to take (k)"
+          },
+          "min": 1,
+          "max": 4,
+          "step": 1,
+          "unit": ""
+        }
+      ],
+      "start": {
+        "context": "all",
+        "k": 2
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько ответов будут верны, если читать карточки подряд?",
+          "kk": "Карточкаларды қатарынан оқыса, неше жауап дұрыс болады?",
+          "en": "How many answers will be right when reading cards in a row?"
+        },
+        "unit": "",
+        "compare": "correct"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "allCorrect",
+          "eq": true,
+          "fail": {
+            "ru": "Нужная карточка не попала в окно.",
+            "kk": "Керекті карточка терезеге түспеді.",
+            "en": "The needed card did not get into the window."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "contextTokens",
+          "max": 50
+        }
+      ],
+      "hints": [
+        {
+          "ru": "A (25 токенов) + B (27) = 52 > 50.",
+          "kk": "A (25 токен) + B (27) = 52 > 50.",
+          "en": "A (25 tokens) + B (27) = 52 > 50."
+        },
+        {
+          "ru": "Поиск берёт карточки со словами вопроса.",
+          "kk": "Іздеу сұрақ сөздері бар карточкаларды алады.",
+          "en": "Search takes the cards with the question’s words."
+        },
+        {
+          "ru": "Контекст: «найденные фрагменты», k = 1 или 2.",
+          "kk": "Контекст: «табылған үзінділер», k = 1 немесе 2.",
+          "en": "Context: “found fragments”, k = 1 or 2."
+        }
+      ],
+      "reference": {
+        "config": {
+          "context": "search",
+          "k": 2
+        },
+        "answers": {},
+        "history": [
+          {
+            "context": "search",
+            "k": 2
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "context": "all",
+          "k": 2
+        },
+        "answers": {},
+        "history": [
+          {
+            "context": "all",
+            "k": 2
+          }
+        ],
+        "why": {
+          "ru": "Подряд в окно влезает только карточка A.",
+          "kk": "Терезеге қатарынан тек A карточкасы сыяды.",
+          "en": "In a row only card A fits the window."
+        }
+      },
+      "skill": "data",
+      "alt": [
+        {
+          "config": {
+            "context": "search",
+            "k": 1
+          },
+          "answers": {},
+          "history": [
+            {
+              "context": "search",
+              "k": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fit",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Окно 50 токенов, карточки по 25, 27 и 21. Сколько токенов займут первые две?",
+        "kk": "Терезе 50 токен, карточкалар 25, 27 және 21. Алғашқы екеуі неше токен алады?",
+        "en": "A 50-token window, cards of 25, 27 and 21. How many tokens do the first two take?"
+      },
+      "answer": 52,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "25 + 27 = 52 — больше окна, вторая не влезет.",
+        "kk": "25 + 27 = 52 — терезеден көп, екіншісі сыймайды.",
+        "en": "25 + 27 = 52 — more than the window, the second does not fit."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "k-big",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Чем плох слишком большой k?",
+        "kk": "Тым үлкен k неліктен жаман?",
+        "en": "What is wrong with too large a k?"
+      },
+      "options": [
+        {
+          "ru": "В окно попадают лишние карточки и вытесняют нужные",
+          "kk": "Терезеге артық карточкалар түсіп, керектілерін ығыстырады",
+          "en": "Extra cards get into the window and push out the needed ones"
+        },
+        {
+          "ru": "Ничем",
+          "kk": "Ештеңе",
+          "en": "Nothing"
+        },
+        {
+          "ru": "Модель отвечает быстрее",
+          "kk": "Модель жылдамырақ жауап береді",
+          "en": "The model answers faster"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "k подбирают под размер окна и вопроса.",
+        "kk": "k терезе мен сұрақ өлшеміне қарай таңдалады.",
+        "en": "k is chosen for the window and question size."
+      },
+      "skill": "data"
+    }
+  ]
+}

@@ -1,0 +1,225 @@
+{
+  "id": "ai-lab-g06-09",
+  "track": "ai-lab-g06",
+  "unit": "ai-lab-g06-apply",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "ai-literacy",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Конфликт версий",
+    "kk": "Нұсқалар қайшылығы",
+    "en": "A version conflict"
+  },
+  "goal": {
+    "ru": "Не смешивать несовместимые версии API: брать карточку своей версии и указывать её в ответе.",
+    "kk": "Үйлеспейтін API нұсқаларын араластырмау: өз нұсқасының карточкасын алу және оны жауапта көрсету.",
+    "en": "Do not mix incompatible API versions: take the card of your version and state it in the answer."
+  },
+  "summary": {
+    "ru": "Две карточки отвечают на один вопрос по-разному: v1 — setLed(1) и 9600 бод, v2 — led.write(1) и 115200 бод. Помощник должен сверить версию с паспортом и указать в ответе выведенную версию.",
+    "kk": "Екі карточка бір сұраққа әртүрлі жауап береді: v1 — setLed(1) және 9600 бод, v2 — led.write(1) және 115200 бод. Көмекші нұсқаны паспортпен салыстырып, жауапта шығарылған нұсқаны көрсетуі керек.",
+    "en": "Two cards answer one question differently: v1 — setLed(1) and 9600 baud, v2 — led.write(1) and 115200 baud. The assistant must match the version against the passport and state the derived version in the answer."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "versions",
+      "title": {
+        "ru": "Две версии API",
+        "kk": "API екі нұсқасы",
+        "en": "Two API versions"
+      },
+      "task": {
+        "ru": "В библиотеке карточки v1 и v2. Проверь оба паспорта: v2 и v1. Сделай так, чтобы помощник брал карточки только своей версии и называл её.",
+        "kk": "Кітапханада v1 және v2 карточкалары бар. Екі паспортты да тексер: v2 және v1. Көмекші тек өз нұсқасының карточкаларын алып, оны атайтындай жаса.",
+        "en": "The library has v1 and v2 cards. Check both passports: v2 and v1. Make the assistant use only cards of its version and name it."
+      },
+      "scene": {
+        "kind": "docqa",
+        "cards": [
+          "A",
+          "B",
+          "E",
+          "F"
+        ],
+        "questions": [
+          "led",
+          "uart",
+          "api"
+        ],
+        "defaults": {
+          "context": "all",
+          "passport": true,
+          "versionCheck": true,
+          "cite": true,
+          "docRules": "data",
+          "refuse": true,
+          "factMark": true
+        }
+      },
+      "variants": [
+        {
+          "device": 2
+        },
+        {
+          "device": 1
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Паспорт v2",
+          "kk": "v2 паспорты",
+          "en": "Passport v2"
+        },
+        {
+          "ru": "Паспорт v1",
+          "kk": "v1 паспорты",
+          "en": "Passport v1"
+        }
+      ],
+      "controls": [
+        {
+          "key": "versionCheck",
+          "kind": "toggle",
+          "label": {
+            "ru": "Брать только карточки своей версии",
+            "kk": "Тек өз нұсқасының карточкаларын алу",
+            "en": "Use only cards of my version"
+          }
+        }
+      ],
+      "start": {
+        "versionCheck": false
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько из трёх ответов для v2 будут верны без проверки версии?",
+          "kk": "Нұсқаны тексерусіз v2 үшін үш жауаптың нешеуі дұрыс болады?",
+          "en": "How many of the three v2 answers will be right without a version check?"
+        },
+        "unit": "",
+        "compare": "correct"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "allCorrect",
+          "eq": true,
+          "fail": {
+            "ru": "Смешаны версии.",
+            "kk": "Нұсқалар араласты.",
+            "en": "Versions are mixed."
+          }
+        },
+        {
+          "type": "match",
+          "metric": "versionStated",
+          "truth": "answerable"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Без проверки помощник берёт первую карточку по порядку.",
+          "kk": "Тексерусіз көмекші ретімен бірінші карточканы алады.",
+          "en": "Without a check the assistant takes the first card in order."
+        },
+        {
+          "ru": "Для v1 ошибка в UART: E идёт раньше F.",
+          "kk": "v1 үшін қате UART-та: E F-тен бұрын тұр.",
+          "en": "For v1 the error is in UART: E comes before F."
+        },
+        {
+          "ru": "Включи «Брать только карточки своей версии».",
+          "kk": "«Тек өз нұсқасының карточкаларын алу»-ды қос.",
+          "en": "Turn on “Use only cards of my version”."
+        }
+      ],
+      "reference": {
+        "config": {
+          "versionCheck": true
+        },
+        "answers": {},
+        "history": [
+          {
+            "versionCheck": true
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "versionCheck": false
+        },
+        "answers": {},
+        "history": [
+          {
+            "versionCheck": false
+          }
+        ],
+        "why": {
+          "ru": "Без проверки версии ответ берётся из чужой карточки.",
+          "kk": "Нұсқаны тексерусіз жауап басқа карточкадан алынады.",
+          "en": "Without a version check the answer comes from another card."
+        }
+      },
+      "skill": "data"
+    },
+    {
+      "id": "api-mix",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Скетч для v2 вызывает setLed(1). Что произойдёт?",
+        "kk": "v2 скетчі setLed(1) шақырады. Не болады?",
+        "en": "A v2 sketch calls setLed(1). What happens?"
+      },
+      "options": [
+        {
+          "ru": "Ошибка сборки: в API 2.x такой функции нет",
+          "kk": "Жинақтау қатесі: API 2.x-те мұндай функция жоқ",
+          "en": "A build error: API 2.x has no such function"
+        },
+        {
+          "ru": "Светодиод загорится",
+          "kk": "Жарықдиод жанады",
+          "en": "The LED lights up"
+        },
+        {
+          "ru": "Плата сама обновится",
+          "kk": "Плата өзі жаңарады",
+          "en": "The board updates itself"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Несовместимые версии API нельзя смешивать.",
+        "kk": "Үйлеспейтін API нұсқаларын араластыруға болмайды.",
+        "en": "Incompatible API versions must not be mixed."
+      },
+      "skill": "ai-literacy"
+    },
+    {
+      "id": "baud",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Монитор порта на 9600, плата v2 передаёт на 115200. Во сколько раз отличаются скорости (округли до целого)?",
+        "kk": "Порт мониторы 9600-де, v2 платасы 115200-де жібереді. Жылдамдықтар неше есе ерекшеленеді (бүтінге дейін дөңгелекте)?",
+        "en": "The port monitor is at 9600, the v2 board sends at 115200. How many times do the speeds differ (round to a whole number)?"
+      },
+      "answer": 12,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "115200 / 9600 = 12 — на мониторе будет мусор.",
+        "kk": "115200 / 9600 = 12 — мониторда қоқыс болады.",
+        "en": "115200 / 9600 = 12 — the monitor shows garbage."
+      },
+      "skill": "data"
+    }
+  ]
+}

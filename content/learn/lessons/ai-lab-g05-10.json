@@ -1,0 +1,244 @@
+{
+  "id": "ai-lab-g05-10",
+  "track": "ai-lab-g05",
+  "unit": "ai-lab-g05-apply",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "machine-learning",
+    "signals"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Сглаживание решений",
+    "kk": "Шешімдерді тегістеу",
+    "en": "Smoothing decisions"
+  },
+  "goal": {
+    "ru": "Убрать дрожание решений короткого окна, не задерживая смену режима больше чем на 2 окна.",
+    "kk": "Қысқа терезе шешімдерінің дірілін режим ауысуын 2 терезеден артық кешіктірмей жою.",
+    "en": "Remove the jitter of short-window decisions without delaying a mode change by more than 2 windows."
+  },
+  "summary": {
+    "ru": "Короткое окно (0,25 с) отвечает быстро, но в шуме иногда ошибается — решение «дрожит». Большинство по последним k окнам убирает одиночные ошибки. Большое k задерживает реакцию на настоящую смену режима.",
+    "kk": "Қысқа терезе (0,25 с) жылдам жауап береді, бірақ шуда кейде қателеседі — шешім «дірілдейді». Соңғы k терезе бойынша көпшілік жалғыз қателерді жояды. Үлкен k нақты режим ауысуына реакцияны кешіктіреді.",
+    "en": "A short window (0.25 s) answers fast but sometimes errs in noise — the decision “jitters”. A majority over the last k windows removes single mistakes. A large k delays the reaction to a real mode change."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "smooth",
+      "title": {
+        "ru": "Дрожащее решение",
+        "kk": "Дірілдейтін шешім",
+        "en": "A jittering decision"
+      },
+      "task": {
+        "ru": "Нагрузка лёгкая, комната шумная, окно 0,25 с. Подбери сглаживание: смен режима столько же, сколько на самом деле, а задержка не больше 2 окон.",
+        "kk": "Жүктеме жеңіл, бөлме шулы, терезе 0,25 с. Тегістеуді таңда: режим ауысымдары шын мәнінде қанша болса, сонша, ал кідіріс 2 терезеден аспайды.",
+        "en": "Light load, a noisy room, a 0.25 s window. Choose the smoothing: as many mode changes as there really are, with a delay of at most 2 windows."
+      },
+      "scene": {
+        "kind": "vibro",
+        "mode": "session",
+        "noise": 0.9,
+        "modes": {
+          "load": [
+            [
+              60,
+              0.5
+            ],
+            [
+              30,
+              0.4
+            ]
+          ]
+        },
+        "session": [
+          [
+            "idle",
+            3
+          ],
+          [
+            "load",
+            3
+          ],
+          [
+            "idle",
+            3
+          ]
+        ],
+        "defaults": {
+          "feature": "peak",
+          "win": 0.25
+        }
+      },
+      "controls": [
+        {
+          "key": "smooth",
+          "kind": "range",
+          "label": {
+            "ru": "Большинство по последним окнам",
+            "kk": "Соңғы терезелер бойынша көпшілік",
+            "en": "Majority over the last windows"
+          },
+          "min": 1,
+          "max": 9,
+          "step": 1,
+          "unit": ""
+        }
+      ],
+      "start": {
+        "smooth": 1
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько смен режима покажет классификатор без сглаживания?",
+          "kk": "Классификатор тегістеусіз неше режим ауысымын көрсетеді?",
+          "en": "How many mode changes will the classifier show without smoothing?"
+        },
+        "unit": "",
+        "compare": "switches"
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "switches",
+          "truth": "switches",
+          "fail": {
+            "ru": "Лишние переключения.",
+            "kk": "Артық ауысулар.",
+            "en": "Extra switches."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "maxDelay",
+          "max": 2,
+          "fail": {
+            "ru": "Смена режима замечена слишком поздно.",
+            "kk": "Режим ауысуы тым кеш байқалды.",
+            "en": "The mode change is noticed too late."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Одиночные ошибки исчезают при большинстве по 3 окнам.",
+          "kk": "Жалғыз қателер 3 терезе бойынша көпшілікте жоғалады.",
+          "en": "Single mistakes vanish with a majority over 3 windows."
+        },
+        {
+          "ru": "Большинство по 9 окнам запаздывает.",
+          "kk": "9 терезе бойынша көпшілік кешігеді.",
+          "en": "A majority over 9 windows lags."
+        },
+        {
+          "ru": "Большинство по 3 окнам.",
+          "kk": "3 терезе бойынша көпшілік.",
+          "en": "A majority over 3 windows."
+        }
+      ],
+      "reference": {
+        "config": {
+          "smooth": 3
+        },
+        "answers": {},
+        "history": [
+          {
+            "smooth": 3
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "smooth": 1
+        },
+        "answers": {},
+        "history": [
+          {
+            "smooth": 1
+          }
+        ],
+        "why": {
+          "ru": "Решение дрожит.",
+          "kk": "Шешім дірілдейді.",
+          "en": "The decision jitters."
+        }
+      },
+      "skill": "machine-learning",
+      "wrongs": [
+        {
+          "config": {
+            "smooth": 9
+          },
+          "answers": {},
+          "history": [
+            {
+              "smooth": 9
+            }
+          ],
+          "why": {
+            "ru": "Задержка 5 окон.",
+            "kk": "5 терезе кідіріс.",
+            "en": "A delay of 5 windows."
+          }
+        }
+      ]
+    },
+    {
+      "id": "lagms",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Окно 0,25 с, большинство по 5 окнам. Через сколько окон после смены режима решение гарантированно сменится?",
+        "kk": "Терезе 0,25 с, 5 терезе бойынша көпшілік. Режим ауысқаннан кейін неше терезеден соң шешім міндетті түрде ауысады?",
+        "en": "A 0.25 s window, a majority over 5 windows. After how many windows past a mode change is the decision sure to switch?"
+      },
+      "answer": 3,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "Нужно 3 голоса из 5 — третье окно нового режима.",
+        "kk": "5-тен 3 дауыс керек — жаңа режимнің үшінші терезесі.",
+        "en": "3 votes of 5 are needed — the third window of the new mode."
+      },
+      "skill": "machine-learning"
+    },
+    {
+      "id": "k-big",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Чем плохо слишком большое k при сглаживании?",
+        "kk": "Тегістеуде тым үлкен k несімен жаман?",
+        "en": "What is wrong with too large a k in smoothing?"
+      },
+      "options": [
+        {
+          "ru": "Короткий настоящий режим может вовсе не попасть в решение",
+          "kk": "Қысқа нақты режим шешімге мүлде түспеуі мүмкін",
+          "en": "A short real mode may never reach the decision"
+        },
+        {
+          "ru": "Решение станет дрожать",
+          "kk": "Шешім дірілдейді",
+          "en": "The decision will jitter"
+        },
+        {
+          "ru": "Ничем",
+          "kk": "Ештеңемен",
+          "en": "Nothing"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Сглаживание меняет быстроту на устойчивость.",
+        "kk": "Тегістеу жылдамдықты тұрақтылыққа айырбастайды.",
+        "en": "Smoothing trades speed for stability."
+      },
+      "skill": "machine-learning"
+    }
+  ]
+}

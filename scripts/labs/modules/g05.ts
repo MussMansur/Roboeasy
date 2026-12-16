@@ -1,0 +1,528 @@
+/** G05 "Sounds and vibrations" — the vibro scene: a vibration sensor on a motor bench, real sampling, DFT spectra and a window classifier. */
+
+import type { Seg } from '../../../lib/labs/scenes/vibro'
+import { L, type ModuleSrc, answerIs, choice, explainCheck, lab, matchTruth, metric, numAnswer, numberQuiz, range, select, theory, toggle } from '../lib'
+
+const vib = (extra: Record<string, unknown> = {}) => ({ kind: 'vibro', ...extra })
+const opts = (vals: number[], unit: string) => vals.map((v) => ({ value: v, label: L(`${v} ${unit}`, `${v} ${unit}`, `${v} ${unit === 'Гц' ? 'Hz' : unit === 'с' ? 's' : unit}`) }))
+const fsSel = (vals = [50, 100, 200, 400, 800]) => select('fs', L('Частота записи', 'Жазу жиілігі', 'Sampling rate'), opts(vals, 'Гц'), 'Hz')
+const winSel = (vals = [0.1, 0.25, 0.5, 1, 2]) => select('win', L('Окно наблюдения', 'Бақылау терезесі', 'Observation window'), opts(vals, 'с'), 's')
+const featSel = select('feature', L('Признак нагрузки', 'Жүктеме белгісі', 'Load feature'), [
+  { value: 'energy', label: L('энергия окна выше порога', 'терезе энергиясы шектен жоғары', 'window energy above a threshold') },
+  { value: 'peak', label: L('пик 60 Гц выше пика 30 Гц', '60 Гц шыңы 30 Гц шыңынан жоғары', 'the 60 Hz peak above the 30 Hz peak') },
+])
+const thrR = range('thr', L('Порог энергии (СКЗ)', 'Энергия шегі (ОКМ)', 'Energy threshold (RMS)'), 0.2, 2, 0.05)
+const ratioR = range('ratio', L('Во сколько раз пик 60 Гц выше 30 Гц', '60 Гц шыңы 30 Гц-тен неше есе жоғары', 'Times the 60 Hz peak exceeds 30 Hz'), 0.5, 4, 0.1, 'x')
+const bgT = toggle('bgSub', L('Вычитать записанный фон комнаты', 'Жазылған бөлме фонын шегеру', 'Subtract the recorded room background'))
+const unkT = toggle('unknown', L('Режим «неизвестно», если знакомый пик не выделяется', 'Таныс шың ерекшеленбесе — «белгісіз» режимі', '“Unknown” when no familiar peak stands out'))
+const promR = range('prom', L('Во сколько раз знакомый пик выше фона спектра', 'Таныс шың спектр фонынан неше есе жоғары', 'Times a familiar peak exceeds the spectrum floor'), 2, 20, 1, 'x')
+const smoothR = range('smooth', L('Большинство по последним окнам', 'Соңғы терезелер бойынша көпшілік', 'Majority over the last windows'), 1, 9, 1)
+
+const SES_A: Seg[] = [['idle', 3], ['load', 4], ['idle', 3]]
+
+const BENCH = L(
+  '**Стенд.** Датчик вибрации закреплён на корпусе мотора. Учебный сигнал: на холостом ходу — синусоида **30 Гц**, под нагрузкой — сильная **60 Гц** и слабая 30 Гц. К ним добавляется фон комнаты. Сигнал синтетический, поэтому правда известна.\n\nЧастоты учебные: **не связывай их с конкретной поломкой** реального мотора. Для диагностики настоящей машины нужны паспорт, измерения специалиста и правила техники безопасности.',
+  '**Стенд.** Діріл датчигі мотор корпусына бекітілген. Оқу сигналы: бос жүрісте — **30 Гц** синусоида, жүктеме кезінде — күшті **60 Гц** және әлсіз 30 Гц. Оларға бөлме фоны қосылады. Сигнал синтетикалық, сондықтан шындық белгілі.\n\nЖиіліктер оқу үшін: **оларды нақты мотордың белгілі бір ақауымен байланыстырма**. Нақты машинаны диагностикалау үшін төлқұжат, маман өлшемдері және қауіпсіздік ережелері керек.',
+  '**The bench.** A vibration sensor is fixed on the motor housing. The teaching signal: at idle — a **30 Hz** sine; under load — a strong **60 Hz** and a weak 30 Hz. Room background is added on top. The signal is synthetic, so the truth is known.\n\nThe frequencies are for teaching: **do not tie them to any specific fault** of a real motor. Diagnosing a real machine needs its datasheet, a specialist’s measurements and safety rules.',
+)
+
+export const G05: ModuleSrc = {
+  code: 'G05',
+  family: 'general',
+  track: 'ai-lab-g05',
+  icon: 'Gauge',
+  color: 'var(--blk-sound)',
+  title: L('Звуки и вибрации', 'Дыбыстар мен дірілдер', 'Sounds and vibrations'),
+  description: L(
+    'Вибрация мотора как сигнал: отсчёты, частота записи и наложение частот, окно наблюдения, энергия, период, пики спектра, фон помещения, разметка режимов, классификатор окон, сглаживание решений и режим «неизвестно» для незнакомого звука.',
+    'Мотор дірілі сигнал ретінде: есептер, жазу жиілігі және жиіліктердің қабаттасуы, бақылау терезесі, энергия, период, спектр шыңдары, бөлме фоны, режимдерді белгілеу, терезе классификаторы, шешімдерді тегістеу және бейтаныс дыбыс үшін «белгісіз» режимі.',
+    'Motor vibration as a signal: samples, sampling rate and aliasing, the observation window, energy, period, spectrum peaks, room background, labelling modes, a window classifier, smoothing decisions and an “unknown” mode for an unfamiliar sound.',
+  ),
+  prerequisites: [],
+  after: ['ai-lab-g03'],
+  route: L('Данные и робототехника', 'Деректер және робототехника', 'Data and robotics'),
+  units: [L('Наблюдаем и строим модель', 'Бақылаймыз және модель құрамыз', 'Observe and model'), L('Собираем и программируем', 'Жинаймыз және бағдарламалаймыз', 'Build and program'), L('Испытываем и защищаем проект', 'Сынаймыз және жобаны қорғаймыз', 'Test and defend the project')],
+  sim: 'vibro: учебные тоны (холостой ход 30 Гц; нагрузка 60 Гц + слабая 30 Гц; незнакомый звук 110 Гц), усиление (расстояние до датчика), белый фон с зерном, гул вентилятора 60 Гц; выборка ровно в t = n/fs (наложение частот настоящее); ДПФ окна (амплитуда 2|X|/N, разрешение 1/окно); пики над фиксированным уровнем или k × медиана; классификатор окон (энергия или пик 60 против 30, вычитание записанного фона, режим «неизвестно» по выделенности пика), большинство по k окнам; журнал оператора со сдвигом времени',
+  project: { pass: 'На трёх новых сеансах точность ≥ 90 %, нет ложной нагрузки от гула вентилятора, незнакомый звук 110 Гц помечен «неизвестно»', catch: 'Признак энергии принимает громкий фон и близкий датчик за нагрузку; без вычитания фона гул 60 Гц даёт ложную перегрузку; без режима «неизвестно» звук 110 Гц получает чужую метку' },
+  lessons: [
+    // 1
+    {
+      title: L('Отсчёты сигнала', 'Сигнал есептері', 'Signal samples'),
+      goal: L('Выбрать частоту записи, при которой на период 30 Гц приходится не меньше 10 отсчётов, и посчитать отсчёты за 0,1 с.', '30 Гц периодына кемінде 10 есеп келетін жазу жиілігін таңдап, 0,1 с-тағы есептерді санау.', 'Pick a sampling rate giving at least 10 samples per 30 Hz period and count the samples in 0.1 s.'),
+      summary: L('Датчик не записывает непрерывную кривую — он измеряет значение через равные промежутки. Частота записи 400 Гц означает 400 отсчётов в секунду, то есть каждые 2,5 мс. Чем больше отсчётов на период, тем точнее видна форма волны.', 'Датчик үздіксіз қисықты жазбайды — ол мәнді тең аралықтармен өлшейді. 400 Гц жазу жиілігі секундына 400 есеп, яғни әр 2,5 мс дегенді білдіреді. Периодқа есеп неғұрлым көп болса, толқын пішіні соғұрлым дәл көрінеді.', 'A sensor does not record a continuous curve — it measures the value at equal intervals. A 400 Hz rate means 400 samples per second, that is every 2.5 ms. The more samples per period, the more accurately the wave shape shows.'),
+      minutes: 10,
+      practice: 15,
+      skills: ['signals'],
+      steps: [
+        theory('bench', L('Стенд', 'Стенд', 'The bench'), BENCH),
+        lab({
+          id: 'samples',
+          title: L('Точки на волне', 'Толқындағы нүктелер', 'Points on the wave'),
+          task: L('Холостой ход, 30 Гц. Выбери частоту записи, при которой на один период приходится не меньше 10 отсчётов, и запиши, сколько отсчётов уложится в 0,1 с.', 'Бос жүріс, 30 Гц. Бір периодқа кемінде 10 есеп келетін жазу жиілігін таңдап, 0,1 с-қа неше есеп сиятынын жаз.', 'Idle, 30 Hz. Pick a sampling rate giving at least 10 samples per period and write how many samples fit in 0.1 s.'),
+          scene: vib({ mode: 'wave', tones: [[30, 1]] }),
+          controls: [fsSel()],
+          start: { fs: 100 },
+          answers: [numAnswer('n', L('Отсчётов за 0,1 с', '0,1 с-тағы есептер', 'Samples in 0.1 s'))],
+          predict: { label: L('Сколько отсчётов на период 30 Гц при 100 Гц?', '100 Гц кезінде 30 Гц периодына неше есеп?', 'How many samples per 30 Hz period at 100 Hz?'), unit: '', compare: 'perPeriod' },
+          checks: [metric('perPeriod', { min: 10, fail: L('Отсчётов на период слишком мало — волна угадывается плохо.', 'Периодқа есеп тым аз — толқын нашар танылады.', 'Too few samples per period — the wave is hard to see.') }), answerIs('n', 'n01')],
+          hints: [
+            L('Отсчётов на период = частота записи / 30.', 'Периодқа есеп = жазу жиілігі / 30.', 'Samples per period = sampling rate / 30.'),
+            L('Нужно не меньше 300 Гц — подходит 400 или 800.', 'Кемінде 300 Гц керек — 400 немесе 800 жарайды.', 'At least 300 Hz is needed — 400 or 800 fit.'),
+            L('400 Гц: 0,1 · 400 = 40 отсчётов.', '400 Гц: 0,1 · 400 = 40 есеп.', '400 Hz: 0.1 · 400 = 40 samples.'),
+          ],
+          reference: { config: { fs: 400 }, answers: { n: 40 } },
+          wrong: { config: { fs: 100 }, answers: { n: 10 }, why: L('3 отсчёта на период — мало.', 'Периодқа 3 есеп — аз.', '3 samples per period is too few.') },
+          wrongs: [{ config: { fs: 400 }, answers: { n: 4 }, why: L('За 0,1 с — 40 отсчётов, а не 4.', '0,1 с-та — 4 емес, 40 есеп.', 'In 0.1 s there are 40 samples, not 4.') }],
+          alt: [{ config: { fs: 800 }, answers: { n: 80 } }],
+          skill: 'signals',
+        }),
+        numberQuiz('dt', L('Частота записи 400 Гц. Сколько миллисекунд между отсчётами?', 'Жазу жиілігі 400 Гц. Есептер арасында неше миллисекунд?', 'Sampling at 400 Hz. How many milliseconds between samples?'), 2.5, 0.01, L('мс', 'мс', 'ms'), L('1000 / 400 = 2,5 мс.', '1000 / 400 = 2,5 мс.', '1000 / 400 = 2.5 ms.'), 'signals'),
+      ],
+    },
+    // 2
+    {
+      title: L('Частота записи', 'Жазу жиілігі', 'Sampling rate'),
+      goal: L('Найти частоту записи, при которой пик нагрузки 60 Гц виден на своём месте, а не на ложной частоте.', '60 Гц жүктеме шыңы жалған жиілікте емес, өз орнында көрінетін жазу жиілігін табу.', 'Find a sampling rate at which the 60 Hz load peak shows in its place, not at a false frequency.'),
+      summary: L('Если записывать реже, чем два раза за период, быстрая волна выглядит медленной: при 100 Гц сигнал 60 Гц виден как 40 Гц. Это наложение частот. Правило: частота записи больше удвоенной наибольшей частоты сигнала.', 'Периодқа екі реттен сирек жазса, жылдам толқын баяу болып көрінеді: 100 Гц кезінде 60 Гц сигнал 40 Гц болып көрінеді. Бұл жиіліктердің қабаттасуы. Ереже: жазу жиілігі сигналдың ең үлкен жиілігінің екі еселенгенінен үлкен.', 'If you record less often than twice per period, a fast wave looks slow: at 100 Hz a 60 Hz signal shows as 40 Hz. This is aliasing. The rule: the sampling rate exceeds twice the highest signal frequency.'),
+      minutes: 10,
+      practice: 15,
+      skills: ['signals'],
+      steps: [
+        lab({
+          id: 'alias',
+          title: L('Ложная частота', 'Жалған жиілік', 'A false frequency'),
+          task: L('Мотор под нагрузкой (60 Гц). Найди частоту записи, при которой самый сильный пик спектра стоит на 60 Гц.', 'Мотор жүктеме астында (60 Гц). Спектрдің ең күшті шыңы 60 Гц-те тұратын жазу жиілігін тап.', 'The motor is under load (60 Hz). Find a sampling rate at which the strongest spectrum peak sits at 60 Hz.'),
+          scene: vib({ mode: 'spectrum', tones: [[60, 1.2]], noise: 0.05 }),
+          controls: [fsSel([50, 100, 200, 400])],
+          start: { fs: 100 },
+          predict: { label: L('На какой частоте будет пик при записи 100 Гц?', '100 Гц жазуда шың қай жиілікте болады?', 'At what frequency will the peak be when sampling at 100 Hz?'), unit: 'Hz', compare: 'peakF' },
+          checks: [matchTruth('peakF', 'f', { tol: 1, fail: L('Пик стоит не на 60 Гц — частоты наложились.', 'Шың 60 Гц-те емес — жиіліктер қабаттасты.', 'The peak is not at 60 Hz — the frequencies aliased.') })],
+          hints: [
+            L('Половина частоты записи — наибольшая частота, которую видно честно.', 'Жазу жиілігінің жартысы — адал көрінетін ең үлкен жиілік.', 'Half the sampling rate is the highest frequency seen honestly.'),
+            L('Для 60 Гц нужно больше 120 Гц.', '60 Гц үшін 120 Гц-тен көп керек.', 'For 60 Hz you need more than 120 Hz.'),
+            L('Выбери 400 Гц.', '400 Гц-ті таңда.', 'Choose 400 Hz.'),
+          ],
+          reference: { config: { fs: 400 } },
+          wrong: { config: { fs: 100 }, why: L('60 Гц видны как 40 Гц.', '60 Гц 40 Гц болып көрінеді.', '60 Hz shows as 40 Hz.') },
+          wrongs: [{ config: { fs: 50 }, why: L('Запись реже двух раз за период.', 'Жазу периодқа екі реттен сирек.', 'Sampling less than twice per period.') }],
+          alt: [{ config: { fs: 200 } }],
+          skill: 'signals',
+        }),
+        numberQuiz('alias-f', L('Сигнал 90 Гц записали с частотой 100 Гц. На какой частоте он будет виден?', '90 Гц сигнал 100 Гц жиілікпен жазылды. Ол қай жиілікте көрінеді?', 'A 90 Hz signal is sampled at 100 Hz. At what frequency will it show?'), 10, 0.5, L('Гц', 'Гц', 'Hz'), L('100 − 90 = 10 Гц: быстрая волна выглядит медленной.', '100 − 90 = 10 Гц: жылдам толқын баяу көрінеді.', '100 − 90 = 10 Hz: the fast wave looks slow.'), 'signals'),
+        choice('nyq', L('Наибольшая частота в сигнале 110 Гц. Какая частота записи подходит?', 'Сигналдағы ең үлкен жиілік 110 Гц. Қай жазу жиілігі жарайды?', 'The highest frequency in the signal is 110 Hz. Which sampling rate fits?'), [
+          L('400 Гц', '400 Гц', '400 Hz'),
+          L('200 Гц', '200 Гц', '200 Hz'),
+          L('110 Гц', '110 Гц', '110 Hz'),
+        ], 0, L('Нужно больше 220 Гц.', '220 Гц-тен көп керек.', 'More than 220 Hz is needed.'), 'signals'),
+      ],
+    },
+    // 3
+    {
+      title: L('Окно наблюдения', 'Бақылау терезесі', 'The observation window'),
+      goal: L('Подобрать окно, которое различает пики и не задерживает решение больше чем на секунду.', 'Шыңдарды ажырататын және шешімді бір секундтан артық кешіктірмейтін терезені таңдау.', 'Choose a window that separates the peaks and delays the decision by no more than a second.'),
+      summary: L('Спектр строят по куску записи — окну. Разрешение по частоте равно 1 / длина окна: окно 0,25 с различает частоты через 4 Гц, окно 1 с — через 1 Гц. Длинное окно точнее, но решение запаздывает на всю его длину.', 'Спектрді жазба бөлігі — терезе бойынша құрады. Жиілік бойынша ажырату 1 / терезе ұзындығына тең: 0,25 с терезе жиіліктерді 4 Гц сайын, 1 с терезе — 1 Гц сайын ажыратады. Ұзын терезе дәлірек, бірақ шешім оның бүкіл ұзындығына кешігеді.', 'A spectrum is built from a piece of the recording — a window. The frequency resolution is 1 / window length: a 0.25 s window separates frequencies 4 Hz apart, a 1 s window 1 Hz apart. A long window is more precise, but the decision lags by its whole length.'),
+      minutes: 11,
+      practice: 15,
+      skills: ['signals'],
+      steps: [
+        lab({
+          id: 'window',
+          title: L('Два пика', 'Екі шың', 'Two peaks'),
+          task: L('Контрольный опыт: 30 и 60 Гц, запись 400 Гц. Второй вариант: на стенде два мотора, 30 и 34 Гц. Подбери окно, при котором оба пика найдены на своих частотах в обоих вариантах, а задержка не больше 1 с.', 'Бақылау тәжірибесі: 30 және 60 Гц, жазу 400 Гц. Екінші нұсқа: стендте екі мотор, 30 және 34 Гц. Екі нұсқада да екі шың өз жиілігінде табылатын, ал кідіріс 1 с-тан аспайтын терезені таңда.', 'Control experiment: 30 and 60 Hz, sampling at 400 Hz. The second variant: two motors on the bench, 30 and 34 Hz. Choose a window that finds both peaks at their frequencies in both variants, with a delay of at most 1 s.'),
+          scene: vib({ mode: 'spectrum', noise: 0.05 }),
+          variants: [{ tones: [[30, 1], [60, 0.6]] }, { tones: [[30, 1], [34, 0.8]] }],
+          variantLabels: [L('30 и 60 Гц', '30 және 60 Гц', '30 and 60 Hz'), L('30 и 34 Гц', '30 және 34 Гц', '30 and 34 Hz')],
+          controls: [winSel()],
+          start: { win: 0.25 },
+          predict: { label: L('Какое разрешение по частоте у окна 0,25 с?', '0,25 с терезенің жиілік бойынша ажыратуы қандай?', 'What is the frequency resolution of a 0.25 s window?'), unit: 'Hz', compare: 'df' },
+          checks: [metric('peaksOk', { eq: true, fail: L('Пики найдены не на своих частотах.', 'Шыңдар өз жиіліктерінде табылмады.', 'The peaks are not at their frequencies.') }), metric('delayMs', { max: 1000, fail: L('Окно задерживает решение больше чем на 1 с.', 'Терезе шешімді 1 с-тан артық кешіктіреді.', 'The window delays the decision by more than 1 s.') })],
+          hints: [
+            L('30 и 34 Гц различаются на 4 Гц.', '30 және 34 Гц 4 Гц-ке ерекшеленеді.', '30 and 34 Hz differ by 4 Hz.'),
+            L('Разрешение должно быть мельче — 2 Гц или 1 Гц.', 'Ажырату ұсағырақ болуы керек — 2 Гц немесе 1 Гц.', 'The resolution must be finer — 2 Hz or 1 Hz.'),
+            L('Окно 1 с.', '1 с терезе.', 'A 1 s window.'),
+          ],
+          reference: { config: { win: 1 } },
+          wrong: { config: { win: 0.25 }, why: L('Разрешение 4 Гц — пики сдвинуты.', '4 Гц ажырату — шыңдар ығысқан.', '4 Hz resolution — the peaks are shifted.') },
+          wrongs: [{ config: { win: 2 }, why: L('Задержка 2 с.', 'Кідіріс 2 с.', 'A 2 s delay.') }],
+          alt: [{ config: { win: 0.5 } }],
+          skill: 'signals',
+        }),
+        numberQuiz('df', L('Окно 0,5 с. Какое разрешение по частоте?', '0,5 с терезе. Жиілік бойынша ажырату қандай?', 'A 0.5 s window. What is the frequency resolution?'), 2, 0.01, L('Гц', 'Гц', 'Hz'), L('1 / 0,5 = 2 Гц.', '1 / 0,5 = 2 Гц.', '1 / 0.5 = 2 Hz.'), 'signals'),
+        choice('tradeoff', L('Почему не взять окно 10 с?', 'Неге 10 с терезе алмасқа?', 'Why not take a 10 s window?'), [
+          L('Решение запоздает на 10 с, а режим за это время может смениться', 'Шешім 10 с кешігеді, ал режим бұл уақытта ауысуы мүмкін', 'The decision would lag 10 s, and the mode may change meanwhile'),
+          L('Спектр станет неточным', 'Спектр дәлсіз болады', 'The spectrum gets inaccurate'),
+          L('Нельзя записать 10 с', '10 с жазу мүмкін емес', '10 s cannot be recorded'),
+        ], 0, L('Точность по частоте покупается временем.', 'Жиілік бойынша дәлдік уақытпен сатып алынады.', 'Frequency precision is bought with time.'), 'signals'),
+      ],
+    },
+    // 4
+    {
+      title: L('Амплитуда и энергия', 'Амплитуда және энергия', 'Amplitude and energy'),
+      goal: L('Показать, что энергия сигнала зависит от расстояния до датчика, и измерить её.', 'Сигнал энергиясы датчикке дейінгі қашықтыққа тәуелді екенін көрсету және оны өлшеу.', 'Show that signal energy depends on the distance to the sensor and measure it.'),
+      summary: L('Энергию окна измеряют средним квадратическим значением (СКЗ): для синусоиды с амплитудой A оно равно A / √2 ≈ 0,707 · A. Под нагрузкой мотор вибрирует сильнее — но датчик, поставленный ближе, делает холостой ход «громче» нагрузки.', 'Терезе энергиясын орташа квадраттық мәнмен (ОКМ) өлшейді: амплитудасы A синусоида үшін ол A / √2 ≈ 0,707 · A-ға тең. Жүктеме кезінде мотор күштірек дірілдейді — бірақ жақынырақ қойылған датчик бос жүрісті жүктемеден «қаттырақ» етеді.', 'Window energy is measured by the root mean square (RMS): for a sine with amplitude A it equals A / √2 ≈ 0.707 · A. Under load the motor vibrates harder — but a sensor placed closer makes idle “louder” than load.'),
+      minutes: 10,
+      practice: 15,
+      skills: ['signals', 'data'],
+      steps: [
+        lab({
+          id: 'energy',
+          title: L('Датчик ближе', 'Датчик жақынырақ', 'The sensor closer'),
+          task: L('Датчик холостого хода переставили ближе к мотору. Найди усиление, при котором энергия холостого хода больше энергии нагрузки, и запиши её СКЗ.', 'Бос жүріс датчигін моторға жақынырақ қойды. Бос жүріс энергиясы жүктеме энергиясынан көп болатын күшейтуді тауып, оның ОКМ-ін жаз.', 'The idle sensor was moved closer to the motor. Find the gain at which idle energy exceeds load energy and write its RMS.'),
+          scene: vib({ mode: 'energy', noise: 0 }),
+          controls: [range('gainIdle', L('Усиление холостого хода (ближе к мотору)', 'Бос жүріс күшейтуі (моторға жақын)', 'Idle gain (closer to the motor)'), 0.5, 2, 0.1, 'x')],
+          start: { gainIdle: 1 },
+          answers: [numAnswer('ri', L('СКЗ холостого хода', 'Бос жүріс ОКМ', 'Idle RMS'))],
+          predict: { label: L('Какое СКЗ у холостого хода при усилении 1?', '1 күшейтуде бос жүрістің ОКМ қандай?', 'What is the idle RMS at gain 1?'), unit: '', compare: 'rmsIdle' },
+          checks: [metric('idleLouder', { eq: true, fail: L('Холостой ход пока тише нагрузки.', 'Бос жүріс әзірге жүктемеден тыныш.', 'Idle is still quieter than load.') }), answerIs('ri', 'rmsIdle', { tol: 0.02 })],
+          hints: [
+            L('СКЗ нагрузки — около 0,89.', 'Жүктеме ОКМ — шамамен 0,89.', 'The load RMS is about 0.89.'),
+            L('СКЗ холостого хода = 0,707 · усиление.', 'Бос жүріс ОКМ = 0,707 · күшейту.', 'Idle RMS = 0.707 · gain.'),
+            L('Усиление 1,5 → СКЗ ≈ 1,06.', 'Күшейту 1,5 → ОКМ ≈ 1,06.', 'Gain 1.5 → RMS ≈ 1.06.'),
+          ],
+          reference: { config: { gainIdle: 1.5 }, answers: { ri: 1.061 } },
+          wrong: { config: { gainIdle: 1 }, answers: { ri: 0.707 }, why: L('Холостой ход тише.', 'Бос жүріс тынышырақ.', 'Idle is quieter.') },
+          wrongs: [{ config: { gainIdle: 1.5 }, answers: { ri: 1.5 }, why: L('СКЗ меньше амплитуды в √2 раз.', 'ОКМ амплитудадан √2 есе кіші.', 'RMS is √2 times less than the amplitude.') }],
+          skill: 'data',
+        }),
+        numberQuiz('rms2', L('Синусоида с амплитудой 2. Какое у неё СКЗ?', 'Амплитудасы 2 синусоида. Оның ОКМ қандай?', 'A sine with amplitude 2. What is its RMS?'), 1.414, 0.01, undefined, L('2 / √2 ≈ 1,414.', '2 / √2 ≈ 1,414.', '2 / √2 ≈ 1.414.'), 'signals'),
+        choice('energy-why', L('Что этот опыт говорит о признаке «энергия выше порога»?', 'Бұл тәжірибе «энергия шектен жоғары» белгісі туралы не айтады?', 'What does this experiment say about the “energy above a threshold” feature?'), [
+          L('Он зависит от расстояния до датчика и громкости фона, а не только от режима', 'Ол тек режимге емес, датчикке дейінгі қашықтыққа және фон қаттылығына тәуелді', 'It depends on the sensor distance and background loudness, not only on the mode'),
+          L('Он всегда надёжен', 'Ол әрқашан сенімді', 'It is always reliable'),
+          L('Он не зависит от датчика', 'Ол датчикке тәуелді емес', 'It does not depend on the sensor'),
+        ], 0, L('Энергия — громкость, а режим — форма спектра.', 'Энергия — қаттылық, ал режим — спектр пішіні.', 'Energy is loudness; the mode is the shape of the spectrum.'), 'data'),
+      ],
+    },
+    // 5
+    {
+      title: L('Период мотора', 'Мотор периоды', 'The motor period'),
+      goal: L('По осциллограмме измерить период вибрации и вычислить её частоту.', 'Осциллограмма бойынша діріл периодын өлшеп, оның жиілігін есептеу.', 'Measure the vibration period from the waveform and compute its frequency.'),
+      summary: L('Период — время между соседними одинаковыми точками волны, например между двумя вершинами. Частота — сколько периодов в секунду: f = 1 / T. Период 25 мс даёт 40 Гц. Удобно мерить несколько периодов и делить.', 'Период — толқынның көрші бірдей нүктелері, мысалы екі шыңы арасындағы уақыт. Жиілік — секундтағы периодтар саны: f = 1 / T. 25 мс период 40 Гц береді. Бірнеше периодты өлшеп, бөлу ыңғайлы.', 'The period is the time between neighbouring identical points of a wave, for example two crests. The frequency is periods per second: f = 1 / T. A 25 ms period gives 40 Hz. It is handy to measure several periods and divide.'),
+      minutes: 10,
+      practice: 15,
+      skills: ['signals'],
+      steps: [
+        lab({
+          id: 'period',
+          title: L('Мотор на другой скорости', 'Басқа жылдамдықтағы мотор', 'The motor at another speed'),
+          task: L('Мотор переключили на другую скорость. По сетке времени измерь период и вычисли частоту.', 'Мотор басқа жылдамдыққа ауыстырылды. Уақыт торы бойынша периодты өлшеп, жиілікті есепте.', 'The motor was switched to another speed. Measure the period from the time grid and compute the frequency.'),
+          scene: vib({ mode: 'wave', tones: [[40, 1]], defaults: { fs: 400 } }),
+          controls: [select('span', L('Длина показа', 'Көрсету ұзақтығы', 'Display span'), opts([0.05, 0.1, 0.2], 'с'), 's')],
+          start: { span: 0.1 },
+          answers: [numAnswer('per', L('Период', 'Период', 'Period'), 'ms'), numAnswer('f', L('Частота', 'Жиілік', 'Frequency'), 'Hz')],
+          predict: { label: L('Сколько отсчётов придётся на один период?', 'Бір периодқа неше есеп келеді?', 'How many samples will fall on one period?'), unit: '', compare: 'perPeriod' },
+          checks: [answerIs('per', 'periodMs', { tol: 1 }), answerIs('f', 'f', { tol: 1 })],
+          hints: [
+            L('За 100 мс укладывается 4 полных периода.', '100 мс-қа 4 толық период сияды.', '4 full periods fit in 100 ms.'),
+            L('Период = 100 / 4 мс.', 'Период = 100 / 4 мс.', 'Period = 100 / 4 ms.'),
+            L('25 мс, 40 Гц.', '25 мс, 40 Гц.', '25 ms, 40 Hz.'),
+          ],
+          reference: { config: { span: 0.1 }, answers: { per: 25, f: 40 } },
+          wrong: { config: { span: 0.1 }, answers: { per: 25, f: 0.04 }, why: L('Миллисекунды не переведены в секунды.', 'Миллисекундтар секундқа аударылмаған.', 'Milliseconds were not converted to seconds.') },
+          wrongs: [{ config: { span: 0.1 }, answers: { per: 33, f: 30 }, why: L('Это частота холостого хода, а не этой записи.', 'Бұл осы жазбаның емес, бос жүрістің жиілігі.', 'That is the idle frequency, not this recording’s.') }],
+          skill: 'signals',
+        }),
+        numberQuiz('rpm', L('Вибрация 30 Гц совпадает с оборотами вала. Сколько это оборотов в минуту?', '30 Гц діріл білік айналымымен сәйкес. Бұл минутына неше айналым?', 'A 30 Hz vibration matches the shaft rotation. How many revolutions per minute is that?'), 1800, 1, undefined, L('30 · 60 = 1800 об/мин.', '30 · 60 = 1800 айн/мин.', '30 · 60 = 1800 rpm.'), 'signals'),
+        choice('many', L('Почему лучше мерить 4 периода и делить на 4?', 'Неге 4 периодты өлшеп, 4-ке бөлген жақсы?', 'Why measure 4 periods and divide by 4?'), [
+          L('Ошибка отсчёта по сетке делится на 4', 'Тор бойынша есептеу қатесі 4-ке бөлінеді', 'The grid reading error is divided by 4'),
+          L('Так быстрее', 'Солай жылдамырақ', 'It is faster'),
+          L('Один период не виден', 'Бір период көрінбейді', 'One period is not visible'),
+        ], 0, L('Длинный отрезок — точнее измерение.', 'Ұзын кесінді — дәлірек өлшеу.', 'A longer span gives a more precise measurement.'), 'data'),
+      ],
+    },
+    // 6
+    {
+      title: L('Пики спектра', 'Спектр шыңдары', 'Spectrum peaks'),
+      goal: L('Подобрать уровень, выше которого локальные максимумы спектра считаются пиками, — без ложных и пропущенных.', 'Спектрдің жергілікті максимумдары шың болып есептелетін деңгейді таңдау — жалған және өткізіп алынғансыз.', 'Choose the level above which local maxima of the spectrum count as peaks — with no false or missed ones.'),
+      summary: L('Пик — точка спектра выше соседей и выше уровня. Низкий уровень пропускает в пики фоновый шум, высокий теряет слабый пик 60 Гц. Хороший уровень — между самым высоким шумом и самым слабым тоном.', 'Шың — көршілерінен және деңгейден жоғары спектр нүктесі. Төмен деңгей шыңдарға фон шуын өткізеді, жоғары деңгей әлсіз 60 Гц шыңын жоғалтады. Жақсы деңгей — ең жоғары шу мен ең әлсіз тон арасында.', 'A peak is a spectrum point above its neighbours and above the level. A low level lets background noise into the peaks; a high level loses the weak 60 Hz peak. A good level lies between the highest noise and the weakest tone.'),
+      minutes: 10,
+      practice: 15,
+      skills: ['signals', 'data'],
+      steps: [
+        lab({
+          id: 'peaks',
+          title: L('Шумные пики', 'Шулы шыңдар', 'Noisy peaks'),
+          task: L('В спектре 30 Гц (сильный) и 60 Гц (слабее) на фоне шума. Подбери уровень так, чтобы найдены были ровно эти два пика.', 'Спектрде шу фонында 30 Гц (күшті) және 60 Гц (әлсіздеу). Дәл осы екі шың табылатындай деңгейді таңда.', 'The spectrum has 30 Hz (strong) and 60 Hz (weaker) on top of noise. Choose the level so exactly these two peaks are found.'),
+          scene: vib({ mode: 'spectrum', tones: [[30, 1], [60, 0.5]], noise: 0.3 }),
+          controls: [range('peakMin', L('Уровень пика', 'Шың деңгейі', 'Peak level'), 0.02, 1, 0.02)],
+          start: { peakMin: 0.04 },
+          predict: { label: L('Сколько пиков найдётся при уровне 0,04?', '0,04 деңгейде неше шың табылады?', 'How many peaks at level 0.04?'), unit: '', compare: 'peaks' },
+          checks: [metric('falsePeaks', { eq: 0, fail: L('Шум принят за пики.', 'Шу шың деп қабылданды.', 'Noise was taken for peaks.') }), metric('missed', { eq: 0, fail: L('Пропущен настоящий пик.', 'Нақты шың өткізіп алынды.', 'A real peak was missed.') })],
+          hints: [
+            L('Шумовые пики — до 0,1.', 'Шу шыңдары — 0,1-ге дейін.', 'Noise peaks reach up to 0.1.'),
+            L('Пик 60 Гц — около 0,5.', '60 Гц шыңы — шамамен 0,5.', 'The 60 Hz peak is about 0.5.'),
+            L('Уровень 0,2.', '0,2 деңгей.', 'Level 0.2.'),
+          ],
+          reference: { config: { peakMin: 0.2 } },
+          wrong: { config: { peakMin: 0.04 }, why: L('Шумовые пики.', 'Шу шыңдары.', 'Noise peaks.') },
+          wrongs: [{ config: { peakMin: 0.6 }, why: L('Пик 60 Гц потерян.', '60 Гц шыңы жоғалды.', 'The 60 Hz peak is lost.') }],
+          skill: 'signals',
+        }),
+        choice('local', L('Почему пик — это локальный максимум, а не любая точка выше уровня?', 'Неге шың — деңгейден жоғары кез келген нүкте емес, жергілікті максимум?', 'Why is a peak a local maximum, not any point above the level?'), [
+          L('Иначе один широкий пик дал бы несколько соседних «пиков»', 'Әйтпесе бір кең шың бірнеше көрші «шың» берер еді', 'Otherwise one wide peak would give several neighbouring “peaks”'),
+          L('Так быстрее считать', 'Солай есептеу жылдамырақ', 'It is faster to compute'),
+          L('Это одно и то же', 'Бұл бір нәрсе', 'They are the same'),
+        ], 0, L('Каждый тон даёт один пик.', 'Әр тон бір шың береді.', 'Each tone gives one peak.'), 'signals'),
+        numberQuiz('bins', L('Запись 400 Гц, окно 1 с. Сколько точек в спектре от 0 до 200 Гц включительно?', 'Жазу 400 Гц, терезе 1 с. Спектрде 0-ден 200 Гц-ке дейін қоса алғанда неше нүкте?', 'Sampling 400 Hz, window 1 s. How many spectrum points from 0 to 200 Hz inclusive?'), 201, 0, undefined, L('Шаг 1 Гц: 0, 1, …, 200 — 201 точка.', 'Қадам 1 Гц: 0, 1, …, 200 — 201 нүкте.', 'Step 1 Hz: 0, 1, …, 200 — 201 points.'), 'data'),
+      ],
+    },
+    // 7
+    {
+      title: L('Фон помещения', 'Бөлме фоны', 'Room background'),
+      goal: L('Сделать уровень пика относительным к фону спектра, чтобы он работал и в тихой, и в шумной комнате.', 'Тыныш та, шулы бөлмеде де жұмыс істеуі үшін шың деңгейін спектр фонына салыстырмалы ету.', 'Make the peak level relative to the spectrum floor so it works in both a quiet and a noisy room.'),
+      summary: L('Фиксированный уровень хорош для одной комнаты. Далёкий датчик в тихой комнате даёт слабые пики, а шумная мастерская — высокие шумовые. Уровень «k × медиана спектра» поднимается вместе с фоном и опускается вместе с ним.', 'Тұрақты деңгей бір бөлмеге жақсы. Тыныш бөлмедегі алыс датчик әлсіз шыңдар береді, ал шулы шеберхана — жоғары шу шыңдарын. «k × спектр медианасы» деңгейі фонмен бірге көтеріледі және төмендейді.', 'A fixed level suits one room. A distant sensor in a quiet room gives weak peaks, a noisy workshop gives high noise peaks. A level of “k × the spectrum median” rises and falls with the background.'),
+      minutes: 11,
+      practice: 15,
+      skills: ['signals', 'data'],
+      steps: [
+        lab({
+          id: 'floor',
+          title: L('Две комнаты', 'Екі бөлме', 'Two rooms'),
+          task: L('Контрольный опыт в двух комнатах: тихая с далёким датчиком и шумная мастерская. Добейся, чтобы оба пика находились без ложных в обеих.', 'Екі бөлмедегі бақылау тәжірибесі: алыс датчигі бар тыныш бөлме және шулы шеберхана. Екеуінде де екі шың жалғансыз табылатындай ет.', 'The control experiment in two rooms: a quiet one with a distant sensor and a noisy workshop. Make both peaks found with no false ones in both.'),
+          scene: vib({ mode: 'spectrum', tones: [[30, 1], [60, 0.6]] }),
+          variants: [{ noise: 0.05, gain: 0.3 }, { noise: 0.8 }],
+          variantLabels: [L('Тихо, датчик далеко', 'Тыныш, датчик алыс', 'Quiet, distant sensor'), L('Шумная мастерская', 'Шулы шеберхана', 'Noisy workshop')],
+          controls: [select('thrMode', L('Уровень пика', 'Шың деңгейі', 'Peak level'), [{ value: 'fixed', label: L('фиксированный', 'тұрақты', 'fixed') }, { value: 'floor', label: L('k × медиана спектра', 'k × спектр медианасы', 'k × spectrum median') }]), range('peakMin', L('Фиксированный уровень', 'Тұрақты деңгей', 'Fixed level'), 0.02, 1, 0.02), range('k', L('k — во сколько раз выше медианы', 'k — медианадан неше есе жоғары', 'k — times above the median'), 2, 10, 1, 'x')],
+          start: { thrMode: 'fixed', peakMin: 0.2, k: 4 },
+          predict: { label: L('Сколько ложных пиков в мастерской при уровне 0,2?', 'Шеберханада 0,2 деңгейде неше жалған шың?', 'How many false peaks in the workshop at level 0.2?'), unit: '', compare: 'falsePeaks' },
+          checks: [metric('peaksOk', { eq: true, fail: L('В одной из комнат пики найдены неверно.', 'Бөлмелердің бірінде шыңдар қате табылды.', 'In one room the peaks are wrong.') })],
+          hints: [
+            L('В тихой комнате пик 60 Гц — около 0,18, в мастерской шум — до 0,25.', 'Тыныш бөлмеде 60 Гц шыңы — шамамен 0,18, шеберханада шу — 0,25-ке дейін.', 'In the quiet room the 60 Hz peak is about 0.18; in the workshop noise reaches 0.25.'),
+            L('Одного фиксированного уровня на обе комнаты нет.', 'Екі бөлмеге бір тұрақты деңгей жоқ.', 'No single fixed level fits both rooms.'),
+            L('Уровень «k × медиана», k = 4…6.', '«k × медиана» деңгейі, k = 4…6.', 'Level “k × median”, k = 4…6.'),
+          ],
+          reference: { config: { thrMode: 'floor', peakMin: 0.2, k: 5 } },
+          wrong: { config: { thrMode: 'fixed', peakMin: 0.2, k: 4 }, why: L('Фиксированный уровень не подходит обеим комнатам.', 'Тұрақты деңгей екі бөлмеге де сәйкес келмейді.', 'A fixed level does not fit both rooms.') },
+          wrongs: [{ config: { thrMode: 'floor', peakMin: 0.2, k: 3 }, why: L('k мало — шум мастерской проходит.', 'k аз — шеберхана шуы өтеді.', 'k is too small — workshop noise gets through.') }],
+          alt: [{ config: { thrMode: 'floor', peakMin: 0.2, k: 4 } }],
+          skill: 'signals',
+        }),
+        choice('median', L('Почему для фона берут медиану спектра, а не среднее?', 'Неге фон үшін спектрдің орташасы емес, медианасы алынады?', 'Why take the spectrum median for the floor rather than the mean?'), [
+          L('Несколько сильных пиков почти не сдвигают медиану', 'Бірнеше күшті шың медиананы жылжыта алмайды дерлік', 'A few strong peaks barely move the median'),
+          L('Медиану быстрее считать', 'Медиананы есептеу жылдамырақ', 'The median is faster to compute'),
+          L('Это одно и то же', 'Бұл бір нәрсе', 'They are the same'),
+        ], 0, L('Медиана описывает фон, а не тоны.', 'Медиана тондарды емес, фонды сипаттайды.', 'The median describes the floor, not the tones.'), 'data'),
+        numberQuiz('k-level', L('Медиана спектра 0,06, k = 5. Какой уровень пика?', 'Спектр медианасы 0,06, k = 5. Шың деңгейі қандай?', 'The spectrum median is 0.06, k = 5. What is the peak level?'), 0.3, 0.005, undefined, L('5 · 0,06 = 0,3.', '5 · 0,06 = 0,3.', '5 · 0.06 = 0.3.'), 'signals'),
+      ],
+    },
+    // 8
+    {
+      title: L('Разметка режимов', 'Режимдерді белгілеу', 'Labelling modes'),
+      goal: L('Найти сдвиг журнала оператора относительно часов датчика и исправить разметку окон.', 'Оператор журналының датчик сағатына қатысты ығысуын тауып, терезелер белгілеуін түзету.', 'Find the shift of the operator log against the sensor clock and fix the window labels.'),
+      summary: L('Метки для обучения берут из журнала оператора: «нагрузка с 3 по 7 с». Если оператор нажимал кнопку с опозданием, метки сдвинуты, и окна на границах размечены неверно. Сдвиг находят по спектру: где пик 60 Гц появился на самом деле.', 'Оқытуға арналған белгілерді оператор журналынан алады: «жүктеме 3-тен 7 с-қа дейін». Оператор батырманы кешігіп басса, белгілер ығысады және шекарадағы терезелер қате белгіленеді. Ығысуды спектр бойынша табады: 60 Гц шыңы шын мәнінде қай жерде пайда болды.', 'Training labels come from the operator log: “load from 3 to 7 s”. If the operator pressed the button late, the labels are shifted, and windows at the boundaries are mislabelled. The shift is found from the spectrum: where the 60 Hz peak really appeared.'),
+      minutes: 11,
+      practice: 15,
+      skills: ['data', 'machine-learning'],
+      steps: [
+        lab({
+          id: 'labels',
+          title: L('Журнал оператора', 'Оператор журналы', 'The operator log'),
+          task: L('Сравни строку журнала со строкой правды по спектру. Подбери поправку времени, при которой нет неверно размеченных окон.', 'Журнал жолын спектр бойынша шындық жолымен салыстыр. Қате белгіленген терезелер болмайтын уақыт түзетуін таңда.', 'Compare the log row with the spectrum truth row. Choose a time correction with no mislabelled windows.'),
+          scene: vib({ mode: 'label', noise: 0.1, logShift: 1, session: SES_A, defaults: { feature: 'peak' } }),
+          controls: [range('offset', L('Поправка журнала', 'Журнал түзетуі', 'Log correction'), -2, 2, 0.5, 's')],
+          start: { offset: 0 },
+          predict: { label: L('Сколько окон размечено неверно без поправки?', 'Түзетусіз неше терезе қате белгіленген?', 'How many windows are mislabelled without a correction?'), unit: '', compare: 'mislabeled' },
+          checks: [metric('mislabeled', { eq: 0, fail: L('Есть окна с неверной меткой.', 'Қате белгісі бар терезелер бар.', 'Some windows have a wrong label.') })],
+          hints: [
+            L('Метка «нагрузка» начинается позже, чем пик 60 Гц.', '«Жүктеме» белгісі 60 Гц шыңынан кешірек басталады.', 'The “load” label starts later than the 60 Hz peak.'),
+            L('Оператор опаздывал на целое число секунд.', 'Оператор бүтін секундқа кешіккен.', 'The operator was late by a whole number of seconds.'),
+            L('Поправка 1 с.', 'Түзету 1 с.', 'A correction of 1 s.'),
+          ],
+          reference: { config: { offset: 1 } },
+          wrong: { config: { offset: 0 }, why: L('Метки сдвинуты на 1 с.', 'Белгілер 1 с-қа ығысқан.', 'The labels are shifted by 1 s.') },
+          wrongs: [{ config: { offset: -1 }, why: L('Сдвиг в другую сторону.', 'Басқа жаққа ығысу.', 'A shift the other way.') }],
+          skill: 'data',
+        }),
+        numberQuiz('bad', L('Сеанс 60 окон по 1 с, 6 смен режима, оператор опаздывает на 1 с. Сколько окон получат неверную метку?', 'Сеанс 1 с-тық 60 терезе, 6 режим ауысымы, оператор 1 с кешігеді. Неше терезе қате белгі алады?', 'A session of 60 one-second windows, 6 mode changes, the operator is 1 s late. How many windows get a wrong label?'), 6, 0, undefined, L('На каждой смене одно окно: 6.', 'Әр ауысымда бір терезе: 6.', 'One window at each change: 6.'), 'data'),
+        choice('garbage', L('Что будет, если обучить классификатор на сдвинутых метках?', 'Классификаторды ығысқан белгілерде оқытса не болады?', 'What happens if a classifier is trained on shifted labels?'), [
+          L('Он выучит ошибки разметки и будет ошибаться на границах режимов', 'Ол белгілеу қателерін үйреніп, режим шекараларында қателеседі', 'It learns the labelling mistakes and errs at mode boundaries'),
+          L('Ничего, данных много', 'Ештеңе, деректер көп', 'Nothing, there is lots of data'),
+          L('Он станет точнее', 'Ол дәлірек болады', 'It gets more accurate'),
+        ], 0, L('Модель не лучше своих меток.', 'Модель өз белгілерінен жақсы емес.', 'A model is no better than its labels.'), 'machine-learning'),
+      ],
+    },
+    // 9
+    {
+      title: L('Классификатор окон', 'Терезе классификаторы', 'A window classifier'),
+      goal: L('Выбрать признак, по которому классификатор различает холостой ход и нагрузку при любом расстоянии до датчика.', 'Классификатор датчикке дейінгі кез келген қашықтықта бос жүріс пен жүктемені ажырататын белгіні таңдау.', 'Choose a feature by which the classifier tells idle from load at any sensor distance.'),
+      summary: L('Классификатор окон решает по одному числу-признаку. Энергия выше порога работает, пока датчик стоит на месте. Отношение пиков 60 и 30 Гц не зависит от усиления: если всё стало громче вдвое, оба пика выросли вдвое.', 'Терезе классификаторы бір сан-белгі бойынша шешеді. Шектен жоғары энергия датчик орнында тұрғанша жұмыс істейді. 60 және 30 Гц шыңдарының қатынасы күшейтуге тәуелді емес: бәрі екі есе қатты болса, екі шың да екі есе өсті.', 'A window classifier decides by one number — a feature. Energy above a threshold works while the sensor stays put. The ratio of the 60 and 30 Hz peaks does not depend on the gain: if everything got twice as loud, both peaks doubled.'),
+      minutes: 12,
+      practice: 16,
+      skills: ['machine-learning', 'signals'],
+      steps: [
+        lab({
+          id: 'classifier',
+          title: L('Датчик переставили', 'Датчикті ауыстырды', 'The sensor was moved'),
+          task: L('Классификатор настроен на сеансе 1. В сеансе 2 датчик ближе на холостом ходу и дальше под нагрузкой. Добейся точности не ниже 90 % в обоих сеансах.', 'Классификатор 1-сеанста бапталған. 2-сеанста датчик бос жүрісте жақынырақ, жүктемеде алысырақ. Екі сеанста да кемінде 90 % дәлдікке жет.', 'The classifier is tuned on session 1. In session 2 the sensor is closer at idle and farther under load. Reach at least 90 % accuracy in both sessions.'),
+          scene: vib({ mode: 'session', noise: 0.1 }),
+          variants: [{ session: SES_A }, { session: [['idle', 3, 0, 1.6], ['load', 4, 0, 0.9], ['idle', 3, 0, 1.6]] }],
+          variantLabels: [L('Сеанс 1', '1-сеанс', 'Session 1'), L('Сеанс 2: датчик переставлен', '2-сеанс: датчик ауыстырылды', 'Session 2: sensor moved')],
+          controls: [featSel, thrR, ratioR],
+          start: { feature: 'energy', thr: 0.8, ratio: 1 },
+          predict: { label: L('Какая точность у энергии на сеансе 2, доля?', '2-сеанста энергияның дәлдігі қандай, үлес?', 'What accuracy does energy get on session 2, as a fraction?'), unit: '', compare: 'accuracy' },
+          checks: [metric('accuracy', { min: 0.9, fail: L('Точность ниже 90 %.', 'Дәлдік 90 %-дан төмен.', 'Accuracy is below 90 %.') })],
+          hints: [
+            L('В сеансе 2 холостой ход громче порога.', '2-сеанста бос жүріс шектен қаттырақ.', 'In session 2 idle is louder than the threshold.'),
+            L('Нужен признак, не зависящий от громкости.', 'Қаттылыққа тәуелсіз белгі керек.', 'You need a feature that does not depend on loudness.'),
+            L('Пик 60 Гц выше пика 30 Гц, отношение 1.', '60 Гц шыңы 30 Гц шыңынан жоғары, қатынас 1.', 'The 60 Hz peak above the 30 Hz peak, ratio 1.'),
+          ],
+          reference: { config: { feature: 'peak', thr: 0.8, ratio: 1 } },
+          wrong: { config: { feature: 'energy', thr: 0.8, ratio: 1 }, why: L('Энергия зависит от расстояния до датчика.', 'Энергия датчикке дейінгі қашықтыққа тәуелді.', 'Energy depends on the sensor distance.') },
+          wrongs: [{ config: { feature: 'peak', thr: 0.8, ratio: 4 }, why: L('Отношение 4 не достигается и под нагрузкой.', '4 қатынасына жүктемеде де жетпейді.', 'A ratio of 4 is not reached even under load.') }],
+          skill: 'machine-learning',
+        }),
+        numberQuiz('acc', L('Классификатор верно назвал 27 окон из 30. Какая точность, %?', 'Классификатор 30 терезенің 27-сін дұрыс атады. Дәлдік қандай, %?', 'A classifier named 27 windows of 30 right. What is the accuracy, %?'), 90, 0.1, L('%', '%', '%'), L('27 / 30 = 0,9 = 90 %.', '27 / 30 = 0,9 = 90 %.', '27 / 30 = 0.9 = 90 %.'), 'data'),
+        choice('ratio-why', L('Почему отношение пиков не зависит от расстояния до датчика?', 'Неге шыңдар қатынасы датчикке дейінгі қашықтыққа тәуелді емес?', 'Why does the peak ratio not depend on the sensor distance?'), [
+          L('Усиление умножает оба пика одинаково и сокращается', 'Күшейту екі шыңды бірдей көбейтеді және қысқарады', 'The gain multiplies both peaks equally and cancels out'),
+          L('Датчик не меняет сигнал', 'Датчик сигналды өзгертпейді', 'The sensor does not change the signal'),
+          L('Пики всегда равны', 'Шыңдар әрқашан тең', 'The peaks are always equal'),
+        ], 0, L('Признак-отношение устойчив к громкости.', 'Қатынас-белгі қаттылыққа төзімді.', 'A ratio feature is robust to loudness.'), 'machine-learning'),
+      ],
+    },
+    // 10
+    {
+      title: L('Сглаживание решений', 'Шешімдерді тегістеу', 'Smoothing decisions'),
+      goal: L('Убрать дрожание решений короткого окна, не задерживая смену режима больше чем на 2 окна.', 'Қысқа терезе шешімдерінің дірілін режим ауысуын 2 терезеден артық кешіктірмей жою.', 'Remove the jitter of short-window decisions without delaying a mode change by more than 2 windows.'),
+      summary: L('Короткое окно (0,25 с) отвечает быстро, но в шуме иногда ошибается — решение «дрожит». Большинство по последним k окнам убирает одиночные ошибки. Большое k задерживает реакцию на настоящую смену режима.', 'Қысқа терезе (0,25 с) жылдам жауап береді, бірақ шуда кейде қателеседі — шешім «дірілдейді». Соңғы k терезе бойынша көпшілік жалғыз қателерді жояды. Үлкен k нақты режим ауысуына реакцияны кешіктіреді.', 'A short window (0.25 s) answers fast but sometimes errs in noise — the decision “jitters”. A majority over the last k windows removes single mistakes. A large k delays the reaction to a real mode change.'),
+      minutes: 11,
+      practice: 15,
+      skills: ['machine-learning', 'signals'],
+      steps: [
+        lab({
+          id: 'smooth',
+          title: L('Дрожащее решение', 'Дірілдейтін шешім', 'A jittering decision'),
+          task: L('Нагрузка лёгкая, комната шумная, окно 0,25 с. Подбери сглаживание: смен режима столько же, сколько на самом деле, а задержка не больше 2 окон.', 'Жүктеме жеңіл, бөлме шулы, терезе 0,25 с. Тегістеуді таңда: режим ауысымдары шын мәнінде қанша болса, сонша, ал кідіріс 2 терезеден аспайды.', 'Light load, a noisy room, a 0.25 s window. Choose the smoothing: as many mode changes as there really are, with a delay of at most 2 windows.'),
+          scene: vib({ mode: 'session', noise: 0.9, modes: { load: [[60, 0.5], [30, 0.4]] }, session: [['idle', 3], ['load', 3], ['idle', 3]], defaults: { feature: 'peak', win: 0.25 } }),
+          controls: [smoothR],
+          start: { smooth: 1 },
+          predict: { label: L('Сколько смен режима покажет классификатор без сглаживания?', 'Классификатор тегістеусіз неше режим ауысымын көрсетеді?', 'How many mode changes will the classifier show without smoothing?'), unit: '', compare: 'switches' },
+          checks: [matchTruth('switches', 'switches', { fail: L('Лишние переключения.', 'Артық ауысулар.', 'Extra switches.') }), metric('maxDelay', { max: 2, fail: L('Смена режима замечена слишком поздно.', 'Режим ауысуы тым кеш байқалды.', 'The mode change is noticed too late.') })],
+          hints: [
+            L('Одиночные ошибки исчезают при большинстве по 3 окнам.', 'Жалғыз қателер 3 терезе бойынша көпшілікте жоғалады.', 'Single mistakes vanish with a majority over 3 windows.'),
+            L('Большинство по 9 окнам запаздывает.', '9 терезе бойынша көпшілік кешігеді.', 'A majority over 9 windows lags.'),
+            L('Большинство по 3 окнам.', '3 терезе бойынша көпшілік.', 'A majority over 3 windows.'),
+          ],
+          reference: { config: { smooth: 3 } },
+          wrong: { config: { smooth: 1 }, why: L('Решение дрожит.', 'Шешім дірілдейді.', 'The decision jitters.') },
+          wrongs: [{ config: { smooth: 9 }, why: L('Задержка 5 окон.', '5 терезе кідіріс.', 'A delay of 5 windows.') }],
+          skill: 'machine-learning',
+        }),
+        numberQuiz('lagms', L('Окно 0,25 с, большинство по 5 окнам. Через сколько окон после смены режима решение гарантированно сменится?', 'Терезе 0,25 с, 5 терезе бойынша көпшілік. Режим ауысқаннан кейін неше терезеден соң шешім міндетті түрде ауысады?', 'A 0.25 s window, a majority over 5 windows. After how many windows past a mode change is the decision sure to switch?'), 3, 0, undefined, L('Нужно 3 голоса из 5 — третье окно нового режима.', '5-тен 3 дауыс керек — жаңа режимнің үшінші терезесі.', '3 votes of 5 are needed — the third window of the new mode.'), 'machine-learning'),
+        choice('k-big', L('Чем плохо слишком большое k при сглаживании?', 'Тегістеуде тым үлкен k несімен жаман?', 'What is wrong with too large a k in smoothing?'), [
+          L('Короткий настоящий режим может вовсе не попасть в решение', 'Қысқа нақты режим шешімге мүлде түспеуі мүмкін', 'A short real mode may never reach the decision'),
+          L('Решение станет дрожать', 'Шешім дірілдейді', 'The decision will jitter'),
+          L('Ничем', 'Ештеңемен', 'Nothing'),
+        ], 0, L('Сглаживание меняет быстроту на устойчивость.', 'Тегістеу жылдамдықты тұрақтылыққа айырбастайды.', 'Smoothing trades speed for stability.'), 'machine-learning'),
+      ],
+    },
+    // 11
+    {
+      title: L('Неизвестный шум', 'Белгісіз шу', 'An unknown noise'),
+      goal: L('Воспроизвести ошибку «громкий фон принят за перегрузку», изменить один параметр и проверить на новом варианте; оставить «неизвестно» для незнакомого звука.', '«Қатты фон шамадан тыс жүктеме деп қабылданды» қатесін қайталап, бір параметрді өзгерту және жаңа нұсқада тексеру; бейтаныс дыбыс үшін «белгісіз» қалдыру.', 'Reproduce the mistake “a loud background taken for overload”, change one parameter and check on a new variant; keep “unknown” for an unfamiliar sound.'),
+      summary: L('В мастерской включили вентилятор: его гул попадает на 60 Гц, и классификатор видит «нагрузку» на холостом ходу. Расхождение начинается с первого окна. Один параметр — вычитание записанного фона комнаты — убирает гул. Незнакомый звук (110 Гц) не похож ни на один режим: честный ответ — «неизвестно».', 'Шеберханада желдеткіш қосылды: оның гуілі 60 Гц-ке түседі және классификатор бос жүрісте «жүктемені» көреді. Ауытқу бірінші терезеден басталады. Бір параметр — жазылған бөлме фонын шегеру — гуілді жояды. Бейтаныс дыбыс (110 Гц) ешбір режимге ұқсамайды: адал жауап — «белгісіз».', 'A fan was switched on in the workshop: its hum lands on 60 Hz, and the classifier sees “load” at idle. The divergence starts from the first window. One parameter — subtracting the recorded room background — removes the hum. An unfamiliar sound (110 Hz) resembles no mode: the honest answer is “unknown”.'),
+      minutes: 13,
+      practice: 18,
+      skills: ['machine-learning', 'signals'],
+      steps: [
+        lab({
+          id: 'hum',
+          mode: 'experiment',
+          title: L('Гул вентилятора', 'Желдеткіш гуілі', 'The fan hum'),
+          task: L('Сеанс с включённым вентилятором. Найди первое окно с ложной нагрузкой, измени один параметр и проверь на втором варианте (вентилятор тише, датчик дальше).', 'Желдеткіш қосулы сеанс. Жалған жүктемесі бар бірінші терезені тауып, бір параметрді өзгерт және екінші нұсқада тексер (желдеткіш тынышырақ, датчик алысырақ).', 'A session with the fan on. Find the first window with a false load, change one parameter and check on the second variant (a quieter fan, a farther sensor).'),
+          scene: vib({ mode: 'session', noise: 0.1, defaults: { feature: 'peak' } }),
+          variants: [{ room: { hum: 1.3, sigma: 0.3 }, session: SES_A }, { room: { hum: 1.0, sigma: 0.3 }, gain: 0.8, session: [['load', 3], ['idle', 4], ['load', 3]] }],
+          variantLabels: [L('Вентилятор громко', 'Желдеткіш қатты', 'Loud fan'), L('Новый вариант', 'Жаңа нұсқа', 'New variant')],
+          controls: [bgT],
+          start: { bgSub: false },
+          predict: { label: L('Сколько окон с ложной нагрузкой в первом варианте?', 'Бірінші нұсқада жалған жүктемесі бар неше терезе?', 'How many windows with a false load in the first variant?'), unit: '', compare: 'falseLoad' },
+          checks: [metric('falseLoad', { eq: 0, fail: L('Гул принят за нагрузку.', 'Гуіл жүктеме деп қабылданды.', 'The hum was taken for load.') }), metric('accuracy', { min: 0.9 })],
+          hints: [
+            L('Первое неверное окно — 0 с: вентилятор гудит с самого начала.', 'Бірінші қате терезе — 0 с: желдеткіш басынан гуілдейді.', 'The first wrong window is 0 s: the fan hums from the very start.'),
+            L('Гул есть и без мотора — его можно записать заранее.', 'Гуіл моторсыз да бар — оны алдын ала жазуға болады.', 'The hum is there without the motor — it can be recorded beforehand.'),
+            L('Включи вычитание фона.', 'Фонды шегеруді қос.', 'Turn on background subtraction.'),
+          ],
+          reference: { config: { bgSub: true } },
+          wrong: { config: { bgSub: false }, why: L('Гул 60 Гц принят за перегрузку.', '60 Гц гуілі шамадан тыс жүктеме деп қабылданды.', 'The 60 Hz hum was taken for overload.') },
+          skill: 'machine-learning',
+        }),
+        lab({
+          id: 'unknown',
+          title: L('Незнакомый звук', 'Бейтаныс дыбыс', 'An unfamiliar sound'),
+          task: L('Посреди сеанса стенд издаёт незнакомый звук 110 Гц. Включи режим «неизвестно» и подбери выделенность так, чтобы звук получил «неизвестно», а обычные окна — свои режимы.', 'Сеанс ортасында стенд бейтаныс 110 Гц дыбыс шығарады. «Белгісіз» режимін қосып, дыбыс «белгісіз», ал әдеттегі терезелер — өз режимдерін алатындай ерекшеленуді таңда.', 'In the middle of the session the bench makes an unfamiliar 110 Hz sound. Turn on the “unknown” mode and choose the prominence so the sound gets “unknown” and the ordinary windows get their modes.'),
+          scene: vib({ mode: 'session', noise: 0.2, session: [['idle', 3], ['unknown', 3], ['load', 4]], defaults: { feature: 'peak', bgSub: true } }),
+          controls: [unkT, promR],
+          start: { unknown: false, prom: 4 },
+          predict: { label: L('Какой будет точность без режима «неизвестно», доля?', '«Белгісіз» режимінсіз дәлдік қандай болады, үлес?', 'What will the accuracy be without the “unknown” mode, as a fraction?'), unit: '', compare: 'accuracy' },
+          checks: [metric('unknownOk', { eq: true, fail: L('Незнакомый звук получил чужую метку.', 'Бейтаныс дыбыс бөтен белгі алды.', 'The unfamiliar sound got someone else’s label.') }), metric('falseUnknown', { eq: 0 })],
+          hints: [
+            L('Без «неизвестно» классификатор обязан выбрать холостой ход или нагрузку.', '«Белгісіз»-сіз классификатор бос жүрісті немесе жүктемені таңдауға міндетті.', 'Without “unknown” the classifier must pick idle or load.'),
+            L('Звук 110 Гц сильнее знакомых пиков.', '110 Гц дыбыс таныс шыңдардан күшті.', 'The 110 Hz sound is stronger than the familiar peaks.'),
+            L('Включи «неизвестно», выделенность 4.', '«Белгісіз»-ді қос, ерекшелену 4.', 'Turn on “unknown”, prominence 4.'),
+          ],
+          reference: { config: { unknown: true, prom: 4 } },
+          wrong: { config: { unknown: false, prom: 4 }, why: L('Незнакомому звуку дана чужая метка.', 'Бейтаныс дыбысқа бөтен белгі берілді.', 'The unfamiliar sound got a foreign label.') },
+          skill: 'machine-learning',
+        }),
+        choice('honest', L('Почему «неизвестно» лучше уверенной метки для незнакомого звука?', 'Неге бейтаныс дыбыс үшін «белгісіз» сенімді белгіден жақсы?', 'Why is “unknown” better than a confident label for an unfamiliar sound?'), [
+          L('Классификатор не учился на таком звуке; ответ «неизвестно» зовёт человека проверить', 'Классификатор мұндай дыбыста оқымаған; «белгісіз» жауабы адамды тексеруге шақырады', 'The classifier never learned this sound; “unknown” calls a person to check'),
+          L('Так точность всегда выше', 'Солай дәлдік әрқашан жоғары', 'Accuracy is always higher that way'),
+          L('Это ошибка', 'Бұл қате', 'It is a mistake'),
+        ], 0, L('Учебные частоты не диагноз: незнакомое проверяет человек.', 'Оқу жиіліктері — диагноз емес: бейтанысты адам тексереді.', 'Teaching frequencies are no diagnosis: a person checks the unfamiliar.'), 'machine-learning'),
+      ],
+    },
+    // 12
+    {
+      title: L('Проект «Стенд диагностики мотора»', '«Мотор диагностикасы стенді» жобасы', 'Project “Motor diagnostics bench”'),
+      goal: L('Различить холостой ход и нагрузку на трёх новых сеансах и оставить «неизвестно» для незнакомого звука.', 'Үш жаңа сеанста бос жүріс пен жүктемені ажырату және бейтаныс дыбыс үшін «белгісіз» қалдыру.', 'Tell idle from load on three new sessions and keep “unknown” for an unfamiliar sound.'),
+      summary: L('Стенд собирает всё: окно и признак, вычитание фона, режим «неизвестно», сглаживание. Защита — точность на новых сеансах, число ложных нагрузок и честная граница: учебные частоты не диагноз.', 'Стенд бәрін жинайды: терезе мен белгі, фонды шегеру, «белгісіз» режимі, тегістеу. Қорғау — жаңа сеанстардағы дәлдік, жалған жүктемелер саны және адал шекара: оқу жиіліктері — диагноз емес.', 'The bench brings it all together: the window and the feature, background subtraction, the “unknown” mode, smoothing. The defence is accuracy on new sessions, the number of false loads and an honest limit: teaching frequencies are no diagnosis.'),
+      minutes: 15,
+      practice: 35,
+      skills: ['machine-learning', 'signals'],
+      steps: [
+        theory('brief', L('Задача', 'Тапсырма', 'The task'), L(
+          `${BENCH.ru}\n\n**Сеансы:** A — датчик переставлен ближе на холостом ходу; B — гудит вентилятор, датчик дальше; C — посреди сеанса незнакомый звук.`,
+          `${BENCH.kk}\n\n**Сеанстар:** A — датчик бос жүрісте жақынырақ ауыстырылған; B — желдеткіш гуілдейді, датчик алысырақ; C — сеанс ортасында бейтаныс дыбыс.`,
+          `${BENCH.en}\n\n**Sessions:** A — the sensor moved closer at idle; B — a fan hums, the sensor is farther; C — an unfamiliar sound mid-session.`,
+        )),
+        choice('order', L('Сеанс B даёт ложную нагрузку. Что проверить первым?', 'B сеансы жалған жүктеме береді. Алдымен нені тексеру керек?', 'Session B gives a false load. What to check first?'), [
+          L('Спектр фона комнаты без мотора', 'Моторсыз бөлме фонының спектрі', 'The room background spectrum without the motor'),
+          L('Поменять мотор', 'Моторды ауыстыру', 'Replace the motor'),
+          L('Увеличить окно до 10 с', 'Терезені 10 с-қа дейін үлкейту', 'Enlarge the window to 10 s'),
+        ], 0, L('Фон записывают при выключенном моторе.', 'Фон мотор өшірулі кезде жазылады.', 'The background is recorded with the motor off.'), 'signals'),
+        lab({
+          id: 'project',
+          mode: 'project',
+          title: L('Стенд диагностики', 'Диагностика стенді', 'The diagnostics bench'),
+          task: L('Стартовый классификатор решает по энергии. Пройди три сеанса, найди расхождения и защити решение числами.', 'Бастапқы классификатор энергия бойынша шешеді. Үш сеанстан өтіп, ауытқуларды тап және шешімді сандармен қорға.', 'The starting classifier decides by energy. Go through the three sessions, find the divergences and defend the solution with numbers.'),
+          scene: vib({ mode: 'session', noise: 0.15 }),
+          variants: [
+            { session: [['idle', 3, 0, 1.6], ['load', 4], ['idle', 3, 0, 1.6]] },
+            { room: { hum: 1.2, sigma: 0.3 }, gain: 0.8, session: [['load', 3], ['idle', 4], ['load', 3]] },
+            { session: [['idle', 3], ['unknown', 3], ['load', 3], ['idle', 2]] },
+          ],
+          variantLabels: [L('Сеанс A', 'A сеансы', 'Session A'), L('Сеанс B', 'B сеансы', 'Session B'), L('Сеанс C', 'C сеансы', 'Session C')],
+          controls: [winSel([0.25, 0.5, 1]), featSel, thrR, ratioR, bgT, unkT, promR, smoothR],
+          start: { win: 1, feature: 'energy', thr: 0.8, ratio: 1, bgSub: false, unknown: false, prom: 4, smooth: 1 },
+          checks: [metric('accuracy', { min: 0.9 }), metric('falseLoad', { eq: 0 }), metric('unknownOk', { eq: true }), explainCheck(25)],
+          explain: {
+            prompt: L('Защита: какой признак, обработку фона и правило «неизвестно» вы выбрали, какая точность и сколько ложных нагрузок на сеансах A, B, C и где граница метода?', 'Қорғау: қандай белгіні, фонды өңдеуді және «белгісіз» ережесін таңдадыңыз, A, B, C сеанстарында дәлдік қандай және неше жалған жүктеме, әдістің шекарасы қайда?', 'Defence: which feature, background handling and “unknown” rule did you choose, what accuracy and how many false loads on sessions A, B, C, and where is the limit of the method?'),
+            rubric: [
+              L('Назван признак и почему не энергия', 'Белгі және неге энергия емес екені аталды', 'The feature and why not energy are named'),
+              L('Объяснено вычитание фона', 'Фонды шегеру түсіндірілді', 'Background subtraction is explained'),
+              L('Приведены точность и ложные нагрузки', 'Дәлдік пен жалған жүктемелер келтірілді', 'Accuracy and false loads are given'),
+              L('Названа граница: учебные частоты не диагноз', 'Шекара аталды: оқу жиіліктері — диагноз емес', 'The limit is named: teaching frequencies are no diagnosis'),
+            ],
+          },
+          hints: [
+            L('Сеанс A: энергия путает близкий датчик с нагрузкой.', 'A сеансы: энергия жақын датчикті жүктемемен шатастырады.', 'Session A: energy mistakes a close sensor for load.'),
+            L('Сеанс B: гул 60 Гц убирается вычитанием фона.', 'B сеансы: 60 Гц гуілі фонды шегерумен жойылады.', 'Session B: the 60 Hz hum is removed by background subtraction.'),
+            L('Сеанс C: без «неизвестно» звук 110 Гц получит чужую метку.', 'C сеансы: «белгісіз»-сіз 110 Гц дыбыс бөтен белгі алады.', 'Session C: without “unknown” the 110 Hz sound gets a foreign label.'),
+          ],
+          reference: { config: { win: 1, feature: 'peak', thr: 0.8, ratio: 1, bgSub: true, unknown: true, prom: 4, smooth: 1 }, explain: 'Признак — пик 60 Гц выше пика 30 Гц: отношение не зависит от расстояния до датчика, а энергия в сеансе A приняла близкий датчик за нагрузку. Фон комнаты вычитаю, поэтому гул вентилятора в сеансе B не даёт ложной нагрузки: их 0. Звук 110 Гц в сеансе C помечен «неизвестно». Точность на всех сеансах 100 %. Граница: частоты учебные, это не диагноз поломки.' },
+          wrong: { config: { win: 1, feature: 'energy', thr: 0.8, ratio: 1, bgSub: false, unknown: false, prom: 4, smooth: 1 }, why: L('Энергия и гул дают ложные нагрузки.', 'Энергия мен гуіл жалған жүктемелер береді.', 'Energy and the hum give false loads.'), explain: 'Классификатор решает по энергии окна, потому что под нагрузкой мотор всегда вибрирует сильнее, и громкий звук означает перегрузку.' },
+          wrongs: [{ config: { win: 1, feature: 'peak', thr: 0.8, ratio: 1, bgSub: true, unknown: false, prom: 4, smooth: 1 }, why: L('Незнакомый звук получил чужую метку.', 'Бейтаныс дыбыс бөтен белгі алды.', 'The unfamiliar sound got a foreign label.'), explain: 'Признак — отношение пиков 60 и 30 Гц, фон комнаты вычитаю, поэтому гул вентилятора не мешает, и каждое окно получает режим холостой ход или нагрузка.' }],
+          skill: 'machine-learning',
+        }),
+      ],
+    },
+  ],
+}

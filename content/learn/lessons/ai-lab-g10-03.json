@@ -1,0 +1,204 @@
+{
+  "id": "ai-lab-g10-03",
+  "track": "ai-lab-g10",
+  "unit": "ai-lab-g10-explore",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "ai-literacy"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Параметры поручения",
+    "kk": "Тапсырма параметрлері",
+    "en": "Errand parameters"
+  },
+  "goal": {
+    "ru": "Извлечь из просьбы все нужные параметры: не только куда, но и что.",
+    "kk": "Өтініштен барлық қажетті параметрлерді алу: қайда ғана емес, не екенін де.",
+    "en": "Extract all needed parameters from a request: not only where but what."
+  },
+  "summary": {
+    "ru": "У намерения «отвези» есть параметры: груз, станция, масса. Если модель заполняет только станцию, робот берёт первый попавшийся предмет с дока. Каждый параметр, от которого зависит результат, должен быть извлечён и проверен.",
+    "kk": "«Апар» ниетінің параметрлері бар: жүк, станция, масса. Модель тек станцияны толтырса, робот доктан кез келген бірінші затты алады. Нәтижеге әсер ететін әр параметр алынып, тексерілуі керек.",
+    "en": "The intent “deliver” has parameters: the load, the station, the mass. If the model fills in only the station, the robot takes the first item on the dock. Every parameter the result depends on must be extracted and checked."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "slots",
+      "title": {
+        "ru": "Не тот предмет",
+        "kk": "Басқа зат",
+        "en": "The wrong item"
+      },
+      "task": {
+        "ru": "Просьба: «Отвези датчики на стол учителя». На доке лежат набор и датчики. Выбери, какие параметры извлекает модель.",
+        "kk": "Өтініш: «Датчиктерді мұғалім үстеліне апар». Докта жиынтық пен датчиктер жатыр. Модель қандай параметрлерді алатынын таңда.",
+        "en": "Request: “Take the sensors to the teacher’s table”. The dock holds a kit and sensors. Choose which parameters the model extracts."
+      },
+      "scene": {
+        "kind": "courier",
+        "request": "sensors"
+      },
+      "controls": [
+        {
+          "key": "slots",
+          "kind": "select",
+          "label": {
+            "ru": "Параметры",
+            "kk": "Параметрлер",
+            "en": "Parameters"
+          },
+          "options": [
+            {
+              "value": "dest",
+              "label": {
+                "ru": "только станция",
+                "kk": "тек станция",
+                "en": "only the station"
+              }
+            },
+            {
+              "value": "dest+item",
+              "label": {
+                "ru": "станция и груз",
+                "kk": "станция және жүк",
+                "en": "station and load"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "slots": "dest"
+      },
+      "predict": {
+        "label": {
+          "ru": "Какой путь проедет робот, мм?",
+          "kk": "Робот қандай жол жүреді, мм?",
+          "en": "What path will the robot drive, mm?"
+        },
+        "unit": "mm",
+        "compare": "pathMm"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "delivered",
+          "eq": true,
+          "fail": {
+            "ru": "Поручение не выполнено.",
+            "kk": "Тапсырма орындалмады.",
+            "en": "The errand was not done."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Робот доехал — но что он привёз?",
+          "kk": "Робот жетті — бірақ не әкелді?",
+          "en": "The robot arrived — but what did it bring?"
+        },
+        {
+          "ru": "Груз тоже параметр.",
+          "kk": "Жүк те параметр.",
+          "en": "The load is a parameter too."
+        },
+        {
+          "ru": "Станция и груз.",
+          "kk": "Станция және жүк.",
+          "en": "Station and load."
+        }
+      ],
+      "reference": {
+        "config": {
+          "slots": "dest+item"
+        },
+        "answers": {},
+        "history": [
+          {
+            "slots": "dest+item"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "slots": "dest"
+        },
+        "answers": {},
+        "history": [
+          {
+            "slots": "dest"
+          }
+        ],
+        "why": {
+          "ru": "Груз не извлечён.",
+          "kk": "Жүк алынбады.",
+          "en": "The load was not extracted."
+        }
+      },
+      "skill": "ai-literacy"
+    },
+    {
+      "id": "mass",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Набор 0,8 кг и датчики 0,3 кг. Предел 1,5 кг. Сколько кг ещё можно добавить к ним вместе?",
+        "kk": "Жиынтық 0,8 кг және датчиктер 0,3 кг. Шек 1,5 кг. Оларға бірге тағы неше кг қосуға болады?",
+        "en": "A kit of 0.8 kg and sensors of 0.3 kg. The limit is 1.5 kg. How many kg more can be added to them together?"
+      },
+      "answer": 0.4,
+      "tolerance": 0.01,
+      "unit": {
+        "ru": "кг",
+        "kk": "кг",
+        "en": "kg"
+      },
+      "explanation": {
+        "ru": "1,5 − 0,8 − 0,3 = 0,4 кг.",
+        "kk": "1,5 − 0,8 − 0,3 = 0,4 кг.",
+        "en": "1.5 − 0.8 − 0.3 = 0.4 kg."
+      },
+      "skill": "control"
+    },
+    {
+      "id": "fill",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Модель не нашла в просьбе массу груза. Что разумно?",
+        "kk": "Модель өтініштен жүк массасын таппады. Не істеген жөн?",
+        "en": "The model found no load mass in the request. What is sensible?"
+      },
+      "options": [
+        {
+          "ru": "Взять массу из справочника предметов или спросить",
+          "kk": "Массаны заттар анықтамалығынан алу немесе сұрау",
+          "en": "Take the mass from the item catalogue or ask"
+        },
+        {
+          "ru": "Придумать массу",
+          "kk": "Массаны ойдан шығару",
+          "en": "Make up a mass"
+        },
+        {
+          "ru": "Считать массу нулевой",
+          "kk": "Массаны нөл деп санау",
+          "en": "Assume zero mass"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Пустой параметр не заполняют выдумкой.",
+        "kk": "Бос параметрді ойдан толтырмайды.",
+        "en": "An empty parameter is not filled with invention."
+      },
+      "skill": "ai-literacy"
+    }
+  ]
+}

@@ -1,0 +1,200 @@
+{
+  "id": "ard-lab-a10-08",
+  "track": "ard-lab-a10",
+  "unit": "ard-lab-a10-experiment",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "microcontrollers",
+    "conditions"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Подтверждение выхода",
+    "kk": "Шығуды растау",
+    "en": "Exit confirmation"
+  },
+  "goal": {
+    "ru": "Замечать деталь, которая попала не в тот ящик.",
+    "kk": "Басқа жәшікке түскен бөлшекті байқау.",
+    "en": "Notice a part that landed in the wrong bin."
+  },
+  "summary": {
+    "ru": "Заслонка повернулась правильно, но четвёртая деталь отскочила в соседний ящик. Программа без подтверждения считает, что всё в порядке. С подтверждением она ждёт сигнал датчика именно того ящика, куда направила деталь; сработал другой — тревога. Ошибку нельзя исправить, если её не видно.",
+    "kk": "Қақпақ дұрыс бұрылды, бірақ төртінші бөлшек көрші жәшікке секірді. Растаусыз бағдарлама бәрі дұрыс деп санайды. Растаумен ол бөлшекті жіберген жәшіктің дәл өз датчигінің сигналын күтеді; басқасы іске қосылды — дабыл. Қатені көрмесе, оны түзету мүмкін емес.",
+    "en": "The flap turned correctly, but the fourth part bounced into the next bin. Without confirmation the program thinks all is well. With confirmation it waits for the sensor of exactly the bin it sent the part to; another one fired — alarm. You cannot fix an error you do not see."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "confirm",
+      "title": {
+        "ru": "Отскок",
+        "kk": "Секіру",
+        "en": "A bounce"
+      },
+      "task": {
+        "ru": "Четвёртая деталь отскакивает в соседний ящик. Включи подтверждение выхода, чтобы программа это заметила.",
+        "kk": "Төртінші бөлшек көрші жәшікке секіреді. Бағдарлама оны байқауы үшін шығуды растауды қос.",
+        "en": "The fourth part bounces into the next bin. Switch on exit confirmation so the program notices it."
+      },
+      "scene": {
+        "kind": "sorter",
+        "bounce": 3
+      },
+      "controls": [
+        {
+          "key": "confirm",
+          "kind": "select",
+          "label": {
+            "ru": "Подтверждение выхода",
+            "kk": "Шығуды растау",
+            "en": "Exit confirmation"
+          },
+          "options": [
+            {
+              "value": "off",
+              "label": {
+                "ru": "нет",
+                "kk": "жоқ",
+                "en": "no"
+              }
+            },
+            {
+              "value": "on",
+              "label": {
+                "ru": "ждать датчик своего ящика",
+                "kk": "өз жәшігінің датчигін күту",
+                "en": "wait for the own bin’s sensor"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "confirm": "off"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько ошибок останется незамеченными?",
+          "kk": "Неше қате байқалмай қалады?",
+          "en": "How many errors will go unnoticed?"
+        },
+        "unit": "",
+        "compare": "undetected"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "undetected",
+          "eq": 0
+        },
+        {
+          "type": "metric",
+          "metric": "alarms",
+          "min": 1
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Программа знает, куда направила деталь.",
+          "kk": "Бағдарлама бөлшекті қайда жібергенін біледі.",
+          "en": "The program knows where it sent the part."
+        },
+        {
+          "ru": "Нужно сверить с датчиком ящика.",
+          "kk": "Жәшік датчигімен салыстыру керек.",
+          "en": "It must be checked against the bin’s sensor."
+        },
+        {
+          "ru": "Ждать датчик своего ящика.",
+          "kk": "Өз жәшігінің датчигін күту.",
+          "en": "Wait for the own bin’s sensor."
+        }
+      ],
+      "reference": {
+        "config": {
+          "confirm": "on"
+        },
+        "answers": {},
+        "history": [
+          {
+            "confirm": "on"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "confirm": "off"
+        },
+        "answers": {},
+        "history": [
+          {
+            "confirm": "off"
+          }
+        ],
+        "why": {
+          "ru": "Ошибка не видна.",
+          "kk": "Қате көрінбейді.",
+          "en": "The error is invisible."
+        }
+      },
+      "skill": "microcontrollers"
+    },
+    {
+      "id": "then",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Тревога сработала. Что разумно сделать дальше?",
+        "kk": "Дабыл іске қосылды. Әрі қарай не істеген жөн?",
+        "en": "The alarm went off. What is sensible next?"
+      },
+      "options": [
+        {
+          "ru": "Записать номер детали и позвать человека переложить её",
+          "kk": "Бөлшек нөмірін жазып, оны ауыстыру үшін адамды шақыру",
+          "en": "Log the part’s number and call a person to move it"
+        },
+        {
+          "ru": "Сделать вид, что ничего не было",
+          "kk": "Ештеңе болмағандай кейіп таныту",
+          "en": "Pretend nothing happened"
+        },
+        {
+          "ru": "Остановить линию навсегда",
+          "kk": "Желіні мәңгіге тоқтату",
+          "en": "Stop the line forever"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Уникальный номер помогает найти деталь.",
+        "kk": "Бірегей нөмір бөлшекті табуға көмектеседі.",
+        "en": "A unique number helps find the part."
+      },
+      "skill": "conditions"
+    },
+    {
+      "id": "miss",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Из 1000 деталей 3 отскакивают. Без подтверждения сколько ошибок останется незамеченными?",
+        "kk": "1000 бөлшектің 3-і секіреді. Растаусыз неше қате байқалмай қалады?",
+        "en": "Of 1000 parts, 3 bounce. Without confirmation, how many errors go unnoticed?"
+      },
+      "answer": 3,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "Все 3 — программа их не видит.",
+        "kk": "Барлық 3 — бағдарлама оларды көрмейді.",
+        "en": "All 3 — the program does not see them."
+      },
+      "skill": "data"
+    }
+  ]
+}

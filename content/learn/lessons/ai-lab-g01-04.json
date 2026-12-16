@@ -1,0 +1,265 @@
+{
+  "id": "ai-lab-g01-04",
+  "track": "ai-lab-g01",
+  "unit": "ai-lab-g01-explore",
+  "minutes": 12,
+  "practiceMinutes": 15,
+  "skills": [
+    "data",
+    "machine-learning"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Разметка остановок",
+    "kk": "Тоқтауларды белгілеу",
+    "en": "Labelling stops"
+  },
+  "goal": {
+    "ru": "Выбрать правило разметки «стоит», которое не путает толчок и пробуксовку с остановкой, и посчитать строки покоя.",
+    "kk": "«Тұр» белгілеу ережесін толқу мен тайғанауды тоқтаумен шатастырмайтындай таңдау және тыныштық жолдарын санау.",
+    "en": "Choose a “stop” labelling rule that does not mistake a push or a slip for a stop, and count the rest rows."
+  },
+  "summary": {
+    "ru": "Робот стоит, только когда обе скорости близки к нулю: колесо не крутится и корпус не движется.",
+    "kk": "Робот тек екі жылдамдық та нөлге жақын болғанда тұр: доңғалақ айналмайды және корпус қозғалмайды.",
+    "en": "The robot stands only when both speeds are near zero: the wheel does not turn and the body does not move."
+  },
+  "steps": [
+    {
+      "id": "rest",
+      "type": "theory",
+      "title": {
+        "ru": "Почему нужны обе скорости",
+        "kk": "Неге екі жылдамдық керек",
+        "en": "Why both speeds"
+      },
+      "body": {
+        "ru": "«Практически ноль» здесь — меньше **20 мм/с** по модулю: так шум датчика не превращает покой в движение.\n\n- Только обод ≈ 0: робота могут толкать — корпус едет 140 мм/с.\n- Только корпус ≈ 0: колесо может буксовать на месте — обод 180 мм/с.\n- Оба ≈ 0: нет вращения и нет перемещения. Это и есть **покой**.\n\nНеверная метка учит модель неверному: если толчок помечен «стоит», модель решит, что «стоит» бывает при движении.",
+        "kk": "Мұнда «іс жүзінде нөл» — модулі бойынша **20 мм/с**-тан аз: датчик шуы тыныштықты қозғалысқа айналдырмайды.\n\n- Тек жиек ≈ 0: роботты итеруі мүмкін — корпус 140 мм/с жүреді.\n- Тек корпус ≈ 0: доңғалақ орнында тайғануы мүмкін — жиек 180 мм/с.\n- Екеуі де ≈ 0: айналу да, орын ауыстыру да жоқ. Бұл — **тыныштық**.\n\nҚате белгі модельді қате нәрсеге үйретеді: итеру «тұр» деп белгіленсе, модель «тұр» қозғалыс кезінде болады деп шешеді.",
+        "en": "“Practically zero” here is below **20 mm/s** in size, so sensor noise does not turn rest into motion.\n\n- Rim ≈ 0 only: the robot may be pushed — the body moves at 140 mm/s.\n- Body ≈ 0 only: the wheel may spin in place — the rim at 180 mm/s.\n- Both ≈ 0: no turning and no moving. That is **rest**.\n\nA wrong label teaches the model wrong things: if a push is labelled “stop”, the model learns that “stop” happens while moving."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "stop-rule",
+      "title": {
+        "ru": "Правило разметки",
+        "kk": "Белгілеу ережесі",
+        "en": "The labelling rule"
+      },
+      "task": {
+        "ru": "Поездка B: есть толчок и пробуксовка с места. Выбери правило «стоит», при котором неверных меток нет.",
+        "kk": "B жүрісі: итеру және орыннан тайғанау бар. Қате белгі болмайтын «тұр» ережесін таңда.",
+        "en": "Ride B has a push and a slip from rest. Choose the “stop” rule that gives no wrong labels."
+      },
+      "scene": {
+        "kind": "slip",
+        "test": "B",
+        "rides": [
+          "A"
+        ],
+        "view": "table",
+        "win": 1,
+        "stride": 1
+      },
+      "controls": [
+        {
+          "key": "stopRule",
+          "kind": "select",
+          "label": {
+            "ru": "«Стоит», если ≈ 0…",
+            "kk": "«Тұр», егер ≈ 0…",
+            "en": "“Stop” if ≈ 0…"
+          },
+          "options": [
+            {
+              "value": "wheel0",
+              "label": {
+                "ru": "обод",
+                "kk": "жиек",
+                "en": "the rim"
+              }
+            },
+            {
+              "value": "body0",
+              "label": {
+                "ru": "корпус",
+                "kk": "корпус",
+                "en": "the body"
+              }
+            },
+            {
+              "value": "both0",
+              "label": {
+                "ru": "обод и корпус",
+                "kk": "жиек пен корпус",
+                "en": "rim and body"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "stopRule": "wheel0"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько строк правило «обод ≈ 0» пометит неверно?",
+          "kk": "«Жиек ≈ 0» ережесі неше жолды қате белгілейді?",
+          "en": "How many rows will the “rim ≈ 0” rule mislabel?"
+        },
+        "compare": "wrongStops"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "wrongStops",
+          "max": 0
+        },
+        {
+          "type": "runs",
+          "key": "stopRule",
+          "min": 2
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Посмотри, что правило делает со строками «толкают».",
+          "kk": "Ереже «итереді» жолдарымен не істейтінін қара.",
+          "en": "See what the rule does to the “pushed” rows."
+        },
+        {
+          "ru": "Правило «корпус ≈ 0» путает пробуксовку с места.",
+          "kk": "«Корпус ≈ 0» ережесі орыннан тайғануды шатастырады.",
+          "en": "The “body ≈ 0” rule confuses the slip from rest."
+        },
+        {
+          "ru": "Нужны оба условия сразу.",
+          "kk": "Екі шарт бірден керек.",
+          "en": "Both conditions at once."
+        }
+      ],
+      "reference": {
+        "config": {
+          "stopRule": "both0"
+        },
+        "answers": {},
+        "history": [
+          {
+            "stopRule": "wheel0"
+          },
+          {
+            "stopRule": "both0"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "stopRule": "body0"
+        },
+        "answers": {},
+        "history": [
+          {
+            "stopRule": "wheel0"
+          },
+          {
+            "stopRule": "body0"
+          }
+        ],
+        "why": {
+          "ru": "По одному корпусу пробуксовка с места выглядит как стоянка.",
+          "kk": "Тек корпус бойынша орыннан тайғану тұрақ сияқты көрінеді.",
+          "en": "By the body alone, a slip from rest looks like standing."
+        }
+      },
+      "skill": "data"
+    },
+    {
+      "type": "lab",
+      "id": "rest-count",
+      "mode": "transfer",
+      "title": {
+        "ru": "Сколько строк покоя",
+        "kk": "Тыныштық жолдары қанша",
+        "en": "How many rest rows"
+      },
+      "task": {
+        "ru": "Поездка D по полированному полу. С правилом «оба ≈ 0» посчитай строки покоя.",
+        "kk": "D жүрісі жылтыр еден бойымен. «Екеуі ≈ 0» ережесімен тыныштық жолдарын сана.",
+        "en": "Ride D on the polished floor. With the “both ≈ 0” rule, count the rest rows."
+      },
+      "scene": {
+        "kind": "slip",
+        "test": "D",
+        "rides": [
+          "A"
+        ],
+        "view": "table",
+        "stopRule": "both0",
+        "win": 1,
+        "stride": 1
+      },
+      "answers": [
+        {
+          "key": "rest",
+          "kind": "number",
+          "label": {
+            "ru": "Строк покоя",
+            "kk": "Тыныштық жолдары",
+            "en": "Rest rows"
+          },
+          "unit": ""
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "rest",
+          "truth": "trueStops"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Покой бывает в начале, в середине и в концах разгона.",
+          "kk": "Тыныштық басында, ортасында және үдеудің шеттерінде болады.",
+          "en": "Rest appears at the start, in the middle and at the ends of speed-ups."
+        },
+        {
+          "ru": "Первая строка разгона тоже покой: обе скорости 0.",
+          "kk": "Үдеудің бірінші жолы да тыныштық: екі жылдамдық та 0.",
+          "en": "The first row of a speed-up is rest too: both speeds are 0."
+        },
+        {
+          "ru": "Считай все строки с меткой «стоит».",
+          "kk": "«Тұр» белгісі бар барлық жолды сана.",
+          "en": "Count every row labelled “stop”."
+        }
+      ],
+      "reference": {
+        "config": {},
+        "answers": {
+          "0:rest": 14
+        },
+        "history": [
+          {}
+        ]
+      },
+      "wrong": {
+        "config": {},
+        "answers": {
+          "0:rest": 10
+        },
+        "history": [
+          {}
+        ],
+        "why": {
+          "ru": "Посчитаны только участки «стоит», без концов разгонов и торможений.",
+          "kk": "Тек «тұр» бөліктері есептелген, үдеу мен тежеудің шеттерінсіз.",
+          "en": "Only the “stop” stretches were counted, without the ends of speed-ups and brakings."
+        }
+      },
+      "skill": "data"
+    }
+  ]
+}

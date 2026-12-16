@@ -1,0 +1,181 @@
+{
+  "id": "esp-lab-e10-05",
+  "track": "esp-lab-e10",
+  "unit": "esp-lab-e10-experiment",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "machine-learning",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Нормализация признаков",
+    "kk": "Белгілерді нормалау",
+    "en": "Feature normalisation"
+  },
+  "goal": {
+    "ru": "Привести признаки к одному масштабу перед обучением.",
+    "kk": "Оқыту алдында белгілерді бір масштабқа келтіру.",
+    "en": "Bring the features to one scale before training."
+  },
+  "summary": {
+    "ru": "Число пересечений бывает до 8, а среднее — около 0,01. С таким разбросом масштабов градиентный спуск двигает одни веса слишком сильно, а другие почти не трогает. z-нормализация: из каждого признака вычитают среднее по обучающей выборке и делят на стандартное отклонение. Эти 32 средних и 32 σ становятся частью модели — их надо сохранить для устройства.",
+    "kk": "Қиып өтулер саны 8-ге дейін болады, ал орташа — шамамен 0,01. Масштабтардың мұндай шашыраңқылығымен градиенттік түсу кейбір салмақтарды тым қатты жылжытады, ал басқаларына әрең тиеді. z-нормалау: әр белгіден оқыту іріктемесі бойынша орташаны алып, стандартты ауытқуға бөледі. Осы 32 орташа және 32 σ модельдің бөлігі болады — оларды құрылғы үшін сақтау керек.",
+    "en": "The crossing count goes up to 8 while the mean is about 0.01. With such different scales gradient descent moves some weights too much and barely touches others. z-normalisation subtracts each feature’s training mean and divides by its standard deviation. These 32 means and 32 σ become part of the model — they must be saved for the device."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "norm",
+      "title": {
+        "ru": "Разные масштабы",
+        "kk": "Әртүрлі масштабтар",
+        "en": "Different scales"
+      },
+      "task": {
+        "ru": "Модель обучена на сырых признаках. Выбери нормализацию для обучения (на устройстве будет та же): точность не ниже 95 %.",
+        "kk": "Модель шикі белгілерде оқытылған. Оқыту үшін нормалауды таңда (құрылғыда да сол болады): дәлдік 95 %-дан төмен емес.",
+        "en": "The model was trained on raw features. Choose the training normalisation (the device uses the same): accuracy at least 95 %."
+      },
+      "scene": {
+        "kind": "tinyml"
+      },
+      "controls": [
+        {
+          "key": "normTrain",
+          "kind": "select",
+          "label": {
+            "ru": "Нормализация при обучении",
+            "kk": "Оқыту кезіндегі нормалау",
+            "en": "Normalisation in training"
+          },
+          "options": [
+            {
+              "value": "none",
+              "label": {
+                "ru": "нет",
+                "kk": "жоқ",
+                "en": "none"
+              }
+            },
+            {
+              "value": "z",
+              "label": {
+                "ru": "z: (x − среднее) / σ",
+                "kk": "z: (x − орташа) / σ",
+                "en": "z: (x − mean) / σ"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "normTrain": "none"
+      },
+      "predict": {
+        "label": {
+          "ru": "Точность, %",
+          "kk": "Дәлдік, %",
+          "en": "Accuracy, %"
+        },
+        "unit": "pct",
+        "compare": "testAcc"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "testAcc",
+          "min": 95
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сравни масштабы признаков на графике.",
+          "kk": "Графиктегі белгілер масштабтарын салыстыр.",
+          "en": "Compare the feature scales on the chart."
+        },
+        {
+          "ru": "Один шаг обучения на все веса.",
+          "kk": "Барлық салмақтарға оқытудың бір қадамы.",
+          "en": "One training step for all weights."
+        },
+        {
+          "ru": "z-нормализация.",
+          "kk": "z-нормалау.",
+          "en": "z-normalisation."
+        }
+      ],
+      "reference": {
+        "config": {
+          "normTrain": "z"
+        },
+        "answers": {},
+        "history": [
+          {
+            "normTrain": "z"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "normTrain": "none"
+        },
+        "answers": {},
+        "history": [
+          {
+            "normTrain": "none"
+          }
+        ],
+        "why": {
+          "ru": "Масштабы разные.",
+          "kk": "Масштабтар әртүрлі.",
+          "en": "The scales differ."
+        }
+      },
+      "skill": "machine-learning"
+    },
+    {
+      "id": "z",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Признак 5, среднее по обучению 3, σ = 0,5. Каким он станет после z-нормализации?",
+        "kk": "Белгі 5, оқыту бойынша орташа 3, σ = 0,5. z-нормалаудан кейін ол қандай болады?",
+        "en": "A feature of 5, a training mean of 3, σ = 0.5. What is it after z-normalisation?"
+      },
+      "answer": 4,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "(5 − 3) / 0,5 = 4.",
+        "kk": "(5 − 3) / 0,5 = 4.",
+        "en": "(5 − 3) / 0.5 = 4."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "bytes",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "32 средних и 32 σ во float32. Сколько байтов?",
+        "kk": "float32-дегі 32 орташа және 32 σ. Неше байт?",
+        "en": "32 means and 32 σ in float32. How many bytes?"
+      },
+      "answer": 256,
+      "tolerance": 0,
+      "unit": {
+        "ru": "Б",
+        "kk": "Б",
+        "en": "B"
+      },
+      "explanation": {
+        "ru": "64 · 4 = 256 байтов — их тоже считают в памяти.",
+        "kk": "64 · 4 = 256 байт — олар да жадта есептеледі.",
+        "en": "64 · 4 = 256 bytes — they count in memory too."
+      },
+      "skill": "data"
+    }
+  ]
+}

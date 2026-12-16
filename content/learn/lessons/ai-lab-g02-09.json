@@ -1,0 +1,225 @@
+{
+  "id": "ai-lab-g02-09",
+  "track": "ai-lab-g02",
+  "unit": "ai-lab-g02-apply",
+  "minutes": 12,
+  "practiceMinutes": 16,
+  "skills": [
+    "machine-learning",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Кривая по порогам",
+    "kk": "Шектер бойынша қисық",
+    "en": "The curve over thresholds"
+  },
+  "goal": {
+    "ru": "По кривой на новой записи выбрать точку с не более чем одним пропуском и наименьшим числом ложных остановок.",
+    "kk": "Жаңа жазбадағы қисық бойынша бір өткізіп алудан аспайтын және жалған тоқтаулары ең аз нүктені таңдау.",
+    "en": "On a new recording, use the curve to pick the point with at most one miss and the fewest false stops."
+  },
+  "summary": {
+    "ru": "Кривая показывает все пороги сразу. Требование задаёт допустимую область (не выше одного пропуска), а в ней ищут самую левую точку — минимум ложных остановок.",
+    "kk": "Қисық барлық шекті бірден көрсетеді. Талап рұқсат етілген аймақты береді (бір өткізіп алудан жоғары емес), ал онда ең сол жақтағы нүктені — жалған тоқтаулардың минимумын іздейді.",
+    "en": "The curve shows every threshold at once. The requirement sets the allowed region (at most one miss), and in it you look for the leftmost point — the fewest false stops."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "curve",
+      "mode": "transfer",
+      "title": {
+        "ru": "Точка на кривой",
+        "kk": "Қисықтағы нүкте",
+        "en": "A point on the curve"
+      },
+      "task": {
+        "ru": "Новая запись (день и ночь вперемешку). Выбери порог: не больше одного пропуска и наименьшее число ложных остановок.",
+        "kk": "Жаңа жазба (күн мен түн аралас). Шекті таңда: бір өткізіп алудан аспасын және жалған тоқтаулар саны ең аз болсын.",
+        "en": "A new recording (day and night mixed). Pick a threshold: at most one miss and the fewest false stops."
+      },
+      "scene": {
+        "kind": "detect",
+        "set": "tune",
+        "view": "curve"
+      },
+      "controls": [
+        {
+          "key": "thr",
+          "kind": "range",
+          "label": {
+            "ru": "Порог тревоги",
+            "kk": "Дабыл шегі",
+            "en": "Alarm threshold"
+          },
+          "min": 0,
+          "max": 1,
+          "step": 0.05,
+          "unit": ""
+        }
+      ],
+      "start": {
+        "thr": 0.6
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько пропусков при стартовом пороге 0,60?",
+          "kk": "0,60 бастапқы шегінде неше өткізіп алу?",
+          "en": "How many misses at the starting threshold 0.60?"
+        },
+        "compare": "crashes"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "crashes",
+          "max": 1
+        },
+        {
+          "type": "match",
+          "metric": "falseStops",
+          "truth": "bestFp",
+          "fail": {
+            "ru": "Есть порог с меньшим числом ложных остановок при том же ограничении.",
+            "kk": "Сол шектеумен жалған тоқтаулары азырақ шек бар.",
+            "en": "There is a threshold with fewer false stops under the same limit."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Начни с прогона: сколько пропусков при 0,60?",
+          "kk": "Прогоннан баста: 0,60-та неше өткізіп алу?",
+          "en": "Start with a run: how many misses at 0.60?"
+        },
+        {
+          "ru": "Опускай порог, пока пропусков не станет не больше одного, — дальше вниз идти незачем.",
+          "kk": "Өткізіп алу біреуден аспағанша шекті түсір — одан әрі төмен жүрудің қажеті жоқ.",
+          "en": "Lower the threshold until misses are at most one — there is no point going further down."
+        },
+        {
+          "ru": "Здесь это 0,45: при 0,40 пропусков 0, но ложных остановок на одну больше.",
+          "kk": "Мұнда бұл 0,45: 0,40-та өткізіп алу 0, бірақ жалған тоқтаулар біреуге көп.",
+          "en": "Here that is 0.45: at 0.40 there are 0 misses but one more false stop."
+        }
+      ],
+      "reference": {
+        "config": {
+          "thr": 0.45
+        },
+        "answers": {},
+        "history": [
+          {
+            "thr": 0.45
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "thr": 0.3
+        },
+        "answers": {},
+        "history": [
+          {
+            "thr": 0.3
+          }
+        ],
+        "why": {
+          "ru": "Пропусков нет, но ложных остановок почти вдвое больше, чем нужно.",
+          "kk": "Өткізіп алу жоқ, бірақ жалған тоқтаулар қажеттіден екі есеге жуық көп.",
+          "en": "No misses, but almost twice as many false stops as needed."
+        }
+      },
+      "skill": "data",
+      "wrongs": [
+        {
+          "config": {
+            "thr": 0.5
+          },
+          "answers": {},
+          "history": [
+            {
+              "thr": 0.5
+            }
+          ],
+          "why": {
+            "ru": "При 0,50 пропусков уже два.",
+            "kk": "0,50-та өткізіп алу екеу.",
+            "en": "At 0.50 there are already two misses."
+          }
+        },
+        {
+          "config": {
+            "thr": 0.4
+          },
+          "answers": {},
+          "history": [
+            {
+              "thr": 0.4
+            }
+          ],
+          "why": {
+            "ru": "Запаса «на всякий случай» требование не просило: 0,40 даёт на одну ложную остановку больше, чем 0,45.",
+            "kk": "Талап «қалай болғанда да» қорды сұраған жоқ: 0,40 0,45-тен бір жалған тоқтауға көп береді.",
+            "en": "The requirement did not ask for a “just in case” margin: 0.40 gives one more false stop than 0.45."
+          }
+        }
+      ]
+    },
+    {
+      "id": "curve-where",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Где на кривой «пропуски по вертикали, ложные остановки по горизонтали» идеальный детектор?",
+        "kk": "«Тігінен өткізіп алулар, көлденеңінен жалған тоқтаулар» қисығында мінсіз детектор қай жерде?",
+        "en": "Where on the “misses up, false stops across” curve is a perfect detector?"
+      },
+      "options": [
+        {
+          "ru": "В левом нижнем углу: 0 и 0",
+          "kk": "Сол жақ төменгі бұрышта: 0 және 0",
+          "en": "In the bottom-left corner: 0 and 0"
+        },
+        {
+          "ru": "В правом верхнем углу",
+          "kk": "Оң жақ жоғарғы бұрышта",
+          "en": "In the top-right corner"
+        },
+        {
+          "ru": "Посередине",
+          "kk": "Ортасында",
+          "en": "In the middle"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Чем ближе кривая к углу (0, 0), тем лучше модель; порог только выбирает точку на ней.",
+        "kk": "Қисық (0, 0) бұрышына неғұрлым жақын болса, модель соғұрлым жақсы; шек тек ондағы нүктені таңдайды.",
+        "en": "The closer the curve is to the corner (0, 0), the better the model; the threshold only picks a point on it."
+      },
+      "skill": "machine-learning"
+    },
+    {
+      "id": "curve-count",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Порог меняют от 0 до 1 шагом 0,05. Сколько точек на кривой?",
+        "kk": "Шекті 0-ден 1-ге дейін 0,05 қадаммен өзгертеді. Қисықта неше нүкте?",
+        "en": "The threshold goes from 0 to 1 in steps of 0.05. How many dots are on the curve?"
+      },
+      "answer": 21,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "0; 0,05; … 1 — это 1 / 0,05 + 1 = 21 точка: оба конца входят.",
+        "kk": "0; 0,05; … 1 — бұл 1 / 0,05 + 1 = 21 нүкте: екі шеті де кіреді.",
+        "en": "0; 0.05; … 1 is 1 / 0.05 + 1 = 21 dots: both ends count."
+      },
+      "skill": "data"
+    }
+  ]
+}

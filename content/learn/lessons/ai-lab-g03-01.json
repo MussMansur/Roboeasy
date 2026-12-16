@@ -1,0 +1,225 @@
+{
+  "id": "ai-lab-g03-01",
+  "track": "ai-lab-g03",
+  "unit": "ai-lab-g03-explore",
+  "minutes": 12,
+  "practiceMinutes": 14,
+  "skills": [
+    "data",
+    "machine-learning"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Путь до остановки",
+    "kk": "Тоқтағанға дейінгі жол",
+    "en": "The distance to a stop"
+  },
+  "goal": {
+    "ru": "Измерить тормозной путь тележки при 2 и 4 м/с и увидеть, что при вдвое большей скорости путь больше чем вдвое.",
+    "kk": "Арбаның 2 және 4 м/с кезіндегі тежелу жолын өлшеу және жылдамдық екі есе артқанда жол екі еседен көп артатынын көру.",
+    "en": "Measure the cart’s stopping distance at 2 and 4 m/s and see that at twice the speed the distance is more than twice as long."
+  },
+  "summary": {
+    "ru": "Путь = путь реакции (0,2 с × v) + путь торможения (v² / 2a). При 2 м/с — 1,4 м, при 4 м/с — 4,8 м: в 3,4 раза больше, потому что торможение растёт как квадрат скорости.",
+    "kk": "Жол = реакция жолы (0,2 с × v) + тежелу жолы (v² / 2a). 2 м/с кезінде — 1,4 м, 4 м/с кезінде — 4,8 м: 3,4 есе көп, өйткені тежелу жылдамдық квадраты сияқты өседі.",
+    "en": "Distance = reaction distance (0.2 s × v) + braking distance (v² / 2a). At 2 m/s — 1.4 m, at 4 m/s — 4.8 m: 3.4 times as much, because braking grows as the square of speed."
+  },
+  "steps": [
+    {
+      "id": "bench",
+      "type": "theory",
+      "title": {
+        "ru": "Стенд торможения",
+        "kk": "Тежелу стенді",
+        "en": "The braking bench"
+      },
+      "body": {
+        "ru": "Тележка едет со скоростью v и получает команду «стоп». На схеме: жёлтая полоса — **путь реакции**, пока тележка ещё едет с прежней скоростью (0,2 с); красная — **путь торможения**. Вертикальная черта — точка остановки, деления — метры.\n\n_Стенд — учебная модель: тележка реагирует через 0,2 с, затем тормозит с постоянным замедлением 2 м/с² (масса 1 кг, сухой пол). Обучающие замеры содержат погрешность в несколько сантиметров, заданную заранее._",
+        "kk": "Арба v жылдамдықпен жүріп, «тоқта» командасын алады. Сызбада: сары жолақ — **реакция жолы**, арба әлі бұрынғы жылдамдықпен жүріп келеді (0,2 с); қызыл — **тежелу жолы**. Тік сызық — тоқтау нүктесі, бөліктер — метрлер.\n\n_Стенд — оқу моделі: арба 0,2 с кейін әрекет етеді, сосын тұрақты 2 м/с² баяулаумен тежеледі (масса 1 кг, құрғақ еден). Оқыту өлшемдерінде алдын ала берілген бірнеше сантиметр қателік бар._",
+        "en": "The cart moves at speed v and gets a “stop” command. In the picture: the yellow bar is the **reaction distance**, while the cart still moves at its speed (0.2 s); the red one is the **braking distance**. The vertical mark is the stopping point, the ticks are metres.\n\n_The bench is a teaching model: the cart reacts after 0.2 s, then brakes with a constant deceleration of 2 m/s² (mass 1 kg, dry floor). Training measurements carry a preset error of a few centimetres._"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "brake-run",
+      "title": {
+        "ru": "Два торможения",
+        "kk": "Екі тежелу",
+        "en": "Two brakings"
+      },
+      "task": {
+        "ru": "Запусти торможение при 2 м/с и при 4 м/с и запиши оба пути.",
+        "kk": "Тежелуді 2 м/с және 4 м/с кезінде іске қос және екі жолды да жаз.",
+        "en": "Run a braking at 2 m/s and at 4 m/s and write down both distances."
+      },
+      "scene": {
+        "kind": "brake",
+        "mode": "run"
+      },
+      "controls": [
+        {
+          "key": "v",
+          "kind": "range",
+          "label": {
+            "ru": "Скорость перед торможением",
+            "kk": "Тежеу алдындағы жылдамдық",
+            "en": "Speed before braking"
+          },
+          "min": 0.5,
+          "max": 4,
+          "step": 0.25,
+          "unit": "m/s"
+        }
+      ],
+      "start": {
+        "v": 2
+      },
+      "answers": [
+        {
+          "key": "d2",
+          "kind": "number",
+          "label": {
+            "ru": "Путь при 2 м/с",
+            "kk": "2 м/с кезіндегі жол",
+            "en": "Distance at 2 m/s"
+          },
+          "unit": "m"
+        },
+        {
+          "key": "d4",
+          "kind": "number",
+          "label": {
+            "ru": "Путь при 4 м/с",
+            "kk": "4 м/с кезіндегі жол",
+            "en": "Distance at 4 m/s"
+          },
+          "unit": "m"
+        }
+      ],
+      "predict": {
+        "label": {
+          "ru": "Какой путь будет при 2 м/с, м?",
+          "kk": "2 м/с кезінде жол қандай болады, м?",
+          "en": "What distance will there be at 2 m/s, m?"
+        },
+        "unit": "m",
+        "compare": "dist"
+      },
+      "checks": [
+        {
+          "type": "runs",
+          "key": "v",
+          "min": 2
+        },
+        {
+          "type": "answer",
+          "key": "d2",
+          "truth": "d2",
+          "tol": 0.05
+        },
+        {
+          "type": "answer",
+          "key": "d4",
+          "truth": "d4",
+          "tol": 0.05
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Путь виден у красной черты в конце торможения.",
+          "kk": "Жол тежелу соңындағы қызыл сызықтың жанында көрінеді.",
+          "en": "The distance shows at the red mark at the end of braking."
+        },
+        {
+          "ru": "Нужны два прогона: поменяй скорость на 4 м/с и запусти снова.",
+          "kk": "Екі прогон керек: жылдамдықты 4 м/с-қа өзгертіп, қайта іске қос.",
+          "en": "Two runs are needed: set the speed to 4 m/s and run again."
+        },
+        {
+          "ru": "Проверь расчётом: 0,2 × 4 + 4² / 4 = 0,8 + 4 = 4,8 м.",
+          "kk": "Есеппен тексер: 0,2 × 4 + 4² / 4 = 0,8 + 4 = 4,8 м.",
+          "en": "Check by calculation: 0.2 × 4 + 4² / 4 = 0.8 + 4 = 4.8 m."
+        }
+      ],
+      "reference": {
+        "config": {
+          "v": 4
+        },
+        "answers": {
+          "0:d2": 1.4,
+          "0:d4": 4.8
+        },
+        "history": [
+          {
+            "v": 2
+          },
+          {
+            "v": 4
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "v": 4
+        },
+        "answers": {
+          "0:d2": 1.4,
+          "0:d4": 2.8
+        },
+        "history": [
+          {
+            "v": 2
+          },
+          {
+            "v": 4
+          }
+        ],
+        "why": {
+          "ru": "Путь не растёт пропорционально скорости: при 4 м/с он 4,8 м, а не 2 × 1,4.",
+          "kk": "Жол жылдамдыққа пропорционал өспейді: 4 м/с кезінде ол 2 × 1,4 емес, 4,8 м.",
+          "en": "The distance does not grow in proportion to speed: at 4 m/s it is 4.8 m, not 2 × 1.4."
+        }
+      },
+      "skill": "data",
+      "wrongs": [
+        {
+          "config": {
+            "v": 2
+          },
+          "answers": {
+            "0:d2": 1.4,
+            "0:d4": 4.8
+          },
+          "history": [
+            {
+              "v": 2
+            }
+          ],
+          "why": {
+            "ru": "Второе торможение не запускали: число 4,8 не измерено.",
+            "kk": "Екінші тежелу іске қосылмаған: 4,8 саны өлшенбеген.",
+            "en": "The second braking was never run: 4.8 was not measured."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ratio",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Во сколько раз путь торможения (без реакции) при 4 м/с больше, чем при 2 м/с?",
+        "kk": "4 м/с кезіндегі тежелу жолы (реакциясыз) 2 м/с кезіндегіден неше есе көп?",
+        "en": "How many times longer is the braking distance (without reaction) at 4 m/s than at 2 m/s?"
+      },
+      "answer": 4,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "v² / 4: 4² / 4 = 4 м против 2² / 4 = 1 м — в 4 раза. Вдвое больше скорость — вчетверо больше торможение.",
+        "kk": "v² / 4: 4² / 4 = 4 м, ал 2² / 4 = 1 м — 4 есе. Жылдамдық екі есе — тежелу төрт есе.",
+        "en": "v² / 4: 4² / 4 = 4 m versus 2² / 4 = 1 m — 4 times. Twice the speed — four times the braking."
+      },
+      "skill": "data"
+    }
+  ]
+}

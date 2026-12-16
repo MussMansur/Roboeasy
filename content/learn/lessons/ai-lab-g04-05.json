@@ -1,0 +1,238 @@
+{
+  "id": "ai-lab-g04-05",
+  "track": "ai-lab-g04",
+  "unit": "ai-lab-g04-experiment",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "data",
+    "machine-learning"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Компоненты связности",
+    "kk": "Байланыс компоненттері",
+    "en": "Connected components"
+  },
+  "goal": {
+    "ru": "Разбить маску на отдельные пятна и убрать шумовые точки по площади.",
+    "kk": "Масканы жеке дақтарға бөлу және шу нүктелерін аудан бойынша алып тастау.",
+    "en": "Split the mask into separate blobs and remove noise dots by area."
+  },
+  "summary": {
+    "ru": "Компонента связности — группа единиц маски, соединённых соседством (4 соседа по сторонам или 8 с диагоналями). Каждая компонента — кандидат в деталь. Шум даёт крошечные компоненты из пары пикселей; их отбрасывают по минимальной площади.",
+    "kk": "Байланыс компоненті — көршілестікпен (жақтары бойынша 4 көрші немесе диагональдармен 8) жалғанған маска бірліктерінің тобы. Әр компонент — бөлшекке үміткер. Шу бірнеше пиксельден тұратын кішкентай компоненттер береді; оларды ең аз аудан бойынша тастайды.",
+    "en": "A connected component is a group of mask ones joined by adjacency (4 neighbours by sides or 8 with diagonals). Each component is a part candidate. Noise gives tiny components of a couple of pixels; they are dropped by a minimum area."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "blobs",
+      "title": {
+        "ru": "Три детали и шум",
+        "kk": "Үш бөлшек және шу",
+        "en": "Three parts and noise"
+      },
+      "task": {
+        "ru": "На ленте три детали, но при ярком свете и шуме находятся десятки пятен. Настрой выделение так, чтобы пятен было ровно три.",
+        "kk": "Таспада үш бөлшек бар, бірақ жарық пен шу кезінде ондаған дақ табылады. Дақтар дәл үшеу болатындай бөлуді бапта.",
+        "en": "There are three parts on the belt, but bright light and noise give dozens of blobs. Tune the selection so there are exactly three blobs."
+      },
+      "scene": {
+        "kind": "vision",
+        "light": 1.3,
+        "noise": 0.15,
+        "frames": [
+          [
+            [
+              "A",
+              30,
+              40
+            ],
+            [
+              "B",
+              80,
+              80
+            ],
+            [
+              "C",
+              130,
+              50
+            ]
+          ]
+        ]
+      },
+      "controls": [
+        {
+          "key": "minArea",
+          "kind": "range",
+          "label": {
+            "ru": "Наименьшая площадь пятна",
+            "kk": "Дақтың ең аз ауданы",
+            "en": "Smallest blob area"
+          },
+          "min": 1,
+          "max": 60,
+          "step": 1,
+          "unit": "px"
+        },
+        {
+          "key": "conn",
+          "kind": "select",
+          "label": {
+            "ru": "Соседи пикселя",
+            "kk": "Пиксель көршілері",
+            "en": "Pixel neighbours"
+          },
+          "options": [
+            {
+              "value": "4",
+              "label": {
+                "ru": "4 — по сторонам",
+                "kk": "4 — жақтары бойынша",
+                "en": "4 — by sides"
+              }
+            },
+            {
+              "value": "8",
+              "label": {
+                "ru": "8 — и по диагонали",
+                "kk": "8 — диагональ бойынша да",
+                "en": "8 — and diagonals"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "minArea": 1,
+        "conn": "8"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько пятен найдётся без фильтра площади?",
+          "kk": "Аудан сүзгісіз неше дақ табылады?",
+          "en": "How many blobs without an area filter?"
+        },
+        "unit": "",
+        "compare": "blobs"
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "blobs",
+          "truth": "objects",
+          "fail": {
+            "ru": "Пятен не столько, сколько деталей.",
+            "kk": "Дақтар бөлшектер санындай емес.",
+            "en": "The number of blobs differs from the number of parts."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Деталь 11 × 11 = 121 пиксель, шумовые пятна — 1–3 пикселя.",
+          "kk": "Бөлшек 11 × 11 = 121 пиксель, шу дақтары — 1–3 пиксель.",
+          "en": "A part is 11 × 11 = 121 pixels, noise blobs are 1–3 pixels."
+        },
+        {
+          "ru": "Подними наименьшую площадь.",
+          "kk": "Ең аз ауданды көтер.",
+          "en": "Raise the smallest area."
+        },
+        {
+          "ru": "Наименьшая площадь 20 убирает шум и оставляет детали.",
+          "kk": "Ең аз аудан 20 шуды алып, бөлшектерді қалдырады.",
+          "en": "A smallest area of 20 removes noise and keeps the parts."
+        }
+      ],
+      "reference": {
+        "config": {
+          "minArea": 20,
+          "conn": "8"
+        },
+        "answers": {},
+        "history": [
+          {
+            "minArea": 20,
+            "conn": "8"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "minArea": 1,
+          "conn": "8"
+        },
+        "answers": {},
+        "history": [
+          {
+            "minArea": 1,
+            "conn": "8"
+          }
+        ],
+        "why": {
+          "ru": "Шумовые пятна посчитаны деталями.",
+          "kk": "Шу дақтары бөлшек ретінде саналды.",
+          "en": "Noise blobs are counted as parts."
+        }
+      },
+      "skill": "machine-learning"
+    },
+    {
+      "id": "nbr",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Сколько соседей у пикселя в середине кадра при 8-связности?",
+        "kk": "8-байланыста кадр ортасындағы пиксельдің неше көршісі бар?",
+        "en": "How many neighbours does a pixel in the middle of the frame have with 8-connectivity?"
+      },
+      "answer": 8,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "4 по сторонам и 4 по диагонали.",
+        "kk": "Жақтары бойынша 4 және диагональ бойынша 4.",
+        "en": "4 by sides and 4 by diagonals."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "area",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему фильтр площади нельзя ставить больше площади детали?",
+        "kk": "Неге аудан сүзгісін бөлшек ауданынан үлкен қоюға болмайды?",
+        "en": "Why must the area filter not exceed the part area?"
+      },
+      "options": [
+        {
+          "ru": "Тогда пропадут и сами детали",
+          "kk": "Сонда бөлшектердің өзі де жоғалады",
+          "en": "Then the parts themselves vanish"
+        },
+        {
+          "ru": "Ничего не изменится",
+          "kk": "Ештеңе өзгермейді",
+          "en": "Nothing changes"
+        },
+        {
+          "ru": "Кадр станет ярче",
+          "kk": "Кадр жарығырақ болады",
+          "en": "The frame gets brighter"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Порог площади ставят между шумом и самой маленькой деталью.",
+        "kk": "Аудан шегін шу мен ең кішкентай бөлшектің арасына қояды.",
+        "en": "The area threshold goes between noise and the smallest part."
+      },
+      "skill": "data"
+    }
+  ]
+}

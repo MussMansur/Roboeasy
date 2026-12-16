@@ -1,0 +1,233 @@
+{
+  "id": "esp-lab-e08-03",
+  "track": "esp-lab-e08",
+  "unit": "esp-lab-e08-explore",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "electricity",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Заряд за цикл",
+    "kk": "Циклдегі заряд",
+    "en": "Charge per cycle"
+  },
+  "goal": {
+    "ru": "Посчитать заряд одного цикла как сумму I·Δt по режимам.",
+    "kk": "Бір циклдің зарядын режимдер бойынша I·Δt қосындысы ретінде есептеу.",
+    "en": "Compute one cycle’s charge as the sum of I·Δt over the modes."
+  },
+  "summary": {
+    "ru": "Заряд — это ток, умноженный на время, по каждому режиму, и всё сложить. Единицы должны совпадать: мА · с даёт мА·с, делим на 3600 — мА·ч. Учебный цикл: 100 мА · 2 с + 1 мА · 58 с = 258 мА·с. Средний ток = 258 / 60 = 4,3 мА.",
+    "kk": "Заряд — бұл әр режим бойынша уақытқа көбейтілген ток, және бәрін қосу. Бірліктер сәйкес болуы керек: мА · с мА·с береді, 3600-ге бөлеміз — мА·сағ. Оқу циклі: 100 мА · 2 с + 1 мА · 58 с = 258 мА·с. Орташа ток = 258 / 60 = 4,3 мА.",
+    "en": "Charge is current times time for each mode, all added up. Units must match: mA · s gives mA·s; divide by 3600 for mAh. The teaching cycle: 100 mA · 2 s + 1 mA · 58 s = 258 mA·s. The mean current = 258 / 60 = 4.3 mA."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "cycle",
+      "title": {
+        "ru": "Сумма I·Δt",
+        "kk": "I·Δt қосындысы",
+        "en": "The sum of I·Δt"
+      },
+      "task": {
+        "ru": "Посмотри на график тока и столбики по режимам. Запиши заряд одного цикла в мА·с и выбери, какой режим даёт больше всего заряда.",
+        "kk": "Ток графигі мен режимдер бойынша бағандарға қара. Бір циклдің зарядын мА·с-та жаз және қай режим ең көп заряд беретінін таңда.",
+        "en": "Look at the current chart and the bars by mode. Write one cycle’s charge in mA·s and choose which mode gives the most charge."
+      },
+      "scene": {
+        "kind": "power"
+      },
+      "controls": [
+        {
+          "key": "view",
+          "kind": "select",
+          "label": {
+            "ru": "Что больше всего тратит",
+            "kk": "Ең көп не жұмсайды",
+            "en": "What uses the most"
+          },
+          "options": [
+            {
+              "value": "sleep",
+              "label": {
+                "ru": "сон — он дольше всех",
+                "kk": "ұйқы — ол бәрінен ұзақ",
+                "en": "sleep — it lasts longest"
+              }
+            },
+            {
+              "value": "connect",
+              "label": {
+                "ru": "подключение к Wi-Fi",
+                "kk": "Wi-Fi-ға қосылу",
+                "en": "connecting to Wi-Fi"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "view": "sleep"
+      },
+      "answers": [
+        {
+          "key": "q",
+          "kind": "number",
+          "label": {
+            "ru": "Заряд цикла, мА·с",
+            "kk": "Цикл заряды, мА·с",
+            "en": "Cycle charge, mA·s"
+          },
+          "unit": "mA·s"
+        }
+      ],
+      "predict": {
+        "label": {
+          "ru": "Заряд цикла, мА·с",
+          "kk": "Цикл заряды, мА·с",
+          "en": "Cycle charge, mA·s"
+        },
+        "unit": "mA·s",
+        "compare": "cycleMAs"
+      },
+      "checks": [
+        {
+          "type": "answer",
+          "key": "q",
+          "truth": "cycleMAs",
+          "tol": 2
+        },
+        {
+          "type": "metric",
+          "metric": "viewOk",
+          "eq": true,
+          "fail": {
+            "ru": "Сравни столбики: сон долгий, но слабый.",
+            "kk": "Бағандарды салыстыр: ұйқы ұзақ, бірақ әлсіз.",
+            "en": "Compare the bars: sleep is long but weak."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "100 · 2 + 1 · 58.",
+          "kk": "100 · 2 + 1 · 58.",
+          "en": "100 · 2 + 1 · 58."
+        },
+        {
+          "ru": "Подключение: 120 мА · 1,5 с = 180 мА·с, сон: 58 мА·с.",
+          "kk": "Қосылу: 120 мА · 1,5 с = 180 мА·с, ұйқы: 58 мА·с.",
+          "en": "Connecting: 120 mA · 1.5 s = 180 mA·s, sleep: 58 mA·s."
+        },
+        {
+          "ru": "258 мА·с, подключение.",
+          "kk": "258 мА·с, қосылу.",
+          "en": "258 mA·s, connecting."
+        }
+      ],
+      "reference": {
+        "config": {
+          "view": "connect"
+        },
+        "answers": {
+          "0:q": 258
+        },
+        "history": [
+          {
+            "view": "connect"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "view": "connect"
+        },
+        "answers": {
+          "0:q": 200
+        },
+        "history": [
+          {
+            "view": "connect"
+          }
+        ],
+        "why": {
+          "ru": "Забыт сон.",
+          "kk": "Ұйқы ұмытылды.",
+          "en": "Sleep is forgotten."
+        }
+      },
+      "skill": "electricity",
+      "wrongs": [
+        {
+          "config": {
+            "view": "sleep"
+          },
+          "answers": {
+            "0:q": 258
+          },
+          "history": [
+            {
+              "view": "sleep"
+            }
+          ],
+          "why": {
+            "ru": "Долго — не значит много.",
+            "kk": "Ұзақ — көп дегенді білдірмейді.",
+            "en": "Long does not mean much."
+          }
+        }
+      ]
+    },
+    {
+      "id": "mah",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "258 мА·с — это сколько мкА·ч?",
+        "kk": "258 мА·с — бұл неше мкА·сағ?",
+        "en": "258 mA·s is how many µAh?"
+      },
+      "answer": 71.7,
+      "tolerance": 0.2,
+      "unit": {
+        "ru": "мкА·ч",
+        "kk": "мкА·сағ",
+        "en": "µAh"
+      },
+      "explanation": {
+        "ru": "258 / 3600 = 0,0717 мА·ч = 71,7 мкА·ч.",
+        "kk": "258 / 3600 = 0,0717 мА·сағ = 71,7 мкА·сағ.",
+        "en": "258 / 3600 = 0.0717 mAh = 71.7 µAh."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "avg",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Заряд цикла 258 мА·с, цикл 60 с. Средний ток, мА?",
+        "kk": "Цикл заряды 258 мА·с, цикл 60 с. Орташа ток, мА?",
+        "en": "A cycle charge of 258 mA·s, a 60 s cycle. Mean current, mA?"
+      },
+      "answer": 4.3,
+      "tolerance": 0.01,
+      "unit": {
+        "ru": "мА",
+        "kk": "мА",
+        "en": "mA"
+      },
+      "explanation": {
+        "ru": "258 / 60 = 4,3 мА.",
+        "kk": "258 / 60 = 4,3 мА.",
+        "en": "258 / 60 = 4.3 mA."
+      },
+      "skill": "data"
+    }
+  ]
+}

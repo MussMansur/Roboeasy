@@ -1,0 +1,222 @@
+{
+  "id": "ai-lab-g05-08",
+  "track": "ai-lab-g05",
+  "unit": "ai-lab-g05-experiment",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "data",
+    "machine-learning"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Разметка режимов",
+    "kk": "Режимдерді белгілеу",
+    "en": "Labelling modes"
+  },
+  "goal": {
+    "ru": "Найти сдвиг журнала оператора относительно часов датчика и исправить разметку окон.",
+    "kk": "Оператор журналының датчик сағатына қатысты ығысуын тауып, терезелер белгілеуін түзету.",
+    "en": "Find the shift of the operator log against the sensor clock and fix the window labels."
+  },
+  "summary": {
+    "ru": "Метки для обучения берут из журнала оператора: «нагрузка с 3 по 7 с». Если оператор нажимал кнопку с опозданием, метки сдвинуты, и окна на границах размечены неверно. Сдвиг находят по спектру: где пик 60 Гц появился на самом деле.",
+    "kk": "Оқытуға арналған белгілерді оператор журналынан алады: «жүктеме 3-тен 7 с-қа дейін». Оператор батырманы кешігіп басса, белгілер ығысады және шекарадағы терезелер қате белгіленеді. Ығысуды спектр бойынша табады: 60 Гц шыңы шын мәнінде қай жерде пайда болды.",
+    "en": "Training labels come from the operator log: “load from 3 to 7 s”. If the operator pressed the button late, the labels are shifted, and windows at the boundaries are mislabelled. The shift is found from the spectrum: where the 60 Hz peak really appeared."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "labels",
+      "title": {
+        "ru": "Журнал оператора",
+        "kk": "Оператор журналы",
+        "en": "The operator log"
+      },
+      "task": {
+        "ru": "Сравни строку журнала со строкой правды по спектру. Подбери поправку времени, при которой нет неверно размеченных окон.",
+        "kk": "Журнал жолын спектр бойынша шындық жолымен салыстыр. Қате белгіленген терезелер болмайтын уақыт түзетуін таңда.",
+        "en": "Compare the log row with the spectrum truth row. Choose a time correction with no mislabelled windows."
+      },
+      "scene": {
+        "kind": "vibro",
+        "mode": "label",
+        "noise": 0.1,
+        "logShift": 1,
+        "session": [
+          [
+            "idle",
+            3
+          ],
+          [
+            "load",
+            4
+          ],
+          [
+            "idle",
+            3
+          ]
+        ],
+        "defaults": {
+          "feature": "peak"
+        }
+      },
+      "controls": [
+        {
+          "key": "offset",
+          "kind": "range",
+          "label": {
+            "ru": "Поправка журнала",
+            "kk": "Журнал түзетуі",
+            "en": "Log correction"
+          },
+          "min": -2,
+          "max": 2,
+          "step": 0.5,
+          "unit": "s"
+        }
+      ],
+      "start": {
+        "offset": 0
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько окон размечено неверно без поправки?",
+          "kk": "Түзетусіз неше терезе қате белгіленген?",
+          "en": "How many windows are mislabelled without a correction?"
+        },
+        "unit": "",
+        "compare": "mislabeled"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "mislabeled",
+          "eq": 0,
+          "fail": {
+            "ru": "Есть окна с неверной меткой.",
+            "kk": "Қате белгісі бар терезелер бар.",
+            "en": "Some windows have a wrong label."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Метка «нагрузка» начинается позже, чем пик 60 Гц.",
+          "kk": "«Жүктеме» белгісі 60 Гц шыңынан кешірек басталады.",
+          "en": "The “load” label starts later than the 60 Hz peak."
+        },
+        {
+          "ru": "Оператор опаздывал на целое число секунд.",
+          "kk": "Оператор бүтін секундқа кешіккен.",
+          "en": "The operator was late by a whole number of seconds."
+        },
+        {
+          "ru": "Поправка 1 с.",
+          "kk": "Түзету 1 с.",
+          "en": "A correction of 1 s."
+        }
+      ],
+      "reference": {
+        "config": {
+          "offset": 1
+        },
+        "answers": {},
+        "history": [
+          {
+            "offset": 1
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "offset": 0
+        },
+        "answers": {},
+        "history": [
+          {
+            "offset": 0
+          }
+        ],
+        "why": {
+          "ru": "Метки сдвинуты на 1 с.",
+          "kk": "Белгілер 1 с-қа ығысқан.",
+          "en": "The labels are shifted by 1 s."
+        }
+      },
+      "skill": "data",
+      "wrongs": [
+        {
+          "config": {
+            "offset": -1
+          },
+          "answers": {},
+          "history": [
+            {
+              "offset": -1
+            }
+          ],
+          "why": {
+            "ru": "Сдвиг в другую сторону.",
+            "kk": "Басқа жаққа ығысу.",
+            "en": "A shift the other way."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bad",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Сеанс 60 окон по 1 с, 6 смен режима, оператор опаздывает на 1 с. Сколько окон получат неверную метку?",
+        "kk": "Сеанс 1 с-тық 60 терезе, 6 режим ауысымы, оператор 1 с кешігеді. Неше терезе қате белгі алады?",
+        "en": "A session of 60 one-second windows, 6 mode changes, the operator is 1 s late. How many windows get a wrong label?"
+      },
+      "answer": 6,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "На каждой смене одно окно: 6.",
+        "kk": "Әр ауысымда бір терезе: 6.",
+        "en": "One window at each change: 6."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "garbage",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Что будет, если обучить классификатор на сдвинутых метках?",
+        "kk": "Классификаторды ығысқан белгілерде оқытса не болады?",
+        "en": "What happens if a classifier is trained on shifted labels?"
+      },
+      "options": [
+        {
+          "ru": "Он выучит ошибки разметки и будет ошибаться на границах режимов",
+          "kk": "Ол белгілеу қателерін үйреніп, режим шекараларында қателеседі",
+          "en": "It learns the labelling mistakes and errs at mode boundaries"
+        },
+        {
+          "ru": "Ничего, данных много",
+          "kk": "Ештеңе, деректер көп",
+          "en": "Nothing, there is lots of data"
+        },
+        {
+          "ru": "Он станет точнее",
+          "kk": "Ол дәлірек болады",
+          "en": "It gets more accurate"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Модель не лучше своих меток.",
+        "kk": "Модель өз белгілерінен жақсы емес.",
+        "en": "A model is no better than its labels."
+      },
+      "skill": "machine-learning"
+    }
+  ]
+}

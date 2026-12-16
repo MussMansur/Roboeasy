@@ -31,5 +31,11 @@ export const SKILLS = [
   'sensor-motion',
   'sensor-tilt',
   'wedo-mechanics',
+  // AI, Arduino and ESP32 lab modules
+  'data',
+  'machine-learning',
+  'vibe-coding',
+  'signals',
+  'networks',
 ] as const
 export type Skill = (typeof SKILLS)[number]

@@ -1,0 +1,224 @@
+{
+  "id": "esp-lab-e08-04",
+  "track": "esp-lab-e08",
+  "unit": "esp-lab-e08-explore",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "electricity"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Пиковая нагрузка",
+    "kk": "Шың жүктемесі",
+    "en": "Peak load"
+  },
+  "goal": {
+    "ru": "Сгладить пик тока передачи, чтобы питание не проседало.",
+    "kk": "Қорек төмендемейтіндей жіберу тогының шыңын тегістеу.",
+    "en": "Smooth the transmit current peak so the supply does not sag."
+  },
+  "summary": {
+    "ru": "Средний ток маленький, но во время передачи Wi-Fi ESP32 на миллисекунды берёт до 350 мА. На внутреннем сопротивлении батареи и проводов (1,2 Ом) напряжение падает на 0,4 В — стабилизатору 3,3 В не хватает запаса, и модуль перезагружается посреди передачи. Конденсатор рядом с модулем отдаёт ток пика сам. Средний ток для батареи, пик — для питания.",
+    "kk": "Орташа ток кішкентай, бірақ Wi-Fi жіберу кезінде ESP32 миллисекундтарға 350 мА-ге дейін алады. Батарея мен сымдардың ішкі кедергісінде (1,2 Ом) кернеу 0,4 В-қа төмендейді — 3,3 В тұрақтандырғышқа қор жетпейді, және модуль жіберудің ортасында қайта жүктеледі. Модуль жанындағы конденсатор шың тогын өзі береді. Орташа ток — батарея үшін, шың — қорек үшін.",
+    "en": "The mean current is small, but during a Wi-Fi transmission the ESP32 draws up to 350 mA for milliseconds. Across the battery’s and wires’ internal resistance (1.2 Ω) the voltage drops by 0.4 V — the 3.3 V regulator runs out of headroom and the module reboots mid-transmission. A capacitor next to the module supplies the peak itself. The mean current is for the battery, the peak is for the supply."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "peak",
+      "title": {
+        "ru": "Перезагрузка при передаче",
+        "kk": "Жіберу кезінде қайта жүктелу",
+        "en": "A reboot while sending"
+      },
+      "task": {
+        "ru": "Маяк перезагружается при каждой передаче. Выбери конденсатор у питания модуля.",
+        "kk": "Маяк әр жіберуде қайта жүктеледі. Модуль қорегіндегі конденсаторды таңда.",
+        "en": "The beacon reboots at every transmission. Choose the capacitor at the module’s supply."
+      },
+      "scene": {
+        "kind": "power"
+      },
+      "controls": [
+        {
+          "key": "capUF",
+          "kind": "select",
+          "label": {
+            "ru": "Конденсатор у питания модуля",
+            "kk": "Модуль қорегіндегі конденсатор",
+            "en": "Capacitor at the module’s supply"
+          },
+          "options": [
+            {
+              "value": 0,
+              "label": {
+                "ru": "нет",
+                "kk": "жоқ",
+                "en": "none"
+              }
+            },
+            {
+              "value": 100,
+              "label": {
+                "ru": "100 мкФ",
+                "kk": "100 мкФ",
+                "en": "100 µF"
+              }
+            },
+            {
+              "value": 470,
+              "label": {
+                "ru": "470 мкФ",
+                "kk": "470 мкФ",
+                "en": "470 µF"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "capUF": 0
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько просадок питания за час?",
+          "kk": "Сағатына неше рет қорек төмендейді?",
+          "en": "How many supply sags per hour?"
+        },
+        "unit": "",
+        "compare": "brownouts"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "brownouts",
+          "eq": 0
+        }
+      ],
+      "hints": [
+        {
+          "ru": "350 мА · 1,2 Ом = ?",
+          "kk": "350 мА · 1,2 Ом = ?",
+          "en": "350 mA · 1.2 Ω = ?"
+        },
+        {
+          "ru": "100 мкФ почти хватает, но не совсем.",
+          "kk": "100 мкФ жетеді дерлік, бірақ толық емес.",
+          "en": "100 µF is almost enough, but not quite."
+        },
+        {
+          "ru": "470 мкФ.",
+          "kk": "470 мкФ.",
+          "en": "470 µF."
+        }
+      ],
+      "reference": {
+        "config": {
+          "capUF": 470
+        },
+        "answers": {},
+        "history": [
+          {
+            "capUF": 470
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "capUF": 0
+        },
+        "answers": {},
+        "history": [
+          {
+            "capUF": 0
+          }
+        ],
+        "why": {
+          "ru": "Пик не сглажен.",
+          "kk": "Шың тегістелмеген.",
+          "en": "The peak is not smoothed."
+        }
+      },
+      "skill": "electricity",
+      "wrongs": [
+        {
+          "config": {
+            "capUF": 100
+          },
+          "answers": {},
+          "history": [
+            {
+              "capUF": 100
+            }
+          ],
+          "why": {
+            "ru": "Мало ёмкости.",
+            "kk": "Сыйымдылық аз.",
+            "en": "Too little capacitance."
+          }
+        }
+      ]
+    },
+    {
+      "id": "drop",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Пик 350 мА, сопротивление 1,2 Ом. На сколько вольт просядет напряжение?",
+        "kk": "Шың 350 мА, кедергі 1,2 Ом. Кернеу неше вольтқа төмендейді?",
+        "en": "A 350 mA peak, 1.2 Ω resistance. By how many volts does the voltage sag?"
+      },
+      "answer": 0.42,
+      "tolerance": 0.01,
+      "unit": {
+        "ru": "В",
+        "kk": "В",
+        "en": "V"
+      },
+      "explanation": {
+        "ru": "0,35 · 1,2 = 0,42 В: 3,7 − 0,42 = 3,28 В < 3,5 В.",
+        "kk": "0,35 · 1,2 = 0,42 В: 3,7 − 0,42 = 3,28 В < 3,5 В.",
+        "en": "0.35 · 1.2 = 0.42 V: 3.7 − 0.42 = 3.28 V < 3.5 V."
+      },
+      "skill": "electricity"
+    },
+    {
+      "id": "avgpeak",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему средний ток 4,3 мА не спасает от перезагрузок?",
+        "kk": "Неге 4,3 мА орташа ток қайта жүктелуден құтқармайды?",
+        "en": "Why does a 4.3 mA mean current not prevent reboots?"
+      },
+      "options": [
+        {
+          "ru": "Перезагрузку вызывает мгновенное падение напряжения на пике",
+          "kk": "Қайта жүктелуді шыңдағы лездік кернеу төмендеуі тудырады",
+          "en": "The reboot is caused by the instant voltage drop at the peak"
+        },
+        {
+          "ru": "Средний ток посчитан неверно",
+          "kk": "Орташа ток қате есептелген",
+          "en": "The mean current is wrong"
+        },
+        {
+          "ru": "Батарея разряжена",
+          "kk": "Батарея разрядталған",
+          "en": "The battery is flat"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Средний ток — про ёмкость, пиковый — про напряжение.",
+        "kk": "Орташа ток — сыйымдылық туралы, шың — кернеу туралы.",
+        "en": "The mean current is about capacity, the peak about voltage."
+      },
+      "skill": "electricity"
+    }
+  ]
+}

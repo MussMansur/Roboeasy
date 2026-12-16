@@ -1,0 +1,313 @@
+{
+  "id": "ai-lab-g02-02",
+  "track": "ai-lab-g02",
+  "unit": "ai-lab-g02-explore",
+  "minutes": 12,
+  "practiceMinutes": 15,
+  "skills": [
+    "machine-learning",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Четыре исхода",
+    "kk": "Төрт нәтиже",
+    "en": "Four outcomes"
+  },
+  "goal": {
+    "ru": "Разложить решения детектора на четыре исхода и посчитать каждый в клипе из 20 кадров.",
+    "kk": "Детектор шешімдерін төрт нәтижеге бөлу және 20 кадрлық клипте әрқайсысын санау.",
+    "en": "Sort the detector’s decisions into four outcomes and count each one in a 20-frame clip."
+  },
+  "summary": {
+    "ru": "Верная тревога (TP), ложная тревога (FP), пропуск (FN), верное молчание (TN). Первая буква — прав ли детектор (True/False), вторая — что он сказал (Positive/Negative).",
+    "kk": "Дұрыс дабыл (TP), жалған дабыл (FP), өткізіп алу (FN), дұрыс үнсіздік (TN). Бірінші әріп — детектор дұрыс па (True/False), екіншісі — ол не айтты (Positive/Negative).",
+    "en": "A true alarm (TP), a false alarm (FP), a miss (FN), a true silence (TN). The first letter — is the detector right (True/False), the second — what it said (Positive/Negative)."
+  },
+  "steps": [
+    {
+      "id": "outcomes-table",
+      "type": "theory",
+      "title": {
+        "ru": "Таблица исходов",
+        "kk": "Нәтижелер кестесі",
+        "en": "The table of outcomes"
+      },
+      "body": {
+        "ru": "| | Тревога | Нет тревоги |\n|---|---|---|\n| Препятствие есть | **TP** — верная тревога, робот остановился | **FN** — пропуск, столкновение |\n| Путь свободен | **FP** — ложная тревога, лишняя остановка | **TN** — верное молчание, робот едет |\n\nКаждый кадр попадает ровно в одну клетку, поэтому TP + FP + FN + TN = число кадров.",
+        "kk": "| | Дабыл | Дабыл жоқ |\n|---|---|---|\n| Кедергі бар | **TP** — дұрыс дабыл, робот тоқтады | **FN** — өткізіп алу, соқтығысу |\n| Жол бос | **FP** — жалған дабыл, артық тоқтау | **TN** — дұрыс үнсіздік, робот жүреді |\n\nӘр кадр дәл бір ұяшыққа түседі, сондықтан TP + FP + FN + TN = кадрлар саны.",
+        "en": "| | Alarm | No alarm |\n|---|---|---|\n| Obstacle | **TP** — a true alarm, the robot stopped | **FN** — a miss, a collision |\n| Path free | **FP** — a false alarm, a needless stop | **TN** — a true silence, the robot drives |\n\nEvery frame falls into exactly one cell, so TP + FP + FN + TN = the number of frames."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "outcomes",
+      "title": {
+        "ru": "Считаем исходы",
+        "kk": "Нәтижелерді санаймыз",
+        "en": "Counting outcomes"
+      },
+      "task": {
+        "ru": "Порог 0,5. Пройди клип кадр за кадром (кнопка «Шаг») и запиши, сколько получилось каждого исхода. Проверь: сумма должна быть 20.",
+        "kk": "Шек 0,5. Клипті кадр бойынша өт («Қадам» түймесі) және әр нәтиже қанша болғанын жаз. Тексер: қосынды 20 болуы керек.",
+        "en": "Threshold 0.5. Go through the clip frame by frame (the “Step” button) and write down how many of each outcome there are. Check: the sum must be 20."
+      },
+      "scene": {
+        "kind": "detect",
+        "set": "clip"
+      },
+      "controls": [
+        {
+          "key": "thr",
+          "kind": "range",
+          "label": {
+            "ru": "Порог тревоги",
+            "kk": "Дабыл шегі",
+            "en": "Alarm threshold"
+          },
+          "min": 0,
+          "max": 1,
+          "step": 0.05,
+          "unit": ""
+        }
+      ],
+      "start": {
+        "thr": 0.5
+      },
+      "answers": [
+        {
+          "key": "tp",
+          "kind": "number",
+          "label": {
+            "ru": "TP — верных тревог",
+            "kk": "TP — дұрыс дабылдар",
+            "en": "TP — true alarms"
+          },
+          "unit": ""
+        },
+        {
+          "key": "fp",
+          "kind": "number",
+          "label": {
+            "ru": "FP — ложных тревог",
+            "kk": "FP — жалған дабылдар",
+            "en": "FP — false alarms"
+          },
+          "unit": ""
+        },
+        {
+          "key": "fn",
+          "kind": "number",
+          "label": {
+            "ru": "FN — пропусков",
+            "kk": "FN — өткізіп алулар",
+            "en": "FN — misses"
+          },
+          "unit": ""
+        },
+        {
+          "key": "tn",
+          "kind": "number",
+          "label": {
+            "ru": "TN — верных молчаний",
+            "kk": "TN — дұрыс үнсіздіктер",
+            "en": "TN — true silences"
+          },
+          "unit": ""
+        }
+      ],
+      "predict": {
+        "label": {
+          "ru": "Сколько всего тревог (TP + FP) будет при пороге 0,5?",
+          "kk": "0,5 шекте барлығы неше дабыл (TP + FP) болады?",
+          "en": "How many alarms in total (TP + FP) at threshold 0.5?"
+        },
+        "compare": "alarms"
+      },
+      "checks": [
+        {
+          "type": "answer",
+          "key": "tp",
+          "truth": "tp"
+        },
+        {
+          "type": "answer",
+          "key": "fp",
+          "truth": "fp"
+        },
+        {
+          "type": "answer",
+          "key": "fn",
+          "truth": "fn"
+        },
+        {
+          "type": "answer",
+          "key": "tn",
+          "truth": "tn"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Смотри на две вещи в каждом кадре: есть ли коробка и остановился ли робот.",
+          "kk": "Әр кадрда екі нәрсеге қара: қорап бар ма және робот тоқтады ма.",
+          "en": "Watch two things in each frame: is there a box, and did the robot stop."
+        },
+        {
+          "ru": "Коробка есть, робот поехал — это пропуск FN. Коробки нет, робот встал — ложная тревога FP.",
+          "kk": "Қорап бар, робот жүрді — бұл өткізіп алу FN. Қорап жоқ, робот тұрды — жалған дабыл FP.",
+          "en": "A box and the robot drove on — a miss FN. No box and the robot stopped — a false alarm FP."
+        },
+        {
+          "ru": "Проверь по таблице под схемой: четыре числа в сумме дают 20.",
+          "kk": "Сызба астындағы кесте бойынша тексер: төрт сан қосындысы 20.",
+          "en": "Check with the table under the picture: the four numbers add up to 20."
+        }
+      ],
+      "reference": {
+        "config": {
+          "thr": 0.5
+        },
+        "answers": {
+          "0:tp": 3,
+          "0:fp": 1,
+          "0:fn": 1,
+          "0:tn": 15
+        },
+        "history": [
+          {
+            "thr": 0.5
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "thr": 0.5
+        },
+        "answers": {
+          "0:tp": 3,
+          "0:fp": 1,
+          "0:fn": 1,
+          "0:tn": 16
+        },
+        "history": [
+          {
+            "thr": 0.5
+          }
+        ],
+        "why": {
+          "ru": "Все свободные кадры записаны в TN, но свободный кадр с тревогой — это FP, а не TN.",
+          "kk": "Барлық бос кадр TN-ге жазылған, бірақ дабылы бар бос кадр — TN емес, FP.",
+          "en": "All free frames were put into TN, but a free frame with an alarm is an FP, not a TN."
+        }
+      },
+      "skill": "data",
+      "alt": [
+        {
+          "config": {
+            "thr": 0.6
+          },
+          "answers": {
+            "0:tp": 2,
+            "0:fp": 1,
+            "0:fn": 2,
+            "0:tn": 15
+          },
+          "history": [
+            {
+              "thr": 0.6
+            }
+          ]
+        }
+      ],
+      "wrongs": [
+        {
+          "config": {
+            "thr": 0.5
+          },
+          "answers": {
+            "0:tp": 1,
+            "0:fp": 3,
+            "0:fn": 1,
+            "0:tn": 15
+          },
+          "history": [
+            {
+              "thr": 0.5
+            }
+          ],
+          "why": {
+            "ru": "TP и FP перепутаны: верная тревога — остановка перед коробкой.",
+            "kk": "TP және FP шатастырылған: дұрыс дабыл — қораптың алдында тоқтау.",
+            "en": "TP and FP are swapped: a true alarm is a stop before a box."
+          }
+        }
+      ]
+    },
+    {
+      "id": "outcome-match",
+      "type": "quiz",
+      "kind": "match",
+      "question": {
+        "ru": "Сопоставь исход и что сделал робот.",
+        "kk": "Нәтиже мен робот не істегенін сәйкестендір.",
+        "en": "Match the outcome and what the robot did."
+      },
+      "pairs": [
+        {
+          "left": {
+            "ru": "TP",
+            "kk": "TP",
+            "en": "TP"
+          },
+          "right": {
+            "ru": "остановился перед коробкой",
+            "kk": "қораптың алдында тоқтады",
+            "en": "stopped before a box"
+          }
+        },
+        {
+          "left": {
+            "ru": "FP",
+            "kk": "FP",
+            "en": "FP"
+          },
+          "right": {
+            "ru": "остановился на пустой дороге",
+            "kk": "бос жолда тоқтады",
+            "en": "stopped on an empty road"
+          }
+        },
+        {
+          "left": {
+            "ru": "FN",
+            "kk": "FN",
+            "en": "FN"
+          },
+          "right": {
+            "ru": "врезался в коробку",
+            "kk": "қорапқа соғылды",
+            "en": "crashed into a box"
+          }
+        },
+        {
+          "left": {
+            "ru": "TN",
+            "kk": "TN",
+            "en": "TN"
+          },
+          "right": {
+            "ru": "спокойно проехал пустую дорогу",
+            "kk": "бос жолдан тыныш өтті",
+            "en": "drove calmly along an empty road"
+          }
+        }
+      ],
+      "explanation": {
+        "ru": "Вторая буква — что сказал детектор (P — тревога), первая — прав ли он.",
+        "kk": "Екінші әріп — детектор не айтты (P — дабыл), біріншісі — ол дұрыс па.",
+        "en": "The second letter is what the detector said (P — alarm), the first whether it was right."
+      },
+      "skill": "machine-learning"
+    }
+  ]
+}

@@ -1,0 +1,214 @@
+{
+  "id": "ai-lab-g09-10",
+  "track": "ai-lab-g09",
+  "unit": "ai-lab-g09-apply",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "control"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Резервный алгоритм",
+    "kk": "Резервтік алгоритм",
+    "en": "A backup algorithm"
+  },
+  "goal": {
+    "ru": "Пережить пропажу линии на 300 мс посреди крутого изгиба.",
+    "kk": "Тік иілімнің ортасында сызықтың 300 мс жоғалуын өткеру.",
+    "en": "Survive the line vanishing for 300 ms in the middle of a sharp bend."
+  },
+  "summary": {
+    "ru": "На изгибе блик закрывает линию на 300 мс. Если в это время держать руль прямо, робот уходит по касательной и потом долго возвращается. Резервное правило: пока линии нет — держать последний поворот и сбавить ход. Изгиб продолжается, и робот остаётся на нём.",
+    "kk": "Иілімде жарқыл сызықты 300 мс жабады. Осы уақытта рульді тура ұстаса, робот жанама бойымен кетіп, содан кейін ұзақ қайтады. Резервтік ереже: сызық жоқ кезде — соңғы бұрылысты ұстап, жүрісті бәсеңдету. Иілім жалғасады, және робот онда қалады.",
+    "en": "At a bend a glare hides the line for 300 ms. Holding the wheel straight then, the robot leaves along the tangent and returns for a long time. The backup rule: while the line is gone — hold the last turn and slow down. The bend continues and the robot stays on it."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "lost",
+      "title": {
+        "ru": "Линия пропала",
+        "kk": "Сызық жоғалды",
+        "en": "The line is gone"
+      },
+      "task": {
+        "ru": "На 6-й секунде, на крутом изгибе, линия пропадает на 300 мс. Выбери, что делать без линии.",
+        "kk": "6-секундта, тік иілімде, сызық 300 мс жоғалады. Сызықсыз не істеу керектігін таңда.",
+        "en": "At second 6, on a sharp bend, the line vanishes for 300 ms. Choose what to do without the line."
+      },
+      "scene": {
+        "kind": "clone",
+        "track": "sharp",
+        "data": "soft+rec+sharp",
+        "dropout": [
+          6,
+          0.3
+        ]
+      },
+      "controls": [
+        {
+          "key": "onLost",
+          "kind": "select",
+          "label": {
+            "ru": "Линия пропала",
+            "kk": "Сызық жоғалды",
+            "en": "The line is lost"
+          },
+          "options": [
+            {
+              "value": "none",
+              "label": {
+                "ru": "руль прямо",
+                "kk": "руль тура",
+                "en": "wheel straight"
+              }
+            },
+            {
+              "value": "hold",
+              "label": {
+                "ru": "держать последний поворот и сбавить ход",
+                "kk": "соңғы бұрылысты ұстап, жүрісті бәсеңдету",
+                "en": "hold the last turn and slow down"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "onLost": "none"
+      },
+      "predict": {
+        "label": {
+          "ru": "Наибольшее смещение, мм",
+          "kk": "Ең үлкен ығысу, мм",
+          "en": "Largest offset, mm"
+        },
+        "unit": "mm",
+        "compare": "maxErr"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "completed",
+          "eq": true,
+          "fail": {
+            "ru": "Робот не доехал до конца трассы.",
+            "kk": "Робот трассаның соңына жетпеді.",
+            "en": "The robot did not reach the end of the track."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "maxErr",
+          "max": 15
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Без линии клон видит «всё ровно».",
+          "kk": "Сызықсыз клон «бәрі тегіс» көреді.",
+          "en": "Without the line the clone sees “all straight”."
+        },
+        {
+          "ru": "Изгиб никуда не делся.",
+          "kk": "Иілім ешқайда кеткен жоқ.",
+          "en": "The bend has not gone anywhere."
+        },
+        {
+          "ru": "Держать последний поворот.",
+          "kk": "Соңғы бұрылысты ұстау.",
+          "en": "Hold the last turn."
+        }
+      ],
+      "reference": {
+        "config": {
+          "onLost": "hold"
+        },
+        "answers": {},
+        "history": [
+          {
+            "onLost": "hold"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "onLost": "none"
+        },
+        "answers": {},
+        "history": [
+          {
+            "onLost": "none"
+          }
+        ],
+        "why": {
+          "ru": "Руль прямо на изгибе.",
+          "kk": "Иілімде руль тура.",
+          "en": "The wheel straight on a bend."
+        }
+      },
+      "skill": "control"
+    },
+    {
+      "id": "dist",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Линии нет 300 мс, скорость 150 мм/с. Сколько мм робот проедет вслепую?",
+        "kk": "Сызық 300 мс жоқ, жылдамдық 150 мм/с. Робот соқыр неше мм жүреді?",
+        "en": "The line is gone for 300 ms at 150 mm/s. How many mm does the robot drive blind?"
+      },
+      "answer": 45,
+      "tolerance": 1,
+      "unit": {
+        "ru": "мм",
+        "kk": "мм",
+        "en": "mm"
+      },
+      "explanation": {
+        "ru": "150 · 0,3 = 45 мм.",
+        "kk": "150 · 0,3 = 45 мм.",
+        "en": "150 · 0.3 = 45 mm."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "long",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Линии нет уже 2 секунды. Что разумно?",
+        "kk": "Сызық 2 секунд бойы жоқ. Не істеген жөн?",
+        "en": "The line has been gone for 2 seconds. What is sensible?"
+      },
+      "options": [
+        {
+          "ru": "Остановиться: удержание поворота годится только на короткое время",
+          "kk": "Тоқтау: бұрылысты ұстау тек қысқа уақытқа жарайды",
+          "en": "Stop: holding the turn is good only for a short time"
+        },
+        {
+          "ru": "Ехать дальше",
+          "kk": "Әрі қарай жүру",
+          "en": "Keep going"
+        },
+        {
+          "ru": "Разогнаться",
+          "kk": "Үдеу",
+          "en": "Speed up"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "У резервного алгоритма тоже есть срок.",
+        "kk": "Резервтік алгоритмнің де мерзімі бар.",
+        "en": "A backup algorithm has a time limit too."
+      },
+      "skill": "control"
+    }
+  ]
+}

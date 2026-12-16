@@ -1,0 +1,190 @@
+{
+  "id": "ard-lab-a05-02",
+  "track": "ard-lab-a05",
+  "unit": "ard-lab-a05-explore",
+  "minutes": 10,
+  "practiceMinutes": 15,
+  "skills": [
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Импульсы за оборот",
+    "kk": "Айналымдағы импульстер",
+    "en": "Pulses per turn"
+  },
+  "goal": {
+    "ru": "Согласовать константу импульсов за оборот с тем, что скетч действительно считает.",
+    "kk": "Айналымдағы импульстер константасын скетч шын мәнінде санайтын нәрсемен келістіру.",
+    "en": "Match the pulses-per-turn constant to what the sketch really counts."
+  },
+  "summary": {
+    "ru": "Диск энкодера имеет 10 щелей. Канал A даёт 10 передних и 10 задних фронтов за оборот. Если скетч считает только передние, в формуле должно стоять 10, а не 20 — иначе скорость окажется вдвое меньше.",
+    "kk": "Энкодер дискісінде 10 саңылау бар. A арнасы айналымға 10 алдыңғы және 10 артқы фронт береді. Скетч тек алдыңғыларды санаса, формулада 20 емес, 10 тұруы керек — әйтпесе жылдамдық екі есе аз болады.",
+    "en": "The encoder disk has 10 slots. Channel A gives 10 rising and 10 falling edges per turn. If the sketch counts only rising ones, the formula must use 10, not 20 — otherwise the speed comes out half."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "ppr",
+      "title": {
+        "ru": "Скорость вдвое меньше",
+        "kk": "Жылдамдық екі есе аз",
+        "en": "Half the speed"
+      },
+      "task": {
+        "ru": "Колесо крутится 180 об/мин, а скетч показывает 90. Найди, что не так в константах, и исправь.",
+        "kk": "Доңғалақ 180 айн/мин айналады, ал скетч 90 көрсетеді. Константалардағы қатені тауып, түзет.",
+        "en": "The wheel turns at 180 rpm, but the sketch shows 90. Find what is wrong in the constants and fix it."
+      },
+      "scene": {
+        "kind": "encoder",
+        "slots": 10,
+        "profile": [
+          [
+            0,
+            180
+          ]
+        ],
+        "duration": 5
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "const long EDGES = 20;      // counted edges per turn\nconst long WINDOW = 500;     // ms\nlong count = 0;\nint lastA = 0;\nint lastB = 0;\nunsigned long t0 = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(ENC_A, INPUT);\n  pinMode(ENC_B, INPUT);\n  lastA = digitalRead(ENC_A);\n  lastB = digitalRead(ENC_B);\n  t0 = millis();\n}\n\nvoid loop() {\n  int a = digitalRead(ENC_A);\n  if (a == HIGH && lastA == LOW) count++;\n  lastA = a;\n  if (millis() - t0 >= WINDOW) {\n    long rpm = count * 60000L / (EDGES * WINDOW);\n    Serial.println(rpm);\n    count = 0;\n    t0 += WINDOW;\n  }\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Что покажет скетч?",
+          "kk": "Скетч нені көрсетеді?",
+          "en": "What will the sketch show?"
+        },
+        "unit": "rpm",
+        "compare": "lastRpm"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "maxErr",
+          "max": 7,
+          "fail": {
+            "ru": "Показанная скорость расходится с настоящей.",
+            "kk": "Көрсетілген жылдамдық нақтысынан алшақ.",
+            "en": "The shown speed differs from the real one."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Скетч считает только переходы LOW → HIGH.",
+          "kk": "Скетч тек LOW → HIGH ауысуларын санайды.",
+          "en": "The sketch counts only LOW → HIGH changes."
+        },
+        {
+          "ru": "Передних фронтов за оборот столько же, сколько щелей.",
+          "kk": "Айналымдағы алдыңғы фронттар саңылаулар санындай.",
+          "en": "Rising edges per turn equal the number of slots."
+        },
+        {
+          "ru": "EDGES = 10.",
+          "kk": "EDGES = 10.",
+          "en": "EDGES = 10."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const long EDGES = 10;      // counted edges per turn\nconst long WINDOW = 500;     // ms\nlong count = 0;\nint lastA = 0;\nint lastB = 0;\nunsigned long t0 = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(ENC_A, INPUT);\n  pinMode(ENC_B, INPUT);\n  lastA = digitalRead(ENC_A);\n  lastB = digitalRead(ENC_B);\n  t0 = millis();\n}\n\nvoid loop() {\n  int a = digitalRead(ENC_A);\n  if (a == HIGH && lastA == LOW) count++;\n  lastA = a;\n  if (millis() - t0 >= WINDOW) {\n    long rpm = count * 60000L / (EDGES * WINDOW);\n    Serial.println(rpm);\n    count = 0;\n    t0 += WINDOW;\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const long EDGES = 10;      // counted edges per turn\nconst long WINDOW = 500;     // ms\nlong count = 0;\nint lastA = 0;\nint lastB = 0;\nunsigned long t0 = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(ENC_A, INPUT);\n  pinMode(ENC_B, INPUT);\n  lastA = digitalRead(ENC_A);\n  lastB = digitalRead(ENC_B);\n  t0 = millis();\n}\n\nvoid loop() {\n  int a = digitalRead(ENC_A);\n  if (a == HIGH && lastA == LOW) count++;\n  lastA = a;\n  if (millis() - t0 >= WINDOW) {\n    long rpm = count * 60000L / (EDGES * WINDOW);\n    Serial.println(rpm);\n    count = 0;\n    t0 += WINDOW;\n  }\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const long EDGES = 20;      // counted edges per turn\nconst long WINDOW = 500;     // ms\nlong count = 0;\nint lastA = 0;\nint lastB = 0;\nunsigned long t0 = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(ENC_A, INPUT);\n  pinMode(ENC_B, INPUT);\n  lastA = digitalRead(ENC_A);\n  lastB = digitalRead(ENC_B);\n  t0 = millis();\n}\n\nvoid loop() {\n  int a = digitalRead(ENC_A);\n  if (a == HIGH && lastA == LOW) count++;\n  lastA = a;\n  if (millis() - t0 >= WINDOW) {\n    long rpm = count * 60000L / (EDGES * WINDOW);\n    Serial.println(rpm);\n    count = 0;\n    t0 += WINDOW;\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const long EDGES = 20;      // counted edges per turn\nconst long WINDOW = 500;     // ms\nlong count = 0;\nint lastA = 0;\nint lastB = 0;\nunsigned long t0 = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(ENC_A, INPUT);\n  pinMode(ENC_B, INPUT);\n  lastA = digitalRead(ENC_A);\n  lastB = digitalRead(ENC_B);\n  t0 = millis();\n}\n\nvoid loop() {\n  int a = digitalRead(ENC_A);\n  if (a == HIGH && lastA == LOW) count++;\n  lastA = a;\n  if (millis() - t0 >= WINDOW) {\n    long rpm = count * 60000L / (EDGES * WINDOW);\n    Serial.println(rpm);\n    count = 0;\n    t0 += WINDOW;\n  }\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Константа не совпадает со счётом.",
+          "kk": "Константа санаумен сәйкес емес.",
+          "en": "The constant does not match the counting."
+        }
+      },
+      "skill": "microcontrollers",
+      "alt": [
+        {
+          "config": {
+            "program": "const long EDGES = 20;      // counted edges per turn\nconst long WINDOW = 500;     // ms\nlong count = 0;\nint lastA = 0;\nint lastB = 0;\nunsigned long t0 = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(ENC_A, INPUT);\n  pinMode(ENC_B, INPUT);\n  lastA = digitalRead(ENC_A);\n  lastB = digitalRead(ENC_B);\n  t0 = millis();\n}\n\nvoid loop() {\n  int a = digitalRead(ENC_A);\n  if (a != lastA) count++;\n  lastA = a;\n  if (millis() - t0 >= WINDOW) {\n    long rpm = count * 60000L / (EDGES * WINDOW);\n    Serial.println(rpm);\n    count = 0;\n    t0 += WINDOW;\n  }\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "const long EDGES = 20;      // counted edges per turn\nconst long WINDOW = 500;     // ms\nlong count = 0;\nint lastA = 0;\nint lastB = 0;\nunsigned long t0 = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(ENC_A, INPUT);\n  pinMode(ENC_B, INPUT);\n  lastA = digitalRead(ENC_A);\n  lastB = digitalRead(ENC_B);\n  t0 = millis();\n}\n\nvoid loop() {\n  int a = digitalRead(ENC_A);\n  if (a != lastA) count++;\n  lastA = a;\n  if (millis() - t0 >= WINDOW) {\n    long rpm = count * 60000L / (EDGES * WINDOW);\n    Serial.println(rpm);\n    count = 0;\n    t0 += WINDOW;\n  }\n}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ppr-n",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Диск с 24 щелями, считаются оба фронта канала A. Сколько импульсов за оборот?",
+        "kk": "24 саңылаулы диск, A арнасының екі фронты да саналады. Айналымға неше импульс?",
+        "en": "A disk with 24 slots, both edges of channel A counted. How many pulses per turn?"
+      },
+      "answer": 48,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "24 · 2 = 48.",
+        "kk": "24 · 2 = 48.",
+        "en": "24 · 2 = 48."
+      },
+      "skill": "microcontrollers"
+    },
+    {
+      "id": "const",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Где ошибка «скорость вдвое меньше» встречается чаще всего?",
+        "kk": "«Жылдамдық екі есе аз» қатесі көбінесе қайда кездеседі?",
+        "en": "Where does the “half speed” mistake usually hide?"
+      },
+      "options": [
+        {
+          "ru": "В числе импульсов за оборот, не совпадающем со способом счёта",
+          "kk": "Санау тәсілімен сәйкес келмейтін айналымдағы импульстер санында",
+          "en": "In a pulses-per-turn number that does not match the counting method"
+        },
+        {
+          "ru": "В Serial.begin",
+          "kk": "Serial.begin-де",
+          "en": "In Serial.begin"
+        },
+        {
+          "ru": "В питании",
+          "kk": "Қоректенуде",
+          "en": "In the power supply"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Константа и счёт описывают одно и то же — они должны совпадать.",
+        "kk": "Константа мен санау бір нәрсені сипаттайды — олар сәйкес болуы керек.",
+        "en": "The constant and the counting describe the same thing — they must match."
+      },
+      "skill": "microcontrollers"
+    }
+  ]
+}

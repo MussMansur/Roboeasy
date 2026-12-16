@@ -1,0 +1,210 @@
+{
+  "id": "esp-lab-e04-02",
+  "track": "esp-lab-e04",
+  "unit": "esp-lab-e04-explore",
+  "minutes": 10,
+  "practiceMinutes": 15,
+  "skills": [
+    "networks",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Имена тем",
+    "kk": "Тақырып атаулары",
+    "en": "Topic names"
+  },
+  "goal": {
+    "ru": "Найти, почему подписчики не получают температуру, и согласовать имя темы.",
+    "kk": "Жазылушылар неге температура алмайтынын тауып, тақырып атауын келістіру.",
+    "en": "Find why subscribers do not get the temperature and agree on the topic name."
+  },
+  "summary": {
+    "ru": "Тема — строка из уровней через «/». Брокер сравнивает её посимвольно и с учётом регистра: ws/st1/Temp, ws/st1/temp/ и /ws/st1/temp — три разные темы, и ни одна не равна ws/st1/temp.",
+    "kk": "Тақырып — «/» арқылы деңгейлерден тұратын жол. Брокер оны таңбалап және регистрді ескеріп салыстырады: ws/st1/Temp, ws/st1/temp/ және /ws/st1/temp — үш түрлі тақырып, ешқайсысы ws/st1/temp-ке тең емес.",
+    "en": "A topic is a string of levels separated by “/”. The broker compares it character by character and case-sensitively: ws/st1/Temp, ws/st1/temp/ and /ws/st1/temp are three different topics, none equal to ws/st1/temp."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "names",
+      "title": {
+        "ru": "Одна буква",
+        "kk": "Бір әріп",
+        "en": "One letter"
+      },
+      "task": {
+        "ru": "Станция публикует, подписчики подписаны на ws/st1/temp и ws/+/temp, но получают 0. Исправь имя темы в скетче.",
+        "kk": "Станция жариялайды, жазылушылар ws/st1/temp және ws/+/temp-ке жазылған, бірақ 0 алады. Скетчтегі тақырып атауын түзет.",
+        "en": "The station publishes; subscribers are on ws/st1/temp and ws/+/temp but get 0. Fix the topic name in the sketch."
+      },
+      "scene": {
+        "kind": "mqtt",
+        "me": "st1",
+        "watchers": [
+          "ws/st1/temp",
+          "ws/+/temp"
+        ],
+        "duration": 6
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nlong lastTemp = 0;\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"st1\")) {\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  if (millis() - lastTemp >= 1000) {\n    lastTemp = millis();\n    Mqtt.publish(\"ws/st1/Temp\", String(20 + millis() / 1000.0, 1));\n  }\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько сообщений получат подписчики со стартовым скетчем?",
+          "kk": "Бастапқы скетчпен жазылушылар неше хабарлама алады?",
+          "en": "How many messages will subscribers get with the starting sketch?"
+        },
+        "unit": "",
+        "compare": "delivered"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "delivered",
+          "min": 8,
+          "fail": {
+            "ru": "Подписчики не получают сообщения.",
+            "kk": "Жазылушылар хабарлама алмайды.",
+            "en": "Subscribers get no messages."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сравни буквы темы публикации и подписки.",
+          "kk": "Жариялау мен жазылу тақырыптарының әріптерін салыстыр.",
+          "en": "Compare the letters of the publish and subscribe topics."
+        },
+        {
+          "ru": "Регистр важен: T ≠ t.",
+          "kk": "Регистр маңызды: T ≠ t.",
+          "en": "Case matters: T ≠ t."
+        },
+        {
+          "ru": "\"ws/st1/temp\" — без слэшей в начале и в конце.",
+          "kk": "\"ws/st1/temp\" — басында және соңында слэшсіз.",
+          "en": "\"ws/st1/temp\" — no slashes at the start or end."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nlong lastTemp = 0;\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"st1\")) {\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  if (millis() - lastTemp >= 1000) {\n    lastTemp = millis();\n    Mqtt.publish(\"ws/st1/temp\", String(20 + millis() / 1000.0, 1));\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nlong lastTemp = 0;\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"st1\")) {\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  if (millis() - lastTemp >= 1000) {\n    lastTemp = millis();\n    Mqtt.publish(\"ws/st1/temp\", String(20 + millis() / 1000.0, 1));\n  }\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nlong lastTemp = 0;\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"st1\")) {\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  if (millis() - lastTemp >= 1000) {\n    lastTemp = millis();\n    Mqtt.publish(\"ws/st1/Temp\", String(20 + millis() / 1000.0, 1));\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nlong lastTemp = 0;\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"st1\")) {\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  if (millis() - lastTemp >= 1000) {\n    lastTemp = millis();\n    Mqtt.publish(\"ws/st1/Temp\", String(20 + millis() / 1000.0, 1));\n  }\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Temp с большой буквы — другая тема.",
+          "kk": "Бас әріппен Temp — басқа тақырып.",
+          "en": "Temp with a capital letter is another topic."
+        }
+      },
+      "skill": "networks",
+      "wrongs": [
+        {
+          "config": {
+            "program": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nlong lastTemp = 0;\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"st1\")) {\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  if (millis() - lastTemp >= 1000) {\n    lastTemp = millis();\n    Mqtt.publish(\"ws/st1/temp/\", String(20 + millis() / 1000.0, 1));\n  }\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nlong lastTemp = 0;\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"st1\")) {\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  if (millis() - lastTemp >= 1000) {\n    lastTemp = millis();\n    Mqtt.publish(\"ws/st1/temp/\", String(20 + millis() / 1000.0, 1));\n  }\n}\n"
+            }
+          ],
+          "why": {
+            "ru": "Слэш в конце добавляет пустой уровень.",
+            "kk": "Соңындағы слэш бос деңгей қосады.",
+            "en": "A trailing slash adds an empty level."
+          }
+        },
+        {
+          "config": {
+            "program": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nlong lastTemp = 0;\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"st1\")) {\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  if (millis() - lastTemp >= 1000) {\n    lastTemp = millis();\n    Mqtt.publish(\"/ws/st1/temp\", String(20 + millis() / 1000.0, 1));\n  }\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nlong lastTemp = 0;\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"st1\")) {\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  if (millis() - lastTemp >= 1000) {\n    lastTemp = millis();\n    Mqtt.publish(\"/ws/st1/temp\", String(20 + millis() / 1000.0, 1));\n  }\n}\n"
+            }
+          ],
+          "why": {
+            "ru": "Слэш в начале добавляет пустой уровень.",
+            "kk": "Басындағы слэш бос деңгей қосады.",
+            "en": "A leading slash adds an empty level."
+          }
+        }
+      ]
+    },
+    {
+      "id": "levels",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Сколько уровней в теме ws/st1/temp?",
+        "kk": "ws/st1/temp тақырыбында неше деңгей?",
+        "en": "How many levels does the topic ws/st1/temp have?"
+      },
+      "answer": 3,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "ws, st1, temp — три.",
+        "kk": "ws, st1, temp — үшеу.",
+        "en": "ws, st1, temp — three."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "scheme",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Какая схема имён удобнее для мастерской?",
+        "kk": "Шеберхана үшін қандай атау сұлбасы ыңғайлы?",
+        "en": "Which naming scheme suits the workshop best?"
+      },
+      "options": [
+        {
+          "ru": "место/узел/величина: ws/st1/temp",
+          "kk": "орын/түйін/шама: ws/st1/temp",
+          "en": "place/node/quantity: ws/st1/temp"
+        },
+        {
+          "ru": "случайные имена: abc123",
+          "kk": "кездейсоқ атаулар: abc123",
+          "en": "random names: abc123"
+        },
+        {
+          "ru": "всё в одну тему: data",
+          "kk": "бәрі бір тақырыпта: data",
+          "en": "everything in one topic: data"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Иерархия позволяет подписываться шаблонами: ws/+/temp — все температуры.",
+        "kk": "Иерархия үлгілермен жазылуға мүмкіндік береді: ws/+/temp — барлық температуралар.",
+        "en": "A hierarchy allows wildcard subscriptions: ws/+/temp — all temperatures."
+      },
+      "skill": "networks"
+    }
+  ]
+}

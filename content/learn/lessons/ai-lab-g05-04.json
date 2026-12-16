@@ -1,0 +1,228 @@
+{
+  "id": "ai-lab-g05-04",
+  "track": "ai-lab-g05",
+  "unit": "ai-lab-g05-explore",
+  "minutes": 10,
+  "practiceMinutes": 15,
+  "skills": [
+    "signals",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Амплитуда и энергия",
+    "kk": "Амплитуда және энергия",
+    "en": "Amplitude and energy"
+  },
+  "goal": {
+    "ru": "Показать, что энергия сигнала зависит от расстояния до датчика, и измерить её.",
+    "kk": "Сигнал энергиясы датчикке дейінгі қашықтыққа тәуелді екенін көрсету және оны өлшеу.",
+    "en": "Show that signal energy depends on the distance to the sensor and measure it."
+  },
+  "summary": {
+    "ru": "Энергию окна измеряют средним квадратическим значением (СКЗ): для синусоиды с амплитудой A оно равно A / √2 ≈ 0,707 · A. Под нагрузкой мотор вибрирует сильнее — но датчик, поставленный ближе, делает холостой ход «громче» нагрузки.",
+    "kk": "Терезе энергиясын орташа квадраттық мәнмен (ОКМ) өлшейді: амплитудасы A синусоида үшін ол A / √2 ≈ 0,707 · A-ға тең. Жүктеме кезінде мотор күштірек дірілдейді — бірақ жақынырақ қойылған датчик бос жүрісті жүктемеден «қаттырақ» етеді.",
+    "en": "Window energy is measured by the root mean square (RMS): for a sine with amplitude A it equals A / √2 ≈ 0.707 · A. Under load the motor vibrates harder — but a sensor placed closer makes idle “louder” than load."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "energy",
+      "title": {
+        "ru": "Датчик ближе",
+        "kk": "Датчик жақынырақ",
+        "en": "The sensor closer"
+      },
+      "task": {
+        "ru": "Датчик холостого хода переставили ближе к мотору. Найди усиление, при котором энергия холостого хода больше энергии нагрузки, и запиши её СКЗ.",
+        "kk": "Бос жүріс датчигін моторға жақынырақ қойды. Бос жүріс энергиясы жүктеме энергиясынан көп болатын күшейтуді тауып, оның ОКМ-ін жаз.",
+        "en": "The idle sensor was moved closer to the motor. Find the gain at which idle energy exceeds load energy and write its RMS."
+      },
+      "scene": {
+        "kind": "vibro",
+        "mode": "energy",
+        "noise": 0
+      },
+      "controls": [
+        {
+          "key": "gainIdle",
+          "kind": "range",
+          "label": {
+            "ru": "Усиление холостого хода (ближе к мотору)",
+            "kk": "Бос жүріс күшейтуі (моторға жақын)",
+            "en": "Idle gain (closer to the motor)"
+          },
+          "min": 0.5,
+          "max": 2,
+          "step": 0.1,
+          "unit": "x"
+        }
+      ],
+      "start": {
+        "gainIdle": 1
+      },
+      "answers": [
+        {
+          "key": "ri",
+          "kind": "number",
+          "label": {
+            "ru": "СКЗ холостого хода",
+            "kk": "Бос жүріс ОКМ",
+            "en": "Idle RMS"
+          },
+          "unit": ""
+        }
+      ],
+      "predict": {
+        "label": {
+          "ru": "Какое СКЗ у холостого хода при усилении 1?",
+          "kk": "1 күшейтуде бос жүрістің ОКМ қандай?",
+          "en": "What is the idle RMS at gain 1?"
+        },
+        "unit": "",
+        "compare": "rmsIdle"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "idleLouder",
+          "eq": true,
+          "fail": {
+            "ru": "Холостой ход пока тише нагрузки.",
+            "kk": "Бос жүріс әзірге жүктемеден тыныш.",
+            "en": "Idle is still quieter than load."
+          }
+        },
+        {
+          "type": "answer",
+          "key": "ri",
+          "truth": "rmsIdle",
+          "tol": 0.02
+        }
+      ],
+      "hints": [
+        {
+          "ru": "СКЗ нагрузки — около 0,89.",
+          "kk": "Жүктеме ОКМ — шамамен 0,89.",
+          "en": "The load RMS is about 0.89."
+        },
+        {
+          "ru": "СКЗ холостого хода = 0,707 · усиление.",
+          "kk": "Бос жүріс ОКМ = 0,707 · күшейту.",
+          "en": "Idle RMS = 0.707 · gain."
+        },
+        {
+          "ru": "Усиление 1,5 → СКЗ ≈ 1,06.",
+          "kk": "Күшейту 1,5 → ОКМ ≈ 1,06.",
+          "en": "Gain 1.5 → RMS ≈ 1.06."
+        }
+      ],
+      "reference": {
+        "config": {
+          "gainIdle": 1.5
+        },
+        "answers": {
+          "0:ri": 1.061
+        },
+        "history": [
+          {
+            "gainIdle": 1.5
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "gainIdle": 1
+        },
+        "answers": {
+          "0:ri": 0.707
+        },
+        "history": [
+          {
+            "gainIdle": 1
+          }
+        ],
+        "why": {
+          "ru": "Холостой ход тише.",
+          "kk": "Бос жүріс тынышырақ.",
+          "en": "Idle is quieter."
+        }
+      },
+      "skill": "data",
+      "wrongs": [
+        {
+          "config": {
+            "gainIdle": 1.5
+          },
+          "answers": {
+            "0:ri": 1.5
+          },
+          "history": [
+            {
+              "gainIdle": 1.5
+            }
+          ],
+          "why": {
+            "ru": "СКЗ меньше амплитуды в √2 раз.",
+            "kk": "ОКМ амплитудадан √2 есе кіші.",
+            "en": "RMS is √2 times less than the amplitude."
+          }
+        }
+      ]
+    },
+    {
+      "id": "rms2",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Синусоида с амплитудой 2. Какое у неё СКЗ?",
+        "kk": "Амплитудасы 2 синусоида. Оның ОКМ қандай?",
+        "en": "A sine with amplitude 2. What is its RMS?"
+      },
+      "answer": 1.414,
+      "tolerance": 0.01,
+      "explanation": {
+        "ru": "2 / √2 ≈ 1,414.",
+        "kk": "2 / √2 ≈ 1,414.",
+        "en": "2 / √2 ≈ 1.414."
+      },
+      "skill": "signals"
+    },
+    {
+      "id": "energy-why",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Что этот опыт говорит о признаке «энергия выше порога»?",
+        "kk": "Бұл тәжірибе «энергия шектен жоғары» белгісі туралы не айтады?",
+        "en": "What does this experiment say about the “energy above a threshold” feature?"
+      },
+      "options": [
+        {
+          "ru": "Он зависит от расстояния до датчика и громкости фона, а не только от режима",
+          "kk": "Ол тек режимге емес, датчикке дейінгі қашықтыққа және фон қаттылығына тәуелді",
+          "en": "It depends on the sensor distance and background loudness, not only on the mode"
+        },
+        {
+          "ru": "Он всегда надёжен",
+          "kk": "Ол әрқашан сенімді",
+          "en": "It is always reliable"
+        },
+        {
+          "ru": "Он не зависит от датчика",
+          "kk": "Ол датчикке тәуелді емес",
+          "en": "It does not depend on the sensor"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Энергия — громкость, а режим — форма спектра.",
+        "kk": "Энергия — қаттылық, ал режим — спектр пішіні.",
+        "en": "Energy is loudness; the mode is the shape of the spectrum."
+      },
+      "skill": "data"
+    }
+  ]
+}

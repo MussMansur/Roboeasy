@@ -1,0 +1,198 @@
+{
+  "id": "esp-lab-e08-01",
+  "track": "esp-lab-e08",
+  "unit": "esp-lab-e08-explore",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "electricity",
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Профиль потребления",
+    "kk": "Тұтыну профилі",
+    "en": "The consumption profile"
+  },
+  "goal": {
+    "ru": "Увидеть, какой режим занимает больше всего времени и как он меняет средний ток.",
+    "kk": "Қай режим ең көп уақыт алатынын және ол орташа токты қалай өзгертетінін көру.",
+    "en": "See which mode takes the most time and how it changes the mean current."
+  },
+  "summary": {
+    "ru": "Маяк работает 2 секунды из 60, остальные 58 — ждёт. Если ждать через delay(), ESP32 тратит 40 мА всё время, и батареи хватает на 10 часов. Режим, в котором устройство проводит почти всё время, решает почти всё: лёгкий сон снижает ожидание до 1 мА.",
+    "kk": "Маяк 60 секундтың 2-сінде жұмыс істейді, қалған 58-ін — күтеді. delay() арқылы күтсе, ESP32 бүкіл уақыт 40 мА жұмсайды, және батарея 10 сағатқа жетеді. Құрылғы бүкіл дерлік уақытын өткізетін режим бәрін дерлік шешеді: жеңіл ұйқы күтуді 1 мА-ге дейін төмендетеді.",
+    "en": "The beacon works 2 seconds out of 60 and waits the other 58. Wait with delay() and the ESP32 draws 40 mA all the time, and the battery lasts 10 hours. The mode the device spends almost all its time in decides almost everything: light sleep cuts the wait to 1 mA."
+  },
+  "steps": [
+    {
+      "id": "bench",
+      "type": "theory",
+      "title": {
+        "ru": "Маяк",
+        "kk": "Маяк",
+        "en": "The beacon"
+      },
+      "body": {
+        "ru": "Маяк на ESP32 и аккумуляторе 430 мА·ч (3,7 В) раз в минуту измеряет температуру и отправляет её. Учебный профиль тока: измерение 0,2 с при 40 мА, подключение к Wi-Fi 1,5 с при 120 мА, передача 0,3 с при 40 мА — всего 2 с при 100 мА в среднем; лёгкий сон — 1 мА, глубокий — 0,01 мА, но после него загрузка 0,25 с при 40 мА. Заряд считается как сумма I·Δt. Оценка времени работы «ёмкость / средний ток» — идеальная: без саморазряда, холода, старения и напряжения отсечки.",
+        "kk": "ESP32 және 430 мА·сағ (3,7 В) аккумулятордағы маяк минутына бір рет температураны өлшеп, жібереді. Оқу ток профилі: өлшеу 40 мА-да 0,2 с, Wi-Fi-ға қосылу 120 мА-да 1,5 с, жіберу 40 мА-да 0,3 с — барлығы орташа 100 мА-да 2 с; жеңіл ұйқы — 1 мА, терең — 0,01 мА, бірақ одан кейін 40 мА-да 0,25 с жүктелу. Заряд I·Δt қосындысы ретінде есептеледі. «Сыйымдылық / орташа ток» жұмыс уақытының бағасы — идеал: өздігінен разрядсыз, суықсыз, ескірусіз және ажырату кернеуінсіз.",
+        "en": "A beacon on an ESP32 and a 430 mAh (3.7 V) battery measures the temperature once a minute and sends it. A teaching current profile: measuring 0.2 s at 40 mA, connecting to Wi-Fi 1.5 s at 120 mA, transmitting 0.3 s at 40 mA — 2 s at 100 mA on average; light sleep 1 mA, deep sleep 0.01 mA but then a 0.25 s boot at 40 mA. Charge is counted as the sum of I·Δt. The run time estimate “capacity / mean current” is idealised: no self-discharge, cold, ageing or cut-off voltage."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "profile",
+      "title": {
+        "ru": "Ждать — тоже работа",
+        "kk": "Күту — бұл да жұмыс",
+        "en": "Waiting is work too"
+      },
+      "task": {
+        "ru": "Маяк ждёт следующего измерения через delay() и садит батарею за 10 часов. Выбери, что он делает между измерениями, чтобы идеальная оценка была не меньше 90 ч.",
+        "kk": "Маяк келесі өлшеуді delay() арқылы күтеді және батареяны 10 сағатта отырғызады. Идеал баға 90 сағаттан кем болмайтындай өлшеулер арасында ол не істейтінін таңда.",
+        "en": "The beacon waits for the next measurement with delay() and drains the battery in 10 hours. Choose what it does between measurements so the ideal estimate is at least 90 h."
+      },
+      "scene": {
+        "kind": "power"
+      },
+      "controls": [
+        {
+          "key": "sleep",
+          "kind": "select",
+          "label": {
+            "ru": "Между измерениями",
+            "kk": "Өлшеулер арасында",
+            "en": "Between measurements"
+          },
+          "options": [
+            {
+              "value": "none",
+              "label": {
+                "ru": "не спать (delay)",
+                "kk": "ұйықтамау (delay)",
+                "en": "no sleep (delay)"
+              }
+            },
+            {
+              "value": "light",
+              "label": {
+                "ru": "лёгкий сон",
+                "kk": "жеңіл ұйқы",
+                "en": "light sleep"
+              }
+            },
+            {
+              "value": "deep",
+              "label": {
+                "ru": "глубокий сон",
+                "kk": "терең ұйқы",
+                "en": "deep sleep"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "sleep": "none"
+      },
+      "predict": {
+        "label": {
+          "ru": "Средний ток, мА",
+          "kk": "Орташа ток, мА",
+          "en": "Mean current, mA"
+        },
+        "unit": "mA",
+        "compare": "avgMA"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "lifeH",
+          "min": 90
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Посмотри на столбик «сон».",
+          "kk": "«Ұйқы» бағанына қара.",
+          "en": "Look at the “sleep” bar."
+        },
+        {
+          "ru": "58 с из 60 — ожидание.",
+          "kk": "60 с-тың 58-і — күту.",
+          "en": "58 s of 60 are waiting."
+        },
+        {
+          "ru": "Лёгкий сон.",
+          "kk": "Жеңіл ұйқы.",
+          "en": "Light sleep."
+        }
+      ],
+      "reference": {
+        "config": {
+          "sleep": "light"
+        },
+        "answers": {},
+        "history": [
+          {
+            "sleep": "light"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "sleep": "none"
+        },
+        "answers": {},
+        "history": [
+          {
+            "sleep": "none"
+          }
+        ],
+        "why": {
+          "ru": "Ожидание на 40 мА.",
+          "kk": "40 мА-дегі күту.",
+          "en": "Waiting at 40 mA."
+        }
+      },
+      "skill": "electricity",
+      "alt": [
+        {
+          "config": {
+            "sleep": "deep"
+          },
+          "answers": {},
+          "history": [
+            {
+              "sleep": "deep"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "share",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Маяк работает 2 с из 60. Какую долю времени, %, он ждёт?",
+        "kk": "Маяк 60 с-тың 2-сінде жұмыс істейді. Уақыттың қандай үлесін, %, ол күтеді?",
+        "en": "The beacon works 2 s out of 60. What share of the time, %, does it wait?"
+      },
+      "answer": 96.7,
+      "tolerance": 0.2,
+      "unit": {
+        "ru": "%",
+        "kk": "%",
+        "en": "%"
+      },
+      "explanation": {
+        "ru": "58 / 60 ≈ 96,7 %.",
+        "kk": "58 / 60 ≈ 96,7 %.",
+        "en": "58 / 60 ≈ 96.7 %."
+      },
+      "skill": "data"
+    }
+  ]
+}

@@ -1,0 +1,254 @@
+{
+  "id": "esp-lab-e08-10",
+  "track": "esp-lab-e08",
+  "unit": "esp-lab-e08-apply",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "microcontrollers",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Пакетная передача",
+    "kk": "Пакеттік жіберу",
+    "en": "Batch transmission"
+  },
+  "goal": {
+    "ru": "Отправлять несколько измерений одним пакетом, не задерживая данные больше чем на 10 минут.",
+    "kk": "Деректерді 10 минуттан артық кешіктірмей, бірнеше өлшеуді бір пакетпен жіберу.",
+    "en": "Send several measurements in one packet without delaying data by more than 10 minutes."
+  },
+  "summary": {
+    "ru": "Подключение к Wi-Fi стоит 180 мА·с, сколько бы данных ни отправить. Если копить измерения в RTC-памяти и отправлять раз в 10 минут, подключение делится на 10 измерений. Цена — задержка: последнее значение приходит с опозданием до 10 минут. Размер пакета выбирают по допустимой задержке.",
+    "kk": "Wi-Fi-ға қосылу қанша деректер жіберсе де, 180 мА·с тұрады. Өлшеулерді RTC жадында жинап, 10 минутта бір рет жіберсе, қосылу 10 өлшеуге бөлінеді. Бағасы — кідіріс: соңғы мән 10 минутқа дейін кешігіп келеді. Пакет өлшемін рұқсат етілген кідіріс бойынша таңдайды.",
+    "en": "Connecting to Wi-Fi costs 180 mA·s however much data you send. Store measurements in RTC memory and send every 10 minutes, and the connection is shared by 10 measurements. The price is delay: the latest value arrives up to 10 minutes late. The batch size is chosen by the allowed delay."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "batch",
+      "title": {
+        "ru": "Копить и отправлять",
+        "kk": "Жинап, жіберу",
+        "en": "Store and send"
+      },
+      "task": {
+        "ru": "Wi-Fi остаётся. Подбери размер пакета: средний ток не больше 1,5 мА, задержка данных не больше 10 минут.",
+        "kk": "Wi-Fi қалады. Пакет өлшемін таңда: орташа ток 1,5 мА-ден аспайды, деректер кідірісі 10 минуттан аспайды.",
+        "en": "Wi-Fi stays. Choose the batch size: a mean current of at most 1.5 mA and a data delay of at most 10 minutes."
+      },
+      "scene": {
+        "kind": "power"
+      },
+      "controls": [
+        {
+          "key": "batch",
+          "kind": "select",
+          "label": {
+            "ru": "Отправлять раз в … измерений",
+            "kk": "… өлшеуде бір рет жіберу",
+            "en": "Send once per … measurements"
+          },
+          "options": [
+            {
+              "value": 1,
+              "label": {
+                "ru": "1",
+                "kk": "1",
+                "en": "1"
+              }
+            },
+            {
+              "value": 5,
+              "label": {
+                "ru": "5",
+                "kk": "5",
+                "en": "5"
+              }
+            },
+            {
+              "value": 10,
+              "label": {
+                "ru": "10",
+                "kk": "10",
+                "en": "10"
+              }
+            },
+            {
+              "value": 20,
+              "label": {
+                "ru": "20",
+                "kk": "20",
+                "en": "20"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "batch": 1
+      },
+      "predict": {
+        "label": {
+          "ru": "Средний ток, мА",
+          "kk": "Орташа ток, мА",
+          "en": "Mean current, mA"
+        },
+        "unit": "mA",
+        "compare": "avgMA"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "avgMA",
+          "max": 1.5
+        },
+        {
+          "type": "metric",
+          "metric": "latencyS",
+          "max": 600
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Подключение делится на число измерений в пакете.",
+          "kk": "Қосылу пакеттегі өлшеулер санына бөлінеді.",
+          "en": "The connection is shared by the measurements in a batch."
+        },
+        {
+          "ru": "20 измерений — 20 минут задержки.",
+          "kk": "20 өлшеу — 20 минут кідіріс.",
+          "en": "20 measurements mean 20 minutes of delay."
+        },
+        {
+          "ru": "10.",
+          "kk": "10.",
+          "en": "10."
+        }
+      ],
+      "reference": {
+        "config": {
+          "batch": 10
+        },
+        "answers": {},
+        "history": [
+          {
+            "batch": 10
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "batch": 1
+        },
+        "answers": {},
+        "history": [
+          {
+            "batch": 1
+          }
+        ],
+        "why": {
+          "ru": "Подключение каждую минуту.",
+          "kk": "Минут сайын қосылу.",
+          "en": "Connecting every minute."
+        }
+      },
+      "skill": "data",
+      "wrongs": [
+        {
+          "config": {
+            "batch": 20
+          },
+          "answers": {},
+          "history": [
+            {
+              "batch": 20
+            }
+          ],
+          "why": {
+            "ru": "Задержка 20 минут.",
+            "kk": "20 минут кідіріс.",
+            "en": "A 20-minute delay."
+          }
+        },
+        {
+          "config": {
+            "batch": 5
+          },
+          "answers": {},
+          "history": [
+            {
+              "batch": 5
+            }
+          ],
+          "why": {
+            "ru": "Ещё дорого.",
+            "kk": "Әлі қымбат.",
+            "en": "Still expensive."
+          }
+        }
+      ]
+    },
+    {
+      "id": "share",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Подключение 192 мА·с делят 10 измерений. Сколько мА·с на одно?",
+        "kk": "Қосылуды 192 мА·с 10 өлшеу бөледі. Біреуіне неше мА·с?",
+        "en": "10 measurements share a 192 mA·s connection. How many mA·s each?"
+      },
+      "answer": 19.2,
+      "tolerance": 0.05,
+      "unit": {
+        "ru": "мА·с",
+        "kk": "мА·с",
+        "en": "mA·s"
+      },
+      "explanation": {
+        "ru": "192 / 10 = 19,2 мА·с.",
+        "kk": "192 / 10 = 19,2 мА·с.",
+        "en": "192 / 10 = 19.2 mA·s."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "lost",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Что будет с накопленными данными, если батарея сядет до отправки?",
+        "kk": "Жіберуге дейін батарея отырса, жинақталған деректерге не болады?",
+        "en": "What happens to stored data if the battery dies before sending?"
+      },
+      "options": [
+        {
+          "ru": "Они пропадут: RTC-память без питания стирается",
+          "kk": "Олар жоғалады: қоректенусіз RTC жады өшіріледі",
+          "en": "It is lost: RTC memory is wiped without power"
+        },
+        {
+          "ru": "Отправятся сами",
+          "kk": "Өздері жіберіледі",
+          "en": "It sends itself"
+        },
+        {
+          "ru": "Сохранятся навсегда",
+          "kk": "Мәңгі сақталады",
+          "en": "It is kept forever"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Пакет — это ещё и риск потерять больше данных.",
+        "kk": "Пакет — бұл тағы көбірек деректерді жоғалту қаупі.",
+        "en": "A batch is also a risk of losing more data."
+      },
+      "skill": "data"
+    }
+  ]
+}

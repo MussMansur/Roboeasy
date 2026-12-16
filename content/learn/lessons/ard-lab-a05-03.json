@@ -1,0 +1,225 @@
+{
+  "id": "ard-lab-a05-03",
+  "track": "ard-lab-a05",
+  "unit": "ard-lab-a05-explore",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "microcontrollers",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Фронты и счёт",
+    "kk": "Фронттар және санау",
+    "en": "Edges and counting"
+  },
+  "goal": {
+    "ru": "Считать оба фронта канала A, чтобы точность за окно 0,5 с была не хуже 7 об/мин.",
+    "kk": "0,5 с терезеде дәлдік 7 айн/мин-нан нашар болмауы үшін A арнасының екі фронтын да санау.",
+    "en": "Count both edges of channel A so the accuracy over a 0.5 s window is within 7 rpm."
+  },
+  "summary": {
+    "ru": "За окно скетч насчитывает целое число фронтов, поэтому скорость меняется ступенями: шаг = 60 / (фронтов за оборот · окно). При 10 фронтах и окне 0,5 с шаг 12 об/мин, при 20 — 6 об/мин. Контрольный опыт: 30 фронтов за 0,5 с при 20 на оборот — 180 об/мин.",
+    "kk": "Терезеде скетч бүтін сан фронт санайды, сондықтан жылдамдық баспалдақпен өзгереді: қадам = 60 / (айналымдағы фронттар · терезе). 10 фронт пен 0,5 с терезеде қадам 12 айн/мин, 20-да — 6 айн/мин. Бақылау тәжірибесі: айналымға 20 болғанда 0,5 с-та 30 фронт — 180 айн/мин.",
+    "en": "Over a window the sketch counts a whole number of edges, so the speed changes in steps: step = 60 / (edges per turn · window). With 10 edges and a 0.5 s window the step is 12 rpm, with 20 it is 6 rpm. The control experiment: 30 edges in 0.5 s with 20 per turn — 180 rpm."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "edges",
+      "title": {
+        "ru": "Ступени скорости",
+        "kk": "Жылдамдық баспалдақтары",
+        "en": "Speed steps"
+      },
+      "task": {
+        "ru": "Контрольный опыт (180 об/мин) и второй вариант (170 об/мин). Сделай счёт таким, чтобы ошибка была не больше 7 об/мин в обоих.",
+        "kk": "Бақылау тәжірибесі (180 айн/мин) және екінші нұсқа (170 айн/мин). Екеуінде де қате 7 айн/мин-нан аспайтындай санауды жаса.",
+        "en": "The control experiment (180 rpm) and a second variant (170 rpm). Make the counting accurate within 7 rpm in both."
+      },
+      "scene": {
+        "kind": "encoder",
+        "slots": 10,
+        "duration": 5
+      },
+      "variants": [
+        {
+          "profile": [
+            [
+              0,
+              180
+            ]
+          ]
+        },
+        {
+          "profile": [
+            [
+              0,
+              170
+            ]
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "180 об/мин",
+          "kk": "180 айн/мин",
+          "en": "180 rpm"
+        },
+        {
+          "ru": "170 об/мин",
+          "kk": "170 айн/мин",
+          "en": "170 rpm"
+        }
+      ],
+      "program": {
+        "lang": "arduino",
+        "start": "const long EDGES = 10;      // counted edges per turn\nconst long WINDOW = 500;     // ms\nlong count = 0;\nint lastA = 0;\nint lastB = 0;\nunsigned long t0 = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(ENC_A, INPUT);\n  pinMode(ENC_B, INPUT);\n  lastA = digitalRead(ENC_A);\n  lastB = digitalRead(ENC_B);\n  t0 = millis();\n}\n\nvoid loop() {\n  int a = digitalRead(ENC_A);\n  if (a == HIGH && lastA == LOW) count++;\n  lastA = a;\n  if (millis() - t0 >= WINDOW) {\n    long rpm = count * 60000L / (EDGES * WINDOW);\n    Serial.println(rpm);\n    count = 0;\n    t0 += WINDOW;\n  }\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Какую наибольшую ошибку даст счёт только передних фронтов?",
+          "kk": "Тек алдыңғы фронттарды санау ең үлкен қандай қате береді?",
+          "en": "What largest error will counting only rising edges give?"
+        },
+        "unit": "rpm",
+        "compare": "maxErr"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "maxErr",
+          "max": 7,
+          "fail": {
+            "ru": "Шаг скорости слишком крупный.",
+            "kk": "Жылдамдық қадамы тым үлкен.",
+            "en": "The speed step is too coarse."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "При 170 об/мин шаг 12 об/мин даёт ошибку до 12.",
+          "kk": "170 айн/мин-да 12 айн/мин қадам 12-ге дейін қате береді.",
+          "en": "At 170 rpm a 12 rpm step gives errors up to 12."
+        },
+        {
+          "ru": "Считай каждую смену уровня A, а не только подъём.",
+          "kk": "Тек көтерілуді емес, A деңгейінің әр ауысуын сана.",
+          "en": "Count every change of A, not only the rise."
+        },
+        {
+          "ru": "if (a != lastA) count++; и EDGES = 20.",
+          "kk": "if (a != lastA) count++; және EDGES = 20.",
+          "en": "if (a != lastA) count++; and EDGES = 20."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const long EDGES = 20;      // counted edges per turn\nconst long WINDOW = 500;     // ms\nlong count = 0;\nint lastA = 0;\nint lastB = 0;\nunsigned long t0 = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(ENC_A, INPUT);\n  pinMode(ENC_B, INPUT);\n  lastA = digitalRead(ENC_A);\n  lastB = digitalRead(ENC_B);\n  t0 = millis();\n}\n\nvoid loop() {\n  int a = digitalRead(ENC_A);\n  if (a != lastA) count++;\n  lastA = a;\n  if (millis() - t0 >= WINDOW) {\n    long rpm = count * 60000L / (EDGES * WINDOW);\n    Serial.println(rpm);\n    count = 0;\n    t0 += WINDOW;\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const long EDGES = 20;      // counted edges per turn\nconst long WINDOW = 500;     // ms\nlong count = 0;\nint lastA = 0;\nint lastB = 0;\nunsigned long t0 = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(ENC_A, INPUT);\n  pinMode(ENC_B, INPUT);\n  lastA = digitalRead(ENC_A);\n  lastB = digitalRead(ENC_B);\n  t0 = millis();\n}\n\nvoid loop() {\n  int a = digitalRead(ENC_A);\n  if (a != lastA) count++;\n  lastA = a;\n  if (millis() - t0 >= WINDOW) {\n    long rpm = count * 60000L / (EDGES * WINDOW);\n    Serial.println(rpm);\n    count = 0;\n    t0 += WINDOW;\n  }\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const long EDGES = 10;      // counted edges per turn\nconst long WINDOW = 500;     // ms\nlong count = 0;\nint lastA = 0;\nint lastB = 0;\nunsigned long t0 = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(ENC_A, INPUT);\n  pinMode(ENC_B, INPUT);\n  lastA = digitalRead(ENC_A);\n  lastB = digitalRead(ENC_B);\n  t0 = millis();\n}\n\nvoid loop() {\n  int a = digitalRead(ENC_A);\n  if (a == HIGH && lastA == LOW) count++;\n  lastA = a;\n  if (millis() - t0 >= WINDOW) {\n    long rpm = count * 60000L / (EDGES * WINDOW);\n    Serial.println(rpm);\n    count = 0;\n    t0 += WINDOW;\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const long EDGES = 10;      // counted edges per turn\nconst long WINDOW = 500;     // ms\nlong count = 0;\nint lastA = 0;\nint lastB = 0;\nunsigned long t0 = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(ENC_A, INPUT);\n  pinMode(ENC_B, INPUT);\n  lastA = digitalRead(ENC_A);\n  lastB = digitalRead(ENC_B);\n  t0 = millis();\n}\n\nvoid loop() {\n  int a = digitalRead(ENC_A);\n  if (a == HIGH && lastA == LOW) count++;\n  lastA = a;\n  if (millis() - t0 >= WINDOW) {\n    long rpm = count * 60000L / (EDGES * WINDOW);\n    Serial.println(rpm);\n    count = 0;\n    t0 += WINDOW;\n  }\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Шаг 12 об/мин.",
+          "kk": "12 айн/мин қадам.",
+          "en": "A 12 rpm step."
+        }
+      },
+      "skill": "microcontrollers",
+      "wrongs": [
+        {
+          "config": {
+            "program": "const long EDGES = 20;      // counted edges per turn\nconst long WINDOW = 500;     // ms\nlong count = 0;\nint lastA = 0;\nint lastB = 0;\nunsigned long t0 = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(ENC_A, INPUT);\n  pinMode(ENC_B, INPUT);\n  lastA = digitalRead(ENC_A);\n  lastB = digitalRead(ENC_B);\n  t0 = millis();\n}\n\nvoid loop() {\n  int a = digitalRead(ENC_A);\n  if (a == HIGH && lastA == LOW) count++;\n  lastA = a;\n  if (millis() - t0 >= WINDOW) {\n    long rpm = count * 60000L / (EDGES * WINDOW);\n    Serial.println(rpm);\n    count = 0;\n    t0 += WINDOW;\n  }\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "const long EDGES = 20;      // counted edges per turn\nconst long WINDOW = 500;     // ms\nlong count = 0;\nint lastA = 0;\nint lastB = 0;\nunsigned long t0 = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(ENC_A, INPUT);\n  pinMode(ENC_B, INPUT);\n  lastA = digitalRead(ENC_A);\n  lastB = digitalRead(ENC_B);\n  t0 = millis();\n}\n\nvoid loop() {\n  int a = digitalRead(ENC_A);\n  if (a == HIGH && lastA == LOW) count++;\n  lastA = a;\n  if (millis() - t0 >= WINDOW) {\n    long rpm = count * 60000L / (EDGES * WINDOW);\n    Serial.println(rpm);\n    count = 0;\n    t0 += WINDOW;\n  }\n}\n"
+            }
+          ],
+          "why": {
+            "ru": "Константа не совпадает со счётом.",
+            "kk": "Константа санаумен сәйкес емес.",
+            "en": "The constant does not match the counting."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ce",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Контрольный опыт: 20 фронтов за оборот, 30 фронтов за 0,5 с. Сколько об/мин?",
+        "kk": "Бақылау тәжірибесі: айналымға 20 фронт, 0,5 с-та 30 фронт. Неше айн/мин?",
+        "en": "Control experiment: 20 edges per turn, 30 edges in 0.5 s. How many rpm?"
+      },
+      "answer": 180,
+      "tolerance": 0,
+      "unit": {
+        "ru": "об/мин",
+        "kk": "айн/мин",
+        "en": "rpm"
+      },
+      "explanation": {
+        "ru": "30 / 20 = 1,5 оборота за 0,5 с → 3 об/с → 180 об/мин.",
+        "kk": "30 / 20 = 0,5 с-та 1,5 айналым → 3 айн/с → 180 айн/мин.",
+        "en": "30 / 20 = 1.5 turns in 0.5 s → 3 turns/s → 180 rpm."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "res",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Как уменьшить шаг скорости, не меняя диск?",
+        "kk": "Дискіні ауыстырмай жылдамдық қадамын қалай кішірейтуге болады?",
+        "en": "How to make the speed step finer without changing the disk?"
+      },
+      "options": [
+        {
+          "ru": "Считать больше фронтов за оборот или удлинить окно",
+          "kk": "Айналымға көбірек фронт санау немесе терезені ұзарту",
+          "en": "Count more edges per turn or lengthen the window"
+        },
+        {
+          "ru": "Чаще печатать",
+          "kk": "Жиірек басу",
+          "en": "Print more often"
+        },
+        {
+          "ru": "Уменьшить EDGES",
+          "kk": "EDGES-ті азайту",
+          "en": "Lower EDGES"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Шаг = 60 / (фронтов · окно).",
+        "kk": "Қадам = 60 / (фронттар · терезе).",
+        "en": "Step = 60 / (edges · window)."
+      },
+      "skill": "data"
+    }
+  ]
+}

@@ -1,0 +1,218 @@
+{
+  "id": "ard-lab-a08-04",
+  "track": "ard-lab-a08",
+  "unit": "ard-lab-a08-explore",
+  "minutes": 10,
+  "practiceMinutes": 15,
+  "skills": [
+    "mechanisms"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Плечо рычага",
+    "kk": "Рычаг иіні",
+    "en": "The lever arm"
+  },
+  "goal": {
+    "ru": "Найти, на каком наибольшем вылете плечевое серво ещё держит кубик 0,2 кг.",
+    "kk": "Иық сервосы 0,2 кг текшені әлі ұстайтын ең үлкен шығуды табу.",
+    "en": "Find the largest reach at which the shoulder servo still holds a 0.2 kg cube."
+  },
+  "summary": {
+    "ru": "Груз тянет вниз с силой m·g, а поворачивает плечо момент m·g·x, где x — горизонтальное расстояние от оси до груза. Серво даёт не больше 0,25 Н·м: чем дальше вынесен кубик, тем ближе предел.",
+    "kk": "Жүк m·g күшімен төмен тартады, ал иықты m·g·x моменті бұрады, мұнда x — осьтен жүкке дейінгі көлденең қашықтық. Серво 0,25 Н·м-ден аспайды: текше неғұрлым алыс шығарылса, шек соғұрлым жақын.",
+    "en": "A load pulls down with force m·g, and the shoulder is turned by the torque m·g·x, where x is the horizontal distance from the axis to the load. The servo gives at most 0.25 N·m: the further the cube is held out, the closer the limit."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "lever",
+      "title": {
+        "ru": "Вылет с грузом",
+        "kk": "Жүкпен шығу",
+        "en": "Reach with a load"
+      },
+      "task": {
+        "ru": "Рука держит кубик 0,2 кг на высоте оси. Вынеси его как можно дальше (не ближе 120 мм), чтобы серво ещё держало, и запиши предельный вылет.",
+        "kk": "Қол 0,2 кг текшені ось биіктігінде ұстайды. Серво әлі ұстайтындай оны барынша алысқа шығар (120 мм-ден жақын емес) және шекті шығуды жаз.",
+        "en": "The arm holds a 0.2 kg cube at the axis height. Hold it out as far as possible (no closer than 120 mm) so the servo still holds, and write the limit reach."
+      },
+      "scene": {
+        "kind": "arm",
+        "mode": "torque",
+        "mass": 0.2,
+        "torque": 0.25
+      },
+      "controls": [
+        {
+          "key": "x",
+          "kind": "range",
+          "label": {
+            "ru": "Вылет",
+            "kk": "Шығу",
+            "en": "Reach"
+          },
+          "min": 40,
+          "max": 140,
+          "step": 1,
+          "unit": "mm"
+        }
+      ],
+      "start": {
+        "x": 60
+      },
+      "answers": [
+        {
+          "key": "xmax",
+          "kind": "number",
+          "label": {
+            "ru": "Предельный вылет",
+            "kk": "Шекті шығу",
+            "en": "Limit reach"
+          },
+          "unit": "mm"
+        }
+      ],
+      "predict": {
+        "label": {
+          "ru": "Какой момент нужен при вылете 60 мм?",
+          "kk": "60 мм шығуда қандай момент керек?",
+          "en": "What torque is needed at a 60 mm reach?"
+        },
+        "unit": "Nm",
+        "compare": "need"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "holds",
+          "eq": true,
+          "fail": {
+            "ru": "Серво не держит груз.",
+            "kk": "Серво жүкті ұстамайды.",
+            "en": "The servo does not hold the load."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "tipX",
+          "min": 118
+        },
+        {
+          "type": "answer",
+          "key": "xmax",
+          "truth": "xMax",
+          "tol": 2
+        }
+      ],
+      "hints": [
+        {
+          "ru": "m·g = 0,2 · 9,81 ≈ 1,96 Н.",
+          "kk": "m·g = 0,2 · 9,81 ≈ 1,96 Н.",
+          "en": "m·g = 0.2 · 9.81 ≈ 1.96 N."
+        },
+        {
+          "ru": "x = 0,25 / 1,96 м.",
+          "kk": "x = 0,25 / 1,96 м.",
+          "en": "x = 0.25 / 1.96 m."
+        },
+        {
+          "ru": "Около 127 мм; поставь 125.",
+          "kk": "Шамамен 127 мм; 125 қой.",
+          "en": "About 127 mm; set 125."
+        }
+      ],
+      "reference": {
+        "config": {
+          "x": 125
+        },
+        "answers": {
+          "0:xmax": 127.4
+        },
+        "history": [
+          {
+            "x": 125
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "x": 135
+        },
+        "answers": {
+          "0:xmax": 135
+        },
+        "history": [
+          {
+            "x": 135
+          }
+        ],
+        "why": {
+          "ru": "На 135 мм серво не держит.",
+          "kk": "135 мм-де серво ұстамайды.",
+          "en": "At 135 mm the servo does not hold."
+        }
+      },
+      "skill": "mechanisms"
+    },
+    {
+      "id": "tq",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Кубик 0,1 кг на вылете 100 мм. Какой нужен момент, Н·м?",
+        "kk": "0,1 кг текше 100 мм шығуда. Қандай момент керек, Н·м?",
+        "en": "A 0.1 kg cube at a 100 mm reach. What torque is needed, N·m?"
+      },
+      "answer": 0.098,
+      "tolerance": 0.002,
+      "unit": {
+        "ru": "Н·м",
+        "kk": "Н·м",
+        "en": "N·m"
+      },
+      "explanation": {
+        "ru": "0,1 · 9,81 · 0,1 ≈ 0,098.",
+        "kk": "0,1 · 9,81 · 0,1 ≈ 0,098.",
+        "en": "0.1 · 9.81 · 0.1 ≈ 0.098."
+      },
+      "skill": "mechanisms"
+    },
+    {
+      "id": "up",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Где груз нагружает плечо сильнее всего?",
+        "kk": "Жүк иықты қай жерде ең көп жүктейді?",
+        "en": "Where does the load stress the shoulder most?"
+      },
+      "options": [
+        {
+          "ru": "На горизонтали, на полном вылете",
+          "kk": "Көлденеңде, толық шығуда",
+          "en": "Horizontally, at full reach"
+        },
+        {
+          "ru": "Прямо над осью",
+          "kk": "Тура осьтің үстінде",
+          "en": "Straight above the axis"
+        },
+        {
+          "ru": "Везде одинаково",
+          "kk": "Барлық жерде бірдей",
+          "en": "The same everywhere"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Над осью плечо рычага равно нулю.",
+        "kk": "Ось үстінде рычаг иіні нөлге тең.",
+        "en": "Above the axis the lever arm is zero."
+      },
+      "skill": "mechanisms"
+    }
+  ]
+}

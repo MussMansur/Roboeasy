@@ -1,0 +1,160 @@
+{
+  "id": "esp-lab-e04-01",
+  "track": "esp-lab-e04",
+  "unit": "esp-lab-e04-explore",
+  "minutes": 10,
+  "practiceMinutes": 15,
+  "skills": [
+    "networks"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Зачем брокер",
+    "kk": "Брокер не үшін керек",
+    "en": "Why a broker"
+  },
+  "goal": {
+    "ru": "Подключить станцию к брокеру, чтобы одна публикация дошла до трёх получателей.",
+    "kk": "Бір жариялау үш алушыға жететіндей станцияны брокерге қосу.",
+    "en": "Connect a station to the broker so one publication reaches three receivers."
+  },
+  "summary": {
+    "ru": "Без брокера каждой станции нужно знать каждого получателя. С брокером станция отправляет сообщение один раз в тему, а брокер раздаёт его всем подписчикам. Но сначала станция должна подключиться.",
+    "kk": "Брокерсіз әр станцияға әр алушыны білу керек. Брокермен станция хабарламаны тақырыпқа бір рет жібереді, ал брокер оны барлық жазылушыларға таратады. Бірақ алдымен станция қосылуы керек.",
+    "en": "Without a broker every station must know every receiver. With a broker the station sends a message once to a topic, and the broker hands it to all subscribers. But first the station must connect."
+  },
+  "steps": [
+    {
+      "id": "topics",
+      "type": "theory",
+      "title": {
+        "ru": "Темы мастерской",
+        "kk": "Шеберхана тақырыптары",
+        "en": "Workshop topics"
+      },
+      "body": {
+        "ru": "Темы мастерской:\n\n| Тема | Кто пишет | Что |\n|---|---|---|\n| ws/<узел>/temp | станция | температура раз в секунду |\n| ws/<узел>/state | станция | open / closed / alarm (сохранённое) |\n| ws/<узел>/status | брокер или узел | online / offline (сохранённое) |\n| ws/<узел>/cmd | диспетчер | {\"do\":\"open\"\\|\"close\"\\|\"dose\",\"exp\":мс} |\n\nШаблоны подписки: **+** — один уровень (ws/+/state), **#** — всё дальше (ws/#).",
+        "kk": "Шеберхана тақырыптары:\n\n| Тақырып | Кім жазады | Не |\n|---|---|---|\n| ws/<түйін>/temp | станция | секундына бір рет температура |\n| ws/<түйін>/state | станция | open / closed / alarm (сақталған) |\n| ws/<түйін>/status | брокер немесе түйін | online / offline (сақталған) |\n| ws/<түйін>/cmd | диспетчер | {\"do\":\"open\"\\|\"close\"\\|\"dose\",\"exp\":мс} |\n\nЖазылу үлгілері: **+** — бір деңгей (ws/+/state), **#** — әрі қарай бәрі (ws/#).",
+        "en": "Workshop topics:\n\n| Topic | Who writes | What |\n|---|---|---|\n| ws/<node>/temp | station | temperature once a second |\n| ws/<node>/state | station | open / closed / alarm (retained) |\n| ws/<node>/status | broker or node | online / offline (retained) |\n| ws/<node>/cmd | dispatcher | {\"do\":\"open\"\\|\"close\"\\|\"dose\",\"exp\":ms} |\n\nSubscription wildcards: **+** — one level (ws/+/state), **#** — everything further (ws/#)."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "broker",
+      "mode": "experiment",
+      "title": {
+        "ru": "Три получателя",
+        "kk": "Үш алушы",
+        "en": "Three receivers"
+      },
+      "task": {
+        "ru": "Станция st1 публикует температуру раз в секунду. Её ждут панель, журнал и телефон, но ничего не приходит. Найди, чего не хватает.",
+        "kk": "st1 станциясы температураны секундына бір рет жариялайды. Оны панель, журнал және телефон күтеді, бірақ ештеңе келмейді. Не жетіспейтінін тап.",
+        "en": "Station st1 publishes the temperature once a second. The dashboard, the log and a phone wait for it, but nothing arrives. Find what is missing."
+      },
+      "scene": {
+        "kind": "mqtt",
+        "me": "st1",
+        "watchers": [
+          "ws/st1/temp",
+          "ws/+/temp",
+          "ws/#"
+        ],
+        "duration": 6
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nlong lastTemp = 0;\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"st1\")) {\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n}\n\nvoid loop() {\n  if (millis() - lastTemp >= 1000) {\n    lastTemp = millis();\n    Mqtt.publish(\"ws/st1/temp\", String(20 + millis() / 1000.0, 1));\n  }\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько сообщений получат три подписчика вместе за 6 с, если станция подключена?",
+          "kk": "Станция қосулы болса, үш жазылушы 6 с ішінде барлығы неше хабарлама алады?",
+          "en": "How many messages will the three subscribers get together in 6 s if the station is connected?"
+        },
+        "unit": "",
+        "compare": "delivered"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "publishes",
+          "min": 4,
+          "fail": {
+            "ru": "Станция ничего не опубликовала.",
+            "kk": "Станция ештеңе жарияламады.",
+            "en": "The station published nothing."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "delivered",
+          "min": 12
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Mqtt.publish возвращает 0: связи с брокером нет.",
+          "kk": "Mqtt.publish 0 қайтарады: брокермен байланыс жоқ.",
+          "en": "Mqtt.publish returns 0: there is no link to the broker."
+        },
+        {
+          "ru": "В setup() нужно подключиться, в loop() — переподключаться.",
+          "kk": "setup()-та қосылу, loop()-та қайта қосылу керек.",
+          "en": "Connect in setup() and reconnect in loop()."
+        },
+        {
+          "ru": "connectBroker(); в setup() и проверка Mqtt.connected() в loop().",
+          "kk": "setup()-та connectBroker(); және loop()-та Mqtt.connected() тексерісі.",
+          "en": "connectBroker(); in setup() and a Mqtt.connected() check in loop()."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nlong lastTemp = 0;\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"st1\")) {\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  if (millis() - lastTemp >= 1000) {\n    lastTemp = millis();\n    Mqtt.publish(\"ws/st1/temp\", String(20 + millis() / 1000.0, 1));\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nlong lastTemp = 0;\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"st1\")) {\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  if (millis() - lastTemp >= 1000) {\n    lastTemp = millis();\n    Mqtt.publish(\"ws/st1/temp\", String(20 + millis() / 1000.0, 1));\n  }\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nlong lastTemp = 0;\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"st1\")) {\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n}\n\nvoid loop() {\n  if (millis() - lastTemp >= 1000) {\n    lastTemp = millis();\n    Mqtt.publish(\"ws/st1/temp\", String(20 + millis() / 1000.0, 1));\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nlong lastTemp = 0;\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"st1\")) {\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n}\n\nvoid loop() {\n  if (millis() - lastTemp >= 1000) {\n    lastTemp = millis();\n    Mqtt.publish(\"ws/st1/temp\", String(20 + millis() / 1000.0, 1));\n  }\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Станция не подключается к брокеру.",
+          "kk": "Станция брокерге қосылмайды.",
+          "en": "The station does not connect to the broker."
+        }
+      },
+      "skill": "networks"
+    },
+    {
+      "id": "links",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Шесть устройств, каждое говорит с каждым напрямую. Сколько связей? (С брокером — 6.)",
+        "kk": "Алты құрылғы, әрқайсысы әрқайсысымен тікелей сөйлеседі. Неше байланыс? (Брокермен — 6.)",
+        "en": "Six devices, each talks to each directly. How many links? (With a broker — 6.)"
+      },
+      "answer": 15,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "6 · 5 / 2 = 15; с брокером каждое устройство держит одну связь.",
+        "kk": "6 · 5 / 2 = 15; брокермен әр құрылғы бір байланыс ұстайды.",
+        "en": "6 · 5 / 2 = 15; with a broker each device keeps one link."
+      },
+      "skill": "networks"
+    }
+  ]
+}

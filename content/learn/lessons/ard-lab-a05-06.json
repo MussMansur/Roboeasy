@@ -1,0 +1,156 @@
+{
+  "id": "ard-lab-a05-06",
+  "track": "ard-lab-a05",
+  "unit": "ard-lab-a05-experiment",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Прерывание в модели",
+    "kk": "Модельдегі үзіліс",
+    "en": "An interrupt in the model"
+  },
+  "goal": {
+    "ru": "Перенести счёт фронтов в модель прерывания, чтобы скетч не терял фронты на 3000 об/мин.",
+    "kk": "Скетч 3000 айн/мин-да фронттарды жоғалтпауы үшін фронттар санауын үзіліс моделіне көшіру.",
+    "en": "Move edge counting into the interrupt model so the sketch does not lose edges at 3000 rpm."
+  },
+  "summary": {
+    "ru": "На 3000 об/мин канал A меняется 1000 раз в секунду. Если в loop() есть другая работа (здесь delay(2)), опрос пропускает большую часть фронтов. Прерывание срабатывает на каждом фронте само. В лаборатории его моделирует учебная библиотека Enc.",
+    "kk": "3000 айн/мин-да A арнасы секундына 1000 рет өзгереді. loop()-та басқа жұмыс болса (мұнда delay(2)), сұрау фронттардың көбін өткізіп алады. Үзіліс әр фронтта өзі іске қосылады. Зертханада оны Enc оқу кітапханасы модельдейді.",
+    "en": "At 3000 rpm channel A changes 1000 times a second. If loop() has other work (here delay(2)), polling misses most edges. An interrupt fires on every edge by itself. In the lab the teaching library Enc models it."
+  },
+  "steps": [
+    {
+      "id": "enc",
+      "type": "theory",
+      "title": {
+        "ru": "Библиотека Enc",
+        "kk": "Enc кітапханасы",
+        "en": "The Enc library"
+      },
+      "body": {
+        "ru": "Учебная модель прерывания по каналу A:\n\n- `Enc.begin(CHANGE)` — считать оба фронта A (или `RISING` — только подъём);\n- `Enc.read()` — счёт со знаком (знак по каналу B);\n- `Enc.write(0)` — обнулить счёт;\n- `Enc.lastPeriod()` — микросекунды между двумя последними фронтами;\n- `Enc.sinceEdge()` — микросекунды с последнего фронта;\n- `noInterrupts()` / `interrupts()` — придержать прерывание: пока оно придержано, фронты только ставят один флаг.\n\nНа настоящей плате то же делают `attachInterrupt` и обработчик.",
+        "kk": "A арнасы бойынша оқу үзіліс моделі:\n\n- `Enc.begin(CHANGE)` — A-ның екі фронтын санау (немесе `RISING` — тек көтерілу);\n- `Enc.read()` — таңбалы санау (таңба B арнасы бойынша);\n- `Enc.write(0)` — санауды нөлдеу;\n- `Enc.lastPeriod()` — соңғы екі фронт арасындағы микросекундтар;\n- `Enc.sinceEdge()` — соңғы фронттан бергі микросекундтар;\n- `noInterrupts()` / `interrupts()` — үзілісті ұстап тұру: ұсталғанда фронттар тек бір жалауша қояды.\n\nНақты платада мұны `attachInterrupt` және өңдеуші жасайды.",
+        "en": "A teaching model of an interrupt on channel A:\n\n- `Enc.begin(CHANGE)` — count both A edges (or `RISING` — rises only);\n- `Enc.read()` — the signed count (sign from channel B);\n- `Enc.write(0)` — reset the count;\n- `Enc.lastPeriod()` — microseconds between the last two edges;\n- `Enc.sinceEdge()` — microseconds since the last edge;\n- `noInterrupts()` / `interrupts()` — hold the interrupt: while held, edges only set one flag.\n\nOn a real board `attachInterrupt` and a handler do the same."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "isr",
+      "title": {
+        "ru": "Быстрое колесо",
+        "kk": "Жылдам доңғалақ",
+        "en": "A fast wheel"
+      },
+      "task": {
+        "ru": "Колесо 3000 об/мин, в loop() есть работа на 2 мс. Скетч показывает около 1000. Перейди на Enc и добейся ошибки не больше 2 %.",
+        "kk": "Доңғалақ 3000 айн/мин, loop()-та 2 мс жұмыс бар. Скетч шамамен 1000 көрсетеді. Enc-ке көшіп, қатені 2 %-дан асырма.",
+        "en": "The wheel is at 3000 rpm, loop() has 2 ms of work. The sketch shows about 1000. Switch to Enc and keep the error within 2 %."
+      },
+      "scene": {
+        "kind": "encoder",
+        "slots": 10,
+        "profile": [
+          [
+            0,
+            3000
+          ]
+        ],
+        "duration": 5,
+        "tol": 60
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "const long EDGES = 20;      // counted edges per turn\nconst long WINDOW = 200;     // ms\nlong count = 0;\nint lastA = 0;\nint lastB = 0;\nunsigned long t0 = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(ENC_A, INPUT);\n  pinMode(ENC_B, INPUT);\n  lastA = digitalRead(ENC_A);\n  lastB = digitalRead(ENC_B);\n  t0 = millis();\n}\n\nvoid loop() {\n  int a = digitalRead(ENC_A);\n  if (a != lastA) count++;\n  lastA = a;\n  delay(2);\n  if (millis() - t0 >= WINDOW) {\n    long rpm = count * 60000L / (EDGES * WINDOW);\n    Serial.println(rpm);\n    count = 0;\n    t0 += WINDOW;\n  }\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Что покажет опрос?",
+          "kk": "Сұрау нені көрсетеді?",
+          "en": "What will polling show?"
+        },
+        "unit": "rpm",
+        "compare": "lastRpm"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "relErr",
+          "max": 0.02,
+          "fail": {
+            "ru": "Фронты теряются.",
+            "kk": "Фронттар жоғалады.",
+            "en": "Edges are lost."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Опрос раз в 2 мс видит меньше половины фронтов.",
+          "kk": "2 мс сайын сұрау фронттардың жартысынан азын көреді.",
+          "en": "Polling every 2 ms sees less than half the edges."
+        },
+        {
+          "ru": "Enc.begin(CHANGE) в setup(), Enc.read() в окне.",
+          "kk": "setup()-та Enc.begin(CHANGE), терезеде Enc.read().",
+          "en": "Enc.begin(CHANGE) in setup(), Enc.read() in the window."
+        },
+        {
+          "ru": "Скорость = (c − prev) · 60000 / (EDGES · окно).",
+          "kk": "Жылдамдық = (c − prev) · 60000 / (EDGES · терезе).",
+          "en": "Speed = (c − prev) · 60000 / (EDGES · window)."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const long EDGES = 20;      // counted edges per turn\nconst long WINDOW = 200;     // ms\nunsigned long t0 = 0;\nlong prev = 0;\nint frame = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  Enc.begin(CHANGE);\n  t0 = millis();\n}\n\nvoid loop() {\n  if (millis() - t0 >= WINDOW) {\n    noInterrupts();\n    long c = Enc.read();\n    unsigned long now = millis();\n    interrupts();\n    long rpm = (c - prev) * 60000L / (EDGES * (long)(now - t0));\n    prev = c;\n    t0 = now;\n    Serial.println(rpm);\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const long EDGES = 20;      // counted edges per turn\nconst long WINDOW = 200;     // ms\nunsigned long t0 = 0;\nlong prev = 0;\nint frame = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  Enc.begin(CHANGE);\n  t0 = millis();\n}\n\nvoid loop() {\n  if (millis() - t0 >= WINDOW) {\n    noInterrupts();\n    long c = Enc.read();\n    unsigned long now = millis();\n    interrupts();\n    long rpm = (c - prev) * 60000L / (EDGES * (long)(now - t0));\n    prev = c;\n    t0 = now;\n    Serial.println(rpm);\n  }\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const long EDGES = 20;      // counted edges per turn\nconst long WINDOW = 200;     // ms\nlong count = 0;\nint lastA = 0;\nint lastB = 0;\nunsigned long t0 = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(ENC_A, INPUT);\n  pinMode(ENC_B, INPUT);\n  lastA = digitalRead(ENC_A);\n  lastB = digitalRead(ENC_B);\n  t0 = millis();\n}\n\nvoid loop() {\n  int a = digitalRead(ENC_A);\n  if (a != lastA) count++;\n  lastA = a;\n  delay(2);\n  if (millis() - t0 >= WINDOW) {\n    long rpm = count * 60000L / (EDGES * WINDOW);\n    Serial.println(rpm);\n    count = 0;\n    t0 += WINDOW;\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const long EDGES = 20;      // counted edges per turn\nconst long WINDOW = 200;     // ms\nlong count = 0;\nint lastA = 0;\nint lastB = 0;\nunsigned long t0 = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(ENC_A, INPUT);\n  pinMode(ENC_B, INPUT);\n  lastA = digitalRead(ENC_A);\n  lastB = digitalRead(ENC_B);\n  t0 = millis();\n}\n\nvoid loop() {\n  int a = digitalRead(ENC_A);\n  if (a != lastA) count++;\n  lastA = a;\n  delay(2);\n  if (millis() - t0 >= WINDOW) {\n    long rpm = count * 60000L / (EDGES * WINDOW);\n    Serial.println(rpm);\n    count = 0;\n    t0 += WINDOW;\n  }\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Опрос теряет фронты.",
+          "kk": "Сұрау фронттарды жоғалтады.",
+          "en": "Polling loses edges."
+        }
+      },
+      "skill": "microcontrollers"
+    },
+    {
+      "id": "rate",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "3000 об/мин, 20 фронтов за оборот. Сколько фронтов в секунду?",
+        "kk": "3000 айн/мин, айналымға 20 фронт. Секундына неше фронт?",
+        "en": "3000 rpm, 20 edges per turn. How many edges per second?"
+      },
+      "answer": 1000,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "3000 / 60 · 20 = 1000.",
+        "kk": "3000 / 60 · 20 = 1000.",
+        "en": "3000 / 60 · 20 = 1000."
+      },
+      "skill": "microcontrollers"
+    }
+  ]
+}

@@ -1,0 +1,376 @@
+{
+  "id": "ai-lab-g01-07",
+  "track": "ai-lab-g01",
+  "unit": "ai-lab-g01-experiment",
+  "minutes": 13,
+  "practiceMinutes": 17,
+  "skills": [
+    "machine-learning",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Разделение по заездам",
+    "kk": "Жүрістер бойынша бөлу",
+    "en": "Splitting by rides"
+  },
+  "goal": {
+    "ru": "Воспроизвести утечку окон из обучения в проверку, исправить её одним параметром и показать честную оценку на двух вариантах.",
+    "kk": "Терезелердің оқытудан тексеруге ағуын қайталау, оны бір параметрмен түзету және екі нұсқада адал бағаны көрсету.",
+    "en": "Reproduce window leakage from training into the check, fix it with one parameter and show an honest score on two variants."
+  },
+  "summary": {
+    "ru": "Сначала делим целые поездки, потом режем окна. Иначе копии соседних окон попадают в обе части и проверка хвалит модель зря.",
+    "kk": "Алдымен тұтас жүрістерді бөлеміз, сосын терезелерді кесеміз. Әйтпесе көрші терезелердің көшірмелері екі бөлікке де түседі де, тексеру модельді бекер мақтайды.",
+    "en": "Split whole rides first, cut windows after. Otherwise copies of neighbouring windows land on both sides and the check praises the model for nothing."
+  },
+  "steps": [
+    {
+      "id": "leakage",
+      "type": "theory",
+      "title": {
+        "ru": "Утечка",
+        "kk": "Ағып кету",
+        "en": "Leakage"
+      },
+      "body": {
+        "ru": "Окна длиной 3 с шагом 1 перекрываются: окна [10–12] и [11–13] делят две строки. Если перемешать окна и случайно разложить 70 % в обучение, 30 % в проверку, соседние почти-копии окажутся по разные стороны.\n\nМодель «узнаёт» проверочное окно по его соседу — доля верных выходит **100 %**. На новой поездке, которой модель не видела, — **75 %**. Разница 25 процентных пунктов — это не точность, а утечка.\n\nПравило: **делим целыми поездками до нарезки окон**. Проверочная поездка не должна делить ни одной строки с обучением.",
+        "kk": "Ұзындығы 3, қадамы 1 терезелер қабаттасады: [10–12] және [11–13] терезелері екі жолды бөліседі. Терезелерді араластырып, 70 %-ын оқытуға, 30 %-ын тексеруге кездейсоқ салсақ, көрші дерлік көшірмелер әртүрлі жаққа түседі.\n\nМодель тексеру терезесін көршісі арқылы «таниды» — дұрыстар үлесі **100 %** шығады. Модель көрмеген жаңа жүрісте — **75 %**. 25 пайыздық тармақ айырмасы — дәлдік емес, ағып кету.\n\nЕреже: **терезелерді кеспей тұрып тұтас жүрістермен бөлеміз**. Тексеру жүрісі оқытумен бірде-бір жолды бөліспеуі тиіс.",
+        "en": "Windows of length 3 with step 1 overlap: windows [10–12] and [11–13] share two rows. If we shuffle the windows and put 70 % into training and 30 % into the check at random, near-copies end up on both sides.\n\nThe model “recognises” a check window by its neighbour — accuracy comes out at **100 %**. On a new ride the model never saw it is **75 %**. The 25-point gap is not accuracy but leakage.\n\nThe rule: **split by whole rides before cutting windows**. The check ride must share no row with training."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "leak",
+      "title": {
+        "ru": "Повтори утечку и исправь её",
+        "kk": "Ағуды қайтала да, түзет",
+        "en": "Reproduce the leak and fix it"
+      },
+      "task": {
+        "ru": "Сейчас окна перемешаны и разложены случайно: проверка показывает 100 %. Запусти, посмотри счётчик повторов, затем измени один параметр, чтобы повторов не было. Проверка — на поездке B.",
+        "kk": "Қазір терезелер араластырылып, кездейсоқ салынған: тексеру 100 % көрсетеді. Іске қос, қайталау санағышына қара, сосын қайталау болмайтындай бір параметрді өзгерт. Тексеру — B жүрісінде.",
+        "en": "Windows are shuffled and split at random now: the check shows 100 %. Run it, look at the repeat counter, then change one parameter so there are no repeats. The check uses ride B."
+      },
+      "scene": {
+        "kind": "slip",
+        "rides": [
+          "A",
+          "B"
+        ],
+        "hold": "B",
+        "test": "D"
+      },
+      "controls": [
+        {
+          "key": "split",
+          "kind": "select",
+          "label": {
+            "ru": "Как делить данные",
+            "kk": "Деректерді қалай бөлу",
+            "en": "How to split the data"
+          },
+          "options": [
+            {
+              "value": "random",
+              "label": {
+                "ru": "перемешать готовые окна",
+                "kk": "дайын терезелерді араластыру",
+                "en": "shuffle ready windows"
+              }
+            },
+            {
+              "value": "ride",
+              "label": {
+                "ru": "целыми поездками, потом окна",
+                "kk": "тұтас жүрістермен, сосын терезелер",
+                "en": "by whole rides, then windows"
+              }
+            }
+          ],
+          "unit": ""
+        },
+        {
+          "key": "win",
+          "kind": "range",
+          "label": {
+            "ru": "Окно, отсчётов",
+            "kk": "Терезе, өлшем",
+            "en": "Window, samples"
+          },
+          "min": 1,
+          "max": 8,
+          "step": 1,
+          "unit": ""
+        },
+        {
+          "key": "stride",
+          "kind": "range",
+          "label": {
+            "ru": "Шаг окна, отсчётов",
+            "kk": "Терезе қадамы, өлшем",
+            "en": "Window step, samples"
+          },
+          "min": 1,
+          "max": 8,
+          "step": 1,
+          "unit": ""
+        }
+      ],
+      "start": {
+        "split": "random",
+        "win": 3,
+        "stride": 1
+      },
+      "predict": {
+        "label": {
+          "ru": "Какую долю верных покажет перемешанная проверка, %?",
+          "kk": "Араластырылған тексеру дұрыстардың қандай үлесін көрсетеді, %?",
+          "en": "What accuracy will the shuffled check show, %?"
+        },
+        "compare": "reportedAcc"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "leak",
+          "max": 0
+        },
+        {
+          "type": "metric",
+          "metric": "splitByRide",
+          "eq": true
+        },
+        {
+          "type": "compare",
+          "key": "split",
+          "metric": "reportedAcc",
+          "expect": "differ"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Счётчик «окон проверки, повторяющих обучение» больше нуля — это утечка.",
+          "kk": "«Оқытуды қайталайтын тексеру терезелері» санағышы нөлден көп — бұл ағу.",
+          "en": "The counter “check windows that repeat training” is above zero — that is leakage."
+        },
+        {
+          "ru": "Меняй только способ деления, окно оставь.",
+          "kk": "Тек бөлу тәсілін өзгерт, терезені қалдыр.",
+          "en": "Change only the split, keep the window."
+        },
+        {
+          "ru": "Выбери «целыми поездками, потом окна».",
+          "kk": "«Тұтас жүрістермен, сосын терезелер» дегенді таңда.",
+          "en": "Choose “by whole rides, then windows”."
+        }
+      ],
+      "reference": {
+        "config": {
+          "split": "ride",
+          "win": 3,
+          "stride": 1
+        },
+        "answers": {},
+        "history": [
+          {
+            "split": "random",
+            "win": 3,
+            "stride": 1
+          },
+          {
+            "split": "ride",
+            "win": 3,
+            "stride": 1
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "split": "random",
+          "win": 3,
+          "stride": 3
+        },
+        "answers": {},
+        "history": [
+          {
+            "split": "random",
+            "win": 3,
+            "stride": 1
+          },
+          {
+            "split": "random",
+            "win": 3,
+            "stride": 3
+          }
+        ],
+        "why": {
+          "ru": "Окна перестали перекрываться, но поездки всё ещё смешаны: проверка не отражает новую поездку.",
+          "kk": "Терезелер қабаттаспайтын болды, бірақ жүрістер әлі араласқан: тексеру жаңа жүрісті көрсетпейді.",
+          "en": "Windows no longer overlap, but rides are still mixed: the check does not reflect a new ride."
+        }
+      },
+      "skill": "machine-learning"
+    },
+    {
+      "type": "lab",
+      "id": "honest",
+      "mode": "transfer",
+      "title": {
+        "ru": "Честная проверка на двух поездках",
+        "kk": "Екі жүрістегі адал тексеру",
+        "en": "An honest check on two rides"
+      },
+      "task": {
+        "ru": "Повтори на новом варианте: проверочной будет то A, то B. Раздели честно и запиши, насколько перемешанная проверка завышала долю верных на поездке A.",
+        "kk": "Жаңа нұсқада қайтала: тексеру жүрісі бірде A, бірде B. Адал бөл де, араластырылған тексеру A жүрісінде дұрыстар үлесін қаншаға асырғанын жаз.",
+        "en": "Repeat on new variants: the check ride is A, then B. Split honestly and write by how much the shuffled check inflated accuracy for ride A."
+      },
+      "scene": {
+        "kind": "slip",
+        "rides": [
+          "A",
+          "B"
+        ],
+        "test": "D",
+        "win": 3,
+        "stride": 1
+      },
+      "variants": [
+        {
+          "hold": "A"
+        },
+        {
+          "hold": "B"
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Проверка на A",
+          "kk": "A-да тексеру",
+          "en": "Check on A"
+        },
+        {
+          "ru": "Проверка на B",
+          "kk": "B-да тексеру",
+          "en": "Check on B"
+        }
+      ],
+      "controls": [
+        {
+          "key": "split",
+          "kind": "select",
+          "label": {
+            "ru": "Как делить данные",
+            "kk": "Деректерді қалай бөлу",
+            "en": "How to split the data"
+          },
+          "options": [
+            {
+              "value": "random",
+              "label": {
+                "ru": "перемешать готовые окна",
+                "kk": "дайын терезелерді араластыру",
+                "en": "shuffle ready windows"
+              }
+            },
+            {
+              "value": "ride",
+              "label": {
+                "ru": "целыми поездками, потом окна",
+                "kk": "тұтас жүрістермен, сосын терезелер",
+                "en": "by whole rides, then windows"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "split": "random"
+      },
+      "answers": [
+        {
+          "key": "gap",
+          "kind": "number",
+          "label": {
+            "ru": "Завышение, процентных пунктов",
+            "kk": "Асыру, пайыздық тармақ",
+            "en": "Inflation, percentage points"
+          },
+          "unit": ""
+        }
+      ],
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "leak",
+          "max": 0
+        },
+        {
+          "type": "metric",
+          "metric": "splitByRide",
+          "eq": true
+        },
+        {
+          "type": "answer",
+          "key": "gap",
+          "truth": "shuffleGap",
+          "tol": 1,
+          "variant": 0
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Завышение = доля при перемешивании − доля при делении поездками.",
+          "kk": "Асыру = араластырғандағы үлес − жүрістермен бөлгендегі үлес.",
+          "en": "Inflation = accuracy when shuffled − accuracy when split by rides."
+        },
+        {
+          "ru": "Запусти оба способа на вкладке «Проверка на A» и сравни.",
+          "kk": "«A-да тексеру» қойындысында екі тәсілді де іске қосып салыстыр.",
+          "en": "Run both ways on the “Check on A” tab and compare."
+        },
+        {
+          "ru": "В конце оставь деление поездками.",
+          "kk": "Соңында жүрістермен бөлуді қалдыр.",
+          "en": "Leave the split by rides at the end."
+        }
+      ],
+      "reference": {
+        "config": {
+          "split": "ride"
+        },
+        "answers": {
+          "0:gap": 0,
+          "1:gap": 0
+        },
+        "history": [
+          {
+            "split": "ride"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "split": "random"
+        },
+        "answers": {
+          "0:gap": 0,
+          "1:gap": 0
+        },
+        "history": [
+          {
+            "split": "random"
+          }
+        ],
+        "why": {
+          "ru": "Ответ верный, но деление осталось перемешанным.",
+          "kk": "Жауап дұрыс, бірақ бөлу араласқан күйде қалды.",
+          "en": "The answer is right but the split stayed shuffled."
+        }
+      },
+      "skill": "machine-learning"
+    }
+  ]
+}

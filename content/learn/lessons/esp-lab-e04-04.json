@@ -1,0 +1,215 @@
+{
+  "id": "esp-lab-e04-04",
+  "track": "esp-lab-e04",
+  "unit": "esp-lab-e04-explore",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "networks",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Публикация",
+    "kk": "Жариялау",
+    "en": "Publishing"
+  },
+  "goal": {
+    "ru": "Публиковать состояние клапана только при изменении, а не в каждом цикле.",
+    "kk": "Клапан күйін әр циклда емес, тек өзгергенде жариялау.",
+    "en": "Publish the valve state only when it changes, not on every loop."
+  },
+  "summary": {
+    "ru": "Каждая публикация занимает сеть и брокер. Состояние меняется редко — его публикуют в момент изменения. Публикация в каждом проходе loop() — сотни одинаковых сообщений в минуту.",
+    "kk": "Әр жариялау желі мен брокерді алады. Күй сирек өзгереді — оны өзгеру сәтінде жариялайды. loop()-тың әр өтуіндегі жариялау — минутына жүздеген бірдей хабарлама.",
+    "en": "Every publication occupies the network and the broker. A state changes rarely — publish it at the moment of change. Publishing on every pass of loop() means hundreds of identical messages a minute."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "publish",
+      "title": {
+        "ru": "Поток одинаковых сообщений",
+        "kk": "Бірдей хабарламалар ағыны",
+        "en": "A flood of identical messages"
+      },
+      "task": {
+        "ru": "Клапан меняется три раза за 6 с, а узел публикует сотни сообщений. Сделай публикацию по изменению.",
+        "kk": "Клапан 6 с ішінде үш рет өзгереді, ал түйін жүздеген хабарлама жариялайды. Өзгеріс бойынша жариялауды жаса.",
+        "en": "The valve changes three times in 6 s, but the node publishes hundreds of messages. Make publishing happen on change."
+      },
+      "scene": {
+        "kind": "mqtt",
+        "msgs": [
+          {
+            "t": 1,
+            "topic": "ws/disp/cmd",
+            "payload": "{\"do\":\"open\"}",
+            "qos": 1
+          },
+          {
+            "t": 3,
+            "topic": "ws/disp/cmd",
+            "payload": "{\"do\":\"close\"}",
+            "qos": 1
+          },
+          {
+            "t": 5,
+            "topic": "ws/disp/cmd",
+            "payload": "{\"do\":\"open\"}",
+            "qos": 1
+          }
+        ],
+        "duration": 6
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nint valve = 0;\nint lastId = -1;     // id of the last command taken\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"disp\")) {\n    Mqtt.subscribe(\"ws/disp/cmd\", 1);\n  }\n}\n\nvoid onMessage() {\n  String t = Mqtt.topic();\n  String m = Mqtt.payload();\n  if (t == \"ws/disp/cmd\") {\n    int id = Mqtt.id();\n    if (id == lastId) return;  // the same packet again\n    lastId = id;\n    if (Json.isNumber(m, \"exp\") && Json.num(m, \"exp\") <= millis()) return;  // too late\n    String d = Json.str(m, \"do\");\n    if (d == \"open\") {\n      valve = 1;\n      digitalWrite(VALVE, HIGH);\n    } else if (d == \"close\") {\n      valve = 0;\n      digitalWrite(VALVE, LOW);\n    } else if (d == \"dose\") {\n      digitalWrite(PUMP, HIGH);\n      delay(50);\n      digitalWrite(PUMP, LOW);\n    }\n    return;\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  while (Mqtt.available()) {\n    Mqtt.take();\n    onMessage();\n  }\n  Mqtt.publish(\"ws/disp/state\", valve == 1 ? \"open\" : \"closed\");\n  delay(20);\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько публикаций сделает стартовый скетч за 6 с?",
+          "kk": "Бастапқы скетч 6 с ішінде неше жариялау жасайды?",
+          "en": "How many publications will the starting sketch make in 6 s?"
+        },
+        "unit": "",
+        "compare": "publishes"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "publishes",
+          "min": 3,
+          "max": 6,
+          "fail": {
+            "ru": "Публикаций слишком много или нет вовсе.",
+            "kk": "Жариялау тым көп немесе мүлде жоқ.",
+            "en": "Too many publications or none at all."
+          }
+        },
+        {
+          "type": "match",
+          "metric": "valve",
+          "truth": "valve"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Публикация стоит в loop() и выполняется каждые 20 мс.",
+          "kk": "Жариялау loop()-та тұр және әр 20 мс сайын орындалады.",
+          "en": "The publication sits in loop() and runs every 20 ms."
+        },
+        {
+          "ru": "Перенеси её туда, где клапан меняется.",
+          "kk": "Оны клапан өзгеретін жерге көшір.",
+          "en": "Move it to where the valve changes."
+        },
+        {
+          "ru": "В конце обработки команды: Mqtt.publish(\"ws/disp/state\", …);",
+          "kk": "Команданы өңдеудің соңында: Mqtt.publish(\"ws/disp/state\", …);",
+          "en": "At the end of command handling: Mqtt.publish(\"ws/disp/state\", …);"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nint valve = 0;\nint lastId = -1;     // id of the last command taken\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"disp\")) {\n    Mqtt.subscribe(\"ws/disp/cmd\", 1);\n  }\n}\n\nvoid onMessage() {\n  String t = Mqtt.topic();\n  String m = Mqtt.payload();\n  if (t == \"ws/disp/cmd\") {\n    int id = Mqtt.id();\n    if (id == lastId) return;  // the same packet again\n    lastId = id;\n    if (Json.isNumber(m, \"exp\") && Json.num(m, \"exp\") <= millis()) return;  // too late\n    String d = Json.str(m, \"do\");\n    if (d == \"open\") {\n      valve = 1;\n      digitalWrite(VALVE, HIGH);\n    } else if (d == \"close\") {\n      valve = 0;\n      digitalWrite(VALVE, LOW);\n    } else if (d == \"dose\") {\n      digitalWrite(PUMP, HIGH);\n      delay(50);\n      digitalWrite(PUMP, LOW);\n    }\n    Mqtt.publish(\"ws/disp/state\", valve == 1 ? \"open\" : \"closed\");\n    return;\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  while (Mqtt.available()) {\n    Mqtt.take();\n    onMessage();\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nint valve = 0;\nint lastId = -1;     // id of the last command taken\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"disp\")) {\n    Mqtt.subscribe(\"ws/disp/cmd\", 1);\n  }\n}\n\nvoid onMessage() {\n  String t = Mqtt.topic();\n  String m = Mqtt.payload();\n  if (t == \"ws/disp/cmd\") {\n    int id = Mqtt.id();\n    if (id == lastId) return;  // the same packet again\n    lastId = id;\n    if (Json.isNumber(m, \"exp\") && Json.num(m, \"exp\") <= millis()) return;  // too late\n    String d = Json.str(m, \"do\");\n    if (d == \"open\") {\n      valve = 1;\n      digitalWrite(VALVE, HIGH);\n    } else if (d == \"close\") {\n      valve = 0;\n      digitalWrite(VALVE, LOW);\n    } else if (d == \"dose\") {\n      digitalWrite(PUMP, HIGH);\n      delay(50);\n      digitalWrite(PUMP, LOW);\n    }\n    Mqtt.publish(\"ws/disp/state\", valve == 1 ? \"open\" : \"closed\");\n    return;\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  while (Mqtt.available()) {\n    Mqtt.take();\n    onMessage();\n  }\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nint valve = 0;\nint lastId = -1;     // id of the last command taken\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"disp\")) {\n    Mqtt.subscribe(\"ws/disp/cmd\", 1);\n  }\n}\n\nvoid onMessage() {\n  String t = Mqtt.topic();\n  String m = Mqtt.payload();\n  if (t == \"ws/disp/cmd\") {\n    int id = Mqtt.id();\n    if (id == lastId) return;  // the same packet again\n    lastId = id;\n    if (Json.isNumber(m, \"exp\") && Json.num(m, \"exp\") <= millis()) return;  // too late\n    String d = Json.str(m, \"do\");\n    if (d == \"open\") {\n      valve = 1;\n      digitalWrite(VALVE, HIGH);\n    } else if (d == \"close\") {\n      valve = 0;\n      digitalWrite(VALVE, LOW);\n    } else if (d == \"dose\") {\n      digitalWrite(PUMP, HIGH);\n      delay(50);\n      digitalWrite(PUMP, LOW);\n    }\n    return;\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  while (Mqtt.available()) {\n    Mqtt.take();\n    onMessage();\n  }\n  Mqtt.publish(\"ws/disp/state\", valve == 1 ? \"open\" : \"closed\");\n  delay(20);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nint valve = 0;\nint lastId = -1;     // id of the last command taken\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"disp\")) {\n    Mqtt.subscribe(\"ws/disp/cmd\", 1);\n  }\n}\n\nvoid onMessage() {\n  String t = Mqtt.topic();\n  String m = Mqtt.payload();\n  if (t == \"ws/disp/cmd\") {\n    int id = Mqtt.id();\n    if (id == lastId) return;  // the same packet again\n    lastId = id;\n    if (Json.isNumber(m, \"exp\") && Json.num(m, \"exp\") <= millis()) return;  // too late\n    String d = Json.str(m, \"do\");\n    if (d == \"open\") {\n      valve = 1;\n      digitalWrite(VALVE, HIGH);\n    } else if (d == \"close\") {\n      valve = 0;\n      digitalWrite(VALVE, LOW);\n    } else if (d == \"dose\") {\n      digitalWrite(PUMP, HIGH);\n      delay(50);\n      digitalWrite(PUMP, LOW);\n    }\n    return;\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  while (Mqtt.available()) {\n    Mqtt.take();\n    onMessage();\n  }\n  Mqtt.publish(\"ws/disp/state\", valve == 1 ? \"open\" : \"closed\");\n  delay(20);\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Публикация в каждом цикле.",
+          "kk": "Әр циклда жариялау.",
+          "en": "A publication on every loop."
+        }
+      },
+      "skill": "networks",
+      "wrongs": [
+        {
+          "config": {
+            "program": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nint valve = 0;\nint lastId = -1;     // id of the last command taken\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"disp\")) {\n    Mqtt.subscribe(\"ws/disp/cmd\", 1);\n  }\n}\n\nvoid onMessage() {\n  String t = Mqtt.topic();\n  String m = Mqtt.payload();\n  if (t == \"ws/disp/cmd\") {\n    int id = Mqtt.id();\n    if (id == lastId) return;  // the same packet again\n    lastId = id;\n    if (Json.isNumber(m, \"exp\") && Json.num(m, \"exp\") <= millis()) return;  // too late\n    String d = Json.str(m, \"do\");\n    if (d == \"open\") {\n      valve = 1;\n      digitalWrite(VALVE, HIGH);\n    } else if (d == \"close\") {\n      valve = 0;\n      digitalWrite(VALVE, LOW);\n    } else if (d == \"dose\") {\n      digitalWrite(PUMP, HIGH);\n      delay(50);\n      digitalWrite(PUMP, LOW);\n    }\n    return;\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  while (Mqtt.available()) {\n    Mqtt.take();\n    onMessage();\n  }\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nint valve = 0;\nint lastId = -1;     // id of the last command taken\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"disp\")) {\n    Mqtt.subscribe(\"ws/disp/cmd\", 1);\n  }\n}\n\nvoid onMessage() {\n  String t = Mqtt.topic();\n  String m = Mqtt.payload();\n  if (t == \"ws/disp/cmd\") {\n    int id = Mqtt.id();\n    if (id == lastId) return;  // the same packet again\n    lastId = id;\n    if (Json.isNumber(m, \"exp\") && Json.num(m, \"exp\") <= millis()) return;  // too late\n    String d = Json.str(m, \"do\");\n    if (d == \"open\") {\n      valve = 1;\n      digitalWrite(VALVE, HIGH);\n    } else if (d == \"close\") {\n      valve = 0;\n      digitalWrite(VALVE, LOW);\n    } else if (d == \"dose\") {\n      digitalWrite(PUMP, HIGH);\n      delay(50);\n      digitalWrite(PUMP, LOW);\n    }\n    return;\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  while (Mqtt.available()) {\n    Mqtt.take();\n    onMessage();\n  }\n}\n"
+            }
+          ],
+          "why": {
+            "ru": "Состояние вообще не публикуется.",
+            "kk": "Күй мүлде жарияланбайды.",
+            "en": "The state is not published at all."
+          }
+        }
+      ]
+    },
+    {
+      "id": "flood",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Публикация каждые 20 мс. Сколько сообщений за минуту?",
+        "kk": "Әр 20 мс сайын жариялау. Минутына неше хабарлама?",
+        "en": "A publication every 20 ms. How many messages a minute?"
+      },
+      "answer": 3000,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "60 000 / 20 = 3000 — а изменений было три.",
+        "kk": "60 000 / 20 = 3000 — ал өзгерістер үшеу еді.",
+        "en": "60,000 / 20 = 3000 — while there were three changes."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "payload",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Что публиковать в ws/disp/state?",
+        "kk": "ws/disp/state-ке не жариялау керек?",
+        "en": "What to publish to ws/disp/state?"
+      },
+      "options": [
+        {
+          "ru": "Текущее состояние: open или closed",
+          "kk": "Ағымдағы күй: open немесе closed",
+          "en": "The current state: open or closed"
+        },
+        {
+          "ru": "Слово «changed»",
+          "kk": "«changed» сөзі",
+          "en": "The word “changed”"
+        },
+        {
+          "ru": "Номер цикла loop",
+          "kk": "loop цикл нөмірі",
+          "en": "The loop count"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Состояние самодостаточно: получатель понимает его без истории.",
+        "kk": "Күй өзіне жеткілікті: алушы оны тарихсыз түсінеді.",
+        "en": "A state is self-contained: a receiver understands it without history."
+      },
+      "skill": "data"
+    }
+  ]
+}

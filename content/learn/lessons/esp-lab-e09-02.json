@@ -1,0 +1,199 @@
+{
+  "id": "esp-lab-e09-02",
+  "track": "esp-lab-e09",
+  "unit": "esp-lab-e09-explore",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Постоянные настройки",
+    "kk": "Тұрақты баптаулар",
+    "en": "Persistent settings"
+  },
+  "goal": {
+    "ru": "Открывать Preferences в нужном режиме и проверять результат записи.",
+    "kk": "Preferences-ті қажетті режимде ашу және жазу нәтижесін тексеру.",
+    "en": "Open Preferences in the right mode and check the write result."
+  },
+  "summary": {
+    "ru": "prefs.begin(\"cfg\", true) открывает пространство только для чтения — putInt() тогда тихо возвращает 0 и ничего не пишет. Для записи нужен begin(\"cfg\", false). Функции put возвращают число записанных байтов: его стоит проверить, а не верить, что запись прошла.",
+    "kk": "prefs.begin(\"cfg\", true) кеңістікті тек оқу үшін ашады — сонда putInt() үнсіз 0 қайтарады және ештеңе жазбайды. Жазу үшін begin(\"cfg\", false) керек. put функциялары жазылған байт санын қайтарады: жазу өтті деп сенбей, оны тексерген жөн.",
+    "en": "prefs.begin(\"cfg\", true) opens the namespace read-only — then putInt() quietly returns 0 and writes nothing. Writing needs begin(\"cfg\", false). The put functions return the number of bytes written: check it rather than trust the write happened."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "readonly",
+      "title": {
+        "ru": "Запись, которой не было",
+        "kk": "Болмаған жазба",
+        "en": "A write that never happened"
+      },
+      "task": {
+        "ru": "Программа сохраняет скорость, но после перезапуска её нет. Выбери режим открытия пространства.",
+        "kk": "Бағдарлама жылдамдықты сақтайды, бірақ қайта іске қосқаннан кейін ол жоқ. Кеңістікті ашу режимін таңда.",
+        "en": "The program saves the speed, but after a restart it is gone. Choose how to open the namespace."
+      },
+      "scene": {
+        "kind": "journal",
+        "sc": "readonly"
+      },
+      "controls": [
+        {
+          "key": "openMode",
+          "kind": "select",
+          "label": {
+            "ru": "prefs.begin(\"cfg\", …)",
+            "kk": "prefs.begin(\"cfg\", …)",
+            "en": "prefs.begin(\"cfg\", …)"
+          },
+          "options": [
+            {
+              "value": "readonly",
+              "label": {
+                "ru": "true — только чтение",
+                "kk": "true — тек оқу",
+                "en": "true — read-only"
+              }
+            },
+            {
+              "value": "rw",
+              "label": {
+                "ru": "false — чтение и запись",
+                "kk": "false — оқу және жазу",
+                "en": "false — read and write"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "openMode": "readonly"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько байтов записано",
+          "kk": "Неше байт жазылды",
+          "en": "How many bytes were written"
+        },
+        "unit": "B",
+        "compare": "bytesWritten"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "saved",
+          "eq": true
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Посмотри, что вернула putInt().",
+          "kk": "putInt() не қайтарғанына қара.",
+          "en": "Look at what putInt() returned."
+        },
+        {
+          "ru": "Второй аргумент begin — readOnly.",
+          "kk": "begin-нің екінші аргументі — readOnly.",
+          "en": "The second argument of begin is readOnly."
+        },
+        {
+          "ru": "false.",
+          "kk": "false.",
+          "en": "false."
+        }
+      ],
+      "reference": {
+        "config": {
+          "openMode": "rw"
+        },
+        "answers": {},
+        "history": [
+          {
+            "openMode": "rw"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "openMode": "readonly"
+        },
+        "answers": {},
+        "history": [
+          {
+            "openMode": "readonly"
+          }
+        ],
+        "why": {
+          "ru": "Только чтение.",
+          "kk": "Тек оқу.",
+          "en": "Read-only."
+        }
+      },
+      "skill": "microcontrollers"
+    },
+    {
+      "id": "int",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Сколько байтов вернёт putInt() при успешной записи?",
+        "kk": "Сәтті жазғанда putInt() неше байт қайтарады?",
+        "en": "How many bytes does putInt() return on success?"
+      },
+      "answer": 4,
+      "tolerance": 0,
+      "unit": {
+        "ru": "Б",
+        "kk": "Б",
+        "en": "B"
+      },
+      "explanation": {
+        "ru": "int на ESP32 — 4 байта.",
+        "kk": "ESP32-де int — 4 байт.",
+        "en": "An int on ESP32 is 4 bytes."
+      },
+      "skill": "microcontrollers"
+    },
+    {
+      "id": "end",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Зачем вызывать prefs.end()?",
+        "kk": "prefs.end() не үшін шақырылады?",
+        "en": "Why call prefs.end()?"
+      },
+      "options": [
+        {
+          "ru": "Чтобы закрыть пространство и освободить ресурсы",
+          "kk": "Кеңістікті жауып, ресурстарды босату үшін",
+          "en": "To close the namespace and free resources"
+        },
+        {
+          "ru": "Чтобы стереть настройки",
+          "kk": "Баптауларды өшіру үшін",
+          "en": "To erase the settings"
+        },
+        {
+          "ru": "Чтобы перезагрузить плату",
+          "kk": "Тақтаны қайта жүктеу үшін",
+          "en": "To reboot the board"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "begin и end — пара.",
+        "kk": "begin және end — жұп.",
+        "en": "begin and end are a pair."
+      },
+      "skill": "microcontrollers"
+    }
+  ]
+}

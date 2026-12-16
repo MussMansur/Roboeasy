@@ -1,0 +1,235 @@
+{
+  "id": "ai-lab-g04-06",
+  "track": "ai-lab-g04",
+  "unit": "ai-lab-g04-experiment",
+  "minutes": 10,
+  "practiceMinutes": 15,
+  "skills": [
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Центр пятна",
+    "kk": "Дақ орталығы",
+    "en": "The blob centre"
+  },
+  "goal": {
+    "ru": "Выбрать способ нахождения центра, который точен и для несимметричной детали.",
+    "kk": "Симметриялы емес бөлшек үшін де дәл болатын орталықты табу тәсілін таңдау.",
+    "en": "Choose a way of finding the centre that is accurate for an asymmetric part too."
+  },
+  "summary": {
+    "ru": "Первый найденный пиксель — это угол, а не центр. Центр рамки точен только для симметричных деталей. Центр масс — среднее координат всех пикселей пятна — подходит для любой формы, например для уголка.",
+    "kk": "Бірінші табылған пиксель — орталық емес, бұрыш. Жақтау орталығы тек симметриялы бөлшектер үшін дәл. Масса орталығы — дақтың барлық пиксель координаталарының орташасы — кез келген пішінге, мысалы бұрышқа жарайды.",
+    "en": "The first pixel found is a corner, not the centre. The box centre is accurate only for symmetric parts. The centre of mass — the mean of all blob pixel coordinates — fits any shape, for example a corner piece."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "centre",
+      "title": {
+        "ru": "Уголок",
+        "kk": "Бұрыш",
+        "en": "A corner piece"
+      },
+      "task": {
+        "ru": "На ленте уголок. Выбери способ нахождения центра с ошибкой не больше 0,5 пикселя.",
+        "kk": "Таспада бұрыш бар. Қателігі 0,5 пиксельден аспайтын орталықты табу тәсілін таңда.",
+        "en": "There is a corner piece on the belt. Choose a centre method with an error of at most 0.5 pixel."
+      },
+      "scene": {
+        "kind": "vision",
+        "frames": [
+          [
+            [
+              "A",
+              70,
+              60,
+              15,
+              "L"
+            ]
+          ]
+        ]
+      },
+      "controls": [
+        {
+          "key": "centre",
+          "kind": "select",
+          "label": {
+            "ru": "Центр пятна",
+            "kk": "Дақ орталығы",
+            "en": "Blob centre"
+          },
+          "options": [
+            {
+              "value": "first",
+              "label": {
+                "ru": "первый найденный пиксель",
+                "kk": "бірінші табылған пиксель",
+                "en": "the first pixel found"
+              }
+            },
+            {
+              "value": "box",
+              "label": {
+                "ru": "центр рамки",
+                "kk": "жақтау орталығы",
+                "en": "the box centre"
+              }
+            },
+            {
+              "value": "centroid",
+              "label": {
+                "ru": "центр масс",
+                "kk": "масса орталығы",
+                "en": "the centre of mass"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "centre": "first"
+      },
+      "predict": {
+        "label": {
+          "ru": "На сколько пикселей ошибётся первый пиксель?",
+          "kk": "Бірінші пиксель неше пиксельге қателеседі?",
+          "en": "By how many pixels will the first pixel be off?"
+        },
+        "unit": "px",
+        "compare": "centreErr"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "centreErr",
+          "max": 0.5,
+          "fail": {
+            "ru": "Центр найден неточно.",
+            "kk": "Орталық дәл табылмады.",
+            "en": "The centre is inaccurate."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Первый пиксель — левый верхний угол пятна.",
+          "kk": "Бірінші пиксель — дақтың сол жақ жоғарғы бұрышы.",
+          "en": "The first pixel is the top-left corner of the blob."
+        },
+        {
+          "ru": "Рамка уголка симметрична, а сам уголок — нет.",
+          "kk": "Бұрыш жақтауы симметриялы, ал бұрыштың өзі — жоқ.",
+          "en": "The corner’s box is symmetric, the corner itself is not."
+        },
+        {
+          "ru": "Центр масс.",
+          "kk": "Масса орталығы.",
+          "en": "The centre of mass."
+        }
+      ],
+      "reference": {
+        "config": {
+          "centre": "centroid"
+        },
+        "answers": {},
+        "history": [
+          {
+            "centre": "centroid"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "centre": "first"
+        },
+        "answers": {},
+        "history": [
+          {
+            "centre": "first"
+          }
+        ],
+        "why": {
+          "ru": "Угол вместо центра.",
+          "kk": "Орталықтың орнына бұрыш.",
+          "en": "A corner instead of the centre."
+        }
+      },
+      "skill": "data",
+      "wrongs": [
+        {
+          "config": {
+            "centre": "box"
+          },
+          "answers": {},
+          "history": [
+            {
+              "centre": "box"
+            }
+          ],
+          "why": {
+            "ru": "Центр рамки смещён для несимметричной детали.",
+            "kk": "Симметриялы емес бөлшек үшін жақтау орталығы ығысқан.",
+            "en": "The box centre is off for an asymmetric part."
+          }
+        }
+      ]
+    },
+    {
+      "id": "mean",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Пиксели пятна по x: 10, 11, 12, 13, 14, 10, 10. Какой x центра масс?",
+        "kk": "Дақ пиксельдері x бойынша: 10, 11, 12, 13, 14, 10, 10. Масса орталығының x-і қандай?",
+        "en": "Blob pixels in x: 10, 11, 12, 13, 14, 10, 10. What is the centre-of-mass x?"
+      },
+      "answer": 11.43,
+      "tolerance": 0.02,
+      "explanation": {
+        "ru": "80 / 7 ≈ 11,43, а центр рамки — 12.",
+        "kk": "80 / 7 ≈ 11,43, ал жақтау орталығы — 12.",
+        "en": "80 / 7 ≈ 11.43, while the box centre is 12."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "centre-why",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Зачем роботу точный центр детали?",
+        "kk": "Роботқа бөлшектің дәл орталығы не үшін керек?",
+        "en": "Why does the robot need an accurate part centre?"
+      },
+      "options": [
+        {
+          "ru": "По центру решают, пересекла ли деталь линию и куда бить толкателем",
+          "kk": "Орталық бойынша бөлшек сызықты қиып өтті ме және итергішпен қайда соғу керектігі шешіледі",
+          "en": "The centre decides whether a part crossed the line and where to push"
+        },
+        {
+          "ru": "Для красоты",
+          "kk": "Әдемілік үшін",
+          "en": "For looks"
+        },
+        {
+          "ru": "Чтобы узнать цвет",
+          "kk": "Түсін білу үшін",
+          "en": "To know the colour"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Ошибка центра — ошибка счёта на границе.",
+        "kk": "Орталық қатесі — шекарадағы санау қатесі.",
+        "en": "A centre error is a counting error at the boundary."
+      },
+      "skill": "data"
+    }
+  ]
+}

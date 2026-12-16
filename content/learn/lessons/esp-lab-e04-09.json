@@ -1,0 +1,191 @@
+{
+  "id": "esp-lab-e04-09",
+  "track": "esp-lab-e04",
+  "unit": "esp-lab-e04-apply",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "networks"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Признак отключения",
+    "kk": "Ажырау белгісі",
+    "en": "A disconnect flag"
+  },
+  "goal": {
+    "ru": "Настроить «последнюю волю», чтобы при обрыве брокер сам объявил узел offline, а после возвращения — online.",
+    "kk": "Үзіліс кезінде брокер түйінді өзі offline деп жариялайтындай, ал оралғаннан кейін — online болатындай «соңғы ерікті» баптау.",
+    "en": "Set the “last will” so that on a drop the broker itself announces the node offline, and online after it returns."
+  },
+  "summary": {
+    "ru": "Пропавший узел не может сообщить, что пропал. Поэтому при подключении он оставляет брокеру «последнюю волю» — сохранённое сообщение offline. Брокер публикует его сам, когда связь рвётся. После возвращения узел публикует online.",
+    "kk": "Жоғалған түйін жоғалғанын хабарлай алмайды. Сондықтан қосылғанда ол брокерге «соңғы ерікті» — offline сақталған хабарламасын қалдырады. Байланыс үзілгенде брокер оны өзі жариялайды. Оралғаннан кейін түйін online жариялайды.",
+    "en": "A vanished node cannot report that it vanished. So on connecting it leaves the broker a “last will” — a retained offline message. The broker publishes it itself when the link breaks. After returning the node publishes online."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "will",
+      "title": {
+        "ru": "Узел пропал молча",
+        "kk": "Түйін үнсіз жоғалды",
+        "en": "The node vanished silently"
+      },
+      "task": {
+        "ru": "С 3-й по 5-ю секунду связи нет, а панель продолжает считать диспетчер работающим. Добавь последнюю волю и объявление online.",
+        "kk": "3-тен 5-секундқа дейін байланыс жоқ, ал панель диспетчерді жұмыс істеп тұр деп санайды. Соңғы ерік пен online хабарландыруын қос.",
+        "en": "From second 3 to 5 there is no link, but the panel still considers the dispatcher working. Add the last will and an online announcement."
+      },
+      "scene": {
+        "kind": "mqtt",
+        "outages": [
+          [
+            3,
+            5
+          ]
+        ],
+        "duration": 7
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nint valve = 0;\nint lastId = -1;     // id of the last command taken\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"disp\")) {\n    Mqtt.subscribe(\"ws/disp/cmd\", 1);\n  }\n}\n\nvoid onMessage() {\n  String t = Mqtt.topic();\n  String m = Mqtt.payload();\n  if (t == \"ws/disp/cmd\") {\n    int id = Mqtt.id();\n    if (id == lastId) return;  // the same packet again\n    lastId = id;\n    if (Json.isNumber(m, \"exp\") && Json.num(m, \"exp\") <= millis()) return;  // too late\n    String d = Json.str(m, \"do\");\n    if (d == \"open\") {\n      valve = 1;\n      digitalWrite(VALVE, HIGH);\n    } else if (d == \"close\") {\n      valve = 0;\n      digitalWrite(VALVE, LOW);\n    } else if (d == \"dose\") {\n      digitalWrite(PUMP, HIGH);\n      delay(50);\n      digitalWrite(PUMP, LOW);\n    }\n    return;\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  while (Mqtt.available()) {\n    Mqtt.take();\n    onMessage();\n  }\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько раз узел заново подключится за 7 с?",
+          "kk": "Түйін 7 с ішінде неше рет қайта қосылады?",
+          "en": "How many times will the node reconnect in 7 s?"
+        },
+        "unit": "",
+        "compare": "connects"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "statusOutage",
+          "eq": "offline",
+          "fail": {
+            "ru": "Во время обрыва узел не помечен offline.",
+            "kk": "Үзіліс кезінде түйін offline деп белгіленбеген.",
+            "en": "During the drop the node is not marked offline."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "statusEnd",
+          "eq": "online",
+          "fail": {
+            "ru": "После возвращения узел не объявил online.",
+            "kk": "Оралғаннан кейін түйін online жарияламады.",
+            "en": "After returning the node did not announce online."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Волю задают до Mqtt.connect.",
+          "kk": "Ерікті Mqtt.connect алдында береді.",
+          "en": "The will is set before Mqtt.connect."
+        },
+        {
+          "ru": "Mqtt.will(\"ws/disp/status\", \"offline\");",
+          "kk": "Mqtt.will(\"ws/disp/status\", \"offline\");",
+          "en": "Mqtt.will(\"ws/disp/status\", \"offline\");"
+        },
+        {
+          "ru": "После успешного подключения: Mqtt.publish(\"ws/disp/status\", \"online\", 1);",
+          "kk": "Сәтті қосылғаннан кейін: Mqtt.publish(\"ws/disp/status\", \"online\", 1);",
+          "en": "After a successful connect: Mqtt.publish(\"ws/disp/status\", \"online\", 1);"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nint valve = 0;\nint lastId = -1;     // id of the last command taken\n\nvoid connectBroker() {\n  Mqtt.will(\"ws/disp/status\", \"offline\");\n  if (Mqtt.connect(\"disp\")) {\n    Mqtt.publish(\"ws/disp/status\", \"online\", 1);\n    Mqtt.subscribe(\"ws/disp/cmd\", 1);\n  }\n}\n\nvoid onMessage() {\n  String t = Mqtt.topic();\n  String m = Mqtt.payload();\n  if (t == \"ws/disp/cmd\") {\n    int id = Mqtt.id();\n    if (id == lastId) return;  // the same packet again\n    lastId = id;\n    if (Json.isNumber(m, \"exp\") && Json.num(m, \"exp\") <= millis()) return;  // too late\n    String d = Json.str(m, \"do\");\n    if (d == \"open\") {\n      valve = 1;\n      digitalWrite(VALVE, HIGH);\n    } else if (d == \"close\") {\n      valve = 0;\n      digitalWrite(VALVE, LOW);\n    } else if (d == \"dose\") {\n      digitalWrite(PUMP, HIGH);\n      delay(50);\n      digitalWrite(PUMP, LOW);\n    }\n    return;\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  while (Mqtt.available()) {\n    Mqtt.take();\n    onMessage();\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nint valve = 0;\nint lastId = -1;     // id of the last command taken\n\nvoid connectBroker() {\n  Mqtt.will(\"ws/disp/status\", \"offline\");\n  if (Mqtt.connect(\"disp\")) {\n    Mqtt.publish(\"ws/disp/status\", \"online\", 1);\n    Mqtt.subscribe(\"ws/disp/cmd\", 1);\n  }\n}\n\nvoid onMessage() {\n  String t = Mqtt.topic();\n  String m = Mqtt.payload();\n  if (t == \"ws/disp/cmd\") {\n    int id = Mqtt.id();\n    if (id == lastId) return;  // the same packet again\n    lastId = id;\n    if (Json.isNumber(m, \"exp\") && Json.num(m, \"exp\") <= millis()) return;  // too late\n    String d = Json.str(m, \"do\");\n    if (d == \"open\") {\n      valve = 1;\n      digitalWrite(VALVE, HIGH);\n    } else if (d == \"close\") {\n      valve = 0;\n      digitalWrite(VALVE, LOW);\n    } else if (d == \"dose\") {\n      digitalWrite(PUMP, HIGH);\n      delay(50);\n      digitalWrite(PUMP, LOW);\n    }\n    return;\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  while (Mqtt.available()) {\n    Mqtt.take();\n    onMessage();\n  }\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nint valve = 0;\nint lastId = -1;     // id of the last command taken\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"disp\")) {\n    Mqtt.subscribe(\"ws/disp/cmd\", 1);\n  }\n}\n\nvoid onMessage() {\n  String t = Mqtt.topic();\n  String m = Mqtt.payload();\n  if (t == \"ws/disp/cmd\") {\n    int id = Mqtt.id();\n    if (id == lastId) return;  // the same packet again\n    lastId = id;\n    if (Json.isNumber(m, \"exp\") && Json.num(m, \"exp\") <= millis()) return;  // too late\n    String d = Json.str(m, \"do\");\n    if (d == \"open\") {\n      valve = 1;\n      digitalWrite(VALVE, HIGH);\n    } else if (d == \"close\") {\n      valve = 0;\n      digitalWrite(VALVE, LOW);\n    } else if (d == \"dose\") {\n      digitalWrite(PUMP, HIGH);\n      delay(50);\n      digitalWrite(PUMP, LOW);\n    }\n    return;\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  while (Mqtt.available()) {\n    Mqtt.take();\n    onMessage();\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nint valve = 0;\nint lastId = -1;     // id of the last command taken\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"disp\")) {\n    Mqtt.subscribe(\"ws/disp/cmd\", 1);\n  }\n}\n\nvoid onMessage() {\n  String t = Mqtt.topic();\n  String m = Mqtt.payload();\n  if (t == \"ws/disp/cmd\") {\n    int id = Mqtt.id();\n    if (id == lastId) return;  // the same packet again\n    lastId = id;\n    if (Json.isNumber(m, \"exp\") && Json.num(m, \"exp\") <= millis()) return;  // too late\n    String d = Json.str(m, \"do\");\n    if (d == \"open\") {\n      valve = 1;\n      digitalWrite(VALVE, HIGH);\n    } else if (d == \"close\") {\n      valve = 0;\n      digitalWrite(VALVE, LOW);\n    } else if (d == \"dose\") {\n      digitalWrite(PUMP, HIGH);\n      delay(50);\n      digitalWrite(PUMP, LOW);\n    }\n    return;\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  while (Mqtt.available()) {\n    Mqtt.take();\n    onMessage();\n  }\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Нет последней воли: обрыв не виден.",
+          "kk": "Соңғы ерік жоқ: үзіліс көрінбейді.",
+          "en": "No last will: the drop is invisible."
+        }
+      },
+      "skill": "networks"
+    },
+    {
+      "id": "who-publishes",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Кто публикует offline при обрыве?",
+        "kk": "Үзіліс кезінде offline-ды кім жариялайды?",
+        "en": "Who publishes offline on a drop?"
+      },
+      "options": [
+        {
+          "ru": "Брокер — от имени пропавшего узла",
+          "kk": "Брокер — жоғалған түйін атынан",
+          "en": "The broker — on behalf of the vanished node"
+        },
+        {
+          "ru": "Сам узел",
+          "kk": "Түйіннің өзі",
+          "en": "The node itself"
+        },
+        {
+          "ru": "Никто",
+          "kk": "Ешкім",
+          "en": "Nobody"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Именно поэтому волю оставляют заранее, при подключении.",
+        "kk": "Сондықтан ерікті алдын ала, қосылған кезде қалдырады.",
+        "en": "That is exactly why the will is left in advance, at connect time."
+      },
+      "skill": "networks"
+    },
+    {
+      "id": "down",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Обрыв с 3 до 5 с, повтор подключения раз в секунду. Через сколько секунд после конца обрыва узел вернётся (наибольшее)?",
+        "kk": "Үзіліс 3-тен 5 с-қа дейін, қосылуды қайталау секундына бір рет. Үзіліс аяқталғаннан кейін түйін ең көп дегенде неше секундта оралады?",
+        "en": "A drop from 3 to 5 s, a reconnect attempt once a second. At most how many seconds after the drop ends will the node return?"
+      },
+      "answer": 1,
+      "tolerance": 0.05,
+      "unit": {
+        "ru": "с",
+        "kk": "с",
+        "en": "s"
+      },
+      "explanation": {
+        "ru": "Попытки раз в секунду: не позже чем через 1 с.",
+        "kk": "Әрекеттер секундына бір рет: 1 с-тан кешіктірмей.",
+        "en": "Attempts once a second: no later than 1 s."
+      },
+      "skill": "networks"
+    }
+  ]
+}

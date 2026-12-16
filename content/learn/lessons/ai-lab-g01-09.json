@@ -1,0 +1,288 @@
+{
+  "id": "ai-lab-g01-09",
+  "track": "ai-lab-g01",
+  "unit": "ai-lab-g01-apply",
+  "minutes": 13,
+  "practiceMinutes": 16,
+  "skills": [
+    "machine-learning"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Выбор числа соседей",
+    "kk": "Көршілер санын таңдау",
+    "en": "Choosing the number of neighbours"
+  },
+  "goal": {
+    "ru": "Подобрать k по отложенным поездкам обучения, не заглядывая в скрытую проверку, и записать выбранное k.",
+    "kk": "k-ны жасырын тексеруге қарамай, оқытудың шегерілген жүрістері бойынша таңдап, таңдалған k-ны жазу.",
+    "en": "Pick k on held-out training rides without looking at the hidden check, and write the chosen k."
+  },
+  "summary": {
+    "ru": "Параметры модели подбирают на валидации — отдельной части обучения. Итоговую проверку смотрят один раз, в конце.",
+    "kk": "Модель параметрлері валидацияда — оқытудың жеке бөлігінде таңдалады. Қорытынды тексеру бір рет, соңында қаралады.",
+    "en": "Model settings are tuned on validation — a separate part of training. The final check is looked at once, at the end."
+  },
+  "steps": [
+    {
+      "id": "val",
+      "type": "theory",
+      "title": {
+        "ru": "Валидация",
+        "kk": "Валидация",
+        "en": "Validation"
+      },
+      "body": {
+        "ru": "Каждую поездку обучения по очереди откладываем, учим на остальных и считаем долю верных — это **валидация** по поездкам. Для каждого k получаем одну цифру.\n\nВыбираем k с наибольшей долей; при равенстве — меньшее k (проще модель).\n\nПочему не по скрытой поездке? Если подбирать k по ней, она перестаёт быть новой: оценка опять завышена. Скрытую поездку смотрим один раз — в проекте.",
+        "kk": "Оқытудың әр жүрісін кезекпен шегеріп, қалғандарында үйретеміз де, дұрыстар үлесін есептейміз — бұл жүрістер бойынша **валидация**. Әр k үшін бір сан аламыз.\n\nҮлесі ең үлкен k-ны таңдаймыз; тең болса — кішірек k (модель қарапайымдау).\n\nНеге жасырын жүріс бойынша емес? Егер k-ны соған қарап таңдасақ, ол жаңа болмай қалады: баға қайтадан асырылады. Жасырын жүріске бір рет қараймыз — жобада.",
+        "en": "Each training ride is held out in turn, the model learns on the others and we count its accuracy — this is **validation** by rides. Each k gets one number.\n\nChoose the k with the highest accuracy; on a tie, the smaller k (a simpler model).\n\nWhy not use the hidden ride? If k is tuned on it, it is no longer new: the score is inflated again. We look at the hidden ride once — in the project."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "k-sweep",
+      "title": {
+        "ru": "Подбор k на валидации",
+        "kk": "Валидацияда k таңдау",
+        "en": "Tuning k on validation"
+      },
+      "task": {
+        "ru": "Обучение — поездки A, B, C. Перебери не меньше трёх значений k, следи за долей верных на отложенных поездках и запиши лучшее k.",
+        "kk": "Оқыту — A, B, C жүрістері. Кемінде үш k мәнін байқап, шегерілген жүрістердегі дұрыстар үлесін бақыла да, ең жақсы k-ны жаз.",
+        "en": "Training rides are A, B, C. Try at least three values of k, watch the accuracy on held-out rides and write the best k."
+      },
+      "scene": {
+        "kind": "slip",
+        "rides": [
+          "A",
+          "B",
+          "C"
+        ],
+        "test": "D"
+      },
+      "controls": [
+        {
+          "key": "k",
+          "kind": "range",
+          "label": {
+            "ru": "Число соседей k",
+            "kk": "Көршілер саны k",
+            "en": "Number of neighbours k"
+          },
+          "min": 1,
+          "max": 9,
+          "step": 2,
+          "unit": ""
+        }
+      ],
+      "start": {
+        "k": 3
+      },
+      "answers": [
+        {
+          "key": "best",
+          "kind": "number",
+          "label": {
+            "ru": "Лучшее k",
+            "kk": "Ең жақсы k",
+            "en": "Best k"
+          },
+          "unit": ""
+        }
+      ],
+      "checks": [
+        {
+          "type": "runs",
+          "key": "k",
+          "min": 3
+        },
+        {
+          "type": "answer",
+          "key": "best",
+          "truth": "bestK"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Смотри метрику «доля верных на отложенных поездках обучения», а не «пропущено на скрытой».",
+          "kk": "«Жасырын жүрісте өткізілген» емес, «оқытудың шегерілген жүрістеріндегі дұрыстар үлесі» метрикасына қара.",
+          "en": "Watch “accuracy on held-out training rides”, not “missed on the hidden ride”."
+        },
+        {
+          "ru": "При равных долях бери меньшее k.",
+          "kk": "Үлестер тең болса, кішірек k-ны ал.",
+          "en": "On equal accuracy take the smaller k."
+        },
+        {
+          "ru": "Проверь 1, 3, 5, 7, 9.",
+          "kk": "1, 3, 5, 7, 9 тексер.",
+          "en": "Check 1, 3, 5, 7, 9."
+        }
+      ],
+      "reference": {
+        "config": {
+          "k": 3
+        },
+        "answers": {
+          "0:best": 1
+        },
+        "history": [
+          {
+            "k": 1
+          },
+          {
+            "k": 3
+          },
+          {
+            "k": 5
+          },
+          {
+            "k": 9
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "k": 3
+        },
+        "answers": {
+          "0:best": 5
+        },
+        "history": [
+          {
+            "k": 1
+          },
+          {
+            "k": 3
+          },
+          {
+            "k": 5
+          }
+        ],
+        "why": {
+          "ru": "k выбрано по скрытой поездке (там меньше ложных тревог) — это подглядывание.",
+          "kk": "k жасырын жүріс бойынша таңдалды (онда жалған дабыл аз) — бұл сығалау.",
+          "en": "k was chosen on the hidden ride (fewer false alarms there) — that is peeking."
+        }
+      },
+      "skill": "machine-learning"
+    },
+    {
+      "type": "lab",
+      "id": "k-limit",
+      "mode": "transfer",
+      "title": {
+        "ru": "k больше данных",
+        "kk": "Деректерден үлкен k",
+        "en": "k larger than the data"
+      },
+      "task": {
+        "ru": "Обучение — только поездка A с окном 8 и шагом 8 (7 окон). Поставь k = 9 и посмотри, сколько соседей модель взяла на самом деле.",
+        "kk": "Оқыту — тек A жүрісі, терезе 8 және қадам 8 (7 терезе). k = 9 қойып, модель шын мәнінде неше көрші алғанын қара.",
+        "en": "Training is only ride A with window 8 and step 8 (7 windows). Set k = 9 and see how many neighbours the model actually took."
+      },
+      "scene": {
+        "kind": "slip",
+        "rides": [
+          "A"
+        ],
+        "test": "D",
+        "win": 8,
+        "stride": 8,
+        "row": 30
+      },
+      "controls": [
+        {
+          "key": "k",
+          "kind": "range",
+          "label": {
+            "ru": "Число соседей k",
+            "kk": "Көршілер саны k",
+            "en": "Number of neighbours k"
+          },
+          "min": 1,
+          "max": 9,
+          "step": 2,
+          "unit": ""
+        }
+      ],
+      "start": {
+        "k": 1
+      },
+      "answers": [
+        {
+          "key": "used",
+          "kind": "number",
+          "label": {
+            "ru": "Соседей взято",
+            "kk": "Алынған көршілер",
+            "en": "Neighbours taken"
+          },
+          "unit": ""
+        }
+      ],
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "kUsed",
+          "min": 7,
+          "max": 7
+        },
+        {
+          "type": "answer",
+          "key": "used",
+          "truth": "trainCount"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "k не может быть больше числа окон обучения.",
+          "kk": "k оқыту терезелерінің санынан көп бола алмайды.",
+          "en": "k cannot exceed the number of training windows."
+        },
+        {
+          "ru": "60 строк, окно 8, шаг 8 → сколько целых окон?",
+          "kk": "60 жол, терезе 8, қадам 8 → неше бүтін терезе?",
+          "en": "60 rows, window 8, step 8 → how many whole windows?"
+        },
+        {
+          "ru": "Целых окон 7.",
+          "kk": "Бүтін терезелер 7.",
+          "en": "There are 7 whole windows."
+        }
+      ],
+      "reference": {
+        "config": {
+          "k": 9
+        },
+        "answers": {
+          "0:used": 7
+        },
+        "history": [
+          {
+            "k": 9
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "k": 9
+        },
+        "answers": {
+          "0:used": 9
+        },
+        "history": [
+          {
+            "k": 9
+          }
+        ],
+        "why": {
+          "ru": "Модель не может взять 9 соседей из 7 окон.",
+          "kk": "Модель 7 терезеден 9 көрші ала алмайды.",
+          "en": "The model cannot take 9 neighbours out of 7 windows."
+        }
+      },
+      "skill": "machine-learning"
+    }
+  ]
+}

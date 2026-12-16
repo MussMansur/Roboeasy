@@ -1,0 +1,218 @@
+{
+  "id": "esp-lab-e02-01",
+  "track": "esp-lab-e02",
+  "unit": "esp-lab-e02-explore",
+  "minutes": 12,
+  "practiceMinutes": 14,
+  "skills": [
+    "networks",
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Узел и точка доступа",
+    "kk": "Түйін және қатынау нүктесі",
+    "en": "A node and an access point"
+  },
+  "goal": {
+    "ru": "Запустить станцию, расшифровать схему стенда и подключить узел к точке доступа: статус 3 не позже 2 с от старта.",
+    "kk": "Станцияны іске қосу, стенд сызбасын түсіну және түйінді қатынау нүктесіне қосу: бастаудан 2 с кешіктірмей 3 күйі.",
+    "en": "Run the station, read the bench diagram and connect the node to the access point: status 3 within 2 s from the start."
+  },
+  "summary": {
+    "ru": "Станция (узел, STA) сама просит точку доступа (AP) принять её: без WiFi.begin статус навсегда 0. Подключение занимает 1,5 с, и каждый новый begin начинает его заново.",
+    "kk": "Станция (түйін, STA) қатынау нүктесінен (AP) өзін қабылдауды өзі сұрайды: WiFi.begin болмаса, күй мәңгі 0. Қосылу 1,5 с алады, және әр жаңа begin оны қайтадан бастайды.",
+    "en": "The station (node, STA) itself asks the access point (AP) to take it in: without WiFi.begin the status stays 0 forever. Joining takes 1.5 s, and each new begin starts it over."
+  },
+  "steps": [
+    {
+      "id": "legend",
+      "type": "theory",
+      "title": {
+        "ru": "Что на стенде",
+        "kk": "Стендте не бар",
+        "en": "What is on the bench"
+      },
+      "body": {
+        "ru": "**Точка доступа** (access point, AP) — устройство, которое создаёт сеть и раз в 0,1 с рассылает маяк со своим именем. **Узел** (станция, STA) — наша плата ESP32: она слышит маяки, сама просит принять её и после этого может обмениваться данными.\n\nНа схеме слева — станция: температура камеры и светодиод связи GPIO2; справа — точка доступа; линия между ними — связь (зелёная — подключено, пунктир — идёт подключение). Внизу — шкала времени: красные полосы — точка доступа выключена, штрихи — попытки WiFi.begin.\n\n- `WiFi.begin(имя, пароль)` — начать подключение, не дожидаясь результата;\n- `WiFi.status()` — где сейчас подключение: 0 — begin не вызывали, 6 — идёт подключение, 3 — подключено.\n\n_Сеть здесь — учебная модель с описанной областью: подключение занимает 1,5 с, потерю точки доступа станция замечает через 0,3 с, ток радио 130 мА при подключении, 100 мА при включённом радио и 30 мА с выключенным. Программа не выходит в настоящую сеть._",
+        "kk": "**Қатынау нүктесі** (access point, AP) — желіні құратын және 0,1 с сайын өз атымен маяк жіберетін құрылғы. **Түйін** (станция, STA) — біздің ESP32 платасы: ол маяктарды естиді, өзін қабылдауды өзі сұрайды және содан кейін деректер алмаса алады.\n\nСызбада сол жақта — станция: камера температурасы және GPIO2 байланыс жарықдиоды; оң жақта — қатынау нүктесі; олардың арасындағы сызық — байланыс (жасыл — қосылды, үзік сызық — қосылу жүріп жатыр). Төменде — уақыт шкаласы: қызыл жолақтар — қатынау нүктесі сөндірулі, штрихтар — WiFi.begin әрекеттері.\n\n- `WiFi.begin(аты, құпиясөз)` — нәтижені күтпей қосылуды бастау;\n- `WiFi.status()` — қосылу қазір қай жерде: 0 — begin шақырылмаған, 6 — қосылу жүріп жатыр, 3 — қосылды.\n\n_Мұндағы желі — сипатталған аясы бар оқу моделі: қосылу 1,5 с алады, станция қатынау нүктесінің жоғалғанын 0,3 с кейін байқайды, радио тогы қосылу кезінде 130 мА, радио қосулы кезде 100 мА, сөндірулі кезде 30 мА. Бағдарлама нағыз желіге шықпайды._",
+        "en": "The **access point** (AP) is the device that makes the network and sends a beacon with its name every 0.1 s. The **node** (station, STA) is our ESP32 board: it hears beacons, asks to be taken in and can then exchange data.\n\nOn the diagram the station is on the left: the chamber temperature and the GPIO2 link LED; the access point is on the right; the line between them is the link (green — connected, dashed — joining). At the bottom is the time strip: red bars — the access point is off, ticks — WiFi.begin attempts.\n\n- `WiFi.begin(name, password)` — start joining without waiting for the result;\n- `WiFi.status()` — where joining is now: 0 — begin not called, 6 — joining, 3 — connected.\n\n_The network here is a teaching model with a described scope: joining takes 1.5 s, the station notices a lost access point after 0.3 s, the radio draws 130 mA while joining, 100 mA with the radio on and 30 mA with it off. The program never reaches a real network._"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "first",
+      "title": {
+        "ru": "Первое подключение",
+        "kk": "Алғашқы қосылу",
+        "en": "The first connection"
+      },
+      "task": {
+        "ru": "Запусти скетч как есть: он печатает статус каждые 0,5 с. Добавь подключение так, чтобы статус стал 3 не позже 2 с от старта и не сбрасывался.",
+        "kk": "Скетчті сол күйінде іске қос: ол күйді әр 0,5 с сайын басады. Күй бастаудан 2 с кешіктірмей 3 болып, қайта түспейтіндей қосылуды қос.",
+        "en": "Run the sketch as it is: it prints the status every 0.5 s. Add joining so the status becomes 3 within 2 s from the start and stays there."
+      },
+      "scene": {
+        "kind": "wifi",
+        "duration": 5
+      },
+      "program": {
+        "lang": "esp32",
+        "start": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\n\nunsigned long printAt = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n}\n\nvoid loop() {\n  if (millis() - printAt >= 500) {\n    printAt += 500;\n    Serial.println(WiFi.status());\n  }\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Какой статус напечатает стартовый скетч в конце опыта?",
+          "kk": "Бастапқы скетч тәжірибе соңында қандай күйді басады?",
+          "en": "Which status will the starting sketch print at the end?"
+        },
+        "compare": "status"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "connected",
+          "eq": true,
+          "fail": {
+            "ru": "Станция не подключилась.",
+            "kk": "Станция қосылмады.",
+            "en": "The station did not connect."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "joinS",
+          "min": 0,
+          "max": 2
+        },
+        {
+          "type": "metric",
+          "metric": "attempts",
+          "max": 2,
+          "fail": {
+            "ru": "Подключение начиналось слишком много раз.",
+            "kk": "Қосылу тым көп рет басталды.",
+            "en": "Joining was started too many times."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Монитор печатает 0. Что значит 0 по таблице выше?",
+          "kk": "Монитор 0 басады. Жоғарыдағы кесте бойынша 0 нені білдіреді?",
+          "en": "The monitor prints 0. What does 0 mean in the table above?"
+        },
+        {
+          "ru": "Подключение начинают один раз — в setup(), а не на каждом проходе: каждый begin начинает 1,5 с подключения заново.",
+          "kk": "Қосылуды бір рет бастайды — setup()-та, әр өтуде емес: әр begin 1,5 с қосылуды қайтадан бастайды.",
+          "en": "Joining is started once — in setup(), not on every pass: each begin restarts the 1.5 s join."
+        },
+        {
+          "ru": "Как для датчика: Serial.begin(115200); — один раз в setup(). Так же WiFi.begin(SSID, PASS);",
+          "kk": "Датчиктегідей: Serial.begin(115200); — setup()-та бір рет. WiFi.begin(SSID, PASS); да солай.",
+          "en": "Like for a sensor: Serial.begin(115200); — once in setup(). The same for WiFi.begin(SSID, PASS);"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\n\nunsigned long printAt = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  WiFi.begin(SSID, PASS);\n}\n\nvoid loop() {\n  if (millis() - printAt >= 500) {\n    printAt += 500;\n    Serial.println(WiFi.status());\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\n\nunsigned long printAt = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  WiFi.begin(SSID, PASS);\n}\n\nvoid loop() {\n  if (millis() - printAt >= 500) {\n    printAt += 500;\n    Serial.println(WiFi.status());\n  }\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\n\nunsigned long printAt = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n}\n\nvoid loop() {\n  if (millis() - printAt >= 500) {\n    printAt += 500;\n    Serial.println(WiFi.status());\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\n\nunsigned long printAt = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n}\n\nvoid loop() {\n  if (millis() - printAt >= 500) {\n    printAt += 500;\n    Serial.println(WiFi.status());\n  }\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Без WiFi.begin станция даже не пробует подключиться: статус 0.",
+          "kk": "WiFi.begin болмаса, станция қосылуға тырыспайды да: күй 0.",
+          "en": "Without WiFi.begin the station does not even try: status 0."
+        }
+      },
+      "skill": "networks",
+      "wrongs": [
+        {
+          "config": {
+            "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\n\nunsigned long printAt = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n}\n\nvoid loop() {\n  if (millis() - printAt >= 500) {\n    printAt += 500;\n    WiFi.begin(SSID, PASS);\n    Serial.println(WiFi.status());\n  }\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\n\nunsigned long printAt = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n}\n\nvoid loop() {\n  if (millis() - printAt >= 500) {\n    printAt += 500;\n    WiFi.begin(SSID, PASS);\n    Serial.println(WiFi.status());\n  }\n}\n"
+            }
+          ],
+          "why": {
+            "ru": "begin каждые 0,5 с обрывает подключение, которому нужно 1,5 с: статус всё время 6.",
+            "kk": "Әр 0,5 с сайынғы begin 1,5 с керек қосылуды үзеді: күй үнемі 6.",
+            "en": "begin every 0.5 s aborts a join that needs 1.5 s: the status stays 6."
+          }
+        }
+      ]
+    },
+    {
+      "id": "beacons",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Точка доступа рассылает маяк каждые 0,1 с. Сколько маяков она отправит за время одного подключения (1,5 с)?",
+        "kk": "Қатынау нүктесі маякты әр 0,1 с сайын жібереді. Бір қосылу уақытында (1,5 с) ол неше маяк жібереді?",
+        "en": "The access point sends a beacon every 0.1 s. How many beacons will it send during one join (1.5 s)?"
+      },
+      "answer": 15,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "1,5 с / 0,1 с = 15. Станция успевает услышать сеть быстро; основное время уходит на обмен «запрос — ответ» и проверку пароля.",
+        "kk": "1,5 с / 0,1 с = 15. Станция желіні тез естиді; негізгі уақыт «сұрау — жауап» алмасуына және құпиясөзді тексеруге кетеді.",
+        "en": "1.5 s / 0.1 s = 15. The station hears the network quickly; most of the time goes to the request–reply exchange and the password check."
+      },
+      "skill": "networks"
+    },
+    {
+      "id": "who",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Кто начинает подключение в сети Wi-Fi?",
+        "kk": "Wi-Fi желісінде қосылуды кім бастайды?",
+        "en": "Who starts joining in a Wi-Fi network?"
+      },
+      "options": [
+        {
+          "ru": "Узел: он слышит маяк и сам просит точку доступа принять его",
+          "kk": "Түйін: ол маякты естиді және қатынау нүктесінен өзін қабылдауды өзі сұрайды",
+          "en": "The node: it hears the beacon and asks the access point to take it in"
+        },
+        {
+          "ru": "Точка доступа сама находит все платы и подключает их",
+          "kk": "Қатынау нүктесі барлық платаны өзі тауып, қосады",
+          "en": "The access point finds all boards and connects them"
+        },
+        {
+          "ru": "Подключение происходит при подаче питания без программы",
+          "kk": "Қосылу бағдарламасыз қуат берілгенде болады",
+          "en": "Joining happens at power-up without a program"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Точка доступа только объявляет о себе. Решение подключиться и его повторы — задача программы узла.",
+        "kk": "Қатынау нүктесі тек өзі туралы хабарлайды. Қосылу шешімі және оны қайталау — түйін бағдарламасының міндеті.",
+        "en": "The access point only announces itself. Deciding to join and retrying are the node program’s job."
+      },
+      "skill": "networks"
+    }
+  ]
+}

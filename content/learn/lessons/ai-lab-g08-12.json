@@ -1,0 +1,283 @@
+{
+  "id": "ai-lab-g08-12",
+  "track": "ai-lab-g08",
+  "unit": "ai-lab-g08-apply",
+  "minutes": 15,
+  "practiceMinutes": 35,
+  "skills": [
+    "vibe-coding"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Проект «Ремонт счётчика команд»",
+    "kk": "«Командалар санағышын жөндеу» жобасы",
+    "en": "Project “Repairing the command counter”"
+  },
+  "goal": {
+    "ru": "Воспроизвести двойное событие тестом, добиться его падения до исправления и успеха после — на трёх журналах и скрытом наборе.",
+    "kk": "Қос оқиғаны тестпен қайталау, оның түзетуге дейін құлауына және кейін сәтті өтуіне жету — үш журналда және жасырын жиында.",
+    "en": "Reproduce the double event with a test, make it fail before the fix and pass after — on three logs and the hidden suite."
+  },
+  "summary": {
+    "ru": "Полный цикл отладки: минимальный пример → ожидаемое поведение → тест, который падает → малая правка → все тесты и скрытый набор → защита данными. Тест остаётся в коде и сторожит дефект в будущих версиях.",
+    "kk": "Жөндеудің толық циклі: ең аз мысал → күтілетін мінез → құлайтын тест → шағын түзету → барлық тест пен жасырын жиын → деректермен қорғау. Тест кодта қалып, болашақ нұсқаларда ақауды күзетеді.",
+    "en": "The full debugging cycle: a minimal example → expected behaviour → a failing test → a small fix → all tests and the hidden suite → a defence with data. The test stays in the code and guards against the defect in future versions."
+  },
+  "steps": [
+    {
+      "id": "brief",
+      "type": "theory",
+      "title": {
+        "ru": "Задача",
+        "kk": "Тапсырма",
+        "en": "The task"
+      },
+      "body": {
+        "ru": "**Счётчик команд.** Кнопка робота дребезжит: одно нажатие приходит как два события с разницей в несколько миллисекунд. Правило: событие засчитывается, если с **последнего засчитанного** прошло не меньше окна подавления (25 мс).\n\n| События, мс | Окно | Засчитано |\n|---|---|---|\n| 0, 5, 130 | 25 | 0 и 130 → 2 |\n| 0, 20, 40, 300 | 25 | 0, 40, 300 → 3 |\n\nКод счётчика — учебный Python в ограниченной среде лаборатории: без сети и доступа к сайту, с пределами времени. Функция `count(times, window)` получает времена в мс. Свои проверки пиши как функции `def test_…():` с `assert`.\n\n**Журналы:** A — 0, 5, 130 (дребезг); B — 0, 20, 40, 300 (длинный дребезг); C — 0, 25, 50 (ровно на границе окна).",
+        "kk": "**Командалар санағышы.** Робот батырмасы дірілдейді: бір басу бірнеше миллисекунд айырмашылықпен екі оқиға болып келеді. Ереже: **соңғы есептелгеннен** кейін басу терезесінен (25 мс) кем емес уақыт өтсе, оқиға есептеледі.\n\n| Оқиғалар, мс | Терезе | Есептелді |\n|---|---|---|\n| 0, 5, 130 | 25 | 0 және 130 → 2 |\n| 0, 20, 40, 300 | 25 | 0, 40, 300 → 3 |\n\nСанағыш коды — зертхананың шектеулі ортасындағы оқу Python-ы: желісіз және сайтқа қолжетімсіз, уақыт шектеулерімен. `count(times, window)` функциясы уақыттарды мс-пен алады. Өз тексерістеріңді `assert` бар `def test_…():` функциялары ретінде жаз.\n\n**Журналдар:** A — 0, 5, 130 (діріл); B — 0, 20, 40, 300 (ұзақ діріл); C — 0, 25, 50 (дәл терезе шекарасында).",
+        "en": "**Command counter.** The robot’s button bounces: one press arrives as two events a few milliseconds apart. The rule: an event counts if at least the suppression window (25 ms) has passed since the **last counted** one.\n\n| Events, ms | Window | Counted |\n|---|---|---|\n| 0, 5, 130 | 25 | 0 and 130 → 2 |\n| 0, 20, 40, 300 | 25 | 0, 40, 300 → 3 |\n\nThe counter code is teaching Python in the lab’s restricted environment: no network or site access, with time limits. The function `count(times, window)` takes times in ms. Write your checks as `def test_…():` functions with `assert`.\n\n**Logs:** A — 0, 5, 130 (bounce); B — 0, 20, 40, 300 (long bounce); C — 0, 25, 50 (exactly at the window boundary)."
+      }
+    },
+    {
+      "id": "cycle",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Что делать сразу после того, как дефект воспроизведён?",
+        "kk": "Ақау қайталанғаннан кейін бірден не істеу керек?",
+        "en": "What to do right after the defect is reproduced?"
+      },
+      "options": [
+        {
+          "ru": "Записать тест, который падает на текущем коде",
+          "kk": "Ағымдағы кодта құлайтын тестті жазу",
+          "en": "Write a test that fails on the current code"
+        },
+        {
+          "ru": "Сразу переписать весь код",
+          "kk": "Бүкіл кодты бірден қайта жазу",
+          "en": "Rewrite all the code at once"
+        },
+        {
+          "ru": "Увеличить окно",
+          "kk": "Терезені үлкейту",
+          "en": "Raise the window"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Тест закрепляет дефект до правки.",
+        "kk": "Тест ақауды түзетуге дейін бекітеді.",
+        "en": "The test pins the defect before the fix."
+      },
+      "skill": "vibe-coding"
+    },
+    {
+      "type": "lab",
+      "id": "project",
+      "mode": "project",
+      "title": {
+        "ru": "Ремонт счётчика",
+        "kk": "Санағышты жөндеу",
+        "en": "Repairing the counter"
+      },
+      "task": {
+        "ru": "Стартовый счётчик считает каждое событие. Напиши тесты, которые на нём падают, исправь счётчик и защити решение: тесты до и после, журналы A, B, C, скрытый набор.",
+        "kk": "Бастапқы санағыш әр оқиғаны санайды. Онда құлайтын тесттер жаз, санағышты түзет және шешімді қорға: дейінгі және кейінгі тесттер, A, B, C журналдары, жасырын жиын.",
+        "en": "The starting counter counts every event. Write tests that fail on it, fix the counter and defend the solution: tests before and after, logs A, B, C, the hidden suite."
+      },
+      "scene": {
+        "kind": "debug",
+        "before": "def count(times, window=25):\n    n = 0\n    for t in times:\n        n += 1\n    return n\n"
+      },
+      "variants": [
+        {
+          "cases": [
+            [
+              [
+                0,
+                5,
+                130
+              ],
+              25
+            ]
+          ]
+        },
+        {
+          "cases": [
+            [
+              [
+                0,
+                20,
+                40,
+                300
+              ],
+              25
+            ]
+          ]
+        },
+        {
+          "cases": [
+            [
+              [
+                0,
+                25,
+                50
+              ],
+              25
+            ]
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Журнал A",
+          "kk": "A журналы",
+          "en": "Log A"
+        },
+        {
+          "ru": "Журнал B",
+          "kk": "B журналы",
+          "en": "Log B"
+        },
+        {
+          "ru": "Журнал C",
+          "kk": "C журналы",
+          "en": "Log C"
+        }
+      ],
+      "program": {
+        "lang": "python",
+        "start": "def count(times, window=25):\n    n = 0\n    for t in times:\n        n += 1\n    return n\n"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "testFailsBefore",
+          "eq": true,
+          "fail": {
+            "ru": "Нет теста, который падает на исходном коде.",
+            "kk": "Бастапқы кодта құлайтын тест жоқ.",
+            "en": "No test fails on the original code."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "testsOk",
+          "eq": true
+        },
+        {
+          "type": "metric",
+          "metric": "visibleOk",
+          "eq": true
+        },
+        {
+          "type": "metric",
+          "metric": "hiddenOk",
+          "eq": true
+        },
+        {
+          "type": "explain",
+          "minWords": 25
+        }
+      ],
+      "explain": {
+        "prompt": {
+          "ru": "Защита: какой тест падал до правки и проходит после, что именно изменено и какие числа на журналах A, B, C это подтверждают?",
+          "kk": "Қорғау: түзетуге дейін қай тест құлады және кейін өтеді, нақты не өзгертілді және A, B, C журналдарындағы қай сандар мұны растайды?",
+          "en": "Defence: which test failed before the fix and passes after, what exactly was changed and which numbers on logs A, B, C confirm it?"
+        },
+        "rubric": [
+          {
+            "ru": "Назван тест и его результат до и после",
+            "kk": "Тест және оның дейінгі және кейінгі нәтижесі аталды",
+            "en": "The test and its result before and after are named"
+          },
+          {
+            "ru": "Описана правка",
+            "kk": "Түзету сипатталды",
+            "en": "The fix is described"
+          },
+          {
+            "ru": "Приведены числа журналов",
+            "kk": "Журнал сандары келтірілді",
+            "en": "Log numbers are given"
+          },
+          {
+            "ru": "Объяснено окно от засчитанного события",
+            "kk": "Есептелген оқиғадан терезе түсіндірілді",
+            "en": "The window from the counted event is explained"
+          }
+        ]
+      },
+      "hints": [
+        {
+          "ru": "Тест на дребезг: count([0, 5, 130], 25) == 2 — на исходном коде 3.",
+          "kk": "Дірілге тест: count([0, 5, 130], 25) == 2 — бастапқы кодта 3.",
+          "en": "A bounce test: count([0, 5, 130], 25) == 2 — the original code gives 3."
+        },
+        {
+          "ru": "Второй тест: 0, 20, 40, 300 → 3 — сторожит от версии v3.",
+          "kk": "Екінші тест: 0, 20, 40, 300 → 3 — v3 нұсқасынан күзетеді.",
+          "en": "A second test: 0, 20, 40, 300 → 3 — guards against version v3."
+        },
+        {
+          "ru": "Окно от последнего засчитанного, last = None в начале, сравнение ≥.",
+          "kk": "Соңғы есептелгеннен терезе, басында last = None, ≥ салыстыру.",
+          "en": "Window from the last counted, last = None at the start, ≥ comparison."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "def count(times, window=25):\n    n = 0\n    last = None\n    for t in times:\n        if last == None or t - last >= window:\n            n += 1\n            last = t\n    return n\n\ndef test_bounce():\n    assert count([0, 5, 130], 25) == 2\n\ndef test_chain():\n    assert count([0, 20, 40, 300], 25) == 3\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "def count(times, window=25):\n    n = 0\n    last = None\n    for t in times:\n        if last == None or t - last >= window:\n            n += 1\n            last = t\n    return n\n\ndef test_bounce():\n    assert count([0, 5, 130], 25) == 2\n\ndef test_chain():\n    assert count([0, 20, 40, 300], 25) == 3\n"
+          }
+        ],
+        "explain": "Тест test_bounce на исходном счётчике падал: 0, 5, 130 давало 3 вместо 2. Правка: last = None, засчитываю событие, если last == None или прошло не меньше окна, и только тогда обновляю last. Теперь A даёт 2, B даёт 3, C даёт 3, тест test_chain и все 8 скрытых случаев проходят."
+      },
+      "wrong": {
+        "config": {
+          "program": "def count(times, window=25):\n    n = 0\n    for t in times:\n        n += 1\n    return n\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "def count(times, window=25):\n    n = 0\n    for t in times:\n        n += 1\n    return n\n"
+          }
+        ],
+        "explain": "Счётчик считает каждое событие, это самый простой и понятный вариант, а дребезг кнопки бывает очень редко и не мешает роботу.",
+        "why": {
+          "ru": "Счётчик и тесты не тронуты.",
+          "kk": "Санағыш пен тесттерге тиіспеген.",
+          "en": "The counter and tests are untouched."
+        }
+      },
+      "skill": "vibe-coding",
+      "wrongs": [
+        {
+          "config": {
+            "program": "def count(times, window=25):\n    n = 0\n    last = None\n    for t in times:\n        if last == None or t - last >= window:\n            n += 1\n        last = t\n    return n\n\ndef test_bounce():\n    assert count([0, 5, 130], 25) == 2\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "def count(times, window=25):\n    n = 0\n    last = None\n    for t in times:\n        if last == None or t - last >= window:\n            n += 1\n        last = t\n    return n\n\ndef test_bounce():\n    assert count([0, 5, 130], 25) == 2\n"
+            }
+          ],
+          "explain": "Тест test_bounce падал до правки и проходит после: окно подавления теперь отсчитываю от последнего события, и дребезг больше не считается.",
+          "why": {
+            "ru": "Окно от последнего события теряет законные команды.",
+            "kk": "Соңғы оқиғадан терезе заңды командаларды жоғалтады.",
+            "en": "A window from the last event loses legitimate commands."
+          }
+        }
+      ]
+    }
+  ]
+}

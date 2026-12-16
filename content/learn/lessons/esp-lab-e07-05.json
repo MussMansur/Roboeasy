@@ -1,0 +1,207 @@
+{
+  "id": "esp-lab-e07-05",
+  "track": "esp-lab-e07",
+  "unit": "esp-lab-e07-experiment",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "data",
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Производитель и потребитель",
+    "kk": "Өндіруші мен тұтынушы",
+    "en": "Producer and consumer"
+  },
+  "goal": {
+    "ru": "Сделать так, чтобы потребитель успевал за производителем.",
+    "kk": "Тұтынушы өндірушіге үлгеретіндей ету.",
+    "en": "Make the consumer keep up with the producer."
+  },
+  "summary": {
+    "ru": "Производитель кладёт 4 отсчёта за 40 мс. Если потребитель за один приход берёт одну запись, очередь растёт без конца: она заполняется, начинаются потери, а задержка доходит до сотен мс. Потребитель должен уносить хотя бы столько, сколько пришло.",
+    "kk": "Өндіруші 40 мс-та 4 есеп салады. Тұтынушы бір келуде бір жазба алса, кезек шексіз өседі: толады, жоғалтулар басталады, ал кідіріс жүздеген мс-қа жетеді. Тұтынушы кем дегенде келгенінше алып кетуі керек.",
+    "en": "The producer puts 4 samples per 40 ms. If the consumer takes one item per visit, the queue grows endlessly: it fills, losses start and the latency reaches hundreds of ms. The consumer must carry away at least as much as arrived."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "pc",
+      "title": {
+        "ru": "Медленный потребитель",
+        "kk": "Баяу тұтынушы",
+        "en": "A slow consumer"
+      },
+      "task": {
+        "ru": "Потребитель берёт по одной записи и не успевает. Выбери, сколько он берёт за раз.",
+        "kk": "Тұтынушы бір-бірден алады және үлгермейді. Ол бір ретте қаншасын алатынын таңда.",
+        "en": "The consumer takes one item at a time and falls behind. Choose how many it takes per visit."
+      },
+      "scene": {
+        "kind": "rtos"
+      },
+      "controls": [
+        {
+          "key": "batch",
+          "kind": "select",
+          "label": {
+            "ru": "Сколько записей берёт потребитель за раз",
+            "kk": "Тұтынушы бір ретте неше жазба алады",
+            "en": "Items the consumer takes per wake"
+          },
+          "options": [
+            {
+              "value": "1",
+              "label": {
+                "ru": "одну",
+                "kk": "біреу",
+                "en": "one"
+              }
+            },
+            {
+              "value": "2",
+              "label": {
+                "ru": "две",
+                "kk": "екеу",
+                "en": "two"
+              }
+            },
+            {
+              "value": "0",
+              "label": {
+                "ru": "все, что есть",
+                "kk": "барлығын",
+                "en": "all there are"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "batch": "1"
+      },
+      "predict": {
+        "label": {
+          "ru": "Наибольшая задержка отсчёта до записи, мс",
+          "kk": "Есептен жазуға дейінгі ең үлкен кідіріс, мс",
+          "en": "Longest sample-to-write latency, ms"
+        },
+        "unit": "ms",
+        "compare": "maxLatency"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "dropped",
+          "eq": 0
+        },
+        {
+          "type": "metric",
+          "metric": "maxLatency",
+          "max": 60
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Приходит 4, уходит 1.",
+          "kk": "4 келеді, 1 кетеді.",
+          "en": "4 come in, 1 goes out."
+        },
+        {
+          "ru": "Две — тоже мало, если потребитель опоздал.",
+          "kk": "Екеу — да аз, егер тұтынушы кешіксе.",
+          "en": "Two is too few too if the consumer is late."
+        },
+        {
+          "ru": "Все, что есть.",
+          "kk": "Барлығын.",
+          "en": "All there are."
+        }
+      ],
+      "reference": {
+        "config": {
+          "batch": "0"
+        },
+        "answers": {},
+        "history": [
+          {
+            "batch": "0"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "batch": "1"
+        },
+        "answers": {},
+        "history": [
+          {
+            "batch": "1"
+          }
+        ],
+        "why": {
+          "ru": "Уходит меньше, чем приходит.",
+          "kk": "Келгеннен аз кетеді.",
+          "en": "Less leaves than arrives."
+        }
+      },
+      "skill": "data"
+    },
+    {
+      "id": "grow",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Приходит 4, уходит 1 за 40 мс. На сколько вырастет очередь за 200 мс?",
+        "kk": "40 мс-та 4 келеді, 1 кетеді. Кезек 200 мс-та қаншаға өседі?",
+        "en": "4 come in, 1 goes out per 40 ms. How much does the queue grow in 200 ms?"
+      },
+      "answer": 15,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "5 приходов · (4 − 1) = 15.",
+        "kk": "5 келу · (4 − 1) = 15.",
+        "en": "5 visits · (4 − 1) = 15."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "rule",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Какое правило очереди без потерь?",
+        "kk": "Жоғалтусыз кезектің ережесі қандай?",
+        "en": "What is the rule of a lossless queue?"
+      },
+      "options": [
+        {
+          "ru": "В среднем потребитель уносит не меньше, чем приносит производитель",
+          "kk": "Орташа есеппен тұтынушы өндіруші әкелгеннен кем алып кетпейді",
+          "en": "On average the consumer carries away no less than the producer brings"
+        },
+        {
+          "ru": "Очередь должна быть пустой всегда",
+          "kk": "Кезек әрқашан бос болуы керек",
+          "en": "The queue must always be empty"
+        },
+        {
+          "ru": "Производитель должен ждать",
+          "kk": "Өндіруші күтуі керек",
+          "en": "The producer must wait"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Очередь сглаживает всплески, но не лечит нехватку скорости.",
+        "kk": "Кезек секірістерді тегістейді, бірақ жылдамдық жетіспеушілігін емдемейді.",
+        "en": "A queue smooths bursts but does not cure a lack of speed."
+      },
+      "skill": "data"
+    }
+  ]
+}

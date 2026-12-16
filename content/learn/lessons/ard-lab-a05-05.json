@@ -1,0 +1,197 @@
+{
+  "id": "ard-lab-a05-05",
+  "track": "ard-lab-a05",
+  "unit": "ard-lab-a05-experiment",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "microcontrollers",
+    "conditions"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Направление",
+    "kk": "Бағыт",
+    "en": "Direction"
+  },
+  "goal": {
+    "ru": "Определять знак скорости по каналу B: вперёд — плюс, назад — минус.",
+    "kk": "Жылдамдық таңбасын B арнасы бойынша анықтау: алға — плюс, артқа — минус.",
+    "en": "Find the sign of the speed from channel B: forward plus, backward minus."
+  },
+  "summary": {
+    "ru": "Когда колесо крутится вперёд, A меняется раньше B, и в момент смены A уровень B отличается от нового A. Назад — наоборот: B уже равен новому A. Правило: если после смены A уровень B ≠ A — шаг вперёд, иначе назад.",
+    "kk": "Доңғалақ алға айналғанда A B-дан бұрын өзгереді және A ауысқан сәтте B деңгейі жаңа A-дан өзгеше. Артқа — керісінше: B жаңа A-ға тең. Ереже: A ауысқаннан кейін B ≠ A болса — алға қадам, әйтпесе артқа.",
+    "en": "When the wheel turns forward, A changes before B, and at the moment A changes the level of B differs from the new A. Backward it is the opposite: B already equals the new A. The rule: if B ≠ A after A changes — a step forward, otherwise backward."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "dir",
+      "title": {
+        "ru": "Реверс",
+        "kk": "Реверс",
+        "en": "Reverse"
+      },
+      "task": {
+        "ru": "Колесо крутится 120 об/мин вперёд, на 2,5 с переключается на 120 об/мин назад. Скетч показывает 120 всё время. Добавь знак.",
+        "kk": "Доңғалақ 120 айн/мин алға айналады, 2,5 с-та 120 айн/мин артқа ауысады. Скетч үнемі 120 көрсетеді. Таңба қос.",
+        "en": "The wheel turns forward at 120 rpm and switches to 120 rpm backward at 2.5 s. The sketch shows 120 all the time. Add the sign."
+      },
+      "scene": {
+        "kind": "encoder",
+        "slots": 10,
+        "profile": [
+          [
+            0,
+            120
+          ],
+          [
+            2.5,
+            -120
+          ]
+        ],
+        "duration": 5
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "const long EDGES = 20;      // counted edges per turn\nconst long WINDOW = 500;     // ms\nlong count = 0;\nint lastA = 0;\nint lastB = 0;\nunsigned long t0 = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(ENC_A, INPUT);\n  pinMode(ENC_B, INPUT);\n  lastA = digitalRead(ENC_A);\n  lastB = digitalRead(ENC_B);\n  t0 = millis();\n}\n\nvoid loop() {\n  int a = digitalRead(ENC_A);\n  if (a != lastA) count++;\n  lastA = a;\n  if (millis() - t0 >= WINDOW) {\n    long rpm = count * 60000L / (EDGES * WINDOW);\n    Serial.println(rpm);\n    count = 0;\n    t0 += WINDOW;\n  }\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Что покажет скетч после реверса?",
+          "kk": "Реверстен кейін скетч нені көрсетеді?",
+          "en": "What will the sketch show after the reverse?"
+        },
+        "unit": "rpm",
+        "compare": "lastRpm"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "signOk",
+          "eq": true,
+          "fail": {
+            "ru": "Знак скорости неверен.",
+            "kk": "Жылдамдық таңбасы қате.",
+            "en": "The speed sign is wrong."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "maxErr",
+          "max": 7,
+          "fail": {
+            "ru": "Показанная скорость расходится с настоящей.",
+            "kk": "Көрсетілген жылдамдық нақтысынан алшақ.",
+            "en": "The shown speed differs from the real one."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "В момент смены A прочитай B.",
+          "kk": "A ауысқан сәтте B-ны оқы.",
+          "en": "Read B at the moment A changes."
+        },
+        {
+          "ru": "B ≠ A — вперёд, count++; иначе назад, count--.",
+          "kk": "B ≠ A — алға, count++; әйтпесе артқа, count--.",
+          "en": "B ≠ A — forward, count++; otherwise backward, count--."
+        },
+        {
+          "ru": "if (a != lastA) { if (digitalRead(ENC_B) != a) count++; else count--; }",
+          "kk": "if (a != lastA) { if (digitalRead(ENC_B) != a) count++; else count--; }",
+          "en": "if (a != lastA) { if (digitalRead(ENC_B) != a) count++; else count--; }"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const long EDGES = 20;      // counted edges per turn\nconst long WINDOW = 500;     // ms\nlong count = 0;\nint lastA = 0;\nint lastB = 0;\nunsigned long t0 = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(ENC_A, INPUT);\n  pinMode(ENC_B, INPUT);\n  lastA = digitalRead(ENC_A);\n  lastB = digitalRead(ENC_B);\n  t0 = millis();\n}\n\nvoid loop() {\n  int a = digitalRead(ENC_A);\n  if (a != lastA) {\n    if (digitalRead(ENC_B) != a) count++;\n    else count--;\n  }\n  lastA = a;\n  if (millis() - t0 >= WINDOW) {\n    long rpm = count * 60000L / (EDGES * WINDOW);\n    Serial.println(rpm);\n    count = 0;\n    t0 += WINDOW;\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const long EDGES = 20;      // counted edges per turn\nconst long WINDOW = 500;     // ms\nlong count = 0;\nint lastA = 0;\nint lastB = 0;\nunsigned long t0 = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(ENC_A, INPUT);\n  pinMode(ENC_B, INPUT);\n  lastA = digitalRead(ENC_A);\n  lastB = digitalRead(ENC_B);\n  t0 = millis();\n}\n\nvoid loop() {\n  int a = digitalRead(ENC_A);\n  if (a != lastA) {\n    if (digitalRead(ENC_B) != a) count++;\n    else count--;\n  }\n  lastA = a;\n  if (millis() - t0 >= WINDOW) {\n    long rpm = count * 60000L / (EDGES * WINDOW);\n    Serial.println(rpm);\n    count = 0;\n    t0 += WINDOW;\n  }\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const long EDGES = 20;      // counted edges per turn\nconst long WINDOW = 500;     // ms\nlong count = 0;\nint lastA = 0;\nint lastB = 0;\nunsigned long t0 = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(ENC_A, INPUT);\n  pinMode(ENC_B, INPUT);\n  lastA = digitalRead(ENC_A);\n  lastB = digitalRead(ENC_B);\n  t0 = millis();\n}\n\nvoid loop() {\n  int a = digitalRead(ENC_A);\n  if (a != lastA) count++;\n  lastA = a;\n  if (millis() - t0 >= WINDOW) {\n    long rpm = count * 60000L / (EDGES * WINDOW);\n    Serial.println(rpm);\n    count = 0;\n    t0 += WINDOW;\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const long EDGES = 20;      // counted edges per turn\nconst long WINDOW = 500;     // ms\nlong count = 0;\nint lastA = 0;\nint lastB = 0;\nunsigned long t0 = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(ENC_A, INPUT);\n  pinMode(ENC_B, INPUT);\n  lastA = digitalRead(ENC_A);\n  lastB = digitalRead(ENC_B);\n  t0 = millis();\n}\n\nvoid loop() {\n  int a = digitalRead(ENC_A);\n  if (a != lastA) count++;\n  lastA = a;\n  if (millis() - t0 >= WINDOW) {\n    long rpm = count * 60000L / (EDGES * WINDOW);\n    Serial.println(rpm);\n    count = 0;\n    t0 += WINDOW;\n  }\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Без знака назад не отличить от вперёд.",
+          "kk": "Таңбасыз артқа алғадан ажыратылмайды.",
+          "en": "Without the sign backward looks like forward."
+        }
+      },
+      "skill": "microcontrollers"
+    },
+    {
+      "id": "seq",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Вперёд состояния (A, B) идут 00 → 10 → 11 → 01. Как идут назад?",
+        "kk": "Алға (A, B) күйлері 00 → 10 → 11 → 01 жүреді. Артқа қалай жүреді?",
+        "en": "Forward the (A, B) states go 00 → 10 → 11 → 01. How do they go backward?"
+      },
+      "options": [
+        {
+          "ru": "00 → 01 → 11 → 10",
+          "kk": "00 → 01 → 11 → 10",
+          "en": "00 → 01 → 11 → 10"
+        },
+        {
+          "ru": "00 → 10 → 11 → 01",
+          "kk": "00 → 10 → 11 → 01",
+          "en": "00 → 10 → 11 → 01"
+        },
+        {
+          "ru": "00 → 11 → 00",
+          "kk": "00 → 11 → 00",
+          "en": "00 → 11 → 00"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Та же цепочка в обратном порядке.",
+        "kk": "Сол тізбек кері ретпен.",
+        "en": "The same chain in reverse order."
+      },
+      "skill": "microcontrollers"
+    },
+    {
+      "id": "neg",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "За окно 0,5 с счёт изменился на −40 при 20 фронтах за оборот. Сколько об/мин?",
+        "kk": "0,5 с терезеде санау айналымға 20 фронтта −40-қа өзгерді. Неше айн/мин?",
+        "en": "Over a 0.5 s window the count changed by −40 with 20 edges per turn. How many rpm?"
+      },
+      "answer": -240,
+      "tolerance": 0,
+      "unit": {
+        "ru": "об/мин",
+        "kk": "айн/мин",
+        "en": "rpm"
+      },
+      "explanation": {
+        "ru": "−40 / 20 = −2 оборота за 0,5 с → −240 об/мин.",
+        "kk": "−40 / 20 = 0,5 с-та −2 айналым → −240 айн/мин.",
+        "en": "−40 / 20 = −2 turns in 0.5 s → −240 rpm."
+      },
+      "skill": "data"
+    }
+  ]
+}

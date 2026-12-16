@@ -1,0 +1,178 @@
+{
+  "id": "ard-lab-a05-08",
+  "track": "ard-lab-a05",
+  "unit": "ard-lab-a05-experiment",
+  "minutes": 10,
+  "practiceMinutes": 15,
+  "skills": [
+    "microcontrollers",
+    "variables"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Обороты в минуту",
+    "kk": "Минуттағы айналымдар",
+    "en": "Revolutions per minute"
+  },
+  "goal": {
+    "ru": "Посчитать об/мин без переполнения 16-битного int на Arduino Uno.",
+    "kk": "Arduino Uno-дағы 16 биттік int толып кетпейтіндей айн/мин есептеу.",
+    "en": "Compute rpm without overflowing the 16-bit int of the Arduino Uno."
+  },
+  "summary": {
+    "ru": "На Uno int хранит числа от −32 768 до 32 767. Выражение count * 60 * 1000 уже на втором умножении выходит за предел и даёт мусор. Нужен long и литерал 60000L, чтобы всё выражение считалось в long.",
+    "kk": "Uno-да int −32 768-ден 32 767-ге дейінгі сандарды сақтайды. count * 60 * 1000 өрнегі екінші көбейтуде-ақ шектен шығып, қоқыс береді. Бүкіл өрнек long-та есептелуі үшін long және 60000L литералы керек.",
+    "en": "On the Uno an int holds numbers from −32,768 to 32,767. The expression count * 60 * 1000 goes out of range at the second multiplication and gives garbage. You need long and the literal 60000L so the whole expression is computed in long."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "overflow",
+      "title": {
+        "ru": "Скорость 3 об/мин",
+        "kk": "3 айн/мин жылдамдық",
+        "en": "A speed of 3 rpm"
+      },
+      "task": {
+        "ru": "Колесо 180 об/мин, а скетч показывает 3. Найди переполнение и исправь типы.",
+        "kk": "Доңғалақ 180 айн/мин, ал скетч 3 көрсетеді. Толып кетуді тауып, типтерді түзет.",
+        "en": "The wheel is at 180 rpm, but the sketch shows 3. Find the overflow and fix the types."
+      },
+      "scene": {
+        "kind": "encoder",
+        "slots": 10,
+        "profile": [
+          [
+            0,
+            180
+          ]
+        ],
+        "duration": 5
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "const int EDGES = 20;      // counted edges per turn\nconst int WINDOW = 500;     // ms\nint count = 0;\nint lastA = 0;\nint lastB = 0;\nunsigned long t0 = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(ENC_A, INPUT);\n  pinMode(ENC_B, INPUT);\n  lastA = digitalRead(ENC_A);\n  lastB = digitalRead(ENC_B);\n  t0 = millis();\n}\n\nvoid loop() {\n  int a = digitalRead(ENC_A);\n  if (a != lastA) count++;\n  lastA = a;\n  if (millis() - t0 >= WINDOW) {\n    int rpm = count * 60 * 1000 / (EDGES * WINDOW);\n    Serial.println(rpm);\n    count = 0;\n    t0 += WINDOW;\n  }\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Что покажет скетч?",
+          "kk": "Скетч нені көрсетеді?",
+          "en": "What will the sketch show?"
+        },
+        "unit": "rpm",
+        "compare": "lastRpm"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "maxErr",
+          "max": 7,
+          "fail": {
+            "ru": "Показанная скорость расходится с настоящей.",
+            "kk": "Көрсетілген жылдамдық нақтысынан алшақ.",
+            "en": "The shown speed differs from the real one."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "30 · 60 · 1000 = 1 800 000 — не помещается в int.",
+          "kk": "30 · 60 · 1000 = 1 800 000 — int-қа сыймайды.",
+          "en": "30 · 60 · 1000 = 1,800,000 — does not fit in int."
+        },
+        {
+          "ru": "Сделай count, EDGES, WINDOW и rpm типа long.",
+          "kk": "count, EDGES, WINDOW және rpm-ді long типті жаса.",
+          "en": "Make count, EDGES, WINDOW and rpm long."
+        },
+        {
+          "ru": "long rpm = count * 60000L / (EDGES * WINDOW);",
+          "kk": "long rpm = count * 60000L / (EDGES * WINDOW);",
+          "en": "long rpm = count * 60000L / (EDGES * WINDOW);"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const long EDGES = 20;      // counted edges per turn\nconst long WINDOW = 500;     // ms\nlong count = 0;\nint lastA = 0;\nint lastB = 0;\nunsigned long t0 = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(ENC_A, INPUT);\n  pinMode(ENC_B, INPUT);\n  lastA = digitalRead(ENC_A);\n  lastB = digitalRead(ENC_B);\n  t0 = millis();\n}\n\nvoid loop() {\n  int a = digitalRead(ENC_A);\n  if (a != lastA) count++;\n  lastA = a;\n  if (millis() - t0 >= WINDOW) {\n    long rpm = count * 60000L / (EDGES * WINDOW);\n    Serial.println(rpm);\n    count = 0;\n    t0 += WINDOW;\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const long EDGES = 20;      // counted edges per turn\nconst long WINDOW = 500;     // ms\nlong count = 0;\nint lastA = 0;\nint lastB = 0;\nunsigned long t0 = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(ENC_A, INPUT);\n  pinMode(ENC_B, INPUT);\n  lastA = digitalRead(ENC_A);\n  lastB = digitalRead(ENC_B);\n  t0 = millis();\n}\n\nvoid loop() {\n  int a = digitalRead(ENC_A);\n  if (a != lastA) count++;\n  lastA = a;\n  if (millis() - t0 >= WINDOW) {\n    long rpm = count * 60000L / (EDGES * WINDOW);\n    Serial.println(rpm);\n    count = 0;\n    t0 += WINDOW;\n  }\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int EDGES = 20;      // counted edges per turn\nconst int WINDOW = 500;     // ms\nint count = 0;\nint lastA = 0;\nint lastB = 0;\nunsigned long t0 = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(ENC_A, INPUT);\n  pinMode(ENC_B, INPUT);\n  lastA = digitalRead(ENC_A);\n  lastB = digitalRead(ENC_B);\n  t0 = millis();\n}\n\nvoid loop() {\n  int a = digitalRead(ENC_A);\n  if (a != lastA) count++;\n  lastA = a;\n  if (millis() - t0 >= WINDOW) {\n    int rpm = count * 60 * 1000 / (EDGES * WINDOW);\n    Serial.println(rpm);\n    count = 0;\n    t0 += WINDOW;\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int EDGES = 20;      // counted edges per turn\nconst int WINDOW = 500;     // ms\nint count = 0;\nint lastA = 0;\nint lastB = 0;\nunsigned long t0 = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(ENC_A, INPUT);\n  pinMode(ENC_B, INPUT);\n  lastA = digitalRead(ENC_A);\n  lastB = digitalRead(ENC_B);\n  t0 = millis();\n}\n\nvoid loop() {\n  int a = digitalRead(ENC_A);\n  if (a != lastA) count++;\n  lastA = a;\n  if (millis() - t0 >= WINDOW) {\n    int rpm = count * 60 * 1000 / (EDGES * WINDOW);\n    Serial.println(rpm);\n    count = 0;\n    t0 += WINDOW;\n  }\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Переполнение int.",
+          "kk": "int толып кетуі.",
+          "en": "An int overflow."
+        }
+      },
+      "skill": "variables"
+    },
+    {
+      "id": "max",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Какое наибольшее число помещается в int на Arduino Uno?",
+        "kk": "Arduino Uno-да int-қа сиятын ең үлкен сан қандай?",
+        "en": "What is the largest number an int holds on an Arduino Uno?"
+      },
+      "answer": 32767,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "2^15 − 1 = 32 767.",
+        "kk": "2^15 − 1 = 32 767.",
+        "en": "2^15 − 1 = 32,767."
+      },
+      "skill": "variables"
+    },
+    {
+      "id": "order",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему 60000L, а не 60 * 1000?",
+        "kk": "Неге 60 * 1000 емес, 60000L?",
+        "en": "Why 60000L and not 60 * 1000?"
+      },
+      "options": [
+        {
+          "ru": "60 * 1000 считается в int и переполняется раньше, чем попадёт в long",
+          "kk": "60 * 1000 int-та есептеліп, long-қа жеткенше толып кетеді",
+          "en": "60 * 1000 is computed in int and overflows before reaching long"
+        },
+        {
+          "ru": "Так короче",
+          "kk": "Солай қысқа",
+          "en": "It is shorter"
+        },
+        {
+          "ru": "Разницы нет",
+          "kk": "Айырма жоқ",
+          "en": "There is no difference"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Тип выражения решают операнды, а не переменная слева.",
+        "kk": "Өрнек типін сол жақтағы айнымалы емес, операндтар шешеді.",
+        "en": "The operands decide the type of an expression, not the variable on the left."
+      },
+      "skill": "variables"
+    }
+  ]
+}

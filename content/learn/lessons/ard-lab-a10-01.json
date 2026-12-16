@@ -1,0 +1,213 @@
+{
+  "id": "ard-lab-a10-01",
+  "track": "ard-lab-a10",
+  "unit": "ard-lab-a10-explore",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "microcontrollers",
+    "control"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Требования к циклу",
+    "kk": "Цикл талаптары",
+    "en": "Cycle requirements"
+  },
+  "goal": {
+    "ru": "Выбрать скорость ленты, при которой партия успевает за 8 с и заслонка успевает повернуться.",
+    "kk": "Партия 8 с-қа үлгеретін және қақпақ бұрылып үлгеретін таспа жылдамдығын таңдау.",
+    "en": "Choose a belt speed at which the batch finishes within 8 s and the flap has time to turn."
+  },
+  "summary": {
+    "ru": "У линии два требования, которые тянут в разные стороны: быстрее обработать партию и успеть повернуть заслонку между деталями. Между деталями 58–70 мм свободной ленты, заслонке нужно 300 мс. На 200 мм/с промежуток проходит за 0,29 с — заслонка не успевает. На 50 мм/с всё точно, но партия идёт 12 с.",
+    "kk": "Желінің екі талабы бар, олар әртүрлі жаққа тартады: партияны тезірек өңдеу және бөлшектер арасында қақпақты бұрып үлгеру. Бөлшектер арасында 58–70 мм бос таспа, қақпаққа 300 мс керек. 200 мм/с-та аралық 0,29 с-та өтеді — қақпақ үлгермейді. 50 мм/с-та бәрі дәл, бірақ партия 12 с жүреді.",
+    "en": "The line has two requirements pulling opposite ways: process the batch faster and have time to turn the flap between parts. Between parts there are 58–70 mm of free belt; the flap needs 300 ms. At 200 mm/s the gap passes in 0.29 s — the flap is too slow. At 50 mm/s everything is exact but the batch takes 12 s."
+  },
+  "steps": [
+    {
+      "id": "bench",
+      "type": "theory",
+      "title": {
+        "ru": "Линия",
+        "kk": "Желі",
+        "en": "The line"
+      },
+      "body": {
+        "ru": "Uno управляет лентой сортировки. Детали с уникальными номерами 1…6 едут со скоростью 100 мм/с. Луч датчика входа (x = 0) измеряет ширину детали по времени перекрытия: ширина = время · скорость. Граница — 15 мм: меньше — «малые», больше — «большие», возле границы — «на проверку». Через 150 мм стоит заслонка на сервоприводе (поворот занимает 300 мс), за ней три ящика с датчиками выхода. В ящиках видно: «деталей в ящике / насчитала программа».",
+        "kk": "Uno сұрыптау таспасын басқарады. 1…6 бірегей нөмірлі бөлшектер 100 мм/с жылдамдықпен жүреді. Кіру датчигінің сәулесі (x = 0) бөлшек енін жабу уақыты бойынша өлшейді: ені = уақыт · жылдамдық. Шекара — 15 мм: кіші — «кішілер», үлкен — «үлкендер», шекара маңында — «тексеруге». 150 мм-ден кейін сервожетекті қақпақ тұр (бұрылу 300 мс алады), оның артында шығу датчиктері бар үш жәшік. Жәшіктерде көрінеді: «жәшіктегі бөлшектер / бағдарлама санағаны».",
+        "en": "An Uno runs a sorting belt. Parts with unique numbers 1…6 move at 100 mm/s. The entry sensor’s beam (x = 0) measures a part’s width by the time it is blocked: width = time · speed. The boundary is 15 mm: smaller is “small”, larger is “large”, near the boundary is “check”. 150 mm on stands a servo flap (turning takes 300 ms), behind it three bins with exit sensors. The bins show “parts in the bin / counted by the program”."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "cycle",
+      "title": {
+        "ru": "Быстро, но точно",
+        "kk": "Тез, бірақ дәл",
+        "en": "Fast but exact"
+      },
+      "task": {
+        "ru": "Выбери скорость ленты: партия из шести деталей должна закончиться не позже 8 с, и все детали должны попасть в свои ящики.",
+        "kk": "Таспа жылдамдығын таңда: алты бөлшектен тұратын партия 8 с-тан кешіктірмей аяқталуы керек, және барлық бөлшектер өз жәшіктеріне түсуі керек.",
+        "en": "Choose the belt speed: a batch of six parts must finish within 8 s, and all parts must land in their bins."
+      },
+      "scene": {
+        "kind": "sorter"
+      },
+      "controls": [
+        {
+          "key": "speed",
+          "kind": "select",
+          "label": {
+            "ru": "Скорость ленты",
+            "kk": "Таспа жылдамдығы",
+            "en": "Belt speed"
+          },
+          "options": [
+            {
+              "value": 50,
+              "label": {
+                "ru": "50 мм/с",
+                "kk": "50 мм/с",
+                "en": "50 mm/s"
+              }
+            },
+            {
+              "value": 100,
+              "label": {
+                "ru": "100 мм/с",
+                "kk": "100 мм/с",
+                "en": "100 mm/s"
+              }
+            },
+            {
+              "value": 200,
+              "label": {
+                "ru": "200 мм/с",
+                "kk": "200 мм/с",
+                "en": "200 mm/s"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "speed": 200
+      },
+      "predict": {
+        "label": {
+          "ru": "За сколько секунд пройдёт партия?",
+          "kk": "Партия неше секундта өтеді?",
+          "en": "In how many seconds will the batch pass?"
+        },
+        "unit": "s",
+        "compare": "timeS"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "misSorted",
+          "eq": 0,
+          "fail": {
+            "ru": "Есть детали не в своём ящике.",
+            "kk": "Өз жәшігінде емес бөлшектер бар.",
+            "en": "Some parts are in the wrong bin."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "timeS",
+          "max": 8
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сравни время между деталями с 300 мс.",
+          "kk": "Бөлшектер арасындағы уақытты 300 мс-пен салыстыр.",
+          "en": "Compare the time between parts with 300 ms."
+        },
+        {
+          "ru": "50 мм/с — слишком долго.",
+          "kk": "50 мм/с — тым ұзақ.",
+          "en": "50 mm/s is too slow."
+        },
+        {
+          "ru": "100 мм/с.",
+          "kk": "100 мм/с.",
+          "en": "100 mm/s."
+        }
+      ],
+      "reference": {
+        "config": {
+          "speed": 100
+        },
+        "answers": {},
+        "history": [
+          {
+            "speed": 100
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "speed": 200
+        },
+        "answers": {},
+        "history": [
+          {
+            "speed": 200
+          }
+        ],
+        "why": {
+          "ru": "Заслонка не успевает.",
+          "kk": "Қақпақ үлгермейді.",
+          "en": "The flap cannot keep up."
+        }
+      },
+      "skill": "control",
+      "wrongs": [
+        {
+          "config": {
+            "speed": 50
+          },
+          "answers": {},
+          "history": [
+            {
+              "speed": 50
+            }
+          ],
+          "why": {
+            "ru": "Слишком медленно.",
+            "kk": "Тым баяу.",
+            "en": "Too slow."
+          }
+        }
+      ]
+    },
+    {
+      "id": "gap",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Между деталями 58 мм свободной ленты, скорость 200 мм/с. Сколько мс у заслонки?",
+        "kk": "Бөлшектер арасында 58 мм бос таспа, жылдамдық 200 мм/с. Қақпақта неше мс бар?",
+        "en": "There are 58 mm of free belt between parts at 200 mm/s. How many ms does the flap have?"
+      },
+      "answer": 290,
+      "tolerance": 2,
+      "unit": {
+        "ru": "мс",
+        "kk": "мс",
+        "en": "ms"
+      },
+      "explanation": {
+        "ru": "58 / 200 = 0,29 с = 290 мс < 300 мс.",
+        "kk": "58 / 200 = 0,29 с = 290 мс < 300 мс.",
+        "en": "58 / 200 = 0.29 s = 290 ms < 300 ms."
+      },
+      "skill": "control"
+    }
+  ]
+}

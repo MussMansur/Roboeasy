@@ -1,0 +1,210 @@
+{
+  "id": "esp-lab-e03-09",
+  "track": "esp-lab-e03",
+  "unit": "esp-lab-e03-apply",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "conditions",
+    "networks"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Недопустимое значение",
+    "kk": "Рұқсат етілмеген мән",
+    "en": "An invalid value"
+  },
+  "goal": {
+    "ru": "Отвечать 422 range на значения вне 0…60 и сохранять прежнюю уставку.",
+    "kk": "0…60-тан тыс мәндерге 422 range деп жауап беру және бұрынғы баптауды сақтау.",
+    "en": "Answer 422 range to values outside 0…60 and keep the previous setpoint."
+  },
+  "summary": {
+    "ru": "Число может быть правильного типа, но опасным: 999 °C для нагревателя. Проверка диапазона — последний рубеж перед исполнением. Код 422 — «понял, но выполнить нельзя».",
+    "kk": "Сан дұрыс түрде, бірақ қауіпті болуы мүмкін: қыздырғыш үшін 999 °C. Ауқымды тексеру — орындау алдындағы соңғы шекара. 422 коды — «түсіндім, бірақ орындауға болмайды».",
+    "en": "A number can have the right type but be dangerous: 999 °C for a heater. A range check is the last line before execution. Code 422 means “understood, but cannot be done”."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "range",
+      "title": {
+        "ru": "999 градусов",
+        "kk": "999 градус",
+        "en": "999 degrees"
+      },
+      "task": {
+        "ru": "После 35 приходит 999, потом −5. Устройство принимает всё. Добавь проверку диапазона 0…60.",
+        "kk": "35-тен кейін 999, сосын −5 келеді. Құрылғы бәрін қабылдайды. 0…60 ауқым тексерісін қос.",
+        "en": "After 35 come 999 and then −5. The device accepts everything. Add a 0…60 range check."
+      },
+      "scene": {
+        "kind": "http",
+        "requests": [
+          {
+            "t": 1,
+            "m": "PUT",
+            "p": "/api/set",
+            "b": "{\"value\":35}"
+          },
+          {
+            "t": 1.8,
+            "m": "PUT",
+            "p": "/api/set",
+            "b": "{\"value\":999}"
+          },
+          {
+            "t": 2.6,
+            "m": "PUT",
+            "p": "/api/set",
+            "b": "{\"value\":-5}"
+          },
+          {
+            "t": 3.4,
+            "m": "GET",
+            "p": "/api/state"
+          }
+        ],
+        "fields": [
+          "set",
+          "error"
+        ],
+        "duration": 4.2
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "const int LAMP = 2;      // dashboard lamp\nconst int MAX_SET = 60;   // allowed setpoint 0…60\n\nint setpoint = 20;\nint lamp = 0;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  String s = \"{\\\"set\\\":\" + String(setpoint);\n  s += \",\\\"temp\\\":\" + String(temp, 1);\n  s += \",\\\"t\\\":\" + String(tempMs);\n  s += \",\\\"lamp\\\":\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  String b = Server.body();\n  if (p == \"/api/state\") {\n    if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    Server.reply(200, state());\n  } else if (p == \"/api/set\") {\n    if (m != \"PUT\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    if (Json.has(b, \"value\") == 0) { Server.reply(400, \"{\\\"error\\\":\\\"field\\\"}\"); return; }\n    if (Json.isNumber(b, \"value\") == 0) { Server.reply(400, \"{\\\"error\\\":\\\"type\\\"}\"); return; }\n    int v = Json.num(b, \"value\");\n    setpoint = v;\n    Server.reply(200, \"{\\\"set\\\":\" + String(setpoint) + \"}\");\n  } else {\n    Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n}\n\nvoid loop() {\n  if (Sensor.ready()) {\n    temp = Sensor.value();\n    tempMs = Sensor.time();\n  }\n  if (Server.available()) {\n    handle();\n  }\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Какую уставку покажет GET со стартовым скетчем?",
+          "kk": "Бастапқы скетчпен GET қандай баптау көрсетеді?",
+          "en": "What setpoint will GET show with the starting sketch?"
+        },
+        "unit": "",
+        "compare": "shownSet"
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "shownSet",
+          "truth": "set",
+          "fail": {
+            "ru": "Принято недопустимое значение.",
+            "kk": "Рұқсат етілмеген мән қабылданды.",
+            "en": "An invalid value was accepted."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "replyMatch",
+          "eq": true,
+          "fail": {
+            "ru": "Ответы расходятся с договором.",
+            "kk": "Жауаптар келісімнен ауытқиды.",
+            "en": "The replies diverge from the contract."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Тип проверен, а величина — нет.",
+          "kk": "Түр тексерілді, ал шама — жоқ.",
+          "en": "The type is checked, the size is not."
+        },
+        {
+          "ru": "Проверь 0 ≤ v ≤ MAX_SET до записи.",
+          "kk": "Жазу алдында 0 ≤ v ≤ MAX_SET тексер.",
+          "en": "Check 0 ≤ v ≤ MAX_SET before storing."
+        },
+        {
+          "ru": "if (v < 0 || v > MAX_SET) { Server.reply(422, \"{\\\"error\\\":\\\"range\\\"}\"); return; }",
+          "kk": "if (v < 0 || v > MAX_SET) { Server.reply(422, \"{\\\"error\\\":\\\"range\\\"}\"); return; }",
+          "en": "if (v < 0 || v > MAX_SET) { Server.reply(422, \"{\\\"error\\\":\\\"range\\\"}\"); return; }"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int LAMP = 2;      // dashboard lamp\nconst int MAX_SET = 60;   // allowed setpoint 0…60\n\nint setpoint = 20;\nint lamp = 0;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  String s = \"{\\\"set\\\":\" + String(setpoint);\n  s += \",\\\"temp\\\":\" + String(temp, 1);\n  s += \",\\\"t\\\":\" + String(tempMs);\n  s += \",\\\"lamp\\\":\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  String b = Server.body();\n  if (p == \"/api/state\") {\n    if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    Server.reply(200, state());\n  } else if (p == \"/api/set\") {\n    if (m != \"PUT\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    if (Json.has(b, \"value\") == 0) { Server.reply(400, \"{\\\"error\\\":\\\"field\\\"}\"); return; }\n    if (Json.isNumber(b, \"value\") == 0) { Server.reply(400, \"{\\\"error\\\":\\\"type\\\"}\"); return; }\n    int v = Json.num(b, \"value\");\n    if (v < 0 || v > MAX_SET) { Server.reply(422, \"{\\\"error\\\":\\\"range\\\"}\"); return; }\n    setpoint = v;\n    Server.reply(200, \"{\\\"set\\\":\" + String(setpoint) + \"}\");\n  } else {\n    Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n}\n\nvoid loop() {\n  if (Sensor.ready()) {\n    temp = Sensor.value();\n    tempMs = Sensor.time();\n  }\n  if (Server.available()) {\n    handle();\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int LAMP = 2;      // dashboard lamp\nconst int MAX_SET = 60;   // allowed setpoint 0…60\n\nint setpoint = 20;\nint lamp = 0;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  String s = \"{\\\"set\\\":\" + String(setpoint);\n  s += \",\\\"temp\\\":\" + String(temp, 1);\n  s += \",\\\"t\\\":\" + String(tempMs);\n  s += \",\\\"lamp\\\":\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  String b = Server.body();\n  if (p == \"/api/state\") {\n    if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    Server.reply(200, state());\n  } else if (p == \"/api/set\") {\n    if (m != \"PUT\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    if (Json.has(b, \"value\") == 0) { Server.reply(400, \"{\\\"error\\\":\\\"field\\\"}\"); return; }\n    if (Json.isNumber(b, \"value\") == 0) { Server.reply(400, \"{\\\"error\\\":\\\"type\\\"}\"); return; }\n    int v = Json.num(b, \"value\");\n    if (v < 0 || v > MAX_SET) { Server.reply(422, \"{\\\"error\\\":\\\"range\\\"}\"); return; }\n    setpoint = v;\n    Server.reply(200, \"{\\\"set\\\":\" + String(setpoint) + \"}\");\n  } else {\n    Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n}\n\nvoid loop() {\n  if (Sensor.ready()) {\n    temp = Sensor.value();\n    tempMs = Sensor.time();\n  }\n  if (Server.available()) {\n    handle();\n  }\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int LAMP = 2;      // dashboard lamp\nconst int MAX_SET = 60;   // allowed setpoint 0…60\n\nint setpoint = 20;\nint lamp = 0;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  String s = \"{\\\"set\\\":\" + String(setpoint);\n  s += \",\\\"temp\\\":\" + String(temp, 1);\n  s += \",\\\"t\\\":\" + String(tempMs);\n  s += \",\\\"lamp\\\":\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  String b = Server.body();\n  if (p == \"/api/state\") {\n    if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    Server.reply(200, state());\n  } else if (p == \"/api/set\") {\n    if (m != \"PUT\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    if (Json.has(b, \"value\") == 0) { Server.reply(400, \"{\\\"error\\\":\\\"field\\\"}\"); return; }\n    if (Json.isNumber(b, \"value\") == 0) { Server.reply(400, \"{\\\"error\\\":\\\"type\\\"}\"); return; }\n    int v = Json.num(b, \"value\");\n    setpoint = v;\n    Server.reply(200, \"{\\\"set\\\":\" + String(setpoint) + \"}\");\n  } else {\n    Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n}\n\nvoid loop() {\n  if (Sensor.ready()) {\n    temp = Sensor.value();\n    tempMs = Sensor.time();\n  }\n  if (Server.available()) {\n    handle();\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int LAMP = 2;      // dashboard lamp\nconst int MAX_SET = 60;   // allowed setpoint 0…60\n\nint setpoint = 20;\nint lamp = 0;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  String s = \"{\\\"set\\\":\" + String(setpoint);\n  s += \",\\\"temp\\\":\" + String(temp, 1);\n  s += \",\\\"t\\\":\" + String(tempMs);\n  s += \",\\\"lamp\\\":\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  String b = Server.body();\n  if (p == \"/api/state\") {\n    if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    Server.reply(200, state());\n  } else if (p == \"/api/set\") {\n    if (m != \"PUT\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    if (Json.has(b, \"value\") == 0) { Server.reply(400, \"{\\\"error\\\":\\\"field\\\"}\"); return; }\n    if (Json.isNumber(b, \"value\") == 0) { Server.reply(400, \"{\\\"error\\\":\\\"type\\\"}\"); return; }\n    int v = Json.num(b, \"value\");\n    setpoint = v;\n    Server.reply(200, \"{\\\"set\\\":\" + String(setpoint) + \"}\");\n  } else {\n    Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n}\n\nvoid loop() {\n  if (Sensor.ready()) {\n    temp = Sensor.value();\n    tempMs = Sensor.time();\n  }\n  if (Server.available()) {\n    handle();\n  }\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "999 и −5 приняты.",
+          "kk": "999 және −5 қабылданды.",
+          "en": "999 and −5 were accepted."
+        }
+      },
+      "skill": "conditions"
+    },
+    {
+      "id": "after",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Уставка 35. Пришли 70, 60, 61. Какая уставка в итоге?",
+        "kk": "Баптау 35. 70, 60, 61 келді. Нәтижесінде баптау қандай?",
+        "en": "The setpoint is 35. Then 70, 60, 61 arrive. What is the setpoint in the end?"
+      },
+      "answer": 60,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "70 и 61 вне диапазона, 60 — граница, допустима.",
+        "kk": "70 және 61 ауқымнан тыс, 60 — шекара, рұқсат.",
+        "en": "70 and 61 are out of range; 60 is the edge and allowed."
+      },
+      "skill": "conditions"
+    },
+    {
+      "id": "order",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "В каком порядке проверять PUT?",
+        "kk": "PUT-ты қандай ретпен тексеру керек?",
+        "en": "In what order should PUT be checked?"
+      },
+      "options": [
+        {
+          "ru": "Есть поле → это число → в диапазоне → записать",
+          "kk": "Өріс бар → бұл сан → ауқымда → жазу",
+          "en": "Field present → it is a number → in range → store"
+        },
+        {
+          "ru": "Записать → проверить",
+          "kk": "Жазу → тексеру",
+          "en": "Store → check"
+        },
+        {
+          "ru": "Проверять не нужно",
+          "kk": "Тексеру керек емес",
+          "en": "No checks needed"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Каждая проверка опирается на предыдущую: диапазон нельзя проверить у строки.",
+        "kk": "Әр тексеріс алдыңғысына сүйенеді: жолдың ауқымын тексеруге болмайды.",
+        "en": "Each check relies on the previous one: a string has no range."
+      },
+      "skill": "conditions"
+    }
+  ]
+}

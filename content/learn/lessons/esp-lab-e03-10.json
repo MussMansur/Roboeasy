@@ -1,0 +1,259 @@
+{
+  "id": "esp-lab-e03-10",
+  "track": "esp-lab-e03",
+  "unit": "esp-lab-e03-apply",
+  "minutes": 13,
+  "practiceMinutes": 16,
+  "skills": [
+    "networks",
+    "conditions"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Повтор запроса",
+    "kk": "Сұрауды қайталау",
+    "en": "A repeated request"
+  },
+  "goal": {
+    "ru": "Воспроизвести ошибку «повтор запроса инвертирует состояние», найти момент расхождения, изменить один параметр обработки и проверить на новом варианте.",
+    "kk": "«Сұрауды қайталау күйді керісінше өзгертеді» қатесін қайталау, сәйкессіздік сәтін табу, өңдеудің бір параметрін өзгерту және жаңа нұсқада тексеру.",
+    "en": "Reproduce the mistake “a repeated request inverts the state”, find the divergence, change one handling parameter and check on a new variant."
+  },
+  "summary": {
+    "ru": "Ответ на «переключи лампу» потерялся, панель повторила запрос с тем же номером — лампа переключилась дважды и вернулась. Сервер запоминает номер последнего выполненного запроса и на повтор отвечает, не выполняя его снова.",
+    "kk": "«Шамды ауыстыр» жауабы жоғалды, панель сұрауды сол нөмірмен қайталады — шам екі рет ауысып, қайта оралды. Сервер соңғы орындалған сұрау нөмірін есте сақтайды және қайталауға оны қайта орындамай жауап береді.",
+    "en": "The reply to “toggle the lamp” was lost; the dashboard repeated the request with the same number — the lamp toggled twice and came back. The server remembers the last executed request number and answers a repeat without executing it again."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "repeat",
+      "mode": "experiment",
+      "title": {
+        "ru": "Лампа мигнула и погасла",
+        "kk": "Шам жыпылықтап сөнді",
+        "en": "The lamp blinked and went out"
+      },
+      "task": {
+        "ru": "Ответ на переключение №7 потерян, панель повторяет №7. Найди момент, когда лампа разошлась с ожиданием, исправь обработку повтора и проверь на втором сценарии.",
+        "kk": "№7 ауыстыру жауабы жоғалды, панель №7-ні қайталайды. Шам күтілгеннен ауытқыған сәтті тап, қайталауды өңдеуді түзет және екінші сценарийде тексер.",
+        "en": "The reply to toggle #7 was lost; the dashboard repeats #7. Find when the lamp diverged from the expectation, fix repeat handling and check on the second scenario."
+      },
+      "scene": {
+        "kind": "http",
+        "fields": [
+          "lamp"
+        ],
+        "duration": 5
+      },
+      "variants": [
+        {
+          "requests": [
+            {
+              "t": 1,
+              "m": "POST",
+              "p": "/api/toggle",
+              "b": "{}",
+              "id": 7
+            },
+            {
+              "t": 2,
+              "m": "POST",
+              "p": "/api/toggle",
+              "b": "{}",
+              "id": 7
+            },
+            {
+              "t": 3,
+              "m": "GET",
+              "p": "/api/state"
+            }
+          ]
+        },
+        {
+          "requests": [
+            {
+              "t": 0.8,
+              "m": "POST",
+              "p": "/api/toggle",
+              "b": "{}",
+              "id": 3
+            },
+            {
+              "t": 1.6,
+              "m": "POST",
+              "p": "/api/toggle",
+              "b": "{}",
+              "id": 4
+            },
+            {
+              "t": 2.4,
+              "m": "POST",
+              "p": "/api/toggle",
+              "b": "{}",
+              "id": 4
+            },
+            {
+              "t": 3.2,
+              "m": "POST",
+              "p": "/api/toggle",
+              "b": "{}",
+              "id": 4
+            },
+            {
+              "t": 4,
+              "m": "GET",
+              "p": "/api/state"
+            }
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Сценарий 1",
+          "kk": "1-сценарий",
+          "en": "Scenario 1"
+        },
+        {
+          "ru": "Сценарий 2, двойной повтор",
+          "kk": "2-сценарий, қос қайталау",
+          "en": "Scenario 2, a double repeat"
+        }
+      ],
+      "program": {
+        "lang": "arduino",
+        "start": "const int LAMP = 2;      // dashboard lamp\n\nint setpoint = 20;\nint lamp = 0;\nint lastId = -1;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  String s = \"{\\\"set\\\":\" + String(setpoint);\n  s += \",\\\"temp\\\":\" + String(temp, 1);\n  s += \",\\\"t\\\":\" + String(tempMs);\n  s += \",\\\"lamp\\\":\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  if (p == \"/api/state\") {\n    if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    Server.reply(200, state());\n  } else if (p == \"/api/toggle\") {\n    if (m != \"POST\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    lamp = 1 - lamp;\n    digitalWrite(LAMP, lamp);\n    Server.reply(200, \"{\\\"lamp\\\":\" + String(lamp) + \"}\");\n  } else {\n    Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n}\n\nvoid loop() {\n  if (Sensor.ready()) {\n    temp = Sensor.value();\n    tempMs = Sensor.time();\n  }\n  if (Server.available()) {\n    handle();\n  }\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "В какой момент (с) ответ впервые разойдётся с договором?",
+          "kk": "Жауап келісімнен алғаш қай сәтте (с) ауытқиды?",
+          "en": "At what moment (s) will a reply first diverge from the contract?"
+        },
+        "unit": "s",
+        "compare": "firstBadT"
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "lamp",
+          "truth": "lamp",
+          "fail": {
+            "ru": "Лампа не в том состоянии: повтор выполнен заново.",
+            "kk": "Шам басқа күйде: қайталау қайта орындалды.",
+            "en": "The lamp is in the wrong state: the repeat was executed again."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "replyMatch",
+          "eq": true,
+          "fail": {
+            "ru": "Ответы расходятся с договором.",
+            "kk": "Жауаптар келісімнен ауытқиды.",
+            "en": "The replies diverge from the contract."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Расхождение — на повторе с тем же id.",
+          "kk": "Ауытқу — сол id-мен қайталауда.",
+          "en": "The divergence is at the repeat with the same id."
+        },
+        {
+          "ru": "Запомни id последнего переключения; одинаковый id — не переключать.",
+          "kk": "Соңғы ауыстырудың id-ін есте сақта; бірдей id — ауыстырма.",
+          "en": "Remember the last toggle id; the same id — do not toggle."
+        },
+        {
+          "ru": "int id = Server.id(); if (id != lastId) { lamp = 1 - lamp; lastId = id; }",
+          "kk": "int id = Server.id(); if (id != lastId) { lamp = 1 - lamp; lastId = id; }",
+          "en": "int id = Server.id(); if (id != lastId) { lamp = 1 - lamp; lastId = id; }"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int LAMP = 2;      // dashboard lamp\n\nint setpoint = 20;\nint lamp = 0;\nint lastId = -1;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  String s = \"{\\\"set\\\":\" + String(setpoint);\n  s += \",\\\"temp\\\":\" + String(temp, 1);\n  s += \",\\\"t\\\":\" + String(tempMs);\n  s += \",\\\"lamp\\\":\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  if (p == \"/api/state\") {\n    if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    Server.reply(200, state());\n  } else if (p == \"/api/toggle\") {\n    if (m != \"POST\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    int id = Server.id();\n    if (id != lastId) {\n      lamp = 1 - lamp;\n      lastId = id;\n    }\n    digitalWrite(LAMP, lamp);\n    Server.reply(200, \"{\\\"lamp\\\":\" + String(lamp) + \"}\");\n  } else {\n    Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n}\n\nvoid loop() {\n  if (Sensor.ready()) {\n    temp = Sensor.value();\n    tempMs = Sensor.time();\n  }\n  if (Server.available()) {\n    handle();\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int LAMP = 2;      // dashboard lamp\n\nint setpoint = 20;\nint lamp = 0;\nint lastId = -1;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  String s = \"{\\\"set\\\":\" + String(setpoint);\n  s += \",\\\"temp\\\":\" + String(temp, 1);\n  s += \",\\\"t\\\":\" + String(tempMs);\n  s += \",\\\"lamp\\\":\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  if (p == \"/api/state\") {\n    if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    Server.reply(200, state());\n  } else if (p == \"/api/toggle\") {\n    if (m != \"POST\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    int id = Server.id();\n    if (id != lastId) {\n      lamp = 1 - lamp;\n      lastId = id;\n    }\n    digitalWrite(LAMP, lamp);\n    Server.reply(200, \"{\\\"lamp\\\":\" + String(lamp) + \"}\");\n  } else {\n    Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n}\n\nvoid loop() {\n  if (Sensor.ready()) {\n    temp = Sensor.value();\n    tempMs = Sensor.time();\n  }\n  if (Server.available()) {\n    handle();\n  }\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int LAMP = 2;      // dashboard lamp\n\nint setpoint = 20;\nint lamp = 0;\nint lastId = -1;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  String s = \"{\\\"set\\\":\" + String(setpoint);\n  s += \",\\\"temp\\\":\" + String(temp, 1);\n  s += \",\\\"t\\\":\" + String(tempMs);\n  s += \",\\\"lamp\\\":\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  if (p == \"/api/state\") {\n    if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    Server.reply(200, state());\n  } else if (p == \"/api/toggle\") {\n    if (m != \"POST\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    lamp = 1 - lamp;\n    digitalWrite(LAMP, lamp);\n    Server.reply(200, \"{\\\"lamp\\\":\" + String(lamp) + \"}\");\n  } else {\n    Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n}\n\nvoid loop() {\n  if (Sensor.ready()) {\n    temp = Sensor.value();\n    tempMs = Sensor.time();\n  }\n  if (Server.available()) {\n    handle();\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int LAMP = 2;      // dashboard lamp\n\nint setpoint = 20;\nint lamp = 0;\nint lastId = -1;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  String s = \"{\\\"set\\\":\" + String(setpoint);\n  s += \",\\\"temp\\\":\" + String(temp, 1);\n  s += \",\\\"t\\\":\" + String(tempMs);\n  s += \",\\\"lamp\\\":\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  if (p == \"/api/state\") {\n    if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    Server.reply(200, state());\n  } else if (p == \"/api/toggle\") {\n    if (m != \"POST\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    lamp = 1 - lamp;\n    digitalWrite(LAMP, lamp);\n    Server.reply(200, \"{\\\"lamp\\\":\" + String(lamp) + \"}\");\n  } else {\n    Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n}\n\nvoid loop() {\n  if (Sensor.ready()) {\n    temp = Sensor.value();\n    tempMs = Sensor.time();\n  }\n  if (Server.available()) {\n    handle();\n  }\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Каждый повтор переключает лампу снова.",
+          "kk": "Әр қайталау шамды қайта ауыстырады.",
+          "en": "Every repeat toggles the lamp again."
+        }
+      },
+      "skill": "networks"
+    },
+    {
+      "id": "better",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Как ещё сделать команду лампы безопасной для повторов?",
+        "kk": "Шам командасын қайталауға қауіпсіз етудің тағы қандай жолы бар?",
+        "en": "How else can the lamp command be made safe for repeats?"
+      },
+      "options": [
+        {
+          "ru": "Передавать целевое состояние: PUT {\"lamp\":1}",
+          "kk": "Мақсатты күйді жіберу: PUT {\"lamp\":1}",
+          "en": "Send the target state: PUT {\"lamp\":1}"
+        },
+        {
+          "ru": "Отправлять запрос три раза",
+          "kk": "Сұрауды үш рет жіберу",
+          "en": "Send the request three times"
+        },
+        {
+          "ru": "Отключить повторы и терять команды",
+          "kk": "Қайталауларды өшіріп, командаларды жоғалту",
+          "en": "Disable repeats and lose commands"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "«Включи» вместо «переключи» — повтор безвреден, как в уроке про уставку.",
+        "kk": "«Ауыстыр» орнына «қос» — қайталау зиянсыз, баптау туралы сабақтағыдай.",
+        "en": "“Turn on” instead of “toggle” — a repeat is harmless, as in the setpoint lesson."
+      },
+      "skill": "networks"
+    },
+    {
+      "id": "toggles",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Лампа выключена. Переключение №4 пришло три раза (два повтора). Без защиты от повторов — сколько раз она переключится?",
+        "kk": "Шам сөндірулі. №4 ауыстыру үш рет келді (екі қайталау). Қайталаудан қорғаусыз — ол неше рет ауысады?",
+        "en": "The lamp is off. Toggle #4 arrived three times (two repeats). Without repeat protection — how many times will it toggle?"
+      },
+      "answer": 3,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "Три раза: выкл → вкл → выкл → вкл. С защитой — один.",
+        "kk": "Үш рет: сөнд → қос → сөнд → қос. Қорғаумен — бір рет.",
+        "en": "Three times: off → on → off → on. With protection — once."
+      },
+      "skill": "networks"
+    }
+  ]
+}

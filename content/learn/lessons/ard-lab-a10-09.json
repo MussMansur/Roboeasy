@@ -1,0 +1,263 @@
+{
+  "id": "ard-lab-a10-09",
+  "track": "ard-lab-a10",
+  "unit": "ard-lab-a10-apply",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "microcontrollers",
+    "control"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Обнаружение затора",
+    "kk": "Кептелісті анықтау",
+    "en": "Detecting a jam"
+  },
+  "goal": {
+    "ru": "Подобрать срок ожидания выхода, чтобы остановить ленту до того, как детали упрутся в застрявшую.",
+    "kk": "Бөлшектер кептелгенге тірелмей тұрып таспаны тоқтату үшін шығуды күту мерзімін таңдау.",
+    "en": "Choose the exit wait limit so the belt stops before parts pile into the stuck one."
+  },
+  "summary": {
+    "ru": "Третья деталь застряла у заслонки. Лента едет дальше, и следующие детали упираются в неё. Сторожевой таймер: каждая деталь, прошедшая заслонку, должна дойти до выхода за известное время (0,25–0,37 с). Не дошла — затор, лента стоп. Слишком короткий срок даёт ложные тревоги на обычных деталях, слишком длинный — детали успевают упереться.",
+    "kk": "Үшінші бөлшек қақпақта кептелді. Таспа әрі қарай жүреді, және келесі бөлшектер оған тіреледі. Күзет таймері: қақпақтан өткен әр бөлшек шығуға белгілі уақытта (0,25–0,37 с) жетуі керек. Жетпеді — кептеліс, таспа тоқта. Тым қысқа мерзім кәдімгі бөлшектерде жалған дабыл береді, тым ұзақ — бөлшектер тіреліп үлгереді.",
+    "en": "The third part got stuck at the flap. The belt keeps going and the next parts pile into it. A watchdog: each part past the flap must reach the exit within a known time (0.25–0.37 s). It did not — a jam, belt stop. Too short a limit gives false alarms on normal parts, too long lets parts pile up."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "jam",
+      "title": {
+        "ru": "Затор у заслонки",
+        "kk": "Қақпақтағы кептеліс",
+        "en": "A jam at the flap"
+      },
+      "task": {
+        "ru": "Третья деталь застревает. Подбери срок ожидания выхода: без ложных тревог и без упёршихся деталей.",
+        "kk": "Үшінші бөлшек кептеледі. Шығуды күту мерзімін таңда: жалған дабылсыз және тірелген бөлшектерсіз.",
+        "en": "The third part gets stuck. Choose the exit wait limit: no false alarms and no piled-up parts."
+      },
+      "scene": {
+        "kind": "sorter",
+        "jamAfter": 2
+      },
+      "controls": [
+        {
+          "key": "jamTimeout",
+          "kind": "range",
+          "label": {
+            "ru": "Затор: ждать выхода не дольше (0 — не следить)",
+            "kk": "Кептеліс: шығуды ұзақ күтпеу (0 — бақыламау)",
+            "en": "Jam: wait for the exit no longer than (0 = off)"
+          },
+          "min": 0,
+          "max": 1.5,
+          "step": 0.1,
+          "unit": "s"
+        }
+      ],
+      "start": {
+        "jamTimeout": 0
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько деталей упрётся в застрявшую?",
+          "kk": "Кептелгенге неше бөлшек тіреледі?",
+          "en": "How many parts will pile into the stuck one?"
+        },
+        "unit": "",
+        "compare": "pile"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "jamDetected",
+          "eq": true
+        },
+        {
+          "type": "metric",
+          "metric": "pile",
+          "eq": 0
+        },
+        {
+          "type": "metric",
+          "metric": "falseJam",
+          "eq": 0
+        },
+        {
+          "type": "metric",
+          "metric": "processed",
+          "eq": 6,
+          "fail": {
+            "ru": "Обработаны не все шесть деталей.",
+            "kk": "Алты бөлшектің бәрі өңделмеді.",
+            "en": "Not all six parts were processed."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "0 — линия не следит за заторами.",
+          "kk": "0 — желі кептелістерді бақыламайды.",
+          "en": "0 means the line does not watch for jams."
+        },
+        {
+          "ru": "Обычной детали нужно до 0,37 с, следующая упрётся через 0,65 с.",
+          "kk": "Кәдімгі бөлшекке 0,37 с-қа дейін керек, келесісі 0,65 с-тан кейін тіреледі.",
+          "en": "A normal part needs up to 0.37 s; the next one piles in after 0.65 s."
+        },
+        {
+          "ru": "0,5 с.",
+          "kk": "0,5 с.",
+          "en": "0.5 s."
+        }
+      ],
+      "reference": {
+        "config": {
+          "jamTimeout": 0.5
+        },
+        "answers": {},
+        "history": [
+          {
+            "jamTimeout": 0.5
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "jamTimeout": 0
+        },
+        "answers": {},
+        "history": [
+          {
+            "jamTimeout": 0
+          }
+        ],
+        "why": {
+          "ru": "Затор не замечен.",
+          "kk": "Кептеліс байқалмады.",
+          "en": "The jam is not noticed."
+        }
+      },
+      "skill": "control",
+      "alt": [
+        {
+          "config": {
+            "jamTimeout": 0.4
+          },
+          "answers": {},
+          "history": [
+            {
+              "jamTimeout": 0.4
+            }
+          ]
+        },
+        {
+          "config": {
+            "jamTimeout": 0.6
+          },
+          "answers": {},
+          "history": [
+            {
+              "jamTimeout": 0.6
+            }
+          ]
+        }
+      ],
+      "wrongs": [
+        {
+          "config": {
+            "jamTimeout": 0.3
+          },
+          "answers": {},
+          "history": [
+            {
+              "jamTimeout": 0.3
+            }
+          ],
+          "why": {
+            "ru": "Ложные тревоги.",
+            "kk": "Жалған дабылдар.",
+            "en": "False alarms."
+          }
+        },
+        {
+          "config": {
+            "jamTimeout": 0.8
+          },
+          "answers": {},
+          "history": [
+            {
+              "jamTimeout": 0.8
+            }
+          ],
+          "why": {
+            "ru": "Детали успели упереться.",
+            "kk": "Бөлшектер тіреліп үлгерді.",
+            "en": "Parts piled up in time."
+          }
+        }
+      ]
+    },
+    {
+      "id": "exit",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "От заслонки до выхода 25 мм плюс ширина детали 22 мм, лента 100 мм/с. Сколько мс идёт деталь?",
+        "kk": "Қақпақтан шығуға дейін 25 мм плюс бөлшек ені 22 мм, таспа 100 мм/с. Бөлшек неше мс жүреді?",
+        "en": "From the flap to the exit is 25 mm plus a 22 mm part width, the belt at 100 mm/s. How many ms does the part take?"
+      },
+      "answer": 470,
+      "tolerance": 5,
+      "unit": {
+        "ru": "мс",
+        "kk": "мс",
+        "en": "ms"
+      },
+      "explanation": {
+        "ru": "(25 + 22) / 100 = 0,47 с — с запасом на датчик срабатывает раньше, около 0,37 с.",
+        "kk": "(25 + 22) / 100 = 0,47 с — датчик ертерек, шамамен 0,37 с-та іске қосылады.",
+        "en": "(25 + 22) / 100 = 0.47 s — the sensor fires earlier, around 0.37 s."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "stop",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему при заторе останавливают ленту, а не только включают сирену?",
+        "kk": "Неге кептелісте тек сиренаны қоспай, таспаны тоқтатады?",
+        "en": "Why stop the belt on a jam instead of only sounding an alarm?"
+      },
+      "options": [
+        {
+          "ru": "Иначе следующие детали упрутся и затор станет больше",
+          "kk": "Әйтпесе келесі бөлшектер тіреліп, кептеліс үлкейеді",
+          "en": "Otherwise the next parts pile in and the jam grows"
+        },
+        {
+          "ru": "Так тише",
+          "kk": "Солай тыныштау",
+          "en": "It is quieter"
+        },
+        {
+          "ru": "Сирены нет",
+          "kk": "Сирена жоқ",
+          "en": "There is no alarm"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Безопасное состояние — лента стоит.",
+        "kk": "Қауіпсіз күй — таспа тұр.",
+        "en": "The safe state is a stopped belt."
+      },
+      "skill": "control"
+    }
+  ]
+}

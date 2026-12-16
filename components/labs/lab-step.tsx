@@ -28,7 +28,7 @@ import { cn } from '@/lib/utils'
 import { type LabData, criterionText, metricValue, observedText } from './criteria'
 import { LabChart } from './lab-chart'
 import { ProgramEditor } from './program-editor'
-import { VIEWS } from './views'
+import { viewOf } from './views'
 
 interface Props {
   lessonId: string
@@ -61,7 +61,7 @@ export default function LabStep({ lessonId, step, lang, kid = false, done, onDon
   const nVariants = variantCount(step)
   const sceneText = SCENE_TEXT[step.scene.kind]
   const names = useMemo(() => Object.fromEntries(Object.entries(sceneText?.channels ?? {}).map(([k, v]) => [k, v[lang]])), [sceneText, lang])
-  const View = VIEWS[step.scene.kind]
+  const View = viewOf(step.scene.kind)
 
   const [config, setConfigState] = useState<Config>(() => startConfig(step))
   const [answers, setAnswers] = useState<Record<string, AnswerValue>>({})
@@ -628,6 +628,7 @@ export default function LabStep({ lessonId, step, lang, kid = false, done, onDon
                 palette={step.program.palette}
                 start={step.program.start}
                 uiLang={lang}
+                note={step.program.note?.[lang]}
               />
             </section>
           )}

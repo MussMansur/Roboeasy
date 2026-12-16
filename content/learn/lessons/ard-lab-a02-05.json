@@ -1,0 +1,216 @@
+{
+  "id": "ard-lab-a02-05",
+  "track": "ard-lab-a02",
+  "unit": "ard-lab-a02-experiment",
+  "minutes": 12,
+  "practiceMinutes": 14,
+  "skills": [
+    "microcontrollers",
+    "conditions"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Событие нажатия: фронт",
+    "kk": "Басу оқиғасы: фронт",
+    "en": "A press event: the edge"
+  },
+  "goal": {
+    "ru": "Отличить состояние кнопки «нажата» от события «нажали» и посчитать нажатия по фронту HIGH → LOW.",
+    "kk": "«басулы» түйме күйін «басты» оқиғасынан ажырату және басуларды HIGH → LOW фронты бойынша санау.",
+    "en": "Tell the state “pressed” from the event “was pressed” and count presses by the HIGH → LOW edge."
+  },
+  "summary": {
+    "ru": "Пока кнопку держат 200 мс, loop() видит LOW около 200 раз. Событие — это только переход: прошлое чтение HIGH, текущее LOW.",
+    "kk": "Түймені 200 мс ұстағанда loop() LOW-ды шамамен 200 рет көреді. Оқиға — тек ауысу: алдыңғы оқу HIGH, ағымдағы LOW.",
+    "en": "While the button is held for 200 ms, loop() sees LOW about 200 times. The event is only the transition: the previous read is HIGH, the current one LOW."
+  },
+  "steps": [
+    {
+      "id": "edge",
+      "type": "theory",
+      "title": {
+        "ru": "Состояние и событие",
+        "kk": "Күй және оқиға",
+        "en": "State and event"
+      },
+      "body": {
+        "ru": "**Состояние** — что сейчас: `digitalRead(BTN) == LOW` (кнопка нажата). **Событие** — что изменилось: было `HIGH`, стало `LOW`. Это **фронт** нажатия.\n\nДля фронта храним прошлое чтение `prev` и сравниваем: `b == LOW && prev == HIGH`. В конце прохода `prev = b`.\n\nВ опыте 5 нажатий длиной 0,15–0,6 с, без дребезга. Монитор порта печатает счётчик после каждого засчитанного нажатия.",
+        "kk": "**Күй** — қазір не: `digitalRead(BTN) == LOW` (түйме басулы). **Оқиға** — не өзгерді: `HIGH` болды, `LOW` болды. Бұл басудың **фронты**.\n\nФронт үшін алдыңғы оқуды `prev` сақтаймыз және салыстырамыз: `b == LOW && prev == HIGH`. Өтудің соңында `prev = b`.\n\nТәжірибеде ұзақтығы 0,15–0,6 с 5 басу бар, дірілдеусіз. Порт мониторы әр есептелген басудан кейін санауышты басады.",
+        "en": "The **state** is what is now: `digitalRead(BTN) == LOW` (the button is pressed). The **event** is what changed: it was `HIGH`, now `LOW`. That is the press **edge**.\n\nFor the edge keep the previous read `prev` and compare: `b == LOW && prev == HIGH`. At the end of the pass `prev = b`.\n\nThe experiment has 5 presses of 0.15–0.6 s, without bounce. The serial monitor prints the counter after each counted press."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "edges",
+      "title": {
+        "ru": "Счётчик нажатий",
+        "kk": "Басулар санауышы",
+        "en": "A press counter"
+      },
+      "task": {
+        "ru": "Скетч считает нажатия, но монитор показывает сотни. Исправь так, чтобы на каждое из 5 нажатий печаталось ровно одно число: 1, 2, 3, 4, 5.",
+        "kk": "Скетч басуларды санайды, бірақ монитор жүздеген санды көрсетеді. 5 басудың әрқайсысына дәл бір сан басылатындай түзет: 1, 2, 3, 4, 5.",
+        "en": "The sketch counts presses but the monitor shows hundreds. Fix it so each of the 5 presses prints exactly one number: 1, 2, 3, 4, 5."
+      },
+      "scene": {
+        "kind": "conveyor",
+        "presses": [
+          {
+            "pin": 2,
+            "t": 0.4,
+            "dur": 0.2
+          },
+          {
+            "pin": 2,
+            "t": 1.3,
+            "dur": 0.35
+          },
+          {
+            "pin": 2,
+            "t": 2.5,
+            "dur": 0.15
+          },
+          {
+            "pin": 2,
+            "t": 3.6,
+            "dur": 0.6
+          },
+          {
+            "pin": 2,
+            "t": 4.9,
+            "dur": 0.25
+          }
+        ],
+        "duration": 6
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "const int BTN = 2;\nint count = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(BTN, INPUT_PULLUP);\n}\n\nvoid loop() {\n  if (digitalRead(BTN) == LOW) {\n    count++;\n    Serial.println(count);\n  }\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Какое последнее число напечатает стартовый скетч?",
+          "kk": "Бастапқы скетч қандай соңғы санды басады?",
+          "en": "What last number will the starting sketch print?"
+        },
+        "compare": "lastPrinted"
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "lastPrinted",
+          "truth": "presses",
+          "fail": {
+            "ru": "Последнее число не равно числу нажатий.",
+            "kk": "Соңғы сан басулар санына тең емес.",
+            "en": "The last number is not the number of presses."
+          }
+        },
+        {
+          "type": "match",
+          "metric": "printed",
+          "truth": "presses"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Условие «кнопка нажата» истинно на каждом проходе, пока её держат.",
+          "kk": "«Түйме басулы» шарты оны ұстап тұрғанда әр өтуде ақиқат.",
+          "en": "The condition “the button is pressed” is true on every pass while it is held."
+        },
+        {
+          "ru": "Нужно прошлое чтение: заведи int prev = HIGH; и в конце loop() — prev = b;",
+          "kk": "Алдыңғы оқу керек: int prev = HIGH; енгіз және loop() соңында — prev = b;",
+          "en": "You need the previous read: add int prev = HIGH; and at the end of loop() — prev = b;"
+        },
+        {
+          "ru": "int b = digitalRead(BTN); if (b == LOW && prev == HIGH) { count++; Serial.println(count); } prev = b;",
+          "kk": "int b = digitalRead(BTN); if (b == LOW && prev == HIGH) { count++; Serial.println(count); } prev = b;",
+          "en": "int b = digitalRead(BTN); if (b == LOW && prev == HIGH) { count++; Serial.println(count); } prev = b;"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int BTN = 2;\nint count = 0;\nint prev = HIGH;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(BTN, INPUT_PULLUP);\n}\n\nvoid loop() {\n  int b = digitalRead(BTN);\n  if (b == LOW && prev == HIGH) {\n    count++;\n    Serial.println(count);\n  }\n  prev = b;\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int BTN = 2;\nint count = 0;\nint prev = HIGH;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(BTN, INPUT_PULLUP);\n}\n\nvoid loop() {\n  int b = digitalRead(BTN);\n  if (b == LOW && prev == HIGH) {\n    count++;\n    Serial.println(count);\n  }\n  prev = b;\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int BTN = 2;\nint count = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(BTN, INPUT_PULLUP);\n}\n\nvoid loop() {\n  if (digitalRead(BTN) == LOW) {\n    count++;\n    Serial.println(count);\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int BTN = 2;\nint count = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(BTN, INPUT_PULLUP);\n}\n\nvoid loop() {\n  if (digitalRead(BTN) == LOW) {\n    count++;\n    Serial.println(count);\n  }\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Считается состояние, а не событие: каждая миллисекунда удержания — новое «нажатие».",
+          "kk": "Оқиға емес, күй саналады: ұстаудың әр миллисекунды — жаңа «басу».",
+          "en": "The state is counted, not the event: each millisecond of holding is a new “press”."
+        }
+      },
+      "skill": "conditions",
+      "wrongs": [
+        {
+          "config": {
+            "program": "const int BTN = 2;\nint count = 0;\nint prev = HIGH;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(BTN, INPUT_PULLUP);\n}\n\nvoid loop() {\n  int b = digitalRead(BTN);\n  if (b != prev) {\n    count++;\n    Serial.println(count);\n  }\n  prev = b;\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "const int BTN = 2;\nint count = 0;\nint prev = HIGH;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(BTN, INPUT_PULLUP);\n}\n\nvoid loop() {\n  int b = digitalRead(BTN);\n  if (b != prev) {\n    count++;\n    Serial.println(count);\n  }\n  prev = b;\n}\n"
+            }
+          ],
+          "why": {
+            "ru": "Любая смена уровня — и нажатие, и отпускание — засчитывается: вдвое больше.",
+            "kk": "Деңгейдің кез келген өзгерісі — басу да, жіберу де — есептеледі: екі есе көп.",
+            "en": "Any level change — press and release — is counted: twice as many."
+          }
+        }
+      ]
+    },
+    {
+      "id": "release",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Какое условие ловит момент ОТПУСКАНИЯ кнопки с INPUT_PULLUP?",
+        "kk": "INPUT_PULLUP бар түймені ЖІБЕРУ сәтін қай шарт ұстайды?",
+        "en": "Which condition catches the RELEASE of an INPUT_PULLUP button?"
+      },
+      "options": [
+        {
+          "ru": "b == HIGH && prev == LOW",
+          "kk": "b == HIGH && prev == LOW",
+          "en": "b == HIGH && prev == LOW"
+        },
+        {
+          "ru": "b == LOW && prev == HIGH",
+          "kk": "b == LOW && prev == HIGH",
+          "en": "b == LOW && prev == HIGH"
+        },
+        {
+          "ru": "b == HIGH",
+          "kk": "b == HIGH",
+          "en": "b == HIGH"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Отпущенная кнопка с подтяжкой читается HIGH, значит отпускание — переход LOW → HIGH.",
+        "kk": "Тартқышы бар жіберілген түйме HIGH оқылады, демек жіберу — LOW → HIGH ауысуы.",
+        "en": "A released pull-up button reads HIGH, so the release is the LOW → HIGH transition."
+      },
+      "skill": "conditions"
+    }
+  ]
+}

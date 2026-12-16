@@ -45,7 +45,7 @@ export interface LabSrc {
   seed?: number
   controls?: unknown[]
   start?: Record<string, number | string | boolean>
-  program?: { lang: 'python' | 'wedo'; start: string; palette?: string[] }
+  program?: { lang: 'python' | 'wedo' | 'arduino' | 'esp32'; start: string; palette?: string[]; note?: L3 }
   predict?: { label: L3; unit?: string; compare: string }
   answers?: unknown[]
   checks: unknown[]
@@ -53,6 +53,10 @@ export interface LabSrc {
   explain?: { prompt: L3; rubric: L3[] }
   reference: AttemptSrc
   wrong: AttemptSrc & { why: L3 }
+  /** More attempts that must pass (another valid solution, a border case); tests only. */
+  alt?: AttemptSrc[]
+  /** More typical mistakes that must fail (the second likely mistake); tests only. */
+  wrongs?: (AttemptSrc & { why: L3 })[]
   skill?: Skill
 }
 
@@ -69,8 +73,12 @@ export interface LessonSrc {
 
 export interface ModuleSrc {
   code: string
-  family: 'spike' | 'wedo'
+  family: 'spike' | 'wedo' | 'general' | 'arduino' | 'esp32'
   track: string
+  /** Tracks recommended before this one (a hint on the card, never a lock). */
+  after?: string[]
+  /** Recommended route this module belongs to (shown in the catalog). */
+  route?: L3
   icon: string
   color: string
   title: L3

@@ -1,0 +1,284 @@
+{
+  "id": "ai-lab-g04-09",
+  "track": "ai-lab-g04",
+  "unit": "ai-lab-g04-apply",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "data",
+    "machine-learning"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Слияние соседних целей",
+    "kk": "Көрші нысандардың бірігуі",
+    "en": "Merging neighbouring targets"
+  },
+  "goal": {
+    "ru": "Разделить пятно, в которое слились две соприкасающиеся детали.",
+    "kk": "Түйіскен екі бөлшек бірігіп кеткен дақты бөлу.",
+    "en": "Split the blob into which two touching parts have merged."
+  },
+  "summary": {
+    "ru": "Две детали вплотную дают одно пятно двойной площади и один центр между ними: счётчик видит одну деталь. Известная площадь одной детали подсказывает, сколько их в пятне. Это случай неопределённости: при неровных деталях деление по площади может ошибиться.",
+    "kk": "Жанасқан екі бөлшек екі есе ауданды бір дақ және олардың арасындағы бір орталық береді: санағыш бір бөлшекті көреді. Бір бөлшектің белгілі ауданы дақта олардың нешеу екенін айтады. Бұл белгісіздік жағдайы: біркелкі емес бөлшектерде аудан бойынша бөлу қателесуі мүмкін.",
+    "en": "Two parts side by side give one blob of double area and one centre between them: the counter sees one part. The known area of one part tells how many are in the blob. This is a case of uncertainty: with uneven parts splitting by area may err."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "merge",
+      "title": {
+        "ru": "Две детали вплотную",
+        "kk": "Жанасқан екі бөлшек",
+        "en": "Two parts side by side"
+      },
+      "task": {
+        "ru": "Две детали едут вплотную и обе пересекают линию. Счётчик даёт 1. Исправь.",
+        "kk": "Екі бөлшек жанасып жүреді және екеуі де сызықты қиып өтеді. Санағыш 1 береді. Түзет.",
+        "en": "Two parts ride side by side and both cross the line. The counter gives 1. Fix it."
+      },
+      "scene": {
+        "kind": "vision",
+        "frames": [
+          [
+            [
+              "A",
+              60,
+              60,
+              null,
+              null
+            ],
+            [
+              "B",
+              49,
+              60,
+              null,
+              null
+            ]
+          ],
+          [
+            [
+              "A",
+              72,
+              60,
+              null,
+              null
+            ],
+            [
+              "B",
+              61,
+              60,
+              null,
+              null
+            ]
+          ],
+          [
+            [
+              "A",
+              84,
+              60,
+              null,
+              null
+            ],
+            [
+              "B",
+              73,
+              60,
+              null,
+              null
+            ]
+          ],
+          [
+            [
+              "A",
+              96,
+              60,
+              null,
+              null
+            ],
+            [
+              "B",
+              85,
+              60,
+              null,
+              null
+            ]
+          ]
+        ]
+      },
+      "controls": [
+        {
+          "key": "split",
+          "kind": "toggle",
+          "label": {
+            "ru": "Делить пятна двойной площади",
+            "kk": "Екі есе ауданды дақтарды бөлу",
+            "en": "Split blobs of double area"
+          }
+        },
+        {
+          "key": "view",
+          "kind": "select",
+          "label": {
+            "ru": "Показывать",
+            "kk": "Көрсету",
+            "en": "Show"
+          },
+          "options": [
+            {
+              "value": "image",
+              "label": {
+                "ru": "исходный кадр",
+                "kk": "бастапқы кадр",
+                "en": "the original frame"
+              }
+            },
+            {
+              "value": "mask",
+              "label": {
+                "ru": "маску",
+                "kk": "масканы",
+                "en": "the mask"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "split": false,
+        "view": "mask"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько пятен в первом кадре?",
+          "kk": "Бірінші кадрда неше дақ бар?",
+          "en": "How many blobs are in the first frame?"
+        },
+        "unit": "",
+        "compare": "blobs"
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "count",
+          "truth": "count",
+          "fail": {
+            "ru": "Две детали посчитаны как одна.",
+            "kk": "Екі бөлшек бір ретінде саналды.",
+            "en": "Two parts were counted as one."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "blobsOk",
+          "eq": true
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Площадь пятна — 242 пикселя, у одной детали 121.",
+          "kk": "Дақ ауданы — 242 пиксель, бір бөлшекте 121.",
+          "en": "The blob area is 242 pixels; one part has 121."
+        },
+        {
+          "ru": "Пятно двойной площади — две детали.",
+          "kk": "Екі есе ауданды дақ — екі бөлшек.",
+          "en": "A double-area blob is two parts."
+        },
+        {
+          "ru": "Включи «Делить пятна двойной площади».",
+          "kk": "«Екі есе ауданды дақтарды бөлу»-ді қос.",
+          "en": "Turn on “Split blobs of double area”."
+        }
+      ],
+      "reference": {
+        "config": {
+          "split": true,
+          "view": "mask"
+        },
+        "answers": {},
+        "history": [
+          {
+            "split": true,
+            "view": "mask"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "split": false,
+          "view": "mask"
+        },
+        "answers": {},
+        "history": [
+          {
+            "split": false,
+            "view": "mask"
+          }
+        ],
+        "why": {
+          "ru": "Слившиеся детали дают одно пятно.",
+          "kk": "Біріккен бөлшектер бір дақ береді.",
+          "en": "Merged parts give one blob."
+        }
+      },
+      "skill": "machine-learning"
+    },
+    {
+      "id": "area-k",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Площадь детали 121 пиксель, пятно — 365. Сколько деталей, скорее всего, в пятне?",
+        "kk": "Бөлшек ауданы 121 пиксель, дақ — 365. Дақта шамамен неше бөлшек бар?",
+        "en": "A part has 121 pixels, the blob 365. How many parts are most likely in the blob?"
+      },
+      "answer": 3,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "365 / 121 ≈ 3,02 → 3.",
+        "kk": "365 / 121 ≈ 3,02 → 3.",
+        "en": "365 / 121 ≈ 3.02 → 3."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "uncertain",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Когда деление по площади ненадёжно?",
+        "kk": "Аудан бойынша бөлу қашан сенімсіз?",
+        "en": "When is splitting by area unreliable?"
+      },
+      "options": [
+        {
+          "ru": "Когда детали разного размера или частично перекрыты",
+          "kk": "Бөлшектер әртүрлі өлшемде немесе ішінара жабылған кезде",
+          "en": "When parts differ in size or partly overlap"
+        },
+        {
+          "ru": "Никогда",
+          "kk": "Ешқашан",
+          "en": "Never"
+        },
+        {
+          "ru": "Когда свет ровный",
+          "kk": "Жарық біркелкі болғанда",
+          "en": "When the light is even"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Это случай неопределённости — его называют при защите.",
+        "kk": "Бұл белгісіздік жағдайы — оны қорғауда атайды.",
+        "en": "This is a case of uncertainty — name it in the defence."
+      },
+      "skill": "machine-learning"
+    }
+  ]
+}

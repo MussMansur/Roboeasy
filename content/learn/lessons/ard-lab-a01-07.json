@@ -1,0 +1,228 @@
+{
+  "id": "ard-lab-a01-07",
+  "track": "ard-lab-a01",
+  "unit": "ard-lab-a01-experiment",
+  "minutes": 13,
+  "practiceMinutes": 17,
+  "skills": [
+    "electricity",
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Две точки калибровки",
+    "kk": "Екі калибрлеу нүктесі",
+    "en": "Two calibration points"
+  },
+  "goal": {
+    "ru": "Исправить ошибки усиления и смещения АЦП по двум точным опорам 1,000 и 4,000 В и получить ошибку ≤ 0,01 В на двух платах.",
+    "kk": "АЦТ күшейту және ығысу қателерін 1,000 және 4,000 В екі дәл тірек бойынша түзету және екі платада ≤ 0,01 В қате алу.",
+    "en": "Correct the ADC gain and offset errors using two precise references of 1.000 and 4.000 V and get an error ≤ 0.01 V on two boards."
+  },
+  "summary": {
+    "ru": "Настоящий АЦП растягивает (усиление) и сдвигает (смещение) шкалу. Две известные точки задают прямую: V = V1 + (код − c1) · (V2 − V1) / (c2 − c1). Одна точка исправляет только сдвиг.",
+    "kk": "Нағыз АЦТ шкаланы созады (күшейту) және жылжытады (ығысу). Екі белгілі нүкте түзуді береді: V = V1 + (код − c1) · (V2 − V1) / (c2 − c1). Бір нүкте тек ығысуды түзетеді.",
+    "en": "A real ADC stretches (gain) and shifts (offset) the scale. Two known points define a line: V = V1 + (code − c1) · (V2 − V1) / (c2 − c1). One point corrects only the shift."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "two-point",
+      "title": {
+        "ru": "Неточный АЦП",
+        "kk": "Дәл емес АЦТ",
+        "en": "An imprecise ADC"
+      },
+      "task": {
+        "ru": "У этих плат АЦП ошибается: шкала растянута и сдвинута. На A1 — точные 1,000 В, на A2 — 4,000 В. Пересчитай код по двум точкам и проверь на двух платах.",
+        "kk": "Бұл платалардың АЦТ-і қателеседі: шкала созылған және жылжыған. A1-де — дәл 1,000 В, A2-де — 4,000 В. Кодты екі нүкте бойынша қайта есепте және екі платада тексер.",
+        "en": "These boards’ ADCs err: the scale is stretched and shifted. A1 has a precise 1.000 V, A2 has 4.000 V. Recompute the code by two points and check on two boards."
+      },
+      "scene": {
+        "kind": "adc",
+        "vin": [
+          0.6,
+          2.2,
+          3.9,
+          4.6
+        ],
+        "refs": {
+          "15": 1,
+          "16": 4
+        }
+      },
+      "variants": [
+        {
+          "gain": 1.02,
+          "offset": 6
+        },
+        {
+          "gain": 0.985,
+          "offset": -4,
+          "vin": [
+            1.4,
+            3.1,
+            0.9,
+            4.4
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Плата 1",
+          "kk": "1-плата",
+          "en": "Board 1"
+        },
+        {
+          "ru": "Плата 2",
+          "kk": "2-плата",
+          "en": "Board 2"
+        }
+      ],
+      "program": {
+        "lang": "arduino",
+        "start": "const float V1 = 1.000;  // reference on A1, V\nconst float V2 = 4.000;  // reference on A2, V\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int c1 = analogRead(A1);\n  int c2 = analogRead(A2);\n  int code = analogRead(A0);\n  float v = (code + 0.5) * 5.0 / 1024.0;\n  Serial.println(v, 3);\n  delay(250);\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Какая наибольшая ошибка без калибровки, В?",
+          "kk": "Калибрлеусіз ең үлкен қате қандай, В?",
+          "en": "What is the largest error without calibration, V?"
+        },
+        "unit": "V",
+        "compare": "maxErr"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "maxErr",
+          "max": 0.01
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Ошибка растёт с напряжением — значит, кроме сдвига есть растяжение.",
+          "kk": "Қате кернеумен өседі — демек, ығысудан басқа созылу бар.",
+          "en": "The error grows with voltage — so besides a shift there is a stretch."
+        },
+        {
+          "ru": "Через точки (c1; 1 В) и (c2; 4 В) проведи прямую и подставь код.",
+          "kk": "(c1; 1 В) және (c2; 4 В) нүктелері арқылы түзу жүргізіп, кодты қой.",
+          "en": "Draw a line through (c1; 1 V) and (c2; 4 V) and substitute the code."
+        },
+        {
+          "ru": "float v = V1 + (code - c1) * (V2 - V1) / (c2 - c1);",
+          "kk": "float v = V1 + (code - c1) * (V2 - V1) / (c2 - c1);",
+          "en": "float v = V1 + (code - c1) * (V2 - V1) / (c2 - c1);"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const float V1 = 1.000;  // reference on A1, V\nconst float V2 = 4.000;  // reference on A2, V\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int c1 = analogRead(A1);\n  int c2 = analogRead(A2);\n  int code = analogRead(A0);\n  float v = V1 + (code - c1) * (V2 - V1) / (c2 - c1);\n  Serial.println(v, 3);\n  delay(250);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const float V1 = 1.000;  // reference on A1, V\nconst float V2 = 4.000;  // reference on A2, V\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int c1 = analogRead(A1);\n  int c2 = analogRead(A2);\n  int code = analogRead(A0);\n  float v = V1 + (code - c1) * (V2 - V1) / (c2 - c1);\n  Serial.println(v, 3);\n  delay(250);\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const float V1 = 1.000;  // reference on A1, V\nconst float V2 = 4.000;  // reference on A2, V\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int c1 = analogRead(A1);\n  int c2 = analogRead(A2);\n  int code = analogRead(A0);\n  float v = (code + 0.5) * 5.0 / 1024.0;\n  Serial.println(v, 3);\n  delay(250);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const float V1 = 1.000;  // reference on A1, V\nconst float V2 = 4.000;  // reference on A2, V\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int c1 = analogRead(A1);\n  int c2 = analogRead(A2);\n  int code = analogRead(A0);\n  float v = (code + 0.5) * 5.0 / 1024.0;\n  Serial.println(v, 3);\n  delay(250);\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Идеальная формула не знает об ошибках этой платы: до 0,12 В.",
+          "kk": "Идеал формула бұл плата қателерін білмейді: 0,12 В-қа дейін.",
+          "en": "The ideal formula knows nothing of this board’s errors: up to 0.12 V."
+        }
+      },
+      "skill": "electricity",
+      "wrongs": [
+        {
+          "config": {
+            "program": "const float V1 = 1.000;  // reference on A1, V\nconst float V2 = 4.000;  // reference on A2, V\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int c1 = analogRead(A1);\n  int c2 = analogRead(A2);\n  int code = analogRead(A0);\n  float v = (code + 0.5) * 5.0 / 1024.0 + (V1 - (c1 + 0.5) * 5.0 / 1024.0);\n  Serial.println(v, 3);\n  delay(250);\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "const float V1 = 1.000;  // reference on A1, V\nconst float V2 = 4.000;  // reference on A2, V\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int c1 = analogRead(A1);\n  int c2 = analogRead(A2);\n  int code = analogRead(A0);\n  float v = (code + 0.5) * 5.0 / 1024.0 + (V1 - (c1 + 0.5) * 5.0 / 1024.0);\n  Serial.println(v, 3);\n  delay(250);\n}\n"
+            }
+          ],
+          "why": {
+            "ru": "Одна точка убирает сдвиг, но растяжение остаётся: ошибка растёт к 4,6 В.",
+            "kk": "Бір нүкте ығысуды алады, бірақ созылу қалады: қате 4,6 В-қа қарай өседі.",
+            "en": "One point removes the shift but the stretch stays: the error grows towards 4.6 V."
+          }
+        }
+      ]
+    },
+    {
+      "id": "cal-q",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "c1 = 210 при 1 В, c2 = 830 при 4 В. Какое напряжение у кода 520, В?",
+        "kk": "1 В кезінде c1 = 210, 4 В кезінде c2 = 830. 520 кодының кернеуі қандай, В?",
+        "en": "c1 = 210 at 1 V, c2 = 830 at 4 V. What voltage has code 520, V?"
+      },
+      "answer": 2.5,
+      "tolerance": 0.001,
+      "unit": {
+        "ru": "В",
+        "kk": "В",
+        "en": "V"
+      },
+      "explanation": {
+        "ru": "1 + (520 − 210) · 3 / 620 = 1 + 1,5 = 2,5 В.",
+        "kk": "1 + (520 − 210) · 3 / 620 = 1 + 1,5 = 2,5 В.",
+        "en": "1 + (520 − 210) · 3 / 620 = 1 + 1.5 = 2.5 V."
+      },
+      "skill": "electricity"
+    },
+    {
+      "id": "cal-steps",
+      "type": "quiz",
+      "kind": "order",
+      "question": {
+        "ru": "Расставь шаги калибровки по порядку.",
+        "kk": "Калибрлеу қадамдарын ретімен қой.",
+        "en": "Put the calibration steps in order."
+      },
+      "items": [
+        {
+          "ru": "Подать две точно известные опоры",
+          "kk": "Екі дәл белгілі тірек беру",
+          "en": "Apply two precisely known references"
+        },
+        {
+          "ru": "Записать их коды c1 и c2",
+          "kk": "Олардың c1 және c2 кодтарын жазу",
+          "en": "Record their codes c1 and c2"
+        },
+        {
+          "ru": "Пересчитать код через прямую по двум точкам",
+          "kk": "Кодты екі нүкте арқылы түзу бойынша қайта есептеу",
+          "en": "Recompute the code through the two-point line"
+        },
+        {
+          "ru": "Проверить на третьем известном напряжении",
+          "kk": "Үшінші белгілі кернеуде тексеру",
+          "en": "Check on a third known voltage"
+        }
+      ],
+      "explanation": {
+        "ru": "Проверка точкой, которая не участвовала в калибровке, — как проверочные данные в машинном обучении.",
+        "kk": "Калибрлеуге қатыспаған нүктемен тексеру — машиналық оқытудағы тексеру деректері сияқты.",
+        "en": "Checking with a point not used in calibration is like check data in machine learning."
+      },
+      "skill": "data"
+    }
+  ]
+}

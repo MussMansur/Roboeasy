@@ -1,0 +1,246 @@
+{
+  "id": "esp-lab-e02-07",
+  "track": "esp-lab-e02",
+  "unit": "esp-lab-e02-experiment",
+  "minutes": 12,
+  "practiceMinutes": 15,
+  "skills": [
+    "networks",
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Потеря связи",
+    "kk": "Байланыстың жоғалуы",
+    "en": "Losing the link"
+  },
+  "goal": {
+    "ru": "Сделать так, чтобы при пропаже сети измерения продолжались раз в секунду, а переподключение шло в фоне — и при старте без сети, и при обрыве посреди работы.",
+    "kk": "Желі жоғалғанда өлшемдер секундына бір рет жалғасатындай, ал қайта қосылу фонда жүретіндей ету — желісіз бастағанда да, жұмыс ортасындағы үзілуде де.",
+    "en": "Keep measurements running once a second while the network is gone and reconnect in the background — both when starting without a network and when it drops mid-run."
+  },
+  "summary": {
+    "ru": "Цикл подключения while держит плату, пока сети нет: измерений нет до 8 с подряд. Проверка статуса на каждом проходе loop() и повтор по таймеру не мешают измерениям.",
+    "kk": "while қосылу циклы желі жоқ кезде платаны ұстайды: қатарынан 8 с-қа дейін өлшем жоқ. loop()-тың әр өтуінде күйді тексеру және таймер бойынша қайталау өлшемдерге кедергі жасамайды.",
+    "en": "A while join loop holds the board while there is no network: no measurements for up to 8 s in a row. Checking the status on every loop() pass and retrying on a timer do not disturb measurements."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "nonblocking",
+      "mode": "experiment",
+      "title": {
+        "ru": "Измерения не ждут сеть",
+        "kk": "Өлшемдер желіні күтпейді",
+        "en": "Measurements do not wait for the network"
+      },
+      "task": {
+        "ru": "Две вкладки: точка доступа включается в 6 с; точка доступа пропадает с 4 до 9 с. Стартовый скетч ждёт сеть в цикле while. Сделай так, чтобы измерения шли раз в секунду всё время, а станция возвращалась в сеть.",
+        "kk": "Екі қойынды: қатынау нүктесі 6 с-та қосылады; қатынау нүктесі 4-тен 9 с-қа дейін жоғалады. Бастапқы скетч желіні while циклында күтеді. Өлшемдер үнемі секундына бір рет жүретіндей және станция желіге оралатындай жаса.",
+        "en": "Two tabs: the access point comes up at 6 s; the access point disappears from 4 to 9 s. The starting sketch waits for the network in a while loop. Make measurements run once a second all the time and the station come back online."
+      },
+      "scene": {
+        "kind": "wifi",
+        "duration": 12
+      },
+      "variants": [
+        {
+          "outages": [
+            [
+              0,
+              6
+            ]
+          ]
+        },
+        {
+          "outages": [
+            [
+              4,
+              9
+            ]
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Сеть появится в 6 с",
+          "kk": "Желі 6 с-та пайда болады",
+          "en": "Network appears at 6 s"
+        },
+        {
+          "ru": "Обрыв 4–9 с",
+          "kk": "4–9 с үзілу",
+          "en": "Outage 4–9 s"
+        }
+      ],
+      "program": {
+        "lang": "esp32",
+        "start": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nunsigned long readAt = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n}\n\nvoid loop() {\n  while (WiFi.status() != WL_CONNECTED) {\n    WiFi.begin(SSID, PASS);\n    delay(2000);\n  }\n  if (millis() - readAt >= 1000) {\n    readAt += 1000;\n    Serial.println(analogRead(SENSOR));\n  }\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Когда будет первое измерение в стартовом скетче, с?",
+          "kk": "Бастапқы скетчте бірінші өлшем қашан болады, с?",
+          "en": "When will the first measurement be in the starting sketch, s?"
+        },
+        "unit": "s",
+        "compare": "firstReadS"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "readGapS",
+          "max": 1.05,
+          "fail": {
+            "ru": "Есть перерыв в измерениях дольше секунды.",
+            "kk": "Өлшемдерде бір секундтан ұзақ үзіліс бар.",
+            "en": "There is a gap in measurements longer than a second."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "connected",
+          "eq": true
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Посмотри на журнал: пока идёт while, ни одного числа с датчика нет.",
+          "kk": "Журналға қара: while жүріп жатқанда датчиктен бірде-бір сан жоқ.",
+          "en": "Look at the log: while the while loop runs there is not a single sensor number."
+        },
+        {
+          "ru": "Замени цикл на проверку: в setup() один WiFi.begin, в loop() повтор раз в 2 с, если статус не 3, — и сразу дальше к измерению.",
+          "kk": "Циклды тексерумен ауыстыр: setup()-та бір WiFi.begin, loop()-та күй 3 болмаса 2 с сайын қайталау — және бірден өлшеуге көш.",
+          "en": "Replace the loop with a check: one WiFi.begin in setup(), in loop() a retry every 2 s if the status is not 3 — and straight on to the measurement."
+        },
+        {
+          "ru": "if (WiFi.status() != WL_CONNECTED && now - tryAt >= 2000) { WiFi.begin(SSID, PASS); tryAt = now; }",
+          "kk": "if (WiFi.status() != WL_CONNECTED && now - tryAt >= 2000) { WiFi.begin(SSID, PASS); tryAt = now; }",
+          "en": "if (WiFi.status() != WL_CONNECTED && now - tryAt >= 2000) { WiFi.begin(SSID, PASS); tryAt = now; }"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nconst int LINK_LED = 2;\nconst unsigned long RETRY = 2000;\nunsigned long readAt = 0;\nunsigned long tryAt = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LINK_LED, OUTPUT);\n  WiFi.begin(SSID, PASS);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  bool online = WiFi.status() == WL_CONNECTED;\n\n  if (!online && now - tryAt >= RETRY) {\n    WiFi.begin(SSID, PASS);\n    tryAt = now;\n  }\n\n  if (now - readAt >= 1000) {\n    readAt += 1000;\n    Serial.println(analogRead(SENSOR));\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nconst int LINK_LED = 2;\nconst unsigned long RETRY = 2000;\nunsigned long readAt = 0;\nunsigned long tryAt = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LINK_LED, OUTPUT);\n  WiFi.begin(SSID, PASS);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  bool online = WiFi.status() == WL_CONNECTED;\n\n  if (!online && now - tryAt >= RETRY) {\n    WiFi.begin(SSID, PASS);\n    tryAt = now;\n  }\n\n  if (now - readAt >= 1000) {\n    readAt += 1000;\n    Serial.println(analogRead(SENSOR));\n  }\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nunsigned long readAt = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n}\n\nvoid loop() {\n  while (WiFi.status() != WL_CONNECTED) {\n    WiFi.begin(SSID, PASS);\n    delay(2000);\n  }\n  if (millis() - readAt >= 1000) {\n    readAt += 1000;\n    Serial.println(analogRead(SENSOR));\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nunsigned long readAt = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n}\n\nvoid loop() {\n  while (WiFi.status() != WL_CONNECTED) {\n    WiFi.begin(SSID, PASS);\n    delay(2000);\n  }\n  if (millis() - readAt >= 1000) {\n    readAt += 1000;\n    Serial.println(analogRead(SENSOR));\n  }\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Цикл подключения останавливает измерения: в обеих вкладках перерыв в несколько секунд.",
+          "kk": "Қосылу циклы өлшемдерді тоқтатады: екі қойындыда да бірнеше секундтық үзіліс.",
+          "en": "The join loop stops the measurements: a gap of several seconds in both tabs."
+        }
+      },
+      "skill": "networks",
+      "wrongs": [
+        {
+          "config": {
+            "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nunsigned long readAt = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  while (WiFi.status() != WL_CONNECTED) {\n    WiFi.begin(SSID, PASS);\n    delay(2000);\n  }\n  readAt = millis();\n}\n\nvoid loop() {\n  if (millis() - readAt >= 1000) {\n    readAt += 1000;\n    Serial.println(analogRead(SENSOR));\n  }\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nunsigned long readAt = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  while (WiFi.status() != WL_CONNECTED) {\n    WiFi.begin(SSID, PASS);\n    delay(2000);\n  }\n  readAt = millis();\n}\n\nvoid loop() {\n  if (millis() - readAt >= 1000) {\n    readAt += 1000;\n    Serial.println(analogRead(SENSOR));\n  }\n}\n"
+            }
+          ],
+          "why": {
+            "ru": "Ожидание только в setup(): при обрыве посреди работы станция больше не пробует подключиться.",
+            "kk": "Тек setup()-тағы күту: жұмыс ортасында үзілгенде станция енді қосылуға тырыспайды.",
+            "en": "Waiting only in setup(): when the link drops mid-run the station never tries again."
+          }
+        },
+        {
+          "config": {
+            "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nconst int LINK_LED = 2;\nconst unsigned long RETRY = 1000;\nunsigned long readAt = 0;\nunsigned long tryAt = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LINK_LED, OUTPUT);\n  WiFi.begin(SSID, PASS);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  bool online = WiFi.status() == WL_CONNECTED;\n\n  if (!online && now - tryAt >= RETRY) {\n    WiFi.begin(SSID, PASS);\n    tryAt = now;\n  }\n\n  if (now - readAt >= 1000) {\n    readAt += 1000;\n    Serial.println(analogRead(SENSOR));\n  }\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nconst int LINK_LED = 2;\nconst unsigned long RETRY = 1000;\nunsigned long readAt = 0;\nunsigned long tryAt = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LINK_LED, OUTPUT);\n  WiFi.begin(SSID, PASS);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  bool online = WiFi.status() == WL_CONNECTED;\n\n  if (!online && now - tryAt >= RETRY) {\n    WiFi.begin(SSID, PASS);\n    tryAt = now;\n  }\n\n  if (now - readAt >= 1000) {\n    readAt += 1000;\n    Serial.println(analogRead(SENSOR));\n  }\n}\n"
+            }
+          ],
+          "why": {
+            "ru": "Повтор каждую секунду обрывает подключение, которое длится 1,5 с: станция не подключается никогда.",
+            "kk": "Әр секунд сайын қайталау 1,5 с созылатын қосылуды үзеді: станция ешқашан қосылмайды.",
+            "en": "A retry every second aborts a join that takes 1.5 s: the station never connects."
+          }
+        }
+      ]
+    },
+    {
+      "id": "gap",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Сеть появилась в 6 с, цикл while проверяет её каждые 2 с, подключение 1,5 с. Попытки в 0, 2, 4, 6 с. Когда начнутся измерения, с?",
+        "kk": "Желі 6 с-та пайда болды, while циклы оны 2 с сайын тексереді, қосылу 1,5 с. Әрекеттер 0, 2, 4, 6 с-та. Өлшемдер қашан басталады, с?",
+        "en": "The network appeared at 6 s, the while loop checks every 2 s, joining takes 1.5 s. Attempts at 0, 2, 4, 6 s. When do measurements start, s?"
+      },
+      "answer": 8,
+      "tolerance": 0.1,
+      "unit": {
+        "ru": "с",
+        "kk": "с",
+        "en": "s"
+      },
+      "explanation": {
+        "ru": "Попытка в 6 с подключается в 7,5 с, но цикл заметит это после delay(2000) — в 8 с. Только тогда снова идут измерения.",
+        "kk": "6 с-тағы әрекет 7,5 с-та қосылады, бірақ цикл мұны delay(2000)-нан кейін — 8 с-та байқайды. Тек содан кейін өлшемдер қайта жүреді.",
+        "en": "The attempt at 6 s connects at 7.5 s, but the loop notices after delay(2000) — at 8 s. Only then do measurements resume."
+      },
+      "skill": "networks"
+    },
+    {
+      "id": "loss-where",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Связь пропала посреди работы. Что должна делать станция в первую очередь?",
+        "kk": "Байланыс жұмыс ортасында жоғалды. Станция ең алдымен не істеуі керек?",
+        "en": "The link dropped mid-run. What should the station do first?"
+      },
+      "options": [
+        {
+          "ru": "Продолжать измерять и хранить данные, а переподключаться в фоне по таймеру",
+          "kk": "Өлшеуді жалғастыру және деректерді сақтау, ал таймер бойынша фонда қайта қосылу",
+          "en": "Keep measuring and storing data, and reconnect in the background on a timer"
+        },
+        {
+          "ru": "Остановить всё и ждать сеть в цикле",
+          "kk": "Бәрін тоқтатып, желіні циклда күту",
+          "en": "Stop everything and wait for the network in a loop"
+        },
+        {
+          "ru": "Перезагрузить плату",
+          "kk": "Платаны қайта жүктеу",
+          "en": "Reboot the board"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Главная задача станции — измерять. Связь — способ доставки: её восстанавливают, не останавливая главную задачу.",
+        "kk": "Станцияның басты міндеті — өлшеу. Байланыс — жеткізу тәсілі: оны басты міндетті тоқтатпай қалпына келтіреді.",
+        "en": "The station’s main job is measuring. The link is a delivery route: restore it without stopping the main job."
+      },
+      "skill": "networks"
+    }
+  ]
+}

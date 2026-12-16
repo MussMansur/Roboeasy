@@ -1,0 +1,178 @@
+{
+  "id": "ai-lab-g07-07",
+  "track": "ai-lab-g07",
+  "unit": "ai-lab-g07-experiment",
+  "minutes": 10,
+  "practiceMinutes": 15,
+  "skills": [
+    "vibe-coding",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Запуск на примере",
+    "kk": "Мысалда іске қосу",
+    "en": "Running on an example"
+  },
+  "goal": {
+    "ru": "Запустить код на журнале с известным ответом и найти расхождение со строкой первого отсчёта.",
+    "kk": "Кодты жауабы белгілі журналда іске қосып, бірінші есеп жолымен сәйкессіздікті табу.",
+    "en": "Run the code on a log with a known answer and find the discrepancy with the first sample row."
+  },
+  "summary": {
+    "ru": "Пример с известным ответом — 12 строк, значит, на графике 12 точек. ИИ добавил проверку «t_ms == 0 — пропустить», чтобы «отбросить мусор в начале». Первая настоящая строка тоже имеет t_ms = 0 и пропадает. Пример ловит это сразу.",
+    "kk": "Жауабы белгілі мысал — 12 жол, демек графикте 12 нүкте. ЖИ «басындағы қоқысты лақтыру» үшін «t_ms == 0 — өткізу» тексерісін қосты. Бірінші нақты жолда да t_ms = 0 және ол жоғалады. Мысал мұны бірден ұстайды.",
+    "en": "An example with a known answer — 12 rows, so 12 points on the chart. AI added a check “t_ms == 0 — skip” to “drop garbage at the start”. The first real row also has t_ms = 0 and vanishes. The example catches this at once."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "example",
+      "title": {
+        "ru": "12 строк — 12 точек",
+        "kk": "12 жол — 12 нүкте",
+        "en": "12 rows — 12 points"
+      },
+      "task": {
+        "ru": "Запусти панель на примере из 12 строк. Сравни число точек с ожидаемым и найди строку кода, которая теряет отсчёт.",
+        "kk": "Панельді 12 жолдық мысалда іске қос. Нүктелер санын күтілгенмен салыстырып, есепті жоғалтатын код жолын тап.",
+        "en": "Run the panel on a 12-row example. Compare the number of points with the expected one and find the code line that loses a sample."
+      },
+      "scene": {
+        "kind": "dash",
+        "log": {
+          "n": 12
+        }
+      },
+      "program": {
+        "lang": "python",
+        "start": "from panel import events, chart, ui\n\nui.button(\"pause\", \"Pause\", \"Space\")\nui.button(\"resume\", \"Resume\", \"Enter\")\nchart.units(\"s\", \"m/s\")\npaused = False\nqueue = []\nlast_t = None\ntotal = 0\nn = 0\n\ndef add(r):\n    global last_t, total, n\n    if last_t != None and r[\"t_ms\"] - last_t > 250:\n        chart.gap()\n    last_t = r[\"t_ms\"]\n    chart.add(r[\"t_ms\"] / 1000, r[\"speed_mm_s\"] / 1000)\n    total += r[\"speed_mm_s\"] / 1000\n    n += 1\n\nwhile True:\n    e = events.wait()\n    kind = e[\"type\"]\n    if kind == \"end\":\n        break\n    if kind == \"pause\":\n        paused = True\n    elif kind == \"resume\":\n        paused = False\n        for r in queue:\n            add(r)\n        queue = []\n    if kind == \"select\":\n        chart.select(e[\"index\"])\n    if kind == \"row\":\n        if e[\"speed_mm_s\"] == None:\n            continue\n        if e[\"t_ms\"] == 0:\n            continue\n        if paused:\n            queue.append(e)\n            continue\n        add(e)\n\nif n == 0:\n    ui.message(\"No data\")\nelse:\n    ui.value(\"Average: \" + str(round(total / n, 2)))\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько точек нарисует панель?",
+          "kk": "Панель неше нүкте салады?",
+          "en": "How many points will the panel draw?"
+        },
+        "unit": "",
+        "compare": "points"
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "points",
+          "truth": "validRows",
+          "fail": {
+            "ru": "Точек меньше, чем строк в примере.",
+            "kk": "Нүктелер мысалдағы жолдардан аз.",
+            "en": "There are fewer points than example rows."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "lost",
+          "eq": 0
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Не хватает одной точки — самой первой.",
+          "kk": "Бір нүкте жетіспейді — ең біріншісі.",
+          "en": "One point is missing — the very first."
+        },
+        {
+          "ru": "У первой строки t_ms = 0.",
+          "kk": "Бірінші жолдың t_ms = 0.",
+          "en": "The first row has t_ms = 0."
+        },
+        {
+          "ru": "Удали проверку if e[\"t_ms\"] == 0: continue.",
+          "kk": "if e[\"t_ms\"] == 0: continue тексерісін жой.",
+          "en": "Delete the check if e[\"t_ms\"] == 0: continue."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from panel import events, chart, ui\n\nui.button(\"pause\", \"Pause\", \"Space\")\nui.button(\"resume\", \"Resume\", \"Enter\")\nchart.units(\"s\", \"m/s\")\npaused = False\nqueue = []\nlast_t = None\ntotal = 0\nn = 0\n\ndef add(r):\n    global last_t, total, n\n    if last_t != None and r[\"t_ms\"] - last_t > 250:\n        chart.gap()\n    last_t = r[\"t_ms\"]\n    chart.add(r[\"t_ms\"] / 1000, r[\"speed_mm_s\"] / 1000)\n    total += r[\"speed_mm_s\"] / 1000\n    n += 1\n\nwhile True:\n    e = events.wait()\n    kind = e[\"type\"]\n    if kind == \"end\":\n        break\n    if kind == \"pause\":\n        paused = True\n    elif kind == \"resume\":\n        paused = False\n        for r in queue:\n            add(r)\n        queue = []\n    if kind == \"select\":\n        chart.select(e[\"index\"])\n    if kind == \"row\":\n        if e[\"speed_mm_s\"] == None:\n            continue\n        if paused:\n            queue.append(e)\n            continue\n        add(e)\n\nif n == 0:\n    ui.message(\"No data\")\nelse:\n    ui.value(\"Average: \" + str(round(total / n, 2)))\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from panel import events, chart, ui\n\nui.button(\"pause\", \"Pause\", \"Space\")\nui.button(\"resume\", \"Resume\", \"Enter\")\nchart.units(\"s\", \"m/s\")\npaused = False\nqueue = []\nlast_t = None\ntotal = 0\nn = 0\n\ndef add(r):\n    global last_t, total, n\n    if last_t != None and r[\"t_ms\"] - last_t > 250:\n        chart.gap()\n    last_t = r[\"t_ms\"]\n    chart.add(r[\"t_ms\"] / 1000, r[\"speed_mm_s\"] / 1000)\n    total += r[\"speed_mm_s\"] / 1000\n    n += 1\n\nwhile True:\n    e = events.wait()\n    kind = e[\"type\"]\n    if kind == \"end\":\n        break\n    if kind == \"pause\":\n        paused = True\n    elif kind == \"resume\":\n        paused = False\n        for r in queue:\n            add(r)\n        queue = []\n    if kind == \"select\":\n        chart.select(e[\"index\"])\n    if kind == \"row\":\n        if e[\"speed_mm_s\"] == None:\n            continue\n        if paused:\n            queue.append(e)\n            continue\n        add(e)\n\nif n == 0:\n    ui.message(\"No data\")\nelse:\n    ui.value(\"Average: \" + str(round(total / n, 2)))\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from panel import events, chart, ui\n\nui.button(\"pause\", \"Pause\", \"Space\")\nui.button(\"resume\", \"Resume\", \"Enter\")\nchart.units(\"s\", \"m/s\")\npaused = False\nqueue = []\nlast_t = None\ntotal = 0\nn = 0\n\ndef add(r):\n    global last_t, total, n\n    if last_t != None and r[\"t_ms\"] - last_t > 250:\n        chart.gap()\n    last_t = r[\"t_ms\"]\n    chart.add(r[\"t_ms\"] / 1000, r[\"speed_mm_s\"] / 1000)\n    total += r[\"speed_mm_s\"] / 1000\n    n += 1\n\nwhile True:\n    e = events.wait()\n    kind = e[\"type\"]\n    if kind == \"end\":\n        break\n    if kind == \"pause\":\n        paused = True\n    elif kind == \"resume\":\n        paused = False\n        for r in queue:\n            add(r)\n        queue = []\n    if kind == \"select\":\n        chart.select(e[\"index\"])\n    if kind == \"row\":\n        if e[\"speed_mm_s\"] == None:\n            continue\n        if e[\"t_ms\"] == 0:\n            continue\n        if paused:\n            queue.append(e)\n            continue\n        add(e)\n\nif n == 0:\n    ui.message(\"No data\")\nelse:\n    ui.value(\"Average: \" + str(round(total / n, 2)))\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from panel import events, chart, ui\n\nui.button(\"pause\", \"Pause\", \"Space\")\nui.button(\"resume\", \"Resume\", \"Enter\")\nchart.units(\"s\", \"m/s\")\npaused = False\nqueue = []\nlast_t = None\ntotal = 0\nn = 0\n\ndef add(r):\n    global last_t, total, n\n    if last_t != None and r[\"t_ms\"] - last_t > 250:\n        chart.gap()\n    last_t = r[\"t_ms\"]\n    chart.add(r[\"t_ms\"] / 1000, r[\"speed_mm_s\"] / 1000)\n    total += r[\"speed_mm_s\"] / 1000\n    n += 1\n\nwhile True:\n    e = events.wait()\n    kind = e[\"type\"]\n    if kind == \"end\":\n        break\n    if kind == \"pause\":\n        paused = True\n    elif kind == \"resume\":\n        paused = False\n        for r in queue:\n            add(r)\n        queue = []\n    if kind == \"select\":\n        chart.select(e[\"index\"])\n    if kind == \"row\":\n        if e[\"speed_mm_s\"] == None:\n            continue\n        if e[\"t_ms\"] == 0:\n            continue\n        if paused:\n            queue.append(e)\n            continue\n        add(e)\n\nif n == 0:\n    ui.message(\"No data\")\nelse:\n    ui.value(\"Average: \" + str(round(total / n, 2)))\n"
+          }
+        ],
+        "why": {
+          "ru": "Первая строка пропускается.",
+          "kk": "Бірінші жол өткізіледі.",
+          "en": "The first row is skipped."
+        }
+      },
+      "skill": "vibe-coding"
+    },
+    {
+      "id": "expected",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Шаг журнала 100 мс, последняя строка t_ms = 1100. Сколько строк в журнале?",
+        "kk": "Журнал қадамы 100 мс, соңғы жол t_ms = 1100. Журналда неше жол?",
+        "en": "The log step is 100 ms, the last row has t_ms = 1100. How many rows are in the log?"
+      },
+      "answer": 12,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "1100 / 100 + 1 = 12: не забудь строку с t_ms = 0.",
+        "kk": "1100 / 100 + 1 = 12: t_ms = 0 жолын ұмытпа.",
+        "en": "1100 / 100 + 1 = 12: do not forget the row with t_ms = 0."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "why-example",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему пример с известным ответом полезнее, чем «вроде работает»?",
+        "kk": "Неге жауабы белгілі мысал «жұмыс істейтін сияқты»-дан пайдалырақ?",
+        "en": "Why is an example with a known answer more useful than “seems to work”?"
+      },
+      "options": [
+        {
+          "ru": "Расхождение видно числом, и его можно воспроизвести",
+          "kk": "Сәйкессіздік санмен көрінеді және оны қайталауға болады",
+          "en": "The discrepancy shows as a number and can be reproduced"
+        },
+        {
+          "ru": "Он короче",
+          "kk": "Ол қысқарақ",
+          "en": "It is shorter"
+        },
+        {
+          "ru": "ИИ его любит",
+          "kk": "ЖИ оны жақсы көреді",
+          "en": "AI likes it"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Ожидаемое число — готовый тест.",
+        "kk": "Күтілетін сан — дайын тест.",
+        "en": "The expected number is a ready test."
+      },
+      "skill": "vibe-coding"
+    }
+  ]
+}

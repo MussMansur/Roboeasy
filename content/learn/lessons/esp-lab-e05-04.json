@@ -1,0 +1,179 @@
+{
+  "id": "esp-lab-e05-04",
+  "track": "esp-lab-e05",
+  "unit": "esp-lab-e05-explore",
+  "minutes": 9,
+  "practiceMinutes": 17,
+  "skills": [
+    "networks"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Поиск сервиса",
+    "kk": "Сервисті іздеу",
+    "en": "Finding the service"
+  },
+  "goal": {
+    "ru": "Объявить сервис с тем UUID, который ищет приложение.",
+    "kk": "Қосымша іздейтін UUID-пен сервис жариялау.",
+    "en": "Declare the service with the UUID the app looks for."
+  },
+  "summary": {
+    "ru": "Сервис — это папка с данными устройства, у неё есть номер UUID. Приложение ручки ищет сервис FFE0. Если скетч объявил FFF0, плата рекламирует чужой сервис, и приложение её не видит, хотя Bluetooth работает.",
+    "kk": "Сервис — құрылғы деректері бар бума, оның UUID нөмірі бар. Тұтқа қосымшасы FFE0 сервисін іздейді. Скетч FFF0 жарияласа, плата бөтен сервисті жарнамалайды, және Bluetooth жұмыс істесе де, қосымша оны көрмейді.",
+    "en": "A service is a folder of the device’s data with a UUID number. The stick app looks for the service FFE0. If the sketch declares FFF0, the board advertises a foreign service and the app does not see it, though Bluetooth works."
+  },
+  "steps": [
+    {
+      "id": "tree",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Как устроены данные BLE-устройства?",
+        "kk": "BLE құрылғысының деректері қалай құрылған?",
+        "en": "How are a BLE device’s data organised?"
+      },
+      "options": [
+        {
+          "ru": "Сервисы, в них — характеристики со значениями",
+          "kk": "Сервистер, оларда — мәндері бар сипаттамалар",
+          "en": "Services holding characteristics with values"
+        },
+        {
+          "ru": "Один общий буфер",
+          "kk": "Бір ортақ буфер",
+          "en": "One common buffer"
+        },
+        {
+          "ru": "Список файлов",
+          "kk": "Файлдар тізімі",
+          "en": "A list of files"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Сервис — папка, характеристика — ячейка в ней.",
+        "kk": "Сервис — бума, сипаттама — ондағы ұяшық.",
+        "en": "A service is a folder, a characteristic a cell in it."
+      },
+      "skill": "networks"
+    },
+    {
+      "type": "lab",
+      "id": "svc",
+      "title": {
+        "ru": "Чужой сервис",
+        "kk": "Бөтен сервис",
+        "en": "A foreign service"
+      },
+      "task": {
+        "ru": "Плата рекламирует себя, но приложение ручки её не находит. Исправь UUID сервиса.",
+        "kk": "Плата өзін жарнамалайды, бірақ тұтқа қосымшасы оны таппайды. Сервис UUID-ін түзет.",
+        "en": "The board advertises, but the stick app does not find it. Fix the service UUID."
+      },
+      "scene": {
+        "kind": "ble",
+        "duration": 1
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "const int LIMIT = 100;          // the command range is -LIMIT…LIMIT\nconst long DEADLINE = 300;      // ms without contact → rest\nconst int STEP = 10;             // the drive changes by at most STEP per tick\nint cmd = 0;          // the last command from the phone\nint out = 0;          // what the drive gets\nunsigned long lastSeen = 0;\nunsigned long lastNotify = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  if (!Ble.begin(\"RoboEasy\")) {\n    Serial.println(\"no BLE on this chip\");\n  }\n  Ble.service(\"FFF0\");\n  Ble.characteristic(\"FFE1\", READ + WRITE + NOTIFY);\n}\n\nvoid loop() {\n  if (Ble.newSession()) {\n    cmd = 0;                  // a new session starts from rest\n  }\n  if (Ble.connected()) {\n    lastSeen = millis();\n  }\n  if (Ble.written()) {\n    int b = Ble.byteAt(0);\n    if (b > 127) {\n      b = b - 256;            // one signed byte: 200 means -56\n    }\n    cmd = constrain(b, -LIMIT, LIMIT);\n  }\n  int target = cmd;\n  if (millis() - lastSeen > DEADLINE) {\n    cmd = 0;                  // the link is lost: rest\n    target = 0;\n    out = 0;\n  }\n  if (target > out + STEP) {\n    out = out + STEP;\n  } else if (target < out - STEP) {\n    out = out - STEP;\n  } else {\n    out = target;\n  }\n  Drive.set(out);\n  Ble.setValue(out);\n  if (Ble.subscribed() && millis() - lastNotify >= 50) {\n    Ble.notify(out);\n    lastNotify = millis();\n  }\n  delay(20);\n}\n"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "serviceOk",
+          "eq": true,
+          "fail": {
+            "ru": "Сервис не найден.",
+            "kk": "Сервис табылмады.",
+            "en": "The service was not found."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Приложение ищет FFE0.",
+          "kk": "Қосымша FFE0 іздейді.",
+          "en": "The app looks for FFE0."
+        },
+        {
+          "ru": "Одна буква в UUID.",
+          "kk": "UUID-дегі бір әріп.",
+          "en": "One letter of the UUID."
+        },
+        {
+          "ru": "Ble.service(\"FFE0\");",
+          "kk": "Ble.service(\"FFE0\");",
+          "en": "Ble.service(\"FFE0\");"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int LIMIT = 100;          // the command range is -LIMIT…LIMIT\nconst long DEADLINE = 300;      // ms without contact → rest\nconst int STEP = 10;             // the drive changes by at most STEP per tick\nint cmd = 0;          // the last command from the phone\nint out = 0;          // what the drive gets\nunsigned long lastSeen = 0;\nunsigned long lastNotify = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  if (!Ble.begin(\"RoboEasy\")) {\n    Serial.println(\"no BLE on this chip\");\n  }\n  Ble.service(\"FFE0\");\n  Ble.characteristic(\"FFE1\", READ + WRITE + NOTIFY);\n}\n\nvoid loop() {\n  if (Ble.newSession()) {\n    cmd = 0;                  // a new session starts from rest\n  }\n  if (Ble.connected()) {\n    lastSeen = millis();\n  }\n  if (Ble.written()) {\n    int b = Ble.byteAt(0);\n    if (b > 127) {\n      b = b - 256;            // one signed byte: 200 means -56\n    }\n    cmd = constrain(b, -LIMIT, LIMIT);\n  }\n  int target = cmd;\n  if (millis() - lastSeen > DEADLINE) {\n    cmd = 0;                  // the link is lost: rest\n    target = 0;\n    out = 0;\n  }\n  if (target > out + STEP) {\n    out = out + STEP;\n  } else if (target < out - STEP) {\n    out = out - STEP;\n  } else {\n    out = target;\n  }\n  Drive.set(out);\n  Ble.setValue(out);\n  if (Ble.subscribed() && millis() - lastNotify >= 50) {\n    Ble.notify(out);\n    lastNotify = millis();\n  }\n  delay(20);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int LIMIT = 100;          // the command range is -LIMIT…LIMIT\nconst long DEADLINE = 300;      // ms without contact → rest\nconst int STEP = 10;             // the drive changes by at most STEP per tick\nint cmd = 0;          // the last command from the phone\nint out = 0;          // what the drive gets\nunsigned long lastSeen = 0;\nunsigned long lastNotify = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  if (!Ble.begin(\"RoboEasy\")) {\n    Serial.println(\"no BLE on this chip\");\n  }\n  Ble.service(\"FFE0\");\n  Ble.characteristic(\"FFE1\", READ + WRITE + NOTIFY);\n}\n\nvoid loop() {\n  if (Ble.newSession()) {\n    cmd = 0;                  // a new session starts from rest\n  }\n  if (Ble.connected()) {\n    lastSeen = millis();\n  }\n  if (Ble.written()) {\n    int b = Ble.byteAt(0);\n    if (b > 127) {\n      b = b - 256;            // one signed byte: 200 means -56\n    }\n    cmd = constrain(b, -LIMIT, LIMIT);\n  }\n  int target = cmd;\n  if (millis() - lastSeen > DEADLINE) {\n    cmd = 0;                  // the link is lost: rest\n    target = 0;\n    out = 0;\n  }\n  if (target > out + STEP) {\n    out = out + STEP;\n  } else if (target < out - STEP) {\n    out = out - STEP;\n  } else {\n    out = target;\n  }\n  Drive.set(out);\n  Ble.setValue(out);\n  if (Ble.subscribed() && millis() - lastNotify >= 50) {\n    Ble.notify(out);\n    lastNotify = millis();\n  }\n  delay(20);\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int LIMIT = 100;          // the command range is -LIMIT…LIMIT\nconst long DEADLINE = 300;      // ms without contact → rest\nconst int STEP = 10;             // the drive changes by at most STEP per tick\nint cmd = 0;          // the last command from the phone\nint out = 0;          // what the drive gets\nunsigned long lastSeen = 0;\nunsigned long lastNotify = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  if (!Ble.begin(\"RoboEasy\")) {\n    Serial.println(\"no BLE on this chip\");\n  }\n  Ble.service(\"FFF0\");\n  Ble.characteristic(\"FFE1\", READ + WRITE + NOTIFY);\n}\n\nvoid loop() {\n  if (Ble.newSession()) {\n    cmd = 0;                  // a new session starts from rest\n  }\n  if (Ble.connected()) {\n    lastSeen = millis();\n  }\n  if (Ble.written()) {\n    int b = Ble.byteAt(0);\n    if (b > 127) {\n      b = b - 256;            // one signed byte: 200 means -56\n    }\n    cmd = constrain(b, -LIMIT, LIMIT);\n  }\n  int target = cmd;\n  if (millis() - lastSeen > DEADLINE) {\n    cmd = 0;                  // the link is lost: rest\n    target = 0;\n    out = 0;\n  }\n  if (target > out + STEP) {\n    out = out + STEP;\n  } else if (target < out - STEP) {\n    out = out - STEP;\n  } else {\n    out = target;\n  }\n  Drive.set(out);\n  Ble.setValue(out);\n  if (Ble.subscribed() && millis() - lastNotify >= 50) {\n    Ble.notify(out);\n    lastNotify = millis();\n  }\n  delay(20);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int LIMIT = 100;          // the command range is -LIMIT…LIMIT\nconst long DEADLINE = 300;      // ms without contact → rest\nconst int STEP = 10;             // the drive changes by at most STEP per tick\nint cmd = 0;          // the last command from the phone\nint out = 0;          // what the drive gets\nunsigned long lastSeen = 0;\nunsigned long lastNotify = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  if (!Ble.begin(\"RoboEasy\")) {\n    Serial.println(\"no BLE on this chip\");\n  }\n  Ble.service(\"FFF0\");\n  Ble.characteristic(\"FFE1\", READ + WRITE + NOTIFY);\n}\n\nvoid loop() {\n  if (Ble.newSession()) {\n    cmd = 0;                  // a new session starts from rest\n  }\n  if (Ble.connected()) {\n    lastSeen = millis();\n  }\n  if (Ble.written()) {\n    int b = Ble.byteAt(0);\n    if (b > 127) {\n      b = b - 256;            // one signed byte: 200 means -56\n    }\n    cmd = constrain(b, -LIMIT, LIMIT);\n  }\n  int target = cmd;\n  if (millis() - lastSeen > DEADLINE) {\n    cmd = 0;                  // the link is lost: rest\n    target = 0;\n    out = 0;\n  }\n  if (target > out + STEP) {\n    out = out + STEP;\n  } else if (target < out - STEP) {\n    out = out - STEP;\n  } else {\n    out = target;\n  }\n  Drive.set(out);\n  Ble.setValue(out);\n  if (Ble.subscribed() && millis() - lastNotify >= 50) {\n    Ble.notify(out);\n    lastNotify = millis();\n  }\n  delay(20);\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Не тот UUID.",
+          "kk": "Басқа UUID.",
+          "en": "The wrong UUID."
+        }
+      },
+      "skill": "networks"
+    },
+    {
+      "id": "uuid16",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Сколько байт занимает 16-битный UUID в рекламном пакете вместе с заголовком?",
+        "kk": "16 биттік UUID жарнама пакетінде тақырыппен бірге неше байт алады?",
+        "en": "How many bytes does a 16-bit UUID take in the packet with its header?"
+      },
+      "options": [
+        {
+          "ru": "4",
+          "kk": "4",
+          "en": "4"
+        },
+        {
+          "ru": "2",
+          "kk": "2",
+          "en": "2"
+        },
+        {
+          "ru": "16",
+          "kk": "16",
+          "en": "16"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "2 байта номер + 2 байта длина и тип.",
+        "kk": "Нөмірге 2 байт + ұзындық пен түрге 2 байт.",
+        "en": "2 bytes of number + 2 bytes of length and type."
+      },
+      "skill": "data"
+    }
+  ]
+}

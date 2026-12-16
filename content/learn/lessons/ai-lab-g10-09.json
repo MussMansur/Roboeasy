@@ -1,0 +1,263 @@
+{
+  "id": "ai-lab-g10-09",
+  "track": "ai-lab-g10",
+  "unit": "ai-lab-g10-apply",
+  "minutes": 11,
+  "practiceMinutes": 16,
+  "skills": [
+    "control"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Отмена поручения",
+    "kk": "Тапсырманы болдырмау",
+    "en": "Cancelling an errand"
+  },
+  "goal": {
+    "ru": "По отмене снять тягу быстро и проехать после неё как можно меньше.",
+    "kk": "Болдырмағанда тартуды тез алып, одан кейін мүмкіндігінше аз жүру.",
+    "en": "On cancel, release thrust quickly and drive as little as possible after it."
+  },
+  "summary": {
+    "ru": "Отмена — самая важная команда. Контроллер видит её не мгновенно, а при очередной проверке команд; потом снимает тягу, и робот тормозит. Остаток пути = путь за время реакции + тормозной путь. Период проверки 500 мс добавляет до полуметра лишнего хода на полной скорости, 50 мс — пару сантиметров.",
+    "kk": "Болдырмау — ең маңызды команда. Контроллер оны бірден емес, кезекті команда тексеруінде көреді; содан кейін тартуды алады, және робот тежеледі. Жолдың қалдығы = реакция уақытындағы жол + тежелу жолы. 500 мс тексеру кезеңі толық жылдамдықта жарты метрге дейін артық жүріс қосады, 50 мс — бірнеше сантиметр.",
+    "en": "Cancel is the most important command. The controller sees it not instantly but at the next command check; then it releases thrust and the robot brakes. The remaining path = the path during the reaction + the braking distance. A 500 ms check period adds up to half a metre of extra travel at full speed, 50 ms — a couple of centimetres."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "cancel",
+      "title": {
+        "ru": "Стоп!",
+        "kk": "Тоқта!",
+        "en": "Stop!"
+      },
+      "task": {
+        "ru": "На 5,23 с человек отменяет поручение. Выбери реакцию и период проверки команд, чтобы тяга снималась не позже 100 мс, а робот проезжал после отмены не больше 60 мм.",
+        "kk": "5,23 с-та адам тапсырманы болдырмайды. Тарту 100 мс-тан кешіктірмей алынып, робот болдырмаудан кейін 60 мм-ден аспай жүретіндей реакция мен команда тексеру кезеңін таңда.",
+        "en": "At 5.23 s the person cancels the errand. Choose the reaction and the command check period so thrust is released within 100 ms and the robot drives no more than 60 mm after the cancel."
+      },
+      "scene": {
+        "kind": "courier",
+        "request": "teacher",
+        "cancel": 5.23
+      },
+      "controls": [
+        {
+          "key": "onCancel",
+          "kind": "select",
+          "label": {
+            "ru": "При отмене",
+            "kk": "Болдырмағанда",
+            "en": "On cancel"
+          },
+          "options": [
+            {
+              "value": "finish",
+              "label": {
+                "ru": "доехать до станции",
+                "kk": "станцияға дейін жету",
+                "en": "drive on to the station"
+              }
+            },
+            {
+              "value": "stop",
+              "label": {
+                "ru": "снять тягу и тормозить",
+                "kk": "тартуды алып, тежеу",
+                "en": "release thrust and brake"
+              }
+            }
+          ],
+          "unit": ""
+        },
+        {
+          "key": "cmdPeriod",
+          "kind": "range",
+          "label": {
+            "ru": "Период проверки команд",
+            "kk": "Командаларды тексеру кезеңі",
+            "en": "Command check period"
+          },
+          "min": 50,
+          "max": 500,
+          "step": 50,
+          "unit": "ms"
+        }
+      ],
+      "start": {
+        "onCancel": "finish",
+        "cmdPeriod": 500
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько мм робот проедет после отмены?",
+          "kk": "Болдырмаудан кейін робот неше мм жүреді?",
+          "en": "How many mm will the robot drive after the cancel?"
+        },
+        "unit": "mm",
+        "compare": "remainMm"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "delivered",
+          "eq": false
+        },
+        {
+          "type": "metric",
+          "metric": "releaseMs",
+          "max": 100
+        },
+        {
+          "type": "metric",
+          "metric": "remainMm",
+          "max": 60
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Доезжать до станции после отмены нельзя.",
+          "kk": "Болдырмаудан кейін станцияға жетуге болмайды.",
+          "en": "Driving on to the station after a cancel is not allowed."
+        },
+        {
+          "ru": "Период проверки задаёт задержку.",
+          "kk": "Тексеру кезеңі кідірісті береді.",
+          "en": "The check period sets the delay."
+        },
+        {
+          "ru": "Снимать тягу, период 50 мс.",
+          "kk": "Тартуды алу, кезең 50 мс.",
+          "en": "Release thrust, a 50 ms period."
+        }
+      ],
+      "reference": {
+        "config": {
+          "onCancel": "stop",
+          "cmdPeriod": 50
+        },
+        "answers": {},
+        "history": [
+          {
+            "onCancel": "stop",
+            "cmdPeriod": 50
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "onCancel": "finish",
+          "cmdPeriod": 50
+        },
+        "answers": {},
+        "history": [
+          {
+            "onCancel": "finish",
+            "cmdPeriod": 50
+          }
+        ],
+        "why": {
+          "ru": "Доехал после отмены.",
+          "kk": "Болдырмаудан кейін жетті.",
+          "en": "Drove on after the cancel."
+        }
+      },
+      "skill": "control",
+      "alt": [
+        {
+          "config": {
+            "onCancel": "stop",
+            "cmdPeriod": 100
+          },
+          "answers": {},
+          "history": [
+            {
+              "onCancel": "stop",
+              "cmdPeriod": 100
+            }
+          ]
+        }
+      ],
+      "wrongs": [
+        {
+          "config": {
+            "onCancel": "stop",
+            "cmdPeriod": 500
+          },
+          "answers": {},
+          "history": [
+            {
+              "onCancel": "stop",
+              "cmdPeriod": 500
+            }
+          ],
+          "why": {
+            "ru": "Поздно увидел отмену.",
+            "kk": "Болдырмауды кеш көрді.",
+            "en": "Saw the cancel late."
+          }
+        }
+      ]
+    },
+    {
+      "id": "react",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Отмена в 5,23 с, контроллер проверяет команды каждые 0,5 с (в 5,0; 5,5; …). Через сколько мс он увидит отмену?",
+        "kk": "Болдырмау 5,23 с-та, контроллер командаларды әр 0,5 с сайын тексереді (5,0; 5,5; …). Ол болдырмауды неше мс-тан кейін көреді?",
+        "en": "The cancel is at 5.23 s; the controller checks commands every 0.5 s (at 5.0, 5.5, …). After how many ms will it see the cancel?"
+      },
+      "answer": 270,
+      "tolerance": 1,
+      "unit": {
+        "ru": "мс",
+        "kk": "мс",
+        "en": "ms"
+      },
+      "explanation": {
+        "ru": "5,5 − 5,23 = 0,27 с = 270 мс.",
+        "kk": "5,5 − 5,23 = 0,27 с = 270 мс.",
+        "en": "5.5 − 5.23 = 0.27 s = 270 ms."
+      },
+      "skill": "control"
+    },
+    {
+      "id": "prio",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему отмену не отправляют через модель?",
+        "kk": "Неге болдырмауды модель арқылы жібермейді?",
+        "en": "Why is the cancel not sent through the model?"
+      },
+      "options": [
+        {
+          "ru": "Модель может ответить медленно или неверно, а отмена должна сработать всегда",
+          "kk": "Модель баяу немесе қате жауап беруі мүмкін, ал болдырмау әрқашан іске асуы керек",
+          "en": "The model may answer slowly or wrongly, while a cancel must always work"
+        },
+        {
+          "ru": "Модель не знает слова «стоп»",
+          "kk": "Модель «тоқта» сөзін білмейді",
+          "en": "The model does not know the word “stop”"
+        },
+        {
+          "ru": "Так дешевле",
+          "kk": "Солай арзанырақ",
+          "en": "It is cheaper"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Стоп — прямой путь к моторам в обход модели.",
+        "kk": "Тоқта — модельді айналып моторларға тура жол.",
+        "en": "Stop is a direct path to the motors bypassing the model."
+      },
+      "skill": "control"
+    }
+  ]
+}

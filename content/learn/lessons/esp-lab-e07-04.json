@@ -1,0 +1,202 @@
+{
+  "id": "esp-lab-e07-04",
+  "track": "esp-lab-e07",
+  "unit": "esp-lab-e07-explore",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "data",
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Очередь измерений",
+    "kk": "Өлшеулер кезегі",
+    "en": "The measurement queue"
+  },
+  "goal": {
+    "ru": "Подобрать длину очереди, при которой между приходами потребителя ничего не теряется.",
+    "kk": "Тұтынушы келулері арасында ештеңе жоғалмайтын кезек ұзындығын таңдау.",
+    "en": "Choose a queue length at which nothing is lost between the consumer’s visits."
+  },
+  "summary": {
+    "ru": "Очередь — буфер между задачами: отсчёты копятся, пока потребитель спит. За 40 мс приходит 4 отсчёта, но потребитель иногда опаздывает — ждёт шину, пока рисует экран. Очередь на 2 места переполняется, и отсчёты теряются. Длину выбирают с запасом на худший случай.",
+    "kk": "Кезек — тапсырмалар арасындағы буфер: тұтынушы ұйықтап жатқанда есептер жиналады. 40 мс ішінде 4 есеп келеді, бірақ тұтынушы кейде кешігеді — экран сызып жатқанда шинаны күтеді. 2 орындық кезек толып, есептер жоғалады. Ұзындықты ең нашар жағдайға қормен таңдайды.",
+    "en": "A queue is a buffer between tasks: samples pile up while the consumer sleeps. 4 samples arrive in 40 ms, but the consumer is sometimes late — it waits for the bus while the screen draws. A 2-place queue overflows and samples are lost. Choose the length with a margin for the worst case."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "queue",
+      "title": {
+        "ru": "Тесная очередь",
+        "kk": "Тар кезек",
+        "en": "A tight queue"
+      },
+      "task": {
+        "ru": "Очередь на 2 места теряет половину отсчётов. Подбери длину, при которой потерь нет.",
+        "kk": "2 орындық кезек есептердің жартысын жоғалтады. Жоғалту болмайтын ұзындықты таңда.",
+        "en": "A 2-place queue loses half the samples. Choose a length with no losses."
+      },
+      "scene": {
+        "kind": "rtos"
+      },
+      "controls": [
+        {
+          "key": "queueLen",
+          "kind": "range",
+          "label": {
+            "ru": "Длина очереди",
+            "kk": "Кезек ұзындығы",
+            "en": "Queue length"
+          },
+          "min": 1,
+          "max": 24,
+          "step": 1,
+          "unit": ""
+        }
+      ],
+      "start": {
+        "queueLen": 2
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько отсчётов потеряется?",
+          "kk": "Неше есеп жоғалады?",
+          "en": "How many samples will be lost?"
+        },
+        "unit": "",
+        "compare": "dropped"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "dropped",
+          "eq": 0
+        },
+        {
+          "type": "metric",
+          "metric": "accountOk",
+          "eq": true
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Глубина очереди на графике — сколько ждёт записи.",
+          "kk": "Графиктегі кезек тереңдігі — жазуды қаншасы күтеді.",
+          "en": "The queue depth on the chart is how many wait to be written."
+        },
+        {
+          "ru": "4 отсчёта за 40 мс плюс опоздание.",
+          "kk": "40 мс-та 4 есеп плюс кешігу.",
+          "en": "4 samples per 40 ms plus lateness."
+        },
+        {
+          "ru": "Возьми 8.",
+          "kk": "8 ал.",
+          "en": "Take 8."
+        }
+      ],
+      "reference": {
+        "config": {
+          "queueLen": 8
+        },
+        "answers": {},
+        "history": [
+          {
+            "queueLen": 8
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "queueLen": 2
+        },
+        "answers": {},
+        "history": [
+          {
+            "queueLen": 2
+          }
+        ],
+        "why": {
+          "ru": "Мало места.",
+          "kk": "Орын аз.",
+          "en": "Too little space."
+        }
+      },
+      "skill": "data",
+      "wrongs": [
+        {
+          "config": {
+            "queueLen": 4
+          },
+          "answers": {},
+          "history": [
+            {
+              "queueLen": 4
+            }
+          ],
+          "why": {
+            "ru": "Нет запаса на опоздание.",
+            "kk": "Кешігуге қор жоқ.",
+            "en": "No margin for lateness."
+          }
+        }
+      ]
+    },
+    {
+      "id": "four",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Отсчёт каждые 10 мс, потребитель каждые 40 мс. Сколько отсчётов копится между его приходами?",
+        "kk": "Есеп 10 мс сайын, тұтынушы 40 мс сайын. Оның келулері арасында неше есеп жиналады?",
+        "en": "A sample every 10 ms, the consumer every 40 ms. How many samples pile up between its visits?"
+      },
+      "answer": 4,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "40 / 10 = 4.",
+        "kk": "40 / 10 = 4.",
+        "en": "40 / 10 = 4."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "copy",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Что кладут в очередь FreeRTOS?",
+        "kk": "FreeRTOS кезегіне не салады?",
+        "en": "What goes into a FreeRTOS queue?"
+      },
+      "options": [
+        {
+          "ru": "Копию структуры отсчёта",
+          "kk": "Есеп құрылымының көшірмесі",
+          "en": "A copy of the sample struct"
+        },
+        {
+          "ru": "Ссылку на переменную задачи",
+          "kk": "Тапсырма айнымалысына сілтеме",
+          "en": "A reference to the task’s variable"
+        },
+        {
+          "ru": "Номер задачи",
+          "kk": "Тапсырма нөмірі",
+          "en": "The task number"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Копия не испортится, когда задача запишет следующий отсчёт.",
+        "kk": "Тапсырма келесі есепті жазғанда көшірме бұзылмайды.",
+        "en": "A copy is not spoiled when the task writes the next sample."
+      },
+      "skill": "data"
+    }
+  ]
+}

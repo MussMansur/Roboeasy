@@ -1,0 +1,209 @@
+{
+  "id": "esp-lab-e05-02",
+  "track": "esp-lab-e05",
+  "unit": "esp-lab-e05-explore",
+  "minutes": 8,
+  "practiceMinutes": 18,
+  "skills": [
+    "networks"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Роли устройств",
+    "kk": "Құрылғы рөлдері",
+    "en": "Device roles"
+  },
+  "goal": {
+    "ru": "Назначить плате роль, при которой телефон может к ней подключиться.",
+    "kk": "Телефон оған қосыла алатын рөлді платаға тағайындау.",
+    "en": "Give the board the role that lets the phone connect to it."
+  },
+  "summary": {
+    "ru": "В BLE одно устройство рекламирует себя и ждёт — это периферийное. Другое ищет и подключается — центральное. Телефон всегда ищет, поэтому ручке-приводу нужна роль периферийного устройства. Два центральных друг друга не найдут.",
+    "kk": "BLE-де бір құрылғы өзін жарнамалап, күтеді — бұл перифериялық. Екіншісі іздеп, қосылады — орталық. Телефон әрқашан іздейді, сондықтан жетек-тұтқаға перифериялық құрылғы рөлі керек. Екі орталық бір-бірін таппайды.",
+    "en": "In BLE one device advertises and waits — the peripheral. The other scans and connects — the central. The phone always scans, so the drive needs the peripheral role. Two centrals never find each other."
+  },
+  "steps": [
+    {
+      "id": "who",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Кто начинает соединение в BLE?",
+        "kk": "BLE-де қосылуды кім бастайды?",
+        "en": "Who starts a BLE connection?"
+      },
+      "options": [
+        {
+          "ru": "Центральное устройство",
+          "kk": "Орталық құрылғы",
+          "en": "The central"
+        },
+        {
+          "ru": "Периферийное",
+          "kk": "Перифериялық",
+          "en": "The peripheral"
+        },
+        {
+          "ru": "Тот, кто включился первым",
+          "kk": "Бірінші қосылғаны",
+          "en": "Whoever powered up first"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Периферийное только рекламирует себя.",
+        "kk": "Перифериялық тек өзін жарнамалайды.",
+        "en": "The peripheral only advertises."
+      },
+      "skill": "networks"
+    },
+    {
+      "type": "lab",
+      "id": "role",
+      "title": {
+        "ru": "Две ищущие стороны",
+        "kk": "Екі іздеуші жақ",
+        "en": "Two scanning sides"
+      },
+      "task": {
+        "ru": "Плата настроена как центральное устройство, и телефон её не находит. Поменяй роль.",
+        "kk": "Плата орталық құрылғы ретінде бапталған, телефон оны таппайды. Рөлді ауыстыр.",
+        "en": "The board is set up as a central and the phone cannot find it. Change the role."
+      },
+      "scene": {
+        "kind": "ble",
+        "duration": 1,
+        "chip": "devkit"
+      },
+      "controls": [
+        {
+          "key": "role",
+          "kind": "select",
+          "label": {
+            "ru": "Роль платы",
+            "kk": "Плата рөлі",
+            "en": "Board role"
+          },
+          "options": [
+            {
+              "value": "central",
+              "label": {
+                "ru": "центральное (ищет и подключается)",
+                "kk": "орталық (іздейді және қосылады)",
+                "en": "central (scans and connects)"
+              }
+            },
+            {
+              "value": "peripheral",
+              "label": {
+                "ru": "периферийное (рекламирует и ждёт)",
+                "kk": "перифериялық (жарнамалайды және күтеді)",
+                "en": "peripheral (advertises and waits)"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "role": "central"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "connected",
+          "eq": true,
+          "fail": {
+            "ru": "Телефон не подключился.",
+            "kk": "Телефон қосылмады.",
+            "en": "The phone did not connect."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Кто из двоих рекламирует себя?",
+          "kk": "Екеуінің қайсысы өзін жарнамалайды?",
+          "en": "Which of the two advertises?"
+        },
+        {
+          "ru": "Телефон — центральное устройство.",
+          "kk": "Телефон — орталық құрылғы.",
+          "en": "The phone is the central."
+        },
+        {
+          "ru": "Плата — периферийное.",
+          "kk": "Плата — перифериялық.",
+          "en": "The board is the peripheral."
+        }
+      ],
+      "reference": {
+        "config": {
+          "role": "peripheral"
+        },
+        "answers": {},
+        "history": [
+          {
+            "role": "peripheral"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "role": "central"
+        },
+        "answers": {},
+        "history": [
+          {
+            "role": "central"
+          }
+        ],
+        "why": {
+          "ru": "Обе стороны ищут.",
+          "kk": "Екі жақ та іздейді.",
+          "en": "Both sides scan."
+        }
+      },
+      "skill": "networks"
+    },
+    {
+      "id": "many",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Может ли телефон держать связь с двумя платами сразу?",
+        "kk": "Телефон екі платамен бірден байланыс ұстай ала ма?",
+        "en": "Can the phone keep links to two boards at once?"
+      },
+      "options": [
+        {
+          "ru": "Да, центральное может вести несколько соединений",
+          "kk": "Иә, орталық бірнеше қосылым жүргізе алады",
+          "en": "Yes, a central can hold several connections"
+        },
+        {
+          "ru": "Нет, только одно",
+          "kk": "Жоқ, тек біреу",
+          "en": "No, only one"
+        },
+        {
+          "ru": "Только если обе — центральные",
+          "kk": "Екеуі де орталық болса ғана",
+          "en": "Only if both are centrals"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Так телефон управляет, например, двумя моделями.",
+        "kk": "Солай телефон, мысалы, екі модельді басқарады.",
+        "en": "That is how a phone runs, say, two models."
+      },
+      "skill": "networks"
+    }
+  ]
+}

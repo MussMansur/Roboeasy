@@ -1,0 +1,483 @@
+{
+  "id": "ai-lab-g05-12",
+  "track": "ai-lab-g05",
+  "unit": "ai-lab-g05-apply",
+  "minutes": 15,
+  "practiceMinutes": 35,
+  "skills": [
+    "machine-learning",
+    "signals"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Проект «Стенд диагностики мотора»",
+    "kk": "«Мотор диагностикасы стенді» жобасы",
+    "en": "Project “Motor diagnostics bench”"
+  },
+  "goal": {
+    "ru": "Различить холостой ход и нагрузку на трёх новых сеансах и оставить «неизвестно» для незнакомого звука.",
+    "kk": "Үш жаңа сеанста бос жүріс пен жүктемені ажырату және бейтаныс дыбыс үшін «белгісіз» қалдыру.",
+    "en": "Tell idle from load on three new sessions and keep “unknown” for an unfamiliar sound."
+  },
+  "summary": {
+    "ru": "Стенд собирает всё: окно и признак, вычитание фона, режим «неизвестно», сглаживание. Защита — точность на новых сеансах, число ложных нагрузок и честная граница: учебные частоты не диагноз.",
+    "kk": "Стенд бәрін жинайды: терезе мен белгі, фонды шегеру, «белгісіз» режимі, тегістеу. Қорғау — жаңа сеанстардағы дәлдік, жалған жүктемелер саны және адал шекара: оқу жиіліктері — диагноз емес.",
+    "en": "The bench brings it all together: the window and the feature, background subtraction, the “unknown” mode, smoothing. The defence is accuracy on new sessions, the number of false loads and an honest limit: teaching frequencies are no diagnosis."
+  },
+  "steps": [
+    {
+      "id": "brief",
+      "type": "theory",
+      "title": {
+        "ru": "Задача",
+        "kk": "Тапсырма",
+        "en": "The task"
+      },
+      "body": {
+        "ru": "**Стенд.** Датчик вибрации закреплён на корпусе мотора. Учебный сигнал: на холостом ходу — синусоида **30 Гц**, под нагрузкой — сильная **60 Гц** и слабая 30 Гц. К ним добавляется фон комнаты. Сигнал синтетический, поэтому правда известна.\n\nЧастоты учебные: **не связывай их с конкретной поломкой** реального мотора. Для диагностики настоящей машины нужны паспорт, измерения специалиста и правила техники безопасности.\n\n**Сеансы:** A — датчик переставлен ближе на холостом ходу; B — гудит вентилятор, датчик дальше; C — посреди сеанса незнакомый звук.",
+        "kk": "**Стенд.** Діріл датчигі мотор корпусына бекітілген. Оқу сигналы: бос жүрісте — **30 Гц** синусоида, жүктеме кезінде — күшті **60 Гц** және әлсіз 30 Гц. Оларға бөлме фоны қосылады. Сигнал синтетикалық, сондықтан шындық белгілі.\n\nЖиіліктер оқу үшін: **оларды нақты мотордың белгілі бір ақауымен байланыстырма**. Нақты машинаны диагностикалау үшін төлқұжат, маман өлшемдері және қауіпсіздік ережелері керек.\n\n**Сеанстар:** A — датчик бос жүрісте жақынырақ ауыстырылған; B — желдеткіш гуілдейді, датчик алысырақ; C — сеанс ортасында бейтаныс дыбыс.",
+        "en": "**The bench.** A vibration sensor is fixed on the motor housing. The teaching signal: at idle — a **30 Hz** sine; under load — a strong **60 Hz** and a weak 30 Hz. Room background is added on top. The signal is synthetic, so the truth is known.\n\nThe frequencies are for teaching: **do not tie them to any specific fault** of a real motor. Diagnosing a real machine needs its datasheet, a specialist’s measurements and safety rules.\n\n**Sessions:** A — the sensor moved closer at idle; B — a fan hums, the sensor is farther; C — an unfamiliar sound mid-session."
+      }
+    },
+    {
+      "id": "order",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Сеанс B даёт ложную нагрузку. Что проверить первым?",
+        "kk": "B сеансы жалған жүктеме береді. Алдымен нені тексеру керек?",
+        "en": "Session B gives a false load. What to check first?"
+      },
+      "options": [
+        {
+          "ru": "Спектр фона комнаты без мотора",
+          "kk": "Моторсыз бөлме фонының спектрі",
+          "en": "The room background spectrum without the motor"
+        },
+        {
+          "ru": "Поменять мотор",
+          "kk": "Моторды ауыстыру",
+          "en": "Replace the motor"
+        },
+        {
+          "ru": "Увеличить окно до 10 с",
+          "kk": "Терезені 10 с-қа дейін үлкейту",
+          "en": "Enlarge the window to 10 s"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Фон записывают при выключенном моторе.",
+        "kk": "Фон мотор өшірулі кезде жазылады.",
+        "en": "The background is recorded with the motor off."
+      },
+      "skill": "signals"
+    },
+    {
+      "type": "lab",
+      "id": "project",
+      "mode": "project",
+      "title": {
+        "ru": "Стенд диагностики",
+        "kk": "Диагностика стенді",
+        "en": "The diagnostics bench"
+      },
+      "task": {
+        "ru": "Стартовый классификатор решает по энергии. Пройди три сеанса, найди расхождения и защити решение числами.",
+        "kk": "Бастапқы классификатор энергия бойынша шешеді. Үш сеанстан өтіп, ауытқуларды тап және шешімді сандармен қорға.",
+        "en": "The starting classifier decides by energy. Go through the three sessions, find the divergences and defend the solution with numbers."
+      },
+      "scene": {
+        "kind": "vibro",
+        "mode": "session",
+        "noise": 0.15
+      },
+      "variants": [
+        {
+          "session": [
+            [
+              "idle",
+              3,
+              0,
+              1.6
+            ],
+            [
+              "load",
+              4
+            ],
+            [
+              "idle",
+              3,
+              0,
+              1.6
+            ]
+          ]
+        },
+        {
+          "room": {
+            "hum": 1.2,
+            "sigma": 0.3
+          },
+          "gain": 0.8,
+          "session": [
+            [
+              "load",
+              3
+            ],
+            [
+              "idle",
+              4
+            ],
+            [
+              "load",
+              3
+            ]
+          ]
+        },
+        {
+          "session": [
+            [
+              "idle",
+              3
+            ],
+            [
+              "unknown",
+              3
+            ],
+            [
+              "load",
+              3
+            ],
+            [
+              "idle",
+              2
+            ]
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Сеанс A",
+          "kk": "A сеансы",
+          "en": "Session A"
+        },
+        {
+          "ru": "Сеанс B",
+          "kk": "B сеансы",
+          "en": "Session B"
+        },
+        {
+          "ru": "Сеанс C",
+          "kk": "C сеансы",
+          "en": "Session C"
+        }
+      ],
+      "controls": [
+        {
+          "key": "win",
+          "kind": "select",
+          "label": {
+            "ru": "Окно наблюдения",
+            "kk": "Бақылау терезесі",
+            "en": "Observation window"
+          },
+          "options": [
+            {
+              "value": 0.25,
+              "label": {
+                "ru": "0.25 с",
+                "kk": "0.25 с",
+                "en": "0.25 s"
+              }
+            },
+            {
+              "value": 0.5,
+              "label": {
+                "ru": "0.5 с",
+                "kk": "0.5 с",
+                "en": "0.5 s"
+              }
+            },
+            {
+              "value": 1,
+              "label": {
+                "ru": "1 с",
+                "kk": "1 с",
+                "en": "1 s"
+              }
+            }
+          ],
+          "unit": "s"
+        },
+        {
+          "key": "feature",
+          "kind": "select",
+          "label": {
+            "ru": "Признак нагрузки",
+            "kk": "Жүктеме белгісі",
+            "en": "Load feature"
+          },
+          "options": [
+            {
+              "value": "energy",
+              "label": {
+                "ru": "энергия окна выше порога",
+                "kk": "терезе энергиясы шектен жоғары",
+                "en": "window energy above a threshold"
+              }
+            },
+            {
+              "value": "peak",
+              "label": {
+                "ru": "пик 60 Гц выше пика 30 Гц",
+                "kk": "60 Гц шыңы 30 Гц шыңынан жоғары",
+                "en": "the 60 Hz peak above the 30 Hz peak"
+              }
+            }
+          ],
+          "unit": ""
+        },
+        {
+          "key": "thr",
+          "kind": "range",
+          "label": {
+            "ru": "Порог энергии (СКЗ)",
+            "kk": "Энергия шегі (ОКМ)",
+            "en": "Energy threshold (RMS)"
+          },
+          "min": 0.2,
+          "max": 2,
+          "step": 0.05,
+          "unit": ""
+        },
+        {
+          "key": "ratio",
+          "kind": "range",
+          "label": {
+            "ru": "Во сколько раз пик 60 Гц выше 30 Гц",
+            "kk": "60 Гц шыңы 30 Гц-тен неше есе жоғары",
+            "en": "Times the 60 Hz peak exceeds 30 Hz"
+          },
+          "min": 0.5,
+          "max": 4,
+          "step": 0.1,
+          "unit": "x"
+        },
+        {
+          "key": "bgSub",
+          "kind": "toggle",
+          "label": {
+            "ru": "Вычитать записанный фон комнаты",
+            "kk": "Жазылған бөлме фонын шегеру",
+            "en": "Subtract the recorded room background"
+          }
+        },
+        {
+          "key": "unknown",
+          "kind": "toggle",
+          "label": {
+            "ru": "Режим «неизвестно», если знакомый пик не выделяется",
+            "kk": "Таныс шың ерекшеленбесе — «белгісіз» режимі",
+            "en": "“Unknown” when no familiar peak stands out"
+          }
+        },
+        {
+          "key": "prom",
+          "kind": "range",
+          "label": {
+            "ru": "Во сколько раз знакомый пик выше фона спектра",
+            "kk": "Таныс шың спектр фонынан неше есе жоғары",
+            "en": "Times a familiar peak exceeds the spectrum floor"
+          },
+          "min": 2,
+          "max": 20,
+          "step": 1,
+          "unit": "x"
+        },
+        {
+          "key": "smooth",
+          "kind": "range",
+          "label": {
+            "ru": "Большинство по последним окнам",
+            "kk": "Соңғы терезелер бойынша көпшілік",
+            "en": "Majority over the last windows"
+          },
+          "min": 1,
+          "max": 9,
+          "step": 1,
+          "unit": ""
+        }
+      ],
+      "start": {
+        "win": 1,
+        "feature": "energy",
+        "thr": 0.8,
+        "ratio": 1,
+        "bgSub": false,
+        "unknown": false,
+        "prom": 4,
+        "smooth": 1
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "accuracy",
+          "min": 0.9
+        },
+        {
+          "type": "metric",
+          "metric": "falseLoad",
+          "eq": 0
+        },
+        {
+          "type": "metric",
+          "metric": "unknownOk",
+          "eq": true
+        },
+        {
+          "type": "explain",
+          "minWords": 25
+        }
+      ],
+      "explain": {
+        "prompt": {
+          "ru": "Защита: какой признак, обработку фона и правило «неизвестно» вы выбрали, какая точность и сколько ложных нагрузок на сеансах A, B, C и где граница метода?",
+          "kk": "Қорғау: қандай белгіні, фонды өңдеуді және «белгісіз» ережесін таңдадыңыз, A, B, C сеанстарында дәлдік қандай және неше жалған жүктеме, әдістің шекарасы қайда?",
+          "en": "Defence: which feature, background handling and “unknown” rule did you choose, what accuracy and how many false loads on sessions A, B, C, and where is the limit of the method?"
+        },
+        "rubric": [
+          {
+            "ru": "Назван признак и почему не энергия",
+            "kk": "Белгі және неге энергия емес екені аталды",
+            "en": "The feature and why not energy are named"
+          },
+          {
+            "ru": "Объяснено вычитание фона",
+            "kk": "Фонды шегеру түсіндірілді",
+            "en": "Background subtraction is explained"
+          },
+          {
+            "ru": "Приведены точность и ложные нагрузки",
+            "kk": "Дәлдік пен жалған жүктемелер келтірілді",
+            "en": "Accuracy and false loads are given"
+          },
+          {
+            "ru": "Названа граница: учебные частоты не диагноз",
+            "kk": "Шекара аталды: оқу жиіліктері — диагноз емес",
+            "en": "The limit is named: teaching frequencies are no diagnosis"
+          }
+        ]
+      },
+      "hints": [
+        {
+          "ru": "Сеанс A: энергия путает близкий датчик с нагрузкой.",
+          "kk": "A сеансы: энергия жақын датчикті жүктемемен шатастырады.",
+          "en": "Session A: energy mistakes a close sensor for load."
+        },
+        {
+          "ru": "Сеанс B: гул 60 Гц убирается вычитанием фона.",
+          "kk": "B сеансы: 60 Гц гуілі фонды шегерумен жойылады.",
+          "en": "Session B: the 60 Hz hum is removed by background subtraction."
+        },
+        {
+          "ru": "Сеанс C: без «неизвестно» звук 110 Гц получит чужую метку.",
+          "kk": "C сеансы: «белгісіз»-сіз 110 Гц дыбыс бөтен белгі алады.",
+          "en": "Session C: without “unknown” the 110 Hz sound gets a foreign label."
+        }
+      ],
+      "reference": {
+        "config": {
+          "win": 1,
+          "feature": "peak",
+          "thr": 0.8,
+          "ratio": 1,
+          "bgSub": true,
+          "unknown": true,
+          "prom": 4,
+          "smooth": 1
+        },
+        "answers": {},
+        "history": [
+          {
+            "win": 1,
+            "feature": "peak",
+            "thr": 0.8,
+            "ratio": 1,
+            "bgSub": true,
+            "unknown": true,
+            "prom": 4,
+            "smooth": 1
+          }
+        ],
+        "explain": "Признак — пик 60 Гц выше пика 30 Гц: отношение не зависит от расстояния до датчика, а энергия в сеансе A приняла близкий датчик за нагрузку. Фон комнаты вычитаю, поэтому гул вентилятора в сеансе B не даёт ложной нагрузки: их 0. Звук 110 Гц в сеансе C помечен «неизвестно». Точность на всех сеансах 100 %. Граница: частоты учебные, это не диагноз поломки."
+      },
+      "wrong": {
+        "config": {
+          "win": 1,
+          "feature": "energy",
+          "thr": 0.8,
+          "ratio": 1,
+          "bgSub": false,
+          "unknown": false,
+          "prom": 4,
+          "smooth": 1
+        },
+        "answers": {},
+        "history": [
+          {
+            "win": 1,
+            "feature": "energy",
+            "thr": 0.8,
+            "ratio": 1,
+            "bgSub": false,
+            "unknown": false,
+            "prom": 4,
+            "smooth": 1
+          }
+        ],
+        "explain": "Классификатор решает по энергии окна, потому что под нагрузкой мотор всегда вибрирует сильнее, и громкий звук означает перегрузку.",
+        "why": {
+          "ru": "Энергия и гул дают ложные нагрузки.",
+          "kk": "Энергия мен гуіл жалған жүктемелер береді.",
+          "en": "Energy and the hum give false loads."
+        }
+      },
+      "skill": "machine-learning",
+      "wrongs": [
+        {
+          "config": {
+            "win": 1,
+            "feature": "peak",
+            "thr": 0.8,
+            "ratio": 1,
+            "bgSub": true,
+            "unknown": false,
+            "prom": 4,
+            "smooth": 1
+          },
+          "answers": {},
+          "history": [
+            {
+              "win": 1,
+              "feature": "peak",
+              "thr": 0.8,
+              "ratio": 1,
+              "bgSub": true,
+              "unknown": false,
+              "prom": 4,
+              "smooth": 1
+            }
+          ],
+          "explain": "Признак — отношение пиков 60 и 30 Гц, фон комнаты вычитаю, поэтому гул вентилятора не мешает, и каждое окно получает режим холостой ход или нагрузка.",
+          "why": {
+            "ru": "Незнакомый звук получил чужую метку.",
+            "kk": "Бейтаныс дыбыс бөтен белгі алды.",
+            "en": "The unfamiliar sound got a foreign label."
+          }
+        }
+      ]
+    }
+  ]
+}

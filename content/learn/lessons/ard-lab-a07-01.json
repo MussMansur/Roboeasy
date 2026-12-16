@@ -1,0 +1,196 @@
+{
+  "id": "ard-lab-a07-01",
+  "track": "ard-lab-a07",
+  "unit": "ard-lab-a07-explore",
+  "minutes": 10,
+  "practiceMinutes": 15,
+  "skills": [
+    "control"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Уставка и измерение",
+    "kk": "Орнатым және өлшеу",
+    "en": "Setpoint and measurement"
+  },
+  "goal": {
+    "ru": "Подобрать ШИМ, при котором измеренная скорость равна уставке 100 об/мин.",
+    "kk": "Өлшенген жылдамдық 100 айн/мин орнатымына тең болатын ШИМ-ді таңдау.",
+    "en": "Choose the PWM at which the measured speed equals the 100 rpm setpoint."
+  },
+  "summary": {
+    "ru": "Уставка — скорость, которую мы хотим. Измерение — то, что даёт энкодер. Ошибка = уставка − измерение. Пока команда не зависит от измерения, совпадение держится только при тех условиях, при которых команду подобрали.",
+    "kk": "Орнатым — біз қалайтын жылдамдық. Өлшеу — энкодер беретін мән. Қате = орнатым − өлшеу. Команда өлшеуге тәуелді болмағанша, сәйкестік команда таңдалған жағдайларда ғана сақталады.",
+    "en": "The setpoint is the speed we want. The measurement is what the encoder gives. Error = setpoint − measurement. While the command does not depend on the measurement, the match holds only under the conditions the command was chosen for."
+  },
+  "steps": [
+    {
+      "id": "bench",
+      "type": "theory",
+      "title": {
+        "ru": "Стенд",
+        "kk": "Стенд",
+        "en": "The bench"
+      },
+      "body": {
+        "ru": "**Стенд.** Мотор постоянного тока с маховиком; энкодер даёт `readRpm()` — скорость в об/мин, усреднённую за 50 мс. ШИМ подаётся на пин 5 (`ENA`). Без нагрузки при ШИМ 255 мотор крутится 200 об/мин; маховик разгоняется с постоянной времени 0,25 с. Нагрузка — тормозной момент на валу: обычная 0,01 Н·м, на третьей секунде она может вырасти до 0,04 Н·м.\n\nКонтрольный опыт модуля: уставка **100 об/мин**, на **3-й секунде** нагрузка растёт; критерий — последние **0,5 с** скорость внутри полосы **95–105**.",
+        "kk": "**Стенд.** Маховигі бар тұрақты ток моторы; энкодер `readRpm()` береді — 50 мс ішінде орташаланған айн/мин жылдамдық. ШИМ 5-пинге (`ENA`) беріледі. Жүктемесіз ШИМ 255-те мотор 200 айн/мин айналады; маховик 0,25 с уақыт тұрақтысымен үдейді. Жүктеме — біліктегі тежеу моменті: әдеттегі 0,01 Н·м, үшінші секундта ол 0,04 Н·м-ге дейін өсуі мүмкін.\n\nМодульдің бақылау тәжірибесі: орнатым **100 айн/мин**, **3-секундта** жүктеме өседі; өлшем — соңғы **0,5 с** жылдамдық **95–105** жолағында.",
+        "en": "**The bench.** A DC motor with a flywheel; the encoder gives `readRpm()` — the speed in rpm averaged over 50 ms. PWM goes to pin 5 (`ENA`). With no load at PWM 255 the motor turns at 200 rpm; the flywheel speeds up with a time constant of 0.25 s. The load is a braking torque on the shaft: usually 0.01 N·m, at the third second it may grow to 0.04 N·m.\n\nThe module’s control experiment: a setpoint of **100 rpm**, the load grows at **second 3**; the criterion — over the last **0.5 s** the speed stays inside the **95–105** band."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "set",
+      "title": {
+        "ru": "Ровно 100",
+        "kk": "Дәл 100",
+        "en": "Exactly 100"
+      },
+      "task": {
+        "ru": "Обычная нагрузка. Подбери ШИМ, при котором скорость в конце 100 ± 3 об/мин, и запиши его.",
+        "kk": "Әдеттегі жүктеме. Соңында жылдамдық 100 ± 3 айн/мин болатын ШИМ-ді таңдап, жаз.",
+        "en": "The usual load. Choose the PWM at which the final speed is 100 ± 3 rpm and write it down."
+      },
+      "scene": {
+        "kind": "speedctl",
+        "load": [
+          [
+            0,
+            0.01
+          ]
+        ],
+        "duration": 3
+      },
+      "controls": [
+        {
+          "key": "pwm",
+          "kind": "range",
+          "label": {
+            "ru": "ШИМ",
+            "kk": "ШИМ",
+            "en": "PWM"
+          },
+          "min": 0,
+          "max": 255,
+          "step": 1,
+          "unit": ""
+        }
+      ],
+      "start": {
+        "pwm": 128
+      },
+      "answers": [
+        {
+          "key": "u",
+          "kind": "number",
+          "label": {
+            "ru": "ШИМ для 100 об/мин",
+            "kk": "100 айн/мин үшін ШИМ",
+            "en": "PWM for 100 rpm"
+          },
+          "unit": ""
+        }
+      ],
+      "predict": {
+        "label": {
+          "ru": "Какая скорость при ШИМ 128?",
+          "kk": "ШИМ 128-де жылдамдық қандай?",
+          "en": "What speed at PWM 128?"
+        },
+        "unit": "rpm",
+        "compare": "last"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "last",
+          "min": 97,
+          "max": 103,
+          "fail": {
+            "ru": "Скорость не 100 ± 3.",
+            "kk": "Жылдамдық 100 ± 3 емес.",
+            "en": "The speed is not 100 ± 3."
+          }
+        },
+        {
+          "type": "answer",
+          "key": "u",
+          "truth": "pwmSet",
+          "tol": 4
+        }
+      ],
+      "hints": [
+        {
+          "ru": "ШИМ 128 даёт около 64 об/мин.",
+          "kk": "ШИМ 128 шамамен 64 айн/мин береді.",
+          "en": "PWM 128 gives about 64 rpm."
+        },
+        {
+          "ru": "Каждая единица ШИМ добавляет около 0,92 об/мин.",
+          "kk": "ШИМ-нің әр бірлігі шамамен 0,92 айн/мин қосады.",
+          "en": "Each PWM unit adds about 0.92 rpm."
+        },
+        {
+          "ru": "ШИМ около 168.",
+          "kk": "ШИМ шамамен 168.",
+          "en": "PWM about 168."
+        }
+      ],
+      "reference": {
+        "config": {
+          "pwm": 168
+        },
+        "answers": {
+          "0:u": 168
+        },
+        "history": [
+          {
+            "pwm": 168
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "pwm": 128
+        },
+        "answers": {
+          "0:u": 128
+        },
+        "history": [
+          {
+            "pwm": 128
+          }
+        ],
+        "why": {
+          "ru": "Половина ШИМ — не половина скорости.",
+          "kk": "ШИМ-нің жартысы — жылдамдықтың жартысы емес.",
+          "en": "Half the PWM is not half the speed."
+        }
+      },
+      "skill": "control"
+    },
+    {
+      "id": "err",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Уставка 100 об/мин, энкодер показал 92. Какова ошибка?",
+        "kk": "Орнатым 100 айн/мин, энкодер 92 көрсетті. Қате қандай?",
+        "en": "The setpoint is 100 rpm, the encoder showed 92. What is the error?"
+      },
+      "answer": 8,
+      "tolerance": 0,
+      "unit": {
+        "ru": "об/мин",
+        "kk": "айн/мин",
+        "en": "rpm"
+      },
+      "explanation": {
+        "ru": "100 − 92 = 8: скорость ниже нужной.",
+        "kk": "100 − 92 = 8: жылдамдық қажеттен төмен.",
+        "en": "100 − 92 = 8: the speed is below the wanted one."
+      },
+      "skill": "control"
+    }
+  ]
+}

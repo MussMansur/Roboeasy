@@ -1,0 +1,182 @@
+{
+  "id": "ard-lab-a05-07",
+  "track": "ard-lab-a05",
+  "unit": "ard-lab-a05-experiment",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Согласованное чтение",
+    "kk": "Келісілген оқу",
+    "en": "Consistent reading"
+  },
+  "goal": {
+    "ru": "Брать счёт и время из одного момента, чтобы скорость не прыгала.",
+    "kk": "Жылдамдық секірмеуі үшін санау мен уақытты бір сәттен алу.",
+    "en": "Take the count and the time from one moment so the speed does not jump."
+  },
+  "summary": {
+    "ru": "Скорость — это Δсчёт / Δвремя. Если между чтением счёта и чтением millis() скетч иногда перерисовывает дисплей (40 мс), числитель и знаменатель относятся к разным отрезкам времени. Счёт и время читают вместе, между noInterrupts() и interrupts(), а медленную работу делают после.",
+    "kk": "Жылдамдық — Δсанау / Δуақыт. Санауды оқу мен millis() оқу арасында скетч кейде дисплейді қайта салса (40 мс), алым мен бөлім әртүрлі уақыт кесінділеріне жатады. Санау мен уақытты бірге, noInterrupts() және interrupts() арасында оқиды, ал баяу жұмысты кейін жасайды.",
+    "en": "Speed is Δcount / Δtime. If between reading the count and reading millis() the sketch sometimes redraws a display (40 ms), the numerator and the denominator refer to different spans of time. The count and the time are read together, between noInterrupts() and interrupts(), and slow work is done afterwards."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "atomic",
+      "title": {
+        "ru": "Прыгающая скорость",
+        "kk": "Секіретін жылдамдық",
+        "en": "A jumping speed"
+      },
+      "task": {
+        "ru": "Колесо 600 об/мин, а скетч показывает то 517, то 696. Найди, почему счёт и время не согласованы, и исправь.",
+        "kk": "Доңғалақ 600 айн/мин, ал скетч бірде 517, бірде 696 көрсетеді. Санау мен уақыттың неге келісілмегенін тауып, түзет.",
+        "en": "The wheel is at 600 rpm, but the sketch shows now 517, now 696. Find why the count and the time disagree and fix it."
+      },
+      "scene": {
+        "kind": "encoder",
+        "slots": 10,
+        "profile": [
+          [
+            0,
+            600
+          ]
+        ],
+        "duration": 5
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "const long EDGES = 20;      // counted edges per turn\nconst long WINDOW = 250;     // ms\nunsigned long t0 = 0;\nlong prev = 0;\nint frame = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  Enc.begin(CHANGE);\n  t0 = millis();\n}\n\nvoid loop() {\n  if (millis() - t0 >= WINDOW) {\n    long c = Enc.read();\n    frame++;\n    if (frame % 2 == 0) delay(40);     // the display is redrawn every other line\n    unsigned long now = millis();\n    long rpm = (c - prev) * 60000L / (EDGES * (long)(now - t0));\n    prev = c;\n    t0 = now;\n    Serial.println(rpm);\n  }\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Какая наибольшая ошибка?",
+          "kk": "Ең үлкен қате қандай?",
+          "en": "What is the largest error?"
+        },
+        "unit": "rpm",
+        "compare": "maxErr"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "maxErr",
+          "max": 7,
+          "fail": {
+            "ru": "Показанная скорость расходится с настоящей.",
+            "kk": "Көрсетілген жылдамдық нақтысынан алшақ.",
+            "en": "The shown speed differs from the real one."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "delay(40) стоит между Enc.read() и millis().",
+          "kk": "delay(40) Enc.read() мен millis() арасында тұр.",
+          "en": "delay(40) sits between Enc.read() and millis()."
+        },
+        {
+          "ru": "Читай millis() сразу после Enc.read().",
+          "kk": "millis()-ті Enc.read()-тен кейін бірден оқы.",
+          "en": "Read millis() right after Enc.read()."
+        },
+        {
+          "ru": "noInterrupts(); long c = Enc.read(); unsigned long now = millis(); interrupts();",
+          "kk": "noInterrupts(); long c = Enc.read(); unsigned long now = millis(); interrupts();",
+          "en": "noInterrupts(); long c = Enc.read(); unsigned long now = millis(); interrupts();"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const long EDGES = 20;      // counted edges per turn\nconst long WINDOW = 250;     // ms\nunsigned long t0 = 0;\nlong prev = 0;\nint frame = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  Enc.begin(CHANGE);\n  t0 = millis();\n}\n\nvoid loop() {\n  if (millis() - t0 >= WINDOW) {\n    noInterrupts();\n    long c = Enc.read();\n    unsigned long now = millis();\n    interrupts();\n    long rpm = (c - prev) * 60000L / (EDGES * (long)(now - t0));\n    prev = c;\n    t0 = now;\n    Serial.println(rpm);\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const long EDGES = 20;      // counted edges per turn\nconst long WINDOW = 250;     // ms\nunsigned long t0 = 0;\nlong prev = 0;\nint frame = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  Enc.begin(CHANGE);\n  t0 = millis();\n}\n\nvoid loop() {\n  if (millis() - t0 >= WINDOW) {\n    noInterrupts();\n    long c = Enc.read();\n    unsigned long now = millis();\n    interrupts();\n    long rpm = (c - prev) * 60000L / (EDGES * (long)(now - t0));\n    prev = c;\n    t0 = now;\n    Serial.println(rpm);\n  }\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const long EDGES = 20;      // counted edges per turn\nconst long WINDOW = 250;     // ms\nunsigned long t0 = 0;\nlong prev = 0;\nint frame = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  Enc.begin(CHANGE);\n  t0 = millis();\n}\n\nvoid loop() {\n  if (millis() - t0 >= WINDOW) {\n    long c = Enc.read();\n    frame++;\n    if (frame % 2 == 0) delay(40);     // the display is redrawn every other line\n    unsigned long now = millis();\n    long rpm = (c - prev) * 60000L / (EDGES * (long)(now - t0));\n    prev = c;\n    t0 = now;\n    Serial.println(rpm);\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const long EDGES = 20;      // counted edges per turn\nconst long WINDOW = 250;     // ms\nunsigned long t0 = 0;\nlong prev = 0;\nint frame = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  Enc.begin(CHANGE);\n  t0 = millis();\n}\n\nvoid loop() {\n  if (millis() - t0 >= WINDOW) {\n    long c = Enc.read();\n    frame++;\n    if (frame % 2 == 0) delay(40);     // the display is redrawn every other line\n    unsigned long now = millis();\n    long rpm = (c - prev) * 60000L / (EDGES * (long)(now - t0));\n    prev = c;\n    t0 = now;\n    Serial.println(rpm);\n  }\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Счёт и время из разных моментов.",
+          "kk": "Санау мен уақыт әртүрлі сәттерден.",
+          "en": "The count and the time come from different moments."
+        }
+      },
+      "skill": "microcontrollers"
+    },
+    {
+      "id": "skew",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "За 250 мс насчитано 50 фронтов (20 на оборот), но делят на 290 мс. Что покажет скетч, об/мин?",
+        "kk": "250 мс-та 50 фронт саналды (айналымға 20), бірақ 290 мс-қа бөледі. Скетч нені көрсетеді, айн/мин?",
+        "en": "50 edges counted in 250 ms (20 per turn), but divided by 290 ms. What will the sketch show, rpm?"
+      },
+      "answer": 517,
+      "tolerance": 1,
+      "unit": {
+        "ru": "об/мин",
+        "kk": "айн/мин",
+        "en": "rpm"
+      },
+      "explanation": {
+        "ru": "50 · 60000 / (20 · 290) ≈ 517 вместо 600.",
+        "kk": "50 · 60000 / (20 · 290) ≈ 517, 600 орнына.",
+        "en": "50 · 60000 / (20 · 290) ≈ 517 instead of 600."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "slow-after",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Где делать медленную работу (дисплей), если нужна точная скорость?",
+        "kk": "Дәл жылдамдық керек болса, баяу жұмысты (дисплей) қайда жасау керек?",
+        "en": "Where to do slow work (a display) when an accurate speed is needed?"
+      },
+      "options": [
+        {
+          "ru": "После того как счёт и время прочитаны вместе",
+          "kk": "Санау мен уақыт бірге оқылғаннан кейін",
+          "en": "After the count and the time are read together"
+        },
+        {
+          "ru": "Между чтением счёта и времени",
+          "kk": "Санау мен уақытты оқу арасында",
+          "en": "Between reading the count and the time"
+        },
+        {
+          "ru": "Внутри noInterrupts()",
+          "kk": "noInterrupts() ішінде",
+          "en": "Inside noInterrupts()"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Снимок — сначала, работа — потом.",
+        "kk": "Алдымен сурет, кейін жұмыс.",
+        "en": "Snapshot first, work afterwards."
+      },
+      "skill": "microcontrollers"
+    }
+  ]
+}

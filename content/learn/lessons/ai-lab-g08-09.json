@@ -1,0 +1,246 @@
+{
+  "id": "ai-lab-g08-09",
+  "track": "ai-lab-g08",
+  "unit": "ai-lab-g08-apply",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "vibe-coding"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Проверка лишних изменений",
+    "kk": "Артық өзгерістерді тексеру",
+    "en": "Checking extra changes"
+  },
+  "goal": {
+    "ru": "Принять из патча только исправление дефекта, отклонив переименование и тихую смену сравнения.",
+    "kk": "Патчтан тек ақауды түзетуді қабылдап, қайта атауды және салыстырудың үнсіз өзгеруін қабылдамау.",
+    "en": "Accept from the patch only the defect fix, rejecting a rename and a quiet change of the comparison."
+  },
+  "summary": {
+    "ru": "ИИ вместе с исправлением переименовал переменную и заменил ≥ на >. Переименование безвредно, но раздувает правку. Смена сравнения меняет поведение: события ровно через 25 мс перестают засчитываться. Каждую часть проверяют отдельно.",
+    "kk": "ЖИ түзетумен бірге айнымалыны қайта атап, ≥-ні >-ге ауыстырды. Қайта атау зиянсыз, бірақ түзетуді үлкейтеді. Салыстыруды ауыстыру мінезді өзгертеді: дәл 25 мс-тан кейінгі оқиғалар есептелмейді. Әр бөлікті жеке тексереді.",
+    "en": "Along with the fix AI renamed a variable and replaced ≥ with >. The rename is harmless but bloats the change. The comparison change alters behaviour: events exactly 25 ms apart stop counting. Each part is checked separately."
+  },
+  "steps": [
+    {
+      "id": "patch",
+      "type": "theory",
+      "title": {
+        "ru": "Патч ИИ",
+        "kk": "ЖИ патчы",
+        "en": "The AI patch"
+      },
+      "body": {
+        "ru": "```\n# часть 1 — исправление\n-    last = 0\n+    last = None\n-        if t - last >= window:\n+        if last == None or t - last >= window:\n# часть 2 — переименование n → total (во всех строках)\n# часть 3 — сравнение\n-        if last == None or t - last >= window:\n+        if last == None or t - last > window:\n```",
+        "kk": "```\n# 1-бөлік — түзету\n-    last = 0\n+    last = None\n-        if t - last >= window:\n+        if last == None or t - last >= window:\n# 2-бөлік — қайта атау n → total (барлық жолда)\n# 3-бөлік — салыстыру\n-        if last == None or t - last >= window:\n+        if last == None or t - last > window:\n```",
+        "en": "```\n# part 1 — the fix\n-    last = 0\n+    last = None\n-        if t - last >= window:\n+        if last == None or t - last >= window:\n# part 2 — rename n → total (in every line)\n# part 3 — comparison\n-        if last == None or t - last >= window:\n+        if last == None or t - last > window:\n```"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "extra",
+      "title": {
+        "ru": "Три части патча",
+        "kk": "Патчтың үш бөлігі",
+        "en": "Three patch parts"
+      },
+      "task": {
+        "ru": "Все три части приняты. Оставь только то, что нужно для исправления: скрытый набор пройден, изменено не больше трёх строк.",
+        "kk": "Үш бөлік те қабылданды. Тек түзетуге керектіні қалдыр: жасырын жиын өтті, үш жолдан көп өзгертілмеген.",
+        "en": "All three parts are accepted. Keep only what the fix needs: the hidden suite passes, no more than three lines changed."
+      },
+      "scene": {
+        "kind": "debug",
+        "mode": "patch",
+        "cases": [
+          [
+            [
+              0,
+              25,
+              50
+            ],
+            25
+          ]
+        ]
+      },
+      "controls": [
+        {
+          "key": "h1",
+          "kind": "toggle",
+          "label": {
+            "ru": "Часть 1: исправление",
+            "kk": "1-бөлік: түзету",
+            "en": "Part 1: the fix"
+          }
+        },
+        {
+          "key": "h2",
+          "kind": "toggle",
+          "label": {
+            "ru": "Часть 2: переименование",
+            "kk": "2-бөлік: қайта атау",
+            "en": "Part 2: rename"
+          }
+        },
+        {
+          "key": "h3",
+          "kind": "toggle",
+          "label": {
+            "ru": "Часть 3: сравнение >",
+            "kk": "3-бөлік: > салыстыру",
+            "en": "Part 3: comparison >"
+          }
+        }
+      ],
+      "start": {
+        "h1": true,
+        "h2": true,
+        "h3": true
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько строк меняет патч целиком?",
+          "kk": "Патч тұтасымен неше жолды өзгертеді?",
+          "en": "How many lines does the whole patch change?"
+        },
+        "unit": "",
+        "compare": "changedLines"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "hiddenOk",
+          "eq": true,
+          "fail": {
+            "ru": "Поведение изменилось.",
+            "kk": "Мінез өзгерді.",
+            "en": "The behaviour changed."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "changedLines",
+          "max": 3,
+          "fail": {
+            "ru": "В правке лишние строки.",
+            "kk": "Түзетуде артық жолдар бар.",
+            "en": "The change has extra lines."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "0, 25, 50 при «>» даёт 2 вместо 3.",
+          "kk": "«>» кезінде 0, 25, 50 3-тің орнына 2 береді.",
+          "en": "0, 25, 50 with “>” gives 2 instead of 3."
+        },
+        {
+          "ru": "Переименование меняет почти все строки.",
+          "kk": "Қайта атау барлық дерлік жолды өзгертеді.",
+          "en": "The rename changes almost every line."
+        },
+        {
+          "ru": "Оставь только часть 1.",
+          "kk": "Тек 1-бөлікті қалдыр.",
+          "en": "Keep only part 1."
+        }
+      ],
+      "reference": {
+        "config": {
+          "h1": true,
+          "h2": false,
+          "h3": false
+        },
+        "answers": {},
+        "history": [
+          {
+            "h1": true,
+            "h2": false,
+            "h3": false
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "h1": true,
+          "h2": true,
+          "h3": true
+        },
+        "answers": {},
+        "history": [
+          {
+            "h1": true,
+            "h2": true,
+            "h3": true
+          }
+        ],
+        "why": {
+          "ru": "Лишние части: смена поведения и шум.",
+          "kk": "Артық бөліктер: мінездің өзгеруі және шу.",
+          "en": "Extra parts: a behaviour change and noise."
+        }
+      },
+      "skill": "vibe-coding",
+      "wrongs": [
+        {
+          "config": {
+            "h1": true,
+            "h2": false,
+            "h3": true
+          },
+          "answers": {},
+          "history": [
+            {
+              "h1": true,
+              "h2": false,
+              "h3": true
+            }
+          ],
+          "why": {
+            "ru": "Строгое сравнение теряет событие через 25 мс.",
+            "kk": "Қатаң салыстыру 25 мс-тан кейінгі оқиғаны жоғалтады.",
+            "en": "The strict comparison loses the event 25 ms later."
+          }
+        }
+      ]
+    },
+    {
+      "id": "boundary",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему граница «ровно 25 мс» важна для теста?",
+        "kk": "Неге «дәл 25 мс» шекарасы тест үшін маңызды?",
+        "en": "Why does the “exactly 25 ms” boundary matter for a test?"
+      },
+      "options": [
+        {
+          "ru": "На границе ≥ и > дают разный ответ",
+          "kk": "Шекарада ≥ мен > әртүрлі жауап береді",
+          "en": "At the boundary ≥ and > give different answers"
+        },
+        {
+          "ru": "Это случайное число",
+          "kk": "Бұл кездейсоқ сан",
+          "en": "It is a random number"
+        },
+        {
+          "ru": "Граница не важна",
+          "kk": "Шекара маңызды емес",
+          "en": "The boundary does not matter"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Граничные случаи ловят тихие изменения сравнений.",
+        "kk": "Шекаралық жағдайлар салыстырулардың үнсіз өзгерістерін ұстайды.",
+        "en": "Boundary cases catch quiet comparison changes."
+      },
+      "skill": "vibe-coding"
+    }
+  ]
+}

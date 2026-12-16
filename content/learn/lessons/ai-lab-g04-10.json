@@ -1,0 +1,368 @@
+{
+  "id": "ai-lab-g04-10",
+  "track": "ai-lab-g04",
+  "unit": "ai-lab-g04-apply",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "data",
+    "machine-learning"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Потеря объекта",
+    "kk": "Нысанның жоғалуы",
+    "en": "Losing an object"
+  },
+  "goal": {
+    "ru": "Сохранить трек детали, которая пропала на один-два кадра из-за блика.",
+    "kk": "Жарқыл салдарынан бір-екі кадрға жоғалған бөлшек трегін сақтау.",
+    "en": "Keep the track of a part that vanished for one or two frames because of glare."
+  },
+  "summary": {
+    "ru": "Блик или рука над лентой — и деталь пропадает на кадр. Без памяти трек удаляется, а деталь возвращается уже справа от линии как новая — пересечение не засчитано. Память на несколько кадров сохраняет номер детали.",
+    "kk": "Жарқыл немесе таспа үстіндегі қол — бөлшек бір кадрға жоғалады. Жадсыз трек жойылады, ал бөлшек сызықтан оң жақта жаңа ретінде оралады — қиып өту есептелмейді. Бірнеше кадрлық жад бөлшек нөмірін сақтайды.",
+    "en": "Glare or a hand over the belt — and the part vanishes for a frame. Without memory the track is deleted, and the part returns already right of the line as a new one — the crossing is not counted. Memory for a few frames keeps the part’s number."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "lost",
+      "title": {
+        "ru": "Кадр без детали",
+        "kk": "Бөлшексіз кадр",
+        "en": "A frame without the part"
+      },
+      "task": {
+        "ru": "Деталь A пропадает на кадр (во втором варианте — на два) прямо у линии. Настрой память трека так, чтобы счёт был верным в обоих вариантах.",
+        "kk": "A бөлшегі сызықтың жанында бір кадрға (екінші нұсқада — екіге) жоғалады. Санау екі нұсқада да дұрыс болатындай трек жадын бапта.",
+        "en": "Part A vanishes for one frame (two in the second variant) right at the line. Set the track memory so the count is right in both variants."
+      },
+      "scene": {
+        "kind": "vision"
+      },
+      "variants": [
+        {
+          "frames": [
+            [
+              [
+                "A",
+                62,
+                60,
+                null,
+                null
+              ],
+              [
+                "B",
+                40,
+                60,
+                null,
+                null
+              ]
+            ],
+            [
+              [
+                "A",
+                74,
+                60,
+                null,
+                null
+              ],
+              [
+                "B",
+                40,
+                60,
+                null,
+                null
+              ]
+            ],
+            [
+              [
+                "B",
+                40,
+                60,
+                null,
+                null
+              ]
+            ],
+            [
+              [
+                "A",
+                88,
+                60,
+                null,
+                null
+              ],
+              [
+                "B",
+                40,
+                60,
+                null,
+                null
+              ]
+            ],
+            [
+              [
+                "A",
+                96,
+                60,
+                null,
+                null
+              ],
+              [
+                "B",
+                40,
+                60,
+                null,
+                null
+              ]
+            ]
+          ]
+        },
+        {
+          "frames": [
+            [
+              [
+                "A",
+                62,
+                60,
+                null,
+                null
+              ],
+              [
+                "B",
+                40,
+                60,
+                null,
+                null
+              ]
+            ],
+            [
+              [
+                "A",
+                74,
+                60,
+                null,
+                null
+              ],
+              [
+                "B",
+                40,
+                60,
+                null,
+                null
+              ]
+            ],
+            [
+              [
+                "B",
+                40,
+                60,
+                null,
+                null
+              ]
+            ],
+            [
+              [
+                "B",
+                40,
+                60,
+                null,
+                null
+              ]
+            ],
+            [
+              [
+                "A",
+                92,
+                60,
+                null,
+                null
+              ],
+              [
+                "B",
+                40,
+                60,
+                null,
+                null
+              ]
+            ]
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Пропал на кадр",
+          "kk": "Бір кадрға жоғалды",
+          "en": "Gone for a frame"
+        },
+        {
+          "ru": "Пропал на два",
+          "kk": "Екі кадрға жоғалды",
+          "en": "Gone for two"
+        }
+      ],
+      "controls": [
+        {
+          "key": "memory",
+          "kind": "range",
+          "label": {
+            "ru": "Сколько кадров помнить пропавший трек",
+            "kk": "Жоғалған тректі неше кадр есте сақтау",
+            "en": "Frames to remember a lost track"
+          },
+          "min": 0,
+          "max": 3,
+          "step": 1,
+          "unit": ""
+        }
+      ],
+      "start": {
+        "memory": 0
+      },
+      "predict": {
+        "label": {
+          "ru": "Что насчитает счётчик без памяти?",
+          "kk": "Жадсыз санағыш нені санайды?",
+          "en": "What will the counter give without memory?"
+        },
+        "unit": "",
+        "compare": "count"
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "count",
+          "truth": "count",
+          "fail": {
+            "ru": "Пересечение потеряно.",
+            "kk": "Қиып өту жоғалды.",
+            "en": "The crossing is lost."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "newTracks",
+          "eq": 0
+        }
+      ],
+      "hints": [
+        {
+          "ru": "После пропуска деталь появляется как новая — уже за линией.",
+          "kk": "Өткізуден кейін бөлшек жаңа ретінде — сызықтан кейін пайда болады.",
+          "en": "After the gap the part appears as new — already past the line."
+        },
+        {
+          "ru": "Трек должен пережить пропавшие кадры.",
+          "kk": "Трек жоғалған кадрлардан аман өтуі керек.",
+          "en": "The track must survive the missing frames."
+        },
+        {
+          "ru": "Память 2 кадра.",
+          "kk": "2 кадрлық жад.",
+          "en": "Memory of 2 frames."
+        }
+      ],
+      "reference": {
+        "config": {
+          "memory": 2
+        },
+        "answers": {},
+        "history": [
+          {
+            "memory": 2
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "memory": 0
+        },
+        "answers": {},
+        "history": [
+          {
+            "memory": 0
+          }
+        ],
+        "why": {
+          "ru": "Без памяти трек удалён.",
+          "kk": "Жадсыз трек жойылды.",
+          "en": "Without memory the track is deleted."
+        }
+      },
+      "skill": "machine-learning",
+      "wrongs": [
+        {
+          "config": {
+            "memory": 1
+          },
+          "answers": {},
+          "history": [
+            {
+              "memory": 1
+            }
+          ],
+          "why": {
+            "ru": "Памяти в один кадр мало для пропуска в два.",
+            "kk": "Екі кадрлық өткізуге бір кадр жад аз.",
+            "en": "One frame of memory is too little for a two-frame gap."
+          }
+        }
+      ]
+    },
+    {
+      "id": "too-long",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Чем опасна слишком длинная память трека?",
+        "kk": "Тым ұзақ трек жады несімен қауіпті?",
+        "en": "What is the danger of too long a track memory?"
+      },
+      "options": [
+        {
+          "ru": "Новая деталь рядом может «подхватить» чужой старый трек",
+          "kk": "Жанындағы жаңа бөлшек басқаның ескі трегін «іліп алуы» мүмкін",
+          "en": "A new part nearby may “pick up” someone else’s old track"
+        },
+        {
+          "ru": "Ничем",
+          "kk": "Ештеңемен",
+          "en": "None"
+        },
+        {
+          "ru": "Кадр станет медленнее",
+          "kk": "Кадр баяулайды",
+          "en": "The frame gets slower"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Ещё один случай неопределённости для защиты.",
+        "kk": "Қорғау үшін тағы бір белгісіздік жағдайы.",
+        "en": "Another case of uncertainty for the defence."
+      },
+      "skill": "machine-learning"
+    },
+    {
+      "id": "gap",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Блик длится 120 мс, камера 25 кадров/с. На сколько кадров пропадёт деталь?",
+        "kk": "Жарқыл 120 мс созылады, камера 25 кадр/с. Бөлшек неше кадрға жоғалады?",
+        "en": "Glare lasts 120 ms, the camera is 25 frames/s. For how many frames will the part vanish?"
+      },
+      "answer": 3,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "Кадр 40 мс: 120 / 40 = 3 кадра — память нужна не меньше 3.",
+        "kk": "Кадр 40 мс: 120 / 40 = 3 кадр — жад кемінде 3 болуы керек.",
+        "en": "A frame is 40 ms: 120 / 40 = 3 frames — memory must be at least 3."
+      },
+      "skill": "data"
+    }
+  ]
+}

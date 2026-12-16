@@ -1,0 +1,213 @@
+{
+  "id": "esp-lab-e01-03",
+  "track": "esp-lab-e01",
+  "unit": "esp-lab-e01-explore",
+  "minutes": 10,
+  "practiceMinutes": 15,
+  "skills": [
+    "microcontrollers",
+    "signals"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Чтение распиновки",
+    "kk": "Шықпалар картасын оқу",
+    "en": "Reading the pinout"
+  },
+  "goal": {
+    "ru": "По таблице профиля выбрать для датчика вывод, на котором есть АЦП.",
+    "kk": "Профиль кестесі бойынша датчикке АЦП бар шықпаны таңдау.",
+    "en": "Use the profile table to pick a pin with an ADC for the sensor."
+  },
+  "summary": {
+    "ru": "Не каждый GPIO умеет измерять напряжение. Аналоговый вход — только на выводах АЦП1 или АЦП2. GPIO 5 — цифровой, 6–11 заняты флешем, 20 на DevKitC вообще нет.",
+    "kk": "Әр GPIO кернеуді өлшей алмайды. Аналогтық кіріс — тек АЦП1 немесе АЦП2 шықпаларында. GPIO 5 — цифрлық, 6–11 флешпен бос емес, DevKitC-те 20 мүлде жоқ.",
+    "en": "Not every GPIO can measure voltage. An analog input exists only on ADC1 or ADC2 pins. GPIO 5 is digital, 6–11 belong to the flash, and the DevKitC has no GPIO 20 at all."
+  },
+  "steps": [
+    {
+      "id": "profiles",
+      "type": "theory",
+      "title": {
+        "ru": "Таблица профилей",
+        "kk": "Профильдер кестесі",
+        "en": "The profile table"
+      },
+      "body": {
+        "ru": "Две проверенные платы мастерской (выжимка из документации):\n\n| | ESP32-DevKitC (WROOM-32) | ESP32-S3-DevKitC-1 |\n|---|---|---|\n| GPIO | 0–39 (нет 20, 24, 28–31) | 0–21, 26–48 |\n| Только вход | 34–39 | — |\n| Флеш-память (не трогать) | 6–11 | 26–37 |\n| Стартовые (strapping) | 0, 2, 5, 12, 15 | 0, 3, 45, 46 |\n| UART0 / USB | 1, 3 | 43, 44 / 19, 20 |\n| АЦП1 | 32–39 | 1–10 |\n| АЦП2 (не работает при Wi-Fi) | 0, 2, 4, 12–15, 25–27 | 11–20 |\n| Встроенный LED | 2 | 48 |\n\nЛогика 3,3 В (вход выдерживает до 3,6 В), АЦП 12 бит.",
+        "kk": "Шеберхананың екі тексерілген платасы (құжаттамадан үзінді):\n\n| | ESP32-DevKitC (WROOM-32) | ESP32-S3-DevKitC-1 |\n|---|---|---|\n| GPIO | 0–39 (20, 24, 28–31 жоқ) | 0–21, 26–48 |\n| Тек кіріс | 34–39 | — |\n| Флеш-жад (тиіспе) | 6–11 | 26–37 |\n| Бастапқы (strapping) | 0, 2, 5, 12, 15 | 0, 3, 45, 46 |\n| UART0 / USB | 1, 3 | 43, 44 / 19, 20 |\n| АЦП1 | 32–39 | 1–10 |\n| АЦП2 (Wi-Fi кезінде істемейді) | 0, 2, 4, 12–15, 25–27 | 11–20 |\n| Кірістірілген LED | 2 | 48 |\n\nЛогика 3,3 В (кіріс 3,6 В-қа дейін шыдайды), АЦП 12 бит.",
+        "en": "The workshop’s two verified boards (a datasheet summary):\n\n| | ESP32-DevKitC (WROOM-32) | ESP32-S3-DevKitC-1 |\n|---|---|---|\n| GPIO | 0–39 (no 20, 24, 28–31) | 0–21, 26–48 |\n| Input only | 34–39 | — |\n| Flash (do not touch) | 6–11 | 26–37 |\n| Strapping | 0, 2, 5, 12, 15 | 0, 3, 45, 46 |\n| UART0 / USB | 1, 3 | 43, 44 / 19, 20 |\n| ADC1 | 32–39 | 1–10 |\n| ADC2 (not with Wi-Fi) | 0, 2, 4, 12–15, 25–27 | 11–20 |\n| Built-in LED | 2 | 48 |\n\n3.3 V logic (an input tolerates up to 3.6 V), 12-bit ADC."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "pinout",
+      "title": {
+        "ru": "Вход для датчика",
+        "kk": "Датчикке кіріс",
+        "en": "An input for the sensor"
+      },
+      "task": {
+        "ru": "Датчик 0…2,5 В подключили к GPIO 5 на DevKitC — показания нулевые. По таблице выбери вывод с АЦП.",
+        "kk": "0…2,5 В датчигі DevKitC-те GPIO 5-ке қосылды — көрсеткіштер нөл. Кесте бойынша АЦП бар шықпаны таңда.",
+        "en": "A 0…2.5 V sensor was wired to GPIO 5 on the DevKitC — the readings are zero. Use the table to pick a pin with an ADC."
+      },
+      "scene": {
+        "kind": "pinmap",
+        "need": [
+          "sensor"
+        ],
+        "defaults": {
+          "board": "devkit",
+          "core": "3",
+          "atten": "11",
+          "method": "mv"
+        }
+      },
+      "controls": [
+        {
+          "key": "sensor",
+          "kind": "range",
+          "label": {
+            "ru": "Датчик, GPIO",
+            "kk": "Датчик, GPIO",
+            "en": "Sensor, GPIO"
+          },
+          "min": 0,
+          "max": 39,
+          "step": 1,
+          "unit": ""
+        }
+      ],
+      "start": {
+        "sensor": 5
+      },
+      "predict": {
+        "label": {
+          "ru": "Какое наибольшее напряжение покажет GPIO 5 при развёртке до 2,5 В?",
+          "kk": "2,5 В-қа дейінгі өрісте GPIO 5 ең үлкен қандай кернеу көрсетеді?",
+          "en": "What is the highest voltage GPIO 5 will show on a sweep up to 2.5 V?"
+        },
+        "unit": "V",
+        "compare": "readMax"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "sensorOk",
+          "eq": true,
+          "fail": {
+            "ru": "На этом выводе датчик не читается.",
+            "kk": "Бұл шықпада датчик оқылмайды.",
+            "en": "The sensor cannot be read on this pin."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "GPIO 5 нет ни в строке АЦП1, ни в строке АЦП2.",
+          "kk": "GPIO 5 АЦП1 жолында да, АЦП2 жолында да жоқ.",
+          "en": "GPIO 5 is in neither the ADC1 nor the ADC2 row."
+        },
+        {
+          "ru": "АЦП1 на DevKitC — 32…39.",
+          "kk": "DevKitC-те АЦП1 — 32…39.",
+          "en": "ADC1 on the DevKitC is 32…39."
+        },
+        {
+          "ru": "Например, GPIO 34.",
+          "kk": "Мысалы, GPIO 34.",
+          "en": "For example, GPIO 34."
+        }
+      ],
+      "reference": {
+        "config": {
+          "sensor": 34
+        },
+        "answers": {},
+        "history": [
+          {
+            "sensor": 34
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "sensor": 5
+        },
+        "answers": {},
+        "history": [
+          {
+            "sensor": 5
+          }
+        ],
+        "why": {
+          "ru": "У GPIO 5 нет АЦП.",
+          "kk": "GPIO 5-те АЦП жоқ.",
+          "en": "GPIO 5 has no ADC."
+        }
+      },
+      "skill": "signals",
+      "alt": [
+        {
+          "config": {
+            "sensor": 32
+          },
+          "answers": {},
+          "history": [
+            {
+              "sensor": 32
+            }
+          ]
+        },
+        {
+          "config": {
+            "sensor": 36
+          },
+          "answers": {},
+          "history": [
+            {
+              "sensor": 36
+            }
+          ]
+        }
+      ],
+      "wrongs": [
+        {
+          "config": {
+            "sensor": 7
+          },
+          "answers": {},
+          "history": [
+            {
+              "sensor": 7
+            }
+          ],
+          "why": {
+            "ru": "GPIO 7 занят флеш-памятью: плата даже не загрузится.",
+            "kk": "GPIO 7 флеш-жадпен бос емес: плата тіпті жүктелмейді.",
+            "en": "GPIO 7 belongs to the flash: the board will not even boot."
+          }
+        }
+      ]
+    },
+    {
+      "id": "adc1-count",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Сколько выводов АЦП1 у DevKitC (32…39)?",
+        "kk": "DevKitC-те неше АЦП1 шықпасы бар (32…39)?",
+        "en": "How many ADC1 pins does the DevKitC have (32…39)?"
+      },
+      "answer": 8,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "32, 33, 34, 35, 36, 37, 38, 39 — восемь (на плате выведены не все).",
+        "kk": "32, 33, 34, 35, 36, 37, 38, 39 — сегіз (платаға бәрі шығарылмаған).",
+        "en": "32, 33, 34, 35, 36, 37, 38, 39 — eight (not all are broken out on the board)."
+      },
+      "skill": "microcontrollers"
+    }
+  ]
+}

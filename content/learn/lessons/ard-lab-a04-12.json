@@ -1,0 +1,345 @@
+{
+  "id": "ard-lab-a04-12",
+  "track": "ard-lab-a04",
+  "unit": "ard-lab-a04-apply",
+  "minutes": 15,
+  "practiceMinutes": 35,
+  "skills": [
+    "data",
+    "conditions"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Проект «Индикатор уровня»",
+    "kk": "«Деңгей индикаторы» жобасы",
+    "en": "Project “Level indicator”"
+  },
+  "goal": {
+    "ru": "Собрать индикатор уровня, который на трёх баках не даёт ложных переключений, замечает каждое изменение за ≤ 250 мс и сообщает об обрыве.",
+    "kk": "Үш бакта жалған ауысулар бермейтін, әр өзгерісті ≤ 250 мс ішінде байқайтын және үзілу туралы хабарлайтын деңгей индикаторын құрастыру.",
+    "en": "Build a level indicator that gives no false switches on three tanks, notices every change within ≤ 250 ms and reports a break."
+  },
+  "summary": {
+    "ru": "Каждый приём закрывает свою беду: медиана — выбросы, короткое среднее — шум без большой задержки, гистерезис — мигание у порога, проверка 1023 — обрыв.",
+    "kk": "Әр тәсіл өз бәлесін жабады: медиана — шығарындылар, қысқа орташа — үлкен кідіріссіз шу, гистерезис — шек маңындағы жыпылықтау, 1023 тексерісі — үзілу.",
+    "en": "Each technique closes its own trouble: the median — spikes, a short average — noise without much delay, hysteresis — flicker at the threshold, the 1023 check — a break."
+  },
+  "steps": [
+    {
+      "id": "brief",
+      "type": "theory",
+      "title": {
+        "ru": "Требования",
+        "kk": "Талаптар",
+        "en": "Requirements"
+      },
+      "body": {
+        "ru": "1. **Ни одного** ложного переключения D13.\n2. Каждое настоящее пересечение порога — за **≤ 250 мс**.\n3. Обрыв (1023) — строки **ERR**, индикатор не трогать.\n4. Защита с числами: окно, пороги, задержка.\n\n| Бак | Что ждать |\n|---|---|\n| A | шум ±30, выбросы |\n| B | уровень у порога, обрыв |\n| C | короткие всплески |",
+        "kk": "1. D13-тің **бірде-бір** жалған ауысуы жоқ.\n2. Шектің әр нағыз қиылысуы — **≤ 250 мс** ішінде.\n3. Үзілу (1023) — **ERR** жолдары, индикаторға тимеу.\n4. Сандармен қорғау: терезе, шектер, кідіріс.\n\n| Бак | Не күту керек |\n|---|---|\n| A | ±30 шу, шығарындылар |\n| B | шек маңындағы деңгей, үзілу |\n| C | қысқа серпілулер |",
+        "en": "1. **No** false switches of D13.\n2. Every real threshold crossing within **≤ 250 ms**.\n3. A break (1023) — **ERR** lines, leave the indicator alone.\n4. A defence with numbers: window, thresholds, delay.\n\n| Tank | What to expect |\n|---|---|\n| A | ±30 noise, spikes |\n| B | a level near the threshold, a break |\n| C | short bursts |"
+      }
+    },
+    {
+      "id": "order",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "В каком порядке обрабатывать отсчёт?",
+        "kk": "Есепті қандай ретпен өңдеу керек?",
+        "en": "In what order should a reading be processed?"
+      },
+      "options": [
+        {
+          "ru": "Проверка 1023 → медиана → среднее → гистерезис",
+          "kk": "1023 тексерісі → медиана → орташа → гистерезис",
+          "en": "The 1023 check → median → average → hysteresis"
+        },
+        {
+          "ru": "Среднее → медиана → проверка 1023 → гистерезис",
+          "kk": "Орташа → медиана → 1023 тексерісі → гистерезис",
+          "en": "Average → median → the 1023 check → hysteresis"
+        },
+        {
+          "ru": "Гистерезис → среднее → медиана",
+          "kk": "Гистерезис → орташа → медиана",
+          "en": "Hysteresis → average → median"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Сначала отбросить невозможное, затем выбросы, затем шум, и только потом решать.",
+        "kk": "Алдымен мүмкін еместі тастау, сосын шығарындыларды, сосын шуды, тек содан кейін шешу.",
+        "en": "First drop the impossible, then spikes, then noise, and only then decide."
+      },
+      "skill": "data"
+    },
+    {
+      "type": "lab",
+      "id": "project",
+      "mode": "project",
+      "title": {
+        "ru": "Индикатор уровня",
+        "kk": "Деңгей индикаторы",
+        "en": "Level indicator"
+      },
+      "task": {
+        "ru": "Стартовый индикатор — среднее по 16 и один порог. Пройди три бака, найди, где он ошибается, собери фильтр из нужных приёмов, проверь снова все баки и защити решение.",
+        "kk": "Бастапқы индикатор — 16 бойынша орташа және бір шек. Үш бактан өт, ол қай жерде қателесетінін тап, қажетті тәсілдерден сүзгі құрастыр, барлық бакты қайта тексер және шешімді қорға.",
+        "en": "The starting indicator is an average of 16 and one threshold. Go through the three tanks, find where it errs, build a filter from the needed techniques, check every tank again and defend the solution."
+      },
+      "scene": {
+        "kind": "signal",
+        "duration": 5,
+        "thr": 600
+      },
+      "variants": [
+        {
+          "level": 450,
+          "steps": [
+            [
+              1.5,
+              760
+            ],
+            [
+              3.5,
+              450
+            ]
+          ],
+          "noise": 30,
+          "spikes": [
+            [
+              0.8,
+              1000
+            ],
+            [
+              2.6,
+              20
+            ],
+            [
+              4.2,
+              990
+            ]
+          ]
+        },
+        {
+          "level": 400,
+          "steps": [
+            [
+              1,
+              590
+            ],
+            [
+              3,
+              720
+            ],
+            [
+              4.4,
+              480
+            ]
+          ],
+          "noise": 25,
+          "gap": [
+            1.8,
+            2.4
+          ]
+        },
+        {
+          "level": 420,
+          "steps": [
+            [
+              1.2,
+              740
+            ],
+            [
+              1.9,
+              420
+            ],
+            [
+              3.2,
+              740
+            ],
+            [
+              3.8,
+              420
+            ]
+          ],
+          "noise": 15,
+          "spikes": [
+            [
+              2.5,
+              1000
+            ]
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Бак A",
+          "kk": "A бак",
+          "en": "Tank A"
+        },
+        {
+          "ru": "Бак B",
+          "kk": "B бак",
+          "en": "Tank B"
+        },
+        {
+          "ru": "Бак C",
+          "kk": "C бак",
+          "en": "Tank C"
+        }
+      ],
+      "program": {
+        "lang": "arduino",
+        "start": "const int N = 16;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 600;        // LED on above this level\nconst int OFF = 600;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  int m = raw;\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = (idx + 1) % N;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "falseToggles",
+          "eq": 0,
+          "fail": {
+            "ru": "Есть ложные переключения.",
+            "kk": "Жалған ауысулар бар.",
+            "en": "There are false switches."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "stepDelayMs",
+          "max": 250
+        },
+        {
+          "type": "metric",
+          "metric": "ledRight",
+          "eq": true
+        },
+        {
+          "type": "metric",
+          "metric": "gapMissed",
+          "eq": 0
+        },
+        {
+          "type": "metric",
+          "metric": "falseErr",
+          "eq": 0
+        },
+        {
+          "type": "explain",
+          "minWords": 25
+        }
+      ],
+      "explain": {
+        "prompt": {
+          "ru": "Защита: какие приёмы ты включил, какие окно и пороги выбрал и какую задержку измерил? Что случилось на каждом баке у стартового скетча?",
+          "kk": "Қорғау: қандай тәсілдерді қостың, қандай терезе мен шектерді таңдадың және қандай кідірісті өлшедің? Бастапқы скетчте әр бакта не болды?",
+          "en": "Defence: which techniques did you turn on, which window and thresholds did you choose and what delay did you measure? What happened on each tank with the starting sketch?"
+        },
+        "rubric": [
+          {
+            "ru": "Названы окно и пороги числами",
+            "kk": "Терезе мен шектер сандармен аталды",
+            "en": "Window and thresholds are named in numbers"
+          },
+          {
+            "ru": "Объяснена медиана против выбросов",
+            "kk": "Шығарындыларға қарсы медиана түсіндірілді",
+            "en": "The median against spikes is explained"
+          },
+          {
+            "ru": "Объяснена проверка обрыва",
+            "kk": "Үзілу тексерісі түсіндірілді",
+            "en": "The break check is explained"
+          },
+          {
+            "ru": "Названа измеренная задержка",
+            "kk": "Өлшенген кідіріс аталды",
+            "en": "The measured delay is named"
+          }
+        ]
+      },
+      "hints": [
+        {
+          "ru": "Прогони три бака на стартовом скетче: где мигание, где опоздание, где ложная тревога?",
+          "kk": "Үш бакты бастапқы скетчте өткіз: қай жерде жыпылықтау, қай жерде кешігу, қай жерде жалған дабыл?",
+          "en": "Run the three tanks on the starting sketch: where is flicker, where lateness, where a false alarm?"
+        },
+        {
+          "ru": "Окно 16 (320 мс) слишком длинное для бака C. Нужны 4–8 отсчётов, медиана и зона вокруг 600.",
+          "kk": "16 терезе (320 мс) C бакы үшін тым ұзын. 4–8 есеп, медиана және 600 маңындағы аймақ керек.",
+          "en": "A window of 16 (320 ms) is too long for tank C. You need 4–8 readings, a median and a zone around 600."
+        },
+        {
+          "ru": "N = 4, медиана, ON = 640, OFF = 560, проверка 1023.",
+          "kk": "N = 4, медиана, ON = 640, OFF = 560, 1023 тексерісі.",
+          "en": "N = 4, median, ON = 640, OFF = 560, the 1023 check."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int N = 4;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 640;        // LED on above this level\nconst int OFF = 560;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nint med3(int x, int y, int z) {\n  int lo = min(x, y);\n  int hi = max(x, y);\n  return max(lo, min(hi, z));\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  if (raw >= 1023) {\n    Serial.println(\"ERR\");\n    return;\n  }\n  int m = med3(a, b, raw);\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = (idx + 1) % N;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int N = 4;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 640;        // LED on above this level\nconst int OFF = 560;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nint med3(int x, int y, int z) {\n  int lo = min(x, y);\n  int hi = max(x, y);\n  return max(lo, min(hi, z));\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  if (raw >= 1023) {\n    Serial.println(\"ERR\");\n    return;\n  }\n  int m = med3(a, b, raw);\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = (idx + 1) % N;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+          }
+        ],
+        "explain": "Включил проверку 1023 с выводом ERR, медиану трёх против выбросов, среднее по четырём отсчётам и гистерезис: включение выше 640, выключение ниже 560. Задержка около 80 мс, ложных переключений нет ни на одном баке."
+      },
+      "wrong": {
+        "config": {
+          "program": "const int N = 16;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 600;        // LED on above this level\nconst int OFF = 600;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  int m = raw;\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = (idx + 1) % N;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int N = 16;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 600;        // LED on above this level\nconst int OFF = 600;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  int m = raw;\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = (idx + 1) % N;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+          }
+        ],
+        "explain": "Длинное окно в шестнадцать отсчётов хорошо сглаживает шум, поэтому дополнительные пороги и проверки здесь не нужны, всё и так видно на графике.",
+        "why": {
+          "ru": "Один порог и длинное окно: мигание у порога, опоздание на всплесках, обрыв принят за уровень.",
+          "kk": "Бір шек және ұзын терезе: шек маңында жыпылықтау, серпілулерде кешігу, үзілу деңгей деп қабылданды.",
+          "en": "One threshold and a long window: flicker at the threshold, lateness on bursts, the break taken for a level."
+        }
+      },
+      "skill": "data",
+      "alt": [
+        {
+          "config": {
+            "program": "const int N = 6;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 650;        // LED on above this level\nconst int OFF = 550;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nint med3(int x, int y, int z) {\n  int lo = min(x, y);\n  int hi = max(x, y);\n  return max(lo, min(hi, z));\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  if (raw >= 1023) {\n    Serial.println(\"ERR\");\n    return;\n  }\n  int m = med3(a, b, raw);\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = (idx + 1) % N;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "const int N = 6;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 650;        // LED on above this level\nconst int OFF = 550;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nint med3(int x, int y, int z) {\n  int lo = min(x, y);\n  int hi = max(x, y);\n  return max(lo, min(hi, z));\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  if (raw >= 1023) {\n    Serial.println(\"ERR\");\n    return;\n  }\n  int m = med3(a, b, raw);\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = (idx + 1) % N;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+            }
+          ],
+          "explain": "Проверка 1023 печатает ERR при обрыве, медиана убирает одиночные выбросы, среднее по шести отсчётам гасит шум, гистерезис 550–650 убирает мигание. Задержка около 100 мс, ложных переключений нет."
+        }
+      ],
+      "wrongs": [
+        {
+          "config": {
+            "program": "const int N = 4;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 640;        // LED on above this level\nconst int OFF = 560;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nint med3(int x, int y, int z) {\n  int lo = min(x, y);\n  int hi = max(x, y);\n  return max(lo, min(hi, z));\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  int m = med3(a, b, raw);\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = (idx + 1) % N;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "const int N = 4;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 640;        // LED on above this level\nconst int OFF = 560;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nint med3(int x, int y, int z) {\n  int lo = min(x, y);\n  int hi = max(x, y);\n  return max(lo, min(hi, z));\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  int m = med3(a, b, raw);\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = (idx + 1) % N;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+            }
+          ],
+          "explain": "Медиана трёх, среднее по четырём и гистерезис 560 и 640 убирают все ложные переключения, а обрыв провода фильтр сам сгладит.",
+          "why": {
+            "ru": "Без проверки 1023 обрыв на баке B печатается числами.",
+            "kk": "1023 тексерісінсіз B бакындағы үзілу сандармен басылады.",
+            "en": "Without the 1023 check the break on tank B is printed as numbers."
+          }
+        }
+      ]
+    }
+  ]
+}

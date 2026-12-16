@@ -1,0 +1,226 @@
+{
+  "id": "ard-lab-a09-06",
+  "track": "ard-lab-a09",
+  "unit": "ard-lab-a09-experiment",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "microcontrollers",
+    "calibration"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Путь по энкодерам",
+    "kk": "Энкодерлер бойынша жол",
+    "en": "The path from encoders"
+  },
+  "goal": {
+    "ru": "Указать в программе то число отсчётов на оборот, которое даёт энкодер.",
+    "kk": "Бағдарламада энкодер беретін айналымға есептер санын көрсету.",
+    "en": "Put in the program the number of ticks per turn the encoder actually gives."
+  },
+  "summary": {
+    "ru": "Энкодер на этом роботе даёт 360 отсчётов за оборот. Если программа думает, что их 20, каждый отсчёт она считает за 1/20 оборота — путь вырастает в 18 раз. Если 720 — путь вдвое меньше. Число отсчётов берут из паспорта энкодера и проверяют: поворачивают колесо рукой на один оборот и смотрят счётчик.",
+    "kk": "Бұл роботтағы энкодер айналымға 360 есеп береді. Бағдарлама оларды 20 деп ойласа, әр есепті айналымның 1/20 бөлігі деп санайды — жол 18 есе өседі. 720 болса — жол екі есе аз. Есептер санын энкодер паспортынан алып, тексереді: дөңгелекті қолмен бір айналымға бұрап, есептегішке қарайды.",
+    "en": "The encoder on this robot gives 360 ticks per turn. If the program thinks there are 20, it takes each tick as 1/20 of a turn — the path grows 18 times. If 720 — the path is half as long. The tick count is taken from the encoder’s datasheet and checked: turn the wheel by hand one turn and look at the counter."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "cpr",
+      "title": {
+        "ru": "Сколько отсчётов",
+        "kk": "Неше есеп",
+        "en": "How many ticks"
+      },
+      "task": {
+        "ru": "Робот проехал 1000 мм. Укажи в программе число отсчётов энкодера на оборот.",
+        "kk": "Робот 1000 мм жүрді. Бағдарламада энкодердің айналымға есептер санын көрсет.",
+        "en": "The robot drove 1000 mm. Set the encoder’s ticks per turn in the program."
+      },
+      "scene": {
+        "kind": "odom",
+        "route": "line"
+      },
+      "controls": [
+        {
+          "key": "cpr",
+          "kind": "select",
+          "label": {
+            "ru": "Отсчётов на оборот",
+            "kk": "Айналымға есептер",
+            "en": "Ticks per turn"
+          },
+          "options": [
+            {
+              "value": 20,
+              "label": {
+                "ru": "20",
+                "kk": "20",
+                "en": "20"
+              }
+            },
+            {
+              "value": 360,
+              "label": {
+                "ru": "360",
+                "kk": "360",
+                "en": "360"
+              }
+            },
+            {
+              "value": 720,
+              "label": {
+                "ru": "720",
+                "kk": "720",
+                "en": "720"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "cpr": 20
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько мм насчитает программа?",
+          "kk": "Бағдарлама неше мм санайды?",
+          "en": "How many mm will the program count?"
+        },
+        "unit": "mm",
+        "compare": "distEst"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "distErr",
+          "max": 5
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Оценка в 18 раз больше настоящей.",
+          "kk": "Баға шынайыдан 18 есе көп.",
+          "en": "The estimate is 18 times the real value."
+        },
+        {
+          "ru": "20 · 18 = ?",
+          "kk": "20 · 18 = ?",
+          "en": "20 · 18 = ?"
+        },
+        {
+          "ru": "360.",
+          "kk": "360.",
+          "en": "360."
+        }
+      ],
+      "reference": {
+        "config": {
+          "cpr": 360
+        },
+        "answers": {},
+        "history": [
+          {
+            "cpr": 360
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "cpr": 20
+        },
+        "answers": {},
+        "history": [
+          {
+            "cpr": 20
+          }
+        ],
+        "why": {
+          "ru": "Мало отсчётов.",
+          "kk": "Есептер аз.",
+          "en": "Too few ticks."
+        }
+      },
+      "skill": "calibration",
+      "wrongs": [
+        {
+          "config": {
+            "cpr": 720
+          },
+          "answers": {},
+          "history": [
+            {
+              "cpr": 720
+            }
+          ],
+          "why": {
+            "ru": "Много отсчётов.",
+            "kk": "Есептер көп.",
+            "en": "Too many ticks."
+          }
+        }
+      ]
+    },
+    {
+      "id": "mm",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "360 отсчётов на оборот, колесо 56 мм. Сколько мм пути приходится на один отсчёт?",
+        "kk": "Айналымға 360 есеп, дөңгелек 56 мм. Бір есепке неше мм жол келеді?",
+        "en": "360 ticks per turn, a 56 mm wheel. How many mm of path per tick?"
+      },
+      "answer": 0.489,
+      "tolerance": 0.005,
+      "unit": {
+        "ru": "мм",
+        "kk": "мм",
+        "en": "mm"
+      },
+      "explanation": {
+        "ru": "175,9 / 360 ≈ 0,489 мм.",
+        "kk": "175,9 / 360 ≈ 0,489 мм.",
+        "en": "175.9 / 360 ≈ 0.489 mm."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "int",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему счётчик отсчётов на Uno хранят в long, а не в int?",
+        "kk": "Неге Uno-дағы есептер санауышын int емес, long-та сақтайды?",
+        "en": "Why is the tick counter on an Uno kept in a long, not an int?"
+      },
+      "options": [
+        {
+          "ru": "int переполнится после 32 767 отсчётов — это около 16 м пути",
+          "kk": "int 32 767 есептен кейін толып кетеді — бұл шамамен 16 м жол",
+          "en": "An int overflows after 32,767 ticks — about 16 m of path"
+        },
+        {
+          "ru": "long быстрее",
+          "kk": "long жылдамырақ",
+          "en": "A long is faster"
+        },
+        {
+          "ru": "Так требует энкодер",
+          "kk": "Энкодер солай талап етеді",
+          "en": "The encoder requires it"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "32 767 · 0,489 мм ≈ 16 м.",
+        "kk": "32 767 · 0,489 мм ≈ 16 м.",
+        "en": "32,767 · 0.489 mm ≈ 16 m."
+      },
+      "skill": "microcontrollers"
+    }
+  ]
+}

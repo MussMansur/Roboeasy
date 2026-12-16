@@ -1,0 +1,230 @@
+{
+  "id": "esp-lab-e04-10",
+  "track": "esp-lab-e04",
+  "unit": "esp-lab-e04-apply",
+  "minutes": 13,
+  "practiceMinutes": 16,
+  "skills": [
+    "networks",
+    "conditions"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Истечение команды",
+    "kk": "Команда мерзімінің өтуі",
+    "en": "Command expiry"
+  },
+  "goal": {
+    "ru": "Воспроизвести ошибку «старая команда запускается при переподключении», найти момент расхождения, добавить проверку срока и подтвердить на новом варианте.",
+    "kk": "«Ескі команда қайта қосылғанда іске қосылады» қатесін қайталау, сәйкессіздік сәтін табу, мерзімді тексеруді қосу және жаңа нұсқада растау.",
+    "en": "Reproduce the mistake “an old command runs on reconnect”, find the divergence, add an expiry check and confirm on a new variant."
+  },
+  "summary": {
+    "ru": "В постоянной сессии брокер хранит команды QoS 1, пока узла нет, и отдаёт их после возвращения — иногда через минуты. Команда несёт срок \"exp\" (мс по общим часам): если он прошёл, команду отбрасывают.",
+    "kk": "Тұрақты сессияда брокер түйін жоқта QoS 1 командаларын сақтап, ол оралғаннан кейін береді — кейде бірнеше минуттан кейін. Командада \"exp\" мерзімі бар (ортақ сағат бойынша мс): ол өтсе, команда тасталады.",
+    "en": "In a persistent session the broker keeps QoS 1 commands while the node is away and hands them over when it returns — sometimes minutes later. A command carries an \"exp\" deadline (ms on a shared clock): if it has passed, the command is dropped."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "expiry",
+      "mode": "experiment",
+      "title": {
+        "ru": "Команда из прошлого",
+        "kk": "Өткеннен келген команда",
+        "en": "A command from the past"
+      },
+      "task": {
+        "ru": "Пока брокер лежал, пришла команда со сроком 3,5 с. Узел вернулся в 5 с и выполнил её. Найди момент расхождения, добавь проверку срока и проверь второй сценарий.",
+        "kk": "Брокер жатқанда мерзімі 3,5 с команда келді. Түйін 5 с-та оралып, оны орындады. Сәйкессіздік сәтін тап, мерзім тексерісін қос және екінші сценарийді тексер.",
+        "en": "While the broker was down, a command with a 3.5 s deadline arrived. The node returned at 5 s and ran it. Find the divergence, add an expiry check and check the second scenario."
+      },
+      "scene": {
+        "kind": "mqtt",
+        "clean": false,
+        "outages": [
+          [
+            2,
+            5
+          ]
+        ],
+        "duration": 7
+      },
+      "variants": [
+        {
+          "msgs": [
+            {
+              "t": 1,
+              "topic": "ws/disp/cmd",
+              "payload": "{\"do\":\"open\",\"exp\":4000}",
+              "qos": 1
+            },
+            {
+              "t": 3,
+              "topic": "ws/disp/cmd",
+              "payload": "{\"do\":\"close\",\"exp\":3500}",
+              "qos": 1
+            }
+          ]
+        },
+        {
+          "msgs": [
+            {
+              "t": 2.5,
+              "topic": "ws/disp/cmd",
+              "payload": "{\"do\":\"open\",\"exp\":3000}",
+              "qos": 1
+            },
+            {
+              "t": 6,
+              "topic": "ws/disp/cmd",
+              "payload": "{\"do\":\"dose\",\"exp\":9000}",
+              "qos": 1
+            }
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Сценарий 1",
+          "kk": "1-сценарий",
+          "en": "Scenario 1"
+        },
+        {
+          "ru": "Сценарий 2",
+          "kk": "2-сценарий",
+          "en": "Scenario 2"
+        }
+      ],
+      "program": {
+        "lang": "arduino",
+        "start": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nint valve = 0;\nint lastId = -1;     // id of the last command taken\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"disp\")) {\n    Mqtt.subscribe(\"ws/disp/cmd\", 1);\n  }\n}\n\nvoid onMessage() {\n  String t = Mqtt.topic();\n  String m = Mqtt.payload();\n  if (t == \"ws/disp/cmd\") {\n    int id = Mqtt.id();\n    if (id == lastId) return;  // the same packet again\n    lastId = id;\n    String d = Json.str(m, \"do\");\n    if (d == \"open\") {\n      valve = 1;\n      digitalWrite(VALVE, HIGH);\n    } else if (d == \"close\") {\n      valve = 0;\n      digitalWrite(VALVE, LOW);\n    } else if (d == \"dose\") {\n      digitalWrite(PUMP, HIGH);\n      delay(50);\n      digitalWrite(PUMP, LOW);\n    }\n    return;\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  while (Mqtt.available()) {\n    Mqtt.take();\n    onMessage();\n  }\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько раз переключится клапан в сценарии 1 со стартовым скетчем?",
+          "kk": "Бастапқы скетчпен 1-сценарийде клапан неше рет ауысады?",
+          "en": "How many times will the valve switch in scenario 1 with the starting sketch?"
+        },
+        "unit": "",
+        "compare": "valveChanges"
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "valve",
+          "truth": "valve",
+          "fail": {
+            "ru": "Выполнена просроченная команда.",
+            "kk": "Мерзімі өткен команда орындалды.",
+            "en": "An expired command ran."
+          }
+        },
+        {
+          "type": "match",
+          "metric": "pulses",
+          "truth": "pulses"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Посмотри журнал: «close» пришла в 5 с, а её срок — 3500 мс.",
+          "kk": "Журналға қара: «close» 5 с-та келді, ал оның мерзімі — 3500 мс.",
+          "en": "Look at the log: “close” arrived at 5 s, but its deadline is 3500 ms."
+        },
+        {
+          "ru": "Сравни exp с millis() до выполнения.",
+          "kk": "Орындау алдында exp-ті millis()-пен салыстыр.",
+          "en": "Compare exp with millis() before running."
+        },
+        {
+          "ru": "if (Json.isNumber(m, \"exp\") && Json.num(m, \"exp\") <= millis()) return;",
+          "kk": "if (Json.isNumber(m, \"exp\") && Json.num(m, \"exp\") <= millis()) return;",
+          "en": "if (Json.isNumber(m, \"exp\") && Json.num(m, \"exp\") <= millis()) return;"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nint valve = 0;\nint lastId = -1;     // id of the last command taken\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"disp\")) {\n    Mqtt.subscribe(\"ws/disp/cmd\", 1);\n  }\n}\n\nvoid onMessage() {\n  String t = Mqtt.topic();\n  String m = Mqtt.payload();\n  if (t == \"ws/disp/cmd\") {\n    int id = Mqtt.id();\n    if (id == lastId) return;  // the same packet again\n    lastId = id;\n    if (Json.isNumber(m, \"exp\") && Json.num(m, \"exp\") <= millis()) return;  // too late\n    String d = Json.str(m, \"do\");\n    if (d == \"open\") {\n      valve = 1;\n      digitalWrite(VALVE, HIGH);\n    } else if (d == \"close\") {\n      valve = 0;\n      digitalWrite(VALVE, LOW);\n    } else if (d == \"dose\") {\n      digitalWrite(PUMP, HIGH);\n      delay(50);\n      digitalWrite(PUMP, LOW);\n    }\n    return;\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  while (Mqtt.available()) {\n    Mqtt.take();\n    onMessage();\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nint valve = 0;\nint lastId = -1;     // id of the last command taken\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"disp\")) {\n    Mqtt.subscribe(\"ws/disp/cmd\", 1);\n  }\n}\n\nvoid onMessage() {\n  String t = Mqtt.topic();\n  String m = Mqtt.payload();\n  if (t == \"ws/disp/cmd\") {\n    int id = Mqtt.id();\n    if (id == lastId) return;  // the same packet again\n    lastId = id;\n    if (Json.isNumber(m, \"exp\") && Json.num(m, \"exp\") <= millis()) return;  // too late\n    String d = Json.str(m, \"do\");\n    if (d == \"open\") {\n      valve = 1;\n      digitalWrite(VALVE, HIGH);\n    } else if (d == \"close\") {\n      valve = 0;\n      digitalWrite(VALVE, LOW);\n    } else if (d == \"dose\") {\n      digitalWrite(PUMP, HIGH);\n      delay(50);\n      digitalWrite(PUMP, LOW);\n    }\n    return;\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  while (Mqtt.available()) {\n    Mqtt.take();\n    onMessage();\n  }\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nint valve = 0;\nint lastId = -1;     // id of the last command taken\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"disp\")) {\n    Mqtt.subscribe(\"ws/disp/cmd\", 1);\n  }\n}\n\nvoid onMessage() {\n  String t = Mqtt.topic();\n  String m = Mqtt.payload();\n  if (t == \"ws/disp/cmd\") {\n    int id = Mqtt.id();\n    if (id == lastId) return;  // the same packet again\n    lastId = id;\n    String d = Json.str(m, \"do\");\n    if (d == \"open\") {\n      valve = 1;\n      digitalWrite(VALVE, HIGH);\n    } else if (d == \"close\") {\n      valve = 0;\n      digitalWrite(VALVE, LOW);\n    } else if (d == \"dose\") {\n      digitalWrite(PUMP, HIGH);\n      delay(50);\n      digitalWrite(PUMP, LOW);\n    }\n    return;\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  while (Mqtt.available()) {\n    Mqtt.take();\n    onMessage();\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nint valve = 0;\nint lastId = -1;     // id of the last command taken\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"disp\")) {\n    Mqtt.subscribe(\"ws/disp/cmd\", 1);\n  }\n}\n\nvoid onMessage() {\n  String t = Mqtt.topic();\n  String m = Mqtt.payload();\n  if (t == \"ws/disp/cmd\") {\n    int id = Mqtt.id();\n    if (id == lastId) return;  // the same packet again\n    lastId = id;\n    String d = Json.str(m, \"do\");\n    if (d == \"open\") {\n      valve = 1;\n      digitalWrite(VALVE, HIGH);\n    } else if (d == \"close\") {\n      valve = 0;\n      digitalWrite(VALVE, LOW);\n    } else if (d == \"dose\") {\n      digitalWrite(PUMP, HIGH);\n      delay(50);\n      digitalWrite(PUMP, LOW);\n    }\n    return;\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  while (Mqtt.available()) {\n    Mqtt.take();\n    onMessage();\n  }\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Просроченная команда выполнена после переподключения.",
+          "kk": "Мерзімі өткен команда қайта қосылғаннан кейін орындалды.",
+          "en": "An expired command ran after reconnecting."
+        }
+      },
+      "skill": "conditions"
+    },
+    {
+      "id": "deadline-who",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Кто должен задавать срок команды?",
+        "kk": "Команда мерзімін кім беруі керек?",
+        "en": "Who should set a command’s deadline?"
+      },
+      "options": [
+        {
+          "ru": "Отправитель — он знает, до какого момента команда имеет смысл",
+          "kk": "Жіберуші — ол команда қай сәтке дейін мағыналы екенін біледі",
+          "en": "The sender — it knows until when the command makes sense"
+        },
+        {
+          "ru": "Брокер",
+          "kk": "Брокер",
+          "en": "The broker"
+        },
+        {
+          "ru": "Никто, команды вечны",
+          "kk": "Ешкім, командалар мәңгі",
+          "en": "Nobody, commands are eternal"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "«Открыть ворота на 5 с» через минуту уже опасно.",
+        "kk": "«Қақпаны 5 с-қа ашу» бір минуттан кейін қауіпті.",
+        "en": "“Open the gate for 5 s” a minute later is already dangerous."
+      },
+      "skill": "networks"
+    },
+    {
+      "id": "late-by",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Срок команды 3500 мс, узел получил её в 5000 мс. На сколько мс она опоздала?",
+        "kk": "Команда мерзімі 3500 мс, түйін оны 5000 мс-та алды. Ол неше мс кешікті?",
+        "en": "The command deadline is 3500 ms; the node got it at 5000 ms. By how many ms was it late?"
+      },
+      "answer": 1500,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "5000 − 3500 = 1500 мс — команду нужно отбросить.",
+        "kk": "5000 − 3500 = 1500 мс — команданы тастау керек.",
+        "en": "5000 − 3500 = 1500 ms — the command must be dropped."
+      },
+      "skill": "data"
+    }
+  ]
+}

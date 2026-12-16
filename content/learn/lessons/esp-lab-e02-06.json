@@ -1,0 +1,177 @@
+{
+  "id": "esp-lab-e02-06",
+  "track": "esp-lab-e02",
+  "unit": "esp-lab-e02-experiment",
+  "minutes": 12,
+  "practiceMinutes": 16,
+  "skills": [
+    "networks",
+    "signals"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Уровень сигнала",
+    "kk": "Сигнал деңгейі",
+    "en": "Signal level"
+  },
+  "goal": {
+    "ru": "Сигнализировать слабую связь (< −75 дБм) один раз, без мигания из-за шума: усреднить 8 измерений RSSI и добавить гистерезис.",
+    "kk": "Әлсіз байланысты (< −75 дБм) шуға байланысты жыпылықтаусыз бір рет белгілеу: 8 RSSI өлшемін орташалау және гистерезис қосу.",
+    "en": "Signal a weak link (< −75 dBm) once, without flicker from noise: average 8 RSSI readings and add hysteresis."
+  },
+  "summary": {
+    "ru": "RSSI прыгает на ±10 дБм. Порог по одному измерению около границы мигает десятки раз. Среднее по 8 измерениям и два порога (включить < −75, выключить > −70) дают одно чистое переключение.",
+    "kk": "RSSI ±10 дБм секіреді. Шекара маңында бір өлшем бойынша шек ондаған рет жыпылықтайды. 8 өлшем бойынша орташа және екі шек (қосу < −75, сөндіру > −70) бір таза ауысу береді.",
+    "en": "RSSI jumps by ±10 dBm. A threshold on a single reading near the border flickers dozens of times. The mean of 8 readings and two thresholds (on < −75, off > −70) give one clean switch."
+  },
+  "steps": [
+    {
+      "id": "dbm",
+      "type": "theory",
+      "title": {
+        "ru": "Что такое дБм",
+        "kk": "дБм деген не",
+        "en": "What dBm is"
+      },
+      "body": {
+        "ru": "**RSSI** — мощность принятого сигнала в **дБм** (децибелы относительно 1 мВт). −50 дБм — отлично, −70 — нормально, −80 — слабо, −90 — на грани. Каждые −10 дБм — в 10 раз меньше мощности.\n\nВ опыте станцию уносят от точки доступа: средний уровень меняется от −62 до −82 дБм за 30 с, отдельные измерения скачут на ±10 дБм. Средний уровень пересекает −75 дБм около **19,5 с**. Светодиод GPIO4 — «слабая связь».",
+        "kk": "**RSSI** — қабылданған сигнал қуаты, **дБм**-мен (1 мВт-қа қатысты децибелдер). −50 дБм — өте жақсы, −70 — қалыпты, −80 — әлсіз, −90 — шекте. Әр −10 дБм — қуат 10 есе аз.\n\nТәжірибеде станцияны қатынау нүктесінен алып кетеді: орташа деңгей 30 с ішінде −62-ден −82 дБм-ге дейін өзгереді, жеке өлшемдер ±10 дБм секіреді. Орташа деңгей −75 дБм-ді шамамен **19,5 с**-та қиып өтеді. GPIO4 жарықдиоды — «әлсіз байланыс».",
+        "en": "**RSSI** is the received signal power in **dBm** (decibels relative to 1 mW). −50 dBm is excellent, −70 fine, −80 weak, −90 at the edge. Each −10 dBm is 10 times less power.\n\nIn the experiment the station is carried away from the access point: the mean level goes from −62 to −82 dBm over 30 s, single readings jump by ±10 dBm. The mean crosses −75 dBm at about **19.5 s**. The GPIO4 LED means “weak link”."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "rssi",
+      "title": {
+        "ru": "Одно предупреждение",
+        "kk": "Бір ескерту",
+        "en": "One warning"
+      },
+      "task": {
+        "ru": "Светодиод «слабая связь» должен включиться один раз — не раньше и не позже чем через 3 с от момента, когда средний уровень пересёк −75 дБм, — и больше не мигать.",
+        "kk": "«Әлсіз байланыс» жарықдиоды бір рет қосылуы керек — орташа деңгей −75 дБм-ді қиып өткен сәттен 3 с-тан ерте немесе кеш емес — және бұдан әрі жыпылықтамауы керек.",
+        "en": "The “weak link” LED must turn on once — no earlier or later than 3 s from the moment the mean level crossed −75 dBm — and never flicker again."
+      },
+      "scene": {
+        "kind": "wifi",
+        "duration": 30,
+        "rssi": {
+          "from": -62,
+          "to": -82,
+          "noise": 10
+        }
+      },
+      "program": {
+        "lang": "esp32",
+        "start": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int WEAK_LED = 4;\nconst int N = 8;\nint samples[N];\nint filled = 0;\nint pos = 0;\nbool weak = false;\nunsigned long rssiAt = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(WEAK_LED, OUTPUT);\n  WiFi.begin(SSID, PASS);\n}\n\nvoid loop() {\n  if (WiFi.status() != WL_CONNECTED) return;\n  if (millis() - rssiAt < 250) return;\n  rssiAt += 250;\n  int r = WiFi.RSSI();\n  weak = r < -75;\n  digitalWrite(WEAK_LED, weak);\n  Serial.println(r);\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько раз переключится светодиод в стартовом скетче?",
+          "kk": "Бастапқы скетчте жарықдиод неше рет ауысады?",
+          "en": "How many times will the LED switch in the starting sketch?"
+        },
+        "compare": "weakToggles"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "weakToggles",
+          "eq": 1,
+          "fail": {
+            "ru": "Светодиод переключался больше одного раза.",
+            "kk": "Жарықдиод бір реттен көп ауысты.",
+            "en": "The LED switched more than once."
+          }
+        },
+        {
+          "type": "match",
+          "metric": "weakAtS",
+          "truth": "weakTrueS",
+          "tol": 3
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Около 19 с отдельные измерения то выше, то ниже −75.",
+          "kk": "19 с маңында жеке өлшемдер бірде −75-тен жоғары, бірде төмен.",
+          "en": "Around 19 s single readings are sometimes above, sometimes below −75."
+        },
+        {
+          "ru": "Храни последние 8 измерений в массиве и сравнивай их среднее.",
+          "kk": "Соңғы 8 өлшемді массивте сақта және олардың орташасын салыстыр.",
+          "en": "Keep the last 8 readings in an array and compare their mean."
+        },
+        {
+          "ru": "Два порога: включить при avg < −75, выключить только при avg > −70.",
+          "kk": "Екі шек: avg < −75 болғанда қосу, тек avg > −70 болғанда сөндіру.",
+          "en": "Two thresholds: on at avg < −75, off only at avg > −70."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int WEAK_LED = 4;\nconst int N = 8;\nint samples[N];\nint filled = 0;\nint pos = 0;\nbool weak = false;\nunsigned long rssiAt = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(WEAK_LED, OUTPUT);\n  WiFi.begin(SSID, PASS);\n}\n\nvoid loop() {\n  if (WiFi.status() != WL_CONNECTED) return;\n  if (millis() - rssiAt < 250) return;\n  rssiAt += 250;\n  int r = WiFi.RSSI();\n  samples[pos] = r;\n  pos = (pos + 1) % N;\n  if (filled < N) filled++;\n  long sum = 0;\n  for (int i = 0; i < filled; i++) {\n    sum += samples[i];\n  }\n  int avg = sum / filled;\n  if (!weak && avg < -75) {\n    weak = true;\n  }\n  if (weak && avg > -70) {\n    weak = false;\n  }\n  digitalWrite(WEAK_LED, weak);\n  Serial.println(avg);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int WEAK_LED = 4;\nconst int N = 8;\nint samples[N];\nint filled = 0;\nint pos = 0;\nbool weak = false;\nunsigned long rssiAt = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(WEAK_LED, OUTPUT);\n  WiFi.begin(SSID, PASS);\n}\n\nvoid loop() {\n  if (WiFi.status() != WL_CONNECTED) return;\n  if (millis() - rssiAt < 250) return;\n  rssiAt += 250;\n  int r = WiFi.RSSI();\n  samples[pos] = r;\n  pos = (pos + 1) % N;\n  if (filled < N) filled++;\n  long sum = 0;\n  for (int i = 0; i < filled; i++) {\n    sum += samples[i];\n  }\n  int avg = sum / filled;\n  if (!weak && avg < -75) {\n    weak = true;\n  }\n  if (weak && avg > -70) {\n    weak = false;\n  }\n  digitalWrite(WEAK_LED, weak);\n  Serial.println(avg);\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int WEAK_LED = 4;\nconst int N = 8;\nint samples[N];\nint filled = 0;\nint pos = 0;\nbool weak = false;\nunsigned long rssiAt = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(WEAK_LED, OUTPUT);\n  WiFi.begin(SSID, PASS);\n}\n\nvoid loop() {\n  if (WiFi.status() != WL_CONNECTED) return;\n  if (millis() - rssiAt < 250) return;\n  rssiAt += 250;\n  int r = WiFi.RSSI();\n  weak = r < -75;\n  digitalWrite(WEAK_LED, weak);\n  Serial.println(r);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int WEAK_LED = 4;\nconst int N = 8;\nint samples[N];\nint filled = 0;\nint pos = 0;\nbool weak = false;\nunsigned long rssiAt = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(WEAK_LED, OUTPUT);\n  WiFi.begin(SSID, PASS);\n}\n\nvoid loop() {\n  if (WiFi.status() != WL_CONNECTED) return;\n  if (millis() - rssiAt < 250) return;\n  rssiAt += 250;\n  int r = WiFi.RSSI();\n  weak = r < -75;\n  digitalWrite(WEAK_LED, weak);\n  Serial.println(r);\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Порог по одному измерению: шум ±10 дБм даёт десятки переключений у границы.",
+          "kk": "Бір өлшем бойынша шек: ±10 дБм шу шекарада ондаған ауысу береді.",
+          "en": "A threshold on a single reading: ±10 dBm of noise gives dozens of switches near the border."
+        }
+      },
+      "skill": "signals",
+      "wrongs": [
+        {
+          "config": {
+            "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int WEAK_LED = 4;\nconst int N = 8;\nint samples[N];\nint filled = 0;\nint pos = 0;\nbool weak = false;\nunsigned long rssiAt = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(WEAK_LED, OUTPUT);\n  WiFi.begin(SSID, PASS);\n}\n\nvoid loop() {\n  if (WiFi.status() != WL_CONNECTED) return;\n  if (millis() - rssiAt < 250) return;\n  rssiAt += 250;\n  int r = WiFi.RSSI();\n  samples[pos] = r;\n  pos = (pos + 1) % N;\n  if (filled < N) filled++;\n  long sum = 0;\n  for (int i = 0; i < filled; i++) {\n    sum += samples[i];\n  }\n  int avg = sum / filled;\n  weak = avg < -75;\n  digitalWrite(WEAK_LED, weak);\n  Serial.println(avg);\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int WEAK_LED = 4;\nconst int N = 8;\nint samples[N];\nint filled = 0;\nint pos = 0;\nbool weak = false;\nunsigned long rssiAt = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(WEAK_LED, OUTPUT);\n  WiFi.begin(SSID, PASS);\n}\n\nvoid loop() {\n  if (WiFi.status() != WL_CONNECTED) return;\n  if (millis() - rssiAt < 250) return;\n  rssiAt += 250;\n  int r = WiFi.RSSI();\n  samples[pos] = r;\n  pos = (pos + 1) % N;\n  if (filled < N) filled++;\n  long sum = 0;\n  for (int i = 0; i < filled; i++) {\n    sum += samples[i];\n  }\n  int avg = sum / filled;\n  weak = avg < -75;\n  digitalWrite(WEAK_LED, weak);\n  Serial.println(avg);\n}\n"
+            }
+          ],
+          "why": {
+            "ru": "Среднее без гистерезиса всё ещё дрожит у самой границы.",
+            "kk": "Гистерезиссіз орташа шекарада әлі де дірілдейді.",
+            "en": "The mean without hysteresis still jitters right at the border."
+          }
+        }
+      ]
+    },
+    {
+      "id": "power",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Сигнал упал с −60 до −80 дБм. Во сколько раз уменьшилась принятая мощность?",
+        "kk": "Сигнал −60-тан −80 дБм-ге түсті. Қабылданған қуат неше есе азайды?",
+        "en": "The signal fell from −60 to −80 dBm. How many times smaller is the received power?"
+      },
+      "answer": 100,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "−20 дБм — это 10 × 10 = 100 раз.",
+        "kk": "−20 дБм — бұл 10 × 10 = 100 есе.",
+        "en": "−20 dB is 10 × 10 = 100 times."
+      },
+      "skill": "signals"
+    }
+  ]
+}

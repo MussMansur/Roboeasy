@@ -1,0 +1,290 @@
+{
+  "id": "ai-lab-g02-04",
+  "track": "ai-lab-g02",
+  "unit": "ai-lab-g02-explore",
+  "minutes": 12,
+  "practiceMinutes": 16,
+  "skills": [
+    "machine-learning",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Почему доли верных мало",
+    "kk": "Неге дұрыстар үлесі аз",
+    "en": "Why accuracy is not enough"
+  },
+  "goal": {
+    "ru": "Показать, что модель «всегда путь свободен» набирает 90 % верных и при этом врезается во все препятствия, и заменить её детектором с порогом.",
+    "kk": "«Әрқашан жол бос» моделі 90 % дұрыс жинайтынын және сонымен бірге барлық кедергіге соғылатынын көрсету және оны шегі бар детектормен ауыстыру.",
+    "en": "Show that the “always path free” model scores 90 % accuracy while crashing into every obstacle, and replace it with a detector and threshold."
+  },
+  "summary": {
+    "ru": "Доля верных = (TP + TN) / все кадры. Когда препятствий мало, молчащая модель набирает высокий процент. Поэтому смотрят на пропуски и ложные тревоги отдельно.",
+    "kk": "Дұрыстар үлесі = (TP + TN) / барлық кадр. Кедергілер аз болғанда, үнсіз модель жоғары пайыз жинайды. Сондықтан өткізіп алулар мен жалған дабылдарды бөлек қарайды.",
+    "en": "Accuracy = (TP + TN) / all frames. When obstacles are rare, a silent model scores a high percentage. So misses and false alarms are looked at separately."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "always-free",
+      "mode": "experiment",
+      "title": {
+        "ru": "90 % и ни одной остановки",
+        "kk": "90 % және бірде-бір тоқтау жоқ",
+        "en": "90 % and not a single stop"
+      },
+      "task": {
+        "ru": "Модель отвечает «путь свободен» всегда. Запусти, найди кадр первого столкновения, затем измени один параметр — модель — и добейся не больше одного пропуска на обеих записях. Запиши долю верных молчащей модели.",
+        "kk": "Модель әрқашан «жол бос» деп жауап береді. Іске қос, бірінші соқтығысу кадрын тап, сосын бір параметрді — модельді — өзгертіп, екі жазбада да бір өткізіп алудан аспайтынына қол жеткіз. Үнсіз модельдің дұрыстар үлесін жаз.",
+        "en": "The model always answers “path free”. Run it, find the frame of the first collision, then change one parameter — the model — and get no more than one miss on both recordings. Write down the silent model’s accuracy."
+      },
+      "scene": {
+        "kind": "detect"
+      },
+      "variants": [
+        {
+          "set": "control"
+        },
+        {
+          "set": "rare"
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "100 кадров",
+          "kk": "100 кадр",
+          "en": "100 frames"
+        },
+        {
+          "ru": "1000 кадров, новый вариант",
+          "kk": "1000 кадр, жаңа нұсқа",
+          "en": "1000 frames, a new variant"
+        }
+      ],
+      "controls": [
+        {
+          "key": "model",
+          "kind": "select",
+          "label": {
+            "ru": "Модель",
+            "kk": "Модель",
+            "en": "Model"
+          },
+          "options": [
+            {
+              "value": "free",
+              "label": {
+                "ru": "всегда «путь свободен»",
+                "kk": "әрқашан «жол бос»",
+                "en": "always “path free”"
+              }
+            },
+            {
+              "value": "score",
+              "label": {
+                "ru": "оценка детектора и порог",
+                "kk": "детектор бағасы және шек",
+                "en": "detector score and threshold"
+              }
+            }
+          ],
+          "unit": ""
+        },
+        {
+          "key": "thr",
+          "kind": "range",
+          "label": {
+            "ru": "Порог тревоги",
+            "kk": "Дабыл шегі",
+            "en": "Alarm threshold"
+          },
+          "min": 0,
+          "max": 1,
+          "step": 0.05,
+          "unit": ""
+        }
+      ],
+      "start": {
+        "model": "free",
+        "thr": 0.4
+      },
+      "answers": [
+        {
+          "key": "accFree",
+          "kind": "number",
+          "label": {
+            "ru": "Доля верных у «всегда свободно»",
+            "kk": "«Әрқашан бос» дұрыстар үлесі",
+            "en": "Accuracy of “always free”"
+          },
+          "unit": "pct"
+        }
+      ],
+      "predict": {
+        "label": {
+          "ru": "Какую долю верных покажет модель «всегда свободно» на 100 кадрах, %?",
+          "kk": "«Әрқашан бос» моделі 100 кадрда дұрыстардың қандай үлесін көрсетеді, %?",
+          "en": "What accuracy will the “always free” model show on 100 frames, %?"
+        },
+        "unit": "pct",
+        "compare": "accuracy"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "crashes",
+          "max": 1,
+          "fail": {
+            "ru": "Робот врезается больше одного раза.",
+            "kk": "Робот бір реттен көп соғылады.",
+            "en": "The robot crashes more than once."
+          }
+        },
+        {
+          "type": "answer",
+          "key": "accFree",
+          "truth": "accFree",
+          "tol": 0.5
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Посмотри на счётчик столкновений и на долю верных: 90 %, а столкновений 10.",
+          "kk": "Соқтығысулар санауышы мен дұрыстар үлесіне қара: 90 %, ал соқтығысу 10.",
+          "en": "Look at the collision counter and the accuracy: 90 %, yet 10 collisions."
+        },
+        {
+          "ru": "Модель, которая никогда не тревожит, верна на всех свободных кадрах — их 90 из 100.",
+          "kk": "Ешқашан дабыл бермейтін модель барлық бос кадрда дұрыс — олар 100-ден 90.",
+          "en": "A model that never alarms is right on every free frame — 90 out of 100."
+        },
+        {
+          "ru": "Переключи модель на «оценка и порог» и поставь порог 0,40, как A в контрольном опыте.",
+          "kk": "Модельді «баға және шекке» ауыстыр және шекті бақылау тәжірибесіндегі A сияқты 0,40 қой.",
+          "en": "Switch the model to “score and threshold” and set 0.40, like A in the control experiment."
+        }
+      ],
+      "reference": {
+        "config": {
+          "model": "score",
+          "thr": 0.4
+        },
+        "answers": {
+          "0:accFree": 90,
+          "1:accFree": 99.5
+        },
+        "history": [
+          {
+            "model": "score",
+            "thr": 0.4
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "model": "free",
+          "thr": 0.4
+        },
+        "answers": {
+          "0:accFree": 90,
+          "1:accFree": 99.5
+        },
+        "history": [
+          {
+            "model": "free",
+            "thr": 0.4
+          }
+        ],
+        "why": {
+          "ru": "Молчащая модель: 90 % верных и 10 столкновений.",
+          "kk": "Үнсіз модель: 90 % дұрыс және 10 соқтығысу.",
+          "en": "The silent model: 90 % correct and 10 collisions."
+        }
+      },
+      "skill": "machine-learning",
+      "wrongs": [
+        {
+          "config": {
+            "model": "score",
+            "thr": 0.7
+          },
+          "answers": {
+            "0:accFree": 90,
+            "1:accFree": 99.5
+          },
+          "history": [
+            {
+              "model": "score",
+              "thr": 0.7
+            }
+          ],
+          "why": {
+            "ru": "Порог B даёт 96 % верных, но 3 пропуска — больше одного.",
+            "kk": "B шегі 96 % дұрыс береді, бірақ 3 өткізіп алу — бірден көп.",
+            "en": "Threshold B gives 96 % accuracy but 3 misses — more than one."
+          }
+        }
+      ]
+    },
+    {
+      "id": "acc-b",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "При пороге B: TP=7, FP=1, FN=3, TN=89. Какова доля верных, %?",
+        "kk": "B шегінде: TP=7, FP=1, FN=3, TN=89. Дұрыстар үлесі қандай, %?",
+        "en": "At threshold B: TP=7, FP=1, FN=3, TN=89. What is the accuracy, %?"
+      },
+      "answer": 96,
+      "tolerance": 0.1,
+      "unit": {
+        "ru": "%",
+        "kk": "%",
+        "en": "%"
+      },
+      "explanation": {
+        "ru": "(7 + 89) / 100 = 96 %. У A только 93 %, но при лимите в один пропуск годится A: у B три столкновения.",
+        "kk": "(7 + 89) / 100 = 96 %. A-да тек 93 %, бірақ бір өткізіп алу шегінде A жарайды: B-да үш соқтығысу.",
+        "en": "(7 + 89) / 100 = 96 %. A has only 93 %, yet with a limit of one miss A is the right one: B has three collisions."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "acc-why",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему при лимите «не больше одного пропуска» выбирают A (93 %), а не B (96 %)?",
+        "kk": "«Бір өткізіп алудан аспасын» шегінде неге B (96 %) емес, A (93 %) таңдалады?",
+        "en": "With the limit “at most one miss”, why choose A (93 %) and not B (96 %)?"
+      },
+      "options": [
+        {
+          "ru": "Доля верных не различает ошибки: у B на 2 столкновения больше",
+          "kk": "Дұрыстар үлесі қателерді ажыратпайды: B-да 2 соқтығысу артық",
+          "en": "Accuracy does not tell errors apart: B has 2 more collisions"
+        },
+        {
+          "ru": "A быстрее считается",
+          "kk": "A тезірек есептеледі",
+          "en": "A is faster to compute"
+        },
+        {
+          "ru": "93 % больше, чем 96 %",
+          "kk": "93 % 96 %-дан көп",
+          "en": "93 % is more than 96 %"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Требование задано через пропуски. Доля верных сложила столкновения и лишние остановки в одно число и спрятала их разницу.",
+        "kk": "Талап өткізіп алулар арқылы берілген. Дұрыстар үлесі соқтығысулар мен артық тоқтауларды бір санға қосып, айырмасын жасырды.",
+        "en": "The requirement is about misses. Accuracy merged collisions and needless stops into one number and hid the difference."
+      },
+      "skill": "machine-learning"
+    }
+  ]
+}

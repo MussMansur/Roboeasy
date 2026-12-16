@@ -1,0 +1,208 @@
+{
+  "id": "ai-lab-g06-04",
+  "track": "ai-lab-g06",
+  "unit": "ai-lab-g06-explore",
+  "minutes": 10,
+  "practiceMinutes": 15,
+  "skills": [
+    "ai-literacy"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Разные ответы на один ввод",
+    "kk": "Бір енгізуге әртүрлі жауаптар",
+    "en": "Different answers to one input"
+  },
+  "goal": {
+    "ru": "Сравнить десять прогонов одного вопроса при разной температуре и выбрать режим для технических фактов.",
+    "kk": "Бір сұрақтың он прогонын әртүрлі температурада салыстыру және техникалық фактілер үшін режимді таңдау.",
+    "en": "Compare ten runs of one question at different temperatures and choose the mode for technical facts."
+  },
+  "summary": {
+    "ru": "Модель выбирает следующий токен случайно, по вероятностям. Температура T меняет разброс: при T = 0 всегда берётся самый вероятный токен, при T = 1 — по исходным вероятностям, при T > 1 редкие варианты встречаются чаще.",
+    "kk": "Модель келесі токенді ықтималдықтар бойынша кездейсоқ таңдайды. T температурасы шашырауды өзгертеді: T = 0 кезінде әрқашан ең ықтимал токен алынады, T = 1 кезінде — бастапқы ықтималдықтар бойынша, T > 1 кезінде сирек нұсқалар жиірек кездеседі.",
+    "en": "The model picks the next token randomly by probability. Temperature T changes the spread: at T = 0 the most likely token is always taken, at T = 1 by the original probabilities, at T > 1 rare options appear more often."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "sample",
+      "title": {
+        "ru": "Десять прогонов",
+        "kk": "Он прогон",
+        "en": "Ten runs"
+      },
+      "task": {
+        "ru": "Карточка v2 уже в контексте, но из десяти прогонов часть ответов — «13». Подбери температуру, при которой все десять ответов одинаковы и верны.",
+        "kk": "v2 карточкасы контекстте тұр, бірақ он прогонның бір бөлігі — «13». Он жауаптың бәрі бірдей әрі дұрыс болатын температураны таңда.",
+        "en": "The v2 card is already in the context, but some of the ten runs answer “13”. Pick a temperature at which all ten answers are the same and right."
+      },
+      "scene": {
+        "kind": "docqa",
+        "mode": "sample",
+        "device": 2
+      },
+      "controls": [
+        {
+          "key": "temperature",
+          "kind": "range",
+          "label": {
+            "ru": "Температура выборки T",
+            "kk": "Таңдау температурасы T",
+            "en": "Sampling temperature T"
+          },
+          "min": 0,
+          "max": 2,
+          "step": 0.5,
+          "unit": ""
+        }
+      ],
+      "start": {
+        "temperature": 1
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько неверных прогонов из 10 будет при T = 1?",
+          "kk": "T = 1 кезінде 10 прогонның нешеуі қате болады?",
+          "en": "How many of the 10 runs will be wrong at T = 1?"
+        },
+        "unit": "",
+        "compare": "wrongRuns"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "wrongRuns",
+          "eq": 0,
+          "fail": {
+            "ru": "Часть прогонов дала неверный вывод.",
+            "kk": "Прогондардың бір бөлігі қате шықпа берді.",
+            "en": "Some runs gave the wrong pin."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "distinct",
+          "eq": 1
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Зелёные — 25, красные — 13.",
+          "kk": "Жасылдар — 25, қызылдар — 13.",
+          "en": "Green ones are 25, red ones are 13."
+        },
+        {
+          "ru": "Чем ниже T, тем реже выбираются маловероятные токены.",
+          "kk": "T неғұрлым төмен болса, соғұрлым аз ықтимал токендер сирек таңдалады.",
+          "en": "The lower T, the rarer unlikely tokens are chosen."
+        },
+        {
+          "ru": "T = 0 — всегда самый вероятный.",
+          "kk": "T = 0 — әрқашан ең ықтималы.",
+          "en": "T = 0 — always the most likely."
+        }
+      ],
+      "reference": {
+        "config": {
+          "temperature": 0
+        },
+        "answers": {},
+        "history": [
+          {
+            "temperature": 0
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "temperature": 1
+        },
+        "answers": {},
+        "history": [
+          {
+            "temperature": 1
+          }
+        ],
+        "why": {
+          "ru": "При T = 1 четыре прогона из десяти ошибаются.",
+          "kk": "T = 1 кезінде он прогонның төртеуі қателеседі.",
+          "en": "At T = 1 four runs of ten are wrong."
+        }
+      },
+      "skill": "ai-literacy",
+      "wrongs": [
+        {
+          "config": {
+            "temperature": 0.5
+          },
+          "answers": {},
+          "history": [
+            {
+              "temperature": 0.5
+            }
+          ],
+          "why": {
+            "ru": "Даже при T = 0,5 один прогон ошибся.",
+            "kk": "T = 0,5 кезінде де бір прогон қателесті.",
+            "en": "Even at T = 0.5 one run was wrong."
+          }
+        }
+      ]
+    },
+    {
+      "id": "when-t",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Когда полезна высокая температура?",
+        "kk": "Жоғары температура қашан пайдалы?",
+        "en": "When is a high temperature useful?"
+      },
+      "options": [
+        {
+          "ru": "Для идей и названий, где нужны разные варианты",
+          "kk": "Әртүрлі нұсқалар керек идеялар мен атаулар үшін",
+          "en": "For ideas and names, where different options are wanted"
+        },
+        {
+          "ru": "Для номера вывода платы",
+          "kk": "Плата шықпасының нөмірі үшін",
+          "en": "For a board pin number"
+        },
+        {
+          "ru": "Для скорости UART",
+          "kk": "UART жылдамдығы үшін",
+          "en": "For the UART speed"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Факты — при T = 0 и с источником; разнообразие — для творческих задач.",
+        "kk": "Фактілер — T = 0 кезінде және дереккөзбен; әртүрлілік — шығармашылық тапсырмалар үшін.",
+        "en": "Facts — at T = 0 and with a source; variety — for creative tasks."
+      },
+      "skill": "ai-literacy"
+    },
+    {
+      "id": "share-wrong",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Ответ «13» имеет вероятность 20 %. Сколько неверных ответов в среднем на 50 прогонов при T = 1?",
+        "kk": "«13» жауабының ықтималдығы 20 %. T = 1 кезінде 50 прогонға орта есеппен неше қате жауап?",
+        "en": "The answer “13” has a 20 % probability. How many wrong answers on average in 50 runs at T = 1?"
+      },
+      "answer": 10,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "50 · 0,2 = 10.",
+        "kk": "50 · 0,2 = 10.",
+        "en": "50 · 0.2 = 10."
+      },
+      "skill": "data"
+    }
+  ]
+}

@@ -1,0 +1,250 @@
+{
+  "id": "esp-lab-e02-04",
+  "track": "esp-lab-e02",
+  "unit": "esp-lab-e02-explore",
+  "minutes": 12,
+  "practiceMinutes": 16,
+  "skills": [
+    "networks",
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Получение адреса",
+    "kk": "Мекенжай алу",
+    "en": "Getting an address"
+  },
+  "goal": {
+    "ru": "Узнать адрес, который точка доступа выдала станции, и напечатать его один раз — в момент, когда он появился, в двух разных сетях.",
+    "kk": "Қатынау нүктесі станцияға берген мекенжайды білу және оны пайда болған сәтте бір рет басу — екі түрлі желіде.",
+    "en": "Find the address the access point gave the station and print it once — when it appears, in two different networks."
+  },
+  "summary": {
+    "ru": "Адрес (IP) выдаёт точка доступа в конце подключения. До статуса 3 WiFi.localIP() возвращает 0.0.0.0. Печатать адрес нужно по событию «стал в сети», а не сразу после begin и не на каждом проходе.",
+    "kk": "Мекенжайды (IP) қатынау нүктесі қосылу соңында береді. 3 күйіне дейін WiFi.localIP() 0.0.0.0 қайтарады. Мекенжайды begin-нен кейін бірден де, әр өтуде де емес, «желіге кірді» оқиғасы бойынша басу керек.",
+    "en": "The access point gives the address (IP) at the end of joining. Before status 3 WiFi.localIP() returns 0.0.0.0. Print the address on the “came online” event, not right after begin and not on every pass."
+  },
+  "steps": [
+    {
+      "id": "dhcp",
+      "type": "theory",
+      "title": {
+        "ru": "Откуда берётся адрес",
+        "kk": "Мекенжай қайдан алынады",
+        "en": "Where the address comes from"
+      },
+      "body": {
+        "ru": "Чтобы узлы находили друг друга, у каждого в сети есть **адрес** — четыре числа от 0 до 255: `192.168.4.23`. Станция не выбирает его сама: в конце подключения она спрашивает точку доступа, и та выдаёт свободный адрес (служба **DHCP**).\n\n- `WiFi.localIP()` — адрес станции, `0.0.0.0` пока его нет;\n- `WiFi.gatewayIP()` — адрес точки доступа (шлюза).\n\nВ учебной модели `WiFi.localIP()` сразу возвращает текст; на настоящей плате пишут `WiFi.localIP().toString()`.",
+        "kk": "Түйіндер бір-бірін табуы үшін желідегі әрқайсысының **мекенжайы** бар — 0-ден 255-ке дейінгі төрт сан: `192.168.4.23`. Станция оны өзі таңдамайды: қосылу соңында ол қатынау нүктесінен сұрайды, ал ол бос мекенжай береді (**DHCP** қызметі).\n\n- `WiFi.localIP()` — станция мекенжайы, ол жоқ кезде `0.0.0.0`;\n- `WiFi.gatewayIP()` — қатынау нүктесінің (шлюздің) мекенжайы.\n\nОқу моделінде `WiFi.localIP()` бірден мәтін қайтарады; нағыз платада `WiFi.localIP().toString()` деп жазады.",
+        "en": "For nodes to find each other, each one in the network has an **address** — four numbers from 0 to 255: `192.168.4.23`. The station does not pick it: at the end of joining it asks the access point, which hands out a free address (the **DHCP** service).\n\n- `WiFi.localIP()` — the station address, `0.0.0.0` while there is none;\n- `WiFi.gatewayIP()` — the access point (gateway) address.\n\nIn the teaching model `WiFi.localIP()` returns text directly; on a real board one writes `WiFi.localIP().toString()`."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "ip",
+      "title": {
+        "ru": "Адрес в мониторе",
+        "kk": "Монитордағы мекенжай",
+        "en": "The address in the monitor"
+      },
+      "task": {
+        "ru": "Стартовый скетч печатает адрес сразу после WiFi.begin. Сделай так, чтобы в мониторе появился настоящий адрес станции ровно один раз — в обеих сетях.",
+        "kk": "Бастапқы скетч мекенжайды WiFi.begin-нен кейін бірден басады. Мониторда станцияның нағыз мекенжайы дәл бір рет пайда болатындай жаса — екі желіде де.",
+        "en": "The starting sketch prints the address right after WiFi.begin. Make the real station address appear in the monitor exactly once — in both networks."
+      },
+      "scene": {
+        "kind": "wifi",
+        "duration": 5
+      },
+      "variants": [
+        {
+          "ip": "192.168.4.23"
+        },
+        {
+          "ip": "10.0.7.105"
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Сеть класса",
+          "kk": "Сынып желісі",
+          "en": "Classroom network"
+        },
+        {
+          "ru": "Сеть мастерской",
+          "kk": "Шеберхана желісі",
+          "en": "Workshop network"
+        }
+      ],
+      "program": {
+        "lang": "esp32",
+        "start": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\n\nvoid setup() {\n  Serial.begin(115200);\n  WiFi.begin(SSID, PASS);\n  Serial.println(WiFi.localIP());\n}\n\nvoid loop() {\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько раз стартовый скетч напечатает настоящий адрес станции?",
+          "kk": "Бастапқы скетч станцияның нағыз мекенжайын неше рет басады?",
+          "en": "How many times will the starting sketch print the real station address?"
+        },
+        "compare": "ipPrints"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "zeroShown",
+          "eq": false,
+          "fail": {
+            "ru": "В мониторе есть 0.0.0.0 — адрес прочитан до подключения.",
+            "kk": "Мониторда 0.0.0.0 бар — мекенжай қосылғанға дейін оқылды.",
+            "en": "The monitor shows 0.0.0.0 — the address was read before connecting."
+          }
+        },
+        {
+          "type": "match",
+          "metric": "ipShown",
+          "truth": "ip"
+        },
+        {
+          "type": "metric",
+          "metric": "ipPrints",
+          "eq": 1,
+          "fail": {
+            "ru": "Адрес напечатан не один раз.",
+            "kk": "Мекенжай бір реттен көп басылды.",
+            "en": "The address was printed more than once."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "В момент печати статус ещё 6: адреса пока нет.",
+          "kk": "Басу сәтінде күй әлі 6: мекенжай әзірге жоқ.",
+          "en": "At the moment of printing the status is still 6: there is no address yet."
+        },
+        {
+          "ru": "Нужно событие «стал в сети»: статус 3 сейчас, а напечатано ещё не было. Флаг shown помнит, что адрес уже показан.",
+          "kk": "«Желіге кірді» оқиғасы керек: қазір күй 3, ал әлі басылмаған. shown жалаушасы мекенжай көрсетілгенін есте сақтайды.",
+          "en": "You need the “came online” event: status 3 now and not printed yet. A shown flag remembers the address was shown."
+        },
+        {
+          "ru": "Как с кнопкой в A02: if (online && !shown) { печать; shown = true; } — и сброс флага, когда связи нет.",
+          "kk": "A02-дегі түймедегідей: if (online && !shown) { басу; shown = true; } — және байланыс жоқта жалаушаны тастау.",
+          "en": "Like the button in A02: if (online && !shown) { print; shown = true; } — and reset the flag when there is no link."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\n\nbool shown = false;\n\nvoid setup() {\n  Serial.begin(115200);\n  WiFi.begin(SSID, PASS);\n}\n\nvoid loop() {\n  bool online = WiFi.status() == WL_CONNECTED;\n  if (online && !shown) {\n    Serial.println(WiFi.localIP());\n    shown = true;\n  }\n  if (!online) {\n    shown = false;\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\n\nbool shown = false;\n\nvoid setup() {\n  Serial.begin(115200);\n  WiFi.begin(SSID, PASS);\n}\n\nvoid loop() {\n  bool online = WiFi.status() == WL_CONNECTED;\n  if (online && !shown) {\n    Serial.println(WiFi.localIP());\n    shown = true;\n  }\n  if (!online) {\n    shown = false;\n  }\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\n\nvoid setup() {\n  Serial.begin(115200);\n  WiFi.begin(SSID, PASS);\n  Serial.println(WiFi.localIP());\n}\n\nvoid loop() {\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\n\nvoid setup() {\n  Serial.begin(115200);\n  WiFi.begin(SSID, PASS);\n  Serial.println(WiFi.localIP());\n}\n\nvoid loop() {\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Адрес прочитан до конца подключения: 0.0.0.0.",
+          "kk": "Мекенжай қосылу аяқталғанға дейін оқылды: 0.0.0.0.",
+          "en": "The address was read before joining ended: 0.0.0.0."
+        }
+      },
+      "skill": "networks",
+      "alt": [
+        {
+          "config": {
+            "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\n\nvoid setup() {\n  Serial.begin(115200);\n  WiFi.begin(SSID, PASS);\n  while (WiFi.status() != WL_CONNECTED) {\n    delay(100);\n  }\n  Serial.println(WiFi.localIP());\n}\n\nvoid loop() {\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\n\nvoid setup() {\n  Serial.begin(115200);\n  WiFi.begin(SSID, PASS);\n  while (WiFi.status() != WL_CONNECTED) {\n    delay(100);\n  }\n  Serial.println(WiFi.localIP());\n}\n\nvoid loop() {\n}\n"
+            }
+          ]
+        }
+      ],
+      "wrongs": [
+        {
+          "config": {
+            "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\n\nbool shown = false;\n\nvoid setup() {\n  Serial.begin(115200);\n  WiFi.begin(SSID, PASS);\n}\n\nvoid loop() {\n  bool online = WiFi.status() == WL_CONNECTED;\n  if (online) {\n    Serial.println(WiFi.localIP());\n  }\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\n\nbool shown = false;\n\nvoid setup() {\n  Serial.begin(115200);\n  WiFi.begin(SSID, PASS);\n}\n\nvoid loop() {\n  bool online = WiFi.status() == WL_CONNECTED;\n  if (online) {\n    Serial.println(WiFi.localIP());\n  }\n}\n"
+            }
+          ],
+          "why": {
+            "ru": "Печать на каждом проходе: тысячи одинаковых строк, монитор не прочитать.",
+            "kk": "Әр өтуде басу: мыңдаған бірдей жол, мониторды оқу мүмкін емес.",
+            "en": "Printing on every pass: thousands of identical lines, the monitor is unreadable."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ip-why",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему адрес нельзя записать в скетч заранее, как имя сети?",
+        "kk": "Неге мекенжайды желі аты сияқты скетчке алдын ала жазуға болмайды?",
+        "en": "Why can the address not be written into the sketch in advance, like the network name?"
+      },
+      "options": [
+        {
+          "ru": "Его выдаёт точка доступа при подключении, и в другой сети он другой",
+          "kk": "Оны қатынау нүктесі қосылу кезінде береді, ал басқа желіде ол басқа",
+          "en": "The access point gives it at joining, and in another network it is different"
+        },
+        {
+          "ru": "Адрес слишком длинный для const char*",
+          "kk": "Мекенжай const char* үшін тым ұзын",
+          "en": "The address is too long for const char*"
+        },
+        {
+          "ru": "Адрес меняется каждую секунду",
+          "kk": "Мекенжай әр секунд сайын өзгереді",
+          "en": "The address changes every second"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Вкладки опыта показали: в классе 192.168.4.23, в мастерской 10.0.7.105 — тот же скетч, разные адреса.",
+        "kk": "Тәжірибе қойындылары көрсетті: сыныпта 192.168.4.23, шеберханада 10.0.7.105 — бір скетч, әртүрлі мекенжайлар.",
+        "en": "The tabs showed it: 192.168.4.23 in the classroom, 10.0.7.105 in the workshop — the same sketch, different addresses."
+      },
+      "skill": "networks"
+    },
+    {
+      "id": "octets",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Сколько разных значений может принимать одно из четырёх чисел адреса?",
+        "kk": "Мекенжайдың төрт санының біреуі неше түрлі мән қабылдай алады?",
+        "en": "How many different values can one of the four address numbers take?"
+      },
+      "answer": 256,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "От 0 до 255 — это 256 значений, ровно один байт.",
+        "kk": "0-ден 255-ке дейін — бұл 256 мән, дәл бір байт.",
+        "en": "From 0 to 255 — 256 values, exactly one byte."
+      },
+      "skill": "networks"
+    }
+  ]
+}

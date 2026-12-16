@@ -1,0 +1,203 @@
+{
+  "id": "esp-lab-e03-05",
+  "track": "esp-lab-e03",
+  "unit": "esp-lab-e03-experiment",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "networks",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Поля JSON",
+    "kk": "JSON өрістері",
+    "en": "JSON fields"
+  },
+  "goal": {
+    "ru": "Собирать ответ в виде корректного JSON, который панель может разобрать.",
+    "kk": "Панель талдай алатын дұрыс JSON түрінде жауап құрастыру.",
+    "en": "Build the reply as valid JSON the dashboard can parse."
+  },
+  "summary": {
+    "ru": "В JSON имя поля всегда в двойных кавычках: {\"temp\":23.5}. Запись {temp:23.5} — не JSON, панель отбросит такой ответ целиком. В строке C++ кавычку пишут как \\\".",
+    "kk": "JSON-да өріс атауы әрдайым қос тырнақшада: {\"temp\":23.5}. {temp:23.5} жазбасы — JSON емес, панель мұндай жауапты толығымен тастайды. C++ жолында тырнақшаны \\\" деп жазады.",
+    "en": "In JSON a field name is always in double quotes: {\"temp\":23.5}. {temp:23.5} is not JSON; the dashboard drops such a reply entirely. In a C++ string a quote is written as \\\"."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "json",
+      "title": {
+        "ru": "Панель не понимает ответ",
+        "kk": "Панель жауапты түсінбейді",
+        "en": "The dashboard cannot read the reply"
+      },
+      "task": {
+        "ru": "Ответы приходят со статусом 200, но панель показывает прочерки. Найди ошибку в сборке JSON и исправь.",
+        "kk": "Жауаптар 200 мәртебесімен келеді, бірақ панель сызықшалар көрсетеді. JSON құрастырудағы қатені тауып, түзет.",
+        "en": "Replies arrive with status 200, but the dashboard shows dashes. Find the mistake in building the JSON and fix it."
+      },
+      "scene": {
+        "kind": "http",
+        "requests": [
+          {
+            "t": 1,
+            "m": "GET",
+            "p": "/api/state"
+          },
+          {
+            "t": 2.5,
+            "m": "GET",
+            "p": "/api/state"
+          },
+          {
+            "t": 4,
+            "m": "GET",
+            "p": "/api/state"
+          }
+        ],
+        "fields": [
+          "set",
+          "temp",
+          "lamp"
+        ],
+        "duration": 5
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "const int LAMP = 2;      // dashboard lamp\n\nint setpoint = 20;\nint lamp = 0;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  String s = \"{set:\" + String(setpoint);\n  s += \",temp:\" + String(temp, 1);\n  s += \",t:\" + String(tempMs);\n  s += \",lamp:\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  if (p == \"/api/state\") {\n    if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    Server.reply(200, state());\n  } else {\n    Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n}\n\nvoid loop() {\n  if (Sensor.ready()) {\n    temp = Sensor.value();\n    tempMs = Sensor.time();\n  }\n  if (Server.available()) {\n    handle();\n  }\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько ответов панель не сможет разобрать?",
+          "kk": "Панель неше жауапты талдай алмайды?",
+          "en": "How many replies will the dashboard fail to parse?"
+        },
+        "unit": "",
+        "compare": "badJson"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "jsonValid",
+          "eq": true,
+          "fail": {
+            "ru": "Есть ответы, которые не являются JSON.",
+            "kk": "JSON емес жауаптар бар.",
+            "en": "Some replies are not JSON."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "replyMatch",
+          "eq": true,
+          "fail": {
+            "ru": "Ответы расходятся с договором.",
+            "kk": "Жауаптар келісімнен ауытқиды.",
+            "en": "The replies diverge from the contract."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Посмотри на ответ в журнале: {set:20,temp:…}.",
+          "kk": "Журналдағы жауапқа қара: {set:20,temp:…}.",
+          "en": "Look at the reply in the log: {set:20,temp:…}."
+        },
+        {
+          "ru": "Имена полей должны быть в кавычках.",
+          "kk": "Өріс атаулары тырнақшада болуы керек.",
+          "en": "Field names must be in quotes."
+        },
+        {
+          "ru": "\"{\\\"set\\\":\" + String(setpoint)",
+          "kk": "\"{\\\"set\\\":\" + String(setpoint)",
+          "en": "\"{\\\"set\\\":\" + String(setpoint)"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int LAMP = 2;      // dashboard lamp\n\nint setpoint = 20;\nint lamp = 0;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  String s = \"{\\\"set\\\":\" + String(setpoint);\n  s += \",\\\"temp\\\":\" + String(temp, 1);\n  s += \",\\\"t\\\":\" + String(tempMs);\n  s += \",\\\"lamp\\\":\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  if (p == \"/api/state\") {\n    if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    Server.reply(200, state());\n  } else {\n    Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n}\n\nvoid loop() {\n  if (Sensor.ready()) {\n    temp = Sensor.value();\n    tempMs = Sensor.time();\n  }\n  if (Server.available()) {\n    handle();\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int LAMP = 2;      // dashboard lamp\n\nint setpoint = 20;\nint lamp = 0;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  String s = \"{\\\"set\\\":\" + String(setpoint);\n  s += \",\\\"temp\\\":\" + String(temp, 1);\n  s += \",\\\"t\\\":\" + String(tempMs);\n  s += \",\\\"lamp\\\":\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  if (p == \"/api/state\") {\n    if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    Server.reply(200, state());\n  } else {\n    Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n}\n\nvoid loop() {\n  if (Sensor.ready()) {\n    temp = Sensor.value();\n    tempMs = Sensor.time();\n  }\n  if (Server.available()) {\n    handle();\n  }\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int LAMP = 2;      // dashboard lamp\n\nint setpoint = 20;\nint lamp = 0;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  String s = \"{set:\" + String(setpoint);\n  s += \",temp:\" + String(temp, 1);\n  s += \",t:\" + String(tempMs);\n  s += \",lamp:\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  if (p == \"/api/state\") {\n    if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    Server.reply(200, state());\n  } else {\n    Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n}\n\nvoid loop() {\n  if (Sensor.ready()) {\n    temp = Sensor.value();\n    tempMs = Sensor.time();\n  }\n  if (Server.available()) {\n    handle();\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int LAMP = 2;      // dashboard lamp\n\nint setpoint = 20;\nint lamp = 0;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  String s = \"{set:\" + String(setpoint);\n  s += \",temp:\" + String(temp, 1);\n  s += \",t:\" + String(tempMs);\n  s += \",lamp:\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  if (p == \"/api/state\") {\n    if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    Server.reply(200, state());\n  } else {\n    Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n}\n\nvoid loop() {\n  if (Sensor.ready()) {\n    temp = Sensor.value();\n    tempMs = Sensor.time();\n  }\n  if (Server.available()) {\n    handle();\n  }\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Имена полей без кавычек — это не JSON.",
+          "kk": "Тырнақшасыз өріс атаулары — JSON емес.",
+          "en": "Field names without quotes are not JSON."
+        }
+      },
+      "skill": "data"
+    },
+    {
+      "id": "valid",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Какая строка — корректный JSON?",
+        "kk": "Қай жол — дұрыс JSON?",
+        "en": "Which string is valid JSON?"
+      },
+      "options": [
+        {
+          "ru": "{\"set\":35,\"lamp\":1}",
+          "kk": "{\"set\":35,\"lamp\":1}",
+          "en": "{\"set\":35,\"lamp\":1}"
+        },
+        {
+          "ru": "{'set':35}",
+          "kk": "{'set':35}",
+          "en": "{'set':35}"
+        },
+        {
+          "ru": "{set:35, lamp:1,}",
+          "kk": "{set:35, lamp:1,}",
+          "en": "{set:35, lamp:1,}"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Только двойные кавычки и без лишней запятой в конце.",
+        "kk": "Тек қос тырнақша және соңында артық үтірсіз.",
+        "en": "Only double quotes and no trailing comma."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "fields",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Сколько полей в ответе {\"set\":20,\"temp\":22.4,\"t\":1500,\"lamp\":0}?",
+        "kk": "{\"set\":20,\"temp\":22.4,\"t\":1500,\"lamp\":0} жауабында неше өріс?",
+        "en": "How many fields are in {\"set\":20,\"temp\":22.4,\"t\":1500,\"lamp\":0}?"
+      },
+      "answer": 4,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "set, temp, t, lamp — четыре.",
+        "kk": "set, temp, t, lamp — төртеу.",
+        "en": "set, temp, t, lamp — four."
+      },
+      "skill": "data"
+    }
+  ]
+}

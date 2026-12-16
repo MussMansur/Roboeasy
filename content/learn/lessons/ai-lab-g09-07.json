@@ -1,0 +1,208 @@
+{
+  "id": "ai-lab-g09-07",
+  "track": "ai-lab-g09",
+  "unit": "ai-lab-g09-experiment",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "machine-learning",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Сбор примеров восстановления",
+    "kk": "Қалпына келтіру мысалдарын жинау",
+    "en": "Collecting recovery examples"
+  },
+  "goal": {
+    "ru": "Подобрать, с какого сдвига оператор показывает возврат, чтобы клон возвращался быстрее 1,3 с.",
+    "kk": "Клон 1,3 с-тан жылдам қайтуы үшін оператор қайтуды қай ығысудан көрсететінін таңдау.",
+    "en": "Choose from which offset the operator shows the return so the clone comes back faster than 1.3 s."
+  },
+  "summary": {
+    "ru": "Если оператор показывал возврат только с 5–10 мм, а робот оказался в 25 мм, ближайшие примеры описывают маленький сдвиг — и клон возвращается вяло. Примеры восстановления собирают в диапазоне, который реально встречается.",
+    "kk": "Оператор қайтуды тек 5–10 мм-ден көрсетсе, ал робот 25 мм-де болса, ең жақын мысалдар кішкене ығысуды сипаттайды — және клон баяу қайтады. Қалпына келтіру мысалдарын шын кездесетін ауқымда жинайды.",
+    "en": "If the operator showed returns only from 5–10 mm and the robot is 25 mm off, the nearest examples describe a small offset — and the clone returns sluggishly. Recovery examples are collected over the range that really occurs."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "rec",
+      "title": {
+        "ru": "Вялый возврат",
+        "kk": "Баяу қайту",
+        "en": "A sluggish return"
+      },
+      "task": {
+        "ru": "Старт со сдвигом 25 мм. Подбери наибольший сдвиг в примерах восстановления, чтобы робот возвращался быстрее 1,3 с.",
+        "kk": "25 мм ығысумен старт. Робот 1,3 с-тан жылдам қайтуы үшін қалпына келтіру мысалдарындағы ең үлкен ығысуды таңда.",
+        "en": "A start 25 mm off. Choose the largest offset in the recovery examples so the robot returns faster than 1.3 s."
+      },
+      "scene": {
+        "kind": "clone",
+        "offset": 25
+      },
+      "controls": [
+        {
+          "key": "recRange",
+          "kind": "range",
+          "label": {
+            "ru": "Наибольший сдвиг в примерах",
+            "kk": "Мысалдардағы ең үлкен ығысу",
+            "en": "Largest offset in the examples"
+          },
+          "min": 10,
+          "max": 40,
+          "step": 10,
+          "unit": "mm"
+        }
+      ],
+      "start": {
+        "recRange": 10
+      },
+      "predict": {
+        "label": {
+          "ru": "Время возврата на линию, с",
+          "kk": "Сызыққа қайту уақыты, с",
+          "en": "Time to return to the line, s"
+        },
+        "unit": "s",
+        "compare": "recoverT"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "completed",
+          "eq": true,
+          "fail": {
+            "ru": "Робот не доехал до конца трассы.",
+            "kk": "Робот трассаның соңына жетпеді.",
+            "en": "The robot did not reach the end of the track."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "recoverT",
+          "max": 1.3
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Робот в 25 мм, примеры — до 10 мм.",
+          "kk": "Робот 25 мм-де, мысалдар — 10 мм-ге дейін.",
+          "en": "The robot is at 25 mm, the examples go up to 10 mm."
+        },
+        {
+          "ru": "Примеры должны покрыть 25 мм.",
+          "kk": "Мысалдар 25 мм-ді қамтуы керек.",
+          "en": "The examples must cover 25 mm."
+        },
+        {
+          "ru": "40 мм.",
+          "kk": "40 мм.",
+          "en": "40 mm."
+        }
+      ],
+      "reference": {
+        "config": {
+          "recRange": 40
+        },
+        "answers": {},
+        "history": [
+          {
+            "recRange": 40
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "recRange": 10
+        },
+        "answers": {},
+        "history": [
+          {
+            "recRange": 10
+          }
+        ],
+        "why": {
+          "ru": "Примеры не покрывают сдвиг.",
+          "kk": "Мысалдар ығысуды қамтымайды.",
+          "en": "The examples do not cover the offset."
+        }
+      },
+      "skill": "data",
+      "alt": [
+        {
+          "config": {
+            "recRange": 20
+          },
+          "answers": {},
+          "history": [
+            {
+              "recRange": 20
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "safe",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Как безопасно собрать примеры восстановления на настоящем роботе?",
+        "kk": "Нақты роботта қалпына келтіру мысалдарын қалай қауіпсіз жинауға болады?",
+        "en": "How to collect recovery examples safely on a real robot?"
+      },
+      "options": [
+        {
+          "ru": "Ставить робота со сдвигом на медленной скорости и записывать возврат оператора",
+          "kk": "Роботты баяу жылдамдықта ығысумен қойып, оператордың қайтуын жазу",
+          "en": "Place the robot off-line at low speed and record the operator’s return"
+        },
+        {
+          "ru": "Ждать, пока клон сам съедет",
+          "kk": "Клон өзі шыққанша күту",
+          "en": "Wait for the clone to drift off by itself"
+        },
+        {
+          "ru": "Не собирать",
+          "kk": "Жинамау",
+          "en": "Do not collect them"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Сдвиг задают намеренно и под контролем.",
+        "kk": "Ығысуды әдейі және бақылаумен береді.",
+        "en": "The offset is set on purpose and under control."
+      },
+      "skill": "machine-learning"
+    },
+    {
+      "id": "half",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Ширина дорожки 50 мм. Какой сдвиг, мм, — половина ширины?",
+        "kk": "Жол ені 50 мм. Қандай ығысу, мм, — еннің жартысы?",
+        "en": "The track is 50 mm wide. What offset, mm, is half the width?"
+      },
+      "answer": 25,
+      "tolerance": 0,
+      "unit": {
+        "ru": "мм",
+        "kk": "мм",
+        "en": "mm"
+      },
+      "explanation": {
+        "ru": "50 / 2 = 25 мм — так проверяют в проекте.",
+        "kk": "50 / 2 = 25 мм — жобада осылай тексереді.",
+        "en": "50 / 2 = 25 mm — that is the project’s test."
+      },
+      "skill": "data"
+    }
+  ]
+}

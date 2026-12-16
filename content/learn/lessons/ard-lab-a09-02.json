@@ -1,0 +1,240 @@
+{
+  "id": "ard-lab-a09-02",
+  "track": "ard-lab-a09",
+  "unit": "ard-lab-a09-explore",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Дуги двух колёс",
+    "kk": "Екі дөңгелектің доғалары",
+    "en": "The arcs of two wheels"
+  },
+  "goal": {
+    "ru": "Выбрать формулу поворота по путям двух колёс.",
+    "kk": "Екі дөңгелектің жолдары бойынша бұрылу формуласын таңдау.",
+    "en": "Choose the turning formula from the two wheels’ paths."
+  },
+  "summary": {
+    "ru": "На повороте внешнее колесо проходит длиннее внутреннего. Разность путей, делённая на колею, — это угол поворота: Δθ = (sR − sL) / b. Средний путь (sL + sR) / 2 — это путь центра робота. Перепутать сумму и разность или забыть колею — значит получить поворот в разы больше или меньше настоящего.",
+    "kk": "Бұрылыста сыртқы дөңгелек ішкісінен ұзағырақ жүреді. Жол айырмасы жол еніне бөлінсе — бұрылу бұрышы: Δθ = (sR − sL) / b. Орташа жол (sL + sR) / 2 — робот орталығының жолы. Қосынды мен айырманы шатастыру немесе жол енін ұмыту — шынайыдан бірнеше есе үлкен немесе кіші бұрылыс алу.",
+    "en": "On a turn the outer wheel goes further than the inner one. The difference of the paths divided by the track is the turn angle: Δθ = (sR − sL) / b. The mean path (sL + sR) / 2 is the path of the robot’s centre. Mixing up sum and difference or forgetting the track gives a turn several times bigger or smaller than the real one."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "arc",
+      "title": {
+        "ru": "Четверть круга",
+        "kk": "Шеңбердің ширегі",
+        "en": "A quarter circle"
+      },
+      "task": {
+        "ru": "Робот проехал дугу радиусом 300 мм на 90°. Выбери формулу поворота в программе.",
+        "kk": "Робот 90°-қа 300 мм радиусты доға жүрді. Бағдарламадағы бұрылу формуласын таңда.",
+        "en": "The robot drove a 90° arc of radius 300 mm. Choose the turning formula in the program."
+      },
+      "scene": {
+        "kind": "odom",
+        "route": "arc"
+      },
+      "controls": [
+        {
+          "key": "formula",
+          "kind": "select",
+          "label": {
+            "ru": "Поворот Δθ",
+            "kk": "Бұрылыс Δθ",
+            "en": "Turn Δθ"
+          },
+          "options": [
+            {
+              "value": "sum",
+              "label": {
+                "ru": "(sR + sL) / b",
+                "kk": "(sR + sL) / b",
+                "en": "(sR + sL) / b"
+              }
+            },
+            {
+              "value": "half",
+              "label": {
+                "ru": "(sR − sL) / (2b)",
+                "kk": "(sR − sL) / (2b)",
+                "en": "(sR − sL) / (2b)"
+              }
+            },
+            {
+              "value": "diff",
+              "label": {
+                "ru": "(sR − sL) / b",
+                "kk": "(sR − sL) / b",
+                "en": "(sR − sL) / b"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "formula": "sum"
+      },
+      "predict": {
+        "label": {
+          "ru": "Какой поворот насчитает программа, °?",
+          "kk": "Бағдарлама қандай бұрылыс санайды, °?",
+          "en": "What turn will the program count, °?"
+        },
+        "unit": "deg",
+        "compare": "estTurn"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "headErr",
+          "max": 1,
+          "fail": {
+            "ru": "Оценка курса ошибается больше чем на 1°.",
+            "kk": "Бағыт бағасы 1°-тан артық қателеседі.",
+            "en": "The heading estimate is off by more than 1°."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "endErr",
+          "max": 5,
+          "fail": {
+            "ru": "Оценка положения разошлась с настоящим больше чем на 5 мм.",
+            "kk": "Орын бағасы шын орыннан 5 мм-ден артық алшақтады.",
+            "en": "The position estimate is off by more than 5 mm."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Настоящий поворот 90°.",
+          "kk": "Шын бұрылыс 90°.",
+          "en": "The real turn is 90°."
+        },
+        {
+          "ru": "Поворот даёт разность путей, а не сумма.",
+          "kk": "Бұрылысты қосынды емес, жол айырмасы береді.",
+          "en": "The turn comes from the difference of paths, not the sum."
+        },
+        {
+          "ru": "(sR − sL) / b.",
+          "kk": "(sR − sL) / b.",
+          "en": "(sR − sL) / b."
+        }
+      ],
+      "reference": {
+        "config": {
+          "formula": "diff"
+        },
+        "answers": {},
+        "history": [
+          {
+            "formula": "diff"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "formula": "sum"
+        },
+        "answers": {},
+        "history": [
+          {
+            "formula": "sum"
+          }
+        ],
+        "why": {
+          "ru": "Сумма — это путь.",
+          "kk": "Қосынды — бұл жол.",
+          "en": "The sum is the path."
+        }
+      },
+      "skill": "data",
+      "wrongs": [
+        {
+          "config": {
+            "formula": "half"
+          },
+          "answers": {},
+          "history": [
+            {
+              "formula": "half"
+            }
+          ],
+          "why": {
+            "ru": "Лишняя двойка.",
+            "kk": "Артық екі.",
+            "en": "An extra two."
+          }
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Дуга R = 300 мм на 90°, колея 120 мм. На сколько мм правое колесо проедет больше левого?",
+        "kk": "R = 300 мм, 90° доға, жол ені 120 мм. Оң дөңгелек сол дөңгелектен неше мм көп жүреді?",
+        "en": "An arc R = 300 mm through 90°, track 120 mm. How many mm further does the right wheel go than the left?"
+      },
+      "answer": 188.5,
+      "tolerance": 0.5,
+      "unit": {
+        "ru": "мм",
+        "kk": "мм",
+        "en": "mm"
+      },
+      "explanation": {
+        "ru": "sR − sL = θ · b = (π/2) · 120 ≈ 188,5 мм.",
+        "kk": "sR − sL = θ · b = (π/2) · 120 ≈ 188,5 мм.",
+        "en": "sR − sL = θ · b = (π/2) · 120 ≈ 188.5 mm."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "mean",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Что даёт (sL + sR) / 2?",
+        "kk": "(sL + sR) / 2 не береді?",
+        "en": "What does (sL + sR) / 2 give?"
+      },
+      "options": [
+        {
+          "ru": "Путь центра робота",
+          "kk": "Робот орталығының жолы",
+          "en": "The path of the robot’s centre"
+        },
+        {
+          "ru": "Угол поворота",
+          "kk": "Бұрылу бұрышы",
+          "en": "The turn angle"
+        },
+        {
+          "ru": "Колею",
+          "kk": "Жол енін",
+          "en": "The track"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Среднее двух колёс — центр между ними.",
+        "kk": "Екі дөңгелектің орташасы — олардың арасындағы орталық.",
+        "en": "The mean of two wheels is the centre between them."
+      },
+      "skill": "data"
+    }
+  ]
+}

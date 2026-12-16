@@ -1,0 +1,213 @@
+{
+  "id": "esp-lab-e10-09",
+  "track": "esp-lab-e10",
+  "unit": "esp-lab-e10-apply",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "microcontrollers",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Оценка памяти",
+    "kk": "Жадты бағалау",
+    "en": "Estimating memory"
+  },
+  "goal": {
+    "ru": "Считать память модели вместе с масштабом, нормализацией, буферами и кодом.",
+    "kk": "Модель жадын масштабпен, нормалаумен, буферлермен және кодпен бірге есептеу.",
+    "en": "Count the model’s memory together with the scale, normalisation, buffers and code."
+  },
+  "summary": {
+    "ru": "128 весов float32 — 512 байтов, int8 — 128 байтов. Но веса — малая часть: смещения 16, масштаб 4, средние и σ нормализации 256, окно отсчётов, признаки и оценки 912, код вывода около 7 КБ. Оценка «только веса» ошибается в десятки раз. Оценку сверяют с полным набором рабочих буферов.",
+    "kk": "128 float32 салмақ — 512 байт, int8 — 128 байт. Бірақ салмақтар — кішкентай бөлігі: ығысулар 16, масштаб 4, нормалаудың орташалары мен σ 256, өлшемдер терезесі, белгілер мен бағалар 912, шығару коды шамамен 7 КБ. «Тек салмақтар» бағасы ондаған есе қателеседі. Бағаны жұмыс буферлерінің толық жиынымен салыстырады.",
+    "en": "128 float32 weights are 512 bytes, int8 ones 128 bytes. But the weights are a small part: biases 16, the scale 4, the normalisation means and σ 256, the sample window, features and scores 912, the inference code about 7 kB. A “weights only” estimate is off by tens of times. The estimate is checked against the full set of working buffers."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "mem",
+      "title": {
+        "ru": "128 байтов?",
+        "kk": "128 байт па?",
+        "en": "128 bytes?"
+      },
+      "task": {
+        "ru": "В отчёте написано: «модель int8 занимает 128 байтов». Выбери, что считать, чтобы оценка отличалась от полного счёта не больше чем на 5 %.",
+        "kk": "Есепте: «int8 моделі 128 байт алады» деп жазылған. Баға толық есептен 5 %-дан артық ерекшеленбейтіндей нені есептеу керектігін таңда.",
+        "en": "The report says “the int8 model takes 128 bytes”. Choose what to count so the estimate is within 5 % of the full count."
+      },
+      "scene": {
+        "kind": "tinyml",
+        "format": "int8"
+      },
+      "controls": [
+        {
+          "key": "memCalc",
+          "kind": "select",
+          "label": {
+            "ru": "Что входит в оценку памяти",
+            "kk": "Жад бағасына не кіреді",
+            "en": "What the memory estimate includes"
+          },
+          "options": [
+            {
+              "value": "weights",
+              "label": {
+                "ru": "только веса",
+                "kk": "тек салмақтар",
+                "en": "weights only"
+              }
+            },
+            {
+              "value": "model",
+              "label": {
+                "ru": "веса, масштаб, смещения",
+                "kk": "салмақтар, масштаб, ығысулар",
+                "en": "weights, scale, biases"
+              }
+            },
+            {
+              "value": "all",
+              "label": {
+                "ru": "модель, нормализация, буферы и код",
+                "kk": "модель, нормалау, буферлер және код",
+                "en": "model, normalisation, buffers and code"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "memCalc": "weights"
+      },
+      "predict": {
+        "label": {
+          "ru": "Оценка памяти, байтов",
+          "kk": "Жад бағасы, байт",
+          "en": "Memory estimate, bytes"
+        },
+        "unit": "B",
+        "compare": "memEst"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "memErrPct",
+          "max": 5
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сравни оценку с полным счётом.",
+          "kk": "Бағаны толық есеппен салыстыр.",
+          "en": "Compare the estimate with the full count."
+        },
+        {
+          "ru": "Буферы и код больше весов.",
+          "kk": "Буферлер мен код салмақтардан үлкен.",
+          "en": "Buffers and code are bigger than the weights."
+        },
+        {
+          "ru": "Всё.",
+          "kk": "Барлығы.",
+          "en": "Everything."
+        }
+      ],
+      "reference": {
+        "config": {
+          "memCalc": "all"
+        },
+        "answers": {},
+        "history": [
+          {
+            "memCalc": "all"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "memCalc": "weights"
+        },
+        "answers": {},
+        "history": [
+          {
+            "memCalc": "weights"
+          }
+        ],
+        "why": {
+          "ru": "Только веса.",
+          "kk": "Тек салмақтар.",
+          "en": "Weights only."
+        }
+      },
+      "skill": "data",
+      "wrongs": [
+        {
+          "config": {
+            "memCalc": "model"
+          },
+          "answers": {},
+          "history": [
+            {
+              "memCalc": "model"
+            }
+          ],
+          "why": {
+            "ru": "Без буферов и кода.",
+            "kk": "Буферлер мен кодсыз.",
+            "en": "No buffers or code."
+          }
+        }
+      ]
+    },
+    {
+      "id": "f32",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "128 весов float32. Сколько байтов?",
+        "kk": "128 float32 салмақ. Неше байт?",
+        "en": "128 float32 weights. How many bytes?"
+      },
+      "answer": 512,
+      "tolerance": 0,
+      "unit": {
+        "ru": "Б",
+        "kk": "Б",
+        "en": "B"
+      },
+      "explanation": {
+        "ru": "128 · 4 = 512.",
+        "kk": "128 · 4 = 512.",
+        "en": "128 · 4 = 512."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "i8",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Те же 128 весов в int8. Сколько байтов без масштаба?",
+        "kk": "Сол 128 салмақ int8-де. Масштабсыз неше байт?",
+        "en": "The same 128 weights in int8. How many bytes without the scale?"
+      },
+      "answer": 128,
+      "tolerance": 0,
+      "unit": {
+        "ru": "Б",
+        "kk": "Б",
+        "en": "B"
+      },
+      "explanation": {
+        "ru": "128 · 1 = 128, плюс 4 байта масштаба.",
+        "kk": "128 · 1 = 128, оған қоса 4 байт масштаб.",
+        "en": "128 · 1 = 128, plus 4 bytes of scale."
+      },
+      "skill": "data"
+    }
+  ]
+}

@@ -1,0 +1,268 @@
+{
+  "id": "ai-lab-g02-01",
+  "track": "ai-lab-g02",
+  "unit": "ai-lab-g02-explore",
+  "minutes": 12,
+  "practiceMinutes": 14,
+  "skills": [
+    "machine-learning",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Положительный класс",
+    "kk": "Оң класс",
+    "en": "The positive class"
+  },
+  "goal": {
+    "ru": "Решить, какое событие детектор должен «ловить», и посчитать положительные кадры в двух клипах.",
+    "kk": "Детектор қандай оқиғаны «ұстауы» керек екенін шешу және екі клиптегі оң кадрларды санау.",
+    "en": "Decide which event the detector must “catch” and count the positive frames in two clips."
+  },
+  "summary": {
+    "ru": "Положительный класс — событие, ради которого поднимают тревогу: здесь «есть препятствие». Если перепутать, робот стоит на свободной дороге и едет в препятствие.",
+    "kk": "Оң класс — дабыл соның үшін көтерілетін оқиға: мұнда «кедергі бар». Шатастырса, робот бос жолда тұрады және кедергіге қарай жүреді.",
+    "en": "The positive class is the event the alarm is raised for: here “there is an obstacle”. Mix it up and the robot stands on a free road and drives into obstacles."
+  },
+  "steps": [
+    {
+      "id": "legend",
+      "type": "theory",
+      "title": {
+        "ru": "Детектор и робот",
+        "kk": "Детектор және робот",
+        "en": "The detector and the robot"
+      },
+      "body": {
+        "ru": "Камера робота даёт кадр. **Детектор** — обученная модель — выдаёт **оценку** от 0 до 1: насколько он уверен, что впереди препятствие. **Порог** превращает оценку в решение: оценка ≥ порога — **тревога**, робот останавливается.\n\nНа схеме слева — текущий кадр (коробка — препятствие, тёмный фон — ночной кадр) и действие робота. Справа — ось оценок: каждый кадр — точка (крупная — препятствие), вертикальная линия — порог. Внизу растёт таблица исходов.\n\n**Положительный класс** — то, что мы ищем и о чём тревожимся. Его выбирают по цели: роботу важно не врезаться, значит, положительное — «есть препятствие».\n\n_Записи синтетические и неизменные: оценки детектора и правильные ответы заданы заранее и описаны в уроках. Тревога — когда оценка не меньше порога; на тревоге робот останавливается._",
+        "kk": "Робот камерасы кадр береді. **Детектор** — оқытылған модель — 0-ден 1-ге дейін **баға** береді: алда кедергі бар екеніне қаншалықты сенімді. **Шек** бағаны шешімге айналдырады: баға ≥ шек — **дабыл**, робот тоқтайды.\n\nСызбада сол жақта — ағымдағы кадр (қорап — кедергі, қараңғы фон — түнгі кадр) және робот әрекеті. Оң жақта — бағалар осі: әр кадр — нүкте (үлкені — кедергі), тік сызық — шек. Төменде нәтижелер кестесі өседі.\n\n**Оң класс** — біз іздейтін және алаңдайтын нәрсе. Оны мақсат бойынша таңдайды: роботқа соқтығыспау маңызды, демек, оң — «кедергі бар».\n\n_Жазбалар синтетикалық және өзгермейді: детектор бағалары мен дұрыс жауаптар алдын ала берілген және сабақтарда сипатталған. Дабыл — баға шектен кем болмағанда; дабылда робот тоқтайды._",
+        "en": "The robot’s camera gives a frame. The **detector** — a trained model — gives a **score** from 0 to 1: how sure it is there is an obstacle ahead. The **threshold** turns the score into a decision: score ≥ threshold — an **alarm**, the robot stops.\n\nOn the left of the picture is the current frame (a box is an obstacle, a dark background a night frame) and the robot’s action. On the right is the score axis: each frame is a dot (big — an obstacle), the vertical line is the threshold. Below grows the table of outcomes.\n\nThe **positive class** is what we look for and worry about. It is chosen by the goal: the robot must not crash, so positive is “there is an obstacle”.\n\n_The recordings are synthetic and fixed: detector scores and true answers are set in advance and described in the lessons. An alarm is when the score is at least the threshold; on an alarm the robot stops._"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "positive",
+      "title": {
+        "ru": "Что ловим",
+        "kk": "Нені ұстаймыз",
+        "en": "What we catch"
+      },
+      "task": {
+        "ru": "Сейчас тревога поднимается на «путь свободен». Запусти клип, посмотри, что делает робот, выбери верный положительный класс и посчитай положительные кадры в обоих клипах.",
+        "kk": "Қазір дабыл «жол бос» дегенде көтеріледі. Клипті іске қос, робот не істейтінін қара, дұрыс оң класты таңда және екі клиптегі оң кадрларды сана.",
+        "en": "Right now the alarm goes up on “path free”. Run the clip, see what the robot does, choose the right positive class and count the positive frames in both clips."
+      },
+      "scene": {
+        "kind": "detect"
+      },
+      "variants": [
+        {
+          "set": "clip"
+        },
+        {
+          "set": "clip2"
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Клип 1",
+          "kk": "1-клип",
+          "en": "Clip 1"
+        },
+        {
+          "ru": "Клип 2",
+          "kk": "2-клип",
+          "en": "Clip 2"
+        }
+      ],
+      "controls": [
+        {
+          "key": "positive",
+          "kind": "select",
+          "label": {
+            "ru": "Положительный класс — тревога, если…",
+            "kk": "Оң класс — дабыл, егер…",
+            "en": "Positive class — alarm if…"
+          },
+          "options": [
+            {
+              "value": "free",
+              "label": {
+                "ru": "путь свободен",
+                "kk": "жол бос",
+                "en": "the path is free"
+              }
+            },
+            {
+              "value": "obstacle",
+              "label": {
+                "ru": "есть препятствие",
+                "kk": "кедергі бар",
+                "en": "there is an obstacle"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "positive": "free"
+      },
+      "answers": [
+        {
+          "key": "npos",
+          "kind": "number",
+          "label": {
+            "ru": "Положительных кадров в клипе",
+            "kk": "Клиптегі оң кадрлар",
+            "en": "Positive frames in the clip"
+          },
+          "unit": ""
+        }
+      ],
+      "predict": {
+        "label": {
+          "ru": "Сколько раз робот врежется в препятствие со стартовой настройкой (клип 1)?",
+          "kk": "Бастапқы баптаумен робот кедергіге неше рет соғылады (1-клип)?",
+          "en": "How many times will the robot crash into an obstacle with the starting setting (clip 1)?"
+        },
+        "compare": "crashes"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "positiveIsObstacle",
+          "eq": true,
+          "fail": {
+            "ru": "Тревога поднимается не на то событие.",
+            "kk": "Дабыл басқа оқиғаға көтеріледі.",
+            "en": "The alarm is raised for the wrong event."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "crashes",
+          "max": 1
+        },
+        {
+          "type": "answer",
+          "key": "npos",
+          "truth": "positives",
+          "fail": {
+            "ru": "Число положительных кадров неверно.",
+            "kk": "Оң кадрлар саны қате.",
+            "en": "The number of positive frames is wrong."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Посмотри на кадры с коробкой: робот едет, а на пустой дороге стоит.",
+          "kk": "Қорабы бар кадрларға қара: робот жүреді, ал бос жолда тұрады.",
+          "en": "Look at the frames with a box: the robot drives on, and stands on an empty road."
+        },
+        {
+          "ru": "Тревога должна значить «стой, опасно». Что опасно для робота?",
+          "kk": "Дабыл «тоқта, қауіпті» дегенді білдіруі керек. Робот үшін не қауіпті?",
+          "en": "An alarm must mean “stop, danger”. What is dangerous for the robot?"
+        },
+        {
+          "ru": "Положительный класс — «есть препятствие»; положительных кадров столько, сколько коробок в клипе.",
+          "kk": "Оң класс — «кедергі бар»; оң кадрлар клиптегі қораптар санындай.",
+          "en": "The positive class is “there is an obstacle”; there are as many positive frames as boxes in the clip."
+        }
+      ],
+      "reference": {
+        "config": {
+          "positive": "obstacle"
+        },
+        "answers": {
+          "0:npos": 4,
+          "1:npos": 5
+        },
+        "history": [
+          {
+            "positive": "obstacle"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "positive": "free"
+        },
+        "answers": {
+          "0:npos": 16,
+          "1:npos": 15
+        },
+        "history": [
+          {
+            "positive": "free"
+          }
+        ],
+        "why": {
+          "ru": "Тревога на свободный путь: робот стоит на пустой дороге и едет в препятствия.",
+          "kk": "Бос жолға дабыл: робот бос жолда тұрып, кедергілерге қарай жүреді.",
+          "en": "An alarm on a free path: the robot stands on an empty road and drives into obstacles."
+        }
+      },
+      "skill": "machine-learning",
+      "wrongs": [
+        {
+          "config": {
+            "positive": "obstacle"
+          },
+          "answers": {
+            "0:npos": 20,
+            "1:npos": 20
+          },
+          "history": [
+            {
+              "positive": "obstacle"
+            }
+          ],
+          "why": {
+            "ru": "Положительные — только кадры с препятствием, а не все кадры.",
+            "kk": "Оң — тек кедергісі бар кадрлар, барлық кадр емес.",
+            "en": "Positives are only the frames with an obstacle, not all frames."
+          }
+        }
+      ]
+    },
+    {
+      "id": "pos-other",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Тепловизор ищет перегретые моторы на складе. Что выбрать положительным классом?",
+        "kk": "Жылу көргіш қоймада қызып кеткен моторларды іздейді. Оң класс ретінде нені таңдау керек?",
+        "en": "A thermal camera looks for overheated motors in a warehouse. What should be the positive class?"
+      },
+      "options": [
+        {
+          "ru": "Мотор перегрет",
+          "kk": "Мотор қызып кеткен",
+          "en": "The motor is overheated"
+        },
+        {
+          "ru": "Мотор в норме",
+          "kk": "Мотор қалыпты",
+          "en": "The motor is normal"
+        },
+        {
+          "ru": "Всё равно",
+          "kk": "Бәрібір",
+          "en": "It does not matter"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Положительное — то редкое и важное событие, ради которого система существует. Нормальных моторов больше, но тревога нужна о перегреве.",
+        "kk": "Оң — жүйе соның үшін бар сирек әрі маңызды оқиға. Қалыпты моторлар көп, бірақ дабыл қызып кету туралы керек.",
+        "en": "Positive is the rare, important event the system exists for. Normal motors are more common, but the alarm is about overheating."
+      },
+      "skill": "machine-learning"
+    }
+  ]
+}

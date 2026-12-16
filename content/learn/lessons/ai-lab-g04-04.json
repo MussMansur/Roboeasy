@@ -1,0 +1,258 @@
+{
+  "id": "ai-lab-g04-04",
+  "track": "ai-lab-g04",
+  "unit": "ai-lab-g04-explore",
+  "minutes": 10,
+  "practiceMinutes": 15,
+  "skills": [
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Маска объекта",
+    "kk": "Нысан маскасы",
+    "en": "The object mask"
+  },
+  "goal": {
+    "ru": "Построить маску тёмных деталей на светлой ленте.",
+    "kk": "Жарық таспадағы қараңғы бөлшектердің маскасын құру.",
+    "en": "Build a mask of dark parts on a light belt."
+  },
+  "summary": {
+    "ru": "Маска — кадр из нулей и единиц: 1 там, где деталь. Если детали темнее ленты, условие переворачивают: единица там, где пиксель темнее порога. Маску сравнивают с правдой — долей неверных пикселей.",
+    "kk": "Маска — нөлдер мен бірліктерден тұратын кадр: бөлшек бар жерде 1. Бөлшектер таспадан қараңғы болса, шартты аударады: пиксель шектен қараңғы жерде бірлік. Масканы шындықпен — қате пиксельдер үлесімен салыстырады.",
+    "en": "A mask is a frame of zeros and ones: 1 where a part is. If parts are darker than the belt, the condition flips: one where the pixel is darker than the threshold. The mask is compared with the truth by the share of wrong pixels."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "mask",
+      "title": {
+        "ru": "Тёмные детали",
+        "kk": "Қараңғы бөлшектер",
+        "en": "Dark parts"
+      },
+      "task": {
+        "ru": "На светлой ленте лежат две тёмные детали. Получи маску, в которой единицы — только детали.",
+        "kk": "Жарық таспада екі қараңғы бөлшек жатыр. Бірліктері тек бөлшектер болатын масканы ал.",
+        "en": "Two dark parts lie on a light belt. Get a mask in which the ones are only the parts."
+      },
+      "scene": {
+        "kind": "vision",
+        "darkParts": true,
+        "frames": [
+          [
+            [
+              "A",
+              50,
+              60
+            ],
+            [
+              "B",
+              110,
+              50
+            ]
+          ]
+        ],
+        "defaults": {
+          "view": "mask"
+        }
+      },
+      "controls": [
+        {
+          "key": "invert",
+          "kind": "toggle",
+          "label": {
+            "ru": "Деталь темнее ленты",
+            "kk": "Бөлшек таспадан қараңғы",
+            "en": "The part is darker than the belt"
+          }
+        },
+        {
+          "key": "thr",
+          "kind": "range",
+          "label": {
+            "ru": "Глобальный порог яркости",
+            "kk": "Жарықтықтың жаһандық шегі",
+            "en": "Global brightness threshold"
+          },
+          "min": 0,
+          "max": 255,
+          "step": 5,
+          "unit": ""
+        },
+        {
+          "key": "view",
+          "kind": "select",
+          "label": {
+            "ru": "Показывать",
+            "kk": "Көрсету",
+            "en": "Show"
+          },
+          "options": [
+            {
+              "value": "image",
+              "label": {
+                "ru": "исходный кадр",
+                "kk": "бастапқы кадр",
+                "en": "the original frame"
+              }
+            },
+            {
+              "value": "mask",
+              "label": {
+                "ru": "маску",
+                "kk": "масканы",
+                "en": "the mask"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "invert": false,
+        "thr": 128,
+        "view": "mask"
+      },
+      "predict": {
+        "label": {
+          "ru": "Какая доля пикселей маски будет неверной без переворота, %?",
+          "kk": "Аударусыз маска пиксельдерінің қандай үлесі қате болады, %?",
+          "en": "What share of mask pixels will be wrong without flipping, %?"
+        },
+        "unit": "pct",
+        "compare": "maskErr"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "blobsOk",
+          "eq": true
+        },
+        {
+          "type": "metric",
+          "metric": "maskErr",
+          "max": 1,
+          "fail": {
+            "ru": "Маска выделяет ленту.",
+            "kk": "Маска таспаны бөледі.",
+            "en": "The mask picks out the belt."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Белая маска на всю ленту — значит, выделен фон.",
+          "kk": "Бүкіл таспаға ақ маска — фон бөлінген деген сөз.",
+          "en": "A white mask over the whole belt means the background is picked."
+        },
+        {
+          "ru": "Деталь здесь темнее порога.",
+          "kk": "Мұнда бөлшек шектен қараңғы.",
+          "en": "Here the part is darker than the threshold."
+        },
+        {
+          "ru": "Включи «Деталь темнее ленты».",
+          "kk": "«Бөлшек таспадан қараңғы»-ны қос.",
+          "en": "Turn on “The part is darker than the belt”."
+        }
+      ],
+      "reference": {
+        "config": {
+          "invert": true,
+          "thr": 128,
+          "view": "mask"
+        },
+        "answers": {},
+        "history": [
+          {
+            "invert": true,
+            "thr": 128,
+            "view": "mask"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "invert": false,
+          "thr": 128,
+          "view": "mask"
+        },
+        "answers": {},
+        "history": [
+          {
+            "invert": false,
+            "thr": 128,
+            "view": "mask"
+          }
+        ],
+        "why": {
+          "ru": "Выделена лента, а не детали.",
+          "kk": "Бөлшектер емес, таспа бөлінген.",
+          "en": "The belt is picked, not the parts."
+        }
+      },
+      "skill": "data"
+    },
+    {
+      "id": "err",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "В кадре 19 200 пикселей, маска ошиблась в 192. Какая доля ошибок, %?",
+        "kk": "Кадрда 19 200 пиксель, маска 192-де қателесті. Қателер үлесі қандай, %?",
+        "en": "The frame has 19,200 pixels; the mask was wrong in 192. What share is wrong, %?"
+      },
+      "answer": 1,
+      "tolerance": 0.01,
+      "unit": {
+        "ru": "%",
+        "kk": "%",
+        "en": "%"
+      },
+      "explanation": {
+        "ru": "192 / 19 200 = 0,01 = 1 %.",
+        "kk": "192 / 19 200 = 0,01 = 1 %.",
+        "en": "192 / 19,200 = 0.01 = 1 %."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "mask-what",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Что хранит маска?",
+        "kk": "Маска нені сақтайды?",
+        "en": "What does a mask store?"
+      },
+      "options": [
+        {
+          "ru": "Для каждого пикселя: деталь (1) или нет (0)",
+          "kk": "Әр пиксель үшін: бөлшек (1) немесе жоқ (0)",
+          "en": "For each pixel: part (1) or not (0)"
+        },
+        {
+          "ru": "Цвет детали",
+          "kk": "Бөлшек түсі",
+          "en": "The part colour"
+        },
+        {
+          "ru": "Номер детали",
+          "kk": "Бөлшек нөмірі",
+          "en": "The part number"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Номера появятся на следующем шаге — в компонентах связности.",
+        "kk": "Нөмірлер келесі қадамда — байланыс компоненттерінде пайда болады.",
+        "en": "Numbers come at the next step — in connected components."
+      },
+      "skill": "data"
+    }
+  ]
+}

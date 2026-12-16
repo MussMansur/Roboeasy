@@ -1,0 +1,227 @@
+{
+  "id": "ai-lab-g07-02",
+  "track": "ai-lab-g07",
+  "unit": "ai-lab-g07-explore",
+  "minutes": 10,
+  "practiceMinutes": 15,
+  "skills": [
+    "vibe-coding"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Критерий готовности",
+    "kk": "Дайындық критерийі",
+    "en": "The done criterion"
+  },
+  "goal": {
+    "ru": "Записать проверяемые критерии готовности и найти ими дефекты прототипа, который «выглядит готовым».",
+    "kk": "Тексерілетін дайындық критерийлерін жазу және солармен «дайын көрінетін» прототиптің ақауларын табу.",
+    "en": "Write checkable done criteria and use them to find defects in a prototype that “looks done”."
+  },
+  "summary": {
+    "ru": "«Панель работает» — не критерий. Критерий — проверка с ответом да или нет: 1200 мм/с показаны как 1,2 м/с; разрыв в данных отмечен; пустой журнал не роняет панель; пауза не сдвигает выбранную точку. Каждый критерий запускается на своём журнале.",
+    "kk": "«Панель жұмыс істейді» — критерий емес. Критерий — иә немесе жоқ жауабы бар тексеріс: 1200 мм/с 1,2 м/с ретінде көрсетілген; деректердегі үзіліс белгіленген; бос журнал панельді құлатпайды; үзіліс таңдалған нүктені жылжытпайды. Әр критерий өз журналында іске қосылады.",
+    "en": "“The panel works” is not a criterion. A criterion is a check with a yes or no answer: 1200 mm/s shown as 1.2 m/s; a break in the data is marked; an empty log does not crash the panel; pause does not move the selected point. Each criterion runs on its own log."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "criteria",
+      "title": {
+        "ru": "Прототип «готов»",
+        "kk": "Прототип «дайын»",
+        "en": "The prototype is “done”"
+      },
+      "task": {
+        "ru": "ИИ собрал прототип, и на первом журнале он выглядит хорошо. Включи критерии готовности и найди все дефекты.",
+        "kk": "ЖИ прототипті жинады, бірінші журналда ол жақсы көрінеді. Дайындық критерийлерін қосып, барлық ақауды тап.",
+        "en": "AI built a prototype, and on the first log it looks good. Turn on the done criteria and find all the defects."
+      },
+      "scene": {
+        "kind": "dash",
+        "mode": "criteria"
+      },
+      "controls": [
+        {
+          "key": "crit_units",
+          "kind": "toggle",
+          "label": {
+            "ru": "1200 мм/с показаны как 1,2 м/с",
+            "kk": "1200 мм/с 1,2 м/с ретінде көрсетілген",
+            "en": "1200 mm/s shown as 1.2 m/s"
+          }
+        },
+        {
+          "key": "crit_gap",
+          "kind": "toggle",
+          "label": {
+            "ru": "Пропуск в данных отмечен разрывом",
+            "kk": "Деректердегі өткізу үзіліспен белгіленген",
+            "en": "A skip in the data is marked as a break"
+          }
+        },
+        {
+          "key": "crit_empty",
+          "kind": "toggle",
+          "label": {
+            "ru": "Пустой журнал → сообщение, без падения",
+            "kk": "Бос журнал → хабарлама, құлаусыз",
+            "en": "Empty log → a message, no crash"
+          }
+        },
+        {
+          "key": "crit_pause",
+          "kind": "toggle",
+          "label": {
+            "ru": "Пауза не сдвигает выбранную точку",
+            "kk": "Үзіліс таңдалған нүктені жылжытпайды",
+            "en": "Pause does not move the selected point"
+          }
+        }
+      ],
+      "start": {
+        "crit_units": true,
+        "crit_gap": false,
+        "crit_empty": false,
+        "crit_pause": false
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько дефектов найдёт один критерий единиц?",
+          "kk": "Бір бірліктер критерийі неше ақау табады?",
+          "en": "How many defects will the units criterion alone find?"
+        },
+        "unit": "",
+        "compare": "found"
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "found",
+          "truth": "defects",
+          "fail": {
+            "ru": "Найдены не все дефекты.",
+            "kk": "Барлық ақау табылмады.",
+            "en": "Not all defects were found."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Один критерий проверяет одно свойство.",
+          "kk": "Бір критерий бір қасиетті тексереді.",
+          "en": "One criterion checks one property."
+        },
+        {
+          "ru": "Проверь крайние случаи: пустой журнал, разрыв, паузу.",
+          "kk": "Шеткі жағдайларды тексер: бос журнал, үзіліс, пауза.",
+          "en": "Check the edge cases: an empty log, a break, a pause."
+        },
+        {
+          "ru": "Включи все четыре критерия.",
+          "kk": "Төрт критерийдің бәрін қос.",
+          "en": "Turn on all four criteria."
+        }
+      ],
+      "reference": {
+        "config": {
+          "crit_units": true,
+          "crit_gap": true,
+          "crit_empty": true,
+          "crit_pause": true
+        },
+        "answers": {},
+        "history": [
+          {
+            "crit_units": true,
+            "crit_gap": true,
+            "crit_empty": true,
+            "crit_pause": true
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "crit_units": true,
+          "crit_gap": false,
+          "crit_empty": false,
+          "crit_pause": false
+        },
+        "answers": {},
+        "history": [
+          {
+            "crit_units": true,
+            "crit_gap": false,
+            "crit_empty": false,
+            "crit_pause": false
+          }
+        ],
+        "why": {
+          "ru": "Один критерий пропускает три дефекта.",
+          "kk": "Бір критерий үш ақауды өткізіп жібереді.",
+          "en": "One criterion misses three defects."
+        }
+      },
+      "skill": "vibe-coding"
+    },
+    {
+      "id": "good-crit",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Какой критерий проверяемый?",
+        "kk": "Қай критерий тексерілетін?",
+        "en": "Which criterion is checkable?"
+      },
+      "options": [
+        {
+          "ru": "При пустом журнале панель показывает «No data» и не падает",
+          "kk": "Бос журналда панель «No data» көрсетеді және құламайды",
+          "en": "With an empty log the panel shows “No data” and does not crash"
+        },
+        {
+          "ru": "Панель удобная",
+          "kk": "Панель ыңғайлы",
+          "en": "The panel is convenient"
+        },
+        {
+          "ru": "Код красивый",
+          "kk": "Код әдемі",
+          "en": "The code is beautiful"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Проверяемый критерий даёт ответ «да/нет» на конкретном журнале.",
+        "kk": "Тексерілетін критерий нақты журналда «иә/жоқ» жауабын береді.",
+        "en": "A checkable criterion gives a yes/no answer on a specific log."
+      },
+      "skill": "vibe-coding"
+    },
+    {
+      "id": "crit-n",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Критериев 4, прототип прошёл 1. Какая доля критериев выполнена, %?",
+        "kk": "Критерий 4, прототип 1-ден өтті. Критерийлердің қандай үлесі орындалды, %?",
+        "en": "4 criteria, the prototype passed 1. What share is met, %?"
+      },
+      "answer": 25,
+      "tolerance": 0.5,
+      "unit": {
+        "ru": "%",
+        "kk": "%",
+        "en": "%"
+      },
+      "explanation": {
+        "ru": "1 / 4 = 25 % — «выглядит готовым» не значит готов.",
+        "kk": "1 / 4 = 25 % — «дайын көрінеді» дайын дегенді білдірмейді.",
+        "en": "1 / 4 = 25 % — “looks done” does not mean done."
+      },
+      "skill": "data"
+    }
+  ]
+}

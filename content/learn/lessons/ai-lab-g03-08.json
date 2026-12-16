@@ -1,0 +1,212 @@
+{
+  "id": "ai-lab-g03-08",
+  "track": "ai-lab-g03",
+  "unit": "ai-lab-g03-experiment",
+  "minutes": 12,
+  "practiceMinutes": 16,
+  "skills": [
+    "data",
+    "machine-learning"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Квадрат скорости",
+    "kk": "Жылдамдық квадраты",
+    "en": "The squared speed"
+  },
+  "goal": {
+    "ru": "Добавить признак v² и воспроизвести контрольный опыт: обучившись на других скоростях, предсказать 1,4 м при 2 м/с и 4,8 м при 4 м/с с ошибкой не больше 0,15 м.",
+    "kk": "v² белгісін қосу және бақылау тәжірибесін қайталау: басқа жылдамдықтарда оқып, 2 м/с кезінде 1,4 м және 4 м/с кезінде 4,8 м-ді 0,15 м-ден аспайтын қатемен болжау.",
+    "en": "Add the feature v² and reproduce the control experiment: trained on other speeds, forecast 1.4 m at 2 m/s and 4.8 m at 4 m/s within 0.15 m."
+  },
+  "summary": {
+    "ru": "Модель d = a + b·v + c·v² повторяет физику (0,2·v + v²/4): ошибка на проверке падает с 0,5 до 0,07 м. Признак подсказала физика, а не перебор.",
+    "kk": "d = a + b·v + c·v² моделі физиканы қайталайды (0,2·v + v²/4): тексерудегі қате 0,5-тен 0,07 м-ге дейін түседі. Белгіні сұрыптау емес, физика көрсетті.",
+    "en": "The model d = a + b·v + c·v² repeats the physics (0.2·v + v²/4): the check error drops from 0.5 to 0.07 m. Physics suggested the feature, not trial and error."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "square",
+      "title": {
+        "ru": "Контрольный опыт",
+        "kk": "Бақылау тәжірибесі",
+        "en": "The control experiment"
+      },
+      "task": {
+        "ru": "Обучение — замеры при 0,5; 1; 1,5; 2,5; 3; 3,5 м/с. Проверка — 2 и 4 м/с, их модель не видит. Выбери модель, которая предсказывает 1,4 и 4,8 м с ошибкой ≤ 0,1 и ≤ 0,15 м.",
+        "kk": "Оқыту — 0,5; 1; 1,5; 2,5; 3; 3,5 м/с кезіндегі өлшемдер. Тексеру — 2 және 4 м/с, оларды модель көрмейді. 1,4 және 4,8 м-ді ≤ 0,1 және ≤ 0,15 м қатемен болжайтын модельді таңда.",
+        "en": "Training — measurements at 0.5; 1; 1.5; 2.5; 3; 3.5 m/s. Check — 2 and 4 m/s, which the model does not see. Choose a model that forecasts 1.4 and 4.8 m within 0.1 and 0.15 m."
+      },
+      "scene": {
+        "kind": "brake",
+        "set": "base"
+      },
+      "controls": [
+        {
+          "key": "model",
+          "kind": "select",
+          "label": {
+            "ru": "Модель",
+            "kk": "Модель",
+            "en": "Model"
+          },
+          "options": [
+            {
+              "value": "fitline",
+              "label": {
+                "ru": "прямая d = k·v + b",
+                "kk": "түзу d = k·v + b",
+                "en": "line d = k·v + b"
+              }
+            },
+            {
+              "value": "quad",
+              "label": {
+                "ru": "с квадратом: d = a + b·v + c·v²",
+                "kk": "квадратпен: d = a + b·v + c·v²",
+                "en": "with a square: d = a + b·v + c·v²"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "model": "fitline"
+      },
+      "predict": {
+        "label": {
+          "ru": "Какой путь при 4 м/с предскажет прямая, м?",
+          "kk": "Түзу 4 м/с кезінде қандай жолды болжайды, м?",
+          "en": "What distance at 4 m/s will the line forecast, m?"
+        },
+        "unit": "m",
+        "compare": "pred4"
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "pred2",
+          "truth": "d2",
+          "tol": 0.1
+        },
+        {
+          "type": "match",
+          "metric": "pred4",
+          "truth": "d4",
+          "tol": 0.15
+        },
+        {
+          "type": "metric",
+          "metric": "testMae",
+          "max": 0.1
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Прямая промахивается на 4 м/с на 0,7 м: остатки показывали изгиб.",
+          "kk": "Түзу 4 м/с-та 0,7 м-ге қателеседі: қалдықтар иілуді көрсеткен.",
+          "en": "The line misses at 4 m/s by 0.7 m: the residuals showed a bend."
+        },
+        {
+          "ru": "Путь торможения растёт как v²: нужна модель с этим признаком.",
+          "kk": "Тежелу жолы v² сияқты өседі: осы белгісі бар модель керек.",
+          "en": "Braking distance grows as v²: a model with that feature is needed."
+        },
+        {
+          "ru": "Выбери модель «с квадратом».",
+          "kk": "«Квадратпен» моделін таңда.",
+          "en": "Choose the “with a square” model."
+        }
+      ],
+      "reference": {
+        "config": {
+          "model": "quad"
+        },
+        "answers": {},
+        "history": [
+          {
+            "model": "quad"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "model": "fitline"
+        },
+        "answers": {},
+        "history": [
+          {
+            "model": "fitline"
+          }
+        ],
+        "why": {
+          "ru": "Прямая: 1,7 м вместо 1,4 и 4,1 м вместо 4,8.",
+          "kk": "Түзу: 1,4 орнына 1,7 м және 4,8 орнына 4,1 м.",
+          "en": "The line: 1.7 m instead of 1.4 and 4.1 m instead of 4.8."
+        }
+      },
+      "skill": "machine-learning"
+    },
+    {
+      "id": "quad-q",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "По формуле d = 0,2·v + v²/4: какой путь при 3 м/с, м?",
+        "kk": "d = 0,2·v + v²/4 формуласы бойынша: 3 м/с кезінде жол қандай, м?",
+        "en": "By the formula d = 0.2·v + v²/4: what is the distance at 3 m/s, m?"
+      },
+      "answer": 2.85,
+      "tolerance": 0.005,
+      "unit": {
+        "ru": "м",
+        "kk": "м",
+        "en": "m"
+      },
+      "explanation": {
+        "ru": "0,2 × 3 + 9 / 4 = 0,6 + 2,25 = 2,85 м.",
+        "kk": "0,2 × 3 + 9 / 4 = 0,6 + 2,25 = 2,85 м.",
+        "en": "0.2 × 3 + 9 / 4 = 0.6 + 2.25 = 2.85 m."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "why-v2",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему признак v², а не, например, v³?",
+        "kk": "Неге v³ емес, v² белгісі?",
+        "en": "Why the feature v² and not, say, v³?"
+      },
+      "options": [
+        {
+          "ru": "При постоянном замедлении путь торможения равен v² / 2a — так говорит физика",
+          "kk": "Тұрақты баяулауда тежелу жолы v² / 2a тең — физика солай дейді",
+          "en": "With constant deceleration the braking distance is v² / 2a — physics says so"
+        },
+        {
+          "ru": "v³ нельзя посчитать",
+          "kk": "v³-ты есептеуге болмайды",
+          "en": "v³ cannot be computed"
+        },
+        {
+          "ru": "Квадрат всегда лучше",
+          "kk": "Квадрат әрқашан жақсы",
+          "en": "A square is always better"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Знание об устройстве подсказывает признаки. Перебор степеней без причины ведёт к переобучению — это урок 10.",
+        "kk": "Құрылғы туралы білім белгілерді көрсетеді. Себепсіз дәрежелерді сұрыптау қайта оқытуға әкеледі — бұл 10-сабақ.",
+        "en": "Knowledge of the device suggests features. Trying powers without a reason leads to overfitting — that is lesson 10."
+      },
+      "skill": "machine-learning"
+    }
+  ]
+}

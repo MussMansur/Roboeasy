@@ -1,0 +1,220 @@
+{
+  "id": "ard-lab-a06-06",
+  "track": "ard-lab-a06",
+  "unit": "ard-lab-a06-experiment",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "microcontrollers",
+    "electricity"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Мёртвая зона",
+    "kk": "Өлі аймақ",
+    "en": "The dead zone"
+  },
+  "goal": {
+    "ru": "Найти наименьший ШИМ, при котором мотор трогается, и учесть его в пересчёте процентов скорости.",
+    "kk": "Мотор қозғалатын ең кіші ШИМ-ді тауып, оны жылдамдық пайызын қайта есептеуде ескеру.",
+    "en": "Find the lowest PWM at which the motor starts and account for it when converting speed percent."
+  },
+  "summary": {
+    "ru": "Ниже определённого ШИМ мотор только гудит: момента не хватает на трение. Если перевести 20 % скорости прямо в 20 % ШИМ, мотор едва ползёт. Пересчёт начинают с MIN_PWM: 0 % — стоп, 1 % — сразу MIN_PWM.",
+    "kk": "Белгілі бір ШИМ-нен төмен мотор тек гуілдейді: момент үйкеліске жетпейді. Жылдамдықтың 20 %-ын тікелей ШИМ-нің 20 %-ына аударса, мотор әрең жылжиды. Қайта есептеу MIN_PWM-нен басталады: 0 % — тоқтау, 1 % — бірден MIN_PWM.",
+    "en": "Below a certain PWM the motor only hums: there is not enough torque for friction. If 20 % of speed is turned straight into 20 % of PWM, the motor barely crawls. The conversion starts at MIN_PWM: 0 % is stop, 1 % is MIN_PWM at once."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "dead",
+      "title": {
+        "ru": "20 % скорости",
+        "kk": "Жылдамдықтың 20 %-ы",
+        "en": "20 % of speed"
+      },
+      "task": {
+        "ru": "Скетч переводит PCT = 20 % в ШИМ. Мотор без груза должен крутиться около 20 % от 120 об/мин (20–28). Найди мёртвую зону, задай MIN_PWM и запиши её.",
+        "kk": "Скетч PCT = 20 %-ды ШИМ-ге аударады. Жүксіз мотор 120 айн/мин-ның шамамен 20 %-ымен (20–28) айналуы керек. Өлі аймақты тауып, MIN_PWM-ді бер және оны жаз.",
+        "en": "The sketch converts PCT = 20 % to PWM. Without a load the motor must turn at about 20 % of 120 rpm (20–28). Find the dead zone, set MIN_PWM and write it down."
+      },
+      "scene": {
+        "kind": "winch",
+        "bench": true,
+        "duration": 3,
+        "set": {
+          "z1": 12,
+          "z2": 12,
+          "eta": 1
+        }
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "const int PCT = 20;        // wanted speed, % of full\nconst int MIN_PWM = 0;      // lowest PWM that still turns the motor\n\nint pwmFor(int pct) {\n  if (pct <= 0) return 0;\n  return MIN_PWM + (long)(255 - MIN_PWM) * pct / 100;\n}\n\nvoid setup() {\n  pinMode(IN1, OUTPUT);\n  pinMode(IN2, OUTPUT);\n  digitalWrite(IN1, HIGH);\n  digitalWrite(IN2, LOW);\n  analogWrite(ENA, pwmFor(PCT));\n}\n\nvoid loop() {\n}\n"
+      },
+      "answers": [
+        {
+          "key": "dead",
+          "kind": "number",
+          "label": {
+            "ru": "Наименьший ШИМ, при котором мотор трогается",
+            "kk": "Мотор қозғалатын ең кіші ШИМ",
+            "en": "Lowest PWM that starts the motor"
+          },
+          "unit": ""
+        }
+      ],
+      "predict": {
+        "label": {
+          "ru": "Какая скорость при MIN_PWM = 0?",
+          "kk": "MIN_PWM = 0 кезінде жылдамдық қандай?",
+          "en": "What speed with MIN_PWM = 0?"
+        },
+        "unit": "rpm",
+        "compare": "motorRpm"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "motorRpm",
+          "min": 20,
+          "max": 28,
+          "fail": {
+            "ru": "Скорость не похожа на 20 %.",
+            "kk": "Жылдамдық 20 %-ға ұқсамайды.",
+            "en": "The speed does not look like 20 %."
+          }
+        },
+        {
+          "type": "answer",
+          "key": "dead",
+          "truth": "deadPwm",
+          "tol": 4
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Мотор трогается, когда 0,12 · ШИМ / 255 больше трения 0,018.",
+          "kk": "Мотор 0,12 · ШИМ / 255 үйкеліс 0,018-ден үлкен болғанда қозғалады.",
+          "en": "The motor starts when 0.12 · PWM / 255 exceeds friction 0.018."
+        },
+        {
+          "ru": "255 · 0,018 / 0,12 ≈ 38.",
+          "kk": "255 · 0,018 / 0,12 ≈ 38.",
+          "en": "255 · 0.018 / 0.12 ≈ 38."
+        },
+        {
+          "ru": "MIN_PWM = 38.",
+          "kk": "MIN_PWM = 38.",
+          "en": "MIN_PWM = 38."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int PCT = 20;        // wanted speed, % of full\nconst int MIN_PWM = 38;      // lowest PWM that still turns the motor\n\nint pwmFor(int pct) {\n  if (pct <= 0) return 0;\n  return MIN_PWM + (long)(255 - MIN_PWM) * pct / 100;\n}\n\nvoid setup() {\n  pinMode(IN1, OUTPUT);\n  pinMode(IN2, OUTPUT);\n  digitalWrite(IN1, HIGH);\n  digitalWrite(IN2, LOW);\n  analogWrite(ENA, pwmFor(PCT));\n}\n\nvoid loop() {\n}\n"
+        },
+        "answers": {
+          "0:dead": 39
+        },
+        "history": [
+          {
+            "program": "const int PCT = 20;        // wanted speed, % of full\nconst int MIN_PWM = 38;      // lowest PWM that still turns the motor\n\nint pwmFor(int pct) {\n  if (pct <= 0) return 0;\n  return MIN_PWM + (long)(255 - MIN_PWM) * pct / 100;\n}\n\nvoid setup() {\n  pinMode(IN1, OUTPUT);\n  pinMode(IN2, OUTPUT);\n  digitalWrite(IN1, HIGH);\n  digitalWrite(IN2, LOW);\n  analogWrite(ENA, pwmFor(PCT));\n}\n\nvoid loop() {\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int PCT = 20;        // wanted speed, % of full\nconst int MIN_PWM = 0;      // lowest PWM that still turns the motor\n\nint pwmFor(int pct) {\n  if (pct <= 0) return 0;\n  return MIN_PWM + (long)(255 - MIN_PWM) * pct / 100;\n}\n\nvoid setup() {\n  pinMode(IN1, OUTPUT);\n  pinMode(IN2, OUTPUT);\n  digitalWrite(IN1, HIGH);\n  digitalWrite(IN2, LOW);\n  analogWrite(ENA, pwmFor(PCT));\n}\n\nvoid loop() {\n}\n"
+        },
+        "answers": {
+          "0:dead": 39
+        },
+        "history": [
+          {
+            "program": "const int PCT = 20;        // wanted speed, % of full\nconst int MIN_PWM = 0;      // lowest PWM that still turns the motor\n\nint pwmFor(int pct) {\n  if (pct <= 0) return 0;\n  return MIN_PWM + (long)(255 - MIN_PWM) * pct / 100;\n}\n\nvoid setup() {\n  pinMode(IN1, OUTPUT);\n  pinMode(IN2, OUTPUT);\n  digitalWrite(IN1, HIGH);\n  digitalWrite(IN2, LOW);\n  analogWrite(ENA, pwmFor(PCT));\n}\n\nvoid loop() {\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Мёртвая зона не учтена.",
+          "kk": "Өлі аймақ ескерілмеген.",
+          "en": "The dead zone is not accounted for."
+        }
+      },
+      "skill": "microcontrollers",
+      "wrongs": [
+        {
+          "config": {
+            "program": "const int PCT = 20;        // wanted speed, % of full\nconst int MIN_PWM = 38;      // lowest PWM that still turns the motor\n\nint pwmFor(int pct) {\n  if (pct <= 0) return 0;\n  return MIN_PWM + (long)(255 - MIN_PWM) * pct / 100;\n}\n\nvoid setup() {\n  pinMode(IN1, OUTPUT);\n  pinMode(IN2, OUTPUT);\n  digitalWrite(IN1, HIGH);\n  digitalWrite(IN2, LOW);\n  analogWrite(ENA, pwmFor(PCT));\n}\n\nvoid loop() {\n}\n"
+          },
+          "answers": {
+            "0:dead": 0
+          },
+          "history": [
+            {
+              "program": "const int PCT = 20;        // wanted speed, % of full\nconst int MIN_PWM = 38;      // lowest PWM that still turns the motor\n\nint pwmFor(int pct) {\n  if (pct <= 0) return 0;\n  return MIN_PWM + (long)(255 - MIN_PWM) * pct / 100;\n}\n\nvoid setup() {\n  pinMode(IN1, OUTPUT);\n  pinMode(IN2, OUTPUT);\n  digitalWrite(IN1, HIGH);\n  digitalWrite(IN2, LOW);\n  analogWrite(ENA, pwmFor(PCT));\n}\n\nvoid loop() {\n}\n"
+            }
+          ],
+          "why": {
+            "ru": "Мёртвая зона записана неверно.",
+            "kk": "Өлі аймақ қате жазылған.",
+            "en": "The dead zone is written wrong."
+          }
+        }
+      ]
+    },
+    {
+      "id": "map",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "MIN_PWM = 38. Какой ШИМ даст пересчёт для 50 %?",
+        "kk": "MIN_PWM = 38. 50 % үшін қайта есептеу қандай ШИМ береді?",
+        "en": "MIN_PWM = 38. What PWM will the conversion give for 50 %?"
+      },
+      "answer": 146,
+      "tolerance": 1,
+      "explanation": {
+        "ru": "38 + 217 · 50 / 100 = 146.",
+        "kk": "38 + 217 · 50 / 100 = 146.",
+        "en": "38 + 217 · 50 / 100 = 146."
+      },
+      "skill": "microcontrollers"
+    },
+    {
+      "id": "zero",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему 0 % обрабатывают отдельно?",
+        "kk": "Неге 0 % бөлек өңделеді?",
+        "en": "Why is 0 % handled separately?"
+      },
+      "options": [
+        {
+          "ru": "Иначе при «стоп» на мотор шёл бы MIN_PWM и он гудел бы",
+          "kk": "Әйтпесе «тоқта» кезінде моторға MIN_PWM беріліп, ол гуілдер еді",
+          "en": "Otherwise “stop” would send MIN_PWM and the motor would hum"
+        },
+        {
+          "ru": "Так короче",
+          "kk": "Солай қысқа",
+          "en": "It is shorter"
+        },
+        {
+          "ru": "Нельзя делить на 0",
+          "kk": "0-ге бөлуге болмайды",
+          "en": "You cannot divide by 0"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Стоп должен быть настоящим нулём.",
+        "kk": "Тоқтау нақты нөл болуы керек.",
+        "en": "Stop must be a real zero."
+      },
+      "skill": "microcontrollers"
+    }
+  ]
+}

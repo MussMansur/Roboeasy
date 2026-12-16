@@ -1,0 +1,236 @@
+{
+  "id": "esp-lab-e01-05",
+  "track": "esp-lab-e01",
+  "unit": "esp-lab-e01-experiment",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "microcontrollers",
+    "electricity"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Стартовые уровни",
+    "kk": "Бастапқы деңгейлер",
+    "en": "Boot levels"
+  },
+  "goal": {
+    "ru": "Убрать кнопку со стартового вывода, из-за которого плата не загружается.",
+    "kk": "Плата жүктелмейтін бастапқы шықпадан түймені алып тастау.",
+    "en": "Move the button off the strapping pin that stops the board from booting."
+  },
+  "summary": {
+    "ru": "В момент сброса чип читает уровни стартовых выводов: GPIO 12 задаёт напряжение флеша, GPIO 0 в LOW включает режим прошивки. Кнопка с подтяжкой на GPIO 12 держит HIGH — флеш получает неверное питание, плата не стартует.",
+    "kk": "Қалпына келтіру сәтінде чип бастапқы шықпалардың деңгейлерін оқиды: GPIO 12 флеш кернеуін береді, LOW-дағы GPIO 0 жүктеу режимін қосады. GPIO 12-дегі тартуы бар түйме HIGH ұстайды — флеш қате қорек алады, плата іске қосылмайды.",
+    "en": "At reset the chip reads the strapping pins: GPIO 12 sets the flash voltage, GPIO 0 LOW enters download mode. A button with a pull-up on GPIO 12 holds it HIGH — the flash gets the wrong supply and the board does not start."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "strap",
+      "title": {
+        "ru": "Плата не стартует",
+        "kk": "Плата іске қосылмайды",
+        "en": "The board does not start"
+      },
+      "task": {
+        "ru": "Кнопку повесили на GPIO 12 с подтяжкой — DevKitC перестала загружаться. Переназначь кнопку на обычный вывод.",
+        "kk": "Түйме тартумен GPIO 12-ге ілінді — DevKitC жүктелуін тоқтатты. Түймені қарапайым шықпаға қайта тағайында.",
+        "en": "The button was put on GPIO 12 with a pull-up — the DevKitC stopped booting. Reassign the button to an ordinary pin."
+      },
+      "scene": {
+        "kind": "pinmap",
+        "need": [
+          "led",
+          "btn"
+        ],
+        "defaults": {
+          "board": "devkit",
+          "led": 2,
+          "core": "3",
+          "atten": "11",
+          "method": "mv"
+        }
+      },
+      "controls": [
+        {
+          "key": "btn",
+          "kind": "range",
+          "label": {
+            "ru": "Кнопка, GPIO",
+            "kk": "Түйме, GPIO",
+            "en": "Button, GPIO"
+          },
+          "min": 0,
+          "max": 39,
+          "step": 1,
+          "unit": ""
+        }
+      ],
+      "start": {
+        "btn": 12
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько узлов заработает (0 — плата не загрузилась)?",
+          "kk": "Неше түйін жұмыс істейді (0 — плата жүктелмеді)?",
+          "en": "How many parts will work (0 — the board did not boot)?"
+        },
+        "unit": "",
+        "compare": "issues"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "booted",
+          "eq": true,
+          "fail": {
+            "ru": "Плата не загрузилась.",
+            "kk": "Плата жүктелмеді.",
+            "en": "The board did not boot."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "btnWorks",
+          "eq": true
+        },
+        {
+          "type": "metric",
+          "metric": "strap",
+          "eq": false
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Найди строку «Стартовые» в таблице.",
+          "kk": "Кестеден «Бастапқы» жолын тап.",
+          "en": "Find the “Strapping” row in the table."
+        },
+        {
+          "ru": "0, 2, 5, 12, 15 для кнопки с подтяжкой не годятся.",
+          "kk": "0, 2, 5, 12, 15 тартуы бар түймеге жарамайды.",
+          "en": "0, 2, 5, 12, 15 do not suit a button with a pull-up."
+        },
+        {
+          "ru": "Например, GPIO 27.",
+          "kk": "Мысалы, GPIO 27.",
+          "en": "For example, GPIO 27."
+        }
+      ],
+      "reference": {
+        "config": {
+          "btn": 27
+        },
+        "answers": {},
+        "history": [
+          {
+            "btn": 27
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "btn": 12
+        },
+        "answers": {},
+        "history": [
+          {
+            "btn": 12
+          }
+        ],
+        "why": {
+          "ru": "GPIO 12 в HIGH при старте ломает питание флеша.",
+          "kk": "Іске қосу кезінде HIGH-тағы GPIO 12 флеш қорегін бұзады.",
+          "en": "GPIO 12 HIGH at boot breaks the flash supply."
+        }
+      },
+      "skill": "electricity",
+      "alt": [
+        {
+          "config": {
+            "btn": 33
+          },
+          "answers": {},
+          "history": [
+            {
+              "btn": 33
+            }
+          ]
+        }
+      ],
+      "wrongs": [
+        {
+          "config": {
+            "btn": 0
+          },
+          "answers": {},
+          "history": [
+            {
+              "btn": 0
+            }
+          ],
+          "why": {
+            "ru": "GPIO 0 — тоже стартовый: нажатие при сбросе включит режим прошивки.",
+            "kk": "GPIO 0 — бұл да бастапқы: қалпына келтіру кезінде басу жүктеу режимін қосады.",
+            "en": "GPIO 0 is a strapping pin too: a press at reset enters download mode."
+          }
+        }
+      ]
+    },
+    {
+      "id": "boot-btn",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Для чего на DevKitC кнопка BOOT на GPIO 0?",
+        "kk": "DevKitC-тегі GPIO 0-дегі BOOT түймесі не үшін?",
+        "en": "What is the BOOT button on GPIO 0 of the DevKitC for?"
+      },
+      "options": [
+        {
+          "ru": "Держать GPIO 0 в LOW при сбросе, чтобы залить прошивку",
+          "kk": "Микробағдарлама жүктеу үшін қалпына келтіру кезінде GPIO 0-ді LOW-да ұстау",
+          "en": "To hold GPIO 0 LOW at reset to upload firmware"
+        },
+        {
+          "ru": "Включать Wi-Fi",
+          "kk": "Wi-Fi қосу",
+          "en": "To turn on Wi-Fi"
+        },
+        {
+          "ru": "Перезагружать плату",
+          "kk": "Платаны қайта жүктеу",
+          "en": "To restart the board"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Перезагрузка — кнопка EN. BOOT меняет то, что чип сделает после сброса.",
+        "kk": "Қайта жүктеу — EN түймесі. BOOT чиптің қалпына келгеннен кейін не істейтінін өзгертеді.",
+        "en": "Restart is the EN button. BOOT changes what the chip does after reset."
+      },
+      "skill": "microcontrollers"
+    },
+    {
+      "id": "strap-count",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Сколько стартовых выводов у DevKitC (0, 2, 5, 12, 15)?",
+        "kk": "DevKitC-тің неше бастапқы шықпасы бар (0, 2, 5, 12, 15)?",
+        "en": "How many strapping pins does the DevKitC have (0, 2, 5, 12, 15)?"
+      },
+      "answer": 5,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "Пять. Светодиод на GPIO 2 допустим: он не мешает уровню при старте.",
+        "kk": "Бесеу. GPIO 2-дегі жарықдиод рұқсат: ол іске қосу деңгейіне кедергі жасамайды.",
+        "en": "Five. The LED on GPIO 2 is allowed: it does not disturb the boot level."
+      },
+      "skill": "microcontrollers"
+    }
+  ]
+}

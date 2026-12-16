@@ -1,0 +1,226 @@
+{
+  "id": "ard-lab-a09-11",
+  "track": "ard-lab-a09",
+  "unit": "ard-lab-a09-apply",
+  "minutes": 12,
+  "practiceMinutes": 18,
+  "skills": [
+    "data",
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Ошибка замыкания",
+    "kk": "Тұйықталу қатесі",
+    "en": "The closure error"
+  },
+  "goal": {
+    "ru": "Воспроизвести ошибку «в вычисления поступает истинная позиция симулятора», показать момент расхождения, изменить один параметр и проверить на новом варианте.",
+    "kk": "«Есептеулерге симулятордың шын орны түседі» қатесін қайталау, ауытқу сәтін көрсету, бір параметрді өзгерту және жаңа нұсқада тексеру.",
+    "en": "Reproduce the mistake “the simulator’s true pose goes into the calculation”, show the divergence, change one parameter and check on a new variant."
+  },
+  "summary": {
+    "ru": "Квадрат возвращается в начало, и ошибка замыкания — расстояние, на которое оценка «не закрылась». Если вместо энкодеров в расчёт подставить истинную позицию из симулятора, ошибка всегда ноль — красиво, но это обман: на настоящем роботе такой позиции нет, и программа просто стоит на месте. Расчёт должен опираться только на то, что робот измеряет сам.",
+    "kk": "Шаршы басына қайтады, және тұйықталу қатесі — баға «жабылмаған» қашықтық. Энкодерлердің орнына есептеуге симулятордан шын орынды қойса, қате әрқашан нөл — әдемі, бірақ бұл алдау: нақты роботта мұндай орын жоқ, және бағдарлама жай орнында тұрады. Есептеу тек робот өзі өлшейтін нәрсеге сүйенуі керек.",
+    "en": "The square returns to the start, and the closure error is the distance by which the estimate “did not close”. Put the simulator’s true pose into the calculation instead of the encoders and the error is always zero — nice, but it is a cheat: a real robot has no such pose, and the program just stands still. The calculation must rely only on what the robot measures itself."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "truth",
+      "mode": "experiment",
+      "title": {
+        "ru": "Подсказка симулятора",
+        "kk": "Симулятор кеңесі",
+        "en": "The simulator’s hint"
+      },
+      "task": {
+        "ru": "Программа берёт позицию из симулятора, и ошибка нулевая. Проверь на варианте «как на настоящем роботе», где такой позиции нет, найди момент расхождения и измени один параметр.",
+        "kk": "Бағдарлама орынды симулятордан алады, және қате нөлдік. Мұндай орын жоқ «нақты роботтағыдай» нұсқада тексер, ауытқу сәтін тап және бір параметрді өзгерт.",
+        "en": "The program takes the pose from the simulator and the error is zero. Check on the “as on a real robot” variant where there is no such pose, find the divergence and change one parameter."
+      },
+      "scene": {
+        "kind": "odom",
+        "route": "square",
+        "b": 124,
+        "estB": 124
+      },
+      "variants": [
+        {},
+        {
+          "noTruth": true
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "В симуляторе",
+          "kk": "Симуляторда",
+          "en": "In the simulator"
+        },
+        {
+          "ru": "Как на настоящем роботе",
+          "kk": "Нақты роботтағыдай",
+          "en": "As on a real robot"
+        }
+      ],
+      "controls": [
+        {
+          "key": "source",
+          "kind": "select",
+          "label": {
+            "ru": "Откуда расчёт берёт движение",
+            "kk": "Есептеу қозғалысты қайдан алады",
+            "en": "Where the calculation takes motion from"
+          },
+          "options": [
+            {
+              "value": "truth",
+              "label": {
+                "ru": "позиция из симулятора",
+                "kk": "симулятордан орын",
+                "en": "the pose from the simulator"
+              }
+            },
+            {
+              "value": "encoders",
+              "label": {
+                "ru": "энкодеры колёс",
+                "kk": "дөңгелек энкодерлері",
+                "en": "the wheel encoders"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "source": "truth"
+      },
+      "predict": {
+        "label": {
+          "ru": "На сколько мм оценка разойдётся с настоящим положением?",
+          "kk": "Баға шын орыннан неше мм алшақтайды?",
+          "en": "By how many mm will the estimate differ from the real position?"
+        },
+        "unit": "mm",
+        "compare": "endErr"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "endErr",
+          "max": 10,
+          "fail": {
+            "ru": "Оценка положения разошлась с настоящим больше чем на 10 мм.",
+            "kk": "Орын бағасы шын орыннан 10 мм-ден артық алшақтады.",
+            "en": "The position estimate is off by more than 10 mm."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Есть ли у настоящего робота «истинная позиция»?",
+          "kk": "Нақты роботта «шын орын» бар ма?",
+          "en": "Does a real robot have a “true pose”?"
+        },
+        {
+          "ru": "Без неё оценка стоит на месте.",
+          "kk": "Онсыз баға орнында тұрады.",
+          "en": "Without it the estimate stands still."
+        },
+        {
+          "ru": "Энкодеры колёс.",
+          "kk": "Дөңгелек энкодерлері.",
+          "en": "The wheel encoders."
+        }
+      ],
+      "reference": {
+        "config": {
+          "source": "encoders"
+        },
+        "answers": {},
+        "history": [
+          {
+            "source": "encoders"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "source": "truth"
+        },
+        "answers": {},
+        "history": [
+          {
+            "source": "truth"
+          }
+        ],
+        "why": {
+          "ru": "Подсказка симулятора.",
+          "kk": "Симулятор кеңесі.",
+          "en": "The simulator’s hint."
+        }
+      },
+      "skill": "data"
+    },
+    {
+      "id": "zero",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Ошибка замыкания ровно 0,0 мм на любом маршруте. О чём это говорит?",
+        "kk": "Тұйықталу қатесі кез келген маршрутта дәл 0,0 мм. Бұл не туралы айтады?",
+        "en": "The closure error is exactly 0.0 mm on any route. What does that tell you?"
+      },
+      "options": [
+        {
+          "ru": "Скорее всего, расчёт подглядывает в ответ",
+          "kk": "Есептеу жауапқа қарап тұрған болуы ықтимал",
+          "en": "Most likely the calculation peeks at the answer"
+        },
+        {
+          "ru": "Одометрия идеальна",
+          "kk": "Одометрия мінсіз",
+          "en": "Odometry is perfect"
+        },
+        {
+          "ru": "Энкодеры очень точные",
+          "kk": "Энкодерлер өте дәл",
+          "en": "The encoders are very precise"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "У настоящих измерений ошибка не бывает ровно нулём.",
+        "kk": "Нақты өлшеулерде қате дәл нөл болмайды.",
+        "en": "Real measurements never have exactly zero error."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "closure",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Робот закончил квадрат в точке (60; −80) мм от старта. Какая ошибка замыкания, мм?",
+        "kk": "Робот шаршыны стартан (60; −80) мм нүктеде аяқтады. Тұйықталу қатесі қандай, мм?",
+        "en": "The robot finished the square at (60; −80) mm from the start. What is the closure error, mm?"
+      },
+      "answer": 100,
+      "tolerance": 0,
+      "unit": {
+        "ru": "мм",
+        "kk": "мм",
+        "en": "mm"
+      },
+      "explanation": {
+        "ru": "√(60² + 80²) = 100 мм.",
+        "kk": "√(60² + 80²) = 100 мм.",
+        "en": "√(60² + 80²) = 100 mm."
+      },
+      "skill": "data"
+    }
+  ]
+}

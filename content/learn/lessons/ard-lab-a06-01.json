@@ -1,0 +1,203 @@
+{
+  "id": "ard-lab-a06-01",
+  "track": "ard-lab-a06",
+  "unit": "ard-lab-a06-explore",
+  "minutes": 10,
+  "practiceMinutes": 15,
+  "skills": [
+    "electricity"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Модель двигателя",
+    "kk": "Қозғалтқыш моделі",
+    "en": "The motor model"
+  },
+  "goal": {
+    "ru": "Снять две точки линии момент–скорость: скорость без нагрузки и момент, при котором мотор останавливается.",
+    "kk": "Момент–жылдамдық сызығының екі нүктесін алу: жүктемесіз жылдамдық және мотор тоқтайтын момент.",
+    "en": "Take two points of the torque–speed line: the no-load speed and the torque at which the motor stops."
+  },
+  "summary": {
+    "ru": "У мотора постоянного тока скорость падает почти линейно с ростом момента нагрузки. Две точки задают всю линию: скорость без нагрузки и момент остановки. Часть момента всегда уходит на трение.",
+    "kk": "Тұрақты ток моторында жүктеме моменті өскен сайын жылдамдық сызықты дерлік төмендейді. Екі нүкте бүкіл сызықты береді: жүктемесіз жылдамдық және тоқтау моменті. Моменттің бір бөлігі әрқашан үйкеліске кетеді.",
+    "en": "In a DC motor the speed falls almost linearly as the load torque grows. Two points set the whole line: the no-load speed and the stopping torque. Part of the torque always goes to friction."
+  },
+  "steps": [
+    {
+      "id": "bench",
+      "type": "theory",
+      "title": {
+        "ru": "Стенд",
+        "kk": "Стенд",
+        "en": "The bench"
+      },
+      "body": {
+        "ru": "**Стенд.** Мотор постоянного тока через зубчатую передачу крутит барабан, на барабан наматывается трос с грузом. Учебные числа мотора: без нагрузки при ШИМ 255 — **120 об/мин**, наибольший момент — **0,12 Н·м**, трение съедает 0,018 Н·м. Драйвер: ШИМ на пине 5 (`ENA`), направление — пины 7 и 8 (`IN1`, `IN2`). Концевик на пине 4 (`LIMIT`) даёт HIGH, когда груз на отметке.\n\nКонтрольный опыт модуля: привод 120 об/мин, передача **12 к 36**, барабан радиусом **10 мм** → выход **40 об/мин**, идеальная скорость троса около **41,9 мм/с**.",
+        "kk": "**Стенд.** Тұрақты ток моторы тісті беріліс арқылы барабанды айналдырады, барабанға жүгі бар трос оралады. Мотордың оқу сандары: жүктемесіз ШИМ 255-те — **120 айн/мин**, ең үлкен момент — **0,12 Н·м**, үйкеліс 0,018 Н·м жейді. Драйвер: ШИМ 5-пинде (`ENA`), бағыт — 7 және 8-пиндер (`IN1`, `IN2`). 4-пиндегі шеткі ажыратқыш (`LIMIT`) жүк белгіде болғанда HIGH береді.\n\nМодульдің бақылау тәжірибесі: жетек 120 айн/мин, беріліс **12-ден 36-ға**, радиусы **10 мм** барабан → шығыс **40 айн/мин**, тростың идеал жылдамдығы шамамен **41,9 мм/с**.",
+        "en": "**The bench.** A DC motor turns a drum through a gear train, and a rope with a load winds onto the drum. The motor’s teaching numbers: no-load at PWM 255 — **120 rpm**, the largest torque — **0.12 N·m**, friction eats 0.018 N·m. The driver: PWM on pin 5 (`ENA`), direction on pins 7 and 8 (`IN1`, `IN2`). A limit switch on pin 4 (`LIMIT`) reads HIGH when the load is at the mark.\n\nThe module’s control experiment: drive 120 rpm, gears **12 to 36**, a drum of radius **10 mm** → output **40 rpm**, an ideal rope speed of about **41.9 mm/s**."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "line",
+      "title": {
+        "ru": "Тормоз на валу",
+        "kk": "Біліктегі тежегіш",
+        "en": "A brake on the shaft"
+      },
+      "task": {
+        "ru": "Мотор без передачи, ШИМ 255. Измерь скорость без тормоза, затем найди тормозной момент, при котором вал встаёт. Запиши обе точки.",
+        "kk": "Беріліссіз мотор, ШИМ 255. Тежегішсіз жылдамдықты өлше, содан кейін білік тоқтайтын тежеу моментін тап. Екі нүктені де жаз.",
+        "en": "The motor without gears, PWM 255. Measure the speed without a brake, then find the brake torque at which the shaft stops. Write both points."
+      },
+      "scene": {
+        "kind": "winch",
+        "bench": true,
+        "duration": 2,
+        "set": {
+          "z1": 12,
+          "z2": 12,
+          "eta": 1
+        }
+      },
+      "controls": [
+        {
+          "key": "brake",
+          "kind": "range",
+          "label": {
+            "ru": "Тормозной момент",
+            "kk": "Тежеу моменті",
+            "en": "Brake torque"
+          },
+          "min": 0,
+          "max": 0.12,
+          "step": 0.002,
+          "unit": "Nm"
+        }
+      ],
+      "start": {
+        "brake": 0
+      },
+      "answers": [
+        {
+          "key": "n0",
+          "kind": "number",
+          "label": {
+            "ru": "Скорость без нагрузки",
+            "kk": "Жүктемесіз жылдамдық",
+            "en": "No-load speed"
+          },
+          "unit": "rpm"
+        },
+        {
+          "key": "ts",
+          "kind": "number",
+          "label": {
+            "ru": "Тормоз, при котором вал встаёт",
+            "kk": "Білік тоқтайтын тежегіш",
+            "en": "Brake that stops the shaft"
+          },
+          "unit": "Nm"
+        }
+      ],
+      "predict": {
+        "label": {
+          "ru": "Какая скорость мотора без тормоза?",
+          "kk": "Тежегішсіз мотор жылдамдығы қандай?",
+          "en": "What is the motor speed without a brake?"
+        },
+        "unit": "rpm",
+        "compare": "motorRpm"
+      },
+      "checks": [
+        {
+          "type": "answer",
+          "key": "n0",
+          "truth": "outIdeal",
+          "tol": 3
+        },
+        {
+          "type": "answer",
+          "key": "ts",
+          "truth": "stallBench",
+          "tol": 0.006
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Без тормоза мотор крутится 120 об/мин.",
+          "kk": "Тежегішсіз мотор 120 айн/мин айналады.",
+          "en": "Without a brake the motor turns at 120 rpm."
+        },
+        {
+          "ru": "Поднимай тормоз, пока скорость не станет 0.",
+          "kk": "Жылдамдық 0 болғанша тежегішті көтер.",
+          "en": "Raise the brake until the speed becomes 0."
+        },
+        {
+          "ru": "Вал встаёт около 0,102 Н·м: 0,12 минус трение 0,018.",
+          "kk": "Білік шамамен 0,102 Н·м-де тоқтайды: 0,12 минус үйкеліс 0,018.",
+          "en": "The shaft stops at about 0.102 N·m: 0.12 minus friction 0.018."
+        }
+      ],
+      "reference": {
+        "config": {
+          "brake": 0.104
+        },
+        "answers": {
+          "0:n0": 120,
+          "0:ts": 0.102
+        },
+        "history": [
+          {
+            "brake": 0.104
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "brake": 0.104
+        },
+        "answers": {
+          "0:n0": 120,
+          "0:ts": 0.12
+        },
+        "history": [
+          {
+            "brake": 0.104
+          }
+        ],
+        "why": {
+          "ru": "Часть момента съедает трение.",
+          "kk": "Моменттің бір бөлігін үйкеліс жейді.",
+          "en": "Friction eats part of the torque."
+        }
+      },
+      "skill": "electricity"
+    },
+    {
+      "id": "half",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Скорость без нагрузки 120 об/мин, вал встаёт при 0,1 Н·м. Какая скорость при нагрузке 0,05 Н·м?",
+        "kk": "Жүктемесіз жылдамдық 120 айн/мин, білік 0,1 Н·м-де тоқтайды. 0,05 Н·м жүктемеде жылдамдық қандай?",
+        "en": "No-load speed 120 rpm, the shaft stops at 0.1 N·m. What is the speed at a 0.05 N·m load?"
+      },
+      "answer": 60,
+      "tolerance": 1,
+      "unit": {
+        "ru": "об/мин",
+        "kk": "айн/мин",
+        "en": "rpm"
+      },
+      "explanation": {
+        "ru": "Линия: на полпути к остановке — половина скорости.",
+        "kk": "Сызық: тоқтауға дейінгі жолдың жартысында — жылдамдықтың жартысы.",
+        "en": "A line: halfway to the stop — half the speed."
+      },
+      "skill": "electricity"
+    }
+  ]
+}

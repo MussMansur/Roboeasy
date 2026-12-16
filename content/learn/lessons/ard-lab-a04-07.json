@@ -1,0 +1,193 @@
+{
+  "id": "ard-lab-a04-07",
+  "track": "ard-lab-a04",
+  "unit": "ard-lab-a04-experiment",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "data",
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Ступенчатый сигнал",
+    "kk": "Сатылы сигнал",
+    "en": "A step signal"
+  },
+  "goal": {
+    "ru": "Измерить, через сколько миллисекунд после ступени уровня включается индикатор при окне 8 и периоде 20 мс.",
+    "kk": "Терезе 8 және период 20 мс кезінде деңгей сатысынан кейін индикатор неше миллисекундтан соң қосылатынын өлшеу.",
+    "en": "Measure how many milliseconds after a level step the indicator turns on with a window of 8 and a 20 ms period."
+  },
+  "summary": {
+    "ru": "Ступень 300 → 700, порог 500: среднее пересекает порог, когда в окне больше половины новых отсчётов — через ~4 отсчёта, около 80 мс. До 90 % — около 145 мс.",
+    "kk": "300 → 700 сатысы, шек 500: терезеде жаңа есептердің жартысынан көбі болғанда орташа шекті кесіп өтеді — ~4 есептен кейін, шамамен 80 мс. 90 %-ға дейін — шамамен 145 мс.",
+    "en": "A step 300 → 700, threshold 500: the mean crosses the threshold when over half the window is new — after ~4 readings, about 80 ms. To 90% — about 145 ms."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "step",
+      "mode": "experiment",
+      "title": {
+        "ru": "Бак наполняется",
+        "kk": "Бак толады",
+        "en": "The tank fills"
+      },
+      "task": {
+        "ru": "В 1,5 с уровень прыгает с 300 до 700. Запусти и запиши задержку включения индикатора в мс.",
+        "kk": "1,5 с-та деңгей 300-ден 700-ге секіреді. Іске қос және индикатор қосылуының кідірісін мс-пен жаз.",
+        "en": "At 1.5 s the level jumps from 300 to 700. Run it and write down the indicator turn-on delay in ms."
+      },
+      "scene": {
+        "kind": "signal",
+        "duration": 5,
+        "level": 300,
+        "steps": [
+          [
+            1.5,
+            700
+          ]
+        ],
+        "noise": 5,
+        "thr": 500
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "const int N = 8;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 500;        // LED on above this level\nconst int OFF = 500;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  int m = raw;\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = (idx + 1) % N;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+      },
+      "answers": [
+        {
+          "key": "delay",
+          "kind": "number",
+          "label": {
+            "ru": "Задержка включения",
+            "kk": "Қосылу кідірісі",
+            "en": "Turn-on delay"
+          },
+          "unit": "ms"
+        }
+      ],
+      "predict": {
+        "label": {
+          "ru": "Через сколько мс после ступени включится индикатор?",
+          "kk": "Сатыдан кейін индикатор неше мс-тан соң қосылады?",
+          "en": "How many ms after the step will the indicator turn on?"
+        },
+        "unit": "ms",
+        "compare": "firstDelayMs"
+      },
+      "checks": [
+        {
+          "type": "answer",
+          "key": "delay",
+          "truth": "delayMs",
+          "tol": 25
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Посмотри на график D13: момент включения после 1,5 с.",
+          "kk": "D13 графигіне қара: 1,5 с-тан кейінгі қосылу сәті.",
+          "en": "Look at the D13 graph: the turn-on moment after 1.5 s."
+        },
+        {
+          "ru": "Порог 500 — посередине: нужно, чтобы больше половины окна были новыми.",
+          "kk": "500 шегі — ортасында: терезенің жартысынан көбі жаңа болуы керек.",
+          "en": "Threshold 500 is in the middle: more than half the window must be new."
+        },
+        {
+          "ru": "Около 4–5 отсчётов по 20 мс — 80–100 мс.",
+          "kk": "Шамамен 20 мс-тан 4–5 есеп — 80–100 мс.",
+          "en": "About 4–5 readings of 20 ms — 80–100 ms."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int N = 8;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 500;        // LED on above this level\nconst int OFF = 500;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  int m = raw;\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = (idx + 1) % N;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+        },
+        "answers": {
+          "0:delay": 83
+        },
+        "history": [
+          {
+            "program": "const int N = 8;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 500;        // LED on above this level\nconst int OFF = 500;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  int m = raw;\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = (idx + 1) % N;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int N = 8;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 500;        // LED on above this level\nconst int OFF = 500;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  int m = raw;\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = (idx + 1) % N;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+        },
+        "answers": {
+          "0:delay": 0
+        },
+        "history": [
+          {
+            "program": "const int N = 8;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 500;        // LED on above this level\nconst int OFF = 500;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  int m = raw;\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = (idx + 1) % N;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Задержка не 0: фильтру нужно время, чтобы набрать новые отсчёты.",
+          "kk": "Кідіріс 0 емес: сүзгіге жаңа есептерді жинауға уақыт керек.",
+          "en": "The delay is not 0: the filter needs time to gather new readings."
+        }
+      },
+      "skill": "data"
+    },
+    {
+      "id": "steps-to-cross",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Окно 16, порог посередине ступени. Через сколько отсчётов среднее пересечёт порог?",
+        "kk": "16 терезе, шек сатының ортасында. Орташа неше есептен кейін шекті кеседі?",
+        "en": "A window of 16, the threshold mid-step. After how many readings will the mean cross the threshold?"
+      },
+      "answer": 9,
+      "tolerance": 1,
+      "explanation": {
+        "ru": "Нужно больше половины окна: 9 из 16 новых отсчётов.",
+        "kk": "Терезенің жартысынан көбі керек: 16-дан 9 жаңа есеп.",
+        "en": "More than half the window is needed: 9 new readings out of 16."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "faster",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Как вдвое уменьшить задержку, не меняя число отсчётов в окне?",
+        "kk": "Терезедегі есептер санын өзгертпей кідірісті қалай екі есе азайтуға болады?",
+        "en": "How do you halve the delay without changing the number of readings in the window?"
+      },
+      "options": [
+        {
+          "ru": "Брать отсчёты вдвое чаще (период 10 мс)",
+          "kk": "Есептерді екі есе жиі алу (период 10 мс)",
+          "en": "Take readings twice as often (a 10 ms period)"
+        },
+        {
+          "ru": "Поднять порог",
+          "kk": "Шекті көтеру",
+          "en": "Raise the threshold"
+        },
+        {
+          "ru": "Печатать реже",
+          "kk": "Сирек басу",
+          "en": "Print less often"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Задержка ≈ число отсчётов × период. Но чем короче окно по времени, тем меньше оно гасит медленный шум.",
+        "kk": "Кідіріс ≈ есептер саны × период. Бірақ терезе уақыт бойынша қысқа болған сайын, баяу шуды аз басады.",
+        "en": "Delay ≈ readings × period. But the shorter the window in time, the less it suppresses slow noise."
+      },
+      "skill": "data"
+    }
+  ]
+}

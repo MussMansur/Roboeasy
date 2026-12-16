@@ -1,0 +1,248 @@
+{
+  "id": "ai-lab-g01-02",
+  "track": "ai-lab-g01",
+  "unit": "ai-lab-g01-explore",
+  "minutes": 12,
+  "practiceMinutes": 14,
+  "skills": [
+    "data",
+    "machine-learning"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Цель прогноза",
+    "kk": "Болжам мақсаты",
+    "en": "What to predict"
+  },
+  "goal": {
+    "ru": "Назвать столбец-ответ и положительный класс, посчитать по журналу число строк этого класса на двух поездках.",
+    "kk": "Жауап бағанын және оң классты атау, журнал бойынша екі жүрісте осы класс жолдарының санын есептеу.",
+    "en": "Name the answer column and the positive class, count its rows on two rides from the log."
+  },
+  "summary": {
+    "ru": "Цель прогноза — то, что модель должна назвать по входам. Положительный класс здесь — «пробуксовка»: его мы ищем и считаем.",
+    "kk": "Болжам мақсаты — модель кірістер бойынша атауы тиіс нәрсе. Мұнда оң класс — «тайғанау»: соны іздейміз және санаймыз.",
+    "en": "The prediction target is what the model must name from its inputs. Here the positive class is “slip”: we search and count it."
+  },
+  "steps": [
+    {
+      "id": "target",
+      "type": "theory",
+      "title": {
+        "ru": "Входы и ответ",
+        "kk": "Кірістер және жауап",
+        "en": "Inputs and the answer"
+      },
+      "body": {
+        "ru": "В журнале у каждой строки есть **входы** (скорость обода, скорость корпуса) и **метка** — состояние: стоит, едет, пробуксовка, толкают.\n\n**Цель прогноза** — метка, которую модель должна назвать по входам. Мы ищем пробуксовку, поэтому её называют **положительным классом**, остальное — отрицательным.\n\nПример: строка «обод 518 мм/с, корпус 121 мм/с, метка: пробуксовка» — положительная. Строка «обод 300, корпус 296, едет» — отрицательная.\n\nОшибка постановки: дать модели метку среди входов. Тогда она «угадывает» ответ, который на роботе ещё неизвестен.",
+        "kk": "Журналда әр жолдың **кірістері** (жиек жылдамдығы, корпус жылдамдығы) және **белгісі** — күйі бар: тұр, жүріп келеді, тайғанау, итереді.\n\n**Болжам мақсаты** — модель кірістер бойынша атауы тиіс белгі. Біз тайғанауды іздейміз, сондықтан оны **оң класс** деп атаймыз, қалғаны — теріс.\n\nМысал: «жиек 518 мм/с, корпус 121 мм/с, белгі: тайғанау» жолы — оң. «Жиек 300, корпус 296, жүріп келеді» жолы — теріс.\n\nҚойылым қатесі: белгіні кірістер арасына беру. Сонда модель роботта әлі белгісіз жауапты «табады».",
+        "en": "Every log row has **inputs** (rim speed, body speed) and a **label** — the state: stop, drive, slip, pushed.\n\nThe **prediction target** is the label the model must name from the inputs. We search for slips, so slip is the **positive class**, everything else is negative.\n\nExample: “rim 518 mm/s, body 121 mm/s, label: slip” is positive. “Rim 300, body 296, drive” is negative.\n\nA setup mistake: putting the label among the inputs. Then the model “guesses” an answer the robot does not know yet."
+      }
+    },
+    {
+      "id": "inputs",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Какой набор входов честный для распознавателя пробуксовки на роботе?",
+        "kk": "Роботтағы тайғанауды танушы үшін қай кірістер жиыны адал?",
+        "en": "Which inputs are honest for a slip detector on the robot?"
+      },
+      "options": [
+        {
+          "ru": "Скорость обода и скорость корпуса",
+          "kk": "Жиек жылдамдығы мен корпус жылдамдығы",
+          "en": "Rim speed and body speed"
+        },
+        {
+          "ru": "Скорость обода и метка «пробуксовка»",
+          "kk": "Жиек жылдамдығы және «тайғанау» белгісі",
+          "en": "Rim speed and the “slip” label"
+        },
+        {
+          "ru": "Только номер строки",
+          "kk": "Тек жол нөмірі",
+          "en": "Only the row number"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Метки на роботе нет — её и надо получить. Номер строки не связан с полом и колесом.",
+        "kk": "Роботта белгі жоқ — соны алу керек. Жол нөмірі еденмен және доңғалақпен байланысты емес.",
+        "en": "The robot has no label — that is what we want. The row number has nothing to do with the floor or the wheel."
+      },
+      "skill": "machine-learning"
+    },
+    {
+      "type": "lab",
+      "id": "count-a",
+      "title": {
+        "ru": "Сколько строк положительного класса",
+        "kk": "Оң класстың неше жолы",
+        "en": "How many positive rows"
+      },
+      "task": {
+        "ru": "Пролистай журнал поездки A по строкам и посчитай строки с меткой «пробуксовка».",
+        "kk": "A жүрісінің журналын жол бойынша қарап шық та, «тайғанау» белгісі бар жолдарды сана.",
+        "en": "Scroll through ride A row by row and count the rows labelled “slip”."
+      },
+      "scene": {
+        "kind": "slip",
+        "test": "A",
+        "rides": [
+          "B"
+        ],
+        "view": "table",
+        "win": 1,
+        "stride": 1
+      },
+      "answers": [
+        {
+          "key": "slips",
+          "kind": "number",
+          "label": {
+            "ru": "Строк «пробуксовка»",
+            "kk": "«Тайғанау» жолдары",
+            "en": "Rows “slip”"
+          },
+          "unit": ""
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "slips",
+          "truth": "slipWindows"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Запусти журнал: текущая строка подсвечена.",
+          "kk": "Журналды іске қос: ағымдағы жол бөлектелген.",
+          "en": "Play the log: the current row is highlighted."
+        },
+        {
+          "ru": "Пробуксовка — один непрерывный участок в середине поездки.",
+          "kk": "Тайғанау — жүрістің ортасындағы бір үздіксіз бөлік.",
+          "en": "The slip is one continuous stretch in the middle of the ride."
+        },
+        {
+          "ru": "Отметь первую и последнюю строку участка и вычти номера.",
+          "kk": "Бөліктің бірінші және соңғы жолын белгіле де, нөмірлерді шегер.",
+          "en": "Note the first and last row of the stretch and subtract the numbers."
+        }
+      ],
+      "reference": {
+        "config": {},
+        "answers": {
+          "0:slips": 6
+        },
+        "history": [
+          {}
+        ]
+      },
+      "wrong": {
+        "config": {},
+        "answers": {
+          "0:slips": 5
+        },
+        "history": [
+          {}
+        ],
+        "why": {
+          "ru": "Посчитана разность номеров, а нужно число строк: последняя − первая + 1.",
+          "kk": "Нөмірлер айырмасы есептелген, ал жолдар саны керек: соңғы − бірінші + 1.",
+          "en": "The difference of numbers was counted; the row count is last − first + 1."
+        }
+      },
+      "skill": "data"
+    },
+    {
+      "type": "lab",
+      "id": "count-b",
+      "mode": "transfer",
+      "title": {
+        "ru": "Поездка по плитке",
+        "kk": "Плитка бойынша жүріс",
+        "en": "The ride on tiles"
+      },
+      "task": {
+        "ru": "На плитке колесо буксует трижды, в том числе в самом начале. Посчитай строки «пробуксовка» на поездке B.",
+        "kk": "Плиткада доңғалақ үш рет тайғанайды, соның ішінде ең басында. B жүрісіндегі «тайғанау» жолдарын сана.",
+        "en": "On tiles the wheel slips three times, once right at the start. Count the “slip” rows on ride B."
+      },
+      "scene": {
+        "kind": "slip",
+        "test": "B",
+        "rides": [
+          "A"
+        ],
+        "view": "table",
+        "win": 1,
+        "stride": 1
+      },
+      "answers": [
+        {
+          "key": "slips",
+          "kind": "number",
+          "label": {
+            "ru": "Строк «пробуксовка»",
+            "kk": "«Тайғанау» жолдары",
+            "en": "Rows “slip”"
+          },
+          "unit": ""
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "slips",
+          "truth": "slipWindows"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "В начале колесо крутится, а корпус показывает 0 — это тоже пробуксовка.",
+          "kk": "Басында доңғалақ айналады, ал корпус 0 көрсетеді — бұл да тайғанау.",
+          "en": "At the start the wheel turns while the body shows 0 — that is a slip too."
+        },
+        {
+          "ru": "Найди три участка и сложи их длины.",
+          "kk": "Үш бөлікті тауып, ұзындықтарын қос.",
+          "en": "Find three stretches and add their lengths."
+        },
+        {
+          "ru": "Участок «толкают» (обод 0, корпус едет) — не пробуксовка.",
+          "kk": "«Итереді» бөлігі (жиек 0, корпус жүреді) — тайғанау емес.",
+          "en": "The “pushed” stretch (rim 0, body moving) is not a slip."
+        }
+      ],
+      "reference": {
+        "config": {},
+        "answers": {
+          "0:slips": 12
+        },
+        "history": [
+          {}
+        ]
+      },
+      "wrong": {
+        "config": {},
+        "answers": {
+          "0:slips": 9
+        },
+        "history": [
+          {}
+        ],
+        "why": {
+          "ru": "Пропущен участок в начале: корпус стоит, а колесо крутится.",
+          "kk": "Басындағы бөлік өткізілген: корпус тұр, доңғалақ айналады.",
+          "en": "The stretch at the start was missed: the body stands while the wheel turns."
+        }
+      },
+      "skill": "data"
+    }
+  ]
+}

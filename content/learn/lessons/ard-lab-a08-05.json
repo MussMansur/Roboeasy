@@ -1,0 +1,176 @@
+{
+  "id": "ard-lab-a08-05",
+  "track": "ard-lab-a08",
+  "unit": "ard-lab-a08-experiment",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "mechanisms",
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Координаты конца звена",
+    "kk": "Буын ұшының координаталары",
+    "en": "Link-end coordinates"
+  },
+  "goal": {
+    "ru": "Посчитать в скетче координаты конца руки по углам серво и вывести их.",
+    "kk": "Скетчте серво бұрыштары бойынша қол ұшының координаталарын есептеп, шығару.",
+    "en": "Compute the arm end coordinates from the servo angles in a sketch and print them."
+  },
+  "summary": {
+    "ru": "Прямая задача кинематики: по углам найти точку. cos и sin в Arduino принимают радианы: radians(40) ≈ 0,698. Если подать градусы, cos(40) считает 40 радиан — получится случайная точка.",
+    "kk": "Кинематиканың тура есебі: бұрыштар бойынша нүктені табу. Arduino-дағы cos және sin радиан қабылдайды: radians(40) ≈ 0,698. Градус берсе, cos(40) 40 радианды есептейді — кездейсоқ нүкте шығады.",
+    "en": "The forward kinematics problem: find the point from the angles. cos and sin in Arduino take radians: radians(40) ≈ 0.698. Give them degrees and cos(40) computes 40 radians — a random point comes out."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "fk",
+      "title": {
+        "ru": "Где конец руки",
+        "kk": "Қол ұшы қайда",
+        "en": "Where the arm end is"
+      },
+      "task": {
+        "ru": "Скетч ставит серво на 40° и 130° и печатает x y конца руки, но числа не совпадают с картинкой. Исправь расчёт, чтобы ошибка была не больше 1,5 мм.",
+        "kk": "Скетч сервоны 40° және 130°-қа қойып, қол ұшының x y-ін басады, бірақ сандар суретпен сәйкес келмейді. Қате 1,5 мм-ден аспайтындай есептеуді түзет.",
+        "en": "The sketch sets the servos to 40° and 130° and prints the arm end’s x y, but the numbers do not match the picture. Fix the computation so the error is within 1.5 mm."
+      },
+      "scene": {
+        "kind": "arm",
+        "duration": 2
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "#include <Servo.h>\n\nServo shoulder;\nServo elbow;\nconst float L1 = 80.0;   // mm\nconst float L2 = 60.0;   // mm\n\nvoid setup() {\n  Serial.begin(9600);\n  shoulder.attach(9);\n  elbow.attach(10);\n  int s1 = 40;\n  int s2 = 130;\n  shoulder.write(s1);\n  elbow.write(s2);\n  float q1 = s1;          // upper arm from the +x axis\n  float q2 = s2 - 180;    // elbow, relative to the upper arm\n  float x = L1 * cos(q1) + L2 * cos(q1 + q2);\n  float y = L1 * sin(q1) + L2 * sin(q1 + q2);\n  Serial.print(x);\n  Serial.print(\" \");\n  Serial.println(y);\n}\n\nvoid loop() {\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Какой x на самом деле у конца руки?",
+          "kk": "Қол ұшының нақты x-і қандай?",
+          "en": "What is the arm end’s actual x?"
+        },
+        "unit": "mm",
+        "compare": "tipX"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "printErr",
+          "max": 1.5,
+          "fail": {
+            "ru": "Напечатанная точка не совпадает с концом руки.",
+            "kk": "Басылған нүкте қол ұшымен сәйкес емес.",
+            "en": "The printed point does not match the arm end."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "cos() ждёт радианы.",
+          "kk": "cos() радиан күтеді.",
+          "en": "cos() expects radians."
+        },
+        {
+          "ru": "Переведи углы функцией radians().",
+          "kk": "Бұрыштарды radians() функциясымен аудар.",
+          "en": "Convert the angles with radians()."
+        },
+        {
+          "ru": "float q1 = radians(s1); float q2 = radians(s2 - 180);",
+          "kk": "float q1 = radians(s1); float q2 = radians(s2 - 180);",
+          "en": "float q1 = radians(s1); float q2 = radians(s2 - 180);"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "#include <Servo.h>\n\nServo shoulder;\nServo elbow;\nconst float L1 = 80.0;   // mm\nconst float L2 = 60.0;   // mm\n\nvoid setup() {\n  Serial.begin(9600);\n  shoulder.attach(9);\n  elbow.attach(10);\n  int s1 = 40;\n  int s2 = 130;\n  shoulder.write(s1);\n  elbow.write(s2);\n  float q1 = radians(s1);          // upper arm from the +x axis\n  float q2 = radians(s2 - 180);    // elbow, relative to the upper arm\n  float x = L1 * cos(q1) + L2 * cos(q1 + q2);\n  float y = L1 * sin(q1) + L2 * sin(q1 + q2);\n  Serial.print(x);\n  Serial.print(\" \");\n  Serial.println(y);\n}\n\nvoid loop() {\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "#include <Servo.h>\n\nServo shoulder;\nServo elbow;\nconst float L1 = 80.0;   // mm\nconst float L2 = 60.0;   // mm\n\nvoid setup() {\n  Serial.begin(9600);\n  shoulder.attach(9);\n  elbow.attach(10);\n  int s1 = 40;\n  int s2 = 130;\n  shoulder.write(s1);\n  elbow.write(s2);\n  float q1 = radians(s1);          // upper arm from the +x axis\n  float q2 = radians(s2 - 180);    // elbow, relative to the upper arm\n  float x = L1 * cos(q1) + L2 * cos(q1 + q2);\n  float y = L1 * sin(q1) + L2 * sin(q1 + q2);\n  Serial.print(x);\n  Serial.print(\" \");\n  Serial.println(y);\n}\n\nvoid loop() {\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "#include <Servo.h>\n\nServo shoulder;\nServo elbow;\nconst float L1 = 80.0;   // mm\nconst float L2 = 60.0;   // mm\n\nvoid setup() {\n  Serial.begin(9600);\n  shoulder.attach(9);\n  elbow.attach(10);\n  int s1 = 40;\n  int s2 = 130;\n  shoulder.write(s1);\n  elbow.write(s2);\n  float q1 = s1;          // upper arm from the +x axis\n  float q2 = s2 - 180;    // elbow, relative to the upper arm\n  float x = L1 * cos(q1) + L2 * cos(q1 + q2);\n  float y = L1 * sin(q1) + L2 * sin(q1 + q2);\n  Serial.print(x);\n  Serial.print(\" \");\n  Serial.println(y);\n}\n\nvoid loop() {\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "#include <Servo.h>\n\nServo shoulder;\nServo elbow;\nconst float L1 = 80.0;   // mm\nconst float L2 = 60.0;   // mm\n\nvoid setup() {\n  Serial.begin(9600);\n  shoulder.attach(9);\n  elbow.attach(10);\n  int s1 = 40;\n  int s2 = 130;\n  shoulder.write(s1);\n  elbow.write(s2);\n  float q1 = s1;          // upper arm from the +x axis\n  float q2 = s2 - 180;    // elbow, relative to the upper arm\n  float x = L1 * cos(q1) + L2 * cos(q1 + q2);\n  float y = L1 * sin(q1) + L2 * sin(q1 + q2);\n  Serial.print(x);\n  Serial.print(\" \");\n  Serial.println(y);\n}\n\nvoid loop() {\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Градусы вместо радиан.",
+          "kk": "Радиан орнына градус.",
+          "en": "Degrees instead of radians."
+        }
+      },
+      "skill": "mechanisms"
+    },
+    {
+      "id": "fk-q",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "q1 = 90°, q2 = −90°. Где конец руки 80 + 60 мм: x?",
+        "kk": "q1 = 90°, q2 = −90°. 80 + 60 мм қолдың ұшы қайда: x?",
+        "en": "q1 = 90°, q2 = −90°. Where is the end of an 80 + 60 mm arm: x?"
+      },
+      "answer": 60,
+      "tolerance": 0.5,
+      "unit": {
+        "ru": "мм",
+        "kk": "мм",
+        "en": "mm"
+      },
+      "explanation": {
+        "ru": "Плечо вверх (0; 80), предплечье вправо: x = 60, y = 80.",
+        "kk": "Иық жоғары (0; 80), білек оңға: x = 60, y = 80.",
+        "en": "The upper arm up (0; 80), the forearm right: x = 60, y = 80."
+      },
+      "skill": "mechanisms"
+    },
+    {
+      "id": "sum",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему у второго звена угол q1 + q2, а не q2?",
+        "kk": "Неге екінші буында бұрыш q2 емес, q1 + q2?",
+        "en": "Why is the second link’s angle q1 + q2 and not q2?"
+      },
+      "options": [
+        {
+          "ru": "q2 отсчитывается от плеча, а не от оси x",
+          "kk": "q2 иықтан саналады, x осінен емес",
+          "en": "q2 is measured from the upper arm, not from the x axis"
+        },
+        {
+          "ru": "Так короче",
+          "kk": "Солай қысқа",
+          "en": "It is shorter"
+        },
+        {
+          "ru": "Это ошибка в формуле",
+          "kk": "Бұл формуладағы қате",
+          "en": "It is a mistake in the formula"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Относительный угол локтя складывается с углом плеча.",
+        "kk": "Шынтақтың салыстырмалы бұрышы иық бұрышына қосылады.",
+        "en": "The elbow’s relative angle adds to the shoulder angle."
+      },
+      "skill": "mechanisms"
+    }
+  ]
+}

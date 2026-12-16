@@ -1,0 +1,262 @@
+{
+  "id": "ard-lab-a05-10",
+  "track": "ard-lab-a05",
+  "unit": "ard-lab-a05-apply",
+  "minutes": 12,
+  "practiceMinutes": 16,
+  "skills": [
+    "microcontrollers",
+    "conditions"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Нулевая скорость",
+    "kk": "Нөлдік жылдамдық",
+    "en": "Zero speed"
+  },
+  "goal": {
+    "ru": "Воспроизвести ошибку «после остановки остаётся последнее значение», найти момент расхождения, изменить один параметр и проверить на новом варианте.",
+    "kk": "«Тоқтағаннан кейін соңғы мән қалады» қатесін қайталау, ауытқу сәтін табу, бір параметрді өзгерту және жаңа нұсқада тексеру.",
+    "en": "Reproduce the mistake “the last value stays after a stop”, find the divergence, change one parameter and check on a new variant."
+  },
+  "summary": {
+    "ru": "Скорость по периоду обновляется только на фронтах. Колесо встало — фронтов нет, и lastPeriod хранит последний период: скетч показывает 60 об/мин у стоящего колеса. Нужен тайм-аут: если фронтов нет дольше TIMEOUT, скорость 0. Тайм-аут должен быть длиннее периода на самой малой рабочей скорости.",
+    "kk": "Период бойынша жылдамдық тек фронттарда жаңарады. Доңғалақ тоқтады — фронттар жоқ, ал lastPeriod соңғы периодты сақтайды: скетч тұрған доңғалақта 60 айн/мин көрсетеді. Тайм-аут керек: фронттар TIMEOUT-тан ұзақ болмаса, жылдамдық 0. Тайм-аут ең төмен жұмыс жылдамдығындағы периодтан ұзақ болуы керек.",
+    "en": "The speed from the period updates only on edges. The wheel stopped — no edges, and lastPeriod keeps the last period: the sketch shows 60 rpm for a standing wheel. A timeout is needed: no edges for longer than TIMEOUT means speed 0. The timeout must be longer than the period at the lowest working speed."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "zero",
+      "mode": "experiment",
+      "title": {
+        "ru": "Стоящее колесо",
+        "kk": "Тұрған доңғалақ",
+        "en": "A standing wheel"
+      },
+      "task": {
+        "ru": "Колесо крутится 60 об/мин, на 2 с встаёт. Найди момент, где показания расходятся с правдой, измени одну константу и проверь на новом варианте с медленным ходом 30 об/мин.",
+        "kk": "Доңғалақ 60 айн/мин айналады, 2 с-та тоқтайды. Көрсеткіштер шындықтан алшақтайтын сәтті тауып, бір константаны өзгерт және 30 айн/мин баяу жүрісі бар жаңа нұсқада тексер.",
+        "en": "The wheel turns at 60 rpm and stops at 2 s. Find the moment the readings diverge from the truth, change one constant and check on a new variant with a slow 30 rpm run."
+      },
+      "scene": {
+        "kind": "encoder",
+        "slots": 10,
+        "duration": 5.5,
+        "tol": 3
+      },
+      "variants": [
+        {
+          "profile": [
+            [
+              0,
+              60
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              3.5,
+              -60
+            ]
+          ]
+        },
+        {
+          "profile": [
+            [
+              0,
+              30
+            ],
+            [
+              1.5,
+              0
+            ],
+            [
+              3,
+              90
+            ],
+            [
+              4,
+              0
+            ]
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Стоп и реверс",
+          "kk": "Тоқтау және реверс",
+          "en": "Stop and reverse"
+        },
+        {
+          "ru": "Новый вариант",
+          "kk": "Жаңа нұсқа",
+          "en": "New variant"
+        }
+      ],
+      "program": {
+        "lang": "arduino",
+        "start": "const long EDGES = 20;      // counted edges per turn\nconst long TIMEOUT = 0;       // ms without edges = stopped (0 - no check)\nconst int PRINT = 100;        // ms between lines\nunsigned long t0 = 0;\nlong dir = 1;\n\nvoid setup() {\n  Serial.begin(9600);\n  Enc.begin(CHANGE);\n}\n\nvoid loop() {\n  if (millis() - t0 >= PRINT) {\n    t0 += PRINT;\n    long period = Enc.lastPeriod();     // us between the last two edges\n    long c = Enc.read();              // edges since the last line, signed\n    if (c > 0) dir = 1;\n    if (c < 0) dir = -1;\n    Enc.write(0);\n    long rpm = 0;\n    if (period > 0) rpm = dir * 60000000L / (EDGES * period);\n    if (TIMEOUT > 0 && Enc.sinceEdge() > TIMEOUT * 1000L) rpm = 0;\n    Serial.println(rpm);\n  }\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Что покажет скетч через секунду после остановки?",
+          "kk": "Тоқтағаннан бір секундтан кейін скетч нені көрсетеді?",
+          "en": "What will the sketch show a second after the stop?"
+        },
+        "unit": "rpm",
+        "compare": "maxErr"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "zeroOk",
+          "eq": true,
+          "fail": {
+            "ru": "Стоящее колесо показано движущимся.",
+            "kk": "Тұрған доңғалақ қозғалып тұрғандай көрсетілді.",
+            "en": "A standing wheel is shown as moving."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "falseZero",
+          "eq": 0,
+          "fail": {
+            "ru": "Движущееся колесо показано стоящим.",
+            "kk": "Қозғалған доңғалақ тұрғандай көрсетілді.",
+            "en": "A moving wheel is shown as standing."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "maxErr",
+          "max": 3
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Расхождение начинается сразу после 2 с.",
+          "kk": "Ауытқу 2 с-тан кейін бірден басталады.",
+          "en": "The divergence starts right after 2 s."
+        },
+        {
+          "ru": "При 30 об/мин фронты идут каждые 100 мс.",
+          "kk": "30 айн/мин-да фронттар әр 100 мс сайын келеді.",
+          "en": "At 30 rpm edges come every 100 ms."
+        },
+        {
+          "ru": "TIMEOUT = 300.",
+          "kk": "TIMEOUT = 300.",
+          "en": "TIMEOUT = 300."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const long EDGES = 20;      // counted edges per turn\nconst long TIMEOUT = 300;       // ms without edges = stopped (0 - no check)\nconst int PRINT = 100;        // ms between lines\nunsigned long t0 = 0;\nlong dir = 1;\n\nvoid setup() {\n  Serial.begin(9600);\n  Enc.begin(CHANGE);\n}\n\nvoid loop() {\n  if (millis() - t0 >= PRINT) {\n    t0 += PRINT;\n    long period = Enc.lastPeriod();     // us between the last two edges\n    long c = Enc.read();              // edges since the last line, signed\n    if (c > 0) dir = 1;\n    if (c < 0) dir = -1;\n    Enc.write(0);\n    long rpm = 0;\n    if (period > 0) rpm = dir * 60000000L / (EDGES * period);\n    if (TIMEOUT > 0 && Enc.sinceEdge() > TIMEOUT * 1000L) rpm = 0;\n    Serial.println(rpm);\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const long EDGES = 20;      // counted edges per turn\nconst long TIMEOUT = 300;       // ms without edges = stopped (0 - no check)\nconst int PRINT = 100;        // ms between lines\nunsigned long t0 = 0;\nlong dir = 1;\n\nvoid setup() {\n  Serial.begin(9600);\n  Enc.begin(CHANGE);\n}\n\nvoid loop() {\n  if (millis() - t0 >= PRINT) {\n    t0 += PRINT;\n    long period = Enc.lastPeriod();     // us between the last two edges\n    long c = Enc.read();              // edges since the last line, signed\n    if (c > 0) dir = 1;\n    if (c < 0) dir = -1;\n    Enc.write(0);\n    long rpm = 0;\n    if (period > 0) rpm = dir * 60000000L / (EDGES * period);\n    if (TIMEOUT > 0 && Enc.sinceEdge() > TIMEOUT * 1000L) rpm = 0;\n    Serial.println(rpm);\n  }\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const long EDGES = 20;      // counted edges per turn\nconst long TIMEOUT = 0;       // ms without edges = stopped (0 - no check)\nconst int PRINT = 100;        // ms between lines\nunsigned long t0 = 0;\nlong dir = 1;\n\nvoid setup() {\n  Serial.begin(9600);\n  Enc.begin(CHANGE);\n}\n\nvoid loop() {\n  if (millis() - t0 >= PRINT) {\n    t0 += PRINT;\n    long period = Enc.lastPeriod();     // us between the last two edges\n    long c = Enc.read();              // edges since the last line, signed\n    if (c > 0) dir = 1;\n    if (c < 0) dir = -1;\n    Enc.write(0);\n    long rpm = 0;\n    if (period > 0) rpm = dir * 60000000L / (EDGES * period);\n    if (TIMEOUT > 0 && Enc.sinceEdge() > TIMEOUT * 1000L) rpm = 0;\n    Serial.println(rpm);\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const long EDGES = 20;      // counted edges per turn\nconst long TIMEOUT = 0;       // ms without edges = stopped (0 - no check)\nconst int PRINT = 100;        // ms between lines\nunsigned long t0 = 0;\nlong dir = 1;\n\nvoid setup() {\n  Serial.begin(9600);\n  Enc.begin(CHANGE);\n}\n\nvoid loop() {\n  if (millis() - t0 >= PRINT) {\n    t0 += PRINT;\n    long period = Enc.lastPeriod();     // us between the last two edges\n    long c = Enc.read();              // edges since the last line, signed\n    if (c > 0) dir = 1;\n    if (c < 0) dir = -1;\n    Enc.write(0);\n    long rpm = 0;\n    if (period > 0) rpm = dir * 60000000L / (EDGES * period);\n    if (TIMEOUT > 0 && Enc.sinceEdge() > TIMEOUT * 1000L) rpm = 0;\n    Serial.println(rpm);\n  }\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Последнее значение остаётся после остановки.",
+          "kk": "Тоқтағаннан кейін соңғы мән қалады.",
+          "en": "The last value stays after the stop."
+        }
+      },
+      "skill": "microcontrollers",
+      "wrongs": [
+        {
+          "config": {
+            "program": "const long EDGES = 20;      // counted edges per turn\nconst long TIMEOUT = 30;       // ms without edges = stopped (0 - no check)\nconst int PRINT = 100;        // ms between lines\nunsigned long t0 = 0;\nlong dir = 1;\n\nvoid setup() {\n  Serial.begin(9600);\n  Enc.begin(CHANGE);\n}\n\nvoid loop() {\n  if (millis() - t0 >= PRINT) {\n    t0 += PRINT;\n    long period = Enc.lastPeriod();     // us between the last two edges\n    long c = Enc.read();              // edges since the last line, signed\n    if (c > 0) dir = 1;\n    if (c < 0) dir = -1;\n    Enc.write(0);\n    long rpm = 0;\n    if (period > 0) rpm = dir * 60000000L / (EDGES * period);\n    if (TIMEOUT > 0 && Enc.sinceEdge() > TIMEOUT * 1000L) rpm = 0;\n    Serial.println(rpm);\n  }\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "const long EDGES = 20;      // counted edges per turn\nconst long TIMEOUT = 30;       // ms without edges = stopped (0 - no check)\nconst int PRINT = 100;        // ms between lines\nunsigned long t0 = 0;\nlong dir = 1;\n\nvoid setup() {\n  Serial.begin(9600);\n  Enc.begin(CHANGE);\n}\n\nvoid loop() {\n  if (millis() - t0 >= PRINT) {\n    t0 += PRINT;\n    long period = Enc.lastPeriod();     // us between the last two edges\n    long c = Enc.read();              // edges since the last line, signed\n    if (c > 0) dir = 1;\n    if (c < 0) dir = -1;\n    Enc.write(0);\n    long rpm = 0;\n    if (period > 0) rpm = dir * 60000000L / (EDGES * period);\n    if (TIMEOUT > 0 && Enc.sinceEdge() > TIMEOUT * 1000L) rpm = 0;\n    Serial.println(rpm);\n  }\n}\n"
+            }
+          ],
+          "why": {
+            "ru": "Тайм-аут короче периода — ложные нули.",
+            "kk": "Тайм-аут периодтан қысқа — жалған нөлдер.",
+            "en": "The timeout is shorter than the period — false zeros."
+          }
+        }
+      ]
+    },
+    {
+      "id": "min-to",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Самая малая рабочая скорость 15 об/мин, 20 фронтов за оборот. Каков период между фронтами, мс?",
+        "kk": "Ең төмен жұмыс жылдамдығы 15 айн/мин, айналымға 20 фронт. Фронттар арасындағы период қандай, мс?",
+        "en": "The lowest working speed is 15 rpm, 20 edges per turn. What is the period between edges, ms?"
+      },
+      "answer": 200,
+      "tolerance": 0.5,
+      "unit": {
+        "ru": "мс",
+        "kk": "мс",
+        "en": "ms"
+      },
+      "explanation": {
+        "ru": "60 000 / (15 · 20) = 200 мс — тайм-аут должен быть больше.",
+        "kk": "60 000 / (15 · 20) = 200 мс — тайм-аут одан ұзақ болуы керек.",
+        "en": "60,000 / (15 · 20) = 200 ms — the timeout must be longer."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "long-to",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Чем плох слишком длинный тайм-аут, например 3 с?",
+        "kk": "Тым ұзақ тайм-аут, мысалы 3 с, несімен жаман?",
+        "en": "What is wrong with too long a timeout, say 3 s?"
+      },
+      "options": [
+        {
+          "ru": "Ноль появится только через 3 с после остановки",
+          "kk": "Нөл тоқтағаннан кейін тек 3 с өткенде пайда болады",
+          "en": "Zero appears only 3 s after the stop"
+        },
+        {
+          "ru": "Будут ложные нули",
+          "kk": "Жалған нөлдер болады",
+          "en": "There will be false zeros"
+        },
+        {
+          "ru": "Ничем",
+          "kk": "Ештеңемен",
+          "en": "Nothing"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Тайм-аут — компромисс между малой скоростью и задержкой нуля.",
+        "kk": "Тайм-аут — төмен жылдамдық пен нөл кідірісі арасындағы ымыра.",
+        "en": "The timeout trades the lowest speed against the delay of the zero."
+      },
+      "skill": "microcontrollers"
+    }
+  ]
+}

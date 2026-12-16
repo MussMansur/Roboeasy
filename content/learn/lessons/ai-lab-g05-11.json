@@ -1,0 +1,368 @@
+{
+  "id": "ai-lab-g05-11",
+  "track": "ai-lab-g05",
+  "unit": "ai-lab-g05-apply",
+  "minutes": 13,
+  "practiceMinutes": 18,
+  "skills": [
+    "machine-learning",
+    "signals"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Неизвестный шум",
+    "kk": "Белгісіз шу",
+    "en": "An unknown noise"
+  },
+  "goal": {
+    "ru": "Воспроизвести ошибку «громкий фон принят за перегрузку», изменить один параметр и проверить на новом варианте; оставить «неизвестно» для незнакомого звука.",
+    "kk": "«Қатты фон шамадан тыс жүктеме деп қабылданды» қатесін қайталап, бір параметрді өзгерту және жаңа нұсқада тексеру; бейтаныс дыбыс үшін «белгісіз» қалдыру.",
+    "en": "Reproduce the mistake “a loud background taken for overload”, change one parameter and check on a new variant; keep “unknown” for an unfamiliar sound."
+  },
+  "summary": {
+    "ru": "В мастерской включили вентилятор: его гул попадает на 60 Гц, и классификатор видит «нагрузку» на холостом ходу. Расхождение начинается с первого окна. Один параметр — вычитание записанного фона комнаты — убирает гул. Незнакомый звук (110 Гц) не похож ни на один режим: честный ответ — «неизвестно».",
+    "kk": "Шеберханада желдеткіш қосылды: оның гуілі 60 Гц-ке түседі және классификатор бос жүрісте «жүктемені» көреді. Ауытқу бірінші терезеден басталады. Бір параметр — жазылған бөлме фонын шегеру — гуілді жояды. Бейтаныс дыбыс (110 Гц) ешбір режимге ұқсамайды: адал жауап — «белгісіз».",
+    "en": "A fan was switched on in the workshop: its hum lands on 60 Hz, and the classifier sees “load” at idle. The divergence starts from the first window. One parameter — subtracting the recorded room background — removes the hum. An unfamiliar sound (110 Hz) resembles no mode: the honest answer is “unknown”."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "hum",
+      "mode": "experiment",
+      "title": {
+        "ru": "Гул вентилятора",
+        "kk": "Желдеткіш гуілі",
+        "en": "The fan hum"
+      },
+      "task": {
+        "ru": "Сеанс с включённым вентилятором. Найди первое окно с ложной нагрузкой, измени один параметр и проверь на втором варианте (вентилятор тише, датчик дальше).",
+        "kk": "Желдеткіш қосулы сеанс. Жалған жүктемесі бар бірінші терезені тауып, бір параметрді өзгерт және екінші нұсқада тексер (желдеткіш тынышырақ, датчик алысырақ).",
+        "en": "A session with the fan on. Find the first window with a false load, change one parameter and check on the second variant (a quieter fan, a farther sensor)."
+      },
+      "scene": {
+        "kind": "vibro",
+        "mode": "session",
+        "noise": 0.1,
+        "defaults": {
+          "feature": "peak"
+        }
+      },
+      "variants": [
+        {
+          "room": {
+            "hum": 1.3,
+            "sigma": 0.3
+          },
+          "session": [
+            [
+              "idle",
+              3
+            ],
+            [
+              "load",
+              4
+            ],
+            [
+              "idle",
+              3
+            ]
+          ]
+        },
+        {
+          "room": {
+            "hum": 1,
+            "sigma": 0.3
+          },
+          "gain": 0.8,
+          "session": [
+            [
+              "load",
+              3
+            ],
+            [
+              "idle",
+              4
+            ],
+            [
+              "load",
+              3
+            ]
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Вентилятор громко",
+          "kk": "Желдеткіш қатты",
+          "en": "Loud fan"
+        },
+        {
+          "ru": "Новый вариант",
+          "kk": "Жаңа нұсқа",
+          "en": "New variant"
+        }
+      ],
+      "controls": [
+        {
+          "key": "bgSub",
+          "kind": "toggle",
+          "label": {
+            "ru": "Вычитать записанный фон комнаты",
+            "kk": "Жазылған бөлме фонын шегеру",
+            "en": "Subtract the recorded room background"
+          }
+        }
+      ],
+      "start": {
+        "bgSub": false
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько окон с ложной нагрузкой в первом варианте?",
+          "kk": "Бірінші нұсқада жалған жүктемесі бар неше терезе?",
+          "en": "How many windows with a false load in the first variant?"
+        },
+        "unit": "",
+        "compare": "falseLoad"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "falseLoad",
+          "eq": 0,
+          "fail": {
+            "ru": "Гул принят за нагрузку.",
+            "kk": "Гуіл жүктеме деп қабылданды.",
+            "en": "The hum was taken for load."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "accuracy",
+          "min": 0.9
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Первое неверное окно — 0 с: вентилятор гудит с самого начала.",
+          "kk": "Бірінші қате терезе — 0 с: желдеткіш басынан гуілдейді.",
+          "en": "The first wrong window is 0 s: the fan hums from the very start."
+        },
+        {
+          "ru": "Гул есть и без мотора — его можно записать заранее.",
+          "kk": "Гуіл моторсыз да бар — оны алдын ала жазуға болады.",
+          "en": "The hum is there without the motor — it can be recorded beforehand."
+        },
+        {
+          "ru": "Включи вычитание фона.",
+          "kk": "Фонды шегеруді қос.",
+          "en": "Turn on background subtraction."
+        }
+      ],
+      "reference": {
+        "config": {
+          "bgSub": true
+        },
+        "answers": {},
+        "history": [
+          {
+            "bgSub": true
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "bgSub": false
+        },
+        "answers": {},
+        "history": [
+          {
+            "bgSub": false
+          }
+        ],
+        "why": {
+          "ru": "Гул 60 Гц принят за перегрузку.",
+          "kk": "60 Гц гуілі шамадан тыс жүктеме деп қабылданды.",
+          "en": "The 60 Hz hum was taken for overload."
+        }
+      },
+      "skill": "machine-learning"
+    },
+    {
+      "type": "lab",
+      "id": "unknown",
+      "title": {
+        "ru": "Незнакомый звук",
+        "kk": "Бейтаныс дыбыс",
+        "en": "An unfamiliar sound"
+      },
+      "task": {
+        "ru": "Посреди сеанса стенд издаёт незнакомый звук 110 Гц. Включи режим «неизвестно» и подбери выделенность так, чтобы звук получил «неизвестно», а обычные окна — свои режимы.",
+        "kk": "Сеанс ортасында стенд бейтаныс 110 Гц дыбыс шығарады. «Белгісіз» режимін қосып, дыбыс «белгісіз», ал әдеттегі терезелер — өз режимдерін алатындай ерекшеленуді таңда.",
+        "en": "In the middle of the session the bench makes an unfamiliar 110 Hz sound. Turn on the “unknown” mode and choose the prominence so the sound gets “unknown” and the ordinary windows get their modes."
+      },
+      "scene": {
+        "kind": "vibro",
+        "mode": "session",
+        "noise": 0.2,
+        "session": [
+          [
+            "idle",
+            3
+          ],
+          [
+            "unknown",
+            3
+          ],
+          [
+            "load",
+            4
+          ]
+        ],
+        "defaults": {
+          "feature": "peak",
+          "bgSub": true
+        }
+      },
+      "controls": [
+        {
+          "key": "unknown",
+          "kind": "toggle",
+          "label": {
+            "ru": "Режим «неизвестно», если знакомый пик не выделяется",
+            "kk": "Таныс шың ерекшеленбесе — «белгісіз» режимі",
+            "en": "“Unknown” when no familiar peak stands out"
+          }
+        },
+        {
+          "key": "prom",
+          "kind": "range",
+          "label": {
+            "ru": "Во сколько раз знакомый пик выше фона спектра",
+            "kk": "Таныс шың спектр фонынан неше есе жоғары",
+            "en": "Times a familiar peak exceeds the spectrum floor"
+          },
+          "min": 2,
+          "max": 20,
+          "step": 1,
+          "unit": "x"
+        }
+      ],
+      "start": {
+        "unknown": false,
+        "prom": 4
+      },
+      "predict": {
+        "label": {
+          "ru": "Какой будет точность без режима «неизвестно», доля?",
+          "kk": "«Белгісіз» режимінсіз дәлдік қандай болады, үлес?",
+          "en": "What will the accuracy be without the “unknown” mode, as a fraction?"
+        },
+        "unit": "",
+        "compare": "accuracy"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "unknownOk",
+          "eq": true,
+          "fail": {
+            "ru": "Незнакомый звук получил чужую метку.",
+            "kk": "Бейтаныс дыбыс бөтен белгі алды.",
+            "en": "The unfamiliar sound got someone else’s label."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "falseUnknown",
+          "eq": 0
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Без «неизвестно» классификатор обязан выбрать холостой ход или нагрузку.",
+          "kk": "«Белгісіз»-сіз классификатор бос жүрісті немесе жүктемені таңдауға міндетті.",
+          "en": "Without “unknown” the classifier must pick idle or load."
+        },
+        {
+          "ru": "Звук 110 Гц сильнее знакомых пиков.",
+          "kk": "110 Гц дыбыс таныс шыңдардан күшті.",
+          "en": "The 110 Hz sound is stronger than the familiar peaks."
+        },
+        {
+          "ru": "Включи «неизвестно», выделенность 4.",
+          "kk": "«Белгісіз»-ді қос, ерекшелену 4.",
+          "en": "Turn on “unknown”, prominence 4."
+        }
+      ],
+      "reference": {
+        "config": {
+          "unknown": true,
+          "prom": 4
+        },
+        "answers": {},
+        "history": [
+          {
+            "unknown": true,
+            "prom": 4
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "unknown": false,
+          "prom": 4
+        },
+        "answers": {},
+        "history": [
+          {
+            "unknown": false,
+            "prom": 4
+          }
+        ],
+        "why": {
+          "ru": "Незнакомому звуку дана чужая метка.",
+          "kk": "Бейтаныс дыбысқа бөтен белгі берілді.",
+          "en": "The unfamiliar sound got a foreign label."
+        }
+      },
+      "skill": "machine-learning"
+    },
+    {
+      "id": "honest",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему «неизвестно» лучше уверенной метки для незнакомого звука?",
+        "kk": "Неге бейтаныс дыбыс үшін «белгісіз» сенімді белгіден жақсы?",
+        "en": "Why is “unknown” better than a confident label for an unfamiliar sound?"
+      },
+      "options": [
+        {
+          "ru": "Классификатор не учился на таком звуке; ответ «неизвестно» зовёт человека проверить",
+          "kk": "Классификатор мұндай дыбыста оқымаған; «белгісіз» жауабы адамды тексеруге шақырады",
+          "en": "The classifier never learned this sound; “unknown” calls a person to check"
+        },
+        {
+          "ru": "Так точность всегда выше",
+          "kk": "Солай дәлдік әрқашан жоғары",
+          "en": "Accuracy is always higher that way"
+        },
+        {
+          "ru": "Это ошибка",
+          "kk": "Бұл қате",
+          "en": "It is a mistake"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Учебные частоты не диагноз: незнакомое проверяет человек.",
+        "kk": "Оқу жиіліктері — диагноз емес: бейтанысты адам тексереді.",
+        "en": "Teaching frequencies are no diagnosis: a person checks the unfamiliar."
+      },
+      "skill": "machine-learning"
+    }
+  ]
+}

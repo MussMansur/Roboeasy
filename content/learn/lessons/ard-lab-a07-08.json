@@ -1,0 +1,190 @@
+{
+  "id": "ard-lab-a07-08",
+  "track": "ard-lab-a07",
+  "unit": "ard-lab-a07-experiment",
+  "minutes": 12,
+  "practiceMinutes": 16,
+  "skills": [
+    "control",
+    "conditions"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Ограничение интеграла",
+    "kk": "Интегралды шектеу",
+    "en": "Limiting the integral"
+  },
+  "goal": {
+    "ru": "Убрать большой выброс на старте, ограничив накопление интеграла.",
+    "kk": "Интегралдың жинақталуын шектеп, басындағы үлкен шығуды жою.",
+    "en": "Remove the big overshoot at the start by limiting how the integral accumulates."
+  },
+  "summary": {
+    "ru": "На разгоне ошибка большая, команда и так упёрлась в 255, а интеграл всё копит. Когда скорость дошла до уставки, накопленная сумма гонит мотор дальше — выброс почти 40 %. Решение: не копить ошибку, пока команда стоит на пределе 0 или 255.",
+    "kk": "Үдеу кезінде қате үлкен, команда онсыз да 255-ке тірелген, ал интеграл жинай береді. Жылдамдық орнатымға жеткенде жинақталған қосынды моторды әрі айдайды — шамамен 40 % шығу. Шешім: команда 0 немесе 255 шегінде тұрғанда қатені жинамау.",
+    "en": "During spin-up the error is large, the command is already stuck at 255, yet the integral keeps summing. When the speed reaches the setpoint, the stored sum drives the motor further — an overshoot of almost 40 %. The fix: do not sum the error while the command sits at the 0 or 255 limit."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "windup",
+      "title": {
+        "ru": "Выброс на разгоне",
+        "kk": "Үдеудегі шығу",
+        "en": "Overshoot on spin-up"
+      },
+      "task": {
+        "ru": "ПИ-регулятор проходит контрольный опыт, но на старте скорость взлетает до 140. Ограничь накопление интеграла так, чтобы выброс был не больше 10 %, а полоса 95–105 в конце сохранилась.",
+        "kk": "ПИ-реттегіш бақылау тәжірибесінен өтеді, бірақ басында жылдамдық 140-қа дейін ұшады. Шығу 10 %-дан аспайтындай және соңындағы 95–105 жолағы сақталатындай интегралдың жинақталуын шекте.",
+        "en": "The PI controller passes the control experiment, but at the start the speed shoots up to 140. Limit how the integral accumulates so the overshoot is within 10 % and the 95–105 band at the end is kept."
+      },
+      "scene": {
+        "kind": "speedctl",
+        "load": [
+          [
+            0,
+            0.01
+          ],
+          [
+            3,
+            0.04
+          ]
+        ]
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "const int SET = 100;       // wanted speed, rpm\nconst int U0 = 168;        // PWM that gives SET with the usual load\nconst float KP = 3.0;    // PWM per rpm of error\nconst float KI = 20.0;   // PWM per (rpm · s) of summed error\nfloat integ = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int rpm = readRpm();\n  int err = SET - rpm;\n  integ += err * 0.02;\n  int u = U0 + KP * err + KI * integ;\n  u = constrain(u, 0, 255);\n  analogWrite(ENA, u);\n  Serial.println(rpm);\n  delay(20);\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Какой будет выброс на старте, %?",
+          "kk": "Басындағы шығу қандай болады, %?",
+          "en": "What will the overshoot at the start be, %?"
+        },
+        "unit": "pct",
+        "compare": "overshootPct"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "overshootPct",
+          "max": 10,
+          "fail": {
+            "ru": "Выброс больше 10 %.",
+            "kk": "Шығу 10 %-дан көп.",
+            "en": "The overshoot is above 10 %."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "inBand",
+          "eq": true,
+          "fail": {
+            "ru": "Последние 0,5 с скорость выходит из полосы 95–105.",
+            "kk": "Соңғы 0,5 с жылдамдық 95–105 жолағынан шығады.",
+            "en": "In the last 0.5 s the speed leaves the 95–105 band."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Пока err = 100, копить сумму бессмысленно: команда уже 255.",
+          "kk": "err = 100 болғанда қосындыны жинаудың мәні жоқ: команда онсыз да 255.",
+          "en": "While err = 100, summing is pointless: the command is already 255."
+        },
+        {
+          "ru": "Сначала посчитай u, потом решай, копить ли.",
+          "kk": "Алдымен u-ды есепте, содан кейін жинау керек пе, шеш.",
+          "en": "Compute u first, then decide whether to sum."
+        },
+        {
+          "ru": "if (u > 0 && u < 255) { integ += err * 0.02; } — затем constrain.",
+          "kk": "if (u > 0 && u < 255) { integ += err * 0.02; } — содан кейін constrain.",
+          "en": "if (u > 0 && u < 255) { integ += err * 0.02; } — then constrain."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int SET = 100;       // wanted speed, rpm\nconst int U0 = 168;        // PWM that gives SET with the usual load\nconst float KP = 3.0;    // PWM per rpm of error\nconst float KI = 20.0;   // PWM per (rpm · s) of summed error\nfloat integ = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int rpm = readRpm();\n  int err = SET - rpm;\n  int u = U0 + KP * err + KI * integ;\n  if (u > 0 && u < 255) {      // the command is not at a limit: keep summing\n    integ += err * 0.02;\n  }\n  u = constrain(u, 0, 255);\n  analogWrite(ENA, u);\n  Serial.println(rpm);\n  delay(20);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int SET = 100;       // wanted speed, rpm\nconst int U0 = 168;        // PWM that gives SET with the usual load\nconst float KP = 3.0;    // PWM per rpm of error\nconst float KI = 20.0;   // PWM per (rpm · s) of summed error\nfloat integ = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int rpm = readRpm();\n  int err = SET - rpm;\n  int u = U0 + KP * err + KI * integ;\n  if (u > 0 && u < 255) {      // the command is not at a limit: keep summing\n    integ += err * 0.02;\n  }\n  u = constrain(u, 0, 255);\n  analogWrite(ENA, u);\n  Serial.println(rpm);\n  delay(20);\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int SET = 100;       // wanted speed, rpm\nconst int U0 = 168;        // PWM that gives SET with the usual load\nconst float KP = 3.0;    // PWM per rpm of error\nconst float KI = 20.0;   // PWM per (rpm · s) of summed error\nfloat integ = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int rpm = readRpm();\n  int err = SET - rpm;\n  integ += err * 0.02;\n  int u = U0 + KP * err + KI * integ;\n  u = constrain(u, 0, 255);\n  analogWrite(ENA, u);\n  Serial.println(rpm);\n  delay(20);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int SET = 100;       // wanted speed, rpm\nconst int U0 = 168;        // PWM that gives SET with the usual load\nconst float KP = 3.0;    // PWM per rpm of error\nconst float KI = 20.0;   // PWM per (rpm · s) of summed error\nfloat integ = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int rpm = readRpm();\n  int err = SET - rpm;\n  integ += err * 0.02;\n  int u = U0 + KP * err + KI * integ;\n  u = constrain(u, 0, 255);\n  analogWrite(ENA, u);\n  Serial.println(rpm);\n  delay(20);\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Интеграл копится на разгоне.",
+          "kk": "Интеграл үдеуде жинақталады.",
+          "en": "The integral piles up during spin-up."
+        }
+      },
+      "skill": "control"
+    },
+    {
+      "id": "sat-why",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему при команде 255 копить ошибку бесполезно?",
+        "kk": "Неге 255 командасында қатені жинау пайдасыз?",
+        "en": "Why is summing the error useless while the command is 255?"
+      },
+      "options": [
+        {
+          "ru": "Мотор уже получает всё, что может; сумма только запасает выброс на потом",
+          "kk": "Мотор қолынан келгеннің бәрін алып тұр; қосынды тек кейінгі шығуды жинайды",
+          "en": "The motor already gets all it can; the sum only stores an overshoot for later"
+        },
+        {
+          "ru": "При 255 энкодер не работает",
+          "kk": "255-те энкодер жұмыс істемейді",
+          "en": "The encoder does not work at 255"
+        },
+        {
+          "ru": "Сумма при 255 всегда равна нулю",
+          "kk": "255-те қосынды әрқашан нөлге тең",
+          "en": "At 255 the sum is always zero"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Это и есть ограничение накопления при насыщении.",
+        "kk": "Бұл қанығудағы жинақтауды шектеу.",
+        "en": "That is limiting accumulation at saturation."
+      },
+      "skill": "control"
+    },
+    {
+      "id": "wind",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Разгон длится 0,3 с при ошибке около 70. Сколько накопит integ без ограничения?",
+        "kk": "Үдеу шамамен 70 қатемен 0,3 с созылады. Шектеусіз integ қанша жинайды?",
+        "en": "Spin-up lasts 0.3 s with an error of about 70. How much does integ store without a limit?"
+      },
+      "answer": 21,
+      "tolerance": 0.5,
+      "explanation": {
+        "ru": "70 · 0,3 = 21; при KI 20 это 420 ШИМ лишнего.",
+        "kk": "70 · 0,3 = 21; KI 20 кезінде бұл 420 артық ШИМ.",
+        "en": "70 · 0.3 = 21; with KI 20 that is 420 PWM too much."
+      },
+      "skill": "control"
+    }
+  ]
+}

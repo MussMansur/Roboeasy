@@ -1,0 +1,195 @@
+{
+  "id": "ai-lab-g07-10",
+  "track": "ai-lab-g07",
+  "unit": "ai-lab-g07-apply",
+  "minutes": 10,
+  "practiceMinutes": 15,
+  "skills": [
+    "vibe-coding"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Доступное управление",
+    "kk": "Қолжетімді басқару",
+    "en": "Accessible controls"
+  },
+  "goal": {
+    "ru": "Дать каждой кнопке текстовую подпись и клавишу, чтобы панелью можно было управлять без мыши и с экранным диктором.",
+    "kk": "Панельді тінтуірсіз және экран дикторымен басқаруға болатындай әр батырмаға мәтіндік жазу мен перне беру.",
+    "en": "Give every button a text label and a key so the panel can be used without a mouse and with a screen reader."
+  },
+  "summary": {
+    "ru": "Кнопка-значок без подписи немая для экранного диктора, а без клавиши ею не воспользуется тот, кто работает с клавиатуры. ui.button(id, подпись, клавиша): подпись — что делает кнопка, клавиша — как нажать её без мыши.",
+    "kk": "Жазусыз белгіше-батырма экран дикторы үшін мылқау, ал пернесіз оны пернетақтамен жұмыс істейтін адам пайдалана алмайды. ui.button(id, жазу, перне): жазу — батырма не істейді, перне — оны тінтуірсіз қалай басу.",
+    "en": "An icon button without a label is mute for a screen reader, and without a key someone working from the keyboard cannot use it. ui.button(id, label, key): the label says what the button does, the key how to press it without a mouse."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "access",
+      "title": {
+        "ru": "Немые кнопки",
+        "kk": "Мылқау батырмалар",
+        "en": "Mute buttons"
+      },
+      "task": {
+        "ru": "ИИ сделал кнопки паузы и продолжения значками без подписей и клавиш. Сделай их доступными.",
+        "kk": "ЖИ үзіліс пен жалғастыру батырмаларын жазусыз және пернесіз белгішелер етіп жасады. Оларды қолжетімді ет.",
+        "en": "AI made the pause and resume buttons icons without labels or keys. Make them accessible."
+      },
+      "scene": {
+        "kind": "dash",
+        "log": {
+          "n": 20
+        }
+      },
+      "program": {
+        "lang": "python",
+        "start": "from panel import events, chart, ui\n\nui.button(\"pause\", \"\", None)\nui.button(\"resume\", \"\", None)\nchart.units(\"s\", \"m/s\")\npaused = False\nqueue = []\nlast_t = None\ntotal = 0\nn = 0\n\ndef add(r):\n    global last_t, total, n\n    if last_t != None and r[\"t_ms\"] - last_t > 250:\n        chart.gap()\n    last_t = r[\"t_ms\"]\n    chart.add(r[\"t_ms\"] / 1000, r[\"speed_mm_s\"] / 1000)\n    total += r[\"speed_mm_s\"] / 1000\n    n += 1\n\nwhile True:\n    e = events.wait()\n    kind = e[\"type\"]\n    if kind == \"end\":\n        break\n    if kind == \"pause\":\n        paused = True\n    elif kind == \"resume\":\n        paused = False\n        for r in queue:\n            add(r)\n        queue = []\n    if kind == \"select\":\n        chart.select(e[\"index\"])\n    if kind == \"row\":\n        if e[\"speed_mm_s\"] == None:\n            continue\n        if paused:\n            queue.append(e)\n            continue\n        add(e)\n\nif n == 0:\n    ui.message(\"No data\")\nelse:\n    ui.value(\"Average: \" + str(round(total / n, 2)))\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько кнопок сейчас доступны?",
+          "kk": "Қазір неше батырма қолжетімді?",
+          "en": "How many buttons are accessible now?"
+        },
+        "unit": "",
+        "compare": "accessible"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "buttonsOk",
+          "eq": true,
+          "fail": {
+            "ru": "Есть кнопка без подписи или клавиши.",
+            "kk": "Жазусыз немесе пернесіз батырма бар.",
+            "en": "There is a button without a label or key."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "buttons",
+          "min": 2
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Второй аргумент — подпись, третий — клавиша.",
+          "kk": "Екінші аргумент — жазу, үшінші — перне.",
+          "en": "The second argument is the label, the third the key."
+        },
+        {
+          "ru": "Подпись говорит, что делает кнопка.",
+          "kk": "Жазу батырма не істейтінін айтады.",
+          "en": "The label says what the button does."
+        },
+        {
+          "ru": "ui.button(\"pause\", \"Pause\", \"Space\")",
+          "kk": "ui.button(\"pause\", \"Pause\", \"Space\")",
+          "en": "ui.button(\"pause\", \"Pause\", \"Space\")"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from panel import events, chart, ui\n\nui.button(\"pause\", \"Pause\", \"Space\")\nui.button(\"resume\", \"Resume\", \"Enter\")\nchart.units(\"s\", \"m/s\")\npaused = False\nqueue = []\nlast_t = None\ntotal = 0\nn = 0\n\ndef add(r):\n    global last_t, total, n\n    if last_t != None and r[\"t_ms\"] - last_t > 250:\n        chart.gap()\n    last_t = r[\"t_ms\"]\n    chart.add(r[\"t_ms\"] / 1000, r[\"speed_mm_s\"] / 1000)\n    total += r[\"speed_mm_s\"] / 1000\n    n += 1\n\nwhile True:\n    e = events.wait()\n    kind = e[\"type\"]\n    if kind == \"end\":\n        break\n    if kind == \"pause\":\n        paused = True\n    elif kind == \"resume\":\n        paused = False\n        for r in queue:\n            add(r)\n        queue = []\n    if kind == \"select\":\n        chart.select(e[\"index\"])\n    if kind == \"row\":\n        if e[\"speed_mm_s\"] == None:\n            continue\n        if paused:\n            queue.append(e)\n            continue\n        add(e)\n\nif n == 0:\n    ui.message(\"No data\")\nelse:\n    ui.value(\"Average: \" + str(round(total / n, 2)))\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from panel import events, chart, ui\n\nui.button(\"pause\", \"Pause\", \"Space\")\nui.button(\"resume\", \"Resume\", \"Enter\")\nchart.units(\"s\", \"m/s\")\npaused = False\nqueue = []\nlast_t = None\ntotal = 0\nn = 0\n\ndef add(r):\n    global last_t, total, n\n    if last_t != None and r[\"t_ms\"] - last_t > 250:\n        chart.gap()\n    last_t = r[\"t_ms\"]\n    chart.add(r[\"t_ms\"] / 1000, r[\"speed_mm_s\"] / 1000)\n    total += r[\"speed_mm_s\"] / 1000\n    n += 1\n\nwhile True:\n    e = events.wait()\n    kind = e[\"type\"]\n    if kind == \"end\":\n        break\n    if kind == \"pause\":\n        paused = True\n    elif kind == \"resume\":\n        paused = False\n        for r in queue:\n            add(r)\n        queue = []\n    if kind == \"select\":\n        chart.select(e[\"index\"])\n    if kind == \"row\":\n        if e[\"speed_mm_s\"] == None:\n            continue\n        if paused:\n            queue.append(e)\n            continue\n        add(e)\n\nif n == 0:\n    ui.message(\"No data\")\nelse:\n    ui.value(\"Average: \" + str(round(total / n, 2)))\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "from panel import events, chart, ui\n\nui.button(\"pause\", \"\", None)\nui.button(\"resume\", \"\", None)\nchart.units(\"s\", \"m/s\")\npaused = False\nqueue = []\nlast_t = None\ntotal = 0\nn = 0\n\ndef add(r):\n    global last_t, total, n\n    if last_t != None and r[\"t_ms\"] - last_t > 250:\n        chart.gap()\n    last_t = r[\"t_ms\"]\n    chart.add(r[\"t_ms\"] / 1000, r[\"speed_mm_s\"] / 1000)\n    total += r[\"speed_mm_s\"] / 1000\n    n += 1\n\nwhile True:\n    e = events.wait()\n    kind = e[\"type\"]\n    if kind == \"end\":\n        break\n    if kind == \"pause\":\n        paused = True\n    elif kind == \"resume\":\n        paused = False\n        for r in queue:\n            add(r)\n        queue = []\n    if kind == \"select\":\n        chart.select(e[\"index\"])\n    if kind == \"row\":\n        if e[\"speed_mm_s\"] == None:\n            continue\n        if paused:\n            queue.append(e)\n            continue\n        add(e)\n\nif n == 0:\n    ui.message(\"No data\")\nelse:\n    ui.value(\"Average: \" + str(round(total / n, 2)))\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from panel import events, chart, ui\n\nui.button(\"pause\", \"\", None)\nui.button(\"resume\", \"\", None)\nchart.units(\"s\", \"m/s\")\npaused = False\nqueue = []\nlast_t = None\ntotal = 0\nn = 0\n\ndef add(r):\n    global last_t, total, n\n    if last_t != None and r[\"t_ms\"] - last_t > 250:\n        chart.gap()\n    last_t = r[\"t_ms\"]\n    chart.add(r[\"t_ms\"] / 1000, r[\"speed_mm_s\"] / 1000)\n    total += r[\"speed_mm_s\"] / 1000\n    n += 1\n\nwhile True:\n    e = events.wait()\n    kind = e[\"type\"]\n    if kind == \"end\":\n        break\n    if kind == \"pause\":\n        paused = True\n    elif kind == \"resume\":\n        paused = False\n        for r in queue:\n            add(r)\n        queue = []\n    if kind == \"select\":\n        chart.select(e[\"index\"])\n    if kind == \"row\":\n        if e[\"speed_mm_s\"] == None:\n            continue\n        if paused:\n            queue.append(e)\n            continue\n        add(e)\n\nif n == 0:\n    ui.message(\"No data\")\nelse:\n    ui.value(\"Average: \" + str(round(total / n, 2)))\n"
+          }
+        ],
+        "why": {
+          "ru": "Кнопки без подписей и клавиш.",
+          "kk": "Жазусыз және пернесіз батырмалар.",
+          "en": "Buttons without labels and keys."
+        }
+      },
+      "skill": "vibe-coding",
+      "wrongs": [
+        {
+          "config": {
+            "program": "from panel import events, chart, ui\n\nui.button(\"pause\", \"Pause\", None)\nui.button(\"resume\", \"Resume\", None)\nchart.units(\"s\", \"m/s\")\npaused = False\nqueue = []\nlast_t = None\ntotal = 0\nn = 0\n\ndef add(r):\n    global last_t, total, n\n    if last_t != None and r[\"t_ms\"] - last_t > 250:\n        chart.gap()\n    last_t = r[\"t_ms\"]\n    chart.add(r[\"t_ms\"] / 1000, r[\"speed_mm_s\"] / 1000)\n    total += r[\"speed_mm_s\"] / 1000\n    n += 1\n\nwhile True:\n    e = events.wait()\n    kind = e[\"type\"]\n    if kind == \"end\":\n        break\n    if kind == \"pause\":\n        paused = True\n    elif kind == \"resume\":\n        paused = False\n        for r in queue:\n            add(r)\n        queue = []\n    if kind == \"select\":\n        chart.select(e[\"index\"])\n    if kind == \"row\":\n        if e[\"speed_mm_s\"] == None:\n            continue\n        if paused:\n            queue.append(e)\n            continue\n        add(e)\n\nif n == 0:\n    ui.message(\"No data\")\nelse:\n    ui.value(\"Average: \" + str(round(total / n, 2)))\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "from panel import events, chart, ui\n\nui.button(\"pause\", \"Pause\", None)\nui.button(\"resume\", \"Resume\", None)\nchart.units(\"s\", \"m/s\")\npaused = False\nqueue = []\nlast_t = None\ntotal = 0\nn = 0\n\ndef add(r):\n    global last_t, total, n\n    if last_t != None and r[\"t_ms\"] - last_t > 250:\n        chart.gap()\n    last_t = r[\"t_ms\"]\n    chart.add(r[\"t_ms\"] / 1000, r[\"speed_mm_s\"] / 1000)\n    total += r[\"speed_mm_s\"] / 1000\n    n += 1\n\nwhile True:\n    e = events.wait()\n    kind = e[\"type\"]\n    if kind == \"end\":\n        break\n    if kind == \"pause\":\n        paused = True\n    elif kind == \"resume\":\n        paused = False\n        for r in queue:\n            add(r)\n        queue = []\n    if kind == \"select\":\n        chart.select(e[\"index\"])\n    if kind == \"row\":\n        if e[\"speed_mm_s\"] == None:\n            continue\n        if paused:\n            queue.append(e)\n            continue\n        add(e)\n\nif n == 0:\n    ui.message(\"No data\")\nelse:\n    ui.value(\"Average: \" + str(round(total / n, 2)))\n"
+            }
+          ],
+          "why": {
+            "ru": "Подписи есть, клавиш нет.",
+            "kk": "Жазулар бар, пернелер жоқ.",
+            "en": "Labels exist, keys do not."
+          }
+        }
+      ]
+    },
+    {
+      "id": "chart-a11y",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Как сделать выбранную точку графика доступной без мыши?",
+        "kk": "Графиктің таңдалған нүктесін тінтуірсіз қалай қолжетімді етуге болады?",
+        "en": "How to make a selected chart point accessible without a mouse?"
+      },
+      "options": [
+        {
+          "ru": "Выбор стрелками и текстовая подпись значения с единицей",
+          "kk": "Нұсқамалармен таңдау және бірлігімен мәннің мәтіндік жазуы",
+          "en": "Selection with arrow keys and a text readout of the value with its unit"
+        },
+        {
+          "ru": "Только цветом",
+          "kk": "Тек түспен",
+          "en": "Only by colour"
+        },
+        {
+          "ru": "Только наведением мыши",
+          "kk": "Тек тінтуірді апару арқылы",
+          "en": "Only by mouse hover"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Цвет и наведение доступны не всем; текст и клавиши — всем.",
+        "kk": "Түс пен апару бәріне қолжетімді емес; мәтін мен пернелер — бәріне.",
+        "en": "Colour and hover are not for everyone; text and keys are."
+      },
+      "skill": "vibe-coding"
+    },
+    {
+      "id": "btns",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "На панели 5 кнопок, у 3 есть подпись и клавиша. Сколько нужно исправить?",
+        "kk": "Панельде 5 батырма, 3-еуінде жазу мен перне бар. Нешеуін түзету керек?",
+        "en": "The panel has 5 buttons, 3 have a label and key. How many need fixing?"
+      },
+      "answer": 2,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "5 − 3 = 2.",
+        "kk": "5 − 3 = 2.",
+        "en": "5 − 3 = 2."
+      },
+      "skill": "vibe-coding"
+    }
+  ]
+}

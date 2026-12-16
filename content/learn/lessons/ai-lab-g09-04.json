@@ -1,0 +1,199 @@
+{
+  "id": "ai-lab-g09-04",
+  "track": "ai-lab-g09",
+  "unit": "ai-lab-g09-explore",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "machine-learning"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Обучение повороту",
+    "kk": "Бұрылуға үйрету",
+    "en": "Learning a turn"
+  },
+  "goal": {
+    "ru": "Подобрать демонстрации, в которых есть повороты трассы.",
+    "kk": "Трасса бұрылыстары бар көрсетілімдерді таңдау.",
+    "en": "Pick demonstrations that contain the track’s turns."
+  },
+  "summary": {
+    "ru": "Клон, видевший только прямую, на первом повороте ищет похожий пример — а похожих нет: ближайший пример говорит «рули прямо». Чтобы клон умел поворачивать, повороты должны быть в демонстрациях.",
+    "kk": "Тек түзуді көрген клон бірінші бұрылыста ұқсас мысалды іздейді — ал ұқсастар жоқ: ең жақын мысал «тура жүр» дейді. Клон бұрыла алуы үшін бұрылыстар көрсетілімдерде болуы керек.",
+    "en": "A clone that saw only a straight looks for a similar example at the first turn — and there are none: the nearest example says “steer straight”. For the clone to turn, turns must be in the demonstrations."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "turn",
+      "title": {
+        "ru": "Только прямая",
+        "kk": "Тек түзу",
+        "en": "Only a straight"
+      },
+      "task": {
+        "ru": "Клон учился только на прямой и не вписывается в поворот. Выбери демонстрации, с которыми он проходит трассу.",
+        "kk": "Клон тек түзуде оқыды және бұрылысқа сыймайды. Ол трассадан өтетін көрсетілімдерді таңда.",
+        "en": "The clone learned only on a straight and misses the turn. Choose demonstrations with which it passes the track."
+      },
+      "scene": {
+        "kind": "clone",
+        "bias": 0
+      },
+      "controls": [
+        {
+          "key": "data",
+          "kind": "select",
+          "label": {
+            "ru": "Демонстрации для обучения",
+            "kk": "Оқытуға арналған көрсетілімдер",
+            "en": "Demonstrations to learn from"
+          },
+          "options": [
+            {
+              "value": "straight",
+              "label": {
+                "ru": "только прямая",
+                "kk": "тек түзу",
+                "en": "only a straight"
+              }
+            },
+            {
+              "value": "soft",
+              "label": {
+                "ru": "прямая и мягкие повороты",
+                "kk": "түзу және жұмсақ бұрылыстар",
+                "en": "a straight and soft turns"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "data": "straight"
+      },
+      "predict": {
+        "label": {
+          "ru": "Какую долю трассы пройдёт робот, %?",
+          "kk": "Робот трассаның қанша үлесін өтеді, %?",
+          "en": "What share of the track will the robot cover, %?"
+        },
+        "unit": "pct",
+        "compare": "progress"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "completed",
+          "eq": true,
+          "fail": {
+            "ru": "Робот не доехал до конца трассы.",
+            "kk": "Робот трассаның соңына жетпеді.",
+            "en": "The robot did not reach the end of the track."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Где робот сходит?",
+          "kk": "Робот қай жерде шығады?",
+          "en": "Where does the robot leave?"
+        },
+        {
+          "ru": "На повороте у клона нет похожих примеров.",
+          "kk": "Бұрылыста клонда ұқсас мысалдар жоқ.",
+          "en": "At the turn the clone has no similar examples."
+        },
+        {
+          "ru": "Прямая и мягкие повороты.",
+          "kk": "Түзу және жұмсақ бұрылыстар.",
+          "en": "A straight and soft turns."
+        }
+      ],
+      "reference": {
+        "config": {
+          "data": "soft"
+        },
+        "answers": {},
+        "history": [
+          {
+            "data": "soft"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "data": "straight"
+        },
+        "answers": {},
+        "history": [
+          {
+            "data": "straight"
+          }
+        ],
+        "why": {
+          "ru": "Поворотов не было в примерах.",
+          "kk": "Мысалдарда бұрылыстар болмады.",
+          "en": "There were no turns in the examples."
+        }
+      },
+      "skill": "machine-learning"
+    },
+    {
+      "id": "cover",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Какое правило о данных показывает этот урок?",
+        "kk": "Бұл сабақ деректер туралы қандай ережені көрсетеді?",
+        "en": "What rule about data does this lesson show?"
+      },
+      "options": [
+        {
+          "ru": "Модель уверенно работает только там, где были примеры",
+          "kk": "Модель тек мысалдар болған жерде сенімді жұмыс істейді",
+          "en": "A model works reliably only where there were examples"
+        },
+        {
+          "ru": "Больше прямых — лучше",
+          "kk": "Түзулер көп — жақсы",
+          "en": "More straights is better"
+        },
+        {
+          "ru": "Повороты не нужны",
+          "kk": "Бұрылыстар керек емес",
+          "en": "Turns are not needed"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Данные должны покрывать условия работы.",
+        "kk": "Деректер жұмыс жағдайларын қамтуы керек.",
+        "en": "Data must cover the working conditions."
+      },
+      "skill": "machine-learning"
+    },
+    {
+      "id": "w",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Поворот радиусом 400 мм на скорости 150 мм/с. Какая угловая скорость, рад/с, нужна?",
+        "kk": "150 мм/с жылдамдықта 400 мм радиусты бұрылыс. Қандай бұрыштық жылдамдық, рад/с, керек?",
+        "en": "A 400 mm radius turn at 150 mm/s. What angular speed, rad/s, is needed?"
+      },
+      "answer": 0.375,
+      "tolerance": 0.01,
+      "explanation": {
+        "ru": "ω = v / R = 150 / 400 = 0,375 рад/с.",
+        "kk": "ω = v / R = 150 / 400 = 0,375 рад/с.",
+        "en": "ω = v / R = 150 / 400 = 0.375 rad/s."
+      },
+      "skill": "control"
+    }
+  ]
+}

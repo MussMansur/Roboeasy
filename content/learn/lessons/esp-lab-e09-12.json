@@ -1,0 +1,433 @@
+{
+  "id": "esp-lab-e09-12",
+  "track": "esp-lab-e09",
+  "unit": "esp-lab-e09-apply",
+  "minutes": 15,
+  "practiceMinutes": 35,
+  "skills": [
+    "data",
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Проект «Автономный чёрный ящик»",
+    "kk": "«Автономды қара жәшік» жобасы",
+    "en": "Project “An autonomous black box”"
+  },
+  "goal": {
+    "ru": "Собрать чёрный ящик, который переживает перезапуск во время записи, хранит последнюю целую настройку и выгружает очередь без потерь.",
+    "kk": "Жазу кезінде қайта іске қосудан аман қалатын, соңғы бүтін баптауды сақтайтын және кезекті жоғалтусыз жіберетін қара жәшік жинау.",
+    "en": "Build a black box that survives a restart during a write, keeps the last whole config and uploads its queue without losses."
+  },
+  "summary": {
+    "ru": "Проект собирает модуль: слоты A/B с CRC, загрузка последней целой версии, кольцевой журнал и подтверждения по номеру. Контрольный опыт: сохранить версию 7, оборвать запись версии 8 до подтверждения целостности — восстановление выбирает 7; затем дописать 8 и после перезапуска загрузить её. Защита — по данным журнала.",
+    "kk": "Жоба модульді жинайды: CRC-мен A/B слоттары, соңғы бүтін нұсқаны жүктеу, сақиналы журнал және нөмір бойынша растаулар. Бақылау тәжірибесі: 7-нұсқаны сақтау, 8-нұсқаны жазуды тұтастықты растауға дейін үзу — қалпына келтіру 7-ні таңдайды; содан кейін 8-ді жазып бітіріп, қайта іске қосқаннан кейін оны жүктеу. Қорғау — журнал деректері бойынша.",
+    "en": "The project brings the module together: A/B slots with a CRC, loading the last whole version, a ring log and acks by number. The control experiment: save version 7, cut the write of version 8 before integrity is confirmed — recovery picks 7; then finish writing 8 and load it after a restart. The defence uses the log’s data."
+  },
+  "steps": [
+    {
+      "id": "brief",
+      "type": "theory",
+      "title": {
+        "ru": "Задача",
+        "kk": "Тапсырма",
+        "en": "The task"
+      },
+      "body": {
+        "ru": "Чёрный ящик на ESP32 хранит настройки в NVS (библиотека Preferences) и пишет измерения в журнал во флеш-памяти, а потом отправляет их на сервер. Питание может пропасть в любой момент — в учебной модели обрыв происходит в заранее заданной точке записи, поэтому опыт повторяется одинаково. Каждая версия настроек хранится с номером и CRC: CRC пишется последним и подтверждает, что запись целая.\n\n**Контрольный опыт:** сохрани версию 7. Оборви запись версии 8 до подтверждения целостности — восстановление должно выбрать 7. Затем допиши 8 и после перезапуска загрузи её. Журнал на 8 записей получает 12 событий, а очередь выгружается с повторным подтверждением.",
+        "kk": "ESP32-дегі қара жәшік баптауларды NVS-те (Preferences кітапханасы) сақтайды, өлшеулерді флеш жадтағы журналға жазады, содан кейін серверге жібереді. Қорек кез келген сәтте жоғалуы мүмкін — оқу моделінде үзіліс жазудың алдын ала берілген нүктесінде болады, сондықтан тәжірибе бірдей қайталанады. Баптаулардың әр нұсқасы нөмірмен және CRC-мен сақталады: CRC соңғы жазылады және жазбаның бүтін екенін растайды.\n\n**Бақылау тәжірибесі:** 7-нұсқаны сақта. 8-нұсқаны жазуды тұтастықты растауға дейін үз — қалпына келтіру 7-ні таңдауы керек. Содан кейін 8-ді жазып бітір және қайта іске қосқаннан кейін оны жүкте. 8 жазбалық журнал 12 оқиға алады, ал кезек қайталанған растаумен жіберіледі.",
+        "en": "A black box on an ESP32 keeps its settings in NVS (the Preferences library), writes measurements to a log in flash and later sends them to a server. Power can vanish at any moment — in the teaching model the cut happens at a fixed point of a write, so the experiment repeats exactly. Each settings version is stored with a number and a CRC: the CRC is written last and confirms the record is whole.\n\n**Control experiment:** save version 7. Cut the write of version 8 before integrity is confirmed — recovery must pick 7. Then finish writing 8 and load it after a restart. An 8-record log receives 12 events, and the queue is uploaded with a repeated ack."
+      }
+    },
+    {
+      "id": "crc",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Версия 8 записана, но CRC нет. Какую версию должна загрузить программа?",
+        "kk": "8-нұсқа жазылды, бірақ CRC жоқ. Бағдарлама қай нұсқаны жүктеуі керек?",
+        "en": "Version 8 is written but has no CRC. Which version must the program load?"
+      },
+      "answer": 7,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "Без CRC версия 8 не считается целой.",
+        "kk": "CRC-сіз 8-нұсқа бүтін саналмайды.",
+        "en": "Without a CRC version 8 is not whole."
+      },
+      "skill": "data"
+    },
+    {
+      "type": "lab",
+      "id": "project",
+      "mode": "project",
+      "title": {
+        "ru": "Автономный чёрный ящик",
+        "kk": "Автономды қара жәшік",
+        "en": "An autonomous black box"
+      },
+      "task": {
+        "ru": "Собери чёрный ящик, который проходит контрольный опыт и выгружает очередь на обоих вариантах. Запиши, какая версия загрузилась после обрыва и сколько записей должен получить сервер.",
+        "kk": "Бақылау тәжірибесінен өтетін және екі нұсқада да кезекті жіберетін қара жәшік жина. Үзілістен кейін қай нұсқа жүктелгенін және сервер неше жазба алуы керектігін жаз.",
+        "en": "Build a black box that passes the control experiment and uploads its queue on both variants. Record which version loaded after the cut and how many records the server must receive."
+      },
+      "scene": {
+        "kind": "journal",
+        "sc": "project"
+      },
+      "variants": [
+        {
+          "records": 5,
+          "lateAfter": 3
+        },
+        {
+          "records": 8,
+          "lateAfter": 2
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "5 записей, повтор подтверждения #3",
+          "kk": "5 жазба, #3 растауының қайталануы",
+          "en": "5 records, ack #3 repeated"
+        },
+        {
+          "ru": "8 записей, повтор подтверждения #2",
+          "kk": "8 жазба, #2 растауының қайталануы",
+          "en": "8 records, ack #2 repeated"
+        }
+      ],
+      "controls": [
+        {
+          "key": "writeMethod",
+          "kind": "select",
+          "label": {
+            "ru": "Как записывать новую версию",
+            "kk": "Жаңа нұсқаны қалай жазу",
+            "en": "How to write a new version"
+          },
+          "options": [
+            {
+              "value": "inplace",
+              "label": {
+                "ru": "поверх старой",
+                "kk": "ескісінің үстіне",
+                "en": "over the old one"
+              }
+            },
+            {
+              "value": "ab",
+              "label": {
+                "ru": "в свободный слот A/B, затем CRC",
+                "kk": "бос A/B слотына, содан кейін CRC",
+                "en": "into the free A/B slot, then a CRC"
+              }
+            }
+          ],
+          "unit": ""
+        },
+        {
+          "key": "pick",
+          "kind": "select",
+          "label": {
+            "ru": "Что загружать после старта",
+            "kk": "Іске қосылғаннан кейін нені жүктеу",
+            "en": "What to load after a start"
+          },
+          "options": [
+            {
+              "value": "newestSeq",
+              "label": {
+                "ru": "наибольший номер версии",
+                "kk": "нұсқаның ең үлкен нөмірі",
+                "en": "the highest version number"
+              }
+            },
+            {
+              "value": "newestValid",
+              "label": {
+                "ru": "наибольший номер с верным CRC",
+                "kk": "дұрыс CRC-мен ең үлкен нөмір",
+                "en": "the highest number with a valid CRC"
+              }
+            }
+          ],
+          "unit": ""
+        },
+        {
+          "key": "full",
+          "kind": "select",
+          "label": {
+            "ru": "Когда журнал заполнен",
+            "kk": "Журнал толғанда",
+            "en": "When the log is full"
+          },
+          "options": [
+            {
+              "value": "stop",
+              "label": {
+                "ru": "перестать писать",
+                "kk": "жазуды тоқтату",
+                "en": "stop writing"
+              }
+            },
+            {
+              "value": "eraseAll",
+              "label": {
+                "ru": "стереть всё и начать заново",
+                "kk": "бәрін өшіріп, қайта бастау",
+                "en": "erase everything and start over"
+              }
+            },
+            {
+              "value": "ring",
+              "label": {
+                "ru": "затирать самую старую запись",
+                "kk": "ең ескі жазбаны өшіру",
+                "en": "overwrite the oldest record"
+              }
+            }
+          ],
+          "unit": ""
+        },
+        {
+          "key": "ackMode",
+          "kind": "select",
+          "label": {
+            "ru": "Что удаляет подтверждение",
+            "kk": "Растау нені жояды",
+            "en": "What an acknowledgement deletes"
+          },
+          "options": [
+            {
+              "value": "head",
+              "label": {
+                "ru": "первую запись очереди",
+                "kk": "кезектің бірінші жазбасын",
+                "en": "the first record in the queue"
+              }
+            },
+            {
+              "value": "seq",
+              "label": {
+                "ru": "запись с номером из подтверждения",
+                "kk": "растаудағы нөмірі бар жазбаны",
+                "en": "the record with the number in the ack"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "writeMethod": "inplace",
+        "pick": "newestSeq",
+        "full": "stop",
+        "ackMode": "head"
+      },
+      "answers": [
+        {
+          "key": "ver",
+          "kind": "number",
+          "label": {
+            "ru": "Версия после обрыва",
+            "kk": "Үзілістен кейінгі нұсқа",
+            "en": "Version after the cut"
+          },
+          "unit": ""
+        },
+        {
+          "key": "rec",
+          "kind": "number",
+          "label": {
+            "ru": "Сколько записей получит сервер (вариант 1)",
+            "kk": "Сервер неше жазба алады (1-нұсқа)",
+            "en": "How many records the server gets (variant 1)"
+          },
+          "unit": ""
+        }
+      ],
+      "predict": {
+        "label": {
+          "ru": "Сколько записей потеряно",
+          "kk": "Неше жазба жоғалды",
+          "en": "How many records are lost"
+        },
+        "unit": "",
+        "compare": "lostRecords"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "afterCutOk",
+          "eq": true
+        },
+        {
+          "type": "metric",
+          "metric": "afterFinishOk",
+          "eq": true
+        },
+        {
+          "type": "metric",
+          "metric": "lostNew",
+          "eq": 0
+        },
+        {
+          "type": "metric",
+          "metric": "kept",
+          "eq": 8
+        },
+        {
+          "type": "metric",
+          "metric": "lostRecords",
+          "eq": 0
+        },
+        {
+          "type": "answer",
+          "key": "ver",
+          "truth": "expected",
+          "tol": 0
+        },
+        {
+          "type": "answer",
+          "key": "rec",
+          "truth": "records",
+          "tol": 0,
+          "variant": 0
+        },
+        {
+          "type": "explain",
+          "minWords": 25
+        }
+      ],
+      "explain": {
+        "prompt": {
+          "ru": "Защита по данным: какая версия загрузилась после обрыва и после дописывания, сколько записей сохранил журнал и сколько получил сервер на обоих вариантах?",
+          "kk": "Деректер бойынша қорғау: үзілістен кейін және жазып біткеннен кейін қай нұсқа жүктелді, журнал неше жазба сақтады және сервер екі нұсқада неше жазба алды?",
+          "en": "Defend with data: which version loaded after the cut and after finishing, how many records the log kept and how many the server got on both variants?"
+        },
+        "rubric": [
+          {
+            "ru": "Названы версии после обрыва и после дописывания",
+            "kk": "Үзілістен кейінгі және жазып біткеннен кейінгі нұсқалар аталды",
+            "en": "The versions after the cut and after finishing are named"
+          },
+          {
+            "ru": "Объяснена роль CRC",
+            "kk": "CRC рөлі түсіндірілді",
+            "en": "The role of the CRC is explained"
+          },
+          {
+            "ru": "Названо число записей в журнале и на сервере",
+            "kk": "Журналдағы және сервердегі жазбалар саны аталды",
+            "en": "The record counts in the log and on the server are named"
+          },
+          {
+            "ru": "Объяснено, почему подтверждение удаляет по номеру",
+            "kk": "Растаудың неге нөмір бойынша жоятыны түсіндірілді",
+            "en": "Why an ack deletes by number is explained"
+          }
+        ]
+      },
+      "hints": [
+        {
+          "ru": "Слоты A/B и наибольший номер с верным CRC.",
+          "kk": "A/B слоттары және дұрыс CRC-мен ең үлкен нөмір.",
+          "en": "A/B slots and the highest number with a valid CRC."
+        },
+        {
+          "ru": "Кольцевой журнал.",
+          "kk": "Сақиналы журнал.",
+          "en": "A ring log."
+        },
+        {
+          "ru": "Подтверждение по номеру; сервер получит 6 записей.",
+          "kk": "Нөмір бойынша растау; сервер 6 жазба алады.",
+          "en": "Acks by number; the server gets 6 records."
+        }
+      ],
+      "reference": {
+        "config": {
+          "writeMethod": "ab",
+          "pick": "newestValid",
+          "full": "ring",
+          "ackMode": "seq"
+        },
+        "answers": {
+          "0:ver": 7,
+          "1:ver": 7,
+          "0:rec": 6,
+          "1:rec": 6
+        },
+        "history": [
+          {
+            "writeMethod": "ab",
+            "pick": "newestValid",
+            "full": "ring",
+            "ackMode": "seq"
+          }
+        ],
+        "explain": "После обрыва записи восьмой версии перед CRC загрузилась седьмая, потому что у восьмой нет печати целостности. После дописывания и перезапуска загрузилась восьмая. Кольцевой журнал хранит восемь последних из двенадцати событий без потерь новых. Подтверждения удаляют запись по номеру, поэтому повторное подтверждение ничего не стирает: сервер получил шесть записей на первом варианте и девять на втором."
+      },
+      "wrong": {
+        "config": {
+          "writeMethod": "ab",
+          "pick": "newestValid",
+          "full": "ring",
+          "ackMode": "head"
+        },
+        "answers": {
+          "0:ver": 7,
+          "1:ver": 7,
+          "0:rec": 6,
+          "1:rec": 6
+        },
+        "history": [
+          {
+            "writeMethod": "ab",
+            "pick": "newestValid",
+            "full": "ring",
+            "ackMode": "head"
+          }
+        ],
+        "explain": "Подтверждение удаляет первую запись очереди, это проще и быстрее, а повторы подтверждений в сети случаются редко, поэтому потеря одной записи не важна.",
+        "why": {
+          "ru": "Подтверждение старого пакета удаляет новую запись.",
+          "kk": "Ескі пакетті растау жаңа жазбаны жояды.",
+          "en": "An ack for an old packet deletes a new record."
+        }
+      },
+      "skill": "data",
+      "wrongs": [
+        {
+          "config": {
+            "writeMethod": "ab",
+            "pick": "newestSeq",
+            "full": "ring",
+            "ackMode": "seq"
+          },
+          "answers": {
+            "0:ver": 8,
+            "1:ver": 8,
+            "0:rec": 6,
+            "1:rec": 6
+          },
+          "history": [
+            {
+              "writeMethod": "ab",
+              "pick": "newestSeq",
+              "full": "ring",
+              "ackMode": "seq"
+            }
+          ],
+          "explain": "Программа загружает слот с наибольшим номером, восьмая версия новее седьмой, значит она и правильная, а CRC можно не проверять.",
+          "why": {
+            "ru": "Загружена битая версия.",
+            "kk": "Бүлінген нұсқа жүктелді.",
+            "en": "A broken version loaded."
+          }
+        }
+      ]
+    }
+  ]
+}

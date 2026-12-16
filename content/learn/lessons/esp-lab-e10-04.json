@@ -1,0 +1,194 @@
+{
+  "id": "esp-lab-e10-04",
+  "track": "esp-lab-e10",
+  "unit": "esp-lab-e10-explore",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "data",
+    "machine-learning"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Окна одного размера",
+    "kk": "Бір өлшемді терезелер",
+    "en": "Windows of one size"
+  },
+  "goal": {
+    "ru": "Резать запись на окна одинаковой длины, чтобы признаки были сравнимы.",
+    "kk": "Белгілер салыстырмалы болуы үшін жазбаны бірдей ұзындықтағы терезелерге кесу.",
+    "en": "Cut the recording into windows of equal length so the features are comparable."
+  },
+  "summary": {
+    "ru": "Если окно начинается по кнопке и заканчивается по кнопке, в нём от 40 до 96 отсчётов. Сумма отклонений и число пересечений растут с длиной окна: длинное окно нормы похоже на короткое окно дисбаланса. Окна одного размера (64 отсчёта) делают одинаковые признаки одинаковыми.",
+    "kk": "Терезе батырма бойынша басталып, батырма бойынша аяқталса, онда 40-тан 96-ға дейін өлшем болады. Ауытқулар қосындысы мен қиып өтулер саны терезе ұзындығымен өседі: қалыптының ұзын терезесі теңгерімсіздіктің қысқа терезесіне ұқсайды. Бір өлшемді терезелер (64 өлшем) бірдей белгілерді бірдей етеді.",
+    "en": "If a window starts and ends on a button press, it holds 40 to 96 samples. The sum of deviations and the crossing count grow with window length: a long normal window looks like a short imbalance window. Windows of one size (64 samples) make equal features equal."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "window",
+      "title": {
+        "ru": "Длинная норма",
+        "kk": "Ұзын қалыпты",
+        "en": "A long normal"
+      },
+      "task": {
+        "ru": "Записи нарезаны по кнопке, и точность упала. Выбери способ нарезки: точность не ниже 95 %.",
+        "kk": "Жазбалар батырма бойынша кесілген, және дәлдік төмендеді. Кесу тәсілін таңда: дәлдік 95 %-дан төмен емес.",
+        "en": "The recordings were cut by button and accuracy dropped. Choose how to cut: accuracy at least 95 %."
+      },
+      "scene": {
+        "kind": "tinyml"
+      },
+      "controls": [
+        {
+          "key": "window",
+          "kind": "select",
+          "label": {
+            "ru": "Окна",
+            "kk": "Терезелер",
+            "en": "Windows"
+          },
+          "options": [
+            {
+              "value": "variable",
+              "label": {
+                "ru": "от нажатия до нажатия (40–96)",
+                "kk": "басудан басуға дейін (40–96)",
+                "en": "press to press (40–96)"
+              }
+            },
+            {
+              "value": "fixed",
+              "label": {
+                "ru": "ровно 64 отсчёта",
+                "kk": "дәл 64 өлшем",
+                "en": "exactly 64 samples"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "window": "variable"
+      },
+      "predict": {
+        "label": {
+          "ru": "Точность, %",
+          "kk": "Дәлдік, %",
+          "en": "Accuracy, %"
+        },
+        "unit": "pct",
+        "compare": "testAcc"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "testAcc",
+          "min": 95
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сумма растёт с длиной.",
+          "kk": "Қосынды ұзындықпен өседі.",
+          "en": "A sum grows with length."
+        },
+        {
+          "ru": "Признаки должны зависеть от вибрации, а не от длины.",
+          "kk": "Белгілер ұзындыққа емес, дірілге тәуелді болуы керек.",
+          "en": "Features must depend on vibration, not length."
+        },
+        {
+          "ru": "Ровно 64.",
+          "kk": "Дәл 64.",
+          "en": "Exactly 64."
+        }
+      ],
+      "reference": {
+        "config": {
+          "window": "fixed"
+        },
+        "answers": {},
+        "history": [
+          {
+            "window": "fixed"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "window": "variable"
+        },
+        "answers": {},
+        "history": [
+          {
+            "window": "variable"
+          }
+        ],
+        "why": {
+          "ru": "Признаки несравнимы.",
+          "kk": "Белгілер салыстырылмайды.",
+          "en": "The features are not comparable."
+        }
+      },
+      "skill": "data"
+    },
+    {
+      "id": "feat",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "8 частей окна по 4 признака. Сколько признаков?",
+        "kk": "Терезенің 8 бөлігі, әрқайсысында 4 белгі. Неше белгі?",
+        "en": "8 window parts of 4 features each. How many features?"
+      },
+      "answer": 32,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "8 · 4 = 32.",
+        "kk": "8 · 4 = 32.",
+        "en": "8 · 4 = 32."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "hop",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Окна по 64 отсчёта со сдвигом 16. Чем это лучше окон без перекрытия?",
+        "kk": "16 жылжумен 64 өлшемнен терезелер. Бұл қабаттаспайтын терезелерден несімен жақсы?",
+        "en": "64-sample windows with a hop of 16. Why is this better than non-overlapping windows?"
+      },
+      "options": [
+        {
+          "ru": "Решения чаще, а длина окна та же",
+          "kk": "Шешімдер жиірек, ал терезе ұзындығы сол",
+          "en": "Decisions come more often with the same window length"
+        },
+        {
+          "ru": "Признаков больше",
+          "kk": "Белгілер көбірек",
+          "en": "There are more features"
+        },
+        {
+          "ru": "Модель меньше",
+          "kk": "Модель кішірек",
+          "en": "The model is smaller"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Сдвиг задаёт частоту решений, длина — признаки.",
+        "kk": "Жылжу шешімдер жиілігін, ұзындық — белгілерді белгілейді.",
+        "en": "The hop sets the decision rate, the length sets the features."
+      },
+      "skill": "data"
+    }
+  ]
+}

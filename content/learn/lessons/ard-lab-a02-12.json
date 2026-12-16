@@ -1,0 +1,404 @@
+{
+  "id": "ard-lab-a02-12",
+  "track": "ard-lab-a02",
+  "unit": "ard-lab-a02-apply",
+  "minutes": 15,
+  "practiceMinutes": 35,
+  "skills": [
+    "microcontrollers",
+    "conditions",
+    "variables"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Проект «Контроллер конвейера»",
+    "kk": "«Конвейер контроллері» жобасы",
+    "en": "Project “Conveyor controller”"
+  },
+  "goal": {
+    "ru": "Собрать полный контроллер: антидребезг, короткое и долгое нажатие, аварийная защёлка и мигание без delay — и защитить его на трёх испытаниях.",
+    "kk": "Толық контроллер жинау: дірілге қарсы өңдеу, қысқа және ұзақ басу, апаттық бекіту және delay-сіз жыпылықтау — және оны үш сынақта қорғау.",
+    "en": "Build the full controller: debouncing, short and long presses, an emergency latch and blinking without delay — and defend it in three tests."
+  },
+  "summary": {
+    "ru": "Контроллер проверен в обычном режиме, у переполнения millis() и при сильном дребезге; найдено и исправлено одно расхождение и названо ограничение модели.",
+    "kk": "Контроллер әдеттегі режимде, millis() толуы маңында және күшті дірілдеуде тексерілді; бір сәйкессіздік табылып, түзетілді және модель шектеуі аталды.",
+    "en": "The controller is tested in normal mode, near millis() overflow and with heavy bounce; one divergence was found and fixed, and a model limit was named."
+  },
+  "steps": [
+    {
+      "id": "brief",
+      "type": "theory",
+      "title": {
+        "ru": "Техническое задание",
+        "kk": "Техникалық тапсырма",
+        "en": "The brief"
+      },
+      "body": {
+        "ru": "**Входы:** ПУСК D2, АВАРИЯ D3 (обе `INPUT_PULLUP`). **Выходы:** лента D9, реверс D8, индикатор D13.\n\n1. Короткое нажатие (< 600 мс, на отпускании, после антидребезга) — включить или выключить ленту.\n2. Удержание ≥ 1 с — один раз сменить направление.\n3. АВАРИЯ — лента выключается ≤ 20 мс и больше не включается.\n4. Индикатор всё время мигает с полупериодом 250 мс.\n\n**Испытания:** обычный режим (дребезг 3 мс), старт за 1 с до переполнения `millis()`, дребезг 15 мс. Сценарий нажатий одинаковый: коротко, удержание 1,3 с, коротко, коротко, АВАРИЯ, коротко — лента должна переключиться **ровно 4 раза**.",
+        "kk": "**Кірістер:** ІСКЕ ҚОСУ D2, АПАТ D3 (екеуі де `INPUT_PULLUP`). **Шығыстар:** таспа D9, реверс D8, индикатор D13.\n\n1. Қысқа басу (< 600 мс, жібергенде, дірілге қарсы өңдеуден кейін) — таспаны қосу немесе сөндіру.\n2. ≥ 1 с ұстау — бағытты бір рет ауыстыру.\n3. АПАТ — таспа ≤ 20 мс-та сөнеді және енді қосылмайды.\n4. Индикатор үнемі 250 мс жарты периодпен жыпылықтайды.\n\n**Сынақтар:** әдеттегі режим (дірілдеу 3 мс), `millis()` толуынан 1 с бұрын бастау, дірілдеу 15 мс. Басулар сценарийі бірдей: қысқа, 1,3 с ұстау, қысқа, қысқа, АПАТ, қысқа — таспа **дәл 4 рет** ауысуы керек.",
+        "en": "**Inputs:** START D2, EMERGENCY D3 (both `INPUT_PULLUP`). **Outputs:** belt D9, reverse D8, indicator D13.\n\n1. A short press (< 600 ms, at release, after debouncing) toggles the belt.\n2. A hold ≥ 1 s switches the direction once.\n3. EMERGENCY switches the belt off within 20 ms and it never turns on again.\n4. The indicator always blinks with a 250 ms half-period.\n\n**Tests:** normal mode (3 ms bounce), a start 1 s before `millis()` overflow, 15 ms bounce. The press script is the same: short, hold 1.3 s, short, short, EMERGENCY, short — the belt must switch **exactly 4 times**."
+      }
+    },
+    {
+      "id": "plan",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Какая часть стартового скетча сломается первой при дребезге 15 мс?",
+        "kk": "Бастапқы скетчтің қай бөлігі 15 мс дірілдеуде бірінші бұзылады?",
+        "en": "Which part of the starting sketch breaks first with 15 ms bounce?"
+      },
+      "options": [
+        {
+          "ru": "Фронт-детектор без антидребезга: одно нажатие даёт несколько переключений",
+          "kk": "Дірілге қарсы өңдеусіз фронт детекторы: бір басу бірнеше ауысу береді",
+          "en": "The edge detector without debouncing: one press gives several switches"
+        },
+        {
+          "ru": "Мигание светодиода",
+          "kk": "Жарықдиодтың жыпылықтауы",
+          "en": "The LED blinking"
+        },
+        {
+          "ru": "Аварийная кнопка",
+          "kk": "Апаттық түйме",
+          "en": "The emergency button"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Дребезг бьёт по событиям кнопки. Мигание сломается в другом испытании — у переполнения, из-за «now >= blinkAt + 250».",
+        "kk": "Дірілдеу түйме оқиғаларына әсер етеді. Жыпылықтау басқа сынақта — толу маңында «now >= blinkAt + 250» салдарынан бұзылады.",
+        "en": "Bounce hits the button events. Blinking breaks in another test — near overflow, because of “now >= blinkAt + 250”."
+      },
+      "skill": "conditions"
+    },
+    {
+      "type": "lab",
+      "id": "project",
+      "mode": "project",
+      "title": {
+        "ru": "Контроллер конвейера",
+        "kk": "Конвейер контроллері",
+        "en": "Conveyor controller"
+      },
+      "task": {
+        "ru": "Стартовый скетч работает «почти». Запусти три испытания, найди расхождения и исправь скетч, чтобы все требования выполнялись во всех испытаниях. Затем защити решение.",
+        "kk": "Бастапқы скетч «дерлік» жұмыс істейді. Үш сынақты іске қос, сәйкессіздіктерді тап және барлық сынақта барлық талап орындалатындай скетчті түзет. Содан кейін шешімді қорға.",
+        "en": "The starting sketch “almost” works. Run the three tests, find the divergences and fix the sketch so every requirement holds in every test. Then defend the solution."
+      },
+      "scene": {
+        "kind": "conveyor",
+        "duration": 7
+      },
+      "variants": [
+        {
+          "presses": [
+            {
+              "pin": 2,
+              "t": 0.5,
+              "dur": 0.3,
+              "bounce": 3
+            },
+            {
+              "pin": 2,
+              "t": 1.2,
+              "dur": 1.3,
+              "bounce": 3
+            },
+            {
+              "pin": 2,
+              "t": 3,
+              "dur": 0.25,
+              "bounce": 3
+            },
+            {
+              "pin": 2,
+              "t": 4,
+              "dur": 0.2,
+              "bounce": 3
+            },
+            {
+              "pin": 3,
+              "t": 5.03,
+              "dur": 0.3,
+              "bounce": 3
+            },
+            {
+              "pin": 2,
+              "t": 6,
+              "dur": 0.2,
+              "bounce": 3
+            }
+          ]
+        },
+        {
+          "presses": [
+            {
+              "pin": 2,
+              "t": 0.5,
+              "dur": 0.3,
+              "bounce": 3
+            },
+            {
+              "pin": 2,
+              "t": 1.2,
+              "dur": 1.3,
+              "bounce": 3
+            },
+            {
+              "pin": 2,
+              "t": 3,
+              "dur": 0.25,
+              "bounce": 3
+            },
+            {
+              "pin": 2,
+              "t": 4,
+              "dur": 0.2,
+              "bounce": 3
+            },
+            {
+              "pin": 3,
+              "t": 5.03,
+              "dur": 0.3,
+              "bounce": 3
+            },
+            {
+              "pin": 2,
+              "t": 6,
+              "dur": 0.2,
+              "bounce": 3
+            }
+          ],
+          "startMs": 4294966000
+        },
+        {
+          "presses": [
+            {
+              "pin": 2,
+              "t": 0.5,
+              "dur": 0.3,
+              "bounce": 15
+            },
+            {
+              "pin": 2,
+              "t": 1.2,
+              "dur": 1.3,
+              "bounce": 15
+            },
+            {
+              "pin": 2,
+              "t": 3,
+              "dur": 0.25,
+              "bounce": 15
+            },
+            {
+              "pin": 2,
+              "t": 4,
+              "dur": 0.2,
+              "bounce": 15
+            },
+            {
+              "pin": 3,
+              "t": 5.03,
+              "dur": 0.3,
+              "bounce": 15
+            },
+            {
+              "pin": 2,
+              "t": 6,
+              "dur": 0.2,
+              "bounce": 15
+            }
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Испытание 1: обычный режим",
+          "kk": "1-сынақ: әдеттегі режим",
+          "en": "Test 1: normal mode"
+        },
+        {
+          "ru": "Испытание 2: переполнение millis()",
+          "kk": "2-сынақ: millis() толуы",
+          "en": "Test 2: millis() overflow"
+        },
+        {
+          "ru": "Испытание 3: дребезг 15 мс",
+          "kk": "3-сынақ: 15 мс дірілдеу",
+          "en": "Test 3: 15 ms bounce"
+        }
+      ],
+      "program": {
+        "lang": "arduino",
+        "start": "const int BTN = 2;\nconst int STOP_BTN = 3;\nconst int REV = 8;\nconst int BELT = 9;\nconst int LED = 13;\n\nint prev = HIGH;\nunsigned long pressedAt = 0;\nunsigned long blinkAt = 0;\nbool running = false;\nbool reverse = false;\nbool led = false;\n\nvoid setup() {\n  pinMode(BTN, INPUT_PULLUP);\n  pinMode(STOP_BTN, INPUT_PULLUP);\n  pinMode(REV, OUTPUT);\n  pinMode(BELT, OUTPUT);\n  pinMode(LED, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n\n  if (digitalRead(STOP_BTN) == LOW) {\n    running = false;\n    digitalWrite(BELT, LOW);\n  }\n\n  int b = digitalRead(BTN);\n  if (b == LOW && prev == HIGH) {\n    pressedAt = now;\n  }\n  if (b == HIGH && prev == LOW) {\n    if (now - pressedAt < 600) {\n      running = !running;\n      digitalWrite(BELT, running);\n    } else {\n      reverse = !reverse;\n      digitalWrite(REV, reverse);\n    }\n  }\n  prev = b;\n\n  if (now >= blinkAt + 250) {\n    blinkAt = now;\n    led = !led;\n    digitalWrite(LED, led);\n  }\n}\n"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "beltToggles",
+          "eq": 4,
+          "fail": {
+            "ru": "Лента переключилась не 4 раза.",
+            "kk": "Таспа 4 рет ауыспады.",
+            "en": "The belt did not switch exactly 4 times."
+          }
+        },
+        {
+          "type": "match",
+          "metric": "revToggles",
+          "truth": "holds"
+        },
+        {
+          "type": "metric",
+          "metric": "stopDelayMs",
+          "max": 20
+        },
+        {
+          "type": "metric",
+          "metric": "beltAfterStop",
+          "eq": false,
+          "fail": {
+            "ru": "После аварии лента снова включилась.",
+            "kk": "Апаттан кейін таспа қайта қосылды.",
+            "en": "After the emergency the belt turned on again."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "ledHalfMs",
+          "min": 245,
+          "max": 255
+        },
+        {
+          "type": "metric",
+          "metric": "ledMinMs",
+          "min": 240,
+          "fail": {
+            "ru": "Мигание сбивается: есть слишком частые переключения.",
+            "kk": "Жыпылықтау бұзылады: тым жиі ауысулар бар.",
+            "en": "The blinking breaks: some switches are far too frequent."
+          }
+        },
+        {
+          "type": "explain",
+          "minWords": 25
+        }
+      ],
+      "explain": {
+        "prompt": {
+          "ru": "Защита: какие расхождения показали испытания, что ты изменил (одну причину — одно изменение), какие числа это подтверждают и где модель отличается от настоящего стенда?",
+          "kk": "Қорғау: сынақтар қандай сәйкессіздіктерді көрсетті, не өзгерттің (бір себеп — бір өзгеріс), мұны қандай сандар растайды және модель нағыз стендтен қай жерде ерекшеленеді?",
+          "en": "Defence: which divergences did the tests show, what did you change (one cause, one change), which numbers confirm it and where does the model differ from a real bench?"
+        },
+        "rubric": [
+          {
+            "ru": "Названо число переключений ленты и задержка аварии в испытаниях",
+            "kk": "Сынақтардағы таспа ауысулар саны мен апат кідірісі аталды",
+            "en": "The belt switch count and emergency delay in the tests are named"
+          },
+          {
+            "ru": "Объяснено, почему нужен антидребезг и защёлка аварии",
+            "kk": "Дірілге қарсы өңдеу мен апат бекітуі неге керек екені түсіндірілді",
+            "en": "It explains why debouncing and the emergency latch are needed"
+          },
+          {
+            "ru": "Объяснено исправление мигания у переполнения",
+            "kk": "Толу маңындағы жыпылықтауды түзету түсіндірілді",
+            "en": "The blinking fix near overflow is explained"
+          },
+          {
+            "ru": "Названо ограничение модели (скорость loop(), настоящий дребезг, аппаратная авария)",
+            "kk": "Модель шектеуі аталды (loop() жылдамдығы, нағыз дірілдеу, аппараттық апат)",
+            "en": "A model limit is named (loop() speed, real bounce, hardware emergency)"
+          }
+        ]
+      },
+      "hints": [
+        {
+          "ru": "Сравни три вкладки: в испытании 3 лент переключений больше 4, в испытании 2 сбоит мигание.",
+          "kk": "Үш қойындыны салыстыр: 3-сынақта таспа ауысулары 4-тен көп, 2-сынақта жыпылықтау бұзылады.",
+          "en": "Compare the three tabs: in test 3 there are more than 4 belt switches, in test 2 the blinking fails."
+        },
+        {
+          "ru": "Возьми антидребезг и удержание из уроков 6–8 и защёлку emergency из урока 11.",
+          "kk": "6–8 сабақтардан дірілге қарсы өңдеуді және ұстауды, 11-сабақтан emergency бекітуін ал.",
+          "en": "Take debouncing and hold handling from lessons 6–8 and the emergency latch from lesson 11."
+        },
+        {
+          "ru": "Мигание: if (now - blinkAt >= BLINK) { blinkAt += BLINK; … }; коротко на отпускании — только если !holdDone && !emergency.",
+          "kk": "Жыпылықтау: if (now - blinkAt >= BLINK) { blinkAt += BLINK; … }; жібергендегі қысқа — тек !holdDone && !emergency болса.",
+          "en": "Blinking: if (now - blinkAt >= BLINK) { blinkAt += BLINK; … }; a short press at release — only if !holdDone && !emergency."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int BTN = 2;\nconst int STOP_BTN = 3;\nconst int REV = 8;\nconst int BELT = 9;\nconst int LED = 13;\n\nconst unsigned long DEBOUNCE = 30;\nconst unsigned long SHORT_MAX = 600;\nconst unsigned long HOLD = 1000;\nconst unsigned long BLINK = 250;\n\nint stable = HIGH;\nint lastRaw = HIGH;\nunsigned long changedAt = 0;\nunsigned long pressedAt = 0;\nunsigned long blinkAt = 0;\nbool holdDone = false;\nbool running = false;\nbool reverse = false;\nbool emergency = false;\nbool led = false;\n\nvoid setup() {\n  pinMode(BTN, INPUT_PULLUP);\n  pinMode(STOP_BTN, INPUT_PULLUP);\n  pinMode(REV, OUTPUT);\n  pinMode(BELT, OUTPUT);\n  pinMode(LED, OUTPUT);\n  changedAt = millis();\n  blinkAt = millis();\n}\n\nvoid loop() {\n  unsigned long now = millis();\n\n  if (digitalRead(STOP_BTN) == LOW) {\n    emergency = true;\n    running = false;\n    digitalWrite(BELT, LOW);\n  }\n\n  int raw = digitalRead(BTN);\n  if (raw != lastRaw) {\n    lastRaw = raw;\n    changedAt = now;\n  }\n  if (now - changedAt >= DEBOUNCE && raw != stable) {\n    stable = raw;\n    if (stable == LOW) {\n      pressedAt = now;\n      holdDone = false;\n    } else if (!holdDone && now - pressedAt < SHORT_MAX && !emergency) {\n      running = !running;\n      digitalWrite(BELT, running);\n    }\n  }\n  if (stable == LOW && !holdDone && now - pressedAt >= HOLD) {\n    holdDone = true;\n    reverse = !reverse;\n    digitalWrite(REV, reverse);\n  }\n\n  if (now - blinkAt >= BLINK) {\n    blinkAt += BLINK;\n    led = !led;\n    digitalWrite(LED, led);\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int BTN = 2;\nconst int STOP_BTN = 3;\nconst int REV = 8;\nconst int BELT = 9;\nconst int LED = 13;\n\nconst unsigned long DEBOUNCE = 30;\nconst unsigned long SHORT_MAX = 600;\nconst unsigned long HOLD = 1000;\nconst unsigned long BLINK = 250;\n\nint stable = HIGH;\nint lastRaw = HIGH;\nunsigned long changedAt = 0;\nunsigned long pressedAt = 0;\nunsigned long blinkAt = 0;\nbool holdDone = false;\nbool running = false;\nbool reverse = false;\nbool emergency = false;\nbool led = false;\n\nvoid setup() {\n  pinMode(BTN, INPUT_PULLUP);\n  pinMode(STOP_BTN, INPUT_PULLUP);\n  pinMode(REV, OUTPUT);\n  pinMode(BELT, OUTPUT);\n  pinMode(LED, OUTPUT);\n  changedAt = millis();\n  blinkAt = millis();\n}\n\nvoid loop() {\n  unsigned long now = millis();\n\n  if (digitalRead(STOP_BTN) == LOW) {\n    emergency = true;\n    running = false;\n    digitalWrite(BELT, LOW);\n  }\n\n  int raw = digitalRead(BTN);\n  if (raw != lastRaw) {\n    lastRaw = raw;\n    changedAt = now;\n  }\n  if (now - changedAt >= DEBOUNCE && raw != stable) {\n    stable = raw;\n    if (stable == LOW) {\n      pressedAt = now;\n      holdDone = false;\n    } else if (!holdDone && now - pressedAt < SHORT_MAX && !emergency) {\n      running = !running;\n      digitalWrite(BELT, running);\n    }\n  }\n  if (stable == LOW && !holdDone && now - pressedAt >= HOLD) {\n    holdDone = true;\n    reverse = !reverse;\n    digitalWrite(REV, reverse);\n  }\n\n  if (now - blinkAt >= BLINK) {\n    blinkAt += BLINK;\n    led = !led;\n    digitalWrite(LED, led);\n  }\n}\n"
+          }
+        ],
+        "explain": "Во всех трёх испытаниях лента переключилась 4 раза, реверс один раз, авария гасит ленту за 0,4–0,7 мс и защёлкнута флагом emergency. При дребезге 15 мс стартовый скетч давал 35 переключений — добавил антидребезг 30 мс. У переполнения мигание сбивалось из-за now >= blinkAt + 250 — заменил на разность. Ограничение: в модели 1000 проходов loop() в секунду и учебный дребезг, настоящую аварию нужно дублировать аппаратно."
+      },
+      "wrong": {
+        "config": {
+          "program": "const int BTN = 2;\nconst int STOP_BTN = 3;\nconst int REV = 8;\nconst int BELT = 9;\nconst int LED = 13;\n\nint prev = HIGH;\nunsigned long pressedAt = 0;\nunsigned long blinkAt = 0;\nbool running = false;\nbool reverse = false;\nbool led = false;\n\nvoid setup() {\n  pinMode(BTN, INPUT_PULLUP);\n  pinMode(STOP_BTN, INPUT_PULLUP);\n  pinMode(REV, OUTPUT);\n  pinMode(BELT, OUTPUT);\n  pinMode(LED, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n\n  if (digitalRead(STOP_BTN) == LOW) {\n    running = false;\n    digitalWrite(BELT, LOW);\n  }\n\n  int b = digitalRead(BTN);\n  if (b == LOW && prev == HIGH) {\n    pressedAt = now;\n  }\n  if (b == HIGH && prev == LOW) {\n    if (now - pressedAt < 600) {\n      running = !running;\n      digitalWrite(BELT, running);\n    } else {\n      reverse = !reverse;\n      digitalWrite(REV, reverse);\n    }\n  }\n  prev = b;\n\n  if (now >= blinkAt + 250) {\n    blinkAt = now;\n    led = !led;\n    digitalWrite(LED, led);\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int BTN = 2;\nconst int STOP_BTN = 3;\nconst int REV = 8;\nconst int BELT = 9;\nconst int LED = 13;\n\nint prev = HIGH;\nunsigned long pressedAt = 0;\nunsigned long blinkAt = 0;\nbool running = false;\nbool reverse = false;\nbool led = false;\n\nvoid setup() {\n  pinMode(BTN, INPUT_PULLUP);\n  pinMode(STOP_BTN, INPUT_PULLUP);\n  pinMode(REV, OUTPUT);\n  pinMode(BELT, OUTPUT);\n  pinMode(LED, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n\n  if (digitalRead(STOP_BTN) == LOW) {\n    running = false;\n    digitalWrite(BELT, LOW);\n  }\n\n  int b = digitalRead(BTN);\n  if (b == LOW && prev == HIGH) {\n    pressedAt = now;\n  }\n  if (b == HIGH && prev == LOW) {\n    if (now - pressedAt < 600) {\n      running = !running;\n      digitalWrite(BELT, running);\n    } else {\n      reverse = !reverse;\n      digitalWrite(REV, reverse);\n    }\n  }\n  prev = b;\n\n  if (now >= blinkAt + 250) {\n    blinkAt = now;\n    led = !led;\n    digitalWrite(LED, led);\n  }\n}\n"
+          }
+        ],
+        "explain": "Скетч работает: лента включается и выключается кнопкой, авария останавливает, светодиод мигает. Всё как в задании, ничего менять не нужно.",
+        "why": {
+          "ru": "Без антидребезга и защёлки при дребезге лента переключается десятки раз и едет после аварии; у переполнения ломается мигание.",
+          "kk": "Дірілге қарсы өңдеусіз және бекітусіз дірілдеуде таспа ондаған рет ауысады және апаттан кейін жүреді; толу маңында жыпылықтау бұзылады.",
+          "en": "Without debouncing and the latch, bounce switches the belt dozens of times and it runs after the emergency; near overflow the blinking breaks."
+        }
+      },
+      "skill": "microcontrollers",
+      "alt": [
+        {
+          "config": {
+            "program": "const int BTN = 2;\nconst int STOP_BTN = 3;\nconst int REV = 8;\nconst int BELT = 9;\nconst int LED = 13;\n\nconst unsigned long DEBOUNCE = 40;\nconst unsigned long SHORT_MAX = 600;\nconst unsigned long HOLD = 1000;\nconst unsigned long BLINK = 250;\n\nint stable = HIGH;\nint lastRaw = HIGH;\nunsigned long changedAt = 0;\nunsigned long pressedAt = 0;\nunsigned long blinkAt = 0;\nbool holdDone = false;\nbool running = false;\nbool reverse = false;\nbool emergency = false;\nbool led = false;\n\nvoid setup() {\n  pinMode(BTN, INPUT_PULLUP);\n  pinMode(STOP_BTN, INPUT_PULLUP);\n  pinMode(REV, OUTPUT);\n  pinMode(BELT, OUTPUT);\n  pinMode(LED, OUTPUT);\n  changedAt = millis();\n  blinkAt = millis();\n}\n\nvoid loop() {\n  unsigned long now = millis();\n\n  if (digitalRead(STOP_BTN) == LOW) {\n    emergency = true;\n    running = false;\n    digitalWrite(BELT, LOW);\n  }\n\n  int raw = digitalRead(BTN);\n  if (raw != lastRaw) {\n    lastRaw = raw;\n    changedAt = now;\n  }\n  if (now - changedAt >= DEBOUNCE && raw != stable) {\n    stable = raw;\n    if (stable == LOW) {\n      pressedAt = now;\n      holdDone = false;\n    } else if (!holdDone && now - pressedAt < SHORT_MAX && !emergency) {\n      running = !running;\n      digitalWrite(BELT, running);\n    }\n  }\n  if (stable == LOW && !holdDone && now - pressedAt >= HOLD) {\n    holdDone = true;\n    reverse = !reverse;\n    digitalWrite(REV, reverse);\n  }\n\n  if (now - blinkAt >= BLINK) {\n    blinkAt += BLINK;\n    led = !led;\n    digitalWrite(LED, led);\n  }\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "const int BTN = 2;\nconst int STOP_BTN = 3;\nconst int REV = 8;\nconst int BELT = 9;\nconst int LED = 13;\n\nconst unsigned long DEBOUNCE = 40;\nconst unsigned long SHORT_MAX = 600;\nconst unsigned long HOLD = 1000;\nconst unsigned long BLINK = 250;\n\nint stable = HIGH;\nint lastRaw = HIGH;\nunsigned long changedAt = 0;\nunsigned long pressedAt = 0;\nunsigned long blinkAt = 0;\nbool holdDone = false;\nbool running = false;\nbool reverse = false;\nbool emergency = false;\nbool led = false;\n\nvoid setup() {\n  pinMode(BTN, INPUT_PULLUP);\n  pinMode(STOP_BTN, INPUT_PULLUP);\n  pinMode(REV, OUTPUT);\n  pinMode(BELT, OUTPUT);\n  pinMode(LED, OUTPUT);\n  changedAt = millis();\n  blinkAt = millis();\n}\n\nvoid loop() {\n  unsigned long now = millis();\n\n  if (digitalRead(STOP_BTN) == LOW) {\n    emergency = true;\n    running = false;\n    digitalWrite(BELT, LOW);\n  }\n\n  int raw = digitalRead(BTN);\n  if (raw != lastRaw) {\n    lastRaw = raw;\n    changedAt = now;\n  }\n  if (now - changedAt >= DEBOUNCE && raw != stable) {\n    stable = raw;\n    if (stable == LOW) {\n      pressedAt = now;\n      holdDone = false;\n    } else if (!holdDone && now - pressedAt < SHORT_MAX && !emergency) {\n      running = !running;\n      digitalWrite(BELT, running);\n    }\n  }\n  if (stable == LOW && !holdDone && now - pressedAt >= HOLD) {\n    holdDone = true;\n    reverse = !reverse;\n    digitalWrite(REV, reverse);\n  }\n\n  if (now - blinkAt >= BLINK) {\n    blinkAt += BLINK;\n    led = !led;\n    digitalWrite(LED, led);\n  }\n}\n"
+            }
+          ],
+          "explain": "Антидребезг 40 мс тоже меньше самого короткого нажатия 200 мс: лента переключилась 4 раза во всех испытаниях, реверс один раз, авария за доли миллисекунды и защёлкнута. Мигание через разность millis() − blinkAt проходит переполнение. В модели нет настоящего электрического дребезга и аппаратной аварии."
+        }
+      ],
+      "wrongs": [
+        {
+          "config": {
+            "program": "const int BTN = 2;\nconst int STOP_BTN = 3;\nconst int REV = 8;\nconst int BELT = 9;\nconst int LED = 13;\n\nconst unsigned long DEBOUNCE = 30;\nconst unsigned long SHORT_MAX = 600;\nconst unsigned long HOLD = 1000;\nconst unsigned long BLINK = 250;\n\nint stable = HIGH;\nint lastRaw = HIGH;\nunsigned long changedAt = 0;\nunsigned long pressedAt = 0;\nunsigned long blinkAt = 0;\nbool holdDone = false;\nbool running = false;\nbool reverse = false;\nbool emergency = false;\nbool led = false;\n\nvoid setup() {\n  pinMode(BTN, INPUT_PULLUP);\n  pinMode(STOP_BTN, INPUT_PULLUP);\n  pinMode(REV, OUTPUT);\n  pinMode(BELT, OUTPUT);\n  pinMode(LED, OUTPUT);\n  changedAt = millis();\n  blinkAt = millis();\n}\n\nvoid loop() {\n  unsigned long now = millis();\n\n  if (digitalRead(STOP_BTN) == LOW) {\n    emergency = true;\n    running = false;\n    digitalWrite(BELT, LOW);\n  }\n\n  int raw = digitalRead(BTN);\n  if (raw != lastRaw) {\n    lastRaw = raw;\n    changedAt = now;\n  }\n  if (now - changedAt >= DEBOUNCE && raw != stable) {\n    stable = raw;\n    if (stable == LOW) {\n      pressedAt = now;\n      holdDone = false;\n    } else if (!holdDone && now - pressedAt < SHORT_MAX && !emergency) {\n      running = !running;\n      digitalWrite(BELT, running);\n    }\n  }\n  if (stable == LOW && !holdDone && now - pressedAt >= HOLD) {\n    holdDone = true;\n    reverse = !reverse;\n    digitalWrite(REV, reverse);\n  }\n\n  if (now >= blinkAt + BLINK) {\n    blinkAt = now;\n    led = !led;\n    digitalWrite(LED, led);\n  }\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "const int BTN = 2;\nconst int STOP_BTN = 3;\nconst int REV = 8;\nconst int BELT = 9;\nconst int LED = 13;\n\nconst unsigned long DEBOUNCE = 30;\nconst unsigned long SHORT_MAX = 600;\nconst unsigned long HOLD = 1000;\nconst unsigned long BLINK = 250;\n\nint stable = HIGH;\nint lastRaw = HIGH;\nunsigned long changedAt = 0;\nunsigned long pressedAt = 0;\nunsigned long blinkAt = 0;\nbool holdDone = false;\nbool running = false;\nbool reverse = false;\nbool emergency = false;\nbool led = false;\n\nvoid setup() {\n  pinMode(BTN, INPUT_PULLUP);\n  pinMode(STOP_BTN, INPUT_PULLUP);\n  pinMode(REV, OUTPUT);\n  pinMode(BELT, OUTPUT);\n  pinMode(LED, OUTPUT);\n  changedAt = millis();\n  blinkAt = millis();\n}\n\nvoid loop() {\n  unsigned long now = millis();\n\n  if (digitalRead(STOP_BTN) == LOW) {\n    emergency = true;\n    running = false;\n    digitalWrite(BELT, LOW);\n  }\n\n  int raw = digitalRead(BTN);\n  if (raw != lastRaw) {\n    lastRaw = raw;\n    changedAt = now;\n  }\n  if (now - changedAt >= DEBOUNCE && raw != stable) {\n    stable = raw;\n    if (stable == LOW) {\n      pressedAt = now;\n      holdDone = false;\n    } else if (!holdDone && now - pressedAt < SHORT_MAX && !emergency) {\n      running = !running;\n      digitalWrite(BELT, running);\n    }\n  }\n  if (stable == LOW && !holdDone && now - pressedAt >= HOLD) {\n    holdDone = true;\n    reverse = !reverse;\n    digitalWrite(REV, reverse);\n  }\n\n  if (now >= blinkAt + BLINK) {\n    blinkAt = now;\n    led = !led;\n    digitalWrite(LED, led);\n  }\n}\n"
+            }
+          ],
+          "explain": "Добавил антидребезг 30 мс, удержание с флагом и защёлку аварии. Лента переключается 4 раза, реверс один раз, авария быстрая. Мигание через сумму blinkAt + 250.",
+          "why": {
+            "ru": "Мигание через сумму ломается у переполнения millis(): испытание 2 не пройдено.",
+            "kk": "Қосынды арқылы жыпылықтау millis() толуы маңында бұзылады: 2-сынақ өтпеді.",
+            "en": "Blinking via the sum breaks at millis() overflow: test 2 fails."
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,185 @@
+{
+  "id": "ard-lab-a05-09",
+  "track": "ard-lab-a05",
+  "unit": "ard-lab-a05-apply",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "microcontrollers",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Скорость по периоду",
+    "kk": "Период бойынша жылдамдық",
+    "en": "Speed from the period"
+  },
+  "goal": {
+    "ru": "На очень малой скорости считать скорость по времени между фронтами, а не по числу фронтов за окно.",
+    "kk": "Өте төмен жылдамдықта жылдамдықты терезедегі фронттар саны бойынша емес, фронттар арасындағы уақыт бойынша есептеу.",
+    "en": "At a very low speed compute the speed from the time between edges, not from the number of edges per window."
+  },
+  "summary": {
+    "ru": "На 6 об/мин колесо даёт 2 фронта в секунду: за окно 0,25 с их 0 или 1, и скетч показывает то 0, то 12. Период между фронтами измеряется точно в микросекундах: об/мин = 60 000 000 / (фронтов за оборот · период).",
+    "kk": "6 айн/мин-да доңғалақ секундына 2 фронт береді: 0,25 с терезеде олар 0 немесе 1, және скетч бірде 0, бірде 12 көрсетеді. Фронттар арасындағы период микросекундпен дәл өлшенеді: айн/мин = 60 000 000 / (айналымдағы фронттар · период).",
+    "en": "At 6 rpm the wheel gives 2 edges a second: over a 0.25 s window there are 0 or 1, and the sketch shows now 0, now 12. The period between edges is measured precisely in microseconds: rpm = 60,000,000 / (edges per turn · period)."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "period",
+      "title": {
+        "ru": "Медленный ход",
+        "kk": "Баяу жүріс",
+        "en": "A slow crawl"
+      },
+      "task": {
+        "ru": "Колесо ползёт со скоростью 6 об/мин. Перепиши скетч на скорость по периоду (Enc.lastPeriod) и добейся ошибки не больше 1 об/мин.",
+        "kk": "Доңғалақ 6 айн/мин жылдамдықпен жылжиды. Скетчті период бойынша жылдамдыққа (Enc.lastPeriod) қайта жазып, қатені 1 айн/мин-нан асырма.",
+        "en": "The wheel crawls at 6 rpm. Rewrite the sketch to the speed from the period (Enc.lastPeriod) and keep the error within 1 rpm."
+      },
+      "scene": {
+        "kind": "encoder",
+        "slots": 10,
+        "profile": [
+          [
+            0,
+            6
+          ]
+        ],
+        "duration": 6,
+        "settle": 1.2,
+        "tol": 1
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "const long EDGES = 20;      // counted edges per turn\nconst long WINDOW = 250;     // ms\nlong count = 0;\nint lastA = 0;\nint lastB = 0;\nunsigned long t0 = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(ENC_A, INPUT);\n  pinMode(ENC_B, INPUT);\n  lastA = digitalRead(ENC_A);\n  lastB = digitalRead(ENC_B);\n  t0 = millis();\n}\n\nvoid loop() {\n  int a = digitalRead(ENC_A);\n  if (a != lastA) count++;\n  lastA = a;\n  if (millis() - t0 >= WINDOW) {\n    long rpm = count * 60000L / (EDGES * WINDOW);\n    Serial.println(rpm);\n    count = 0;\n    t0 += WINDOW;\n  }\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Какая наибольшая ошибка у счёта за окно 0,25 с?",
+          "kk": "0,25 с терезеде санаудың ең үлкен қатесі қандай?",
+          "en": "What is the largest error of counting over a 0.25 s window?"
+        },
+        "unit": "rpm",
+        "compare": "maxErr"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "maxErr",
+          "max": 1,
+          "fail": {
+            "ru": "Показания прыгают.",
+            "kk": "Көрсеткіштер секіреді.",
+            "en": "The readings jump."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Enc.begin(CHANGE) в setup().",
+          "kk": "setup()-та Enc.begin(CHANGE).",
+          "en": "Enc.begin(CHANGE) in setup()."
+        },
+        {
+          "ru": "long period = Enc.lastPeriod(); — микросекунды.",
+          "kk": "long period = Enc.lastPeriod(); — микросекундтар.",
+          "en": "long period = Enc.lastPeriod(); — microseconds."
+        },
+        {
+          "ru": "rpm = 60000000L / (EDGES * period), если period > 0.",
+          "kk": "period > 0 болса, rpm = 60000000L / (EDGES * period).",
+          "en": "rpm = 60000000L / (EDGES * period) if period > 0."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const long EDGES = 20;      // counted edges per turn\nconst long TIMEOUT = 0;       // ms without edges = stopped (0 - no check)\nconst int PRINT = 100;        // ms between lines\nunsigned long t0 = 0;\nlong dir = 1;\n\nvoid setup() {\n  Serial.begin(9600);\n  Enc.begin(CHANGE);\n}\n\nvoid loop() {\n  if (millis() - t0 >= PRINT) {\n    t0 += PRINT;\n    long period = Enc.lastPeriod();     // us between the last two edges\n    long c = Enc.read();              // edges since the last line, signed\n    if (c > 0) dir = 1;\n    if (c < 0) dir = -1;\n    Enc.write(0);\n    long rpm = 0;\n    if (period > 0) rpm = dir * 60000000L / (EDGES * period);\n    if (TIMEOUT > 0 && Enc.sinceEdge() > TIMEOUT * 1000L) rpm = 0;\n    Serial.println(rpm);\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const long EDGES = 20;      // counted edges per turn\nconst long TIMEOUT = 0;       // ms without edges = stopped (0 - no check)\nconst int PRINT = 100;        // ms between lines\nunsigned long t0 = 0;\nlong dir = 1;\n\nvoid setup() {\n  Serial.begin(9600);\n  Enc.begin(CHANGE);\n}\n\nvoid loop() {\n  if (millis() - t0 >= PRINT) {\n    t0 += PRINT;\n    long period = Enc.lastPeriod();     // us between the last two edges\n    long c = Enc.read();              // edges since the last line, signed\n    if (c > 0) dir = 1;\n    if (c < 0) dir = -1;\n    Enc.write(0);\n    long rpm = 0;\n    if (period > 0) rpm = dir * 60000000L / (EDGES * period);\n    if (TIMEOUT > 0 && Enc.sinceEdge() > TIMEOUT * 1000L) rpm = 0;\n    Serial.println(rpm);\n  }\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const long EDGES = 20;      // counted edges per turn\nconst long WINDOW = 250;     // ms\nlong count = 0;\nint lastA = 0;\nint lastB = 0;\nunsigned long t0 = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(ENC_A, INPUT);\n  pinMode(ENC_B, INPUT);\n  lastA = digitalRead(ENC_A);\n  lastB = digitalRead(ENC_B);\n  t0 = millis();\n}\n\nvoid loop() {\n  int a = digitalRead(ENC_A);\n  if (a != lastA) count++;\n  lastA = a;\n  if (millis() - t0 >= WINDOW) {\n    long rpm = count * 60000L / (EDGES * WINDOW);\n    Serial.println(rpm);\n    count = 0;\n    t0 += WINDOW;\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const long EDGES = 20;      // counted edges per turn\nconst long WINDOW = 250;     // ms\nlong count = 0;\nint lastA = 0;\nint lastB = 0;\nunsigned long t0 = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(ENC_A, INPUT);\n  pinMode(ENC_B, INPUT);\n  lastA = digitalRead(ENC_A);\n  lastB = digitalRead(ENC_B);\n  t0 = millis();\n}\n\nvoid loop() {\n  int a = digitalRead(ENC_A);\n  if (a != lastA) count++;\n  lastA = a;\n  if (millis() - t0 >= WINDOW) {\n    long rpm = count * 60000L / (EDGES * WINDOW);\n    Serial.println(rpm);\n    count = 0;\n    t0 += WINDOW;\n  }\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Окно слишком короткое для такой скорости.",
+          "kk": "Мұндай жылдамдық үшін терезе тым қысқа.",
+          "en": "The window is too short for this speed."
+        }
+      },
+      "skill": "microcontrollers"
+    },
+    {
+      "id": "per",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "20 фронтов за оборот, период 500 000 мкс. Сколько об/мин?",
+        "kk": "Айналымға 20 фронт, период 500 000 мкс. Неше айн/мин?",
+        "en": "20 edges per turn, a period of 500,000 µs. How many rpm?"
+      },
+      "answer": 6,
+      "tolerance": 0,
+      "unit": {
+        "ru": "об/мин",
+        "kk": "айн/мин",
+        "en": "rpm"
+      },
+      "explanation": {
+        "ru": "60 000 000 / (20 · 500 000) = 6.",
+        "kk": "60 000 000 / (20 · 500 000) = 6.",
+        "en": "60,000,000 / (20 · 500,000) = 6."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "when",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Когда лучше считать фронты за окно, а не период?",
+        "kk": "Қашан период емес, терезедегі фронттарды санаған жақсы?",
+        "en": "When is counting edges per window better than the period?"
+      },
+      "options": [
+        {
+          "ru": "На большой скорости: фронтов много, а период короткий и неточный",
+          "kk": "Жоғары жылдамдықта: фронттар көп, ал период қысқа және дәлсіз",
+          "en": "At high speed: many edges, while the period is short and imprecise"
+        },
+        {
+          "ru": "Всегда",
+          "kk": "Әрқашан",
+          "en": "Always"
+        },
+        {
+          "ru": "Никогда",
+          "kk": "Ешқашан",
+          "en": "Never"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Окно — для быстрых колёс, период — для медленных.",
+        "kk": "Терезе — жылдам доңғалақтарға, период — баяуларға.",
+        "en": "A window for fast wheels, the period for slow ones."
+      },
+      "skill": "data"
+    }
+  ]
+}

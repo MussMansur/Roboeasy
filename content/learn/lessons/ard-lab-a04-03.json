@@ -1,0 +1,190 @@
+{
+  "id": "ard-lab-a04-03",
+  "track": "ard-lab-a04",
+  "unit": "ard-lab-a04-explore",
+  "minutes": 12,
+  "practiceMinutes": 16,
+  "skills": [
+    "microcontrollers",
+    "variables"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Кольцевой буфер",
+    "kk": "Сақиналы буфер",
+    "en": "A ring buffer"
+  },
+  "goal": {
+    "ru": "Исправить индекс буфера так, чтобы он ходил по кругу, и получить среднее восьми последних отсчётов без ошибки выполнения.",
+    "kk": "Буфер индексін шеңбер бойымен жүретіндей түзету және орындау қатесінсіз соңғы сегіз есептің орташасын алу.",
+    "en": "Fix the buffer index so it goes round in a circle and get the mean of the last eight readings without a run-time error."
+  },
+  "summary": {
+    "ru": "Кольцевой буфер хранит N последних отсчётов: новый записывается на место самого старого, индекс после N − 1 возвращается к 0. Сумму обновляют вычитанием старого и прибавлением нового.",
+    "kk": "Сақиналы буфер соңғы N есепті сақтайды: жаңасы ең ескісінің орнына жазылады, индекс N − 1-ден кейін 0-ге оралады. Қосындыны ескісін алып, жаңасын қосу арқылы жаңартады.",
+    "en": "A ring buffer keeps the last N readings: a new one replaces the oldest, the index returns to 0 after N − 1. The sum is updated by subtracting the old one and adding the new one."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "ring",
+      "title": {
+        "ru": "Выход за массив",
+        "kk": "Массивтен шығу",
+        "en": "Out of the array"
+      },
+      "task": {
+        "ru": "Скетч усредняет 8 отсчётов, но через 8 шагов останавливается с ошибкой. Исправь строку с индексом.",
+        "kk": "Скетч 8 есепті орташалайды, бірақ 8 қадамнан кейін қатемен тоқтайды. Индекс жолын түзет.",
+        "en": "The sketch averages 8 readings but stops with an error after 8 steps. Fix the line with the index."
+      },
+      "scene": {
+        "kind": "signal",
+        "duration": 5,
+        "level": 500,
+        "noise": 6,
+        "thr": 700
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "const int N = 8;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 700;        // LED on above this level\nconst int OFF = 700;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  int m = raw;\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = idx + 1;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько строк успеет напечатать скетч?",
+          "kk": "Скетч неше жол басып үлгереді?",
+          "en": "How many lines will the sketch print?"
+        },
+        "unit": "",
+        "compare": "lines"
+      },
+      "checks": [
+        {
+          "type": "noError"
+        },
+        {
+          "type": "metric",
+          "metric": "maxErr",
+          "max": 5
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Ошибка: индекс 8 в массиве из 8 элементов (0…7).",
+          "kk": "Қате: 8 элементтік массивтегі 8 индексі (0…7).",
+          "en": "The error: index 8 in an array of 8 elements (0…7)."
+        },
+        {
+          "ru": "После последней ячейки нужно вернуться к первой.",
+          "kk": "Соңғы ұяшықтан кейін біріншіге оралу керек.",
+          "en": "After the last cell, go back to the first."
+        },
+        {
+          "ru": "idx = (idx + 1) % N;",
+          "kk": "idx = (idx + 1) % N;",
+          "en": "idx = (idx + 1) % N;"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int N = 8;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 700;        // LED on above this level\nconst int OFF = 700;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  int m = raw;\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = (idx + 1) % N;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int N = 8;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 700;        // LED on above this level\nconst int OFF = 700;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  int m = raw;\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = (idx + 1) % N;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int N = 8;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 700;        // LED on above this level\nconst int OFF = 700;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  int m = raw;\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = idx + 1;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int N = 8;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 700;        // LED on above this level\nconst int OFF = 700;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  int m = raw;\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = idx + 1;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Индекс растёт без конца и выходит за массив.",
+          "kk": "Индекс шексіз өсіп, массивтен шығады.",
+          "en": "The index grows forever and leaves the array."
+        }
+      },
+      "skill": "microcontrollers",
+      "wrongs": [
+        {
+          "config": {
+            "program": "const int N = 1;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 700;        // LED on above this level\nconst int OFF = 700;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  int m = raw;\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = (idx + 1) % N;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "const int N = 1;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 700;        // LED on above this level\nconst int OFF = 700;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  int m = raw;\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = (idx + 1) % N;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+            }
+          ],
+          "why": {
+            "ru": "Буфер из одного отсчёта не усредняет: ошибка ±6.",
+            "kk": "Бір есептік буфер орташаламайды: қате ±6.",
+            "en": "A one-reading buffer does not average: an error of ±6."
+          }
+        }
+      ]
+    },
+    {
+      "id": "mod",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "N = 8, idx = 7. Чему равно (idx + 1) % N?",
+        "kk": "N = 8, idx = 7. (idx + 1) % N неге тең?",
+        "en": "N = 8, idx = 7. What is (idx + 1) % N?"
+      },
+      "answer": 0,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "8 % 8 = 0: индекс вернулся к началу.",
+        "kk": "8 % 8 = 0: индекс басына оралды.",
+        "en": "8 % 8 = 0: the index is back at the start."
+      },
+      "skill": "variables"
+    },
+    {
+      "id": "sum",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Зачем хранить сумму, а не складывать 8 чисел заново каждый раз?",
+        "kk": "Неге әр жолы 8 санды қайта қоспай, қосындыны сақтау керек?",
+        "en": "Why keep a running sum instead of adding the 8 numbers each time?"
+      },
+      "options": [
+        {
+          "ru": "Одно вычитание и одно сложение быстрее восьми сложений",
+          "kk": "Бір алу және бір қосу сегіз қосудан жылдам",
+          "en": "One subtraction and one addition are faster than eight additions"
+        },
+        {
+          "ru": "Так точнее",
+          "kk": "Солай дәлірек",
+          "en": "It is more precise"
+        },
+        {
+          "ru": "Массив иначе не работает",
+          "kk": "Әйтпесе массив жұмыс істемейді",
+          "en": "Otherwise the array does not work"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Для окна 64 разница — 2 операции против 64 на каждом отсчёте.",
+        "kk": "64 терезе үшін айырма — әр есепте 64-ке қарсы 2 операция.",
+        "en": "For a window of 64 the difference is 2 operations versus 64 per reading."
+      },
+      "skill": "microcontrollers"
+    }
+  ]
+}

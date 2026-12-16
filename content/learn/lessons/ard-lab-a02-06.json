@@ -1,0 +1,222 @@
+{
+  "id": "ard-lab-a02-06",
+  "track": "ard-lab-a02",
+  "unit": "ard-lab-a02-experiment",
+  "minutes": 13,
+  "practiceMinutes": 16,
+  "skills": [
+    "microcontrollers",
+    "signals"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Дребезг контактов",
+    "kk": "Түйіспелердің дірілдеуі",
+    "en": "Contact bounce"
+  },
+  "goal": {
+    "ru": "Увидеть, как дребезг превращает одно нажатие в несколько, и принять новое состояние кнопки только после 20 мс стабильности.",
+    "kk": "Дірілдеу бір басуды бірнешеуге қалай айналдыратынын көру және түйменің жаңа күйін тек 20 мс тұрақтылықтан кейін қабылдау.",
+    "en": "See how bounce turns one press into several and accept a new button state only after 20 ms of stability."
+  },
+  "summary": {
+    "ru": "Механический контакт несколько миллисекунд «прыгает» между HIGH и LOW. Антидребезг ждёт, пока уровень не меняется дольше всего дребезга (здесь 20 мс > 10 мс), и только тогда засчитывает событие.",
+    "kk": "Механикалық түйіспе бірнеше миллисекунд HIGH пен LOW арасында «секіреді». Дірілге қарсы өңдеу деңгей бүкіл дірілдеуден ұзақ өзгермегенше күтеді (мұнда 20 мс > 10 мс), содан кейін ғана оқиғаны есептейді.",
+    "en": "A mechanical contact “jumps” between HIGH and LOW for a few milliseconds. Debouncing waits until the level stays unchanged longer than the whole bounce (here 20 ms > 10 ms) and only then counts the event."
+  },
+  "steps": [
+    {
+      "id": "bounce",
+      "type": "theory",
+      "title": {
+        "ru": "Что такое дребезг",
+        "kk": "Дірілдеу деген не",
+        "en": "What bounce is"
+      },
+      "body": {
+        "ru": "В этом опыте после нажатия и после отпускания контакт **10 мс** прыгает: участки по 1–4 мс то LOW, то HIGH. Фронт-детектор из прошлого урока видит много фронтов на одно нажатие.\n\nАнтидребезг по времени: запоминаем момент последнего изменения сырого уровня `changedAt`. Новое **устойчивое** состояние `stable` принимаем, только если уровень не менялся `DEBOUNCE = 20` мс.\n\nПорог должен быть больше самого длинного дребезга, но меньше самого короткого нажатия (150 мс).",
+        "kk": "Бұл тәжірибеде басқаннан кейін және жібергеннен кейін түйіспе **10 мс** секіреді: 1–4 мс бөліктер бірде LOW, бірде HIGH. Алдыңғы сабақтағы фронт детекторы бір басуға көп фронт көреді.\n\nУақыт бойынша дірілге қарсы өңдеу: шикі деңгейдің соңғы өзгеру сәтін `changedAt` есте сақтаймыз. Жаңа **тұрақты** күйді `stable` деңгей `DEBOUNCE = 20` мс өзгермеген жағдайда ғана қабылдаймыз.\n\nШек ең ұзақ дірілдеуден үлкен, бірақ ең қысқа басудан (150 мс) кіші болуы керек.",
+        "en": "In this experiment, after the press and after the release the contact jumps for **10 ms**: runs of 1–4 ms of LOW, then HIGH. The edge detector from the previous lesson sees many edges per press.\n\nTime-based debouncing: remember the moment of the last raw change `changedAt`. Accept a new **stable** state `stable` only if the level has not changed for `DEBOUNCE = 20` ms.\n\nThe threshold must be longer than the longest bounce but shorter than the shortest press (150 ms)."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "debounce",
+      "mode": "experiment",
+      "title": {
+        "ru": "Одно нажатие — одно число",
+        "kk": "Бір басу — бір сан",
+        "en": "One press, one number"
+      },
+      "task": {
+        "ru": "Те же 5 нажатий, но теперь с дребезгом 10 мс. Фронт-детектор насчитал лишнее. Добавь антидребезг, чтобы монитор показал 1…5.",
+        "kk": "Сол 5 басу, бірақ енді 10 мс дірілдеумен. Фронт детекторы артық санады. Монитор 1…5 көрсететіндей дірілге қарсы өңдеу қос.",
+        "en": "The same 5 presses, now with 10 ms of bounce. The edge detector counted extra. Add debouncing so the monitor shows 1…5."
+      },
+      "scene": {
+        "kind": "conveyor",
+        "presses": [
+          {
+            "pin": 2,
+            "t": 0.4,
+            "dur": 0.2,
+            "bounce": 10
+          },
+          {
+            "pin": 2,
+            "t": 1.3,
+            "dur": 0.35,
+            "bounce": 10
+          },
+          {
+            "pin": 2,
+            "t": 2.5,
+            "dur": 0.15,
+            "bounce": 10
+          },
+          {
+            "pin": 2,
+            "t": 3.6,
+            "dur": 0.6,
+            "bounce": 10
+          },
+          {
+            "pin": 2,
+            "t": 4.9,
+            "dur": 0.25,
+            "bounce": 10
+          }
+        ],
+        "duration": 6
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "const int BTN = 2;\nint count = 0;\nint prev = HIGH;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(BTN, INPUT_PULLUP);\n}\n\nvoid loop() {\n  int b = digitalRead(BTN);\n  if (b == LOW && prev == HIGH) {\n    count++;\n    Serial.println(count);\n  }\n  prev = b;\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько нажатий насчитает фронт-детектор без антидребезга?",
+          "kk": "Дірілге қарсы өңдеусіз фронт детекторы неше басу санайды?",
+          "en": "How many presses will the edge detector count without debouncing?"
+        },
+        "compare": "lastPrinted"
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "lastPrinted",
+          "truth": "presses",
+          "fail": {
+            "ru": "Число не совпало с нажатиями: дребезг всё ещё проходит.",
+            "kk": "Сан басулармен сәйкес келмеді: дірілдеу әлі өтеді.",
+            "en": "The number does not match the presses: bounce still gets through."
+          }
+        },
+        {
+          "type": "match",
+          "metric": "printed",
+          "truth": "presses"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сколько фронтов видно на графике кнопки в первые 10 мс нажатия?",
+          "kk": "Басудың алғашқы 10 мс-інде түйме графигінде неше фронт көрінеді?",
+          "en": "How many edges are visible on the button graph in the first 10 ms of a press?"
+        },
+        {
+          "ru": "Запоминай changedAt при каждом изменении сырого уровня и принимай stable, когда millis() - changedAt >= 20.",
+          "kk": "Шикі деңгейдің әр өзгерісінде changedAt-ты сақта және millis() - changedAt >= 20 болғанда stable-ды қабылда.",
+          "en": "Store changedAt on every raw change and accept stable when millis() - changedAt >= 20."
+        },
+        {
+          "ru": "Считай только когда новое stable == LOW. Шаблон: if (raw != lastRaw) { lastRaw = raw; changedAt = millis(); } if (millis() - changedAt >= 20 && raw != stable) { stable = raw; if (stable == LOW) { … } }",
+          "kk": "Жаңа stable == LOW болғанда ғана сана. Үлгі: if (raw != lastRaw) { lastRaw = raw; changedAt = millis(); } if (millis() - changedAt >= 20 && raw != stable) { stable = raw; if (stable == LOW) { … } }",
+          "en": "Count only when the new stable == LOW. Template: if (raw != lastRaw) { lastRaw = raw; changedAt = millis(); } if (millis() - changedAt >= 20 && raw != stable) { stable = raw; if (stable == LOW) { … } }"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int BTN = 2;\nint count = 0;\nconst unsigned long DEBOUNCE = 20;\nint stable = HIGH;\nint lastRaw = HIGH;\nunsigned long changedAt = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(BTN, INPUT_PULLUP);\n}\n\nvoid loop() {\n  int raw = digitalRead(BTN);\n  if (raw != lastRaw) {\n    lastRaw = raw;\n    changedAt = millis();\n  }\n  if (millis() - changedAt >= DEBOUNCE && raw != stable) {\n    stable = raw;\n    if (stable == LOW) {\n      count++;\n      Serial.println(count);\n    }\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int BTN = 2;\nint count = 0;\nconst unsigned long DEBOUNCE = 20;\nint stable = HIGH;\nint lastRaw = HIGH;\nunsigned long changedAt = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(BTN, INPUT_PULLUP);\n}\n\nvoid loop() {\n  int raw = digitalRead(BTN);\n  if (raw != lastRaw) {\n    lastRaw = raw;\n    changedAt = millis();\n  }\n  if (millis() - changedAt >= DEBOUNCE && raw != stable) {\n    stable = raw;\n    if (stable == LOW) {\n      count++;\n      Serial.println(count);\n    }\n  }\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int BTN = 2;\nint count = 0;\nint prev = HIGH;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(BTN, INPUT_PULLUP);\n}\n\nvoid loop() {\n  int b = digitalRead(BTN);\n  if (b == LOW && prev == HIGH) {\n    count++;\n    Serial.println(count);\n  }\n  prev = b;\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int BTN = 2;\nint count = 0;\nint prev = HIGH;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(BTN, INPUT_PULLUP);\n}\n\nvoid loop() {\n  int b = digitalRead(BTN);\n  if (b == LOW && prev == HIGH) {\n    count++;\n    Serial.println(count);\n  }\n  prev = b;\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Каждый скачок дребезга — новый фронт HIGH → LOW.",
+          "kk": "Дірілдеудің әр секірісі — жаңа HIGH → LOW фронты.",
+          "en": "Every bounce jump is a new HIGH → LOW edge."
+        }
+      },
+      "skill": "signals",
+      "alt": [
+        {
+          "config": {
+            "program": "const int BTN = 2;\nint count = 0;\nint prev = HIGH;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(BTN, INPUT_PULLUP);\n}\n\nvoid loop() {\n  int b = digitalRead(BTN);\n  if (b == LOW && prev == HIGH) {\n    count++;\n    Serial.println(count);\n    delay(30);\n  }\n  if (b == HIGH && prev == LOW) {\n    delay(30);\n  }\n  prev = digitalRead(BTN);\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "const int BTN = 2;\nint count = 0;\nint prev = HIGH;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(BTN, INPUT_PULLUP);\n}\n\nvoid loop() {\n  int b = digitalRead(BTN);\n  if (b == LOW && prev == HIGH) {\n    count++;\n    Serial.println(count);\n    delay(30);\n  }\n  if (b == HIGH && prev == LOW) {\n    delay(30);\n  }\n  prev = digitalRead(BTN);\n}\n"
+            }
+          ]
+        }
+      ],
+      "wrongs": [
+        {
+          "config": {
+            "program": "const int BTN = 2;\nint count = 0;\nconst unsigned long DEBOUNCE = 2;\nint stable = HIGH;\nint lastRaw = HIGH;\nunsigned long changedAt = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(BTN, INPUT_PULLUP);\n}\n\nvoid loop() {\n  int raw = digitalRead(BTN);\n  if (raw != lastRaw) {\n    lastRaw = raw;\n    changedAt = millis();\n  }\n  if (millis() - changedAt >= DEBOUNCE && raw != stable) {\n    stable = raw;\n    if (stable == LOW) {\n      count++;\n      Serial.println(count);\n    }\n  }\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "const int BTN = 2;\nint count = 0;\nconst unsigned long DEBOUNCE = 2;\nint stable = HIGH;\nint lastRaw = HIGH;\nunsigned long changedAt = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(BTN, INPUT_PULLUP);\n}\n\nvoid loop() {\n  int raw = digitalRead(BTN);\n  if (raw != lastRaw) {\n    lastRaw = raw;\n    changedAt = millis();\n  }\n  if (millis() - changedAt >= DEBOUNCE && raw != stable) {\n    stable = raw;\n    if (stable == LOW) {\n      count++;\n      Serial.println(count);\n    }\n  }\n}\n"
+            }
+          ],
+          "why": {
+            "ru": "2 мс короче участков дребезга (до 4 мс): часть скачков принимается за нажатие.",
+            "kk": "2 мс дірілдеу бөліктерінен (4 мс-қа дейін) қысқа: секірістердің бір бөлігі басу деп қабылданады.",
+            "en": "2 ms is shorter than bounce runs (up to 4 ms): some jumps are taken for presses."
+          }
+        }
+      ]
+    },
+    {
+      "id": "window",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Дребезг до 10 мс, самое короткое нажатие 150 мс. Какое наибольшее целое DEBOUNCE (мс) ещё не потеряет нажатие, если нажатие засчитывается после DEBOUNCE стабильности?",
+        "kk": "Дірілдеу 10 мс-қа дейін, ең қысқа басу 150 мс. Басу DEBOUNCE тұрақтылығынан кейін есептелсе, қай ең үлкен бүтін DEBOUNCE (мс) басуды әлі жоғалтпайды?",
+        "en": "Bounce lasts up to 10 ms, the shortest press is 150 ms. What largest whole DEBOUNCE (ms) still does not lose a press, if the press counts after DEBOUNCE of stability?"
+      },
+      "answer": 139,
+      "tolerance": 1,
+      "unit": {
+        "ru": "мс",
+        "kk": "мс",
+        "en": "ms"
+      },
+      "explanation": {
+        "ru": "Стабильная часть нажатия: 150 − 10 = 140 мс. Порог должен успеть: DEBOUNCE < 140, то есть до 139 мс. Обычно берут 20–50 мс с запасом с обеих сторон.",
+        "kk": "Басудың тұрақты бөлігі: 150 − 10 = 140 мс. Шек үлгеруі керек: DEBOUNCE < 140, яғни 139 мс-қа дейін. Әдетте екі жағынан қор қалдырып 20–50 мс алады.",
+        "en": "The stable part of the press: 150 − 10 = 140 ms. The threshold must fit: DEBOUNCE < 140, so up to 139 ms. People usually take 20–50 ms, leaving margin on both sides."
+      },
+      "skill": "signals"
+    }
+  ]
+}

@@ -1,0 +1,235 @@
+{
+  "id": "ard-lab-a10-05",
+  "track": "ard-lab-a10",
+  "unit": "ard-lab-a10-experiment",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "data",
+    "calibration"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Измерение размера",
+    "kk": "Өлшемді өлшеу",
+    "en": "Measuring size"
+  },
+  "goal": {
+    "ru": "Пересчитать время перекрытия в ширину с настоящей скоростью ленты.",
+    "kk": "Жабу уақытын таспаның шын жылдамдығымен енге айналдыру.",
+    "en": "Convert the blocked time into width with the belt’s real speed."
+  },
+  "summary": {
+    "ru": "Луч перекрыт, пока деталь проходит мимо: время = ширина / скорость. Значит ширина = время · скорость. Если в программе записана скорость 80 мм/с, а лента идёт 100, все детали кажутся на 20 % меньше: 15 мм превращаются в 12 — спорная деталь уходит в малые.",
+    "kk": "Бөлшек өтіп бара жатқанда сәуле жабық: уақыт = ені / жылдамдық. Демек ені = уақыт · жылдамдық. Бағдарламада 80 мм/с жылдамдық жазылса, ал таспа 100 жүрсе, барлық бөлшектер 20 %-ға кіші көрінеді: 15 мм 12-ге айналады — даулы бөлшек кішілерге кетеді.",
+    "en": "The beam is blocked while a part passes: time = width / speed. So width = time · speed. If the program has a speed of 80 mm/s and the belt goes 100, all parts look 20 % smaller: 15 mm becomes 12 — the disputed part goes to the small ones."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "width",
+      "title": {
+        "ru": "Чужая скорость",
+        "kk": "Бөгде жылдамдық",
+        "en": "The wrong speed"
+      },
+      "task": {
+        "ru": "Лента идёт 100 мм/с. Укажи в программе скорость, по которой считается ширина.",
+        "kk": "Таспа 100 мм/с жүреді. Бағдарламада ені есептелетін жылдамдықты көрсет.",
+        "en": "The belt runs at 100 mm/s. Set the speed the program uses to compute width."
+      },
+      "scene": {
+        "kind": "sorter"
+      },
+      "controls": [
+        {
+          "key": "codeSpeed",
+          "kind": "select",
+          "label": {
+            "ru": "Скорость в программе",
+            "kk": "Бағдарламадағы жылдамдық",
+            "en": "Speed in the program"
+          },
+          "options": [
+            {
+              "value": 80,
+              "label": {
+                "ru": "80 мм/с",
+                "kk": "80 мм/с",
+                "en": "80 mm/s"
+              }
+            },
+            {
+              "value": 100,
+              "label": {
+                "ru": "100 мм/с",
+                "kk": "100 мм/с",
+                "en": "100 mm/s"
+              }
+            },
+            {
+              "value": 120,
+              "label": {
+                "ru": "120 мм/с",
+                "kk": "120 мм/с",
+                "en": "120 mm/s"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "codeSpeed": 80
+      },
+      "predict": {
+        "label": {
+          "ru": "Наибольшая ошибка измерения ширины, мм",
+          "kk": "Ен өлшеуінің ең үлкен қатесі, мм",
+          "en": "Largest width measurement error, mm"
+        },
+        "unit": "mm",
+        "compare": "measErr"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "misSorted",
+          "eq": 0,
+          "fail": {
+            "ru": "Есть детали не в своём ящике.",
+            "kk": "Өз жәшігінде емес бөлшектер бар.",
+            "en": "Some parts are in the wrong bin."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "measErr",
+          "max": 0.5
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Ширина = время · скорость.",
+          "kk": "Ені = уақыт · жылдамдық.",
+          "en": "Width = time · speed."
+        },
+        {
+          "ru": "Скорость в программе должна совпадать с лентой.",
+          "kk": "Бағдарламадағы жылдамдық таспамен сәйкес болуы керек.",
+          "en": "The speed in the program must match the belt."
+        },
+        {
+          "ru": "100 мм/с.",
+          "kk": "100 мм/с.",
+          "en": "100 mm/s."
+        }
+      ],
+      "reference": {
+        "config": {
+          "codeSpeed": 100
+        },
+        "answers": {},
+        "history": [
+          {
+            "codeSpeed": 100
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "codeSpeed": 80
+        },
+        "answers": {},
+        "history": [
+          {
+            "codeSpeed": 80
+          }
+        ],
+        "why": {
+          "ru": "Ширины занижены.",
+          "kk": "Ендер азайтылған.",
+          "en": "Widths are too small."
+        }
+      },
+      "skill": "calibration",
+      "wrongs": [
+        {
+          "config": {
+            "codeSpeed": 120
+          },
+          "answers": {},
+          "history": [
+            {
+              "codeSpeed": 120
+            }
+          ],
+          "why": {
+            "ru": "Ширины завышены.",
+            "kk": "Ендер көбейтілген.",
+            "en": "Widths are too large."
+          }
+        }
+      ]
+    },
+    {
+      "id": "t",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Деталь 22 мм на ленте 100 мм/с. Сколько мс перекрыт луч?",
+        "kk": "100 мм/с таспадағы 22 мм бөлшек. Сәуле неше мс жабық?",
+        "en": "A 22 mm part on a belt at 100 mm/s. For how many ms is the beam blocked?"
+      },
+      "answer": 220,
+      "tolerance": 0,
+      "unit": {
+        "ru": "мс",
+        "kk": "мс",
+        "en": "ms"
+      },
+      "explanation": {
+        "ru": "22 / 100 = 0,22 с = 220 мс.",
+        "kk": "22 / 100 = 0,22 с = 220 мс.",
+        "en": "22 / 100 = 0.22 s = 220 ms."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "micros",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Чем на Uno лучше мерить время перекрытия?",
+        "kk": "Uno-да жабу уақытын немен өлшеген дұрыс?",
+        "en": "What is best on an Uno to time the blocked beam?"
+      },
+      "options": [
+        {
+          "ru": "micros() по фронтам сигнала датчика",
+          "kk": "Датчик сигналының фронттары бойынша micros()",
+          "en": "micros() at the edges of the sensor signal"
+        },
+        {
+          "ru": "delay(1) в цикле",
+          "kk": "Циклдегі delay(1)",
+          "en": "delay(1) in a loop"
+        },
+        {
+          "ru": "Секундомером",
+          "kk": "Секундомермен",
+          "en": "A stopwatch"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "micros() даёт шаг 4 мкс — это 0,0004 мм на 100 мм/с.",
+        "kk": "micros() 4 мкс қадам береді — бұл 100 мм/с-та 0,0004 мм.",
+        "en": "micros() gives a 4 µs step — 0.0004 mm at 100 mm/s."
+      },
+      "skill": "microcontrollers"
+    }
+  ]
+}

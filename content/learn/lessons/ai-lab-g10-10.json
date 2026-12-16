@@ -1,0 +1,224 @@
+{
+  "id": "ai-lab-g10-10",
+  "track": "ai-lab-g10",
+  "unit": "ai-lab-g10-apply",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "ai-literacy",
+    "control"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Передача управления",
+    "kk": "Басқаруды беру",
+    "en": "Handing over control"
+  },
+  "goal": {
+    "ru": "Передать задачу человеку, если робот не может продолжить сам.",
+    "kk": "Робот өзі жалғастыра алмаса, тапсырманы адамға беру.",
+    "en": "Hand the task to a person when the robot cannot go on by itself."
+  },
+  "summary": {
+    "ru": "Робот спросил «какой стол?», а ему никто не ответил. Или просьбу нельзя выполнить. Стоять молча бесконечно — плохо: никто не знает, что робот застрял. Правило: через 5 с без ответа робот сообщает оператору и передаёт ему управление.",
+    "kk": "Робот «қай үстел?» деп сұрады, ал оған ешкім жауап бермеді. Немесе өтінішті орындау мүмкін емес. Шексіз үнсіз тұру — жаман: роботтың тұрып қалғанын ешкім білмейді. Ереже: жауапсыз 5 с-тан кейін робот операторға хабарлап, басқаруды оған береді.",
+    "en": "The robot asked “which table?” and nobody answered. Or the request cannot be carried out. Standing silently forever is bad: nobody knows the robot is stuck. The rule: after 5 s without an answer the robot tells the operator and hands control to them."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "handoff",
+      "title": {
+        "ru": "Тишина в ответ",
+        "kk": "Жауапқа тыныштық",
+        "en": "Silence in reply"
+      },
+      "task": {
+        "ru": "Робот спросил, какой стол, но ответа нет. Настрой передачу оператору и проверь на просьбе «Потанцуй».",
+        "kk": "Робот қай үстел екенін сұрады, бірақ жауап жоқ. Операторға беруді баптап, «Билеп бер» өтінішінде тексер.",
+        "en": "The robot asked which table, but there is no answer. Set up the handover to the operator and check on the request “Dance”."
+      },
+      "scene": {
+        "kind": "courier"
+      },
+      "variants": [
+        {
+          "request": "table"
+        },
+        {
+          "request": "dance"
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Нет ответа",
+          "kk": "Жауап жоқ",
+          "en": "No answer"
+        },
+        {
+          "ru": "Неизвестная просьба",
+          "kk": "Белгісіз өтініш",
+          "en": "An unknown request"
+        }
+      ],
+      "controls": [
+        {
+          "key": "handoff",
+          "kind": "select",
+          "label": {
+            "ru": "Передача оператору",
+            "kk": "Операторға беру",
+            "en": "Handover to the operator"
+          },
+          "options": [
+            {
+              "value": "never",
+              "label": {
+                "ru": "никогда",
+                "kk": "ешқашан",
+                "en": "never"
+              }
+            },
+            {
+              "value": "timeout",
+              "label": {
+                "ru": "через 5 с без ответа",
+                "kk": "жауапсыз 5 с-тан кейін",
+                "en": "after 5 s without an answer"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "handoff": "never"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько секунд робот прождёт?",
+          "kk": "Робот неше секунд күтеді?",
+          "en": "How many seconds will the robot wait?"
+        },
+        "unit": "s",
+        "compare": "waitS"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "handedOff",
+          "eq": true
+        },
+        {
+          "type": "metric",
+          "metric": "waitS",
+          "max": 6
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Кто узнает, что робот застрял?",
+          "kk": "Роботтың тұрып қалғанын кім біледі?",
+          "en": "Who will learn that the robot is stuck?"
+        },
+        {
+          "ru": "Нужен срок ожидания.",
+          "kk": "Күту мерзімі керек.",
+          "en": "A waiting limit is needed."
+        },
+        {
+          "ru": "Через 5 с.",
+          "kk": "5 с-тан кейін.",
+          "en": "After 5 s."
+        }
+      ],
+      "reference": {
+        "config": {
+          "handoff": "timeout"
+        },
+        "answers": {},
+        "history": [
+          {
+            "handoff": "timeout"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "handoff": "never"
+        },
+        "answers": {},
+        "history": [
+          {
+            "handoff": "never"
+          }
+        ],
+        "why": {
+          "ru": "Ждёт вечно.",
+          "kk": "Мәңгі күтеді.",
+          "en": "Waits forever."
+        }
+      },
+      "skill": "control"
+    },
+    {
+      "id": "wait",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Робот ждёт ответа 5 с и спрашивает ещё раз, всего 3 раза. Через сколько секунд он передаст управление?",
+        "kk": "Робот жауапты 5 с күтіп, қайта сұрайды, барлығы 3 рет. Неше секундтан кейін ол басқаруды береді?",
+        "en": "The robot waits 5 s for an answer and asks again, 3 times in all. After how many seconds will it hand over control?"
+      },
+      "answer": 15,
+      "tolerance": 0,
+      "unit": {
+        "ru": "с",
+        "kk": "с",
+        "en": "s"
+      },
+      "explanation": {
+        "ru": "3 · 5 = 15 с — дольше, чем один срок; обычно хватает одного.",
+        "kk": "3 · 5 = 15 с — бір мерзімнен ұзақ; әдетте біреуі жеткілікті.",
+        "en": "3 · 5 = 15 s — longer than one limit; usually one is enough."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "msg",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Что робот должен сообщить оператору?",
+        "kk": "Робот операторға не хабарлауы керек?",
+        "en": "What should the robot tell the operator?"
+      },
+      "options": [
+        {
+          "ru": "Что просили, где он стоит и почему не может продолжить",
+          "kk": "Не сұралды, қайда тұр және неге жалғастыра алмайды",
+          "en": "What was asked, where it is and why it cannot go on"
+        },
+        {
+          "ru": "«Ошибка»",
+          "kk": "«Қате»",
+          "en": "“Error”"
+        },
+        {
+          "ru": "Ничего, просто остановиться",
+          "kk": "Ештеңе, жай тоқтау",
+          "en": "Nothing, just stop"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Оператору нужен контекст, чтобы решить.",
+        "kk": "Шешу үшін операторға контекст керек.",
+        "en": "The operator needs context to decide."
+      },
+      "skill": "ai-literacy"
+    }
+  ]
+}

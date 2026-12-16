@@ -4,6 +4,8 @@
  * lib/i18n/labs-scenes.ts.
  */
 
+import { getElectronicsText } from './electronics'
+
 export type Lang = 'ru' | 'kk' | 'en'
 export interface L3 {
   ru: string
@@ -83,6 +85,8 @@ const ru = {
   line: 'строка {n}',
   editorNote: 'Учебный Python с командами SPIKE 3: модули hub, motor, motor_pair, runloop, датчики, math, time. Нет классов, lambda, try, срезов и генераторов списков. Программа не видит истинных значений опыта — только датчики.',
   editorLabel: 'Текст программы',
+  editorNoteCpp: 'Скетч Arduino Uno на C++: setup, loop, pinMode, digitalRead/Write, analogRead/Write, millis, Serial, Servo. int здесь 16-битный, как на плате. Скетч выполняется в браузере на модели платы — это не компиляция и не проверка на железе.',
+  editorNoteEsp: 'Скетч ESP32 (Arduino-ESP32 3.x) на C++: int 32-битный, АЦП 12 бит. Сеть, хранилище и радио здесь — учебные модели с описанной областью действия; программа не выходит в настоящую сеть.',
   resetCode: 'Вернуть стартовую программу',
   error: 'Ошибка в строке {line}: {text}',
   errorNoLine: 'Ошибка: {text}',
@@ -188,6 +192,8 @@ const kk: LabsText = {
   line: '{n}-жол',
   editorNote: 'SPIKE 3 командалары бар оқу Python-ы: hub, motor, motor_pair, runloop модульдері, датчиктер, math, time. Кластар, lambda, try, кесінділер мен тізім генераторлары жоқ. Бағдарлама тәжірибенің шын мәндерін көрмейді — тек датчиктерді.',
   editorLabel: 'Бағдарлама мәтіні',
+  editorNoteCpp: 'Arduino Uno-ға арналған C++ скетчі: setup, loop, pinMode, digitalRead/Write, analogRead/Write, millis, Serial, Servo. Мұнда int 16 разрядты, платадағыдай. Скетч браузерде плата моделінде орындалады — бұл компиляция да, жабдықта тексеру де емес.',
+  editorNoteEsp: 'ESP32 скетчі (Arduino-ESP32 3.x), C++: int 32 разрядты, АЦП 12 бит. Желі, қойма және радио мұнда — әрекет аясы сипатталған оқу модельдері; бағдарлама шын желіге шықпайды.',
   resetCode: 'Бастапқы бағдарламаны қайтару',
   error: '{line}-жолдағы қате: {text}',
   errorNoLine: 'Қате: {text}',
@@ -291,6 +297,8 @@ const en: LabsText = {
   line: 'line {n}',
   editorNote: 'Teaching Python with SPIKE 3 commands: modules hub, motor, motor_pair, runloop, sensors, math, time. No classes, lambda, try, slices or list comprehensions. The program never sees the true values of the experiment — only its sensors.',
   editorLabel: 'Program text',
+  editorNoteCpp: 'An Arduino Uno sketch in C++: setup, loop, pinMode, digitalRead/Write, analogRead/Write, millis, Serial, Servo. int is 16 bits here, as on the board. The sketch runs in the browser on a model of the board — this is neither a compilation nor a hardware test.',
+  editorNoteEsp: 'An ESP32 sketch (Arduino-ESP32 3.x) in C++: int is 32 bits, the ADC has 12 bits. The network, storage and radio here are teaching models with a stated scope; the program never reaches a real network.',
   resetCode: 'Back to the starting program',
   error: 'Error in line {line}: {text}',
   errorNoLine: 'Error: {text}',
@@ -353,6 +361,29 @@ export const UNIT_TEXT: Record<string, L3> = {
   Hz: { ru: 'Гц', kk: 'Гц', en: 'Hz' },
   holes: { ru: 'отв.', kk: 'тесік', en: 'holes' },
   x: { ru: '×', kk: '×', en: '×' },
+  V: { ru: 'В', kk: 'В', en: 'V' },
+  mV: { ru: 'мВ', kk: 'мВ', en: 'mV' },
+  mA: { ru: 'мА', kk: 'мА', en: 'mA' },
+  mAh: { ru: 'мА·ч', kk: 'мА·сағ', en: 'mAh' },
+  'mA·s': { ru: 'мА·с', kk: 'мА·с', en: 'mA·s' },
+  uAh: { ru: 'мкА·ч', kk: 'мкА·сағ', en: 'µAh' },
+  mWh: { ru: 'мВт·ч', kk: 'мВт·сағ', en: 'mWh' },
+  Wh: { ru: 'Вт·ч', kk: 'Вт·сағ', en: 'Wh' },
+  h: { ru: 'ч', kk: 'сағ', en: 'h' },
+  us: { ru: 'мкс', kk: 'мкс', en: 'µs' },
+  B: { ru: 'байт', kk: 'байт', en: 'bytes' },
+  kB: { ru: 'КБ', kk: 'КБ', en: 'kB' },
+  dBm: { ru: 'дБм', kk: 'дБм', en: 'dBm' },
+  bit: { ru: 'бит', kk: 'бит', en: 'bit' },
+  MHz: { ru: 'МГц', kk: 'МГц', en: 'MHz' },
+  degC: { ru: '°C', kk: '°C', en: '°C' },
+  'mm/s': { ru: 'мм/с', kk: 'мм/с', en: 'mm/s' },
+  ohm: { ru: 'Ом', kk: 'Ом', en: 'Ω' },
+  px: { ru: 'пикс.', kk: 'пикс.', en: 'px' },
+  rad: { ru: 'рад', kk: 'рад', en: 'rad' },
+  bps: { ru: 'бит/с', kk: 'бит/с', en: 'bit/s' },
+  code: { ru: 'ед. АЦП', kk: 'АЦП бірл.', en: 'ADC counts' },
+  'm/s_': { ru: 'м/с', kk: 'м/с', en: 'm/s' },
 }
 
 export function unitText(unit: string, lang: Lang): string {
@@ -374,6 +405,14 @@ export function parseNum(s: string): number {
 }
 
 /** Program errors (lib/labs/python), with {params}. */
+/** Errors of the lab libraries of the Arduino and ESP32 modules (WiFi, store, radio …). */
+export const LAB_CPP_ERRORS: Record<string, L3> = {
+  ext_range: { ru: '{name}: значение {value} вне допустимого диапазона {min}…{max}.', kk: '{name}: {value} мәні рұқсат етілген {min}…{max} ауқымынан тыс.', en: '{name}: the value {value} is outside the allowed range {min}…{max}.' },
+  ext_pin: { ru: '{name}: вывод {pin} не подходит на плате «{board}».', kk: '{name}: {pin} шығысы «{board}» платасында жарамайды.', en: '{name}: pin {pin} does not fit on the board “{board}”.' },
+  ext_state: { ru: '{name}: сначала нужно вызвать {need}.', kk: '{name}: алдымен {need} шақыру керек.', en: '{name}: call {need} first.' },
+  ext_key: { ru: '{name}: ключ «{key}» длиннее 15 символов.', kk: '{name}: «{key}» кілті 15 таңбадан ұзын.', en: '{name}: the key “{key}” is longer than 15 characters.' },
+}
+
 export const PY_ERRORS: Record<string, L3> = {
   syntax_expected: { ru: 'здесь ожидалось «{detail}». Проверь двоеточие, скобки и запятые.', kk: 'мұнда «{detail}» күтілді. Қос нүктені, жақшаларды және үтірлерді тексер.', en: '“{detail}” was expected here. Check colons, brackets and commas.' },
   syntax_indent: { ru: 'отступ не совпадает с соседними строками.', kk: 'шегініс көрші жолдармен сәйкес емес.', en: 'the indent does not match the lines around it.' },
@@ -435,6 +474,12 @@ const WEDO_DEVICES: Record<string, L3> = {
 }
 
 export function errorText(code: string, params: Record<string, string | number>, lang: Lang): string {
+  // Arduino / ESP32 sketches: the same texts as the electronics simulator.
+  if (code.startsWith('cpp_')) {
+    const c = code.slice(4)
+    const tpl = LAB_CPP_ERRORS[c]?.[lang] ?? (getElectronicsText(lang).errors as Record<string, string>)[c] ?? c
+    return tpl.replace(/\{(\w+)\}/g, (_, k) => String(params[k] ?? ''))
+  }
   if (code === 'wedo_port' && typeof params.what === 'string') params = { ...params, what: WEDO_DEVICES[params.what]?.[lang] ?? params.what }
   const tpl = PY_ERRORS[code]?.[lang] ?? code
   return tpl.replace(/\{(\w+)\}/g, (_, k) => String(params[k] ?? ''))

@@ -1,0 +1,233 @@
+{
+  "id": "ai-lab-g04-01",
+  "track": "ai-lab-g04",
+  "unit": "ai-lab-g04-explore",
+  "minutes": 10,
+  "practiceMinutes": 15,
+  "skills": [
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Кадр как матрица",
+    "kk": "Кадр матрица ретінде",
+    "en": "The frame as a matrix"
+  },
+  "goal": {
+    "ru": "Прочитать яркость отдельных пикселей и отличить деталь от ленты по числам.",
+    "kk": "Жеке пиксельдердің жарықтығын оқу және бөлшекті таспадан сандар бойынша ажырату.",
+    "en": "Read the brightness of single pixels and tell a part from the belt by numbers."
+  },
+  "summary": {
+    "ru": "Компьютер не видит «деталь» — он видит таблицу чисел. Пиксели ленты тёмные (около 70), пиксели детали светлые (около 210). Всё зрение робота строится на сравнении таких чисел.",
+    "kk": "Компьютер «бөлшекті» көрмейді — ол сандар кестесін көреді. Таспа пиксельдері қараңғы (шамамен 70), бөлшек пиксельдері жарық (шамамен 210). Роботтың бүкіл көруі осындай сандарды салыстыруға құрылады.",
+    "en": "A computer does not see a “part” — it sees a table of numbers. Belt pixels are dark (about 70), part pixels are light (about 210). All robot vision is built on comparing such numbers."
+  },
+  "steps": [
+    {
+      "id": "pix",
+      "type": "theory",
+      "title": {
+        "ru": "Кадр",
+        "kk": "Кадр",
+        "en": "The frame"
+      },
+      "body": {
+        "ru": "**Кадр — матрица чисел.** Камера над лентой даёт кадр 160 × 120 пикселей. Каждый пиксель — яркость от 0 (чёрный) до 255 (белый). Начало координат — левый верхний угол: x растёт вправо, y — вниз. На ленте 1 пиксель = 2 мм. Кадры синтетические: известно, где лежит каждая деталь, поэтому результат обработки можно сравнить с правдой.",
+        "kk": "**Кадр — сандар матрицасы.** Таспа үстіндегі камера 160 × 120 пиксель кадр береді. Әр пиксель — 0-ден (қара) 255-ке (ақ) дейінгі жарықтық. Координаталар басы — сол жақ жоғарғы бұрыш: x оңға, y төмен өседі. Таспада 1 пиксель = 2 мм. Кадрлар синтетикалық: әр бөлшектің қайда жатқаны белгілі, сондықтан өңдеу нәтижесін шындықпен салыстыруға болады.",
+        "en": "**A frame is a matrix of numbers.** The camera above the belt gives a 160 × 120 pixel frame. Each pixel is a brightness from 0 (black) to 255 (white). The origin is the top-left corner: x grows to the right, y downwards. On the belt 1 pixel = 2 mm. The frames are synthetic: where each part lies is known, so the processing result can be compared with the truth."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "pixel",
+      "title": {
+        "ru": "Курсор на кадре",
+        "kk": "Кадрдағы курсор",
+        "en": "A cursor on the frame"
+      },
+      "task": {
+        "ru": "Наведи курсор на деталь и запиши яркость ленты вокруг неё.",
+        "kk": "Курсорды бөлшекке апарып, оның айналасындағы таспа жарықтығын жаз.",
+        "en": "Put the cursor on the part and write down the brightness of the belt around it."
+      },
+      "scene": {
+        "kind": "vision",
+        "mode": "pixel",
+        "frames": [
+          [
+            [
+              "A",
+              65,
+              60
+            ]
+          ]
+        ]
+      },
+      "controls": [
+        {
+          "key": "px",
+          "kind": "range",
+          "label": {
+            "ru": "x пикселя",
+            "kk": "Пиксель x",
+            "en": "Pixel x"
+          },
+          "min": 0,
+          "max": 159,
+          "step": 1,
+          "unit": "px"
+        },
+        {
+          "key": "py",
+          "kind": "range",
+          "label": {
+            "ru": "y пикселя",
+            "kk": "Пиксель y",
+            "en": "Pixel y"
+          },
+          "min": 0,
+          "max": 119,
+          "step": 1,
+          "unit": "px"
+        }
+      ],
+      "start": {
+        "px": 10,
+        "py": 10
+      },
+      "answers": [
+        {
+          "key": "bg",
+          "kind": "number",
+          "label": {
+            "ru": "Яркость ленты",
+            "kk": "Таспа жарықтығы",
+            "en": "Belt brightness"
+          },
+          "unit": ""
+        }
+      ],
+      "predict": {
+        "label": {
+          "ru": "Какая яркость у пикселя (10, 10)?",
+          "kk": "(10, 10) пикселінің жарықтығы қандай?",
+          "en": "What is the brightness of pixel (10, 10)?"
+        },
+        "unit": "",
+        "compare": "value"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "onPart",
+          "eq": true,
+          "fail": {
+            "ru": "Курсор не на детали.",
+            "kk": "Курсор бөлшекте емес.",
+            "en": "The cursor is not on the part."
+          }
+        },
+        {
+          "type": "answer",
+          "key": "bg",
+          "truth": "bg",
+          "tol": 10
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Деталь — светлый квадрат около центра кадра.",
+          "kk": "Бөлшек — кадр ортасына жақын жарық шаршы.",
+          "en": "The part is a light square near the frame centre."
+        },
+        {
+          "ru": "Яркость ленты прочитай в любом тёмном пикселе.",
+          "kk": "Таспа жарықтығын кез келген қараңғы пиксельден оқы.",
+          "en": "Read the belt brightness at any dark pixel."
+        },
+        {
+          "ru": "Деталь — около (65, 60); лента — около 70.",
+          "kk": "Бөлшек — (65, 60) маңында; таспа — шамамен 70.",
+          "en": "The part is near (65, 60); the belt is about 70."
+        }
+      ],
+      "reference": {
+        "config": {
+          "px": 65,
+          "py": 60
+        },
+        "answers": {
+          "0:bg": 71
+        },
+        "history": [
+          {
+            "px": 65,
+            "py": 60
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "px": 10,
+          "py": 10
+        },
+        "answers": {
+          "0:bg": 71
+        },
+        "history": [
+          {
+            "px": 10,
+            "py": 10
+          }
+        ],
+        "why": {
+          "ru": "Курсор на ленте.",
+          "kk": "Курсор таспада.",
+          "en": "The cursor is on the belt."
+        }
+      },
+      "skill": "data",
+      "wrongs": [
+        {
+          "config": {
+            "px": 65,
+            "py": 60
+          },
+          "answers": {
+            "0:bg": 208
+          },
+          "history": [
+            {
+              "px": 65,
+              "py": 60
+            }
+          ],
+          "why": {
+            "ru": "208 — яркость детали, а не ленты.",
+            "kk": "208 — таспа емес, бөлшек жарықтығы.",
+            "en": "208 is the part’s brightness, not the belt’s."
+          }
+        }
+      ]
+    },
+    {
+      "id": "size",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Сколько чисел в кадре 160 × 120?",
+        "kk": "160 × 120 кадрында неше сан бар?",
+        "en": "How many numbers are in a 160 × 120 frame?"
+      },
+      "answer": 19200,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "160 · 120 = 19 200 яркостей.",
+        "kk": "160 · 120 = 19 200 жарықтық.",
+        "en": "160 · 120 = 19,200 brightnesses."
+      },
+      "skill": "data"
+    }
+  ]
+}

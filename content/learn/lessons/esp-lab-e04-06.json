@@ -1,0 +1,197 @@
+{
+  "id": "esp-lab-e04-06",
+  "track": "esp-lab-e04",
+  "unit": "esp-lab-e04-experiment",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "networks"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Уровень доставки",
+    "kk": "Жеткізу деңгейі",
+    "en": "Delivery level"
+  },
+  "goal": {
+    "ru": "Подписаться на команды с QoS 1, чтобы на плохой линии не терялись дозы.",
+    "kk": "Нашар желіде дозалар жоғалмайтындай командаларға QoS 1-мен жазылу.",
+    "en": "Subscribe to commands with QoS 1 so doses are not lost on a poor link."
+  },
+  "summary": {
+    "ru": "QoS 0 — «отправил и забыл»: на плохой линии сообщение может пропасть. QoS 1 — брокер повторяет, пока узел не подтвердит получение. Уровень доставки — минимум из уровня публикации и подписки.",
+    "kk": "QoS 0 — «жібердім де ұмыттым»: нашар желіде хабарлама жоғалуы мүмкін. QoS 1 — түйін алғанын растағанша брокер қайталайды. Жеткізу деңгейі — жариялау мен жазылу деңгейлерінің минимумы.",
+    "en": "QoS 0 is “fire and forget”: on a poor link a message can vanish. QoS 1 means the broker repeats until the node confirms receipt. The delivery level is the minimum of the publish and subscribe levels."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "qos",
+      "title": {
+        "ru": "Половина доз",
+        "kk": "Дозалардың жартысы",
+        "en": "Half the doses"
+      },
+      "task": {
+        "ru": "Диспетчер отправил 4 дозы с QoS 1, а насос сработал 2 раза: линия плохая. Измени уровень подписки.",
+        "kk": "Диспетчер QoS 1-мен 4 доза жіберді, ал сорғы 2 рет іске қосылды: желі нашар. Жазылу деңгейін өзгерт.",
+        "en": "The dispatcher sent 4 doses with QoS 1, but the pump ran 2 times: the link is poor. Change the subscription level."
+      },
+      "scene": {
+        "kind": "mqtt",
+        "lossy": true,
+        "msgs": [
+          {
+            "t": 1,
+            "topic": "ws/disp/cmd",
+            "payload": "{\"do\":\"dose\"}",
+            "qos": 1
+          },
+          {
+            "t": 2,
+            "topic": "ws/disp/cmd",
+            "payload": "{\"do\":\"dose\"}",
+            "qos": 1
+          },
+          {
+            "t": 3,
+            "topic": "ws/disp/cmd",
+            "payload": "{\"do\":\"dose\"}",
+            "qos": 1
+          },
+          {
+            "t": 4,
+            "topic": "ws/disp/cmd",
+            "payload": "{\"do\":\"dose\"}",
+            "qos": 1
+          }
+        ],
+        "duration": 5
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nint valve = 0;\nint lastId = -1;     // id of the last command taken\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"disp\")) {\n    Mqtt.subscribe(\"ws/disp/cmd\", 0);\n  }\n}\n\nvoid onMessage() {\n  String t = Mqtt.topic();\n  String m = Mqtt.payload();\n  if (t == \"ws/disp/cmd\") {\n    int id = Mqtt.id();\n    if (id == lastId) return;  // the same packet again\n    lastId = id;\n    if (Json.isNumber(m, \"exp\") && Json.num(m, \"exp\") <= millis()) return;  // too late\n    String d = Json.str(m, \"do\");\n    if (d == \"open\") {\n      valve = 1;\n      digitalWrite(VALVE, HIGH);\n    } else if (d == \"close\") {\n      valve = 0;\n      digitalWrite(VALVE, LOW);\n    } else if (d == \"dose\") {\n      digitalWrite(PUMP, HIGH);\n      delay(50);\n      digitalWrite(PUMP, LOW);\n    }\n    return;\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  while (Mqtt.available()) {\n    Mqtt.take();\n    onMessage();\n  }\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько доз выдаст насос со стартовой подпиской?",
+          "kk": "Бастапқы жазылумен сорғы неше доза береді?",
+          "en": "How many doses will the pump give with the starting subscription?"
+        },
+        "unit": "",
+        "compare": "pulses"
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "pulses",
+          "truth": "sentDoses",
+          "fail": {
+            "ru": "Часть доз потеряна.",
+            "kk": "Дозалардың бір бөлігі жоғалды.",
+            "en": "Some doses were lost."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Команды отправлены с QoS 1, но подписка — с QoS 0.",
+          "kk": "Командалар QoS 1-мен жіберілді, бірақ жазылу — QoS 0-мен.",
+          "en": "Commands were sent with QoS 1, but the subscription is QoS 0."
+        },
+        {
+          "ru": "Доставка идёт на меньшем из двух уровней.",
+          "kk": "Жеткізу екі деңгейдің кішісінде жүреді.",
+          "en": "Delivery uses the smaller of the two levels."
+        },
+        {
+          "ru": "Mqtt.subscribe(\"ws/disp/cmd\", 1);",
+          "kk": "Mqtt.subscribe(\"ws/disp/cmd\", 1);",
+          "en": "Mqtt.subscribe(\"ws/disp/cmd\", 1);"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nint valve = 0;\nint lastId = -1;     // id of the last command taken\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"disp\")) {\n    Mqtt.subscribe(\"ws/disp/cmd\", 1);\n  }\n}\n\nvoid onMessage() {\n  String t = Mqtt.topic();\n  String m = Mqtt.payload();\n  if (t == \"ws/disp/cmd\") {\n    int id = Mqtt.id();\n    if (id == lastId) return;  // the same packet again\n    lastId = id;\n    if (Json.isNumber(m, \"exp\") && Json.num(m, \"exp\") <= millis()) return;  // too late\n    String d = Json.str(m, \"do\");\n    if (d == \"open\") {\n      valve = 1;\n      digitalWrite(VALVE, HIGH);\n    } else if (d == \"close\") {\n      valve = 0;\n      digitalWrite(VALVE, LOW);\n    } else if (d == \"dose\") {\n      digitalWrite(PUMP, HIGH);\n      delay(50);\n      digitalWrite(PUMP, LOW);\n    }\n    return;\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  while (Mqtt.available()) {\n    Mqtt.take();\n    onMessage();\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nint valve = 0;\nint lastId = -1;     // id of the last command taken\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"disp\")) {\n    Mqtt.subscribe(\"ws/disp/cmd\", 1);\n  }\n}\n\nvoid onMessage() {\n  String t = Mqtt.topic();\n  String m = Mqtt.payload();\n  if (t == \"ws/disp/cmd\") {\n    int id = Mqtt.id();\n    if (id == lastId) return;  // the same packet again\n    lastId = id;\n    if (Json.isNumber(m, \"exp\") && Json.num(m, \"exp\") <= millis()) return;  // too late\n    String d = Json.str(m, \"do\");\n    if (d == \"open\") {\n      valve = 1;\n      digitalWrite(VALVE, HIGH);\n    } else if (d == \"close\") {\n      valve = 0;\n      digitalWrite(VALVE, LOW);\n    } else if (d == \"dose\") {\n      digitalWrite(PUMP, HIGH);\n      delay(50);\n      digitalWrite(PUMP, LOW);\n    }\n    return;\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  while (Mqtt.available()) {\n    Mqtt.take();\n    onMessage();\n  }\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nint valve = 0;\nint lastId = -1;     // id of the last command taken\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"disp\")) {\n    Mqtt.subscribe(\"ws/disp/cmd\", 0);\n  }\n}\n\nvoid onMessage() {\n  String t = Mqtt.topic();\n  String m = Mqtt.payload();\n  if (t == \"ws/disp/cmd\") {\n    int id = Mqtt.id();\n    if (id == lastId) return;  // the same packet again\n    lastId = id;\n    if (Json.isNumber(m, \"exp\") && Json.num(m, \"exp\") <= millis()) return;  // too late\n    String d = Json.str(m, \"do\");\n    if (d == \"open\") {\n      valve = 1;\n      digitalWrite(VALVE, HIGH);\n    } else if (d == \"close\") {\n      valve = 0;\n      digitalWrite(VALVE, LOW);\n    } else if (d == \"dose\") {\n      digitalWrite(PUMP, HIGH);\n      delay(50);\n      digitalWrite(PUMP, LOW);\n    }\n    return;\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  while (Mqtt.available()) {\n    Mqtt.take();\n    onMessage();\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nint valve = 0;\nint lastId = -1;     // id of the last command taken\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"disp\")) {\n    Mqtt.subscribe(\"ws/disp/cmd\", 0);\n  }\n}\n\nvoid onMessage() {\n  String t = Mqtt.topic();\n  String m = Mqtt.payload();\n  if (t == \"ws/disp/cmd\") {\n    int id = Mqtt.id();\n    if (id == lastId) return;  // the same packet again\n    lastId = id;\n    if (Json.isNumber(m, \"exp\") && Json.num(m, \"exp\") <= millis()) return;  // too late\n    String d = Json.str(m, \"do\");\n    if (d == \"open\") {\n      valve = 1;\n      digitalWrite(VALVE, HIGH);\n    } else if (d == \"close\") {\n      valve = 0;\n      digitalWrite(VALVE, LOW);\n    } else if (d == \"dose\") {\n      digitalWrite(PUMP, HIGH);\n      delay(50);\n      digitalWrite(PUMP, LOW);\n    }\n    return;\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  while (Mqtt.available()) {\n    Mqtt.take();\n    onMessage();\n  }\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "QoS 0: на плохой линии дозы теряются.",
+          "kk": "QoS 0: нашар желіде дозалар жоғалады.",
+          "en": "QoS 0: doses get lost on a poor link."
+        }
+      },
+      "skill": "networks"
+    },
+    {
+      "id": "qos-temp",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Температура приходит каждую секунду. Какой QoS ей подходит?",
+        "kk": "Температура әр секунд сайын келеді. Оған қай QoS сәйкес?",
+        "en": "Temperature arrives every second. Which QoS suits it?"
+      },
+      "options": [
+        {
+          "ru": "QoS 0: пропуск одного значения не страшен, следующее придёт через секунду",
+          "kk": "QoS 0: бір мәнді өткізу қорқынышты емес, келесісі секундтан кейін келеді",
+          "en": "QoS 0: missing one value is fine, the next arrives in a second"
+        },
+        {
+          "ru": "Только QoS 1",
+          "kk": "Тек QoS 1",
+          "en": "Only QoS 1"
+        },
+        {
+          "ru": "QoS не важен никогда",
+          "kk": "QoS ешқашан маңызды емес",
+          "en": "QoS never matters"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Команды, которые нельзя потерять, — QoS 1; частые измерения — QoS 0.",
+        "kk": "Жоғалтуға болмайтын командалар — QoS 1; жиі өлшеулер — QoS 0.",
+        "en": "Commands that must not be lost — QoS 1; frequent measurements — QoS 0."
+      },
+      "skill": "networks"
+    },
+    {
+      "id": "min-qos",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Публикация с QoS 1, подписка с QoS 0. С каким уровнем дойдёт сообщение?",
+        "kk": "Жариялау QoS 1-мен, жазылу QoS 0-мен. Хабарлама қай деңгейде жетеді?",
+        "en": "Published with QoS 1, subscribed with QoS 0. At what level does the message arrive?"
+      },
+      "answer": 0,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "Минимум из двух: 0.",
+        "kk": "Екеуінің минимумы: 0.",
+        "en": "The minimum of the two: 0."
+      },
+      "skill": "networks"
+    }
+  ]
+}

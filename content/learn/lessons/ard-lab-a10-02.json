@@ -1,0 +1,205 @@
+{
+  "id": "ard-lab-a10-02",
+  "track": "ard-lab-a10",
+  "unit": "ard-lab-a10-explore",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "microcontrollers",
+    "electricity"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Карта портов",
+    "kk": "Порттар картасы",
+    "en": "The port map"
+  },
+  "goal": {
+    "ru": "Развести устройства по разным выводам Uno.",
+    "kk": "Құрылғыларды Uno-ның әртүрлі шықпаларына бөлу.",
+    "en": "Put the devices on different Uno pins."
+  },
+  "summary": {
+    "ru": "Сервопривод заслонки сидит на выводе 9 и получает импульсы 50 раз в секунду. Если датчик выхода «больших» тоже подключить к 9, программа будет читать импульсы сервопривода как детали — и не увидит настоящие. Карту портов составляют до сборки: один вывод — одно устройство.",
+    "kk": "Қақпақ сервожетегі 9-шықпада отырады және секундына 50 рет импульс алады. «Үлкендердің» шығу датчигін де 9-ға қосса, бағдарлама сервожетек импульстерін бөлшек ретінде оқиды — және шынайыларын көрмейді. Порттар картасын жинаудан бұрын құрады: бір шықпа — бір құрылғы.",
+    "en": "The flap servo sits on pin 9 and gets pulses 50 times a second. Connect the “large” exit sensor to 9 too and the program will read the servo pulses as parts — and miss the real ones. The port map is drawn up before assembly: one pin, one device."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "pins",
+      "title": {
+        "ru": "Один вывод на двоих",
+        "kk": "Екеуіне бір шықпа",
+        "en": "One pin for two"
+      },
+      "task": {
+        "ru": "Датчик выхода «больших» и сервопривод заслонки на одном выводе. Выбери вывод для датчика.",
+        "kk": "«Үлкендердің» шығу датчигі мен қақпақ сервожетегі бір шықпада. Датчик үшін шықпаны таңда.",
+        "en": "The “large” exit sensor and the flap servo share a pin. Choose a pin for the sensor."
+      },
+      "scene": {
+        "kind": "sorter",
+        "pinConflict": true
+      },
+      "controls": [
+        {
+          "key": "exitLargePin",
+          "kind": "select",
+          "label": {
+            "ru": "Вывод датчика «больших»",
+            "kk": "«Үлкендер» датчигінің шықпасы",
+            "en": "Pin of the “large” sensor"
+          },
+          "options": [
+            {
+              "value": 9,
+              "label": {
+                "ru": "9 (как у сервопривода)",
+                "kk": "9 (сервожетектегідей)",
+                "en": "9 (same as the servo)"
+              }
+            },
+            {
+              "value": 5,
+              "label": {
+                "ru": "5",
+                "kk": "5",
+                "en": "5"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "exitLargePin": 9
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько деталей насчитает программа?",
+          "kk": "Бағдарлама неше бөлшек санайды?",
+          "en": "How many parts will the program count?"
+        },
+        "unit": "",
+        "compare": "counted"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "balanceOk",
+          "eq": true,
+          "fail": {
+            "ru": "Счётчики не сходятся с ящиками.",
+            "kk": "Санауыштар жәшіктермен сәйкес келмейді.",
+            "en": "The counters do not match the bins."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "phantomExits",
+          "eq": 0
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сравни счётчик «больших» с ящиком.",
+          "kk": "«Үлкендер» санауышын жәшікпен салыстыр.",
+          "en": "Compare the “large” counter with the bin."
+        },
+        {
+          "ru": "Вывод 9 занят сервоприводом.",
+          "kk": "9-шықпаны сервожетек алған.",
+          "en": "Pin 9 is taken by the servo."
+        },
+        {
+          "ru": "Вывод 5.",
+          "kk": "5-шықпа.",
+          "en": "Pin 5."
+        }
+      ],
+      "reference": {
+        "config": {
+          "exitLargePin": 5
+        },
+        "answers": {},
+        "history": [
+          {
+            "exitLargePin": 5
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "exitLargePin": 9
+        },
+        "answers": {},
+        "history": [
+          {
+            "exitLargePin": 9
+          }
+        ],
+        "why": {
+          "ru": "Конфликт выводов.",
+          "kk": "Шықпалар қақтығысы.",
+          "en": "A pin conflict."
+        }
+      },
+      "skill": "microcontrollers"
+    },
+    {
+      "id": "pwm",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему сервопривод на Uno обычно ставят на вывод 9 или 10?",
+        "kk": "Неге Uno-да сервожетекті әдетте 9 немесе 10-шықпаға қояды?",
+        "en": "Why is a servo on an Uno usually put on pin 9 or 10?"
+      },
+      "options": [
+        {
+          "ru": "Библиотека Servo занимает таймер 1, связанный с этими выводами",
+          "kk": "Servo кітапханасы осы шықпалармен байланысты 1-таймерді алады",
+          "en": "The Servo library takes timer 1, tied to these pins"
+        },
+        {
+          "ru": "Это самые сильные выводы",
+          "kk": "Бұл ең күшті шықпалар",
+          "en": "These are the strongest pins"
+        },
+        {
+          "ru": "Так красивее на схеме",
+          "kk": "Схемада солай әдемірек",
+          "en": "It looks nicer on the diagram"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "На этих выводах ШИМ через analogWrite уже не работает.",
+        "kk": "Бұл шықпаларда analogWrite арқылы ШИМ енді жұмыс істемейді.",
+        "en": "On these pins PWM via analogWrite no longer works."
+      },
+      "skill": "microcontrollers"
+    },
+    {
+      "id": "pulses",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Сервопривод получает импульс каждые 20 мс. Сколько ложных «деталей» за 1 с увидит датчик на том же выводе?",
+        "kk": "Сервожетек әр 20 мс сайын импульс алады. Сол шықпадағы датчик 1 с-та неше жалған «бөлшек» көреді?",
+        "en": "The servo gets a pulse every 20 ms. How many false “parts” per second will a sensor on the same pin see?"
+      },
+      "answer": 50,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "1000 / 20 = 50.",
+        "kk": "1000 / 20 = 50.",
+        "en": "1000 / 20 = 50."
+      },
+      "skill": "microcontrollers"
+    }
+  ]
+}

@@ -1,0 +1,270 @@
+{
+  "id": "esp-lab-e10-11",
+  "track": "esp-lab-e10",
+  "unit": "esp-lab-e10-apply",
+  "minutes": 12,
+  "practiceMinutes": 18,
+  "skills": [
+    "machine-learning",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Неизвестный режим",
+    "kk": "Белгісіз режим",
+    "en": "An unknown mode"
+  },
+  "goal": {
+    "ru": "Воспроизвести ошибку «нормализация при исполнении отличается от обучения», найти момент расхождения, изменить один параметр и проверить на новом варианте.",
+    "kk": "«Орындау кезіндегі нормалау оқытудан өзгеше» қатесін қайталау, ауытқу сәтін табу, бір параметрді өзгерту және жаңа нұсқада тексеру.",
+    "en": "Reproduce the mistake “the runtime normalisation differs from training”, find the divergence, change one parameter and check on a new variant."
+  },
+  "summary": {
+    "ru": "Модель знает 4 режима, а привод может заклинить — такого в обучении не было. Правило неизвестного режима: если нормализованный признак далеко за пределами диапазона обучения, ответ — «неизвестно». На устройстве признаки нормализовали по своему окну, а не средними и σ из обучения: признаки сдвинулись, точность упала до 44 %, а заклинивание почти не ловится. Расхождение видно на столбиках признаков: у обучения и у устройства они в разных масштабах. Нормализация на устройстве должна использовать те же 32 средних и 32 σ.",
+    "kk": "Модель 4 режимді біледі, ал жетек кептеліп қалуы мүмкін — оқытуда мұндай болған жоқ. Белгісіз режим ережесі: нормаланған белгі оқыту ауқымынан алыс шықса, жауап — «белгісіз». Құрылғыда белгілерді оқытудағы орташа мен σ-мен емес, өз терезесі бойынша нормалаған: белгілер жылжыды, дәлдік 44 %-ға дейін түсті, ал кептелу әрең ұсталады. Алшақтық белгілер бағандарында көрінеді: оқытуда және құрылғыда олар әртүрлі масштабта. Құрылғыдағы нормалау сол 32 орташа мен 32 σ-ны қолдануы керек.",
+    "en": "The model knows 4 modes, but the drive can jam — that never appeared in training. The unknown-mode rule: if a normalised feature is far outside the training range, the answer is “unknown”. On the device the features were normalised by their own window instead of the training means and σ: the features shifted, accuracy fell to 44 % and jams are barely caught. The divergence shows on the feature bars: training and the device use different scales. Runtime normalisation must use the same 32 means and 32 σ."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "unknown",
+      "mode": "experiment",
+      "title": {
+        "ru": "Заклинило — а модель не видит",
+        "kk": "Кептелді — ал модель көрмейді",
+        "en": "It jammed — and the model cannot tell"
+      },
+      "task": {
+        "ru": "На устройстве точность 44 %, и заклинивание не ловится. Найди расхождение в признаках, измени один параметр и проверь на втором приводе.",
+        "kk": "Құрылғыда дәлдік 44 %, және кептелу ұсталмайды. Белгілердегі алшақтықты тап, бір параметрді өзгерт және екінші жетекте тексер.",
+        "en": "On the device accuracy is 44 % and jams are not caught. Find the divergence in the features, change one parameter and check on the second drive."
+      },
+      "scene": {
+        "kind": "tinyml",
+        "unknown": true,
+        "unknownRule": "range"
+      },
+      "variants": [
+        {},
+        {
+          "seed": 11,
+          "noise": 0.15
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Привод 1",
+          "kk": "1-жетек",
+          "en": "Drive 1"
+        },
+        {
+          "ru": "Привод 2, шумнее",
+          "kk": "2-жетек, шулырақ",
+          "en": "Drive 2, noisier"
+        }
+      ],
+      "controls": [
+        {
+          "key": "normRun",
+          "kind": "select",
+          "label": {
+            "ru": "Нормализация на устройстве",
+            "kk": "Құрылғыдағы нормалау",
+            "en": "Normalisation on the device"
+          },
+          "options": [
+            {
+              "value": "none",
+              "label": {
+                "ru": "нет",
+                "kk": "жоқ",
+                "en": "none"
+              }
+            },
+            {
+              "value": "window",
+              "label": {
+                "ru": "по своему окну",
+                "kk": "өз терезесі бойынша",
+                "en": "by its own window"
+              }
+            },
+            {
+              "value": "train",
+              "label": {
+                "ru": "средние и σ из обучения",
+                "kk": "оқытудан алынған орташа және σ",
+                "en": "means and σ from training"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "normRun": "window"
+      },
+      "predict": {
+        "label": {
+          "ru": "Точность, %",
+          "kk": "Дәлдік, %",
+          "en": "Accuracy, %"
+        },
+        "unit": "pct",
+        "compare": "testAcc"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "testAcc",
+          "min": 90
+        },
+        {
+          "type": "metric",
+          "metric": "unknownCaught",
+          "min": 90
+        },
+        {
+          "type": "metric",
+          "metric": "falseUnknown",
+          "max": 5
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сравни столбики признаков с тем, что видела модель при обучении.",
+          "kk": "Белгілер бағандарын модель оқыту кезінде көргенімен салыстыр.",
+          "en": "Compare the feature bars with what the model saw in training."
+        },
+        {
+          "ru": "Без нормализации всё становится «неизвестным».",
+          "kk": "Нормалаусыз бәрі «белгісіз» болады.",
+          "en": "Without normalisation everything becomes “unknown”."
+        },
+        {
+          "ru": "Средние и σ из обучения.",
+          "kk": "Оқытудан алынған орташа және σ.",
+          "en": "The training means and σ."
+        }
+      ],
+      "reference": {
+        "config": {
+          "normRun": "train"
+        },
+        "answers": {},
+        "history": [
+          {
+            "normRun": "train"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "normRun": "window"
+        },
+        "answers": {},
+        "history": [
+          {
+            "normRun": "window"
+          }
+        ],
+        "why": {
+          "ru": "Нормализация отличается от обучения.",
+          "kk": "Нормалау оқытудан өзгеше.",
+          "en": "The normalisation differs from training."
+        }
+      },
+      "skill": "machine-learning",
+      "wrongs": [
+        {
+          "config": {
+            "normRun": "none"
+          },
+          "answers": {},
+          "history": [
+            {
+              "normRun": "none"
+            }
+          ],
+          "why": {
+            "ru": "Без нормализации.",
+            "kk": "Нормалаусыз.",
+            "en": "No normalisation."
+          }
+        }
+      ]
+    },
+    {
+      "id": "conf",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему «уверенность softmax ниже 0,6» плохо ловит заклинивание?",
+        "kk": "Неге «softmax сенімділігі 0,6-дан төмен» кептелуді нашар ұстайды?",
+        "en": "Why does “softmax confidence below 0.6” catch jams poorly?"
+      },
+      "options": [
+        {
+          "ru": "Далеко от всех классов линейная модель часто очень уверена в одном из них",
+          "kk": "Барлық кластардан алыста сызықтық модель көбінесе олардың біріне өте сенімді",
+          "en": "Far from all classes a linear model is often very sure of one of them"
+        },
+        {
+          "ru": "0,6 — слишком мало",
+          "kk": "0,6 — тым аз",
+          "en": "0.6 is too low"
+        },
+        {
+          "ru": "Softmax не работает на ESP32",
+          "kk": "Softmax ESP32-де жұмыс істемейді",
+          "en": "Softmax does not run on ESP32"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Уверенность — не то же, что знакомость входа.",
+        "kk": "Сенімділік — кірістің таныс болуымен бірдей емес.",
+        "en": "Confidence is not the same as a familiar input."
+      },
+      "skill": "machine-learning"
+    },
+    {
+      "id": "save",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Как не допустить этой ошибки при новой прошивке?",
+        "kk": "Жаңа микробағдарламада бұл қатеге қалай жол бермеу керек?",
+        "en": "How to avoid this mistake in new firmware?"
+      },
+      "options": [
+        {
+          "ru": "Экспортировать средние и σ вместе с весами одним файлом и проверять контрольный пример",
+          "kk": "Орташа мен σ-ны салмақтармен бірге бір файлмен экспорттап, бақылау мысалын тексеру",
+          "en": "Export the means and σ with the weights in one file and check a control example"
+        },
+        {
+          "ru": "Нормализовать по окну на обоих концах «на глаз»",
+          "kk": "Екі жақта да терезе бойынша «көзбен» нормалау",
+          "en": "Normalise by window on both ends “by eye”"
+        },
+        {
+          "ru": "Не нормализовать",
+          "kk": "Нормаламау",
+          "en": "Do not normalise"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Один и тот же контрольный пример даёт одинаковые признаки на компьютере и на плате.",
+        "kk": "Бір бақылау мысалы компьютерде де, тақтада да бірдей белгілер береді.",
+        "en": "One control example gives the same features on the computer and the board."
+      },
+      "skill": "machine-learning"
+    }
+  ]
+}

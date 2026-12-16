@@ -1,0 +1,373 @@
+{
+  "id": "ard-lab-a07-11",
+  "track": "ard-lab-a07",
+  "unit": "ard-lab-a07-apply",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "control",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Сравнение настроек",
+    "kk": "Баптауларды салыстыру",
+    "en": "Comparing tunings"
+  },
+  "goal": {
+    "ru": "Сравнить пары KP и KI и выбрать ту, что даёт установление не дольше 0,35 с и выброс не больше 5 %.",
+    "kk": "KP және KI жұптарын салыстырып, орнығуы 0,35 с-тан, шығуы 5 %-дан аспайтынын таңдау.",
+    "en": "Compare KP and KI pairs and pick one that settles within 0.35 s with an overshoot within 5 %."
+  },
+  "summary": {
+    "ru": "Настройки сравнивают по числам одного и того же опыта: время установления, выброс, остаточная ошибка. У каждой пары свой компромисс: быстрее — значит обычно с большим выбросом.",
+    "kk": "Баптауларды бір тәжірибенің сандары бойынша салыстырады: орнығу уақыты, шығу, қалдық қате. Әр жұптың өз ымырасы бар: жылдамырақ — әдетте үлкен шығумен.",
+    "en": "Tunings are compared by the numbers of one and the same run: settling time, overshoot, residual error. Each pair has its trade-off: faster usually means more overshoot."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "compare",
+      "title": {
+        "ru": "Таблица настроек",
+        "kk": "Баптаулар кестесі",
+        "en": "A table of tunings"
+      },
+      "task": {
+        "ru": "Встроенный ПИ-регулятор (цикл 20 мс). Перебери KP и KI, выбери пару с установлением не дольше 0,35 с и выбросом не больше 5 % и запиши её время установления.",
+        "kk": "Кірістірілген ПИ-реттегіш (цикл 20 мс). KP және KI-ді сұрыптап, орнығуы 0,35 с-тан, шығуы 5 %-дан аспайтын жұпты таңда және оның орнығу уақытын жаз.",
+        "en": "The built-in PI controller (a 20 ms loop). Try KP and KI, pick a pair that settles within 0.35 s with an overshoot within 5 % and write its settling time."
+      },
+      "scene": {
+        "kind": "speedctl",
+        "load": [
+          [
+            0,
+            0.01
+          ],
+          [
+            3,
+            0.04
+          ]
+        ],
+        "ctl": {
+          "u0": 168
+        }
+      },
+      "controls": [
+        {
+          "key": "kp",
+          "kind": "select",
+          "label": {
+            "ru": "KP",
+            "kk": "KP",
+            "en": "KP"
+          },
+          "options": [
+            {
+              "value": 0,
+              "label": {
+                "ru": "0",
+                "kk": "0",
+                "en": "0"
+              }
+            },
+            {
+              "value": 1,
+              "label": {
+                "ru": "1",
+                "kk": "1",
+                "en": "1"
+              }
+            },
+            {
+              "value": 3,
+              "label": {
+                "ru": "3",
+                "kk": "3",
+                "en": "3"
+              }
+            },
+            {
+              "value": 6,
+              "label": {
+                "ru": "6",
+                "kk": "6",
+                "en": "6"
+              }
+            }
+          ],
+          "unit": ""
+        },
+        {
+          "key": "ki",
+          "kind": "select",
+          "label": {
+            "ru": "KI",
+            "kk": "KI",
+            "en": "KI"
+          },
+          "options": [
+            {
+              "value": 0,
+              "label": {
+                "ru": "0",
+                "kk": "0",
+                "en": "0"
+              }
+            },
+            {
+              "value": 5,
+              "label": {
+                "ru": "5",
+                "kk": "5",
+                "en": "5"
+              }
+            },
+            {
+              "value": 20,
+              "label": {
+                "ru": "20",
+                "kk": "20",
+                "en": "20"
+              }
+            },
+            {
+              "value": 80,
+              "label": {
+                "ru": "80",
+                "kk": "80",
+                "en": "80"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "kp": 1,
+        "ki": 20
+      },
+      "answers": [
+        {
+          "key": "settle",
+          "kind": "number",
+          "label": {
+            "ru": "Время установления",
+            "kk": "Орнығу уақыты",
+            "en": "Settling time"
+          },
+          "unit": "s"
+        }
+      ],
+      "predict": {
+        "label": {
+          "ru": "Какой выброс у пары KP 1, KI 20, %?",
+          "kk": "KP 1, KI 20 жұбының шығуы қандай, %?",
+          "en": "What is the overshoot of KP 1, KI 20, %?"
+        },
+        "unit": "pct",
+        "compare": "overshootPct"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "settle",
+          "max": 0.35,
+          "fail": {
+            "ru": "Установление дольше 0,35 с.",
+            "kk": "Орнығу 0,35 с-тан ұзақ.",
+            "en": "Settling takes longer than 0.35 s."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "overshootPct",
+          "max": 5,
+          "fail": {
+            "ru": "Выброс больше 5 %.",
+            "kk": "Шығу 5 %-дан көп.",
+            "en": "The overshoot is above 5 %."
+          }
+        },
+        {
+          "type": "answer",
+          "key": "settle",
+          "truth": "settle",
+          "tol": 0.03
+        }
+      ],
+      "hints": [
+        {
+          "ru": "KI = 0 вообще не возвращает в полосу.",
+          "kk": "KI = 0 жолаққа мүлде қайтармайды.",
+          "en": "KI = 0 never returns to the band."
+        },
+        {
+          "ru": "KI = 80 быстрый, но с выбросом.",
+          "kk": "KI = 80 жылдам, бірақ шығумен.",
+          "en": "KI = 80 is fast but overshoots."
+        },
+        {
+          "ru": "KP 6, KI 20 — около 0,29 с.",
+          "kk": "KP 6, KI 20 — шамамен 0,29 с.",
+          "en": "KP 6, KI 20 — about 0.29 s."
+        }
+      ],
+      "reference": {
+        "config": {
+          "kp": 6,
+          "ki": 20
+        },
+        "answers": {
+          "0:settle": 0.29
+        },
+        "history": [
+          {
+            "kp": 6,
+            "ki": 20
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "kp": 1,
+          "ki": 20
+        },
+        "answers": {
+          "0:settle": 0.33
+        },
+        "history": [
+          {
+            "kp": 1,
+            "ki": 20
+          }
+        ],
+        "why": {
+          "ru": "Выброс около 21 %.",
+          "kk": "Шығу шамамен 21 %.",
+          "en": "An overshoot of about 21 %."
+        }
+      },
+      "skill": "control",
+      "alt": [
+        {
+          "config": {
+            "kp": 3,
+            "ki": 20
+          },
+          "answers": {
+            "0:settle": 0.31
+          },
+          "history": [
+            {
+              "kp": 3,
+              "ki": 20
+            }
+          ]
+        }
+      ],
+      "wrongs": [
+        {
+          "config": {
+            "kp": 3,
+            "ki": 5
+          },
+          "answers": {
+            "0:settle": 1.01
+          },
+          "history": [
+            {
+              "kp": 3,
+              "ki": 5
+            }
+          ],
+          "why": {
+            "ru": "Слишком медленно.",
+            "kk": "Тым баяу.",
+            "en": "Too slow."
+          }
+        },
+        {
+          "config": {
+            "kp": 1,
+            "ki": 80
+          },
+          "answers": {
+            "0:settle": 0.16
+          },
+          "history": [
+            {
+              "kp": 1,
+              "ki": 80
+            }
+          ],
+          "why": {
+            "ru": "Выброс около 17 %.",
+            "kk": "Шығу шамамен 17 %.",
+            "en": "An overshoot of about 17 %."
+          }
+        }
+      ]
+    },
+    {
+      "id": "kp-role",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Что в паре делает KP?",
+        "kk": "Жұпта KP не істейді?",
+        "en": "What does KP do in the pair?"
+      },
+      "options": [
+        {
+          "ru": "Даёт быструю поправку сразу по ошибке и гасит выброс интеграла",
+          "kk": "Қате бойынша бірден жылдам түзету береді және интеграл шығуын басады",
+          "en": "Gives a quick correction straight from the error and damps the integral’s overshoot"
+        },
+        {
+          "ru": "Убирает остаточную ошибку",
+          "kk": "Қалдық қатені жояды",
+          "en": "Removes the residual error"
+        },
+        {
+          "ru": "Ничего, если есть KI",
+          "kk": "KI болса, ештеңе",
+          "en": "Nothing if there is KI"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "П — реакция сейчас, И — память о прошлом.",
+        "kk": "П — қазіргі реакция, И — өткен туралы жад.",
+        "en": "P is the reaction now, I is the memory of the past."
+      },
+      "skill": "control"
+    },
+    {
+      "id": "pct",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Уставка 100, наибольшая скорость 106. Каков выброс, %?",
+        "kk": "Орнатым 100, ең үлкен жылдамдық 106. Шығу қандай, %?",
+        "en": "Setpoint 100, the highest speed 106. What is the overshoot, %?"
+      },
+      "answer": 6,
+      "tolerance": 0.1,
+      "unit": {
+        "ru": "%",
+        "kk": "%",
+        "en": "%"
+      },
+      "explanation": {
+        "ru": "(106 − 100) / 100 = 6 %.",
+        "kk": "(106 − 100) / 100 = 6 %.",
+        "en": "(106 − 100) / 100 = 6 %."
+      },
+      "skill": "data"
+    }
+  ]
+}

@@ -1,0 +1,219 @@
+{
+  "id": "ard-lab-a09-10",
+  "track": "ard-lab-a09",
+  "unit": "ard-lab-a09-apply",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "data",
+    "calibration"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Коррекция по метке",
+    "kk": "Белгі бойынша түзету",
+    "en": "Correction at a mark"
+  },
+  "goal": {
+    "ru": "Сбрасывать накопленную ошибку координат на известной метке.",
+    "kk": "Жиналған координаталар қатесін белгілі белгіде қалпына келтіру.",
+    "en": "Reset the accumulated coordinate error at a known mark."
+  },
+  "summary": {
+    "ru": "Одометрия только копит ошибку: пробуксовка на старте добавила 10 см лишнего пути, и дальше оценка так и идёт со сдвигом. На полу есть метка с известными координатами. Когда датчик линии видит её, программа записывает в x, y координаты метки — ошибка обнуляется и копится заново с нуля.",
+    "kk": "Одометрия тек қатені жинайды: стартта тайғанау 10 см артық жол қосты, және одан әрі баға солай ығысумен жүреді. Еденде координаталары белгілі белгі бар. Сызық датчигі оны көргенде, бағдарлама x, y-ке белгі координаталарын жазады — қате нөлденеді және нөлден қайта жиналады.",
+    "en": "Odometry only accumulates error: a wheel spin at the start added 10 cm of extra path, and from then on the estimate carries the offset. There is a mark on the floor with known coordinates. When the line sensor sees it, the program writes the mark’s coordinates into x, y — the error is zeroed and accumulates afresh from zero."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "mark",
+      "title": {
+        "ru": "Метка на полу",
+        "kk": "Едендегі белгі",
+        "en": "A mark on the floor"
+      },
+      "task": {
+        "ru": "На первой прямой колёса пробуксовывают, и оценка уходит на 10 см. На маршруте есть метка (700; 250). Включи коррекцию.",
+        "kk": "Бірінші түзуде дөңгелектер тайғанайды, және баға 10 см-ге кетеді. Маршрутта белгі бар (700; 250). Түзетуді қос.",
+        "en": "On the first straight the wheels spin and the estimate goes 10 cm off. There is a mark on the route at (700; 250). Switch the correction on."
+      },
+      "scene": {
+        "kind": "odom",
+        "route": "field",
+        "slip": [
+          1,
+          2,
+          0.5
+        ],
+        "marker": [
+          700,
+          250
+        ]
+      },
+      "controls": [
+        {
+          "key": "marker",
+          "kind": "select",
+          "label": {
+            "ru": "Коррекция по метке",
+            "kk": "Белгі бойынша түзету",
+            "en": "Correction at the mark"
+          },
+          "options": [
+            {
+              "value": "off",
+              "label": {
+                "ru": "выключена",
+                "kk": "өшірулі",
+                "en": "off"
+              }
+            },
+            {
+              "value": "on",
+              "label": {
+                "ru": "включена",
+                "kk": "қосулы",
+                "en": "on"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "marker": "off"
+      },
+      "predict": {
+        "label": {
+          "ru": "На сколько мм оценка разойдётся с настоящим положением?",
+          "kk": "Баға шын орыннан неше мм алшақтайды?",
+          "en": "By how many mm will the estimate differ from the real position?"
+        },
+        "unit": "mm",
+        "compare": "endErr"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "endErr",
+          "max": 15,
+          "fail": {
+            "ru": "Оценка положения разошлась с настоящим больше чем на 15 мм.",
+            "kk": "Орын бағасы шын орыннан 15 мм-ден артық алшақтады.",
+            "en": "The position estimate is off by more than 15 mm."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "markerUsed",
+          "eq": true
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сдвиг появился в начале и не исчезает.",
+          "kk": "Ығысу басында пайда болды және жоғалмайды.",
+          "en": "The offset appeared at the start and does not vanish."
+        },
+        {
+          "ru": "Метка знает, где робот на самом деле.",
+          "kk": "Белгі робот шын мәнінде қайда екенін біледі.",
+          "en": "The mark knows where the robot really is."
+        },
+        {
+          "ru": "Включи коррекцию.",
+          "kk": "Түзетуді қос.",
+          "en": "Switch the correction on."
+        }
+      ],
+      "reference": {
+        "config": {
+          "marker": "on"
+        },
+        "answers": {},
+        "history": [
+          {
+            "marker": "on"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "marker": "off"
+        },
+        "answers": {},
+        "history": [
+          {
+            "marker": "off"
+          }
+        ],
+        "why": {
+          "ru": "Ошибка копится.",
+          "kk": "Қате жиналады.",
+          "en": "The error accumulates."
+        }
+      },
+      "skill": "data"
+    },
+    {
+      "id": "extra",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Колёса пробуксовывали 1 с на 200 мм/с, корпус двигался вдвое медленнее. Сколько мм лишнего насчитала одометрия?",
+        "kk": "Дөңгелектер 200 мм/с-та 1 с тайғанады, корпус екі есе баяу қозғалды. Одометрия неше мм артық санады?",
+        "en": "The wheels spun for 1 s at 200 mm/s while the body moved half as fast. How many extra mm did odometry count?"
+      },
+      "answer": 100,
+      "tolerance": 0,
+      "unit": {
+        "ru": "мм",
+        "kk": "мм",
+        "en": "mm"
+      },
+      "explanation": {
+        "ru": "200 · 1 − 100 · 1 = 100 мм.",
+        "kk": "200 · 1 − 100 · 1 = 100 мм.",
+        "en": "200 · 1 − 100 · 1 = 100 mm."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "heading",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Метка исправила x и y. Что она не исправит?",
+        "kk": "Белгі x пен y-ті түзетті. Ол нені түзетпейді?",
+        "en": "The mark corrected x and y. What will it not correct?"
+      },
+      "options": [
+        {
+          "ru": "Ошибку курса",
+          "kk": "Бағыт қатесін",
+          "en": "The heading error"
+        },
+        {
+          "ru": "Ошибку пути",
+          "kk": "Жол қатесін",
+          "en": "The path error"
+        },
+        {
+          "ru": "Ничего, всё исправлено",
+          "kk": "Ештеңе, бәрі түзетілді",
+          "en": "Nothing, all is fixed"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Точка даёт положение, а не направление.",
+        "kk": "Нүкте бағытты емес, орынды береді.",
+        "en": "A point gives a position, not a direction."
+      },
+      "skill": "data"
+    }
+  ]
+}

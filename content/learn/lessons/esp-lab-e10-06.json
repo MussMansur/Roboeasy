@@ -1,0 +1,243 @@
+{
+  "id": "esp-lab-e10-06",
+  "track": "esp-lab-e10",
+  "unit": "esp-lab-e10-experiment",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "machine-learning",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Обучение на компьютере",
+    "kk": "Компьютерде оқыту",
+    "en": "Training on a computer"
+  },
+  "goal": {
+    "ru": "Честно оценивать модель на примерах, которых она не видела.",
+    "kk": "Модельді ол көрмеген мысалдарда адал бағалау.",
+    "en": "Evaluate the model honestly on examples it has not seen."
+  },
+  "summary": {
+    "ru": "Модель обучают на компьютере на 160 окнах, а проверяют на 120 других. Точность на обучающих окнах всегда выше: модель их уже видела. В отчёт идёт точность на отложенной выборке — она предсказывает, как модель поведёт себя на устройстве.",
+    "kk": "Модельді компьютерде 160 терезеде оқытады, ал басқа 120 терезеде тексереді. Оқыту терезелеріндегі дәлдік әрқашан жоғары: модель оларды бұрын көрген. Есепке кейінге қалдырылған іріктемедегі дәлдік кіреді — ол модельдің құрылғыда қалай әрекет ететінін болжайды.",
+    "en": "The model is trained on a computer on 160 windows and checked on 120 others. Accuracy on the training windows is always higher: the model has seen them. The report uses held-out accuracy — it predicts how the model will behave on the device."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "eval",
+      "title": {
+        "ru": "Какую точность писать в отчёт",
+        "kk": "Есепке қандай дәлдікті жазу",
+        "en": "Which accuracy to report"
+      },
+      "task": {
+        "ru": "Выбери, на каких окнах считать точность для отчёта, и запиши её. Проверь на втором приводе.",
+        "kk": "Есеп үшін дәлдікті қай терезелерде есептеу керектігін таңда және оны жаз. Екінші жетекте тексер.",
+        "en": "Choose which windows to compute the reported accuracy on and write it down. Check on the second drive."
+      },
+      "scene": {
+        "kind": "tinyml"
+      },
+      "variants": [
+        {},
+        {
+          "seed": 11,
+          "noise": 0.15
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Привод 1",
+          "kk": "1-жетек",
+          "en": "Drive 1"
+        },
+        {
+          "ru": "Привод 2, шумнее",
+          "kk": "2-жетек, шулырақ",
+          "en": "Drive 2, noisier"
+        }
+      ],
+      "controls": [
+        {
+          "key": "evalOn",
+          "kind": "select",
+          "label": {
+            "ru": "Точность в отчёте",
+            "kk": "Есептегі дәлдік",
+            "en": "Accuracy in the report"
+          },
+          "options": [
+            {
+              "value": "train",
+              "label": {
+                "ru": "на обучающих окнах",
+                "kk": "оқыту терезелерінде",
+                "en": "on the training windows"
+              }
+            },
+            {
+              "value": "test",
+              "label": {
+                "ru": "на отложенных окнах",
+                "kk": "кейінге қалдырылған терезелерде",
+                "en": "on held-out windows"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "evalOn": "train"
+      },
+      "answers": [
+        {
+          "key": "acc",
+          "kind": "number",
+          "label": {
+            "ru": "Точность для отчёта (привод 1), %",
+            "kk": "Есепке арналған дәлдік (1-жетек), %",
+            "en": "Reported accuracy (drive 1), %"
+          },
+          "unit": "pct"
+        }
+      ],
+      "predict": {
+        "label": {
+          "ru": "Точность в отчёте, %",
+          "kk": "Есептегі дәлдік, %",
+          "en": "Reported accuracy, %"
+        },
+        "unit": "pct",
+        "compare": "reportedAcc"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "evalTest",
+          "eq": true
+        },
+        {
+          "type": "answer",
+          "key": "acc",
+          "truth": "testAcc",
+          "tol": 0.5,
+          "variant": 0
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Модель уже видела обучающие окна.",
+          "kk": "Модель оқыту терезелерін бұрын көрген.",
+          "en": "The model has seen the training windows."
+        },
+        {
+          "ru": "Устройство увидит новые окна.",
+          "kk": "Құрылғы жаңа терезелерді көреді.",
+          "en": "The device will see new windows."
+        },
+        {
+          "ru": "На отложенных — 98,3 %.",
+          "kk": "Кейінге қалдырылғандарда — 98,3 %.",
+          "en": "Held-out: 98.3 %."
+        }
+      ],
+      "reference": {
+        "config": {
+          "evalOn": "test"
+        },
+        "answers": {
+          "0:acc": 98.3,
+          "1:acc": 98.3
+        },
+        "history": [
+          {
+            "evalOn": "test"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "evalOn": "train"
+        },
+        "answers": {
+          "0:acc": 99.4,
+          "1:acc": 99.4
+        },
+        "history": [
+          {
+            "evalOn": "train"
+          }
+        ],
+        "why": {
+          "ru": "Завышенная оценка.",
+          "kk": "Асыра бағалау.",
+          "en": "An inflated estimate."
+        }
+      },
+      "skill": "machine-learning"
+    },
+    {
+      "id": "stats",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "По какой выборке считать средние и σ для нормализации?",
+        "kk": "Нормалау үшін орташа мен σ-ны қай іріктеме бойынша есептеу керек?",
+        "en": "Which set gives the means and σ for normalisation?"
+      },
+      "options": [
+        {
+          "ru": "Только по обучающей",
+          "kk": "Тек оқыту іріктемесі бойынша",
+          "en": "The training set only"
+        },
+        {
+          "ru": "По всем, включая проверочную",
+          "kk": "Барлығы бойынша, тексеру іріктемесін қоса",
+          "en": "All of them, including the test set"
+        },
+        {
+          "ru": "Только по проверочной",
+          "kk": "Тек тексеру іріктемесі бойынша",
+          "en": "The test set only"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Иначе проверочные данные подсмотрены заранее.",
+        "kk": "Әйтпесе тексеру деректері алдын ала қаралған болады.",
+        "en": "Otherwise the test data is peeked at in advance."
+      },
+      "skill": "machine-learning"
+    },
+    {
+      "id": "split",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Всего 280 окон, 160 на обучение. Какая доля, %, отложена для проверки?",
+        "kk": "Барлығы 280 терезе, 160-ы оқытуға. Тексеруге қандай үлес, %, қалдырылған?",
+        "en": "280 windows in all, 160 for training. What share, %, is held out for testing?"
+      },
+      "answer": 42.9,
+      "tolerance": 0.2,
+      "unit": {
+        "ru": "%",
+        "kk": "%",
+        "en": "%"
+      },
+      "explanation": {
+        "ru": "120 / 280 ≈ 42,9 %.",
+        "kk": "120 / 280 ≈ 42,9 %.",
+        "en": "120 / 280 ≈ 42.9 %."
+      },
+      "skill": "data"
+    }
+  ]
+}

@@ -1,0 +1,229 @@
+{
+  "id": "esp-lab-e06-09",
+  "track": "esp-lab-e06",
+  "unit": "esp-lab-e06-apply",
+  "minutes": 12,
+  "practiceMinutes": 16,
+  "skills": [
+    "networks",
+    "conditions"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Нарушение порядка",
+    "kk": "Рет бұзылуы",
+    "en": "Reordering"
+  },
+  "goal": {
+    "ru": "Принимать OK только с номером текущего запроса и своей сессией.",
+    "kk": "OK-ті тек ағымдағы сұрау нөмірімен және өз сессиясымен қабылдау.",
+    "en": "Accept OK only with the current request’s number and your own session."
+  },
+  "summary": {
+    "ru": "Кадры могут приходить не по порядку: OK на давний запрос задержался и пришёл, когда A уже просит снова, а B стоит в зоне. А после перезапуска платы номера начинаются заново — и OK из прошлой сессии с номером 1 совпадает с новым запросом 1. Разрешение — только OK с текущим номером и текущей сессией.",
+    "kk": "Кадрлар ретсіз келуі мүмкін: ескі сұрауға OK кешігіп, A қайта сұрап, B аймақта тұрғанда келді. Ал плата қайта іске қосылғаннан кейін нөмірлер қайта басталады — және 1 нөмірлі өткен сессиядағы OK жаңа 1 сұрауымен сәйкес келеді. Рұқсат — тек ағымдағы нөмір мен ағымдағы сессиясы бар OK.",
+    "en": "Frames can arrive out of order: an OK for an old request was delayed and came when A asks again and B stands in the zone. And after a board restart numbers start anew — an OK from the last session with number 1 matches the new request 1. Permission is only an OK with the current number and the current session."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "order",
+      "mode": "experiment",
+      "title": {
+        "ru": "Опоздавшее разрешение",
+        "kk": "Кешіккен рұқсат",
+        "en": "A late permission"
+      },
+      "task": {
+        "ru": "Пройди оба варианта: опоздавший OK на старый запрос и OK из прошлой сессии после перезапуска. Принимай только своё разрешение.",
+        "kk": "Екі нұсқадан өт: ескі сұрауға кешіккен OK және қайта іске қосудан кейінгі өткен сессиядағы OK. Тек өз рұқсатыңды қабылда.",
+        "en": "Go through both variants: a late OK for an old request and an OK from the last session after a restart. Accept only your own permission."
+      },
+      "scene": {
+        "kind": "espnow",
+        "duration": 7
+      },
+      "variants": [
+        {
+          "aFirst": 0.3,
+          "bFirst": 0.5,
+          "lapA": 0.6,
+          "stale": [
+            [
+              2.2,
+              1,
+              5173
+            ]
+          ]
+        },
+        {
+          "aFirst": 0.5,
+          "bFirst": 0.3,
+          "stale": [
+            [
+              0.7,
+              1,
+              4096
+            ]
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Старый номер",
+          "kk": "Ескі нөмір",
+          "en": "An old number"
+        },
+        {
+          "ru": "Прошлая сессия",
+          "kk": "Өткен сессия",
+          "en": "The last session"
+        }
+      ],
+      "program": {
+        "lang": "arduino",
+        "start": "const int CH = 6;                    // Wi-Fi channel (B is on the workshop router)\nString PEER = \"24:6F:28:B2:11:07\";   // robot B's MAC\nconst int TRACE = 4;                // last speeds sent in every frame\nconst int FRAME = 12 + 4 * TRACE;     // type, number, session + TRACE floats, bytes\nconst long TIMEOUT = 300;             // ms to wait for OK\nconst int MAX_TRIES = 5;               // asks in a row\n\nlong session = 0;\nint seq = 0;          // the number of my current request\nint state = 0;        // 0 drive, 1 ask, 2 cross, 3 pause\nint tries = 0;\nunsigned long sentAt = 0;\nint oweSeq = -1;      // B asked while I was busy\nlong oweSess = 0;\nint lastDone = -1;    // number of B's last finished crossing\nint bPassed = 0;      // crossings of B, for the dispatcher\n\nvoid ask() {\n  Now.send(\"REQ\", seq, session);\n  sentAt = millis();\n  tries = tries + 1;\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  Now.begin(CH);\n  Now.addPeer(PEER);\n  Now.frame(FRAME);\n  session = Now.session();\n}\n\nvoid loop() {\n  while (Now.available()) {\n    Now.take();\n    String t = Now.type();\n    int s = Now.seq();\n    long ss = Now.sess();\n    if (t == \"REQ\") {\n      if (state == 1 || state == 2) {\n        oweSeq = s;             // I have priority: answer after crossing\n        oweSess = ss;\n      } else {\n        Now.send(\"OK\", s, ss);\n      }\n    } else if (t == \"OK\") {\n      if (state == 1) {\n        state = 2;\n        Robot.cross();\n      }\n    } else if (t == \"DONE\") {\n      if (s != lastDone) {      // a copy of the same DONE is not a new crossing\n        lastDone = s;\n        bPassed = bPassed + 1;\n        Serial.print(\"B passed: \");\n        Serial.println(bPassed);\n      }\n    }\n  }\n  if (state == 0 && Robot.atLine()) {\n    seq = seq + 1;            // a new request, a new number\n    tries = 0;\n    state = 1;\n    ask();\n  }\n  if (state == 1 && millis() - sentAt >= TIMEOUT) {\n    if (tries < MAX_TRIES) {\n      ask();                  // the same number again\n    } else {\n      state = 3;              // no answer: pause, never go\n      sentAt = millis();\n    }\n  }\n  if (state == 3 && millis() - sentAt >= 1000) {\n    tries = 0;\n    state = 1;\n    ask();\n  }\n  if (state == 2 && Robot.passed()) {\n    Now.send(\"DONE\", seq, session);\n    state = 0;\n    if (oweSeq >= 0) {\n      Now.send(\"OK\", oweSeq, oweSess);\n      oweSeq = -1;\n    }\n  }\n  delay(10);\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько въездов без настоящего разрешения?",
+          "kk": "Нақты рұқсатсыз неше кіру?",
+          "en": "How many entries without a real permission?"
+        },
+        "unit": "",
+        "compare": "crossNoGrant"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "safe",
+          "eq": true,
+          "fail": {
+            "ru": "Роботы оказались в перекрёстке вместе.",
+            "kk": "Роботтар қиылыста бірге болды.",
+            "en": "The robots were in the crossing together."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "crossNoGrant",
+          "eq": 0
+        },
+        {
+          "type": "metric",
+          "metric": "bothDone",
+          "eq": true,
+          "fail": {
+            "ru": "Не все проезды выполнены.",
+            "kk": "Барлық өтулер орындалмады.",
+            "en": "Not all crossings were made."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сравни номер OK с seq.",
+          "kk": "OK нөмірін seq-пен салыстыр.",
+          "en": "Compare the OK’s number with seq."
+        },
+        {
+          "ru": "И сессию OK — с session.",
+          "kk": "Және OK сессиясын — session-мен.",
+          "en": "And the OK’s session with session."
+        },
+        {
+          "ru": "if (state == 1 && s == seq && ss == session) { ... }",
+          "kk": "if (state == 1 && s == seq && ss == session) { ... }",
+          "en": "if (state == 1 && s == seq && ss == session) { ... }"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int CH = 6;                    // Wi-Fi channel (B is on the workshop router)\nString PEER = \"24:6F:28:B2:11:07\";   // robot B's MAC\nconst int TRACE = 4;                // last speeds sent in every frame\nconst int FRAME = 12 + 4 * TRACE;     // type, number, session + TRACE floats, bytes\nconst long TIMEOUT = 300;             // ms to wait for OK\nconst int MAX_TRIES = 5;               // asks in a row\n\nlong session = 0;\nint seq = 0;          // the number of my current request\nint state = 0;        // 0 drive, 1 ask, 2 cross, 3 pause\nint tries = 0;\nunsigned long sentAt = 0;\nint oweSeq = -1;      // B asked while I was busy\nlong oweSess = 0;\nint lastDone = -1;    // number of B's last finished crossing\nint bPassed = 0;      // crossings of B, for the dispatcher\n\nvoid ask() {\n  Now.send(\"REQ\", seq, session);\n  sentAt = millis();\n  tries = tries + 1;\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  Now.begin(CH);\n  Now.addPeer(PEER);\n  Now.frame(FRAME);\n  session = Now.session();\n}\n\nvoid loop() {\n  while (Now.available()) {\n    Now.take();\n    String t = Now.type();\n    int s = Now.seq();\n    long ss = Now.sess();\n    if (t == \"REQ\") {\n      if (state == 1 || state == 2) {\n        oweSeq = s;             // I have priority: answer after crossing\n        oweSess = ss;\n      } else {\n        Now.send(\"OK\", s, ss);\n      }\n    } else if (t == \"OK\") {\n      if (state == 1 && s == seq && ss == session) {\n        state = 2;\n        Robot.cross();\n      }\n    } else if (t == \"DONE\") {\n      if (s != lastDone) {      // a copy of the same DONE is not a new crossing\n        lastDone = s;\n        bPassed = bPassed + 1;\n        Serial.print(\"B passed: \");\n        Serial.println(bPassed);\n      }\n    }\n  }\n  if (state == 0 && Robot.atLine()) {\n    seq = seq + 1;            // a new request, a new number\n    tries = 0;\n    state = 1;\n    ask();\n  }\n  if (state == 1 && millis() - sentAt >= TIMEOUT) {\n    if (tries < MAX_TRIES) {\n      ask();                  // the same number again\n    } else {\n      state = 3;              // no answer: pause, never go\n      sentAt = millis();\n    }\n  }\n  if (state == 3 && millis() - sentAt >= 1000) {\n    tries = 0;\n    state = 1;\n    ask();\n  }\n  if (state == 2 && Robot.passed()) {\n    Now.send(\"DONE\", seq, session);\n    state = 0;\n    if (oweSeq >= 0) {\n      Now.send(\"OK\", oweSeq, oweSess);\n      oweSeq = -1;\n    }\n  }\n  delay(10);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int CH = 6;                    // Wi-Fi channel (B is on the workshop router)\nString PEER = \"24:6F:28:B2:11:07\";   // robot B's MAC\nconst int TRACE = 4;                // last speeds sent in every frame\nconst int FRAME = 12 + 4 * TRACE;     // type, number, session + TRACE floats, bytes\nconst long TIMEOUT = 300;             // ms to wait for OK\nconst int MAX_TRIES = 5;               // asks in a row\n\nlong session = 0;\nint seq = 0;          // the number of my current request\nint state = 0;        // 0 drive, 1 ask, 2 cross, 3 pause\nint tries = 0;\nunsigned long sentAt = 0;\nint oweSeq = -1;      // B asked while I was busy\nlong oweSess = 0;\nint lastDone = -1;    // number of B's last finished crossing\nint bPassed = 0;      // crossings of B, for the dispatcher\n\nvoid ask() {\n  Now.send(\"REQ\", seq, session);\n  sentAt = millis();\n  tries = tries + 1;\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  Now.begin(CH);\n  Now.addPeer(PEER);\n  Now.frame(FRAME);\n  session = Now.session();\n}\n\nvoid loop() {\n  while (Now.available()) {\n    Now.take();\n    String t = Now.type();\n    int s = Now.seq();\n    long ss = Now.sess();\n    if (t == \"REQ\") {\n      if (state == 1 || state == 2) {\n        oweSeq = s;             // I have priority: answer after crossing\n        oweSess = ss;\n      } else {\n        Now.send(\"OK\", s, ss);\n      }\n    } else if (t == \"OK\") {\n      if (state == 1 && s == seq && ss == session) {\n        state = 2;\n        Robot.cross();\n      }\n    } else if (t == \"DONE\") {\n      if (s != lastDone) {      // a copy of the same DONE is not a new crossing\n        lastDone = s;\n        bPassed = bPassed + 1;\n        Serial.print(\"B passed: \");\n        Serial.println(bPassed);\n      }\n    }\n  }\n  if (state == 0 && Robot.atLine()) {\n    seq = seq + 1;            // a new request, a new number\n    tries = 0;\n    state = 1;\n    ask();\n  }\n  if (state == 1 && millis() - sentAt >= TIMEOUT) {\n    if (tries < MAX_TRIES) {\n      ask();                  // the same number again\n    } else {\n      state = 3;              // no answer: pause, never go\n      sentAt = millis();\n    }\n  }\n  if (state == 3 && millis() - sentAt >= 1000) {\n    tries = 0;\n    state = 1;\n    ask();\n  }\n  if (state == 2 && Robot.passed()) {\n    Now.send(\"DONE\", seq, session);\n    state = 0;\n    if (oweSeq >= 0) {\n      Now.send(\"OK\", oweSeq, oweSess);\n      oweSeq = -1;\n    }\n  }\n  delay(10);\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int CH = 6;                    // Wi-Fi channel (B is on the workshop router)\nString PEER = \"24:6F:28:B2:11:07\";   // robot B's MAC\nconst int TRACE = 4;                // last speeds sent in every frame\nconst int FRAME = 12 + 4 * TRACE;     // type, number, session + TRACE floats, bytes\nconst long TIMEOUT = 300;             // ms to wait for OK\nconst int MAX_TRIES = 5;               // asks in a row\n\nlong session = 0;\nint seq = 0;          // the number of my current request\nint state = 0;        // 0 drive, 1 ask, 2 cross, 3 pause\nint tries = 0;\nunsigned long sentAt = 0;\nint oweSeq = -1;      // B asked while I was busy\nlong oweSess = 0;\nint lastDone = -1;    // number of B's last finished crossing\nint bPassed = 0;      // crossings of B, for the dispatcher\n\nvoid ask() {\n  Now.send(\"REQ\", seq, session);\n  sentAt = millis();\n  tries = tries + 1;\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  Now.begin(CH);\n  Now.addPeer(PEER);\n  Now.frame(FRAME);\n  session = Now.session();\n}\n\nvoid loop() {\n  while (Now.available()) {\n    Now.take();\n    String t = Now.type();\n    int s = Now.seq();\n    long ss = Now.sess();\n    if (t == \"REQ\") {\n      if (state == 1 || state == 2) {\n        oweSeq = s;             // I have priority: answer after crossing\n        oweSess = ss;\n      } else {\n        Now.send(\"OK\", s, ss);\n      }\n    } else if (t == \"OK\") {\n      if (state == 1) {\n        state = 2;\n        Robot.cross();\n      }\n    } else if (t == \"DONE\") {\n      if (s != lastDone) {      // a copy of the same DONE is not a new crossing\n        lastDone = s;\n        bPassed = bPassed + 1;\n        Serial.print(\"B passed: \");\n        Serial.println(bPassed);\n      }\n    }\n  }\n  if (state == 0 && Robot.atLine()) {\n    seq = seq + 1;            // a new request, a new number\n    tries = 0;\n    state = 1;\n    ask();\n  }\n  if (state == 1 && millis() - sentAt >= TIMEOUT) {\n    if (tries < MAX_TRIES) {\n      ask();                  // the same number again\n    } else {\n      state = 3;              // no answer: pause, never go\n      sentAt = millis();\n    }\n  }\n  if (state == 3 && millis() - sentAt >= 1000) {\n    tries = 0;\n    state = 1;\n    ask();\n  }\n  if (state == 2 && Robot.passed()) {\n    Now.send(\"DONE\", seq, session);\n    state = 0;\n    if (oweSeq >= 0) {\n      Now.send(\"OK\", oweSeq, oweSess);\n      oweSeq = -1;\n    }\n  }\n  delay(10);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int CH = 6;                    // Wi-Fi channel (B is on the workshop router)\nString PEER = \"24:6F:28:B2:11:07\";   // robot B's MAC\nconst int TRACE = 4;                // last speeds sent in every frame\nconst int FRAME = 12 + 4 * TRACE;     // type, number, session + TRACE floats, bytes\nconst long TIMEOUT = 300;             // ms to wait for OK\nconst int MAX_TRIES = 5;               // asks in a row\n\nlong session = 0;\nint seq = 0;          // the number of my current request\nint state = 0;        // 0 drive, 1 ask, 2 cross, 3 pause\nint tries = 0;\nunsigned long sentAt = 0;\nint oweSeq = -1;      // B asked while I was busy\nlong oweSess = 0;\nint lastDone = -1;    // number of B's last finished crossing\nint bPassed = 0;      // crossings of B, for the dispatcher\n\nvoid ask() {\n  Now.send(\"REQ\", seq, session);\n  sentAt = millis();\n  tries = tries + 1;\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  Now.begin(CH);\n  Now.addPeer(PEER);\n  Now.frame(FRAME);\n  session = Now.session();\n}\n\nvoid loop() {\n  while (Now.available()) {\n    Now.take();\n    String t = Now.type();\n    int s = Now.seq();\n    long ss = Now.sess();\n    if (t == \"REQ\") {\n      if (state == 1 || state == 2) {\n        oweSeq = s;             // I have priority: answer after crossing\n        oweSess = ss;\n      } else {\n        Now.send(\"OK\", s, ss);\n      }\n    } else if (t == \"OK\") {\n      if (state == 1) {\n        state = 2;\n        Robot.cross();\n      }\n    } else if (t == \"DONE\") {\n      if (s != lastDone) {      // a copy of the same DONE is not a new crossing\n        lastDone = s;\n        bPassed = bPassed + 1;\n        Serial.print(\"B passed: \");\n        Serial.println(bPassed);\n      }\n    }\n  }\n  if (state == 0 && Robot.atLine()) {\n    seq = seq + 1;            // a new request, a new number\n    tries = 0;\n    state = 1;\n    ask();\n  }\n  if (state == 1 && millis() - sentAt >= TIMEOUT) {\n    if (tries < MAX_TRIES) {\n      ask();                  // the same number again\n    } else {\n      state = 3;              // no answer: pause, never go\n      sentAt = millis();\n    }\n  }\n  if (state == 3 && millis() - sentAt >= 1000) {\n    tries = 0;\n    state = 1;\n    ask();\n  }\n  if (state == 2 && Robot.passed()) {\n    Now.send(\"DONE\", seq, session);\n    state = 0;\n    if (oweSeq >= 0) {\n      Now.send(\"OK\", oweSeq, oweSess);\n      oweSeq = -1;\n    }\n  }\n  delay(10);\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Любой OK — разрешение.",
+          "kk": "Кез келген OK — рұқсат.",
+          "en": "Any OK is a permission."
+        }
+      },
+      "skill": "networks"
+    },
+    {
+      "id": "sess",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Зачем номер сессии, если есть номер запроса?",
+        "kk": "Сұрау нөмірі болса, сессия нөмірі не үшін?",
+        "en": "Why a session number when there is a request number?"
+      },
+      "options": [
+        {
+          "ru": "После перезапуска номера запросов повторяются",
+          "kk": "Қайта іске қосудан кейін сұрау нөмірлері қайталанады",
+          "en": "After a restart request numbers repeat"
+        },
+        {
+          "ru": "Для красоты",
+          "kk": "Әдемілік үшін",
+          "en": "For looks"
+        },
+        {
+          "ru": "Номер запроса может быть отрицательным",
+          "kk": "Сұрау нөмірі теріс болуы мүмкін",
+          "en": "A request number can be negative"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Сессия случайна при каждом запуске.",
+        "kk": "Сессия әр іске қосылуда кездейсоқ.",
+        "en": "The session is random on every boot."
+      },
+      "skill": "networks"
+    },
+    {
+      "id": "late",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "A просит в 2,1 с, B в зоне до 2,7 с. Опоздавший OK приходит в 2,2 с. Сколько секунд роботы были бы в зоне вместе, если A примет его? (проезд 1,2 с)",
+        "kk": "A 2,1 с-та сұрайды, B аймақта 2,7 с-қа дейін. Кешіккен OK 2,2 с-та келеді. A оны қабылдаса, роботтар аймақта неше секунд бірге болар еді? (өту 1,2 с)",
+        "en": "A asks at 2.1 s, B is in the zone until 2.7 s. A late OK arrives at 2.2 s. How many seconds would the robots be in the zone together if A takes it? (a crossing is 1.2 s)"
+      },
+      "answer": 0.5,
+      "tolerance": 0.02,
+      "unit": {
+        "ru": "с",
+        "kk": "с",
+        "en": "s"
+      },
+      "explanation": {
+        "ru": "С 2,2 до 2,7 с.",
+        "kk": "2,2-ден 2,7 с-қа дейін.",
+        "en": "From 2.2 to 2.7 s."
+      },
+      "skill": "conditions"
+    }
+  ]
+}

@@ -1,0 +1,230 @@
+{
+  "id": "esp-lab-e08-05",
+  "track": "esp-lab-e08",
+  "unit": "esp-lab-e08-experiment",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "microcontrollers",
+    "electricity"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Пробуждение таймером",
+    "kk": "Таймер бойынша ояну",
+    "en": "Timer wake-up"
+  },
+  "goal": {
+    "ru": "Выбрать период пробуждения: измерения не реже раза в минуту при идеальной оценке не меньше 90 ч.",
+    "kk": "Ояну кезеңін таңдау: өлшеулер минутына кем дегенде бір рет, идеал баға 90 сағаттан кем емес.",
+    "en": "Choose the wake period: measurements at least once a minute with an ideal estimate of at least 90 h."
+  },
+  "summary": {
+    "ru": "esp_sleep_enable_timer_wakeup() будит маяк через заданное время. Чаще — свежее данные, но каждый подъём стоит 200 мА·с: при периоде 10 с средний ток 20,8 мА. Реже — экономнее, но задача требует данные хотя бы раз в минуту. Период выбирают из требования к данным, а не «как можно чаще».",
+    "kk": "esp_sleep_enable_timer_wakeup() маякты берілген уақыттан кейін оятады. Жиірек — деректер жаңарақ, бірақ әр ояну 200 мА·с тұрады: 10 с кезеңде орташа ток 20,8 мА. Сирек — үнемді, бірақ тапсырма деректерді минутына кем дегенде бір рет талап етеді. Кезеңді «мүмкіндігінше жиі» емес, деректерге қойылатын талаптан таңдайды.",
+    "en": "esp_sleep_enable_timer_wakeup() wakes the beacon after a set time. More often means fresher data, but each wake costs 200 mA·s: with a 10 s period the mean current is 20.8 mA. Less often saves energy, but the task needs data at least once a minute. The period is chosen from the data requirement, not “as often as possible”."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "timer",
+      "title": {
+        "ru": "Как часто просыпаться",
+        "kk": "Қаншалықты жиі ояну",
+        "en": "How often to wake"
+      },
+      "task": {
+        "ru": "Подбери период пробуждения: данные нужны не реже раза в минуту, батареи должно хватать на 90 ч по идеальной оценке.",
+        "kk": "Ояну кезеңін таңда: деректер минутына кем дегенде бір рет керек, батарея идеал баға бойынша 90 сағатқа жетуі керек.",
+        "en": "Choose the wake period: data is needed at least once a minute, the battery must last 90 h by the ideal estimate."
+      },
+      "scene": {
+        "kind": "power"
+      },
+      "controls": [
+        {
+          "key": "period",
+          "kind": "select",
+          "label": {
+            "ru": "Период",
+            "kk": "Кезең",
+            "en": "Period"
+          },
+          "options": [
+            {
+              "value": 10,
+              "label": {
+                "ru": "10 с",
+                "kk": "10 с",
+                "en": "10 s"
+              }
+            },
+            {
+              "value": 60,
+              "label": {
+                "ru": "60 с",
+                "kk": "60 с",
+                "en": "60 s"
+              }
+            },
+            {
+              "value": 300,
+              "label": {
+                "ru": "300 с",
+                "kk": "300 с",
+                "en": "300 s"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "period": 10
+      },
+      "predict": {
+        "label": {
+          "ru": "Идеальная оценка, ч",
+          "kk": "Идеал баға, сағ",
+          "en": "Ideal estimate, h"
+        },
+        "unit": "h",
+        "compare": "lifeH"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "lifeH",
+          "min": 90
+        },
+        {
+          "type": "metric",
+          "metric": "periodS",
+          "max": 60
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Каждое пробуждение стоит 200 мА·с.",
+          "kk": "Әр ояну 200 мА·с тұрады.",
+          "en": "Each wake costs 200 mA·s."
+        },
+        {
+          "ru": "300 с — реже, чем нужно.",
+          "kk": "300 с — керегінен сирек.",
+          "en": "300 s is less often than needed."
+        },
+        {
+          "ru": "60 с.",
+          "kk": "60 с.",
+          "en": "60 s."
+        }
+      ],
+      "reference": {
+        "config": {
+          "period": 60
+        },
+        "answers": {},
+        "history": [
+          {
+            "period": 60
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "period": 10
+        },
+        "answers": {},
+        "history": [
+          {
+            "period": 10
+          }
+        ],
+        "why": {
+          "ru": "Слишком часто.",
+          "kk": "Тым жиі.",
+          "en": "Too often."
+        }
+      },
+      "skill": "microcontrollers",
+      "wrongs": [
+        {
+          "config": {
+            "period": 300
+          },
+          "answers": {},
+          "history": [
+            {
+              "period": 300
+            }
+          ],
+          "why": {
+            "ru": "Данные редко.",
+            "kk": "Деректер сирек.",
+            "en": "Data too rarely."
+          }
+        }
+      ]
+    },
+    {
+      "id": "p10",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Цикл 10 с: 200 мА·с работы и 8 с сна по 1 мА. Средний ток, мА?",
+        "kk": "10 с цикл: 200 мА·с жұмыс және 1 мА-де 8 с ұйқы. Орташа ток, мА?",
+        "en": "A 10 s cycle: 200 mA·s of work and 8 s of sleep at 1 mA. Mean current, mA?"
+      },
+      "answer": 20.8,
+      "tolerance": 0.05,
+      "unit": {
+        "ru": "мА",
+        "kk": "мА",
+        "en": "mA"
+      },
+      "explanation": {
+        "ru": "(200 + 8) / 10 = 20,8 мА.",
+        "kk": "(200 + 8) / 10 = 20,8 мА.",
+        "en": "(200 + 8) / 10 = 20.8 mA."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "us",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "esp_sleep_enable_timer_wakeup(60 * 1000000) — в каких единицах аргумент?",
+        "kk": "esp_sleep_enable_timer_wakeup(60 * 1000000) — аргумент қандай бірліктерде?",
+        "en": "esp_sleep_enable_timer_wakeup(60 * 1000000) — what units is the argument in?"
+      },
+      "options": [
+        {
+          "ru": "В микросекундах",
+          "kk": "Микросекундтарда",
+          "en": "Microseconds"
+        },
+        {
+          "ru": "В миллисекундах",
+          "kk": "Миллисекундтарда",
+          "en": "Milliseconds"
+        },
+        {
+          "ru": "В секундах",
+          "kk": "Секундтарда",
+          "en": "Seconds"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "60 · 10⁶ мкс = 60 с.",
+        "kk": "60 · 10⁶ мкс = 60 с.",
+        "en": "60 · 10⁶ µs = 60 s."
+      },
+      "skill": "microcontrollers"
+    }
+  ]
+}

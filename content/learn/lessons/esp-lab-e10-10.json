@@ -1,0 +1,225 @@
+{
+  "id": "esp-lab-e10-10",
+  "track": "esp-lab-e10",
+  "unit": "esp-lab-e10-apply",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "microcontrollers",
+    "machine-learning"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Время решения",
+    "kk": "Шешім уақыты",
+    "en": "Decision time"
+  },
+  "goal": {
+    "ru": "Принимать решение не позже чем через 300 мс после начала неисправности.",
+    "kk": "Ақау басталғаннан кейін 300 мс-тан кешіктірмей шешім қабылдау.",
+    "en": "Decide within 300 ms of a fault starting."
+  },
+  "summary": {
+    "ru": "Само вычисление на ESP32 занимает единицы микросекунд (оценка по тактам: 128 умножений с накоплением и признаки). Время в браузере измеряется на твоём компьютере — это время браузера, не платы. Задержку решения задаёт не вычисление, а ожидание: если решать раз в окно, ждать 640 мс. Окно со сдвигом 16 отсчётов даёт решение каждые 160 мс при той же длине окна.",
+    "kk": "ESP32-дегі есептеудің өзі бірнеше микросекунд алады (тактілер бойынша баға: жинақтаумен 128 көбейту және белгілер). Браузердегі уақыт сенің компьютеріңде өлшенеді — бұл тақтаның емес, браузердің уақыты. Шешім кідірісін есептеу емес, күту белгілейді: терезеде бір рет шешсе, 640 мс күту керек. 16 өлшем жылжуы бар терезе сол терезе ұзындығында әр 160 мс сайын шешім береді.",
+    "en": "The computation on the ESP32 takes a few microseconds (a cycle-count estimate: 128 multiply-accumulates and the features). The browser time is measured on your computer — it is the browser’s time, not the board’s. The decision delay is set not by computing but by waiting: deciding once per window means waiting 640 ms. A window with a hop of 16 samples gives a decision every 160 ms with the same window length."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "hop",
+      "title": {
+        "ru": "Решение опаздывает",
+        "kk": "Шешім кешігеді",
+        "en": "The decision is late"
+      },
+      "task": {
+        "ru": "Неисправность надо заметить за 300 мс. Подбери, как часто принимать решение.",
+        "kk": "Ақауды 300 мс ішінде байқау керек. Шешімді қаншалықты жиі қабылдау керектігін таңда.",
+        "en": "A fault must be noticed within 300 ms. Choose how often to decide."
+      },
+      "scene": {
+        "kind": "tinyml"
+      },
+      "controls": [
+        {
+          "key": "hop",
+          "kind": "select",
+          "label": {
+            "ru": "Решение каждые … отсчётов",
+            "kk": "Әр … өлшемде шешім",
+            "en": "A decision every … samples"
+          },
+          "options": [
+            {
+              "value": 64,
+              "label": {
+                "ru": "64 (0,64 с)",
+                "kk": "64 (0,64 с)",
+                "en": "64 (0.64 s)"
+              }
+            },
+            {
+              "value": 32,
+              "label": {
+                "ru": "32 (0,32 с)",
+                "kk": "32 (0,32 с)",
+                "en": "32 (0.32 s)"
+              }
+            },
+            {
+              "value": 16,
+              "label": {
+                "ru": "16 (0,16 с)",
+                "kk": "16 (0,16 с)",
+                "en": "16 (0.16 s)"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "hop": 64
+      },
+      "predict": {
+        "label": {
+          "ru": "Задержка решения, мс",
+          "kk": "Шешім кідірісі, мс",
+          "en": "Decision delay, ms"
+        },
+        "unit": "ms",
+        "compare": "decisionMs"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "decisionMs",
+          "max": 300
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Вычисление — микросекунды; ждём окно.",
+          "kk": "Есептеу — микросекундтар; терезені күтеміз.",
+          "en": "Computing takes microseconds; we wait for the window."
+        },
+        {
+          "ru": "32 отсчёта — 320 мс.",
+          "kk": "32 өлшем — 320 мс.",
+          "en": "32 samples — 320 ms."
+        },
+        {
+          "ru": "16.",
+          "kk": "16.",
+          "en": "16."
+        }
+      ],
+      "reference": {
+        "config": {
+          "hop": 16
+        },
+        "answers": {},
+        "history": [
+          {
+            "hop": 16
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "hop": 64
+        },
+        "answers": {},
+        "history": [
+          {
+            "hop": 64
+          }
+        ],
+        "why": {
+          "ru": "Ждём целое окно.",
+          "kk": "Бүтін терезені күтеміз.",
+          "en": "Waiting a whole window."
+        }
+      },
+      "skill": "microcontrollers",
+      "wrongs": [
+        {
+          "config": {
+            "hop": 32
+          },
+          "answers": {},
+          "history": [
+            {
+              "hop": 32
+            }
+          ],
+          "why": {
+            "ru": "320 мс.",
+            "kk": "320 мс.",
+            "en": "320 ms."
+          }
+        }
+      ]
+    },
+    {
+      "id": "cyc",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "128 умножений по 2 такта при 240 МГц. Сколько микросекунд?",
+        "kk": "240 МГц-те әрқайсысы 2 тактіден 128 көбейту. Неше микросекунд?",
+        "en": "128 multiplications at 2 cycles each at 240 MHz. How many microseconds?"
+      },
+      "answer": 1.07,
+      "tolerance": 0.02,
+      "unit": {
+        "ru": "мкс",
+        "kk": "мкс",
+        "en": "µs"
+      },
+      "explanation": {
+        "ru": "256 / 240 ≈ 1,07 мкс.",
+        "kk": "256 / 240 ≈ 1,07 мкс.",
+        "en": "256 / 240 ≈ 1.07 µs."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "browser",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "В браузере одно решение заняло 3 мкс. Что это говорит о ESP32?",
+        "kk": "Браузерде бір шешім 3 мкс алды. Бұл ESP32 туралы не айтады?",
+        "en": "One decision took 3 µs in the browser. What does it say about the ESP32?"
+      },
+      "options": [
+        {
+          "ru": "Почти ничего: это время другого процессора; плату проверяют замером micros() на ней самой",
+          "kk": "Ештеңе дерлік: бұл басқа процессордың уақыты; тақтаны оның өзінде micros() өлшемімен тексереді",
+          "en": "Almost nothing: it is another processor’s time; the board is checked with micros() on the board itself"
+        },
+        {
+          "ru": "На ESP32 будет ровно 3 мкс",
+          "kk": "ESP32-де дәл 3 мкс болады",
+          "en": "The ESP32 will take exactly 3 µs"
+        },
+        {
+          "ru": "ESP32 всегда быстрее",
+          "kk": "ESP32 әрқашан жылдамырақ",
+          "en": "The ESP32 is always faster"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Время браузера — это время браузера.",
+        "kk": "Браузер уақыты — бұл браузер уақыты.",
+        "en": "Browser time is browser time."
+      },
+      "skill": "microcontrollers"
+    }
+  ]
+}

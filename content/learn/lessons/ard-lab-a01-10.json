@@ -1,0 +1,193 @@
+{
+  "id": "ard-lab-a01-10",
+  "track": "ard-lab-a01",
+  "unit": "ard-lab-a01-apply",
+  "minutes": 12,
+  "practiceMinutes": 16,
+  "skills": [
+    "data",
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Серия отсчётов",
+    "kk": "Есептер сериясы",
+    "en": "A series of readings"
+  },
+  "goal": {
+    "ru": "На входе с шумом ±8 кодов уменьшить наибольшую ошибку до 0,015 В, усредняя серию отсчётов.",
+    "kk": "±8 код шуы бар кірісте есептер сериясын орташалап, ең үлкен қатені 0,015 В-қа дейін азайту.",
+    "en": "On an input with ±8 codes of noise, bring the largest error down to 0.015 V by averaging a series of readings."
+  },
+  "summary": {
+    "ru": "Шум случаен: при усреднении N отсчётов он уменьшается примерно в √N раз. 16 отсчётов — в 4 раза. Цена — время: 16 чтений по 0,11 мс.",
+    "kk": "Шу кездейсоқ: N есепті орташалағанда ол шамамен √N есе азаяды. 16 есеп — 4 есе. Бағасы — уақыт: 0,11 мс-тан 16 оқу.",
+    "en": "Noise is random: averaging N readings reduces it about √N times. 16 readings — 4 times. The price is time: 16 reads of 0.11 ms each."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "average",
+      "mode": "experiment",
+      "title": {
+        "ru": "Шумный вход",
+        "kk": "Шулы кіріс",
+        "en": "A noisy input"
+      },
+      "task": {
+        "ru": "Длинные провода добавляют шум ±8 кодов. Подбери число отсчётов N, чтобы наибольшая ошибка стала ≤ 0,015 В. Сравни несколько значений N.",
+        "kk": "Ұзын сымдар ±8 код шу қосады. Ең үлкен қате ≤ 0,015 В болатындай N есеп санын таңда. Бірнеше N мәнін салыстыр.",
+        "en": "Long wires add ±8 codes of noise. Pick the number of readings N so the largest error is ≤ 0.015 V. Compare several values of N."
+      },
+      "scene": {
+        "kind": "adc",
+        "vin": [
+          1.2,
+          2.6,
+          3.7,
+          4.4,
+          0.9,
+          3.1
+        ],
+        "noise": 8
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "const int N = 1;\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  long sum = 0;\n  for (int i = 0; i < N; i++) {\n    sum += analogRead(A0);\n  }\n  float v = (sum / (float)N + 0.5) * 5.0 / 1024.0;\n  Serial.println(v, 3);\n  delay(250);\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Какая наибольшая ошибка при N = 1, В?",
+          "kk": "N = 1 кезінде ең үлкен қате қандай, В?",
+          "en": "What is the largest error at N = 1, V?"
+        },
+        "unit": "V",
+        "compare": "maxErr"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "maxErr",
+          "max": 0.015
+        }
+      ],
+      "hints": [
+        {
+          "ru": "При N = 1 ошибка доходит до 0,04 В — около 8 кодов.",
+          "kk": "N = 1 кезінде қате 0,04 В-қа жетеді — шамамен 8 код.",
+          "en": "At N = 1 the error reaches 0.04 V — about 8 codes."
+        },
+        {
+          "ru": "Каждый раз увеличивай N в 4 раза: 1, 4, 16.",
+          "kk": "N-ді әр жолы 4 есе арттыр: 1, 4, 16.",
+          "en": "Increase N fourfold each time: 1, 4, 16."
+        },
+        {
+          "ru": "const int N = 16;",
+          "kk": "const int N = 16;",
+          "en": "const int N = 16;"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int N = 16;\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  long sum = 0;\n  for (int i = 0; i < N; i++) {\n    sum += analogRead(A0);\n  }\n  float v = (sum / (float)N + 0.5) * 5.0 / 1024.0;\n  Serial.println(v, 3);\n  delay(250);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int N = 16;\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  long sum = 0;\n  for (int i = 0; i < N; i++) {\n    sum += analogRead(A0);\n  }\n  float v = (sum / (float)N + 0.5) * 5.0 / 1024.0;\n  Serial.println(v, 3);\n  delay(250);\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int N = 1;\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  long sum = 0;\n  for (int i = 0; i < N; i++) {\n    sum += analogRead(A0);\n  }\n  float v = (sum / (float)N + 0.5) * 5.0 / 1024.0;\n  Serial.println(v, 3);\n  delay(250);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int N = 1;\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  long sum = 0;\n  for (int i = 0; i < N; i++) {\n    sum += analogRead(A0);\n  }\n  float v = (sum / (float)N + 0.5) * 5.0 / 1024.0;\n  Serial.println(v, 3);\n  delay(250);\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Один отсчёт: ошибка 0,04 В.",
+          "kk": "Бір есеп: қате 0,04 В.",
+          "en": "One reading: an error of 0.04 V."
+        }
+      },
+      "skill": "data",
+      "wrongs": [
+        {
+          "config": {
+            "program": "const int N = 2;\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  long sum = 0;\n  for (int i = 0; i < N; i++) {\n    sum += analogRead(A0);\n  }\n  float v = (sum / (float)N + 0.5) * 5.0 / 1024.0;\n  Serial.println(v, 3);\n  delay(250);\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "const int N = 2;\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  long sum = 0;\n  for (int i = 0; i < N; i++) {\n    sum += analogRead(A0);\n  }\n  float v = (sum / (float)N + 0.5) * 5.0 / 1024.0;\n  Serial.println(v, 3);\n  delay(250);\n}\n"
+            }
+          ],
+          "why": {
+            "ru": "Двух отсчётов мало: шум падает только в √2 раза.",
+            "kk": "Екі есеп аз: шу тек √2 есе азаяды.",
+            "en": "Two readings are too few: noise drops only √2 times."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sqrt",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Во сколько раз примерно уменьшится шум при усреднении 64 отсчётов?",
+        "kk": "64 есепті орташалағанда шу шамамен неше есе азаяды?",
+        "en": "By roughly what factor will noise drop when averaging 64 readings?"
+      },
+      "answer": 8,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "√64 = 8. Но и время одного измерения вырастет в 64 раза.",
+        "kk": "√64 = 8. Бірақ бір өлшеу уақыты да 64 есе өседі.",
+        "en": "√64 = 8. But one measurement also takes 64 times longer."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "avg-limit",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Поможет ли усреднение, если опора 4,8 В, а в формуле 5,0?",
+        "kk": "Тірек 4,8 В, ал формулада 5,0 болса, орташалау көмектесе ме?",
+        "en": "Will averaging help if the reference is 4.8 V but the formula has 5.0?"
+      },
+      "options": [
+        {
+          "ru": "Нет: это систематическая ошибка, она одинакова в каждом отсчёте",
+          "kk": "Жоқ: бұл жүйелі қате, ол әр есепте бірдей",
+          "en": "No: it is a systematic error, the same in every reading"
+        },
+        {
+          "ru": "Да, при N = 1000",
+          "kk": "Иә, N = 1000 кезінде",
+          "en": "Yes, at N = 1000"
+        },
+        {
+          "ru": "Да, всегда",
+          "kk": "Иә, әрқашан",
+          "en": "Yes, always"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Усреднение убирает случайный шум. Систематическую ошибку убирает калибровка.",
+        "kk": "Орташалау кездейсоқ шуды алады. Жүйелі қатені калибрлеу алады.",
+        "en": "Averaging removes random noise. Calibration removes systematic error."
+      },
+      "skill": "data"
+    }
+  ]
+}

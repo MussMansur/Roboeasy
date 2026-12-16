@@ -1,0 +1,189 @@
+{
+  "id": "ard-lab-a06-11",
+  "track": "ard-lab-a06",
+  "unit": "ard-lab-a06-apply",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "microcontrollers",
+    "conditions"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Ограничение хода",
+    "kk": "Жүрісті шектеу",
+    "en": "Travel limits"
+  },
+  "goal": {
+    "ru": "Останавливать подъём по концевику на отметке, не доводя груз до верхнего упора.",
+    "kk": "Жүкті жоғарғы тірекке жеткізбей, белгідегі шеткі ажыратқыш бойынша көтеруді тоқтату.",
+    "en": "Stop the lift by the limit switch at the mark without driving the load into the top stop."
+  },
+  "summary": {
+    "ru": "Мотор не знает, где груз. Без концевика он тянет, пока груз не упрётся в верхний упор, — мотор перегружен, трос и редуктор страдают. Концевик даёт HIGH на отметке: в loop() его проверяют и снимают тягу.",
+    "kk": "Мотор жүктің қайда екенін білмейді. Шеткі ажыратқышсыз ол жүк жоғарғы тірекке тірелгенше тартады — мотор шамадан тыс жүктеледі, трос пен редуктор зақымданады. Шеткі ажыратқыш белгіде HIGH береді: loop()-та оны тексеріп, тартуды алады.",
+    "en": "The motor does not know where the load is. Without a limit switch it pulls until the load hits the top stop — the motor overloads, the rope and gears suffer. The limit switch reads HIGH at the mark: loop() checks it and removes the drive."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "limit",
+      "title": {
+        "ru": "Удар в упор",
+        "kk": "Тірекке соғылу",
+        "en": "Hitting the stop"
+      },
+      "task": {
+        "ru": "Скетч тянет груз 0,3 кг без остановки, и он бьётся в верхний упор. Останови подъём по концевику так, чтобы груз встал на отметке ± 5 мм.",
+        "kk": "Скетч 0,3 кг жүкті тоқтаусыз тартады, ол жоғарғы тірекке соғылады. Жүк белгіде ± 5 мм тұратындай көтеруді шеткі ажыратқыш бойынша тоқтат.",
+        "en": "The sketch pulls a 0.3 kg load without stopping, and it hits the top stop. Stop the lift by the limit switch so the load halts at the mark ± 5 mm."
+      },
+      "scene": {
+        "kind": "winch",
+        "duration": 9,
+        "set": {
+          "mass": 0.3
+        }
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "const int SPEED = 255;      // PWM 0..255\n\nvoid setup() {\n  pinMode(IN1, OUTPUT);\n  pinMode(IN2, OUTPUT);\n  pinMode(LIMIT, INPUT);\n  digitalWrite(IN1, HIGH);\n  digitalWrite(IN2, LOW);\n  analogWrite(ENA, SPEED);\n}\n\nvoid loop() {\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "На какой высоте окажется груз?",
+          "kk": "Жүк қандай биіктікте болады?",
+          "en": "At what height will the load end up?"
+        },
+        "unit": "mm",
+        "compare": "height"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "overtravel",
+          "eq": false,
+          "fail": {
+            "ru": "Груз ударился в упор.",
+            "kk": "Жүк тірекке соғылды.",
+            "en": "The load hit the stop."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "stopErr",
+          "max": 5,
+          "fail": {
+            "ru": "Груз остановлен не на отметке.",
+            "kk": "Жүк белгіде тоқтатылмады.",
+            "en": "The load did not stop at the mark."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Концевик на пине LIMIT даёт HIGH на отметке.",
+          "kk": "LIMIT пиніндегі шеткі ажыратқыш белгіде HIGH береді.",
+          "en": "The limit switch on pin LIMIT reads HIGH at the mark."
+        },
+        {
+          "ru": "Проверяй его в loop().",
+          "kk": "Оны loop()-та тексер.",
+          "en": "Check it in loop()."
+        },
+        {
+          "ru": "if (digitalRead(LIMIT) == HIGH) { digitalWrite(IN1, LOW); digitalWrite(IN2, LOW); analogWrite(ENA, 255); }",
+          "kk": "if (digitalRead(LIMIT) == HIGH) { digitalWrite(IN1, LOW); digitalWrite(IN2, LOW); analogWrite(ENA, 255); }",
+          "en": "if (digitalRead(LIMIT) == HIGH) { digitalWrite(IN1, LOW); digitalWrite(IN2, LOW); analogWrite(ENA, 255); }"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int SPEED = 255;      // PWM 0..255\n\nvoid setup() {\n  pinMode(IN1, OUTPUT);\n  pinMode(IN2, OUTPUT);\n  pinMode(LIMIT, INPUT);\n  digitalWrite(IN1, HIGH);\n  digitalWrite(IN2, LOW);\n  analogWrite(ENA, SPEED);\n}\n\nvoid loop() {\n  if (digitalRead(LIMIT) == HIGH) {   // the load is at the mark\n    digitalWrite(IN1, LOW);           // equal levels with ENA on: brake\n    digitalWrite(IN2, LOW);\n    analogWrite(ENA, 255);\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int SPEED = 255;      // PWM 0..255\n\nvoid setup() {\n  pinMode(IN1, OUTPUT);\n  pinMode(IN2, OUTPUT);\n  pinMode(LIMIT, INPUT);\n  digitalWrite(IN1, HIGH);\n  digitalWrite(IN2, LOW);\n  analogWrite(ENA, SPEED);\n}\n\nvoid loop() {\n  if (digitalRead(LIMIT) == HIGH) {   // the load is at the mark\n    digitalWrite(IN1, LOW);           // equal levels with ENA on: brake\n    digitalWrite(IN2, LOW);\n    analogWrite(ENA, 255);\n  }\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int SPEED = 255;      // PWM 0..255\n\nvoid setup() {\n  pinMode(IN1, OUTPUT);\n  pinMode(IN2, OUTPUT);\n  pinMode(LIMIT, INPUT);\n  digitalWrite(IN1, HIGH);\n  digitalWrite(IN2, LOW);\n  analogWrite(ENA, SPEED);\n}\n\nvoid loop() {\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int SPEED = 255;      // PWM 0..255\n\nvoid setup() {\n  pinMode(IN1, OUTPUT);\n  pinMode(IN2, OUTPUT);\n  pinMode(LIMIT, INPUT);\n  digitalWrite(IN1, HIGH);\n  digitalWrite(IN2, LOW);\n  analogWrite(ENA, SPEED);\n}\n\nvoid loop() {\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Нет остановки по концевику.",
+          "kk": "Шеткі ажыратқыш бойынша тоқтау жоқ.",
+          "en": "No stop by the limit switch."
+        }
+      },
+      "skill": "conditions"
+    },
+    {
+      "id": "hold",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Зачем при остановке IN1 = IN2 и ENA = 255, а не просто ENA = 0?",
+        "kk": "Тоқтағанда неге жай ENA = 0 емес, IN1 = IN2 және ENA = 255?",
+        "en": "Why IN1 = IN2 and ENA = 255 at the stop rather than just ENA = 0?"
+      },
+      "options": [
+        {
+          "ru": "Драйвер замыкает мотор и тормозит: тяжёлый груз не съедет",
+          "kk": "Драйвер моторды тұйықтап тежейді: ауыр жүк сырғымайды",
+          "en": "The driver shorts the motor and brakes: a heavy load will not slide"
+        },
+        {
+          "ru": "Так мотор быстрее остывает",
+          "kk": "Солай мотор тез суиды",
+          "en": "The motor cools faster"
+        },
+        {
+          "ru": "Иначе концевик не сработает",
+          "kk": "Әйтпесе шеткі ажыратқыш іске қоспайды",
+          "en": "Otherwise the limit switch will not work"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "При ENA = 0 груз тяжелее примерно 0,7 кг (передача 12:36) съезжает вниз.",
+        "kk": "ENA = 0 кезінде шамамен 0,7 кг-нан ауыр жүк (беріліс 12:36) төмен сырғиды.",
+        "en": "With ENA = 0 a load above about 0.7 kg (12:36 gears) slides down."
+      },
+      "skill": "electricity"
+    },
+    {
+      "id": "coast",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Груз поднимается со скоростью 35 мм/с, мотор замирает примерно за 0,08 с. На сколько мм груз проскочит отметку?",
+        "kk": "Жүк 35 мм/с жылдамдықпен көтеріледі, мотор шамамен 0,08 с-та тоқтайды. Жүк белгіден неше мм асып кетеді?",
+        "en": "The load rises at 35 mm/s, the motor stops in about 0.08 s. By how many mm does the load overshoot the mark?"
+      },
+      "answer": 2.8,
+      "tolerance": 0.3,
+      "unit": {
+        "ru": "мм",
+        "kk": "мм",
+        "en": "mm"
+      },
+      "explanation": {
+        "ru": "35 · 0,08 ≈ 2,8 мм — поэтому допуск ± 5 мм.",
+        "kk": "35 · 0,08 ≈ 2,8 мм — сондықтан рұқсат ± 5 мм.",
+        "en": "35 · 0.08 ≈ 2.8 mm — hence the ± 5 mm tolerance."
+      },
+      "skill": "data"
+    }
+  ]
+}

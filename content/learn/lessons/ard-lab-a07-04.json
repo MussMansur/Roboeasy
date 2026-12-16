@@ -1,0 +1,194 @@
+{
+  "id": "ard-lab-a07-04",
+  "track": "ard-lab-a07",
+  "unit": "ard-lab-a07-explore",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "control"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Пропорциональная поправка",
+    "kk": "Пропорционал түзету",
+    "en": "Proportional correction"
+  },
+  "goal": {
+    "ru": "Подобрать KP, при котором после роста нагрузки скорость остаётся не ниже 92 об/мин без раскачки.",
+    "kk": "Жүктеме өскеннен кейін жылдамдық тербеліссіз 92 айн/мин-нан төмен түспейтін KP-ні таңдау.",
+    "en": "Choose KP so that after the load grows the speed stays at 92 rpm or above without swinging."
+  },
+  "summary": {
+    "ru": "П-регулятор: u = U0 + KP · ошибка. Чем больше KP, тем сильнее поправка и меньше остаточная ошибка. Но П-регулятор всегда оставляет ошибку: без неё не было бы и поправки. Слишком большой KP раскачивает систему.",
+    "kk": "П-реттегіш: u = U0 + KP · қате. KP неғұрлым үлкен болса, түзету соғұрлым күшті және қалдық қате аз. Бірақ П-реттегіш әрқашан қате қалдырады: онсыз түзету де болмас еді. Тым үлкен KP жүйені тербелтеді.",
+    "en": "A P controller: u = U0 + KP · error. The bigger KP, the stronger the correction and the smaller the residual error. But a P controller always leaves an error: without it there would be no correction. Too large a KP makes the system swing."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "kp",
+      "title": {
+        "ru": "Сила поправки",
+        "kk": "Түзету күші",
+        "en": "Correction strength"
+      },
+      "task": {
+        "ru": "KP = 1: после нагрузки скорость падает до 69. Подбери KP так, чтобы в конце скорость была не ниже 92 об/мин и не дрожала (разброс не больше 1 об/мин).",
+        "kk": "KP = 1: жүктемеден кейін жылдамдық 69-ға дейін түседі. Соңында жылдамдық 92 айн/мин-нан төмен болмайтындай және дірілдемейтіндей (шашырау 1 айн/мин-нан аспайтын) KP-ні таңда.",
+        "en": "KP = 1: after the load the speed falls to 69. Choose KP so that the final speed is at least 92 rpm and does not shake (spread within 1 rpm)."
+      },
+      "scene": {
+        "kind": "speedctl",
+        "load": [
+          [
+            0,
+            0.01
+          ],
+          [
+            3,
+            0.04
+          ]
+        ]
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "const int SET = 100;       // wanted speed, rpm\nconst int U0 = 168;        // PWM that gives SET with the usual load\nconst float KP = 1.0;    // PWM per rpm of error\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int rpm = readRpm();\n  int err = SET - rpm;\n  int u = U0 + KP * err;\n  u = constrain(u, 0, 255);\n  analogWrite(ENA, u);\n  Serial.println(rpm);\n  delay(20);\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Какая скорость будет в конце при KP = 1?",
+          "kk": "KP = 1 кезінде соңында жылдамдық қандай болады?",
+          "en": "What will the final speed be with KP = 1?"
+        },
+        "unit": "rpm",
+        "compare": "last"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "last",
+          "min": 92,
+          "fail": {
+            "ru": "Остаточная ошибка слишком большая.",
+            "kk": "Қалдық қате тым үлкен.",
+            "en": "The residual error is too large."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "ripple",
+          "max": 1,
+          "fail": {
+            "ru": "Скорость дрожит.",
+            "kk": "Жылдамдық дірілдейді.",
+            "en": "The speed shakes."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "KP = 3 даёт около 84.",
+          "kk": "KP = 3 шамамен 84 береді.",
+          "en": "KP = 3 gives about 84."
+        },
+        {
+          "ru": "KP = 6 даёт около 91.",
+          "kk": "KP = 6 шамамен 91 береді.",
+          "en": "KP = 6 gives about 91."
+        },
+        {
+          "ru": "KP = 8.",
+          "kk": "KP = 8.",
+          "en": "KP = 8."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int SET = 100;       // wanted speed, rpm\nconst int U0 = 168;        // PWM that gives SET with the usual load\nconst float KP = 8.0;    // PWM per rpm of error\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int rpm = readRpm();\n  int err = SET - rpm;\n  int u = U0 + KP * err;\n  u = constrain(u, 0, 255);\n  analogWrite(ENA, u);\n  Serial.println(rpm);\n  delay(20);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int SET = 100;       // wanted speed, rpm\nconst int U0 = 168;        // PWM that gives SET with the usual load\nconst float KP = 8.0;    // PWM per rpm of error\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int rpm = readRpm();\n  int err = SET - rpm;\n  int u = U0 + KP * err;\n  u = constrain(u, 0, 255);\n  analogWrite(ENA, u);\n  Serial.println(rpm);\n  delay(20);\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int SET = 100;       // wanted speed, rpm\nconst int U0 = 168;        // PWM that gives SET with the usual load\nconst float KP = 1.0;    // PWM per rpm of error\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int rpm = readRpm();\n  int err = SET - rpm;\n  int u = U0 + KP * err;\n  u = constrain(u, 0, 255);\n  analogWrite(ENA, u);\n  Serial.println(rpm);\n  delay(20);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int SET = 100;       // wanted speed, rpm\nconst int U0 = 168;        // PWM that gives SET with the usual load\nconst float KP = 1.0;    // PWM per rpm of error\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int rpm = readRpm();\n  int err = SET - rpm;\n  int u = U0 + KP * err;\n  u = constrain(u, 0, 255);\n  analogWrite(ENA, u);\n  Serial.println(rpm);\n  delay(20);\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Поправка слабая.",
+          "kk": "Түзету әлсіз.",
+          "en": "The correction is weak."
+        }
+      },
+      "skill": "control"
+    },
+    {
+      "id": "resid",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему П-регулятор не доводит скорость точно до 100 под нагрузкой?",
+        "kk": "Неге П-реттегіш жүктемеде жылдамдықты дәл 100-ге жеткізбейді?",
+        "en": "Why does a P controller not bring the speed exactly to 100 under load?"
+      },
+      "options": [
+        {
+          "ru": "Добавка к команде есть только пока есть ошибка",
+          "kk": "Командаға қосымша қате болғанда ғана бар",
+          "en": "The extra command exists only while there is an error"
+        },
+        {
+          "ru": "Мотор слишком слабый",
+          "kk": "Мотор тым әлсіз",
+          "en": "The motor is too weak"
+        },
+        {
+          "ru": "Энкодер врёт",
+          "kk": "Энкодер өтірік айтады",
+          "en": "The encoder lies"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Нужно +64 ШИМ: при KP 8 это ошибка около 8.",
+        "kk": "+64 ШИМ керек: KP 8 кезінде бұл шамамен 8 қате.",
+        "en": "+64 PWM is needed: with KP 8 that is an error of about 8."
+      },
+      "skill": "control"
+    },
+    {
+      "id": "kp-err",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Нужна добавка 64 ШИМ, KP = 16. Какая ошибка останется (без учёта падения скорости)?",
+        "kk": "64 ШИМ қосымша керек, KP = 16. Қандай қате қалады (жылдамдық төмендеуін есептемегенде)?",
+        "en": "An extra 64 PWM is needed, KP = 16. What error remains (ignoring the speed drop)?"
+      },
+      "answer": 4,
+      "tolerance": 0,
+      "unit": {
+        "ru": "об/мин",
+        "kk": "айн/мин",
+        "en": "rpm"
+      },
+      "explanation": {
+        "ru": "64 / 16 = 4.",
+        "kk": "64 / 16 = 4.",
+        "en": "64 / 16 = 4."
+      },
+      "skill": "control"
+    }
+  ]
+}

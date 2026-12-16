@@ -1,0 +1,259 @@
+{
+  "id": "ai-lab-g05-02",
+  "track": "ai-lab-g05",
+  "unit": "ai-lab-g05-explore",
+  "minutes": 10,
+  "practiceMinutes": 15,
+  "skills": [
+    "signals"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Частота записи",
+    "kk": "Жазу жиілігі",
+    "en": "Sampling rate"
+  },
+  "goal": {
+    "ru": "Найти частоту записи, при которой пик нагрузки 60 Гц виден на своём месте, а не на ложной частоте.",
+    "kk": "60 Гц жүктеме шыңы жалған жиілікте емес, өз орнында көрінетін жазу жиілігін табу.",
+    "en": "Find a sampling rate at which the 60 Hz load peak shows in its place, not at a false frequency."
+  },
+  "summary": {
+    "ru": "Если записывать реже, чем два раза за период, быстрая волна выглядит медленной: при 100 Гц сигнал 60 Гц виден как 40 Гц. Это наложение частот. Правило: частота записи больше удвоенной наибольшей частоты сигнала.",
+    "kk": "Периодқа екі реттен сирек жазса, жылдам толқын баяу болып көрінеді: 100 Гц кезінде 60 Гц сигнал 40 Гц болып көрінеді. Бұл жиіліктердің қабаттасуы. Ереже: жазу жиілігі сигналдың ең үлкен жиілігінің екі еселенгенінен үлкен.",
+    "en": "If you record less often than twice per period, a fast wave looks slow: at 100 Hz a 60 Hz signal shows as 40 Hz. This is aliasing. The rule: the sampling rate exceeds twice the highest signal frequency."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "alias",
+      "title": {
+        "ru": "Ложная частота",
+        "kk": "Жалған жиілік",
+        "en": "A false frequency"
+      },
+      "task": {
+        "ru": "Мотор под нагрузкой (60 Гц). Найди частоту записи, при которой самый сильный пик спектра стоит на 60 Гц.",
+        "kk": "Мотор жүктеме астында (60 Гц). Спектрдің ең күшті шыңы 60 Гц-те тұратын жазу жиілігін тап.",
+        "en": "The motor is under load (60 Hz). Find a sampling rate at which the strongest spectrum peak sits at 60 Hz."
+      },
+      "scene": {
+        "kind": "vibro",
+        "mode": "spectrum",
+        "tones": [
+          [
+            60,
+            1.2
+          ]
+        ],
+        "noise": 0.05
+      },
+      "controls": [
+        {
+          "key": "fs",
+          "kind": "select",
+          "label": {
+            "ru": "Частота записи",
+            "kk": "Жазу жиілігі",
+            "en": "Sampling rate"
+          },
+          "options": [
+            {
+              "value": 50,
+              "label": {
+                "ru": "50 Гц",
+                "kk": "50 Гц",
+                "en": "50 Hz"
+              }
+            },
+            {
+              "value": 100,
+              "label": {
+                "ru": "100 Гц",
+                "kk": "100 Гц",
+                "en": "100 Hz"
+              }
+            },
+            {
+              "value": 200,
+              "label": {
+                "ru": "200 Гц",
+                "kk": "200 Гц",
+                "en": "200 Hz"
+              }
+            },
+            {
+              "value": 400,
+              "label": {
+                "ru": "400 Гц",
+                "kk": "400 Гц",
+                "en": "400 Hz"
+              }
+            }
+          ],
+          "unit": "Hz"
+        }
+      ],
+      "start": {
+        "fs": 100
+      },
+      "predict": {
+        "label": {
+          "ru": "На какой частоте будет пик при записи 100 Гц?",
+          "kk": "100 Гц жазуда шың қай жиілікте болады?",
+          "en": "At what frequency will the peak be when sampling at 100 Hz?"
+        },
+        "unit": "Hz",
+        "compare": "peakF"
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "peakF",
+          "truth": "f",
+          "tol": 1,
+          "fail": {
+            "ru": "Пик стоит не на 60 Гц — частоты наложились.",
+            "kk": "Шың 60 Гц-те емес — жиіліктер қабаттасты.",
+            "en": "The peak is not at 60 Hz — the frequencies aliased."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Половина частоты записи — наибольшая частота, которую видно честно.",
+          "kk": "Жазу жиілігінің жартысы — адал көрінетін ең үлкен жиілік.",
+          "en": "Half the sampling rate is the highest frequency seen honestly."
+        },
+        {
+          "ru": "Для 60 Гц нужно больше 120 Гц.",
+          "kk": "60 Гц үшін 120 Гц-тен көп керек.",
+          "en": "For 60 Hz you need more than 120 Hz."
+        },
+        {
+          "ru": "Выбери 400 Гц.",
+          "kk": "400 Гц-ті таңда.",
+          "en": "Choose 400 Hz."
+        }
+      ],
+      "reference": {
+        "config": {
+          "fs": 400
+        },
+        "answers": {},
+        "history": [
+          {
+            "fs": 400
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "fs": 100
+        },
+        "answers": {},
+        "history": [
+          {
+            "fs": 100
+          }
+        ],
+        "why": {
+          "ru": "60 Гц видны как 40 Гц.",
+          "kk": "60 Гц 40 Гц болып көрінеді.",
+          "en": "60 Hz shows as 40 Hz."
+        }
+      },
+      "skill": "signals",
+      "alt": [
+        {
+          "config": {
+            "fs": 200
+          },
+          "answers": {},
+          "history": [
+            {
+              "fs": 200
+            }
+          ]
+        }
+      ],
+      "wrongs": [
+        {
+          "config": {
+            "fs": 50
+          },
+          "answers": {},
+          "history": [
+            {
+              "fs": 50
+            }
+          ],
+          "why": {
+            "ru": "Запись реже двух раз за период.",
+            "kk": "Жазу периодқа екі реттен сирек.",
+            "en": "Sampling less than twice per period."
+          }
+        }
+      ]
+    },
+    {
+      "id": "alias-f",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Сигнал 90 Гц записали с частотой 100 Гц. На какой частоте он будет виден?",
+        "kk": "90 Гц сигнал 100 Гц жиілікпен жазылды. Ол қай жиілікте көрінеді?",
+        "en": "A 90 Hz signal is sampled at 100 Hz. At what frequency will it show?"
+      },
+      "answer": 10,
+      "tolerance": 0.5,
+      "unit": {
+        "ru": "Гц",
+        "kk": "Гц",
+        "en": "Hz"
+      },
+      "explanation": {
+        "ru": "100 − 90 = 10 Гц: быстрая волна выглядит медленной.",
+        "kk": "100 − 90 = 10 Гц: жылдам толқын баяу көрінеді.",
+        "en": "100 − 90 = 10 Hz: the fast wave looks slow."
+      },
+      "skill": "signals"
+    },
+    {
+      "id": "nyq",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Наибольшая частота в сигнале 110 Гц. Какая частота записи подходит?",
+        "kk": "Сигналдағы ең үлкен жиілік 110 Гц. Қай жазу жиілігі жарайды?",
+        "en": "The highest frequency in the signal is 110 Hz. Which sampling rate fits?"
+      },
+      "options": [
+        {
+          "ru": "400 Гц",
+          "kk": "400 Гц",
+          "en": "400 Hz"
+        },
+        {
+          "ru": "200 Гц",
+          "kk": "200 Гц",
+          "en": "200 Hz"
+        },
+        {
+          "ru": "110 Гц",
+          "kk": "110 Гц",
+          "en": "110 Hz"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Нужно больше 220 Гц.",
+        "kk": "220 Гц-тен көп керек.",
+        "en": "More than 220 Hz is needed."
+      },
+      "skill": "signals"
+    }
+  ]
+}

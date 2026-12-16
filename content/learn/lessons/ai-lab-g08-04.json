@@ -1,0 +1,193 @@
+{
+  "id": "ai-lab-g08-04",
+  "track": "ai-lab-g08",
+  "unit": "ai-lab-g08-explore",
+  "minutes": 10,
+  "practiceMinutes": 15,
+  "skills": [
+    "vibe-coding"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Чтение стека ошибки",
+    "kk": "Қате стегін оқу",
+    "en": "Reading the error"
+  },
+  "goal": {
+    "ru": "По сообщению об ошибке найти строку и причину падения и исправить её.",
+    "kk": "Қате хабарламасы бойынша құлау жолы мен себебін тауып, оны түзету.",
+    "en": "Use the error message to find the line and cause of the crash and fix it."
+  },
+  "summary": {
+    "ru": "Сообщение об ошибке говорит три вещи: тип (выход за границы списка), строку (4) и значения (индекс 3 при длине 3). Цикл обращается к times[i + 1], а у последнего элемента следующего нет. Читать сообщение быстрее, чем гадать.",
+    "kk": "Қате хабарламасы үш нәрсені айтады: түрі (тізім шегінен шығу), жолы (4) және мәндері (ұзындығы 3 кезінде индекс 3). Цикл times[i + 1]-ге жүгінеді, ал соңғы элементтің келесісі жоқ. Хабарламаны оқу болжаудан жылдамырақ.",
+    "en": "An error message says three things: the type (out of the list bounds), the line (4) and the values (index 3 with length 3). The loop reads times[i + 1], and the last element has no next one. Reading the message is faster than guessing."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "stack",
+      "title": {
+        "ru": "Падение в цикле",
+        "kk": "Циклдағы құлау",
+        "en": "A crash in the loop"
+      },
+      "task": {
+        "ru": "Версия счётчика от ИИ падает. Прочитай сообщение: строку и значения. Перепиши count по правилу «от последнего засчитанного».",
+        "kk": "ЖИ-дің санағыш нұсқасы құлайды. Хабарламаны оқы: жол мен мәндерді. count-ты «соңғы есептелгеннен» ережесі бойынша қайта жаз.",
+        "en": "The AI version of the counter crashes. Read the message: the line and the values. Rewrite count by the rule “from the last counted”."
+      },
+      "scene": {
+        "kind": "debug",
+        "cases": [
+          [
+            [
+              0,
+              5,
+              130
+            ],
+            25
+          ],
+          [
+            [
+              200,
+              205,
+              330
+            ],
+            25
+          ]
+        ],
+        "hidden": false
+      },
+      "program": {
+        "lang": "python",
+        "start": "def count(times, window=25):\n    n = 1\n    for i in range(len(times)):\n        if times[i + 1] - times[i] >= window:\n            n += 1\n    return n\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько команд вернёт программа на 0, 5, 130 (−1, если упадёт)?",
+          "kk": "Бағдарлама 0, 5, 130-да неше команда қайтарады (құласа −1)?",
+          "en": "How many commands will the program return on 0, 5, 130 (−1 if it crashes)?"
+        },
+        "unit": "",
+        "compare": "count"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "crashed",
+          "eq": false,
+          "fail": {
+            "ru": "Программа всё ещё падает.",
+            "kk": "Бағдарлама әлі құлайды.",
+            "en": "The program still crashes."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "visibleOk",
+          "eq": true
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Индекс 3 при длине 3: такого элемента нет.",
+          "kk": "Ұзындығы 3 кезінде индекс 3: мұндай элемент жоқ.",
+          "en": "Index 3 with length 3: there is no such element."
+        },
+        {
+          "ru": "Сравнивать нужно с последним засчитанным, а не со следующим.",
+          "kk": "Келесімен емес, соңғы есептелгенмен салыстыру керек.",
+          "en": "Compare with the last counted, not with the next."
+        },
+        {
+          "ru": "n = 0; last = None; for t in times: if last == None or t - last >= window: n += 1; last = t",
+          "kk": "n = 0; last = None; for t in times: if last == None or t - last >= window: n += 1; last = t",
+          "en": "n = 0; last = None; for t in times: if last == None or t - last >= window: n += 1; last = t"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "def count(times, window=25):\n    n = 0\n    last = None\n    for t in times:\n        if last == None or t - last >= window:\n            n += 1\n            last = t\n    return n\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "def count(times, window=25):\n    n = 0\n    last = None\n    for t in times:\n        if last == None or t - last >= window:\n            n += 1\n            last = t\n    return n\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "def count(times, window=25):\n    n = 1\n    for i in range(len(times)):\n        if times[i + 1] - times[i] >= window:\n            n += 1\n    return n\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "def count(times, window=25):\n    n = 1\n    for i in range(len(times)):\n        if times[i + 1] - times[i] >= window:\n            n += 1\n    return n\n"
+          }
+        ],
+        "why": {
+          "ru": "Выход за границы списка.",
+          "kk": "Тізім шегінен шығу.",
+          "en": "Out of the list bounds."
+        }
+      },
+      "skill": "vibe-coding"
+    },
+    {
+      "id": "parts",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Что в сообщении об ошибке важнее всего прочитать первым?",
+        "kk": "Қате хабарламасында ең алдымен не оқу маңызды?",
+        "en": "What is most important to read first in an error message?"
+      },
+      "options": [
+        {
+          "ru": "Тип ошибки и номер строки",
+          "kk": "Қате түрі және жол нөмірі",
+          "en": "The error type and the line number"
+        },
+        {
+          "ru": "Цвет текста",
+          "kk": "Мәтін түсі",
+          "en": "The text colour"
+        },
+        {
+          "ru": "Время запуска",
+          "kk": "Іске қосу уақыты",
+          "en": "The run time"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Тип говорит «что», строка — «где».",
+        "kk": "Түрі «не» дейді, жол — «қайда».",
+        "en": "The type says “what”, the line “where”."
+      },
+      "skill": "vibe-coding"
+    },
+    {
+      "id": "idx",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Список из 5 элементов. Какой наибольший допустимый индекс?",
+        "kk": "5 элементтен тұратын тізім. Ең үлкен рұқсат етілген индекс қандай?",
+        "en": "A list of 5 elements. What is the largest valid index?"
+      },
+      "answer": 4,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "Индексы с 0: 0…4.",
+        "kk": "Индекстер 0-ден: 0…4.",
+        "en": "Indices from 0: 0…4."
+      },
+      "skill": "vibe-coding"
+    }
+  ]
+}

@@ -1,0 +1,271 @@
+{
+  "id": "ai-lab-g03-05",
+  "track": "ai-lab-g03",
+  "unit": "ai-lab-g03-experiment",
+  "minutes": 12,
+  "practiceMinutes": 15,
+  "skills": [
+    "data",
+    "machine-learning"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Смещение прямой",
+    "kk": "Түзудің ығысуы",
+    "en": "The offset of a line"
+  },
+  "goal": {
+    "ru": "Добавить к прямой смещение b и подобрать k и b так, чтобы средняя ошибка на обучении стала не больше 0,25 м.",
+    "kk": "Түзуге b ығысуын қосу және оқытудағы орташа қате 0,25 м-ден аспайтындай k мен b таңдау.",
+    "en": "Add an offset b to the line and pick k and b so the mean training error is at most 0.25 m."
+  },
+  "summary": {
+    "ru": "Прямая d = k·v + b точнее, чем через ноль: k ≈ 1,2 с, b ≈ −0,7 м. Но b < 0 означает «отрицательный путь при нулевой скорости» — это намёк, что зависимость не прямая.",
+    "kk": "d = k·v + b түзуі нөл арқылы өтетіннен дәлірек: k ≈ 1,2 с, b ≈ −0,7 м. Бірақ b < 0 «нөлдік жылдамдықта теріс жол» дегенді білдіреді — бұл тәуелділік түзу емес екенінің белгісі.",
+    "en": "The line d = k·v + b fits better than one through zero: k ≈ 1.2 s, b ≈ −0.7 m. But b < 0 means a “negative distance at zero speed” — a hint the relationship is not a straight line."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "offset",
+      "title": {
+        "ru": "Две ручки",
+        "kk": "Екі тұтқа",
+        "en": "Two knobs"
+      },
+      "task": {
+        "ru": "Подбери наклон k и смещение b: средняя ошибка на обучении ≤ 0,25 м. Запиши b.",
+        "kk": "k көлбеулігі мен b ығысуын таңда: оқытудағы орташа қате ≤ 0,25 м. b-ны жаз.",
+        "en": "Pick the slope k and the offset b: mean training error ≤ 0.25 m. Write down b."
+      },
+      "scene": {
+        "kind": "brake",
+        "set": "base",
+        "residuals": true,
+        "model": "line"
+      },
+      "controls": [
+        {
+          "key": "k",
+          "kind": "range",
+          "label": {
+            "ru": "Наклон k",
+            "kk": "Көлбеулік k",
+            "en": "Slope k"
+          },
+          "min": 0,
+          "max": 2,
+          "step": 0.05,
+          "unit": "s"
+        },
+        {
+          "key": "b",
+          "kind": "range",
+          "label": {
+            "ru": "Смещение b",
+            "kk": "Ығысу b",
+            "en": "Offset b"
+          },
+          "min": -1.5,
+          "max": 1.5,
+          "step": 0.05,
+          "unit": "m"
+        }
+      ],
+      "start": {
+        "k": 0.95,
+        "b": 0
+      },
+      "answers": [
+        {
+          "key": "b",
+          "kind": "number",
+          "label": {
+            "ru": "Смещение b",
+            "kk": "b ығысуы",
+            "en": "Offset b"
+          },
+          "unit": "m"
+        }
+      ],
+      "predict": {
+        "label": {
+          "ru": "Какая средняя ошибка на обучении при k = 0,95 и b = 0, м?",
+          "kk": "k = 0,95 және b = 0 кезінде оқытудағы орташа қате қандай, м?",
+          "en": "What is the mean training error at k = 0.95 and b = 0, m?"
+        },
+        "unit": "m",
+        "compare": "trainMae"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "trainMae",
+          "max": 0.25
+        },
+        {
+          "type": "answer",
+          "key": "b",
+          "truth": "b",
+          "tol": 0.03,
+          "fail": {
+            "ru": "Записанное b не совпадает с настройкой.",
+            "kk": "Жазылған b баптаумен сәйкес келмейді.",
+            "en": "The written b does not match the setting."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Посмотри на остатки: у медленных точек они вниз, у быстрых — вверх.",
+          "kk": "Қалдықтарға қара: баяу нүктелерде олар төмен, жылдамдарда — жоғары.",
+          "en": "Look at the residuals: down at slow points, up at fast ones."
+        },
+        {
+          "ru": "Сделай прямую круче (k больше) и опусти её (b меньше нуля).",
+          "kk": "Түзуді тігірек ет (k көбірек) және оны түсір (b нөлден кіші).",
+          "en": "Make the line steeper (larger k) and lower it (b below zero)."
+        },
+        {
+          "ru": "k = 1,2, b = −0,7.",
+          "kk": "k = 1,2, b = −0,7.",
+          "en": "k = 1.2, b = −0.7."
+        }
+      ],
+      "reference": {
+        "config": {
+          "k": 1.2,
+          "b": -0.7
+        },
+        "answers": {
+          "0:b": -0.7
+        },
+        "history": [
+          {
+            "k": 1.2,
+            "b": -0.7
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "k": 0.95,
+          "b": 0
+        },
+        "answers": {
+          "0:b": 0
+        },
+        "history": [
+          {
+            "k": 0.95,
+            "b": 0
+          }
+        ],
+        "why": {
+          "ru": "Без смещения ошибка 0,37 м.",
+          "kk": "Ығысусыз қате 0,37 м.",
+          "en": "Without an offset the error is 0.37 m."
+        }
+      },
+      "skill": "machine-learning",
+      "alt": [
+        {
+          "config": {
+            "k": 1.15,
+            "b": -0.6
+          },
+          "answers": {
+            "0:b": -0.6
+          },
+          "history": [
+            {
+              "k": 1.15,
+              "b": -0.6
+            }
+          ]
+        }
+      ],
+      "wrongs": [
+        {
+          "config": {
+            "k": 1.2,
+            "b": 0.7
+          },
+          "answers": {
+            "0:b": 0.7
+          },
+          "history": [
+            {
+              "k": 1.2,
+              "b": 0.7
+            }
+          ],
+          "why": {
+            "ru": "Знак смещения перепутан: прямая поднялась над всеми точками.",
+            "kk": "Ығысу таңбасы шатастырылған: түзу барлық нүктеден жоғары көтерілді.",
+            "en": "The offset sign is wrong: the line rose above every point."
+          }
+        }
+      ]
+    },
+    {
+      "id": "b-meaning",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Лучшая прямая имеет b ≈ −0,7 м. Что это говорит о данных?",
+        "kk": "Ең жақсы түзуде b ≈ −0,7 м. Бұл деректер туралы не айтады?",
+        "en": "The best line has b ≈ −0.7 m. What does it say about the data?"
+      },
+      "options": [
+        {
+          "ru": "Прямая плохо описывает зависимость: при v = 0 путь не может быть отрицательным",
+          "kk": "Түзу тәуелділікті нашар сипаттайды: v = 0 кезінде жол теріс бола алмайды",
+          "en": "A line describes the relationship poorly: at v = 0 the distance cannot be negative"
+        },
+        {
+          "ru": "Тележка едет назад",
+          "kk": "Арба артқа жүреді",
+          "en": "The cart drives backwards"
+        },
+        {
+          "ru": "Датчик сломан",
+          "kk": "Датчик бұзылған",
+          "en": "The sensor is broken"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Модель подогнала прямую к кривой: чтобы попасть в быстрые точки, ей пришлось опустить начало. Это повод проверить форму зависимости.",
+        "kk": "Модель түзуді қисыққа сәйкестендірді: жылдам нүктелерге жету үшін оған басын түсіруге тура келді. Бұл тәуелділік пішінін тексеруге себеп.",
+        "en": "The model forced a line onto a curve: to reach the fast points it had to lower the start. A reason to check the shape of the relationship."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "line-q",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Прямая d = 1,2·v − 0,7. Какой путь она предскажет при 4 м/с, м?",
+        "kk": "d = 1,2·v − 0,7 түзуі. Ол 4 м/с кезінде қандай жолды болжайды, м?",
+        "en": "The line d = 1.2·v − 0.7. What distance will it forecast at 4 m/s, m?"
+      },
+      "answer": 4.1,
+      "tolerance": 0.01,
+      "unit": {
+        "ru": "м",
+        "kk": "м",
+        "en": "m"
+      },
+      "explanation": {
+        "ru": "1,2 × 4 − 0,7 = 4,1 м; настоящий путь 4,8 м — прямая ошибается на 0,7 м за пределами обучения.",
+        "kk": "1,2 × 4 − 0,7 = 4,1 м; нағыз жол 4,8 м — түзу оқыту шегінен тыс 0,7 м-ге қателеседі.",
+        "en": "1.2 × 4 − 0.7 = 4.1 m; the real distance is 4.8 m — the line errs by 0.7 m beyond training."
+      },
+      "skill": "data"
+    }
+  ]
+}

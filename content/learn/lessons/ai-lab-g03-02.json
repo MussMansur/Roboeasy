@@ -1,0 +1,220 @@
+{
+  "id": "ai-lab-g03-02",
+  "track": "ai-lab-g03",
+  "unit": "ai-lab-g03-explore",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "data",
+    "machine-learning"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Точки на графике",
+    "kk": "Графиктегі нүктелер",
+    "en": "Points on a graph"
+  },
+  "goal": {
+    "ru": "Прочитать график замеров «скорость — путь», найти точку, которая выбивается из общей картины, и исключить её из обучения.",
+    "kk": "«Жылдамдық — жол» өлшемдер графигін оқу, жалпы көріністен шығып тұрған нүктені табу және оны оқытудан алып тастау.",
+    "en": "Read the “speed — distance” graph of measurements, find the point that breaks the pattern and leave it out of training."
+  },
+  "summary": {
+    "ru": "Каждый замер — точка (v; d). Точки лежат на плавной кривой; одна точка выше всех — тележка попала на мокрое пятно. Такой выброс сбивает любую модель, его исключают и записывают причину.",
+    "kk": "Әр өлшем — нүкте (v; d). Нүктелер тегіс қисықта жатыр; бір нүкте бәрінен жоғары — арба дымқыл дақтың үстіне түскен. Мұндай шығарынды кез келген модельді бұзады, оны алып тастап, себебін жазады.",
+    "en": "Each measurement is a point (v; d). The points lie on a smooth curve; one is above all — the cart hit a wet spot. Such an outlier throws off any model; it is left out and the reason recorded."
+  },
+  "steps": [
+    {
+      "id": "graph",
+      "type": "theory",
+      "title": {
+        "ru": "Как читать график",
+        "kk": "Графикті қалай оқу",
+        "en": "How to read the graph"
+      },
+      "body": {
+        "ru": "По горизонтали — скорость v, м/с, по вертикали — путь d, м. Закрашенные точки — **обучающие** замеры, по ним строят модель. Пустые кружки — **проверочные** (2 и 4 м/с), их модель не видит. Оранжевая линия — прогноз модели; сейчас это просто среднее всех путей.",
+        "kk": "Көлденеңінен — жылдамдық v, м/с, тігінен — жол d, м. Боялған нүктелер — **оқыту** өлшемдері, модель солар бойынша құрылады. Бос шеңберлер — **тексеру** (2 және 4 м/с), модель оларды көрмейді. Сарғылт сызық — модель болжамы; қазір бұл жай барлық жолдың орташасы.",
+        "en": "Horizontally — speed v, m/s; vertically — distance d, m. Filled points are **training** measurements the model is built on. Hollow circles are **check** points (2 and 4 m/s) the model does not see. The orange line is the model’s forecast; for now it is just the mean of all distances."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "outlier",
+      "title": {
+        "ru": "Выброс",
+        "kk": "Шығарынды",
+        "en": "The outlier"
+      },
+      "task": {
+        "ru": "Найди на графике замер, который не похож на остальные, запиши его скорость и исключи его из обучения.",
+        "kk": "Графиктен басқаларына ұқсамайтын өлшемді тап, оның жылдамдығын жаз және оны оқытудан алып таста.",
+        "en": "Find the measurement on the graph that does not look like the others, write down its speed and leave it out of training."
+      },
+      "scene": {
+        "kind": "brake",
+        "set": "outlier",
+        "model": "mean"
+      },
+      "controls": [
+        {
+          "key": "dropOutlier",
+          "kind": "toggle",
+          "label": {
+            "ru": "Исключить выброс из обучения",
+            "kk": "Шығарындыны оқытудан алып тастау",
+            "en": "Leave the outlier out of training"
+          }
+        }
+      ],
+      "start": {
+        "dropOutlier": false
+      },
+      "answers": [
+        {
+          "key": "vOut",
+          "kind": "number",
+          "label": {
+            "ru": "Скорость выброса",
+            "kk": "Шығарынды жылдамдығы",
+            "en": "Speed of the outlier"
+          },
+          "unit": "m/s"
+        }
+      ],
+      "predict": {
+        "label": {
+          "ru": "Какой путь предсказывает среднее при любой скорости, м?",
+          "kk": "Орташа кез келген жылдамдықта қандай жолды болжайды, м?",
+          "en": "What distance does the mean forecast at any speed, m?"
+        },
+        "unit": "m",
+        "compare": "pred2"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "outlierUsed",
+          "eq": false,
+          "fail": {
+            "ru": "Выброс всё ещё в обучении.",
+            "kk": "Шығарынды әлі оқытуда.",
+            "en": "The outlier is still in training."
+          }
+        },
+        {
+          "type": "answer",
+          "key": "vOut",
+          "truth": "outlierV",
+          "tol": 0.05
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Соседние точки растут плавно. Какая точка «подпрыгнула» выше соседей?",
+          "kk": "Көрші нүктелер тегіс өседі. Қай нүкте көршілерінен жоғары «секірді»?",
+          "en": "Neighbouring points grow smoothly. Which point “jumped” above its neighbours?"
+        },
+        {
+          "ru": "Она между 2,5 и 3 м/с, а путь у неё больше, чем у 3,5 м/с.",
+          "kk": "Ол 2,5 пен 3 м/с арасында, ал жолы 3,5 м/с-тікінен көп.",
+          "en": "It is between 2.5 and 3 m/s, yet its distance is longer than at 3.5 m/s."
+        },
+        {
+          "ru": "Выброс при 2,75 м/с — отметь «исключить выброс».",
+          "kk": "Шығарынды 2,75 м/с-та — «шығарындыны алып тастау» белгіле.",
+          "en": "The outlier is at 2.75 m/s — tick “leave the outlier out”."
+        }
+      ],
+      "reference": {
+        "config": {
+          "dropOutlier": true
+        },
+        "answers": {
+          "0:vOut": 2.75
+        },
+        "history": [
+          {
+            "dropOutlier": true
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "dropOutlier": false
+        },
+        "answers": {
+          "0:vOut": 2.75
+        },
+        "history": [
+          {
+            "dropOutlier": false
+          }
+        ],
+        "why": {
+          "ru": "Выброс найден, но остался в обучении и тянет модель вверх.",
+          "kk": "Шығарынды табылды, бірақ оқытуда қалып, модельді жоғары тартады.",
+          "en": "The outlier was found but stayed in training and pulls the model up."
+        }
+      },
+      "skill": "data",
+      "wrongs": [
+        {
+          "config": {
+            "dropOutlier": true
+          },
+          "answers": {
+            "0:vOut": 4
+          },
+          "history": [
+            {
+              "dropOutlier": true
+            }
+          ],
+          "why": {
+            "ru": "4 м/с — проверочная точка, путь у неё большой, но закономерный.",
+            "kk": "4 м/с — тексеру нүктесі, оның жолы үлкен, бірақ заңды.",
+            "en": "4 m/s is a check point; its distance is large but regular."
+          }
+        }
+      ]
+    },
+    {
+      "id": "drop-why",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Когда выброс можно исключить из обучения?",
+        "kk": "Шығарындыны оқытудан қашан алып тастауға болады?",
+        "en": "When may an outlier be left out of training?"
+      },
+      "options": [
+        {
+          "ru": "Когда есть причина (мокрое пятно, сбой датчика) и она записана",
+          "kk": "Себебі (дымқыл дақ, датчик ақауы) болып, ол жазылғанда",
+          "en": "When there is a reason (a wet spot, a sensor fault) and it is recorded"
+        },
+        {
+          "ru": "Всегда, когда точка мешает красивому графику",
+          "kk": "Нүкте әдемі графикке кедергі келтірген сайын",
+          "en": "Whenever the point spoils a nice graph"
+        },
+        {
+          "ru": "Никогда",
+          "kk": "Ешқашан",
+          "en": "Never"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Выброс без причины может быть настоящим поведением робота. Исключая точку, записывают, почему, — иначе это подгонка.",
+        "kk": "Себепсіз шығарынды роботтың нағыз мінез-құлқы болуы мүмкін. Нүктені алып тастағанда, неге екенін жазады — әйтпесе бұл жалған сәйкестендіру.",
+        "en": "An outlier without a reason may be real robot behaviour. When dropping a point, record why — otherwise it is fudging."
+      },
+      "skill": "data"
+    }
+  ]
+}

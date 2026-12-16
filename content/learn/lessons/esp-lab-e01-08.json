@@ -1,0 +1,254 @@
+{
+  "id": "esp-lab-e01-08",
+  "track": "esp-lab-e01",
+  "unit": "esp-lab-e01-experiment",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "signals",
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "АЦП и ослабление",
+    "kk": "АЦП және әлсірету",
+    "en": "ADC and attenuation"
+  },
+  "goal": {
+    "ru": "Подобрать ослабление АЦП, чтобы датчик 0…2,5 В не упирался в потолок шкалы.",
+    "kk": "0…2,5 В датчигі шкала төбесіне тірелмейтіндей АЦП әлсіретуін таңдау.",
+    "en": "Choose the ADC attenuation so a 0…2.5 V sensor does not hit the scale ceiling."
+  },
+  "summary": {
+    "ru": "Ослабление задаёт шкалу АЦП ESP32: 0 дБ — до 0,95 В, 2,5 дБ — 1,25 В, 6 дБ — 1,75 В, 11 дБ — около 3,1 В. Выше шкалы показания застывают на максимуме.",
+    "kk": "Әлсірету ESP32 АЦП шкаласын береді: 0 дБ — 0,95 В дейін, 2,5 дБ — 1,25 В, 6 дБ — 1,75 В, 11 дБ — шамамен 3,1 В. Шкаладан жоғары көрсеткіштер максимумда қатып қалады.",
+    "en": "Attenuation sets the ESP32 ADC scale: 0 dB — up to 0.95 V, 2.5 dB — 1.25 V, 6 dB — 1.75 V, 11 dB — about 3.1 V. Above the scale the readings freeze at the maximum."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "atten",
+      "mode": "experiment",
+      "title": {
+        "ru": "Потолок шкалы",
+        "kk": "Шкала төбесі",
+        "en": "The scale ceiling"
+      },
+      "task": {
+        "ru": "Датчик 0…2,5 В на GPIO 34. С ослаблением 0 дБ график упирается в полку. Подбери ослабление, при котором вся развёртка видна.",
+        "kk": "GPIO 34-те 0…2,5 В датчик. 0 дБ әлсіретуде график сөреге тіреледі. Бүкіл өріс көрінетін әлсіретуді таңда.",
+        "en": "A 0…2.5 V sensor on GPIO 34. With 0 dB the graph hits a shelf. Choose an attenuation that shows the whole sweep."
+      },
+      "scene": {
+        "kind": "pinmap",
+        "need": [
+          "sensor"
+        ],
+        "sensorMax": 2.5,
+        "defaults": {
+          "board": "devkit",
+          "sensor": 34,
+          "core": "3",
+          "method": "mv"
+        }
+      },
+      "controls": [
+        {
+          "key": "atten",
+          "kind": "select",
+          "label": {
+            "ru": "Ослабление АЦП",
+            "kk": "АЦП әлсіретуі",
+            "en": "ADC attenuation"
+          },
+          "options": [
+            {
+              "value": "0",
+              "label": {
+                "ru": "0 дБ (до 0,95 В)",
+                "kk": "0 дБ (0,95 В дейін)",
+                "en": "0 dB (up to 0.95 V)"
+              }
+            },
+            {
+              "value": "2.5",
+              "label": {
+                "ru": "2,5 дБ (до 1,25 В)",
+                "kk": "2,5 дБ (1,25 В дейін)",
+                "en": "2.5 dB (up to 1.25 V)"
+              }
+            },
+            {
+              "value": "6",
+              "label": {
+                "ru": "6 дБ (до 1,75 В)",
+                "kk": "6 дБ (1,75 В дейін)",
+                "en": "6 dB (up to 1.75 V)"
+              }
+            },
+            {
+              "value": "11",
+              "label": {
+                "ru": "11 дБ (до 3,1 В)",
+                "kk": "11 дБ (3,1 В дейін)",
+                "en": "11 dB (up to 3.1 V)"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "atten": "0"
+      },
+      "predict": {
+        "label": {
+          "ru": "До какого напряжения поднимется показание при 0 дБ?",
+          "kk": "0 дБ кезінде көрсеткіш қандай кернеуге дейін көтеріледі?",
+          "en": "Up to what voltage will the reading rise at 0 dB?"
+        },
+        "unit": "V",
+        "compare": "readMax"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "saturates",
+          "eq": false,
+          "fail": {
+            "ru": "Сигнал выше шкалы: показания на полке.",
+            "kk": "Сигнал шкаладан жоғары: көрсеткіштер сөреде.",
+            "en": "The signal is above the scale: the readings sit on a shelf."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "sensorOk",
+          "eq": true
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Полка на 0,95 В — это предел шкалы 0 дБ.",
+          "kk": "0,95 В-тағы сөре — 0 дБ шкаласының шегі.",
+          "en": "The shelf at 0.95 V is the 0 dB scale limit."
+        },
+        {
+          "ru": "Нужна шкала больше 2,5 В.",
+          "kk": "2,5 В-тан үлкен шкала керек.",
+          "en": "You need a scale above 2.5 V."
+        },
+        {
+          "ru": "11 дБ — до 3,1 В.",
+          "kk": "11 дБ — 3,1 В дейін.",
+          "en": "11 dB — up to 3.1 V."
+        }
+      ],
+      "reference": {
+        "config": {
+          "atten": "11"
+        },
+        "answers": {},
+        "history": [
+          {
+            "atten": "11"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "atten": "0"
+        },
+        "answers": {},
+        "history": [
+          {
+            "atten": "0"
+          }
+        ],
+        "why": {
+          "ru": "Шкала 0,95 В меньше 2,5 В.",
+          "kk": "0,95 В шкала 2,5 В-тан кіші.",
+          "en": "A 0.95 V scale is smaller than 2.5 V."
+        }
+      },
+      "skill": "signals",
+      "wrongs": [
+        {
+          "config": {
+            "atten": "6"
+          },
+          "answers": {},
+          "history": [
+            {
+              "atten": "6"
+            }
+          ],
+          "why": {
+            "ru": "1,75 В — всё ещё меньше 2,5 В.",
+            "kk": "1,75 В — әлі де 2,5 В-тан кіші.",
+            "en": "1.75 V is still below 2.5 V."
+          }
+        }
+      ]
+    },
+    {
+      "id": "full11",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Сколько вольт шкала АЦП ESP32 при ослаблении 11 дБ (около)?",
+        "kk": "11 дБ әлсіретуде ESP32 АЦП шкаласы шамамен неше вольт?",
+        "en": "About how many volts is the ESP32 ADC scale at 11 dB?"
+      },
+      "answer": 3.1,
+      "tolerance": 0.05,
+      "unit": {
+        "ru": "В",
+        "kk": "В",
+        "en": "V"
+      },
+      "explanation": {
+        "ru": "Около 3,1 В, а не 3,3 В: верх шкалы ESP32 не доходит до питания.",
+        "kk": "Шамамен 3,1 В, 3,3 В емес: ESP32 шкаласының жоғарғы жағы қорекке жетпейді.",
+        "en": "About 3.1 V, not 3.3 V: the top of the ESP32 scale does not reach the supply."
+      },
+      "skill": "signals"
+    },
+    {
+      "id": "small-sig",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Сигнал 0…0,8 В. Какое ослабление выбрать?",
+        "kk": "Сигнал 0…0,8 В. Қандай әлсіретуді таңдау керек?",
+        "en": "A 0…0.8 V signal. Which attenuation to choose?"
+      },
+      "options": [
+        {
+          "ru": "0 дБ — самая мелкая шкала, которая вмещает сигнал",
+          "kk": "0 дБ — сигналды сыйдыратын ең ұсақ шкала",
+          "en": "0 dB — the finest scale that fits the signal"
+        },
+        {
+          "ru": "11 дБ — всегда",
+          "kk": "11 дБ — әрқашан",
+          "en": "11 dB — always"
+        },
+        {
+          "ru": "Без разницы",
+          "kk": "Айырмашылық жоқ",
+          "en": "It makes no difference"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Чем меньше шкала, тем меньше милливольт на один шаг кода.",
+        "kk": "Шкала неғұрлым кіші болса, код қадамына милливольт соғұрлым аз.",
+        "en": "The smaller the scale, the fewer millivolts per code step."
+      },
+      "skill": "signals"
+    }
+  ]
+}

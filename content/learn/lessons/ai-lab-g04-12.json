@@ -1,0 +1,529 @@
+{
+  "id": "ai-lab-g04-12",
+  "track": "ai-lab-g04",
+  "unit": "ai-lab-g04-apply",
+  "minutes": 15,
+  "practiceMinutes": 35,
+  "skills": [
+    "data",
+    "machine-learning"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Проект «Счётчик деталей на ленте»",
+    "kk": "«Таспадағы бөлшектер санағышы» жобасы",
+    "en": "Project “Parts counter on the belt”"
+  },
+  "goal": {
+    "ru": "Посчитать пересечения линии центрами деталей ровно один раз на трёх сценариях и назвать два случая неопределённости.",
+    "kk": "Үш сценарийде бөлшек орталықтарының сызықты қиып өтуін дәл бір рет санау және екі белгісіздік жағдайын атау.",
+    "en": "Count line crossings by part centres exactly once on three scenarios and name two cases of uncertainty."
+  },
+  "summary": {
+    "ru": "Счётчик деталей — цепочка: маска → пятна → центры → треки → событие пересечения. Каждое звено ломается в своём сценарии: деталь едет назад, пропадает на кадр, рядом стоит другая. Защита — числа по трём сценариям и честные границы метода.",
+    "kk": "Бөлшектер санағышы — тізбек: маска → дақтар → орталықтар → тректер → қиып өту оқиғасы. Әр буын өз сценарийінде бұзылады: бөлшек артқа жүреді, бір кадрға жоғалады, жанында басқасы тұрады. Қорғау — үш сценарий бойынша сандар және әдістің адал шекаралары.",
+    "en": "A parts counter is a chain: mask → blobs → centres → tracks → a crossing event. Each link breaks in its own scenario: a part moves back, vanishes for a frame, another stands nearby. The defence is the numbers for three scenarios and the honest limits of the method."
+  },
+  "steps": [
+    {
+      "id": "brief",
+      "type": "theory",
+      "title": {
+        "ru": "Сценарии",
+        "kk": "Сценарийлер",
+        "en": "Scenarios"
+      },
+      "body": {
+        "ru": "**Кадр — матрица чисел.** Камера над лентой даёт кадр 160 × 120 пикселей. Каждый пиксель — яркость от 0 (чёрный) до 255 (белый). Начало координат — левый верхний угол: x растёт вправо, y — вниз. На ленте 1 пиксель = 2 мм. Кадры синтетические: известно, где лежит каждая деталь, поэтому результат обработки можно сравнить с правдой.\n\n**Сценарии:** 1 — контрольный опыт: A по x = 65, 79, 82, 91, B у 40, граница 80, правильный счёт 1; 2 — A проходит линию, откатывается назад и снова проходит (счёт 1); 3 — A пропадает на кадр у самой линии (счёт 1).",
+        "kk": "**Кадр — сандар матрицасы.** Таспа үстіндегі камера 160 × 120 пиксель кадр береді. Әр пиксель — 0-ден (қара) 255-ке (ақ) дейінгі жарықтық. Координаталар басы — сол жақ жоғарғы бұрыш: x оңға, y төмен өседі. Таспада 1 пиксель = 2 мм. Кадрлар синтетикалық: әр бөлшектің қайда жатқаны белгілі, сондықтан өңдеу нәтижесін шындықпен салыстыруға болады.\n\n**Сценарийлер:** 1 — бақылау тәжірибесі: A x = 65, 79, 82, 91 бойынша, B 40-та, шекара 80, дұрыс санау 1; 2 — A сызықтан өтіп, артқа шегініп, қайта өтеді (санау 1); 3 — A сызықтың дәл жанында бір кадрға жоғалады (санау 1).",
+        "en": "**A frame is a matrix of numbers.** The camera above the belt gives a 160 × 120 pixel frame. Each pixel is a brightness from 0 (black) to 255 (white). The origin is the top-left corner: x grows to the right, y downwards. On the belt 1 pixel = 2 mm. The frames are synthetic: where each part lies is known, so the processing result can be compared with the truth.\n\n**Scenarios:** 1 — the control experiment: A along x = 65, 79, 82, 91, B at 40, boundary 80, the right count is 1; 2 — A crosses the line, rolls back and crosses again (count 1); 3 — A vanishes for a frame right at the line (count 1)."
+      }
+    },
+    {
+      "id": "net",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "A пересекла линию вперёд, назад и снова вперёд. Сколько деталей прошло?",
+        "kk": "A сызықты алға, артқа және қайта алға қиып өтті. Неше бөлшек өтті?",
+        "en": "A crossed the line forward, back and forward again. How many parts passed?"
+      },
+      "options": [
+        {
+          "ru": "Одна: +1 − 1 + 1",
+          "kk": "Біреу: +1 − 1 + 1",
+          "en": "One: +1 − 1 + 1"
+        },
+        {
+          "ru": "Три",
+          "kk": "Үшеу",
+          "en": "Three"
+        },
+        {
+          "ru": "Две",
+          "kk": "Екеу",
+          "en": "Two"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Направление пересечения важно: обратный ход вычитается.",
+        "kk": "Қиып өту бағыты маңызды: кері жүріс шегеріледі.",
+        "en": "The crossing direction matters: the backward move is subtracted."
+      },
+      "skill": "machine-learning"
+    },
+    {
+      "type": "lab",
+      "id": "project",
+      "mode": "project",
+      "title": {
+        "ru": "Счётчик деталей",
+        "kk": "Бөлшектер санағышы",
+        "en": "Parts counter"
+      },
+      "task": {
+        "ru": "Стартовый счётчик считает каждый кадр и не помнит пропавшие детали. Пройди три сценария, найди расхождения и защити решение числами.",
+        "kk": "Бастапқы санағыш әр кадрды санайды және жоғалған бөлшектерді есте сақтамайды. Үш сценарийден өтіп, ауытқуларды тап және шешімді сандармен қорға.",
+        "en": "The starting counter counts every frame and does not remember vanished parts. Go through the three scenarios, find the divergences and defend the solution with numbers."
+      },
+      "scene": {
+        "kind": "vision"
+      },
+      "variants": [
+        {
+          "frames": [
+            [
+              [
+                "A",
+                65,
+                60,
+                null,
+                null
+              ],
+              [
+                "B",
+                40,
+                60,
+                null,
+                null
+              ]
+            ],
+            [
+              [
+                "A",
+                79,
+                60,
+                null,
+                null
+              ],
+              [
+                "B",
+                40,
+                60,
+                null,
+                null
+              ]
+            ],
+            [
+              [
+                "A",
+                82,
+                60,
+                null,
+                null
+              ],
+              [
+                "B",
+                40,
+                60,
+                null,
+                null
+              ]
+            ],
+            [
+              [
+                "A",
+                91,
+                60,
+                null,
+                null
+              ],
+              [
+                "B",
+                40,
+                60,
+                null,
+                null
+              ]
+            ]
+          ]
+        },
+        {
+          "frames": [
+            [
+              [
+                "A",
+                65,
+                60,
+                null,
+                null
+              ],
+              [
+                "B",
+                40,
+                60,
+                null,
+                null
+              ]
+            ],
+            [
+              [
+                "A",
+                85,
+                60,
+                null,
+                null
+              ],
+              [
+                "B",
+                40,
+                60,
+                null,
+                null
+              ]
+            ],
+            [
+              [
+                "A",
+                76,
+                60,
+                null,
+                null
+              ],
+              [
+                "B",
+                40,
+                60,
+                null,
+                null
+              ]
+            ],
+            [
+              [
+                "A",
+                90,
+                60,
+                null,
+                null
+              ],
+              [
+                "B",
+                40,
+                60,
+                null,
+                null
+              ]
+            ]
+          ]
+        },
+        {
+          "frames": [
+            [
+              [
+                "A",
+                62,
+                60,
+                null,
+                null
+              ],
+              [
+                "B",
+                40,
+                60,
+                null,
+                null
+              ]
+            ],
+            [
+              [
+                "A",
+                74,
+                60,
+                null,
+                null
+              ],
+              [
+                "B",
+                40,
+                60,
+                null,
+                null
+              ]
+            ],
+            [
+              [
+                "B",
+                40,
+                60,
+                null,
+                null
+              ]
+            ],
+            [
+              [
+                "A",
+                88,
+                60,
+                null,
+                null
+              ],
+              [
+                "B",
+                40,
+                60,
+                null,
+                null
+              ]
+            ],
+            [
+              [
+                "A",
+                96,
+                60,
+                null,
+                null
+              ],
+              [
+                "B",
+                40,
+                60,
+                null,
+                null
+              ]
+            ]
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Контрольный опыт",
+          "kk": "Бақылау тәжірибесі",
+          "en": "Control experiment"
+        },
+        {
+          "ru": "Назад и снова",
+          "kk": "Артқа және қайта",
+          "en": "Back and again"
+        },
+        {
+          "ru": "Пропал на кадр",
+          "kk": "Бір кадрға жоғалды",
+          "en": "Gone for a frame"
+        }
+      ],
+      "controls": [
+        {
+          "key": "countMode",
+          "kind": "select",
+          "label": {
+            "ru": "Как считать",
+            "kk": "Қалай санау",
+            "en": "How to count"
+          },
+          "options": [
+            {
+              "value": "class",
+              "label": {
+                "ru": "кадр с деталью (класс кадра)",
+                "kk": "бөлшегі бар кадр (кадр класы)",
+                "en": "a frame with a part (frame class)"
+              }
+            },
+            {
+              "value": "perFrame",
+              "label": {
+                "ru": "каждый кадр, где центр правее линии",
+                "kk": "центр сызықтан оңда тұрған әр кадр",
+                "en": "every frame where a centre is right of the line"
+              }
+            },
+            {
+              "value": "crossing",
+              "label": {
+                "ru": "пересечение линии треком",
+                "kk": "трекпен сызықты қиып өту",
+                "en": "a track crossing the line"
+              }
+            },
+            {
+              "value": "dir",
+              "label": {
+                "ru": "пересечение с учётом направления",
+                "kk": "бағытты ескеріп қиып өту",
+                "en": "crossing with direction"
+              }
+            }
+          ],
+          "unit": ""
+        },
+        {
+          "key": "memory",
+          "kind": "range",
+          "label": {
+            "ru": "Сколько кадров помнить пропавший трек",
+            "kk": "Жоғалған тректі неше кадр есте сақтау",
+            "en": "Frames to remember a lost track"
+          },
+          "min": 0,
+          "max": 3,
+          "step": 1,
+          "unit": ""
+        },
+        {
+          "key": "maxJump",
+          "kind": "range",
+          "label": {
+            "ru": "Наибольший сдвиг за кадр",
+            "kk": "Кадрдағы ең үлкен жылжу",
+            "en": "Largest shift per frame"
+          },
+          "min": 2,
+          "max": 60,
+          "step": 1,
+          "unit": "px"
+        }
+      ],
+      "start": {
+        "countMode": "perFrame",
+        "memory": 0,
+        "maxJump": 30
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "count",
+          "truth": "count"
+        },
+        {
+          "type": "metric",
+          "metric": "newTracks",
+          "eq": 0
+        },
+        {
+          "type": "explain",
+          "minWords": 25
+        }
+      ],
+      "explain": {
+        "prompt": {
+          "ru": "Защита: какой способ счёта и какую память трека вы выбрали, какие числа получились в трёх сценариях и какие два случая неопределённости остаются?",
+          "kk": "Қорғау: қандай санау тәсілін және трек жадын таңдадыңыз, үш сценарийде қандай сандар шықты және қандай екі белгісіздік жағдайы қалады?",
+          "en": "Defence: which counting method and track memory did you choose, what numbers came out in the three scenarios and which two cases of uncertainty remain?"
+        },
+        "rubric": [
+          {
+            "ru": "Назван способ счёта с направлением",
+            "kk": "Бағыты бар санау тәсілі аталды",
+            "en": "The counting method with direction is named"
+          },
+          {
+            "ru": "Объяснена память трека",
+            "kk": "Трек жады түсіндірілді",
+            "en": "Track memory is explained"
+          },
+          {
+            "ru": "Приведены числа трёх сценариев",
+            "kk": "Үш сценарийдің сандары келтірілді",
+            "en": "Numbers for the three scenarios are given"
+          },
+          {
+            "ru": "Названы два случая неопределённости",
+            "kk": "Екі белгісіздік жағдайы аталды",
+            "en": "Two cases of uncertainty are named"
+          }
+        ]
+      },
+      "hints": [
+        {
+          "ru": "Контрольный опыт: «каждый кадр» даёт 2.",
+          "kk": "Бақылау тәжірибесі: «әр кадр» 2 береді.",
+          "en": "Control experiment: “every frame” gives 2."
+        },
+        {
+          "ru": "Назад и снова: без направления получится 2.",
+          "kk": "Артқа және қайта: бағытсыз 2 шығады.",
+          "en": "Back and again: without direction you get 2."
+        },
+        {
+          "ru": "Пропал на кадр: нужна память хотя бы в 1 кадр.",
+          "kk": "Бір кадрға жоғалды: кемінде 1 кадрлық жад керек.",
+          "en": "Gone for a frame: memory of at least 1 frame is needed."
+        }
+      ],
+      "reference": {
+        "config": {
+          "countMode": "dir",
+          "memory": 1,
+          "maxJump": 30
+        },
+        "answers": {},
+        "history": [
+          {
+            "countMode": "dir",
+            "memory": 1,
+            "maxJump": 30
+          }
+        ],
+        "explain": "Считаю пересечение треком с учётом направления: вперёд плюс один, назад минус один. Память трека один кадр. Во всех трёх сценариях счёт 1, как в правде. Неопределённость остаётся, когда две детали сливаются в одно пятно и когда пропавшую деталь подхватывает соседний трек."
+      },
+      "wrong": {
+        "config": {
+          "countMode": "perFrame",
+          "memory": 0,
+          "maxJump": 30
+        },
+        "answers": {},
+        "history": [
+          {
+            "countMode": "perFrame",
+            "memory": 0,
+            "maxJump": 30
+          }
+        ],
+        "explain": "Считаю каждый кадр, где центр детали правее линии, так деталь точно не пропадёт и счётчик всегда покажет большое число.",
+        "why": {
+          "ru": "Счёт по каждому кадру без памяти.",
+          "kk": "Жадсыз әр кадр бойынша санау.",
+          "en": "Counting every frame without memory."
+        }
+      },
+      "skill": "machine-learning",
+      "wrongs": [
+        {
+          "config": {
+            "countMode": "crossing",
+            "memory": 1,
+            "maxJump": 30
+          },
+          "answers": {},
+          "history": [
+            {
+              "countMode": "crossing",
+              "memory": 1,
+              "maxJump": 30
+            }
+          ],
+          "explain": "Считаю пересечение линии треком и помню пропавшую деталь один кадр, поэтому каждая деталь засчитывается один раз в любом сценарии.",
+          "why": {
+            "ru": "Без направления обратный ход даёт лишнее пересечение.",
+            "kk": "Бағытсыз кері жүріс артық қиып өту береді.",
+            "en": "Without direction the backward move gives an extra crossing."
+          }
+        }
+      ]
+    }
+  ]
+}

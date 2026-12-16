@@ -1,0 +1,208 @@
+{
+  "id": "ard-lab-a01-03",
+  "track": "ard-lab-a01",
+  "unit": "ard-lab-a01-explore",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "microcontrollers",
+    "electricity"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Ступень АЦП",
+    "kk": "АЦТ сатысы",
+    "en": "The ADC step"
+  },
+  "goal": {
+    "ru": "На медленно растущем напряжении увидеть ступени кода и вычислить цену одной ступени в милливольтах.",
+    "kk": "Баяу өсетін кернеуде код сатыларын көру және бір сатының бағасын милливольтпен есептеу.",
+    "en": "See the code steps on a slowly rising voltage and compute the value of one step in millivolts."
+  },
+  "summary": {
+    "ru": "Ступень (цена младшего разряда) = 5 В / 1024 ≈ 4,88 мВ. Изменение напряжения меньше ступени код может не заметить.",
+    "kk": "Саты (кіші разряд бағасы) = 5 В / 1024 ≈ 4,88 мВ. Сатыдан кіші кернеу өзгерісін код байқамауы мүмкін.",
+    "en": "The step (one least significant bit) = 5 V / 1024 ≈ 4.88 mV. A change smaller than a step may go unnoticed by the code."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "step",
+      "mode": "experiment",
+      "title": {
+        "ru": "Лестница кодов",
+        "kk": "Кодтар сатысы",
+        "en": "A staircase of codes"
+      },
+      "task": {
+        "ru": "Напряжение на A0 медленно растёт от 1,000 до 1,050 В за 5 с. Запусти скетч, посмотри, сколько разных кодов он напечатал, и запиши цену ступени в мВ.",
+        "kk": "A0-дегі кернеу 5 с ішінде 1,000-ден 1,050 В-қа дейін баяу өседі. Скетчті іске қосып, ол неше түрлі код басқанын қара және сатының бағасын мВ-пен жаз.",
+        "en": "The voltage on A0 rises slowly from 1.000 to 1.050 V over 5 s. Run the sketch, see how many different codes it printed and write down the value of a step in mV."
+      },
+      "scene": {
+        "kind": "adc",
+        "ramp": [
+          1,
+          1.05
+        ],
+        "duration": 5
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int code = analogRead(A0);\n  Serial.println(code);\n  delay(250);\n}\n"
+      },
+      "answers": [
+        {
+          "key": "stepMv",
+          "kind": "number",
+          "label": {
+            "ru": "Цена ступени",
+            "kk": "Сатының бағасы",
+            "en": "Value of a step"
+          },
+          "unit": "mV"
+        }
+      ],
+      "predict": {
+        "label": {
+          "ru": "Сколько разных кодов будет на 50 мВ подъёма?",
+          "kk": "50 мВ көтерілуде неше түрлі код болады?",
+          "en": "How many different codes will there be over a 50 mV rise?"
+        },
+        "unit": "",
+        "compare": "distinct"
+      },
+      "checks": [
+        {
+          "type": "answer",
+          "key": "stepMv",
+          "truth": "stepMv",
+          "tol": 0.006
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Посчитай разные коды в мониторе: их около 11 на 50 мВ.",
+          "kk": "Мониторда түрлі кодтарды сана: 50 мВ-қа шамамен 11.",
+          "en": "Count the different codes in the monitor: about 11 over 50 mV."
+        },
+        {
+          "ru": "Вся шкала 5 В делится на 1024 ступени.",
+          "kk": "Бүкіл 5 В шкала 1024 сатыға бөлінеді.",
+          "en": "The whole 5 V scale is divided into 1024 steps."
+        },
+        {
+          "ru": "5000 мВ / 1024 = 4,88 мВ.",
+          "kk": "5000 мВ / 1024 = 4,88 мВ.",
+          "en": "5000 mV / 1024 = 4.88 mV."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int code = analogRead(A0);\n  Serial.println(code);\n  delay(250);\n}\n"
+        },
+        "answers": {
+          "0:stepMv": 4.88
+        },
+        "history": [
+          {
+            "program": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int code = analogRead(A0);\n  Serial.println(code);\n  delay(250);\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int code = analogRead(A0);\n  Serial.println(code);\n  delay(250);\n}\n"
+        },
+        "answers": {
+          "0:stepMv": 5
+        },
+        "history": [
+          {
+            "program": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int code = analogRead(A0);\n  Serial.println(code);\n  delay(250);\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "5 мВ — это 5 В / 1000, а ступеней 1024.",
+          "kk": "5 мВ — бұл 5 В / 1000, ал сатылар саны 1024.",
+          "en": "5 mV is 5 V / 1000, but there are 1024 steps."
+        }
+      },
+      "skill": "electricity",
+      "wrongs": [
+        {
+          "config": {
+            "program": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int code = analogRead(A0);\n  Serial.println(code);\n  delay(250);\n}\n"
+          },
+          "answers": {
+            "0:stepMv": 4.89
+          },
+          "history": [
+            {
+              "program": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int code = analogRead(A0);\n  Serial.println(code);\n  delay(250);\n}\n"
+            }
+          ],
+          "why": {
+            "ru": "4,89 мВ — это 5 В / 1023.",
+            "kk": "4,89 мВ — бұл 5 В / 1023.",
+            "en": "4.89 mV is 5 V / 1023."
+          }
+        }
+      ]
+    },
+    {
+      "id": "code-of",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Какой код даст 1,000 В при опоре 5 В?",
+        "kk": "5 В тірекпен 1,000 В қандай код береді?",
+        "en": "What code does 1.000 V give with a 5 V reference?"
+      },
+      "answer": 204,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "floor(1 · 1024 / 5) = floor(204,8) = 204.",
+        "kk": "floor(1 · 1024 / 5) = floor(204,8) = 204.",
+        "en": "floor(1 · 1024 / 5) = floor(204.8) = 204."
+      },
+      "skill": "electricity"
+    },
+    {
+      "id": "small",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Датчик меняет напряжение на 2 мВ. Что увидит Uno?",
+        "kk": "Датчик кернеуді 2 мВ-қа өзгертеді. Uno не көреді?",
+        "en": "A sensor changes its voltage by 2 mV. What will the Uno see?"
+      },
+      "options": [
+        {
+          "ru": "Иногда ничего, иногда одну ступень — изменение меньше ступени",
+          "kk": "Кейде ештеңе, кейде бір саты — өзгеріс сатыдан кіші",
+          "en": "Sometimes nothing, sometimes one step — the change is smaller than a step"
+        },
+        {
+          "ru": "Ровно 2 мВ",
+          "kk": "Дәл 2 мВ",
+          "en": "Exactly 2 mV"
+        },
+        {
+          "ru": "Ошибку АЦП",
+          "kk": "АЦТ қатесін",
+          "en": "An ADC error"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Код меняется только при пересечении границы ступени. Для мелких сигналов нужен усилитель или более точный АЦП.",
+        "kk": "Код тек саты шекарасын кесіп өткенде өзгереді. Ұсақ сигналдарға күшейткіш немесе дәлірек АЦТ керек.",
+        "en": "The code changes only when a step boundary is crossed. Small signals need an amplifier or a finer ADC."
+      },
+      "skill": "electricity"
+    }
+  ]
+}

@@ -1,0 +1,226 @@
+{
+  "id": "esp-lab-e09-06",
+  "track": "esp-lab-e09",
+  "unit": "esp-lab-e09-experiment",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "microcontrollers",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Частота записей",
+    "kk": "Жазу жиілігі",
+    "en": "Write frequency"
+  },
+  "goal": {
+    "ru": "Писать в NVS только при изменении, чтобы флеш прожил годы.",
+    "kk": "Флеш жылдар бойы қызмет ететіндей NVS-ке тек өзгергенде жазу.",
+    "en": "Write to NVS only on change so the flash lasts for years."
+  },
+  "summary": {
+    "ru": "Каждый сектор флеша выдерживает около 100 000 стираний. Запись в каждом loop() — это 8,6 миллиона записей в сутки: память изнашивается меньше чем за день. Запись раз в минуту — около 4 лет, но обрыв питания теряет последние изменения. Запись при изменении (десятки раз в день) — больше 100 лет и никаких потерь.",
+    "kk": "Флештің әр секторы шамамен 100 000 өшіруге шыдайды. Әр loop()-та жазу — тәулігіне 8,6 миллион жазба: жад бір күннен аз уақытта тозады. Минутына бір рет жазу — шамамен 4 жыл, бірақ қорек үзілсе, соңғы өзгерістер жоғалады. Өзгергенде жазу (күніне ондаған рет) — 100 жылдан астам және ешқандай жоғалту жоқ.",
+    "en": "Each flash sector takes about 100,000 erases. Writing in every loop() is 8.6 million writes a day: the memory wears out in less than a day. Writing once a minute lasts about 4 years, but a power cut loses the latest changes. Writing on change (dozens of times a day) lasts over 100 years with no losses."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "rate",
+      "title": {
+        "ru": "Флеш на один день",
+        "kk": "Бір күндік флеш",
+        "en": "Flash for one day"
+      },
+      "task": {
+        "ru": "Программа сохраняет настройки в каждом loop(). Выбери политику записи: флеш должен прожить не меньше 10 лет и не терять изменения при обрыве питания.",
+        "kk": "Бағдарлама баптауларды әр loop()-та сақтайды. Жазу саясатын таңда: флеш кемінде 10 жыл қызмет етуі және қорек үзілгенде өзгерістерді жоғалтпауы керек.",
+        "en": "The program saves settings in every loop(). Choose a write policy: flash must last at least 10 years and not lose changes on a power cut."
+      },
+      "scene": {
+        "kind": "journal",
+        "sc": "rate"
+      },
+      "controls": [
+        {
+          "key": "writePolicy",
+          "kind": "select",
+          "label": {
+            "ru": "Когда писать в NVS",
+            "kk": "NVS-ке қашан жазу",
+            "en": "When to write to NVS"
+          },
+          "options": [
+            {
+              "value": "everyLoop",
+              "label": {
+                "ru": "в каждом loop()",
+                "kk": "әр loop()-та",
+                "en": "in every loop()"
+              }
+            },
+            {
+              "value": "periodic",
+              "label": {
+                "ru": "раз в минуту",
+                "kk": "минутына бір рет",
+                "en": "once a minute"
+              }
+            },
+            {
+              "value": "onChange",
+              "label": {
+                "ru": "только когда значение изменилось",
+                "kk": "мән өзгергенде ғана",
+                "en": "only when the value changed"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "writePolicy": "everyLoop"
+      },
+      "predict": {
+        "label": {
+          "ru": "Срок службы флеша, лет",
+          "kk": "Флеш қызмет мерзімі, жыл",
+          "en": "Flash life, years"
+        },
+        "unit": "",
+        "compare": "lifeYears"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "lifeYears",
+          "min": 10
+        },
+        {
+          "type": "metric",
+          "metric": "lostOnCut",
+          "eq": 0
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Посчитай записи в сутки.",
+          "kk": "Тәулігіне жазбаларды санап шық.",
+          "en": "Count the writes per day."
+        },
+        {
+          "ru": "Раз в минуту — 4 года и потери при обрыве.",
+          "kk": "Минутына бір рет — 4 жыл және үзілгенде жоғалту.",
+          "en": "Once a minute is 4 years and losses on a cut."
+        },
+        {
+          "ru": "При изменении.",
+          "kk": "Өзгергенде.",
+          "en": "On change."
+        }
+      ],
+      "reference": {
+        "config": {
+          "writePolicy": "onChange"
+        },
+        "answers": {},
+        "history": [
+          {
+            "writePolicy": "onChange"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "writePolicy": "everyLoop"
+        },
+        "answers": {},
+        "history": [
+          {
+            "writePolicy": "everyLoop"
+          }
+        ],
+        "why": {
+          "ru": "Износ за день.",
+          "kk": "Бір күнде тозу.",
+          "en": "Worn out in a day."
+        }
+      },
+      "skill": "data",
+      "wrongs": [
+        {
+          "config": {
+            "writePolicy": "periodic"
+          },
+          "answers": {},
+          "history": [
+            {
+              "writePolicy": "periodic"
+            }
+          ],
+          "why": {
+            "ru": "Мало лет и потери.",
+            "kk": "Жыл аз және жоғалту.",
+            "en": "Too few years and losses."
+          }
+        }
+      ]
+    },
+    {
+      "id": "per-day",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "loop() выполняется каждые 10 мс. Сколько тысяч записей в сутки?",
+        "kk": "loop() әр 10 мс сайын орындалады. Тәулігіне неше мың жазба?",
+        "en": "loop() runs every 10 ms. How many thousand writes a day?"
+      },
+      "answer": 8640,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "86 400 с · 100 = 8 640 000 = 8640 тысяч.",
+        "kk": "86 400 с · 100 = 8 640 000 = 8640 мың.",
+        "en": "86,400 s · 100 = 8,640,000 = 8640 thousand."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "same",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Что делает Preferences, если записать то же значение?",
+        "kk": "Сол мәнді жазса, Preferences не істейді?",
+        "en": "What does Preferences do if you write the same value?"
+      },
+      "options": [
+        {
+          "ru": "Сравнить самому и не вызывать put — надёжнее, чем надеяться на библиотеку",
+          "kk": "Өзі салыстырып, put-ты шақырмау — кітапханаға сенгеннен сенімдірек",
+          "en": "Compare yourself and skip put — safer than relying on the library"
+        },
+        {
+          "ru": "Всегда стирает сектор",
+          "kk": "Әрқашан секторды өшіреді",
+          "en": "It always erases a sector"
+        },
+        {
+          "ru": "Отказывается",
+          "kk": "Бас тартады",
+          "en": "It refuses"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Своя проверка «изменилось ли» делает поведение явным.",
+        "kk": "Өз «өзгерді ме» тексеруі мінез-құлықты айқын етеді.",
+        "en": "Your own “has it changed” check makes the behaviour explicit."
+      },
+      "skill": "microcontrollers"
+    }
+  ]
+}

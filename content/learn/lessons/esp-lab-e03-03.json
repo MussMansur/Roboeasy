@@ -1,0 +1,192 @@
+{
+  "id": "esp-lab-e03-03",
+  "track": "esp-lab-e03",
+  "unit": "esp-lab-e03-explore",
+  "minutes": 10,
+  "practiceMinutes": 15,
+  "skills": [
+    "networks",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Запрос состояния",
+    "kk": "Күй сұрауы",
+    "en": "A state request"
+  },
+  "goal": {
+    "ru": "Отвечать на GET /api/state текущей, а не стартовой температурой.",
+    "kk": "GET /api/state-ке бастапқы емес, ағымдағы температурамен жауап беру.",
+    "en": "Answer GET /api/state with the current temperature, not the one from start-up."
+  },
+  "summary": {
+    "ru": "GET не меняет состояние устройства, а читает его. Значит, ответ должен отражать последние данные: датчик опрашивают в loop(), а в ответ кладут последнее измерение.",
+    "kk": "GET құрылғы күйін өзгертпейді, оны оқиды. Демек, жауап соңғы деректерді көрсетуі керек: датчик loop()-та сұралады, жауапқа соңғы өлшеу салынады.",
+    "en": "GET does not change the device state; it reads it. So the reply must reflect the latest data: poll the sensor in loop() and put the newest measurement in the reply."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "state",
+      "title": {
+        "ru": "Застывшая температура",
+        "kk": "Қатып қалған температура",
+        "en": "A frozen temperature"
+      },
+      "task": {
+        "ru": "В мастерской теплеет, а панель всё время показывает 22,0 °C. Исправь, чтобы ответ содержал свежее измерение.",
+        "kk": "Шеберханада жылынып жатыр, ал панель үнемі 22,0 °C көрсетеді. Жауапта жаңа өлшеу болатындай түзет.",
+        "en": "The workshop is warming up, but the dashboard keeps showing 22.0 °C. Fix it so the reply holds a fresh measurement."
+      },
+      "scene": {
+        "kind": "http",
+        "requests": [
+          {
+            "t": 1.2,
+            "m": "GET",
+            "p": "/api/state"
+          },
+          {
+            "t": 3.1,
+            "m": "GET",
+            "p": "/api/state"
+          },
+          {
+            "t": 5.4,
+            "m": "GET",
+            "p": "/api/state"
+          }
+        ],
+        "fields": [
+          "set",
+          "temp"
+        ],
+        "duration": 6
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "const int LAMP = 2;      // dashboard lamp\n\nint setpoint = 20;\nint lamp = 0;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  String s = \"{\\\"set\\\":\" + String(setpoint);\n  s += \",\\\"temp\\\":\" + String(temp, 1);\n  s += \",\\\"t\\\":\" + String(tempMs);\n  s += \",\\\"lamp\\\":\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  if (p == \"/api/state\") {\n    if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    Server.reply(200, state());\n  } else {\n    Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n  temp = Sensor.value();\n  tempMs = Sensor.time();\n}\n\nvoid loop() {\n  if (Server.available()) {\n    handle();\n  }\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Какую температуру покажет панель на 5,4 с со стартовым скетчем?",
+          "kk": "Бастапқы скетчпен панель 5,4 с-та қандай температура көрсетеді?",
+          "en": "What temperature will the dashboard show at 5.4 s with the starting sketch?"
+        },
+        "unit": "degC",
+        "compare": "shownTemp"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "replyMatch",
+          "eq": true,
+          "fail": {
+            "ru": "Ответы расходятся с договором.",
+            "kk": "Жауаптар келісімнен ауытқиды.",
+            "en": "The replies diverge from the contract."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Датчик читается только в setup().",
+          "kk": "Датчик тек setup()-та оқылады.",
+          "en": "The sensor is read only in setup()."
+        },
+        {
+          "ru": "В loop() проверяй Sensor.ready() и сохраняй новое значение.",
+          "kk": "loop()-та Sensor.ready() тексеріп, жаңа мәнді сақта.",
+          "en": "In loop() check Sensor.ready() and store the new value."
+        },
+        {
+          "ru": "if (Sensor.ready()) { temp = Sensor.value(); tempMs = Sensor.time(); }",
+          "kk": "if (Sensor.ready()) { temp = Sensor.value(); tempMs = Sensor.time(); }",
+          "en": "if (Sensor.ready()) { temp = Sensor.value(); tempMs = Sensor.time(); }"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int LAMP = 2;      // dashboard lamp\n\nint setpoint = 20;\nint lamp = 0;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  String s = \"{\\\"set\\\":\" + String(setpoint);\n  s += \",\\\"temp\\\":\" + String(temp, 1);\n  s += \",\\\"t\\\":\" + String(tempMs);\n  s += \",\\\"lamp\\\":\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  if (p == \"/api/state\") {\n    if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    Server.reply(200, state());\n  } else {\n    Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n}\n\nvoid loop() {\n  if (Sensor.ready()) {\n    temp = Sensor.value();\n    tempMs = Sensor.time();\n  }\n  if (Server.available()) {\n    handle();\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int LAMP = 2;      // dashboard lamp\n\nint setpoint = 20;\nint lamp = 0;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  String s = \"{\\\"set\\\":\" + String(setpoint);\n  s += \",\\\"temp\\\":\" + String(temp, 1);\n  s += \",\\\"t\\\":\" + String(tempMs);\n  s += \",\\\"lamp\\\":\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  if (p == \"/api/state\") {\n    if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    Server.reply(200, state());\n  } else {\n    Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n}\n\nvoid loop() {\n  if (Sensor.ready()) {\n    temp = Sensor.value();\n    tempMs = Sensor.time();\n  }\n  if (Server.available()) {\n    handle();\n  }\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int LAMP = 2;      // dashboard lamp\n\nint setpoint = 20;\nint lamp = 0;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  String s = \"{\\\"set\\\":\" + String(setpoint);\n  s += \",\\\"temp\\\":\" + String(temp, 1);\n  s += \",\\\"t\\\":\" + String(tempMs);\n  s += \",\\\"lamp\\\":\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  if (p == \"/api/state\") {\n    if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    Server.reply(200, state());\n  } else {\n    Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n  temp = Sensor.value();\n  tempMs = Sensor.time();\n}\n\nvoid loop() {\n  if (Server.available()) {\n    handle();\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int LAMP = 2;      // dashboard lamp\n\nint setpoint = 20;\nint lamp = 0;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  String s = \"{\\\"set\\\":\" + String(setpoint);\n  s += \",\\\"temp\\\":\" + String(temp, 1);\n  s += \",\\\"t\\\":\" + String(tempMs);\n  s += \",\\\"lamp\\\":\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  if (p == \"/api/state\") {\n    if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    Server.reply(200, state());\n  } else {\n    Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n  temp = Sensor.value();\n  tempMs = Sensor.time();\n}\n\nvoid loop() {\n  if (Server.available()) {\n    handle();\n  }\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Температура измерена один раз при старте.",
+          "kk": "Температура іске қосқанда бір рет өлшенді.",
+          "en": "The temperature was measured once at start."
+        }
+      },
+      "skill": "data"
+    },
+    {
+      "id": "get-safe",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Панель обновляет состояние GET-запросом каждые 2 с. Может ли это изменить уставку?",
+        "kk": "Панель күйді әр 2 с сайын GET сұрауымен жаңартады. Бұл баптауды өзгерте ме?",
+        "en": "The dashboard refreshes the state with a GET every 2 s. Can that change the setpoint?"
+      },
+      "options": [
+        {
+          "ru": "Нет: GET только читает, его можно повторять сколько угодно",
+          "kk": "Жоқ: GET тек оқиды, оны қанша болса да қайталауға болады",
+          "en": "No: GET only reads; it can be repeated any number of times"
+        },
+        {
+          "ru": "Да, каждый GET увеличивает уставку",
+          "kk": "Иә, әр GET баптауды арттырады",
+          "en": "Yes, each GET increases the setpoint"
+        },
+        {
+          "ru": "Зависит от погоды",
+          "kk": "Ауа райына байланысты",
+          "en": "It depends on the weather"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Безопасный метод не меняет состояние — это часть договора HTTP.",
+        "kk": "Қауіпсіз әдіс күйді өзгертпейді — бұл HTTP келісімінің бөлігі.",
+        "en": "A safe method does not change state — that is part of the HTTP contract."
+      },
+      "skill": "networks"
+    },
+    {
+      "id": "period",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Датчик пишет раз в 0,5 с. Сколько измерений за 6 с?",
+        "kk": "Датчик әр 0,5 с сайын жазады. 6 с ішінде неше өлшеу?",
+        "en": "The sensor writes every 0.5 s. How many measurements in 6 s?"
+      },
+      "answer": 12,
+      "tolerance": 1,
+      "explanation": {
+        "ru": "6 / 0,5 = 12 (с нулевым — 13).",
+        "kk": "6 / 0,5 = 12 (нөлдікпен — 13).",
+        "en": "6 / 0.5 = 12 (13 with the one at zero)."
+      },
+      "skill": "data"
+    }
+  ]
+}

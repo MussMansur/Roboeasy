@@ -5,6 +5,9 @@
  */
 
 import type { L3 } from './labs'
+import { AI_SCENE_TEXT } from './labs-scenes-g'
+import { ARD_SCENE_TEXT } from './labs-scenes-a'
+import { ESP_SCENE_TEXT } from './labs-scenes-e'
 
 export interface MetricText {
   label: L3
@@ -17,6 +20,8 @@ export interface SceneText {
   metrics: Record<string, MetricText>
   /** What the hidden facts mean ("how many toys really passed"), for "match" checks. */
   truths?: Record<string, L3>
+  /** Words the scene's picture uses (`@key` in lib/labs/sketch). */
+  labels?: Record<string, L3>
 }
 
 const l = (ru: string, kk: string, en: string): L3 => ({ ru, kk, en })
@@ -24,7 +29,7 @@ const yes = l('да', 'иә', 'yes')
 const no = l('нет', 'жоқ', 'no')
 const bool = { true: yes, false: no }
 
-export const SCENE_TEXT: Record<string, SceneText> = {
+const BASE_SCENE_TEXT: Record<string, SceneText> = {
   trace: {
     channels: {
       x: l('Путь x', 'Жол x', 'Path x'),
@@ -615,3 +620,6 @@ export const SCENE_TEXT: Record<string, SceneText> = {
     },
   },
 }
+
+/** Every lab scene: SPIKE / WeDo (above) and the AI, Arduino and ESP32 modules (their own files). */
+export const SCENE_TEXT: Record<string, SceneText> = { ...BASE_SCENE_TEXT, ...AI_SCENE_TEXT, ...ARD_SCENE_TEXT, ...ESP_SCENE_TEXT }

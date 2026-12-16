@@ -1,0 +1,227 @@
+{
+  "id": "ard-lab-a10-11",
+  "track": "ard-lab-a10",
+  "unit": "ard-lab-a10-apply",
+  "minutes": 12,
+  "practiceMinutes": 18,
+  "skills": [
+    "data",
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Баланс партии",
+    "kk": "Партия балансы",
+    "en": "The batch balance"
+  },
+  "goal": {
+    "ru": "Воспроизвести ошибку «повторный старт дважды учитывает деталь», найти момент расхождения, изменить один параметр и проверить на новом варианте.",
+    "kk": "«Қайта іске қосу бөлшекті екі рет есептейді» қатесін қайталау, ауытқу сәтін табу, бір параметрді өзгерту және жаңа нұсқада тексеру.",
+    "en": "Reproduce the mistake “a restart counts a part twice”, find the divergence, change one parameter and check on a new variant."
+  },
+  "summary": {
+    "ru": "Баланс партии: сколько деталей пришло, столько разложено по ящикам, и счётчики совпадают с ящиками. Программа считает детали на входе. Застрявшую деталь вернули на ленту — она второй раз прошла датчик и посчиталась ещё раз: 7 из 6. Расхождение видно в момент повторной подачи. Если считать по подтверждённому выходу, каждая деталь учитывается один раз — когда она в ящике.",
+    "kk": "Партия балансы: қанша бөлшек келді, сонша жәшіктерге салынды, және санауыштар жәшіктермен сәйкес. Бағдарлама бөлшектерді кіруде санайды. Кептелген бөлшекті таспаға қайтарды — ол датчиктен екінші рет өтіп, тағы саналды: 6-дан 7. Алшақтық қайта беру сәтінде көрінеді. Расталған шығу бойынша санаса, әр бөлшек бір рет есептеледі — жәшікте болғанда.",
+    "en": "The batch balance: as many parts came in as were put into bins, and the counters match the bins. The program counts parts at the entry. The stuck part was put back on the belt — it passed the sensor a second time and was counted again: 7 of 6. The divergence shows at the moment of re-feeding. Count at the confirmed exit and each part is counted once — when it is in a bin."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "double",
+      "mode": "experiment",
+      "title": {
+        "ru": "Семь из шести",
+        "kk": "Алтыдан жеті",
+        "en": "Seven of six"
+      },
+      "task": {
+        "ru": "После затора программа насчитала 7 деталей из 6. Найди момент расхождения в журнале, измени один параметр и проверь на новом варианте — затор после четвёртой детали.",
+        "kk": "Кептелістен кейін бағдарлама 6-дан 7 бөлшек санады. Журналдан ауытқу сәтін тап, бір параметрді өзгерт және жаңа нұсқада тексер — төртінші бөлшектен кейін кептеліс.",
+        "en": "After the jam the program counted 7 parts out of 6. Find the divergence in the log, change one parameter and check on a new variant — a jam after the fourth part."
+      },
+      "scene": {
+        "kind": "sorter",
+        "jamTimeout": 0.5,
+        "resume": "dropStuck"
+      },
+      "variants": [
+        {
+          "jamAfter": 2
+        },
+        {
+          "jamAfter": 4
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Затор после второй",
+          "kk": "Екіншіден кейін кептеліс",
+          "en": "Jam after the second"
+        },
+        {
+          "ru": "Затор после четвёртой",
+          "kk": "Төртіншіден кейін кептеліс",
+          "en": "Jam after the fourth"
+        }
+      ],
+      "controls": [
+        {
+          "key": "countAt",
+          "kind": "select",
+          "label": {
+            "ru": "Где считать детали",
+            "kk": "Бөлшектерді қай жерде санау",
+            "en": "Where to count parts"
+          },
+          "options": [
+            {
+              "value": "entry",
+              "label": {
+                "ru": "на входе",
+                "kk": "кіруде",
+                "en": "at the entry"
+              }
+            },
+            {
+              "value": "exit",
+              "label": {
+                "ru": "по подтверждённому выходу",
+                "kk": "расталған шығу бойынша",
+                "en": "at the confirmed exit"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "countAt": "entry"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько деталей насчитает программа?",
+          "kk": "Бағдарлама неше бөлшек санайды?",
+          "en": "How many parts will the program count?"
+        },
+        "unit": "",
+        "compare": "counted"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "balanceOk",
+          "eq": true,
+          "fail": {
+            "ru": "Счётчики не сходятся с ящиками.",
+            "kk": "Санауыштар жәшіктермен сәйкес келмейді.",
+            "en": "The counters do not match the bins."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "counted",
+          "eq": 6
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Найди в журнале второе измерение той же детали.",
+          "kk": "Журналдан сол бөлшектің екінші өлшеуін тап.",
+          "en": "Find the second measurement of the same part in the log."
+        },
+        {
+          "ru": "Деталь прошла вход дважды, а в ящик попала один раз.",
+          "kk": "Бөлшек кіруден екі рет өтті, ал жәшікке бір рет түсті.",
+          "en": "The part passed the entry twice but landed in a bin once."
+        },
+        {
+          "ru": "Считать по подтверждённому выходу.",
+          "kk": "Расталған шығу бойынша санау.",
+          "en": "Count at the confirmed exit."
+        }
+      ],
+      "reference": {
+        "config": {
+          "countAt": "exit"
+        },
+        "answers": {},
+        "history": [
+          {
+            "countAt": "exit"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "countAt": "entry"
+        },
+        "answers": {},
+        "history": [
+          {
+            "countAt": "entry"
+          }
+        ],
+        "why": {
+          "ru": "Двойной счёт.",
+          "kk": "Қос есеп.",
+          "en": "Double counting."
+        }
+      },
+      "skill": "data"
+    },
+    {
+      "id": "id",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Как ещё защититься от двойного счёта?",
+        "kk": "Қос есептен тағы қалай қорғануға болады?",
+        "en": "How else to guard against double counting?"
+      },
+      "options": [
+        {
+          "ru": "Проверять уникальный номер: уже учтённый номер не считать",
+          "kk": "Бірегей нөмірді тексеру: есептелген нөмірді санамау",
+          "en": "Check the unique number: do not count a number already counted"
+        },
+        {
+          "ru": "Вычитать 1 из итога",
+          "kk": "Қорытындыдан 1-ді алу",
+          "en": "Subtract 1 from the total"
+        },
+        {
+          "ru": "Не возвращать детали после затора",
+          "kk": "Кептелістен кейін бөлшектерді қайтармау",
+          "en": "Never put parts back after a jam"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Номер делает каждую деталь узнаваемой.",
+        "kk": "Нөмір әр бөлшекті танымал етеді.",
+        "en": "A number makes each part recognisable."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "bal",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Пришло 6 деталей. В ящиках 3 малых и 2 больших. Сколько должно быть на проверке?",
+        "kk": "6 бөлшек келді. Жәшіктерде 3 кіші және 2 үлкен. Тексеруде қанша болуы керек?",
+        "en": "6 parts came in. The bins hold 3 small and 2 large. How many should be in the check bin?"
+      },
+      "answer": 1,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "6 − 3 − 2 = 1.",
+        "kk": "6 − 3 − 2 = 1.",
+        "en": "6 − 3 − 2 = 1."
+      },
+      "skill": "data"
+    }
+  ]
+}

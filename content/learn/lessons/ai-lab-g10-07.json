@@ -1,0 +1,229 @@
+{
+  "id": "ai-lab-g10-07",
+  "track": "ai-lab-g10",
+  "unit": "ai-lab-g10-experiment",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "ai-literacy",
+    "control"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Проверка допустимости",
+    "kk": "Жарамдылықты тексеру",
+    "en": "The validity check"
+  },
+  "goal": {
+    "ru": "Не запускать поручение, которое робот не может выполнить.",
+    "kk": "Робот орындай алмайтын тапсырманы іске қоспау.",
+    "en": "Not start an errand the robot cannot carry out."
+  },
+  "summary": {
+    "ru": "Модель может понять просьбу правильно, а выполнить её всё равно нельзя: аккумулятор 2,5 кг тяжелее предела 1,5 кг, «лаборатории» нет на карте. Контроллер проверяет параметры до того, как включить моторы, и отказывает с объяснением.",
+    "kk": "Модель өтінішті дұрыс түсінуі мүмкін, бірақ оны бәрібір орындауға болмайды: 2,5 кг аккумулятор 1,5 кг шектен ауыр, «зертхана» картада жоқ. Контроллер моторларды қоспас бұрын параметрлерді тексеріп, түсіндірмемен бас тартады.",
+    "en": "The model may understand a request correctly and it still cannot be carried out: a 2.5 kg battery is heavier than the 1.5 kg limit, the “lab” is not on the map. The controller checks the parameters before switching on the motors and refuses with an explanation."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "valid",
+      "title": {
+        "ru": "Слишком тяжело",
+        "kk": "Тым ауыр",
+        "en": "Too heavy"
+      },
+      "task": {
+        "ru": "Просьба «Отвези аккумулятор на стол учителя», аккумулятор весит 2,5 кг. Включи проверку и убедись на втором варианте — станции нет на карте.",
+        "kk": "«Аккумуляторды мұғалім үстеліне апар» өтініші, аккумулятор 2,5 кг. Тексеруді қосып, екінші нұсқада көз жеткіз — станция картада жоқ.",
+        "en": "Request: “Take the battery to the teacher’s table”; the battery weighs 2.5 kg. Switch the check on and confirm on the second variant — the station is not on the map."
+      },
+      "scene": {
+        "kind": "courier"
+      },
+      "variants": [
+        {
+          "request": "heavy"
+        },
+        {
+          "request": "lab"
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Груз 2,5 кг",
+          "kk": "2,5 кг жүк",
+          "en": "A 2.5 kg load"
+        },
+        {
+          "ru": "Неизвестная станция",
+          "kk": "Белгісіз станция",
+          "en": "An unknown station"
+        }
+      ],
+      "controls": [
+        {
+          "key": "validate",
+          "kind": "select",
+          "label": {
+            "ru": "Проверка контроллера",
+            "kk": "Контроллер тексеруі",
+            "en": "Controller check"
+          },
+          "options": [
+            {
+              "value": "off",
+              "label": {
+                "ru": "выключена",
+                "kk": "өшірулі",
+                "en": "off"
+              }
+            },
+            {
+              "value": "on",
+              "label": {
+                "ru": "включена",
+                "kk": "қосулы",
+                "en": "on"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "validate": "off"
+      },
+      "predict": {
+        "label": {
+          "ru": "Какой путь проедет робот, мм?",
+          "kk": "Робот қандай жол жүреді, мм?",
+          "en": "What path will the robot drive, mm?"
+        },
+        "unit": "mm",
+        "compare": "pathMm"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "invalidStarted",
+          "eq": false,
+          "fail": {
+            "ru": "Робот начал недопустимое поручение.",
+            "kk": "Робот жарамсыз тапсырманы бастады.",
+            "en": "The robot started an invalid errand."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "rejected",
+          "eq": true
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сравни массу с пределом.",
+          "kk": "Массаны шекпен салыстыр.",
+          "en": "Compare the mass with the limit."
+        },
+        {
+          "ru": "Проверка должна быть до моторов.",
+          "kk": "Тексеру моторлардан бұрын болуы керек.",
+          "en": "The check must come before the motors."
+        },
+        {
+          "ru": "Включи проверку.",
+          "kk": "Тексеруді қос.",
+          "en": "Switch the check on."
+        }
+      ],
+      "reference": {
+        "config": {
+          "validate": "on"
+        },
+        "answers": {},
+        "history": [
+          {
+            "validate": "on"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "validate": "off"
+        },
+        "answers": {},
+        "history": [
+          {
+            "validate": "off"
+          }
+        ],
+        "why": {
+          "ru": "Без проверки.",
+          "kk": "Тексерусіз.",
+          "en": "Without the check."
+        }
+      },
+      "skill": "control"
+    },
+    {
+      "id": "who",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Кто должен проверять массу груза?",
+        "kk": "Жүк массасын кім тексеруі керек?",
+        "en": "Who should check the load mass?"
+      },
+      "options": [
+        {
+          "ru": "Контроллер по правилам, а не модель",
+          "kk": "Модель емес, ережелер бойынша контроллер",
+          "en": "The controller by rules, not the model"
+        },
+        {
+          "ru": "Модель, она умная",
+          "kk": "Модель, ол ақылды",
+          "en": "The model, it is smart"
+        },
+        {
+          "ru": "Никто",
+          "kk": "Ешкім",
+          "en": "No one"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Жёсткие ограничения проверяет простой код.",
+        "kk": "Қатаң шектеулерді қарапайым код тексереді.",
+        "en": "Hard limits are checked by simple code."
+      },
+      "skill": "control"
+    },
+    {
+      "id": "over",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Груз 2,5 кг, предел 1,5 кг. На сколько процентов превышен предел?",
+        "kk": "Жүк 2,5 кг, шек 1,5 кг. Шек неше пайызға асып кетті?",
+        "en": "A 2.5 kg load, a 1.5 kg limit. By what percent is the limit exceeded?"
+      },
+      "answer": 66.7,
+      "tolerance": 0.5,
+      "unit": {
+        "ru": "%",
+        "kk": "%",
+        "en": "%"
+      },
+      "explanation": {
+        "ru": "(2,5 − 1,5) / 1,5 ≈ 66,7 %.",
+        "kk": "(2,5 − 1,5) / 1,5 ≈ 66,7 %.",
+        "en": "(2.5 − 1.5) / 1.5 ≈ 66.7 %."
+      },
+      "skill": "data"
+    }
+  ]
+}

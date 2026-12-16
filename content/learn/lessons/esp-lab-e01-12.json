@@ -1,0 +1,548 @@
+{
+  "id": "esp-lab-e01-12",
+  "track": "esp-lab-e01",
+  "unit": "esp-lab-e01-apply",
+  "minutes": 15,
+  "practiceMinutes": 35,
+  "skills": [
+    "microcontrollers",
+    "signals"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Проект «Перенос измерителя с Uno»",
+    "kk": "«Өлшегішті Uno-дан көшіру» жобасы",
+    "en": "Project “Moving the meter from the Uno”"
+  },
+  "goal": {
+    "ru": "Составить карту выводов и настроек измерителя для DevKitC и S3 с Wi-Fi: оба профиля загружаются, все узлы работают, датчик 0…4,5 В читается с ошибкой ≤ 0,05 В.",
+    "kk": "Wi-Fi-мен DevKitC және S3 үшін өлшегіштің шықпалар мен баптаулар картасын құру: екі профиль жүктеледі, барлық түйін жұмыс істейді, 0…4,5 В датчик ≤ 0,05 В қатемен оқылады.",
+    "en": "Make the meter’s pin and settings map for a DevKitC and an S3 with Wi-Fi: both profiles boot, every part works, the 0…4.5 V sensor reads with an error ≤ 0.05 V."
+  },
+  "summary": {
+    "ru": "Перенос — это не копирование номеров, а проверка каждого узла по документации профиля: тип ножки, стартовые уровни, занятые линии, уровни логики, шкала АЦП, ресурсы LEDC и радио.",
+    "kk": "Көшіру — нөмірлерді көшіру емес, әр түйінді профиль құжаттамасы бойынша тексеру: аяқ түрі, бастапқы деңгейлер, бос емес желілер, логика деңгейлері, АЦП шкаласы, LEDC және радио ресурстары.",
+    "en": "Moving is not copying numbers but checking every part against the profile’s datasheet: pin type, boot levels, busy lines, logic levels, ADC scale, LEDC and radio resources."
+  },
+  "steps": [
+    {
+      "id": "brief",
+      "type": "theory",
+      "title": {
+        "ru": "Требования",
+        "kk": "Талаптар",
+        "en": "Requirements"
+      },
+      "body": {
+        "ru": "Две проверенные платы мастерской (выжимка из документации):\n\n| | ESP32-DevKitC (WROOM-32) | ESP32-S3-DevKitC-1 |\n|---|---|---|\n| GPIO | 0–39 (нет 20, 24, 28–31) | 0–21, 26–48 |\n| Только вход | 34–39 | — |\n| Флеш-память (не трогать) | 6–11 | 26–37 |\n| Стартовые (strapping) | 0, 2, 5, 12, 15 | 0, 3, 45, 46 |\n| UART0 / USB | 1, 3 | 43, 44 / 19, 20 |\n| АЦП1 | 32–39 | 1–10 |\n| АЦП2 (не работает при Wi-Fi) | 0, 2, 4, 12–15, 25–27 | 11–20 |\n| Встроенный LED | 2 | 48 |\n\nЛогика 3,3 В (вход выдерживает до 3,6 В), АЦП 12 бит.\n\n**Устройство:** светодиод, кнопка (с подтяжкой), датчик 0…4,5 В, сервопривод 50 Гц, Wi-Fi включён. Карта с Uno: LED 13, кнопка 2, датчик A0 (14), серво 9, Core 2.x, формула 5 / 1023. Для каждого профиля своя колонка выводов.",
+        "kk": "Шеберхананың екі тексерілген платасы (құжаттамадан үзінді):\n\n| | ESP32-DevKitC (WROOM-32) | ESP32-S3-DevKitC-1 |\n|---|---|---|\n| GPIO | 0–39 (20, 24, 28–31 жоқ) | 0–21, 26–48 |\n| Тек кіріс | 34–39 | — |\n| Флеш-жад (тиіспе) | 6–11 | 26–37 |\n| Бастапқы (strapping) | 0, 2, 5, 12, 15 | 0, 3, 45, 46 |\n| UART0 / USB | 1, 3 | 43, 44 / 19, 20 |\n| АЦП1 | 32–39 | 1–10 |\n| АЦП2 (Wi-Fi кезінде істемейді) | 0, 2, 4, 12–15, 25–27 | 11–20 |\n| Кірістірілген LED | 2 | 48 |\n\nЛогика 3,3 В (кіріс 3,6 В-қа дейін шыдайды), АЦП 12 бит.\n\n**Құрылғы:** жарықдиод, түйме (тартумен), 0…4,5 В датчик, 50 Гц серво, Wi-Fi қосулы. Uno картасы: LED 13, түйме 2, датчик A0 (14), серво 9, Core 2.x, 5 / 1023 формуласы. Әр профильге шықпалардың өз бағаны.",
+        "en": "The workshop’s two verified boards (a datasheet summary):\n\n| | ESP32-DevKitC (WROOM-32) | ESP32-S3-DevKitC-1 |\n|---|---|---|\n| GPIO | 0–39 (no 20, 24, 28–31) | 0–21, 26–48 |\n| Input only | 34–39 | — |\n| Flash (do not touch) | 6–11 | 26–37 |\n| Strapping | 0, 2, 5, 12, 15 | 0, 3, 45, 46 |\n| UART0 / USB | 1, 3 | 43, 44 / 19, 20 |\n| ADC1 | 32–39 | 1–10 |\n| ADC2 (not with Wi-Fi) | 0, 2, 4, 12–15, 25–27 | 11–20 |\n| Built-in LED | 2 | 48 |\n\n3.3 V logic (an input tolerates up to 3.6 V), 12-bit ADC.\n\n**Device:** LED, button (with pull-up), 0…4.5 V sensor, 50 Hz servo, Wi-Fi on. The Uno map: LED 13, button 2, sensor A0 (14), servo 9, Core 2.x, formula 5 / 1023. Each profile has its own pin column."
+      }
+    },
+    {
+      "id": "first-check",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "С чего начать перенос?",
+        "kk": "Көшіруді неден бастау керек?",
+        "en": "Where to start the move?"
+      },
+      "options": [
+        {
+          "ru": "Прогнать проверку с картой Uno и выписать каждую проблему",
+          "kk": "Uno картасымен тексеруді өткізіп, әр мәселені жазып алу",
+          "en": "Run the check with the Uno map and write down every problem"
+        },
+        {
+          "ru": "Сразу всё поменять наугад",
+          "kk": "Бәрін бірден кездейсоқ өзгерту",
+          "en": "Change everything at random right away"
+        },
+        {
+          "ru": "Купить другую плату",
+          "kk": "Басқа плата сатып алу",
+          "en": "Buy another board"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Список проблем — это план: каждая закрывается одним изменением, и проверка подтверждает его.",
+        "kk": "Мәселелер тізімі — жоспар: әрқайсысы бір өзгеріспен жабылады, тексеру оны растайды.",
+        "en": "The problem list is the plan: each one is closed by one change, and the check confirms it."
+      },
+      "skill": "microcontrollers"
+    },
+    {
+      "type": "lab",
+      "id": "project",
+      "mode": "project",
+      "title": {
+        "ru": "Измеритель на двух профилях",
+        "kk": "Екі профильдегі өлшегіш",
+        "en": "The meter on two profiles"
+      },
+      "task": {
+        "ru": "Начни с карты Uno. Найди проблемы на DevKitC и S3, переназначь выводы для каждого профиля, пересчитай шкалу, защити вход, выбери Core и проверь оба варианта.",
+        "kk": "Uno картасынан баста. DevKitC және S3-тегі мәселелерді тап, әр профиль үшін шықпаларды қайта тағайында, шкаланы қайта есепте, кірісті қорға, Core таңда және екі нұсқаны тексер.",
+        "en": "Start from the Uno map. Find the problems on the DevKitC and the S3, reassign pins for each profile, recalculate the scale, protect the input, choose the Core and check both variants."
+      },
+      "scene": {
+        "kind": "pinmap",
+        "need": [
+          "led",
+          "btn",
+          "sensor",
+          "servo"
+        ],
+        "wifi": true,
+        "sensorMax": 4.5,
+        "sensor5v": true,
+        "servoHz": 50,
+        "api": "v3",
+        "defaults": {
+          "freq": 50,
+          "bits": 16
+        }
+      },
+      "variants": [
+        {
+          "board": "devkit"
+        },
+        {
+          "board": "s3"
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "ESP32-DevKitC",
+          "kk": "ESP32-DevKitC",
+          "en": "ESP32-DevKitC"
+        },
+        {
+          "ru": "ESP32-S3-DevKitC-1",
+          "kk": "ESP32-S3-DevKitC-1",
+          "en": "ESP32-S3-DevKitC-1"
+        }
+      ],
+      "controls": [
+        {
+          "key": "led_devkit",
+          "kind": "range",
+          "label": {
+            "ru": "DevKitC: светодиод",
+            "kk": "DevKitC: жарықдиод",
+            "en": "DevKitC: LED"
+          },
+          "min": 0,
+          "max": 39,
+          "step": 1,
+          "unit": ""
+        },
+        {
+          "key": "btn_devkit",
+          "kind": "range",
+          "label": {
+            "ru": "DevKitC: кнопка",
+            "kk": "DevKitC: түйме",
+            "en": "DevKitC: button"
+          },
+          "min": 0,
+          "max": 39,
+          "step": 1,
+          "unit": ""
+        },
+        {
+          "key": "sensor_devkit",
+          "kind": "range",
+          "label": {
+            "ru": "DevKitC: датчик",
+            "kk": "DevKitC: датчик",
+            "en": "DevKitC: sensor"
+          },
+          "min": 0,
+          "max": 39,
+          "step": 1,
+          "unit": ""
+        },
+        {
+          "key": "servo_devkit",
+          "kind": "range",
+          "label": {
+            "ru": "DevKitC: серво",
+            "kk": "DevKitC: серво",
+            "en": "DevKitC: servo"
+          },
+          "min": 0,
+          "max": 39,
+          "step": 1,
+          "unit": ""
+        },
+        {
+          "key": "led_s3",
+          "kind": "range",
+          "label": {
+            "ru": "S3: светодиод",
+            "kk": "S3: жарықдиод",
+            "en": "S3: LED"
+          },
+          "min": 0,
+          "max": 48,
+          "step": 1,
+          "unit": ""
+        },
+        {
+          "key": "btn_s3",
+          "kind": "range",
+          "label": {
+            "ru": "S3: кнопка",
+            "kk": "S3: түйме",
+            "en": "S3: button"
+          },
+          "min": 0,
+          "max": 48,
+          "step": 1,
+          "unit": ""
+        },
+        {
+          "key": "sensor_s3",
+          "kind": "range",
+          "label": {
+            "ru": "S3: датчик",
+            "kk": "S3: датчик",
+            "en": "S3: sensor"
+          },
+          "min": 0,
+          "max": 48,
+          "step": 1,
+          "unit": ""
+        },
+        {
+          "key": "servo_s3",
+          "kind": "range",
+          "label": {
+            "ru": "S3: серво",
+            "kk": "S3: серво",
+            "en": "S3: servo"
+          },
+          "min": 0,
+          "max": 48,
+          "step": 1,
+          "unit": ""
+        },
+        {
+          "key": "core",
+          "kind": "select",
+          "label": {
+            "ru": "Arduino Core ESP32",
+            "kk": "Arduino Core ESP32",
+            "en": "Arduino Core ESP32"
+          },
+          "options": [
+            {
+              "value": "2",
+              "label": {
+                "ru": "2.x",
+                "kk": "2.x",
+                "en": "2.x"
+              }
+            },
+            {
+              "value": "3",
+              "label": {
+                "ru": "3.x",
+                "kk": "3.x",
+                "en": "3.x"
+              }
+            }
+          ],
+          "unit": ""
+        },
+        {
+          "key": "atten",
+          "kind": "select",
+          "label": {
+            "ru": "Ослабление АЦП",
+            "kk": "АЦП әлсіретуі",
+            "en": "ADC attenuation"
+          },
+          "options": [
+            {
+              "value": "0",
+              "label": {
+                "ru": "0 дБ (до 0,95 В)",
+                "kk": "0 дБ (0,95 В дейін)",
+                "en": "0 dB (up to 0.95 V)"
+              }
+            },
+            {
+              "value": "2.5",
+              "label": {
+                "ru": "2,5 дБ (до 1,25 В)",
+                "kk": "2,5 дБ (1,25 В дейін)",
+                "en": "2.5 dB (up to 1.25 V)"
+              }
+            },
+            {
+              "value": "6",
+              "label": {
+                "ru": "6 дБ (до 1,75 В)",
+                "kk": "6 дБ (1,75 В дейін)",
+                "en": "6 dB (up to 1.75 V)"
+              }
+            },
+            {
+              "value": "11",
+              "label": {
+                "ru": "11 дБ (до 3,1 В)",
+                "kk": "11 дБ (3,1 В дейін)",
+                "en": "11 dB (up to 3.1 V)"
+              }
+            }
+          ],
+          "unit": ""
+        },
+        {
+          "key": "method",
+          "kind": "select",
+          "label": {
+            "ru": "Перевод в вольты",
+            "kk": "Вольтқа айналдыру",
+            "en": "Conversion to volts"
+          },
+          "options": [
+            {
+              "value": "raw",
+              "label": {
+                "ru": "формула raw · Vref / max",
+                "kk": "raw · Vref / max формуласы",
+                "en": "formula raw · Vref / max"
+              }
+            },
+            {
+              "value": "mv",
+              "label": {
+                "ru": "analogReadMilliVolts() (калибровка)",
+                "kk": "analogReadMilliVolts() (калибрлеу)",
+                "en": "analogReadMilliVolts() (calibration)"
+              }
+            }
+          ],
+          "unit": ""
+        },
+        {
+          "key": "divider",
+          "kind": "toggle",
+          "label": {
+            "ru": "Делитель 1:2 на входе датчика",
+            "kk": "Датчик кірісінде 1:2 бөлгіш",
+            "en": "1:2 divider on the sensor input"
+          }
+        }
+      ],
+      "start": {
+        "led_devkit": 13,
+        "btn_devkit": 2,
+        "sensor_devkit": 14,
+        "servo_devkit": 9,
+        "led_s3": 13,
+        "btn_s3": 2,
+        "sensor_s3": 14,
+        "servo_s3": 9,
+        "core": "2",
+        "atten": "0",
+        "method": "raw",
+        "divider": false
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "booted",
+          "eq": true
+        },
+        {
+          "type": "metric",
+          "metric": "allOk",
+          "eq": true,
+          "fail": {
+            "ru": "Не все узлы работают на этом профиле.",
+            "kk": "Бұл профильде барлық түйін жұмыс істемейді.",
+            "en": "Not every part works on this profile."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "maxErr",
+          "max": 0.05
+        },
+        {
+          "type": "explain",
+          "minWords": 25
+        }
+      ],
+      "explain": {
+        "prompt": {
+          "ru": "Защита: какие проблемы карты Uno нашлись на каждом профиле, какой параметр закрыл каждую и почему один и тот же вывод не подходит на одной из плат?",
+          "kk": "Қорғау: әр профильде Uno картасының қандай мәселелері табылды, әрқайсысын қандай параметр жапты және неге бір шықпа платалардың бірінде жарамайды?",
+          "en": "Defence: which problems of the Uno map appeared on each profile, which parameter closed each, and why does one and the same pin not suit one of the boards?"
+        },
+        "rubric": [
+          {
+            "ru": "Названы флеш/стартовые/АЦП2 выводы",
+            "kk": "Флеш/бастапқы/АЦП2 шықпалары аталды",
+            "en": "Flash/strapping/ADC2 pins are named"
+          },
+          {
+            "ru": "Объяснены делитель и уровень 3,6 В",
+            "kk": "Бөлгіш пен 3,6 В деңгейі түсіндірілді",
+            "en": "The divider and the 3.6 V level are explained"
+          },
+          {
+            "ru": "Объяснены ослабление и калибровка",
+            "kk": "Әлсірету мен калибрлеу түсіндірілді",
+            "en": "Attenuation and calibration are explained"
+          },
+          {
+            "ru": "Приведены данные проверки на обоих профилях",
+            "kk": "Екі профильдегі тексеру деректері келтірілді",
+            "en": "Check data on both profiles is given"
+          }
+        ]
+      },
+      "hints": [
+        {
+          "ru": "DevKitC: серво 9 — флеш, кнопка 2 — стартовый, датчик 14 — АЦП2 при Wi-Fi.",
+          "kk": "DevKitC: серво 9 — флеш, түйме 2 — бастапқы, датчик 14 — Wi-Fi кезінде АЦП2.",
+          "en": "DevKitC: servo 9 is flash, button 2 is strapping, sensor 14 is ADC2 with Wi-Fi."
+        },
+        {
+          "ru": "S3: АЦП1 — только 1…10, светодиод — 48.",
+          "kk": "S3: АЦП1 — тек 1…10, жарықдиод — 48.",
+          "en": "S3: ADC1 is only 1…10, LED is 48."
+        },
+        {
+          "ru": "Общие настройки: Core 3.x, 11 дБ, analogReadMilliVolts(), делитель 1:2.",
+          "kk": "Ортақ баптаулар: Core 3.x, 11 дБ, analogReadMilliVolts(), 1:2 бөлгіш.",
+          "en": "Shared settings: Core 3.x, 11 dB, analogReadMilliVolts(), a 1:2 divider."
+        }
+      ],
+      "reference": {
+        "config": {
+          "led_devkit": 2,
+          "btn_devkit": 27,
+          "sensor_devkit": 34,
+          "servo_devkit": 18,
+          "led_s3": 48,
+          "btn_s3": 5,
+          "sensor_s3": 1,
+          "servo_s3": 18,
+          "core": "3",
+          "atten": "11",
+          "method": "mv",
+          "divider": true
+        },
+        "answers": {},
+        "history": [
+          {
+            "led_devkit": 2,
+            "btn_devkit": 27,
+            "sensor_devkit": 34,
+            "servo_devkit": 18,
+            "led_s3": 48,
+            "btn_s3": 5,
+            "sensor_s3": 1,
+            "servo_s3": 18,
+            "core": "3",
+            "atten": "11",
+            "method": "mv",
+            "divider": true
+          }
+        ],
+        "explain": "На DevKitC серво 9 сидел на флеше и плата не грузилась, кнопка 2 стартовая, датчик 14 на АЦП2 при Wi-Fi пропадал: перенёс на 18, 27 и 34. На S3 датчик поставил на АЦП1 GPIO 1. Делитель даёт 2,25 В, 11 дБ и милливольты дают ошибку 0,02 В на обоих профилях."
+      },
+      "wrong": {
+        "config": {
+          "led_devkit": 13,
+          "btn_devkit": 2,
+          "sensor_devkit": 14,
+          "servo_devkit": 9,
+          "led_s3": 13,
+          "btn_s3": 2,
+          "sensor_s3": 14,
+          "servo_s3": 9,
+          "core": "2",
+          "atten": "0",
+          "method": "raw",
+          "divider": false
+        },
+        "answers": {},
+        "history": [
+          {
+            "led_devkit": 13,
+            "btn_devkit": 2,
+            "sensor_devkit": 14,
+            "servo_devkit": 9,
+            "led_s3": 13,
+            "btn_s3": 2,
+            "sensor_s3": 14,
+            "servo_s3": 9,
+            "core": "2",
+            "atten": "0",
+            "method": "raw",
+            "divider": false
+          }
+        ],
+        "explain": "Номера выводов одинаковые на всех платах ардуино, поэтому я оставил схему от Uno как есть и всё должно работать без изменений, проверять не нужно.",
+        "why": {
+          "ru": "Карта Uno перенесена буквально.",
+          "kk": "Uno картасы сөзбе-сөз көшірілді.",
+          "en": "The Uno map was copied literally."
+        }
+      },
+      "skill": "microcontrollers",
+      "wrongs": [
+        {
+          "config": {
+            "led_devkit": 2,
+            "btn_devkit": 27,
+            "sensor_devkit": 34,
+            "servo_devkit": 18,
+            "led_s3": 48,
+            "btn_s3": 5,
+            "sensor_s3": 34,
+            "servo_s3": 18,
+            "core": "3",
+            "atten": "11",
+            "method": "mv",
+            "divider": true
+          },
+          "answers": {},
+          "history": [
+            {
+              "led_devkit": 2,
+              "btn_devkit": 27,
+              "sensor_devkit": 34,
+              "servo_devkit": 18,
+              "led_s3": 48,
+              "btn_s3": 5,
+              "sensor_s3": 34,
+              "servo_s3": 18,
+              "core": "3",
+              "atten": "11",
+              "method": "mv",
+              "divider": true
+            }
+          ],
+          "explain": "Перенёс серво на 18, кнопку на 27, датчик на 34 на обеих платах, включил делитель, ослабление 11 дБ и калибровку милливольтами, Core выбрал третий.",
+          "why": {
+            "ru": "Вывод 34 подходит DevKitC, но на S3 он занят памятью.",
+            "kk": "34-шықпа DevKitC-ке жарайды, бірақ S3-те жадпен бос емес.",
+            "en": "Pin 34 suits the DevKitC but on the S3 it belongs to the memory."
+          }
+        }
+      ]
+    }
+  ]
+}

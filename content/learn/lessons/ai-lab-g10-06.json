@@ -1,0 +1,210 @@
+{
+  "id": "ai-lab-g10-06",
+  "track": "ai-lab-g10",
+  "unit": "ai-lab-g10-experiment",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "ai-literacy",
+    "control"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "План подзадач",
+    "kk": "Ішкі тапсырмалар жоспары",
+    "en": "A subtask plan"
+  },
+  "goal": {
+    "ru": "Разбить поездку на отрезки по коридорам вместо прямой линии к цели.",
+    "kk": "Сапарды мақсатқа түзу сызықтың орнына дәліздер бойынша кесінділерге бөлу.",
+    "en": "Split the trip into corridor segments instead of a straight line to the goal."
+  },
+  "summary": {
+    "ru": "«Отвези на полку» — это несколько подзадач: доехать до развилки, повернуть, доехать до полки, оставить груз. Прямая линия к цели короче на бумаге, но проходит через шкаф. План по графу коридоров длиннее, зато выполним.",
+    "kk": "«Сөреге апар» — бұл бірнеше ішкі тапсырма: айрыққа жету, бұрылу, сөреге жету, жүкті қалдыру. Мақсатқа түзу сызық қағазда қысқа, бірақ шкаф арқылы өтеді. Дәліздер графы бойынша жоспар ұзынырақ, бірақ орындалады.",
+    "en": "“Take it to the shelf” is several subtasks: drive to the junction, turn, drive to the shelf, leave the load. A straight line to the goal is shorter on paper but goes through the cabinet. A plan on the corridor graph is longer but can be carried out."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "plan",
+      "title": {
+        "ru": "Напрямик через шкаф",
+        "kk": "Шкаф арқылы тура",
+        "en": "Straight through the cabinet"
+      },
+      "task": {
+        "ru": "Просьба «Убери набор на полку». Выбери планировщик.",
+        "kk": "«Жиынтықты сөреге қой» өтініші. Жоспарлаушыны таңда.",
+        "en": "Request: “Put the kit on the shelf”. Choose the planner."
+      },
+      "scene": {
+        "kind": "courier",
+        "request": "shelf"
+      },
+      "controls": [
+        {
+          "key": "planner",
+          "kind": "select",
+          "label": {
+            "ru": "Планировщик",
+            "kk": "Жоспарлаушы",
+            "en": "Planner"
+          },
+          "options": [
+            {
+              "value": "direct",
+              "label": {
+                "ru": "прямо к цели",
+                "kk": "мақсатқа тура",
+                "en": "straight to the goal"
+              }
+            },
+            {
+              "value": "graph",
+              "label": {
+                "ru": "по коридорам",
+                "kk": "дәліздер бойынша",
+                "en": "along the corridors"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "planner": "direct"
+      },
+      "predict": {
+        "label": {
+          "ru": "Какой путь проедет робот, мм?",
+          "kk": "Робот қандай жол жүреді, мм?",
+          "en": "What path will the robot drive, mm?"
+        },
+        "unit": "mm",
+        "compare": "pathMm"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "delivered",
+          "eq": true,
+          "fail": {
+            "ru": "Поручение не выполнено.",
+            "kk": "Тапсырма орындалмады.",
+            "en": "The errand was not done."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "collisions",
+          "eq": 0
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Что стоит между доком и полкой?",
+          "kk": "Док пен сөренің арасында не тұр?",
+          "en": "What stands between the dock and the shelf?"
+        },
+        {
+          "ru": "Нужны отрезки по коридорам.",
+          "kk": "Дәліздер бойынша кесінділер керек.",
+          "en": "Corridor segments are needed."
+        },
+        {
+          "ru": "По коридорам.",
+          "kk": "Дәліздер бойынша.",
+          "en": "Along the corridors."
+        }
+      ],
+      "reference": {
+        "config": {
+          "planner": "graph"
+        },
+        "answers": {},
+        "history": [
+          {
+            "planner": "graph"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "planner": "direct"
+        },
+        "answers": {},
+        "history": [
+          {
+            "planner": "direct"
+          }
+        ],
+        "why": {
+          "ru": "Через шкаф.",
+          "kk": "Шкаф арқылы.",
+          "en": "Through the cabinet."
+        }
+      },
+      "skill": "control"
+    },
+    {
+      "id": "order",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Какой порядок подзадач для «Принеси датчики с полки»?",
+        "kk": "«Сөреден датчиктерді әкел» үшін ішкі тапсырмалардың реті қандай?",
+        "en": "What subtask order for “Bring the sensors from the shelf”?"
+      },
+      "options": [
+        {
+          "ru": "Доехать до полки → взять → вернуться к доку → оставить",
+          "kk": "Сөреге жету → алу → докқа қайту → қалдыру",
+          "en": "Drive to the shelf → pick up → return to the dock → leave"
+        },
+        {
+          "ru": "Взять → доехать до полки → вернуться",
+          "kk": "Алу → сөреге жету → қайту",
+          "en": "Pick up → drive to the shelf → return"
+        },
+        {
+          "ru": "Вернуться к доку → взять",
+          "kk": "Докқа қайту → алу",
+          "en": "Return to the dock → pick up"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Каждый шаг опирается на результат предыдущего.",
+        "kk": "Әр қадам алдыңғысының нәтижесіне сүйенеді.",
+        "en": "Each step relies on the previous one’s result."
+      },
+      "skill": "ai-literacy"
+    },
+    {
+      "id": "time",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Путь 1600 мм на скорости 250 мм/с. Сколько секунд, без разгона?",
+        "kk": "250 мм/с жылдамдықта 1600 мм жол. Үдеусіз неше секунд?",
+        "en": "A 1600 mm path at 250 mm/s. How many seconds, without acceleration?"
+      },
+      "answer": 6.4,
+      "tolerance": 0.05,
+      "unit": {
+        "ru": "с",
+        "kk": "с",
+        "en": "s"
+      },
+      "explanation": {
+        "ru": "1600 / 250 = 6,4 с.",
+        "kk": "1600 / 250 = 6,4 с.",
+        "en": "1600 / 250 = 6.4 s."
+      },
+      "skill": "data"
+    }
+  ]
+}

@@ -1,0 +1,248 @@
+{
+  "id": "esp-lab-e02-05",
+  "track": "esp-lab-e02",
+  "unit": "esp-lab-e02-experiment",
+  "minutes": 13,
+  "practiceMinutes": 17,
+  "skills": [
+    "networks",
+    "variables"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Локальная подсеть",
+    "kk": "Жергілікті ішкі желі",
+    "en": "The local subnet"
+  },
+  "goal": {
+    "ru": "По адресу станции и маске найти адрес приборной панели в своей подсети и отправлять ей данные в трёх разных сетях.",
+    "kk": "Станция мекенжайы мен маска бойынша өз ішкі желісіндегі аспаптар панелінің мекенжайын табу және оған үш түрлі желіде деректер жіберу.",
+    "en": "From the station address and the mask find the dashboard address in its own subnet and send data to it in three different networks."
+  },
+  "summary": {
+    "ru": "Маска 255.255.255.0 говорит: первые три числа — номер сети, последнее — номер узла. Узлы одной подсети говорят напрямую; адрес из чужой подсети уходит на шлюз и в локальной сети без интернета теряется.",
+    "kk": "255.255.255.0 маскасы айтады: алғашқы үш сан — желі нөмірі, соңғысы — түйін нөмірі. Бір ішкі желінің түйіндері тікелей сөйлеседі; бөгде ішкі желінің мекенжайы шлюзге кетеді және интернетсіз жергілікті желіде жоғалады.",
+    "en": "The mask 255.255.255.0 says: the first three numbers are the network number, the last is the node number. Nodes of one subnet talk directly; an address from another subnet goes to the gateway and is lost in a local network without internet."
+  },
+  "steps": [
+    {
+      "id": "mask",
+      "type": "theory",
+      "title": {
+        "ru": "Маска подсети",
+        "kk": "Ішкі желі маскасы",
+        "en": "The subnet mask"
+      },
+      "body": {
+        "ru": "Адрес состоит из двух частей: **номер сети** и **номер узла**. Где граница, говорит **маска**: там, где в маске 255, — номер сети, где 0 — номер узла.\n\n| | Сеть | Узел |\n|---|---|---|\n| Станция | 192.168.4 | 23 |\n| Маска | 255.255.255 | 0 |\n| Панель | 192.168.4 | 40 |\n\nНомер сети совпал — панель в той же подсети, пакет идёт напрямую. Номер узла 0 обозначает саму сеть, 255 — «всем сразу», поэтому узлам остаются 1…254.\n\nВ стенде приборная панель всегда стоит на узле **40** своей сети. Вызов `Cloud.begin(адрес)` задаёт, куда слать данные; `Cloud.send` возвращает 0, если по этому адресу никто не ответил.",
+        "kk": "Мекенжай екі бөліктен тұрады: **желі нөмірі** және **түйін нөмірі**. Шекара қайда екенін **маска** айтады: маскада 255 тұрған жер — желі нөмірі, 0 тұрған жер — түйін нөмірі.\n\n| | Желі | Түйін |\n|---|---|---|\n| Станция | 192.168.4 | 23 |\n| Маска | 255.255.255 | 0 |\n| Панель | 192.168.4 | 40 |\n\nЖелі нөмірі сәйкес келді — панель сол ішкі желіде, пакет тікелей жүреді. 0 түйін нөмірі желінің өзін, 255 — «бәріне бірден» дегенді білдіреді, сондықтан түйіндерге 1…254 қалады.\n\nСтендте аспаптар панелі әрқашан өз желісінің **40** түйінінде тұрады. `Cloud.begin(мекенжай)` шақыруы деректерді қайда жіберуді береді; осы мекенжай бойынша ешкім жауап бермесе, `Cloud.send` 0 қайтарады.",
+        "en": "An address has two parts: the **network number** and the **node number**. Where the border is, the **mask** says: where the mask has 255 it is the network number, where 0 the node number.\n\n| | Network | Node |\n|---|---|---|\n| Station | 192.168.4 | 23 |\n| Mask | 255.255.255 | 0 |\n| Dashboard | 192.168.4 | 40 |\n\nThe network numbers match — the dashboard is in the same subnet and the packet goes directly. Node number 0 means the network itself, 255 “everyone at once”, so nodes get 1…254.\n\nOn the bench the dashboard always sits at node **40** of its network. `Cloud.begin(address)` sets where data go; `Cloud.send` returns 0 if nobody answered at that address."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "subnet",
+      "title": {
+        "ru": "Панель в своей сети",
+        "kk": "Өз желісіндегі панель",
+        "en": "The dashboard in its own network"
+      },
+      "task": {
+        "ru": "Станцию переносят между тремя сетями. Скетч шлёт данные на адрес, записанный для сети класса. Вычисли адрес панели из адреса станции, чтобы данные доходили во всех трёх сетях.",
+        "kk": "Станцияны үш желі арасында тасиды. Скетч деректерді сынып желісі үшін жазылған мекенжайға жібереді. Деректер үш желінің бәрінде жететіндей панель мекенжайын станция мекенжайынан есепте.",
+        "en": "The station is moved between three networks. The sketch sends data to the address written for the classroom network. Compute the dashboard address from the station address so data arrive in all three networks."
+      },
+      "scene": {
+        "kind": "wifi",
+        "duration": 12
+      },
+      "variants": [
+        {
+          "ip": "192.168.4.23"
+        },
+        {
+          "ip": "10.0.7.105"
+        },
+        {
+          "ip": "172.16.9.57"
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Класс",
+          "kk": "Сынып",
+          "en": "Classroom"
+        },
+        {
+          "ru": "Мастерская",
+          "kk": "Шеберхана",
+          "en": "Workshop"
+        },
+        {
+          "ru": "Выставка",
+          "kk": "Көрме",
+          "en": "Exhibition"
+        }
+      ],
+      "program": {
+        "lang": "esp32",
+        "start": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nunsigned long readAt = 0;\nbool ready = false;\n\nvoid setup() {\n  Serial.begin(115200);\n  WiFi.begin(SSID, PASS);\n}\n\nvoid loop() {\n  if (!ready && WiFi.status() == WL_CONNECTED) {\n    Cloud.begin(\"192.168.4.40\");\n    ready = true;\n  }\n  if (ready && millis() - readAt >= 1000) {\n    readAt += 1000;\n    Cloud.send(analogRead(SENSOR));\n  }\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько отправок не дойдёт в сети мастерской за 12 с (вкладка 2)?",
+          "kk": "Шеберхана желісінде 12 с ішінде неше жіберу жетпейді (2-қойынды)?",
+          "en": "How many sends will fail in the workshop network over 12 s (tab 2)?"
+        },
+        "compare": "hostFails"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "hostFails",
+          "eq": 0,
+          "fail": {
+            "ru": "Часть отправок ушла на адрес, где панели нет.",
+            "kk": "Жіберулердің бір бөлігі панель жоқ мекенжайға кетті.",
+            "en": "Some sends went to an address with no dashboard."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "delivered",
+          "min": 9
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Вкладка 1 работает, 2 и 3 — нет. Чем адрес панели 192.168.4.40 отличается от адреса станции 10.0.7.105?",
+          "kk": "1-қойынды жұмыс істейді, 2 және 3 — жоқ. 192.168.4.40 панель мекенжайы 10.0.7.105 станция мекенжайынан немен ерекшеленеді?",
+          "en": "Tab 1 works, 2 and 3 do not. How does the dashboard address 192.168.4.40 differ from the station address 10.0.7.105?"
+        },
+        {
+          "ru": "Номер сети — всё до последней точки. Возьми его из WiFi.localIP() и допиши «.40».",
+          "kk": "Желі нөмірі — соңғы нүктеге дейінгінің бәрі. Оны WiFi.localIP()-дан ал да «.40» деп жалғастыр.",
+          "en": "The network number is everything before the last dot. Take it from WiFi.localIP() and append “.40”."
+        },
+        {
+          "ru": "String ip = WiFi.localIP(); String server = ip.substring(0, ip.lastIndexOf('.')) + \".40\"; Cloud.begin(server);",
+          "kk": "String ip = WiFi.localIP(); String server = ip.substring(0, ip.lastIndexOf('.')) + \".40\"; Cloud.begin(server);",
+          "en": "String ip = WiFi.localIP(); String server = ip.substring(0, ip.lastIndexOf('.')) + \".40\"; Cloud.begin(server);"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nunsigned long readAt = 0;\nbool ready = false;\n\nvoid setup() {\n  Serial.begin(115200);\n  WiFi.begin(SSID, PASS);\n}\n\nvoid loop() {\n  if (!ready && WiFi.status() == WL_CONNECTED) {\n    String ip = WiFi.localIP();\n    String server = ip.substring(0, ip.lastIndexOf('.')) + \".40\";\n    Serial.println(server);\n    Cloud.begin(server);\n    ready = true;\n  }\n  if (ready && millis() - readAt >= 1000) {\n    readAt += 1000;\n    Cloud.send(analogRead(SENSOR));\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nunsigned long readAt = 0;\nbool ready = false;\n\nvoid setup() {\n  Serial.begin(115200);\n  WiFi.begin(SSID, PASS);\n}\n\nvoid loop() {\n  if (!ready && WiFi.status() == WL_CONNECTED) {\n    String ip = WiFi.localIP();\n    String server = ip.substring(0, ip.lastIndexOf('.')) + \".40\";\n    Serial.println(server);\n    Cloud.begin(server);\n    ready = true;\n  }\n  if (ready && millis() - readAt >= 1000) {\n    readAt += 1000;\n    Cloud.send(analogRead(SENSOR));\n  }\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nunsigned long readAt = 0;\nbool ready = false;\n\nvoid setup() {\n  Serial.begin(115200);\n  WiFi.begin(SSID, PASS);\n}\n\nvoid loop() {\n  if (!ready && WiFi.status() == WL_CONNECTED) {\n    Cloud.begin(\"192.168.4.40\");\n    ready = true;\n  }\n  if (ready && millis() - readAt >= 1000) {\n    readAt += 1000;\n    Cloud.send(analogRead(SENSOR));\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nunsigned long readAt = 0;\nbool ready = false;\n\nvoid setup() {\n  Serial.begin(115200);\n  WiFi.begin(SSID, PASS);\n}\n\nvoid loop() {\n  if (!ready && WiFi.status() == WL_CONNECTED) {\n    Cloud.begin(\"192.168.4.40\");\n    ready = true;\n  }\n  if (ready && millis() - readAt >= 1000) {\n    readAt += 1000;\n    Cloud.send(analogRead(SENSOR));\n  }\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Адрес панели записан для одной сети: в двух других пакеты уходят на шлюз и теряются.",
+          "kk": "Панель мекенжайы бір желі үшін жазылған: қалған екеуінде пакеттер шлюзге кетіп, жоғалады.",
+          "en": "The dashboard address is written for one network: in the other two packets go to the gateway and are lost."
+        }
+      },
+      "skill": "networks",
+      "alt": [
+        {
+          "config": {
+            "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nunsigned long readAt = 0;\nbool ready = false;\n\nvoid setup() {\n  Serial.begin(115200);\n  WiFi.begin(SSID, PASS);\n}\n\nvoid loop() {\n  if (!ready && WiFi.status() == WL_CONNECTED) {\n    String ip = WiFi.localIP();\n    int dot = ip.lastIndexOf('.');\n    Cloud.begin(ip.substring(0, dot + 1) + \"40\");\n    ready = true;\n  }\n  if (ready && millis() - readAt >= 1000) {\n    readAt += 1000;\n    Cloud.send(analogRead(SENSOR));\n  }\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nunsigned long readAt = 0;\nbool ready = false;\n\nvoid setup() {\n  Serial.begin(115200);\n  WiFi.begin(SSID, PASS);\n}\n\nvoid loop() {\n  if (!ready && WiFi.status() == WL_CONNECTED) {\n    String ip = WiFi.localIP();\n    int dot = ip.lastIndexOf('.');\n    Cloud.begin(ip.substring(0, dot + 1) + \"40\");\n    ready = true;\n  }\n  if (ready && millis() - readAt >= 1000) {\n    readAt += 1000;\n    Cloud.send(analogRead(SENSOR));\n  }\n}\n"
+            }
+          ]
+        }
+      ],
+      "wrongs": [
+        {
+          "config": {
+            "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nunsigned long readAt = 0;\nbool ready = false;\n\nvoid setup() {\n  Serial.begin(115200);\n  WiFi.begin(SSID, PASS);\n}\n\nvoid loop() {\n  if (!ready && WiFi.status() == WL_CONNECTED) {\n    Cloud.begin(WiFi.gatewayIP());\n    ready = true;\n  }\n  if (ready && millis() - readAt >= 1000) {\n    readAt += 1000;\n    Cloud.send(analogRead(SENSOR));\n  }\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nunsigned long readAt = 0;\nbool ready = false;\n\nvoid setup() {\n  Serial.begin(115200);\n  WiFi.begin(SSID, PASS);\n}\n\nvoid loop() {\n  if (!ready && WiFi.status() == WL_CONNECTED) {\n    Cloud.begin(WiFi.gatewayIP());\n    ready = true;\n  }\n  if (ready && millis() - readAt >= 1000) {\n    readAt += 1000;\n    Cloud.send(analogRead(SENSOR));\n  }\n}\n"
+            }
+          ],
+          "why": {
+            "ru": "Шлюз (.1) в своей сети, но панели на нём нет — нужен узел .40.",
+            "kk": "Шлюз (.1) өз желісінде, бірақ онда панель жоқ — .40 түйіні керек.",
+            "en": "The gateway (.1) is in the network, but the dashboard is not there — node .40 is needed."
+          }
+        }
+      ]
+    },
+    {
+      "id": "same-net",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Станция 192.168.4.23, маска 255.255.255.0. Какой адрес в той же подсети?",
+        "kk": "Станция 192.168.4.23, маска 255.255.255.0. Қай мекенжай сол ішкі желіде?",
+        "en": "Station 192.168.4.23, mask 255.255.255.0. Which address is in the same subnet?"
+      },
+      "options": [
+        {
+          "ru": "192.168.4.200",
+          "kk": "192.168.4.200",
+          "en": "192.168.4.200"
+        },
+        {
+          "ru": "192.168.5.23",
+          "kk": "192.168.5.23",
+          "en": "192.168.5.23"
+        },
+        {
+          "ru": "10.0.4.23",
+          "kk": "10.0.4.23",
+          "en": "10.0.4.23"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Сравниваем три первых числа: 192.168.4 = 192.168.4. У 192.168.5.23 совпал номер узла, но не номер сети.",
+        "kk": "Алғашқы үш санды салыстырамыз: 192.168.4 = 192.168.4. 192.168.5.23-те түйін нөмірі сәйкес, бірақ желі нөмірі емес.",
+        "en": "Compare the first three numbers: 192.168.4 = 192.168.4. 192.168.5.23 has the same node number but not the network number."
+      },
+      "skill": "networks"
+    },
+    {
+      "id": "hosts",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Сколько адресов узлов в подсети с маской 255.255.255.0?",
+        "kk": "255.255.255.0 маскалы ішкі желіде түйіндердің неше мекенжайы бар?",
+        "en": "How many node addresses are there in a subnet with mask 255.255.255.0?"
+      },
+      "answer": 254,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "256 значений последнего числа минус адрес сети (.0) и адрес «всем» (.255) = 254.",
+        "kk": "Соңғы санның 256 мәні минус желі мекенжайы (.0) және «бәріне» мекенжайы (.255) = 254.",
+        "en": "256 values of the last number minus the network address (.0) and the “everyone” address (.255) = 254."
+      },
+      "skill": "networks"
+    }
+  ]
+}

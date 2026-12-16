@@ -1,0 +1,260 @@
+{
+  "id": "esp-lab-e07-11",
+  "track": "esp-lab-e07",
+  "unit": "esp-lab-e07-apply",
+  "minutes": 12,
+  "practiceMinutes": 18,
+  "skills": [
+    "data",
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Контроль задержки",
+    "kk": "Кідірісті бақылау",
+    "en": "Latency control"
+  },
+  "goal": {
+    "ru": "Воспроизвести ошибку «средняя частота скрывает длинную паузу», найти момент расхождения, изменить один параметр и проверить на новом варианте.",
+    "kk": "«Орташа жиілік ұзақ үзілісті жасырады» қатесін қайталау, ауытқу сәтін табу, бір параметрді өзгерту және жаңа нұсқада тексеру.",
+    "en": "Reproduce the mistake “the average rate hides a long pause”, find the divergence, change one parameter and check on a new variant."
+  },
+  "summary": {
+    "ru": "При зависании SD очередь заполняется, и задача отсчётов, которая ждёт свободного места, сама встаёт. Средняя частота — 89 отсчётов в секунду, «почти норма», а в записи дыра больше 100 мс. Средняя частота не видит паузу — её видит наибольший промежуток. Задача с жёстким сроком не должна ждать места: лучше потерять отсчёт и посчитать потерю.",
+    "kk": "SD қатқанда кезек толады, және бос орын күтетін есеп тапсырмасы өзі тоқтайды. Орташа жиілік — секундына 89 есеп, «қалыпқа жуық», ал жазбада 100 мс-тан үлкен тесік. Орташа жиілік үзілісті көрмейді — оны ең үлкен аралық көреді. Қатаң мерзімді тапсырма орын күтпеуі керек: есепті жоғалтып, жоғалтуды санаған жақсы.",
+    "en": "When the SD hangs, the queue fills and the sampling task that waits for a free place stops itself. The average rate is 89 samples a second, “almost fine”, while the record has a hole over 100 ms. The average rate does not see the pause — the longest gap does. A task with a hard deadline must not wait for space: better lose a sample and count the loss."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "latency",
+      "mode": "experiment",
+      "title": {
+        "ru": "Дыра в записи",
+        "kk": "Жазбадағы тесік",
+        "en": "A hole in the record"
+      },
+      "task": {
+        "ru": "При зависании SD средняя частота почти в норме, но в записи долгая пауза. Найди момент расхождения, измени один параметр, проверь на новом зависании и запиши, сколько отсчётов потеряно в первом варианте.",
+        "kk": "SD қатқанда орташа жиілік қалыпқа жуық, бірақ жазбада ұзақ үзіліс. Ауытқу сәтін тап, бір параметрді өзгерт, жаңа қатуда тексер және бірінші нұсқада неше есеп жоғалғанын жаз.",
+        "en": "With the SD hang the average rate is almost normal, but the record has a long pause. Find the divergence, change one parameter, check on a new hang and write how many samples were lost in the first variant."
+      },
+      "scene": {
+        "kind": "rtos"
+      },
+      "variants": [
+        {
+          "stall": [
+            500,
+            150
+          ]
+        },
+        {
+          "stall": [
+            300,
+            120
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Зависание 150 мс",
+          "kk": "150 мс қату",
+          "en": "150 ms hang"
+        },
+        {
+          "ru": "Новое зависание",
+          "kk": "Жаңа қату",
+          "en": "A new hang"
+        }
+      ],
+      "controls": [
+        {
+          "key": "onFull",
+          "kind": "select",
+          "label": {
+            "ru": "Очередь полна",
+            "kk": "Кезек толы",
+            "en": "Queue full"
+          },
+          "options": [
+            {
+              "value": "wait",
+              "label": {
+                "ru": "ждать места (portMAX_DELAY)",
+                "kk": "орын күту (portMAX_DELAY)",
+                "en": "wait for space (portMAX_DELAY)"
+              }
+            },
+            {
+              "value": "drop",
+              "label": {
+                "ru": "не ждать, считать потерю (таймаут 0)",
+                "kk": "күтпеу, жоғалтуды санау (таймаут 0)",
+                "en": "do not wait, count the loss (timeout 0)"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "onFull": "wait"
+      },
+      "answers": [
+        {
+          "key": "lost",
+          "kind": "number",
+          "label": {
+            "ru": "Потеряно отсчётов (вариант 1)",
+            "kk": "Жоғалған есептер (1-нұсқа)",
+            "en": "Samples lost (variant 1)"
+          },
+          "unit": ""
+        }
+      ],
+      "predict": {
+        "label": {
+          "ru": "Наибольший промежуток, мс",
+          "kk": "Ең үлкен аралық, мс",
+          "en": "Longest gap, ms"
+        },
+        "unit": "ms",
+        "compare": "maxGap"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "maxGap",
+          "max": 11,
+          "fail": {
+            "ru": "В записи пауза.",
+            "kk": "Жазбада үзіліс.",
+            "en": "The record has a pause."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "accountOk",
+          "eq": true
+        },
+        {
+          "type": "answer",
+          "key": "lost",
+          "truth": "dropped",
+          "variant": 0
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Смотри не на среднюю частоту, а на наибольший промежуток.",
+          "kk": "Орташа жиілікке емес, ең үлкен аралыққа қара.",
+          "en": "Look not at the average rate but at the longest gap."
+        },
+        {
+          "ru": "Расхождение — когда очередь заполнилась.",
+          "kk": "Ауытқу — кезек толған кезде.",
+          "en": "The divergence is when the queue filled."
+        },
+        {
+          "ru": "Не ждать места: таймаут 0 и счёт потерь.",
+          "kk": "Орын күтпеу: 0 таймаут және жоғалтуларды санау.",
+          "en": "Do not wait for space: timeout 0 and count losses."
+        }
+      ],
+      "reference": {
+        "config": {
+          "onFull": "drop"
+        },
+        "answers": {
+          "0:lost": 14,
+          "1:lost": 14
+        },
+        "history": [
+          {
+            "onFull": "drop"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "onFull": "wait"
+        },
+        "answers": {
+          "0:lost": 0,
+          "1:lost": 0
+        },
+        "history": [
+          {
+            "onFull": "wait"
+          }
+        ],
+        "why": {
+          "ru": "Задача отсчётов ждёт места.",
+          "kk": "Есеп тапсырмасы орын күтеді.",
+          "en": "The sampling task waits for space."
+        }
+      },
+      "skill": "data"
+    },
+    {
+      "id": "metric",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Какое число показывает пропуск в записи?",
+        "kk": "Жазбадағы өткізуді қай сан көрсетеді?",
+        "en": "Which number shows a hole in the record?"
+      },
+      "options": [
+        {
+          "ru": "Наибольший промежуток между отсчётами",
+          "kk": "Есептер арасындағы ең үлкен аралық",
+          "en": "The longest gap between samples"
+        },
+        {
+          "ru": "Средняя частота",
+          "kk": "Орташа жиілік",
+          "en": "The average rate"
+        },
+        {
+          "ru": "Загрузка процессора",
+          "kk": "Процессор жүктемесі",
+          "en": "The CPU load"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Средняя частота сглаживает, максимум — нет.",
+        "kk": "Орташа жиілік тегістейді, максимум — жоқ.",
+        "en": "The average smooths, the maximum does not."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "avg",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "89 отсчётов за 1 с при одной паузе 127 мс. Какой средний промежуток, мс (до целых)?",
+        "kk": "127 мс бір үзілісте 1 с-та 89 есеп. Орташа аралық қандай, мс (бүтінге дейін)?",
+        "en": "89 samples in 1 s with one 127 ms pause. What is the average gap, ms (whole)?"
+      },
+      "answer": 11,
+      "tolerance": 0.5,
+      "unit": {
+        "ru": "мс",
+        "kk": "мс",
+        "en": "ms"
+      },
+      "explanation": {
+        "ru": "1000 / 89 ≈ 11 мс — пауза в 127 мс в среднем почти не видна.",
+        "kk": "1000 / 89 ≈ 11 мс — 127 мс үзіліс орташада көрінбейді дерлік.",
+        "en": "1000 / 89 ≈ 11 ms — a 127 ms pause hardly shows in the average."
+      },
+      "skill": "data"
+    }
+  ]
+}

@@ -55,8 +55,35 @@ const DIR = path.join(__dirname, '..', 'content', 'learn', 'lessons')
 const files = fs.readdirSync(DIR).filter((f) => f.endsWith('.json'))
 
 describe('course map', () => {
-  it('has 45 tracks: 29 base (10 MATRIX modules) and 16 advanced lab modules, unique ids, known prerequisites', () => {
-    expect(COURSE.tracks).toHaveLength(45)
+  it('AI, Arduino and ESP32 lab routes follow the spec: known links, no cycles', () => {
+    const after = new Map(COURSE.tracks.map((t) => [t.id, ((t as { after?: string[] }).after ?? []) as string[]]))
+    for (const [id, links] of after) for (const a of links) expect(after.has(a), `${id} → ${a}`).toBe(true)
+    const done = new Set<string>()
+    const walk = (id: string, trail: string[]): void => {
+      expect(trail.includes(id), [...trail, id].join(' → ')).toBe(false)
+      if (done.has(id)) return
+      for (const a of after.get(id) ?? []) walk(a, [...trail, id])
+      done.add(id)
+    }
+    for (const id of after.keys()) walk(id, [])
+    const routes: [string, string[]][] = [
+      ['ai-lab-g02', ['ai-lab-g01']], ['ai-lab-g03', ['ai-lab-g02']], ['ai-lab-g04', ['ai-lab-g03']], ['ai-lab-g05', ['ai-lab-g03']],
+      ['ai-lab-g09', ['ai-lab-g04', 'ai-lab-g05']], ['ai-lab-g10', ['ai-lab-g09', 'ai-lab-g08']], ['ai-lab-g07', ['ai-lab-g06']], ['ai-lab-g08', ['ai-lab-g07']],
+      ['ard-lab-a02', ['ard-lab-a01']], ['ard-lab-a04', ['ard-lab-a02']], ['ard-lab-a05', ['ard-lab-a04']], ['ard-lab-a06', ['ard-lab-a05']],
+      ['ard-lab-a07', ['ard-lab-a06']], ['ard-lab-a09', ['ard-lab-a07']], ['ard-lab-a10', ['ard-lab-a03', 'ard-lab-a08', 'ard-lab-a09']],
+      ['esp-lab-e02', ['esp-lab-e01']], ['esp-lab-e03', ['esp-lab-e02']], ['esp-lab-e04', ['esp-lab-e03']], ['esp-lab-e08', ['esp-lab-e07']],
+      ['esp-lab-e09', ['esp-lab-e08']], ['esp-lab-e10', ['esp-lab-e09', 'ai-lab-g05']],
+    ]
+    for (const [id, links] of routes) expect(after.get(id), id).toEqual(links)
+  })
+
+  it('has 29 base tracks (10 MATRIX modules), 16 SPIKE/WeDo lab modules and the AI, Arduino, ESP32 lab modules, unique ids, known prerequisites', () => {
+    const fresh = COURSE.tracks.filter((t) => t.tier === 'advanced' && ['general', 'arduino', 'esp32'].includes(t.family))
+    expect(COURSE.tracks).toHaveLength(45 + fresh.length)
+    for (const t of fresh) expect(t.units.flatMap((u) => u.lessons), t.id).toHaveLength(12)
+    expect(fresh).toHaveLength(30)
+    for (const fam of ['general', 'arduino', 'esp32']) expect(fresh.filter((t) => t.family === fam), fam).toHaveLength(10)
+    expect(fresh.reduce((n, t) => n + t.units.reduce((m, u) => m + u.lessons.length, 0), 0)).toBe(360)
     expect(COURSE.tracks.filter((t) => t.tier !== 'advanced')).toHaveLength(29)
     const lessonsOf = (family: string, tier?: string) =>
       COURSE.tracks.filter((t) => t.family === family && (!tier || t.tier === tier)).reduce((n, t) => n + t.units.reduce((m, u) => m + u.lessons.length, 0), 0)

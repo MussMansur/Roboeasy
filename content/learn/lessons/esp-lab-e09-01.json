@@ -1,0 +1,191 @@
+{
+  "id": "esp-lab-e09-01",
+  "track": "esp-lab-e09",
+  "unit": "esp-lab-e09-explore",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "microcontrollers",
+    "variables"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Оперативные данные",
+    "kk": "Жедел деректер",
+    "en": "Working data"
+  },
+  "goal": {
+    "ru": "Отличить данные в ОЗУ, которые пропадают при перезапуске, от данных в NVS.",
+    "kk": "Қайта іске қосқанда жоғалатын ЖЖҚ-дағы деректерді NVS-тегі деректерден ажырату.",
+    "en": "Tell data in RAM, lost on a restart, from data in NVS."
+  },
+  "summary": {
+    "ru": "Переменная в программе живёт в оперативной памяти: после сброса или пропажи питания в ней снова значение по умолчанию. Всё, что должно пережить перезапуск, — настройки, номер последней записи — кладут в NVS. Оперативные данные — быстрые и бесплатные для флеша; постоянные — медленные и изнашивают память.",
+    "kk": "Бағдарламадағы айнымалы жедел жадта тұрады: тастаудан немесе қорек жоғалғаннан кейін онда қайтадан әдепкі мән болады. Қайта іске қосудан аман қалуы тиіс нәрсенің бәрі — баптаулар, соңғы жазба нөмірі — NVS-ке салынады. Жедел деректер — жылдам және флеш үшін тегін; тұрақты деректер — баяу және жадты тоздырады.",
+    "en": "A program variable lives in RAM: after a reset or power loss it holds its default again. Anything that must survive a restart — settings, the number of the last record — goes to NVS. Working data is fast and free for flash; persistent data is slow and wears the memory."
+  },
+  "steps": [
+    {
+      "id": "bench",
+      "type": "theory",
+      "title": {
+        "ru": "Чёрный ящик",
+        "kk": "Қара жәшік",
+        "en": "The black box"
+      },
+      "body": {
+        "ru": "Чёрный ящик на ESP32 хранит настройки в NVS (библиотека Preferences) и пишет измерения в журнал во флеш-памяти, а потом отправляет их на сервер. Питание может пропасть в любой момент — в учебной модели обрыв происходит в заранее заданной точке записи, поэтому опыт повторяется одинаково. Каждая версия настроек хранится с номером и CRC: CRC пишется последним и подтверждает, что запись целая.",
+        "kk": "ESP32-дегі қара жәшік баптауларды NVS-те (Preferences кітапханасы) сақтайды, өлшеулерді флеш жадтағы журналға жазады, содан кейін серверге жібереді. Қорек кез келген сәтте жоғалуы мүмкін — оқу моделінде үзіліс жазудың алдын ала берілген нүктесінде болады, сондықтан тәжірибе бірдей қайталанады. Баптаулардың әр нұсқасы нөмірмен және CRC-мен сақталады: CRC соңғы жазылады және жазбаның бүтін екенін растайды.",
+        "en": "A black box on an ESP32 keeps its settings in NVS (the Preferences library), writes measurements to a log in flash and later sends them to a server. Power can vanish at any moment — in the teaching model the cut happens at a fixed point of a write, so the experiment repeats exactly. Each settings version is stored with a number and a CRC: the CRC is written last and confirms the record is whole."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "ram",
+      "title": {
+        "ru": "Скорость забылась",
+        "kk": "Жылдамдық ұмытылды",
+        "en": "The speed was forgotten"
+      },
+      "task": {
+        "ru": "Пользователь поставил скорость 120, а после перезапуска снова 80. Выбери, где хранить настройку.",
+        "kk": "Пайдаланушы жылдамдықты 120 етіп қойды, ал қайта іске қосқаннан кейін қайтадан 80. Баптауды қайда сақтау керектігін таңда.",
+        "en": "The user set the speed to 120, and after a restart it is 80 again. Choose where to keep the setting."
+      },
+      "scene": {
+        "kind": "journal",
+        "sc": "ram"
+      },
+      "controls": [
+        {
+          "key": "store",
+          "kind": "select",
+          "label": {
+            "ru": "Где хранить скорость",
+            "kk": "Жылдамдықты қайда сақтау",
+            "en": "Where to keep the speed"
+          },
+          "options": [
+            {
+              "value": "ram",
+              "label": {
+                "ru": "глобальная переменная",
+                "kk": "ғаламдық айнымалы",
+                "en": "a global variable"
+              }
+            },
+            {
+              "value": "nvs",
+              "label": {
+                "ru": "Preferences (NVS)",
+                "kk": "Preferences (NVS)",
+                "en": "Preferences (NVS)"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "store": "ram"
+      },
+      "predict": {
+        "label": {
+          "ru": "Скорость после перезапуска",
+          "kk": "Қайта іске қосқаннан кейінгі жылдамдық",
+          "en": "Speed after a restart"
+        },
+        "unit": "",
+        "compare": "loaded"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "survived",
+          "eq": true
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Что происходит с ОЗУ при сбросе?",
+          "kk": "Тастау кезінде ЖЖҚ-ға не болады?",
+          "en": "What happens to RAM on a reset?"
+        },
+        {
+          "ru": "Нужна память, которая не теряет данные без питания.",
+          "kk": "Қорексіз деректерді жоғалтпайтын жад керек.",
+          "en": "Memory that keeps data without power is needed."
+        },
+        {
+          "ru": "NVS.",
+          "kk": "NVS.",
+          "en": "NVS."
+        }
+      ],
+      "reference": {
+        "config": {
+          "store": "nvs"
+        },
+        "answers": {},
+        "history": [
+          {
+            "store": "nvs"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "store": "ram"
+        },
+        "answers": {},
+        "history": [
+          {
+            "store": "ram"
+          }
+        ],
+        "why": {
+          "ru": "ОЗУ стирается.",
+          "kk": "ЖЖҚ өшіріледі.",
+          "en": "RAM is wiped."
+        }
+      },
+      "skill": "variables"
+    },
+    {
+      "id": "which",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Что разумно держать только в ОЗУ?",
+        "kk": "Тек ЖЖҚ-да ұстаған жөн не?",
+        "en": "What is sensible to keep only in RAM?"
+      },
+      "options": [
+        {
+          "ru": "Последнее показание датчика, которое обновляется каждые 10 мс",
+          "kk": "Әр 10 мс сайын жаңаратын датчиктің соңғы көрсеткіші",
+          "en": "The latest sensor reading, updated every 10 ms"
+        },
+        {
+          "ru": "Калибровку датчика",
+          "kk": "Датчик калибрлеуі",
+          "en": "The sensor calibration"
+        },
+        {
+          "ru": "Пароль Wi-Fi",
+          "kk": "Wi-Fi құпиясөзі",
+          "en": "The Wi-Fi password"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Частое и легко восстанавливаемое — в ОЗУ.",
+        "kk": "Жиі және оңай қалпына келтірілетін — ЖЖҚ-да.",
+        "en": "Frequent and easy to rebuild — in RAM."
+      },
+      "skill": "variables"
+    }
+  ]
+}

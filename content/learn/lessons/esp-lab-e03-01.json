@@ -1,0 +1,198 @@
+{
+  "id": "esp-lab-e03-01",
+  "track": "esp-lab-e03",
+  "unit": "esp-lab-e03-explore",
+  "minutes": 10,
+  "practiceMinutes": 15,
+  "skills": [
+    "networks",
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Клиент и сервер",
+    "kk": "Клиент және сервер",
+    "en": "Client and server"
+  },
+  "goal": {
+    "ru": "Сделать так, чтобы устройство-сервер отвечало на каждый запрос панели-клиента.",
+    "kk": "Сервер-құрылғы панель-клиенттің әр сұрауына жауап беретіндей ету.",
+    "en": "Make the server device answer every request of the dashboard client."
+  },
+  "summary": {
+    "ru": "Клиент (панель) начинает разговор запросом, сервер (ESP32) ждёт и отвечает. Сервер должен проверять очередь запросов постоянно — в loop(), а не один раз при старте.",
+    "kk": "Клиент (панель) сөйлесуді сұраумен бастайды, сервер (ESP32) күтіп, жауап береді. Сервер сұраулар кезегін үнемі — іске қосқанда бір рет емес, loop()-та тексеруі керек.",
+    "en": "The client (dashboard) starts the talk with a request; the server (ESP32) waits and answers. The server must check its request queue all the time — in loop(), not once at start."
+  },
+  "steps": [
+    {
+      "id": "contract",
+      "type": "theory",
+      "title": {
+        "ru": "Договор мастерской",
+        "kk": "Шеберхана келісімі",
+        "en": "The workshop contract"
+      },
+      "body": {
+        "ru": "Договор мастерской (что панель ждёт от устройства):\n\n| Запрос | Ответ |\n|---|---|\n| GET /api/state | 200 {\"set\",\"temp\",\"t\",\"lamp\"} (+ \"age\",\"stale\") |\n| PUT /api/set {\"value\": n} | 200 {\"set\": n} |\n| — нет поля value | 400 {\"error\":\"field\"} |\n| — value не число | 400 {\"error\":\"type\"} |\n| — n вне 0…60 | 422 {\"error\":\"range\"} |\n| POST /api/toggle (id) | 200 {\"lamp\"}; повтор того же id не переключает |\n| другой путь | 404 {\"error\":\"path\"} |\n| известный путь, другой метод | 405 {\"error\":\"method\"} |",
+        "kk": "Шеберхана келісімі (панель құрылғыдан не күтеді):\n\n| Сұрау | Жауап |\n|---|---|\n| GET /api/state | 200 {\"set\",\"temp\",\"t\",\"lamp\"} (+ \"age\",\"stale\") |\n| PUT /api/set {\"value\": n} | 200 {\"set\": n} |\n| — value өрісі жоқ | 400 {\"error\":\"field\"} |\n| — value сан емес | 400 {\"error\":\"type\"} |\n| — n 0…60-тан тыс | 422 {\"error\":\"range\"} |\n| POST /api/toggle (id) | 200 {\"lamp\"}; сол id қайталанса ауыспайды |\n| басқа жол | 404 {\"error\":\"path\"} |\n| белгілі жол, басқа әдіс | 405 {\"error\":\"method\"} |",
+        "en": "The workshop contract (what the dashboard expects from the device):\n\n| Request | Reply |\n|---|---|\n| GET /api/state | 200 {\"set\",\"temp\",\"t\",\"lamp\"} (+ \"age\",\"stale\") |\n| PUT /api/set {\"value\": n} | 200 {\"set\": n} |\n| — no value field | 400 {\"error\":\"field\"} |\n| — value not a number | 400 {\"error\":\"type\"} |\n| — n outside 0…60 | 422 {\"error\":\"range\"} |\n| POST /api/toggle (id) | 200 {\"lamp\"}; a repeat of the same id does not toggle |\n| another path | 404 {\"error\":\"path\"} |\n| known path, other method | 405 {\"error\":\"method\"} |"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "serve",
+      "mode": "experiment",
+      "title": {
+        "ru": "Панель ждёт",
+        "kk": "Панель күтеді",
+        "en": "The dashboard waits"
+      },
+      "task": {
+        "ru": "Панель трижды просит состояние, а устройство молчит. Найди, где скетч проверяет запросы, и исправь.",
+        "kk": "Панель күйді үш рет сұрайды, ал құрылғы үндемейді. Скетч сұрауларды қай жерде тексеретінін тауып, түзет.",
+        "en": "The dashboard asks for the state three times and the device is silent. Find where the sketch checks for requests and fix it."
+      },
+      "scene": {
+        "kind": "http",
+        "requests": [
+          {
+            "t": 1,
+            "m": "GET",
+            "p": "/api/state"
+          },
+          {
+            "t": 2.5,
+            "m": "GET",
+            "p": "/api/state"
+          },
+          {
+            "t": 4,
+            "m": "GET",
+            "p": "/api/state"
+          }
+        ],
+        "fields": [
+          "set"
+        ],
+        "duration": 5
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "const int LAMP = 2;      // dashboard lamp\n\nint setpoint = 20;\nint lamp = 0;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  String s = \"{\\\"set\\\":\" + String(setpoint);\n  s += \",\\\"temp\\\":\" + String(temp, 1);\n  s += \",\\\"t\\\":\" + String(tempMs);\n  s += \",\\\"lamp\\\":\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  if (p == \"/api/state\") {\n    if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    Server.reply(200, state());\n  } else {\n    Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n  if (Server.available()) {\n    handle();\n  }\n}\n\nvoid loop() {\n  if (Sensor.ready()) {\n    temp = Sensor.value();\n    tempMs = Sensor.time();\n  }\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "На сколько запросов ответит стартовый скетч?",
+          "kk": "Бастапқы скетч неше сұрауға жауап береді?",
+          "en": "How many requests will the starting sketch answer?"
+        },
+        "unit": "",
+        "compare": "answered"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "timeouts",
+          "eq": 0,
+          "fail": {
+            "ru": "Запросы остались без ответа.",
+            "kk": "Сұраулар жауапсыз қалды.",
+            "en": "Requests were left unanswered."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "replyMatch",
+          "eq": true,
+          "fail": {
+            "ru": "Ответы расходятся с договором.",
+            "kk": "Жауаптар келісімнен ауытқиды.",
+            "en": "The replies diverge from the contract."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "При старте запросов ещё нет — проверка в setup() ничего не находит.",
+          "kk": "Іске қосқанда сұраулар әлі жоқ — setup()-тағы тексеру ештеңе таппайды.",
+          "en": "At start there are no requests yet — a check in setup() finds nothing."
+        },
+        {
+          "ru": "Проверку очереди перенеси в loop().",
+          "kk": "Кезек тексерісін loop()-қа көшір.",
+          "en": "Move the queue check into loop()."
+        },
+        {
+          "ru": "void loop() { … if (Server.available()) { handle(); } }",
+          "kk": "void loop() { … if (Server.available()) { handle(); } }",
+          "en": "void loop() { … if (Server.available()) { handle(); } }"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int LAMP = 2;      // dashboard lamp\n\nint setpoint = 20;\nint lamp = 0;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  String s = \"{\\\"set\\\":\" + String(setpoint);\n  s += \",\\\"temp\\\":\" + String(temp, 1);\n  s += \",\\\"t\\\":\" + String(tempMs);\n  s += \",\\\"lamp\\\":\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  if (p == \"/api/state\") {\n    if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    Server.reply(200, state());\n  } else {\n    Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n}\n\nvoid loop() {\n  if (Sensor.ready()) {\n    temp = Sensor.value();\n    tempMs = Sensor.time();\n  }\n  if (Server.available()) {\n    handle();\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int LAMP = 2;      // dashboard lamp\n\nint setpoint = 20;\nint lamp = 0;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  String s = \"{\\\"set\\\":\" + String(setpoint);\n  s += \",\\\"temp\\\":\" + String(temp, 1);\n  s += \",\\\"t\\\":\" + String(tempMs);\n  s += \",\\\"lamp\\\":\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  if (p == \"/api/state\") {\n    if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    Server.reply(200, state());\n  } else {\n    Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n}\n\nvoid loop() {\n  if (Sensor.ready()) {\n    temp = Sensor.value();\n    tempMs = Sensor.time();\n  }\n  if (Server.available()) {\n    handle();\n  }\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int LAMP = 2;      // dashboard lamp\n\nint setpoint = 20;\nint lamp = 0;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  String s = \"{\\\"set\\\":\" + String(setpoint);\n  s += \",\\\"temp\\\":\" + String(temp, 1);\n  s += \",\\\"t\\\":\" + String(tempMs);\n  s += \",\\\"lamp\\\":\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  if (p == \"/api/state\") {\n    if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    Server.reply(200, state());\n  } else {\n    Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n  if (Server.available()) {\n    handle();\n  }\n}\n\nvoid loop() {\n  if (Sensor.ready()) {\n    temp = Sensor.value();\n    tempMs = Sensor.time();\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int LAMP = 2;      // dashboard lamp\n\nint setpoint = 20;\nint lamp = 0;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  String s = \"{\\\"set\\\":\" + String(setpoint);\n  s += \",\\\"temp\\\":\" + String(temp, 1);\n  s += \",\\\"t\\\":\" + String(tempMs);\n  s += \",\\\"lamp\\\":\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  if (p == \"/api/state\") {\n    if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    Server.reply(200, state());\n  } else {\n    Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n  if (Server.available()) {\n    handle();\n  }\n}\n\nvoid loop() {\n  if (Sensor.ready()) {\n    temp = Sensor.value();\n    tempMs = Sensor.time();\n  }\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Запросы проверяются один раз до их прихода.",
+          "kk": "Сұраулар олар келгенге дейін бір рет тексеріледі.",
+          "en": "Requests are checked once, before any arrive."
+        }
+      },
+      "skill": "networks"
+    },
+    {
+      "id": "who",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Кто начинает обмен в HTTP?",
+        "kk": "HTTP-да алмасуды кім бастайды?",
+        "en": "Who starts an HTTP exchange?"
+      },
+      "options": [
+        {
+          "ru": "Клиент — отправляет запрос",
+          "kk": "Клиент — сұрау жібереді",
+          "en": "The client — it sends a request"
+        },
+        {
+          "ru": "Сервер — сам присылает данные",
+          "kk": "Сервер — деректерді өзі жібереді",
+          "en": "The server — it pushes data itself"
+        },
+        {
+          "ru": "Оба одновременно",
+          "kk": "Екеуі бір мезгілде",
+          "en": "Both at once"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Сервер не знает, когда его спросят, поэтому всё время готов ответить.",
+        "kk": "Сервер қашан сұралатынын білмейді, сондықтан әрдайым жауап беруге дайын.",
+        "en": "The server does not know when it will be asked, so it is always ready to answer."
+      },
+      "skill": "networks"
+    }
+  ]
+}

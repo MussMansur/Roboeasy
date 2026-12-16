@@ -1,0 +1,237 @@
+{
+  "id": "ard-lab-a01-05",
+  "track": "ard-lab-a01",
+  "unit": "ard-lab-a01-experiment",
+  "minutes": 13,
+  "practiceMinutes": 16,
+  "skills": [
+    "microcontrollers",
+    "electricity"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Восстановление напряжения",
+    "kk": "Кернеуді қалпына келтіру",
+    "en": "Recovering the voltage"
+  },
+  "goal": {
+    "ru": "Воспроизвести ошибку «в формулу Uno попала шкала ESP32», найти момент расхождения, исправить один параметр формулы и проверить на новом наборе напряжений.",
+    "kk": "«Uno формуласына ESP32 шкаласы түсті» қатесін қайталау, сәйкессіздік сәтін табу, формуланың бір параметрін түзету және жаңа кернеулер жиынында тексеру.",
+    "en": "Reproduce the mistake “the ESP32 scale got into the Uno formula”, find the divergence, fix one parameter of the formula and check on a new set of voltages."
+  },
+  "summary": {
+    "ru": "Напряжение = код · Vref / 1024 — с опорой и числом кодов именно этой платы. Шкала ESP32 (3,3 В и 4095) занижает показания Uno в 6,2 раза. Целочисленное деление code * 5 / 1024 отбрасывает дробь.",
+    "kk": "Кернеу = код · Vref / 1024 — дәл осы плата тірегімен және кодтар санымен. ESP32 шкаласы (3,3 В және 4095) Uno көрсеткіштерін 6,2 есе азайтады. code * 5 / 1024 бүтін бөлуі бөлшекті тастайды.",
+    "en": "Voltage = code · Vref / 1024 — with this board’s reference and number of codes. The ESP32 scale (3.3 V and 4095) understates Uno readings 6.2 times. Integer division code * 5 / 1024 drops the fraction."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "restore",
+      "mode": "experiment",
+      "title": {
+        "ru": "Чужая шкала",
+        "kk": "Бөгде шкала",
+        "en": "A foreign scale"
+      },
+      "task": {
+        "ru": "Формулу перенесли из проекта на ESP32. Запусти: на 2,5 В найди момент, когда показание расходится с напряжением, исправь один параметр формулы и проверь второй набор напряжений.",
+        "kk": "Формуланы ESP32 жобасынан көшірген. Іске қос: 2,5 В-та көрсеткіш кернеуден ажырайтын сәтті тап, формуланың бір параметрін түзет және екінші кернеулер жиынын тексер.",
+        "en": "The formula was copied from an ESP32 project. Run it: at 2.5 V find where the reading diverges from the voltage, fix one parameter of the formula and check the second set of voltages."
+      },
+      "scene": {
+        "kind": "adc"
+      },
+      "variants": [
+        {
+          "vin": [
+            2.5,
+            0.7,
+            1.9,
+            3.3
+          ]
+        },
+        {
+          "vin": [
+            4.2,
+            1.15,
+            2.85,
+            0.35
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Набор 1",
+          "kk": "1-жиын",
+          "en": "Set 1"
+        },
+        {
+          "ru": "Набор 2, новые напряжения",
+          "kk": "2-жиын, жаңа кернеулер",
+          "en": "Set 2, new voltages"
+        }
+      ],
+      "program": {
+        "lang": "arduino",
+        "start": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int code = analogRead(A0);\n  float v = code * 3.3 / 4095.0;\n  Serial.println(v, 3);\n  delay(250);\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Что покажет формула ESP32 для 2,5 В, В?",
+          "kk": "ESP32 формуласы 2,5 В үшін не көрсетеді, В?",
+          "en": "What will the ESP32 formula show for 2.5 V, V?"
+        },
+        "unit": "V",
+        "compare": "firstNum"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "maxErr",
+          "max": 0.006,
+          "fail": {
+            "ru": "Показания отличаются от напряжения больше чем на ступень.",
+            "kk": "Көрсеткіштер кернеуден бір сатыдан көп ажырайды.",
+            "en": "Readings differ from the voltage by more than a step."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "2,5 В показаны как 0,41 В: формула ждёт коды до 4095 и опору 3,3 В.",
+          "kk": "2,5 В 0,41 В болып көрсетілген: формула 4095-ке дейінгі кодтар мен 3,3 В тірегін күтеді.",
+          "en": "2.5 V shows as 0.41 V: the formula expects codes up to 4095 and a 3.3 V reference."
+        },
+        {
+          "ru": "Для Uno: опора 5,0 и 1024 кода. Пиши дробными числами, иначе деление целое.",
+          "kk": "Uno үшін: тірек 5,0 және 1024 код. Бөлшек сандармен жаз, әйтпесе бөлу бүтін.",
+          "en": "For the Uno: a 5.0 reference and 1024 codes. Write fractional numbers, otherwise division is integer."
+        },
+        {
+          "ru": "float v = code * 5.0 / 1024.0;",
+          "kk": "float v = code * 5.0 / 1024.0;",
+          "en": "float v = code * 5.0 / 1024.0;"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int code = analogRead(A0);\n  float v = code * 5.0 / 1024.0;\n  Serial.println(v, 3);\n  delay(250);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int code = analogRead(A0);\n  float v = code * 5.0 / 1024.0;\n  Serial.println(v, 3);\n  delay(250);\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int code = analogRead(A0);\n  float v = code * 3.3 / 4095.0;\n  Serial.println(v, 3);\n  delay(250);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int code = analogRead(A0);\n  float v = code * 3.3 / 4095.0;\n  Serial.println(v, 3);\n  delay(250);\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Шкала ESP32: 2,5 В показываются как 0,41 В.",
+          "kk": "ESP32 шкаласы: 2,5 В 0,41 В болып көрсетіледі.",
+          "en": "The ESP32 scale: 2.5 V shows as 0.41 V."
+        }
+      },
+      "skill": "microcontrollers",
+      "alt": [
+        {
+          "config": {
+            "program": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int code = analogRead(A0);\n  float v = (code + 0.5) * 5.0 / 1024.0;\n  Serial.println(v, 3);\n  delay(250);\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int code = analogRead(A0);\n  float v = (code + 0.5) * 5.0 / 1024.0;\n  Serial.println(v, 3);\n  delay(250);\n}\n"
+            }
+          ]
+        }
+      ],
+      "wrongs": [
+        {
+          "config": {
+            "program": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int code = analogRead(A0);\n  float v = code * 5 / 1024;\n  Serial.println(v, 3);\n  delay(250);\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int code = analogRead(A0);\n  float v = code * 5 / 1024;\n  Serial.println(v, 3);\n  delay(250);\n}\n"
+            }
+          ],
+          "why": {
+            "ru": "code * 5 / 1024 считается в целых числах: 2,5 В превращаются в 2.",
+            "kk": "code * 5 / 1024 бүтін сандармен есептеледі: 2,5 В 2-ге айналады.",
+            "en": "code * 5 / 1024 is computed in integers: 2.5 V becomes 2."
+          }
+        }
+      ]
+    },
+    {
+      "id": "restore-q",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Код 300, опора 5 В. Какое напряжение, В (3 знака)?",
+        "kk": "Код 300, тірек 5 В. Кернеу қандай, В (3 таңба)?",
+        "en": "Code 300, reference 5 V. What voltage, V (3 digits)?"
+      },
+      "answer": 1.465,
+      "tolerance": 0.001,
+      "unit": {
+        "ru": "В",
+        "kk": "В",
+        "en": "V"
+      },
+      "explanation": {
+        "ru": "300 · 5 / 1024 = 1,465 В.",
+        "kk": "300 · 5 / 1024 = 1,465 В.",
+        "en": "300 · 5 / 1024 = 1.465 V."
+      },
+      "skill": "electricity"
+    },
+    {
+      "id": "int-div",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему code * 5 / 1024 при code = 512 даёт 2, а не 2,5?",
+        "kk": "Неге code = 512 кезінде code * 5 / 1024 2,5 емес, 2 береді?",
+        "en": "Why does code * 5 / 1024 give 2 and not 2.5 at code = 512?"
+      },
+      "options": [
+        {
+          "ru": "Все числа целые — деление отбрасывает дробную часть",
+          "kk": "Барлық сандар бүтін — бөлу бөлшек бөлігін тастайды",
+          "en": "All numbers are integers — division drops the fractional part"
+        },
+        {
+          "ru": "АЦП ошибся",
+          "kk": "АЦТ қателесті",
+          "en": "The ADC erred"
+        },
+        {
+          "ru": "Serial печатает без дробей",
+          "kk": "Serial бөлшексіз басады",
+          "en": "Serial prints without fractions"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "2560 / 1024 = 2 в целых. Достаточно одного дробного числа: 5.0 или 1024.0.",
+        "kk": "2560 / 1024 = бүтінде 2. Бір бөлшек сан жеткілікті: 5.0 немесе 1024.0.",
+        "en": "2560 / 1024 = 2 in integers. One fractional number is enough: 5.0 or 1024.0."
+      },
+      "skill": "microcontrollers"
+    }
+  ]
+}

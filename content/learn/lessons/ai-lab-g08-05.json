@@ -1,0 +1,204 @@
+{
+  "id": "ai-lab-g08-05",
+  "track": "ai-lab-g08",
+  "unit": "ai-lab-g08-experiment",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "vibe-coding"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Тест до правки",
+    "kk": "Түзетуге дейінгі тест",
+    "en": "A test before the fix"
+  },
+  "goal": {
+    "ru": "Написать тест, который падает на текущем счётчике, — до того, как его исправлять.",
+    "kk": "Ағымдағы санағышта құлайтын тестті оны түзетпес бұрын жазу.",
+    "en": "Write a test that fails on the current counter — before fixing it."
+  },
+  "summary": {
+    "ru": "Тест, который проходит и до, и после правки, ничего не доказывает. Сначала пишут тест на дефект и убеждаются, что он падает. Тогда после правки его успех означает, что дефект действительно исправлен.",
+    "kk": "Түзетуге дейін де, кейін де өтетін тест ештеңе дәлелдемейді. Алдымен ақауға тест жазып, оның құлайтынына көз жеткізеді. Сонда түзетуден кейін оның сәтті өтуі ақаудың шынымен түзетілгенін білдіреді.",
+    "en": "A test that passes both before and after the fix proves nothing. First write a test for the defect and make sure it fails. Then its success after the fix means the defect is really fixed."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "test-first",
+      "title": {
+        "ru": "Тест, который падает",
+        "kk": "Құлайтын тест",
+        "en": "A failing test"
+      },
+      "task": {
+        "ru": "В счётчике last = 0, и событие в 0 мс подавляется. Тест test_late проходит — он стартует с 200 мс. Добавь тест, который падает на этом коде. Сам счётчик пока не меняй.",
+        "kk": "Санағышта last = 0, ал 0 мс-тағы оқиға басылады. test_late тесті өтеді — ол 200 мс-тан басталады. Осы кодта құлайтын тест қос. Санағыштың өзін әзірге өзгертпе.",
+        "en": "The counter has last = 0, and the event at 0 ms is suppressed. The test test_late passes — it starts at 200 ms. Add a test that fails on this code. Do not change the counter itself yet."
+      },
+      "scene": {
+        "kind": "debug",
+        "cases": [
+          [
+            [
+              200,
+              205,
+              330
+            ],
+            25
+          ]
+        ],
+        "hidden": false,
+        "before": "def count(times, window=25):\n    n = 0\n    last = 0\n    for t in times:\n        if t - last >= window:\n            n += 1\n            last = t\n    return n\n"
+      },
+      "program": {
+        "lang": "python",
+        "start": "def count(times, window=25):\n    n = 0\n    last = 0\n    for t in times:\n        if t - last >= window:\n            n += 1\n            last = t\n    return n\n\ndef test_late():\n    assert count([200, 205, 330], 25) == 2\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько команд насчитает этот код на 0, 5, 130?",
+          "kk": "Бұл код 0, 5, 130-да неше команда санайды?",
+          "en": "How many commands will this code give on 0, 5, 130?"
+        },
+        "unit": "",
+        "compare": "count"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "testFailsBefore",
+          "eq": true,
+          "fail": {
+            "ru": "Ни один тест не падает на текущем коде.",
+            "kk": "Ағымдағы кодта бірде-бір тест құламайды.",
+            "en": "No test fails on the current code."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "crashed",
+          "eq": false
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Дефект виден только когда первое событие в 0 мс.",
+          "kk": "Ақау тек бірінші оқиға 0 мс-та болғанда көрінеді.",
+          "en": "The defect shows only when the first event is at 0 ms."
+        },
+        {
+          "ru": "Новая функция: def test_zero():",
+          "kk": "Жаңа функция: def test_zero():",
+          "en": "A new function: def test_zero():"
+        },
+        {
+          "ru": "assert count([0, 5, 130], 25) == 2",
+          "kk": "assert count([0, 5, 130], 25) == 2",
+          "en": "assert count([0, 5, 130], 25) == 2"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "def count(times, window=25):\n    n = 0\n    last = 0\n    for t in times:\n        if t - last >= window:\n            n += 1\n            last = t\n    return n\n\ndef test_late():\n    assert count([200, 205, 330], 25) == 2\n\ndef test_zero():\n    assert count([0, 5, 130], 25) == 2\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "def count(times, window=25):\n    n = 0\n    last = 0\n    for t in times:\n        if t - last >= window:\n            n += 1\n            last = t\n    return n\n\ndef test_late():\n    assert count([200, 205, 330], 25) == 2\n\ndef test_zero():\n    assert count([0, 5, 130], 25) == 2\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "def count(times, window=25):\n    n = 0\n    last = 0\n    for t in times:\n        if t - last >= window:\n            n += 1\n            last = t\n    return n\n\ndef test_late():\n    assert count([200, 205, 330], 25) == 2\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "def count(times, window=25):\n    n = 0\n    last = 0\n    for t in times:\n        if t - last >= window:\n            n += 1\n            last = t\n    return n\n\ndef test_late():\n    assert count([200, 205, 330], 25) == 2\n"
+          }
+        ],
+        "why": {
+          "ru": "Тест стартует с 200 мс и дефекта не видит.",
+          "kk": "Тест 200 мс-тан басталады және ақауды көрмейді.",
+          "en": "The test starts at 200 ms and does not see the defect."
+        }
+      },
+      "skill": "vibe-coding"
+    },
+    {
+      "id": "red-green",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "В каком порядке работать?",
+        "kk": "Қандай ретпен жұмыс істеу керек?",
+        "en": "In what order to work?"
+      },
+      "options": [
+        {
+          "ru": "тест падает → правка → тест проходит",
+          "kk": "тест құлайды → түзету → тест өтеді",
+          "en": "test fails → fix → test passes"
+        },
+        {
+          "ru": "правка → тест проходит",
+          "kk": "түзету → тест өтеді",
+          "en": "fix → test passes"
+        },
+        {
+          "ru": "тест не нужен",
+          "kk": "тест керек емес",
+          "en": "no test needed"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Падение до правки доказывает, что тест ловит дефект.",
+        "kk": "Түзетуге дейінгі құлау тесттің ақауды ұстайтынын дәлелдейді.",
+        "en": "Failing before the fix proves the test catches the defect."
+      },
+      "skill": "vibe-coding"
+    },
+    {
+      "id": "weak-test",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему test_late не годится для этого дефекта?",
+        "kk": "Неге test_late бұл ақауға жарамайды?",
+        "en": "Why is test_late no good for this defect?"
+      },
+      "options": [
+        {
+          "ru": "Он проходит и на ошибочном коде",
+          "kk": "Ол қате кодта да өтеді",
+          "en": "It passes on the wrong code too"
+        },
+        {
+          "ru": "У него длинное имя",
+          "kk": "Оның аты ұзын",
+          "en": "It has a long name"
+        },
+        {
+          "ru": "Он медленный",
+          "kk": "Ол баяу",
+          "en": "It is slow"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Тест должен различать правильный и ошибочный код.",
+        "kk": "Тест дұрыс және қате кодты ажыратуы керек.",
+        "en": "A test must tell right code from wrong."
+      },
+      "skill": "vibe-coding"
+    }
+  ]
+}

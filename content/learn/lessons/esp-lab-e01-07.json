@@ -1,0 +1,244 @@
+{
+  "id": "esp-lab-e01-07",
+  "track": "esp-lab-e01",
+  "unit": "esp-lab-e01-experiment",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "electricity",
+    "signals"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Проверка уровней логики",
+    "kk": "Логика деңгейлерін тексеру",
+    "en": "Checking logic levels"
+  },
+  "goal": {
+    "ru": "Не допустить 4,5 В на входе ESP32 и пересчитать максимум на выводе.",
+    "kk": "ESP32 кірісінде 4,5 В болдырмау және шықпадағы максимумды қайта есептеу.",
+    "en": "Keep 4.5 V off an ESP32 input and recalculate the maximum at the pin."
+  },
+  "summary": {
+    "ru": "Uno живёт на 5 В, ESP32 — на 3,3 В, вход выдерживает не больше 3,6 В. Датчик с выходом до 4,5 В подключают через делитель 1:2: на выводе будет не больше 2,25 В.",
+    "kk": "Uno 5 В-та, ESP32 3,3 В-та жұмыс істейді, кіріс 3,6 В-тан аспайды. Шығысы 4,5 В-қа дейінгі датчикті 1:2 бөлгіш арқылы қосады: шықпада 2,25 В-тан аспайды.",
+    "en": "The Uno lives at 5 V, the ESP32 at 3.3 V; an input tolerates no more than 3.6 V. A sensor with an output up to 4.5 V is wired through a 1:2 divider: the pin sees at most 2.25 V."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "levels",
+      "title": {
+        "ru": "Датчик на 5 В",
+        "kk": "5 В датчик",
+        "en": "A 5 V sensor"
+      },
+      "task": {
+        "ru": "Датчик с Uno даёт 0…4,5 В. Защити вход ESP32 и запиши максимальное напряжение на выводе.",
+        "kk": "Uno датчигі 0…4,5 В береді. ESP32 кірісін қорға және шықпадағы ең үлкен кернеуді жаз.",
+        "en": "The sensor from the Uno gives 0…4.5 V. Protect the ESP32 input and write the maximum voltage at the pin."
+      },
+      "scene": {
+        "kind": "pinmap",
+        "need": [
+          "sensor"
+        ],
+        "sensorMax": 4.5,
+        "sensor5v": true,
+        "defaults": {
+          "board": "devkit",
+          "sensor": 34,
+          "core": "3",
+          "atten": "11",
+          "method": "mv"
+        }
+      },
+      "controls": [
+        {
+          "key": "divider",
+          "kind": "toggle",
+          "label": {
+            "ru": "Делитель 1:2 на входе датчика",
+            "kk": "Датчик кірісінде 1:2 бөлгіш",
+            "en": "1:2 divider on the sensor input"
+          }
+        }
+      ],
+      "start": {
+        "divider": false
+      },
+      "answers": [
+        {
+          "key": "vpin",
+          "kind": "number",
+          "label": {
+            "ru": "Максимум на выводе",
+            "kk": "Шықпадағы максимум",
+            "en": "Maximum at the pin"
+          },
+          "unit": "V"
+        }
+      ],
+      "predict": {
+        "label": {
+          "ru": "Какое напряжение без делителя попадёт на вывод в худшем случае?",
+          "kk": "Бөлгішсіз ең нашар жағдайда шықпаға қандай кернеу түседі?",
+          "en": "What voltage reaches the pin in the worst case without a divider?"
+        },
+        "unit": "V",
+        "compare": "vPinMax"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "over36",
+          "eq": false,
+          "fail": {
+            "ru": "На выводе больше 3,6 В — вход повреждается.",
+            "kk": "Шықпада 3,6 В-тан көп — кіріс бүлінеді.",
+            "en": "More than 3.6 V on the pin — the input gets damaged."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "sensorOk",
+          "eq": true
+        },
+        {
+          "type": "answer",
+          "key": "vpin",
+          "truth": "vPinMax",
+          "tol": 0.03
+        }
+      ],
+      "hints": [
+        {
+          "ru": "4,5 В > 3,6 В: напрямую нельзя.",
+          "kk": "4,5 В > 3,6 В: тікелей болмайды.",
+          "en": "4.5 V > 3.6 V: not directly."
+        },
+        {
+          "ru": "Включи делитель 1:2.",
+          "kk": "1:2 бөлгішті қос.",
+          "en": "Enable the 1:2 divider."
+        },
+        {
+          "ru": "4,5 / 2 = 2,25 В.",
+          "kk": "4,5 / 2 = 2,25 В.",
+          "en": "4.5 / 2 = 2.25 V."
+        }
+      ],
+      "reference": {
+        "config": {
+          "divider": true
+        },
+        "answers": {
+          "0:vpin": 2.25
+        },
+        "history": [
+          {
+            "divider": true
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "divider": false
+        },
+        "answers": {
+          "0:vpin": 4.5
+        },
+        "history": [
+          {
+            "divider": false
+          }
+        ],
+        "why": {
+          "ru": "Без делителя на вход идёт 4,5 В.",
+          "kk": "Бөлгішсіз кіріске 4,5 В барады.",
+          "en": "Without a divider 4.5 V reaches the input."
+        }
+      },
+      "skill": "electricity",
+      "wrongs": [
+        {
+          "config": {
+            "divider": true
+          },
+          "answers": {
+            "0:vpin": 4.5
+          },
+          "history": [
+            {
+              "divider": true
+            }
+          ],
+          "why": {
+            "ru": "Делитель включён, но максимум не пересчитан.",
+            "kk": "Бөлгіш қосылған, бірақ максимум қайта есептелмеген.",
+            "en": "The divider is on but the maximum was not recalculated."
+          }
+        }
+      ]
+    },
+    {
+      "id": "div",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Делитель из 10 кОм сверху и 20 кОм снизу, вход 4,5 В. Сколько на выводе?",
+        "kk": "Жоғарыда 10 кОм және төменде 20 кОм бөлгіш, кіріс 4,5 В. Шықпада қанша?",
+        "en": "A divider of 10 kΩ on top and 20 kΩ below, input 4.5 V. What is at the pin?"
+      },
+      "answer": 3,
+      "tolerance": 0.02,
+      "unit": {
+        "ru": "В",
+        "kk": "В",
+        "en": "V"
+      },
+      "explanation": {
+        "ru": "4,5 · 20 / 30 = 3,0 В — укладывается в 3,6 В, но почти без запаса.",
+        "kk": "4,5 · 20 / 30 = 3,0 В — 3,6 В-қа сыяды, бірақ қоры аз.",
+        "en": "4.5 · 20 / 30 = 3.0 V — within 3.6 V but with little margin."
+      },
+      "skill": "electricity"
+    },
+    {
+      "id": "out-5v",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Выход ESP32 3,3 В управляет входом 5-вольтового модуля. Что проверить?",
+        "kk": "ESP32-нің 3,3 В шығысы 5 вольттық модуль кірісін басқарады. Нені тексеру керек?",
+        "en": "A 3.3 V ESP32 output drives a 5 V module input. What to check?"
+      },
+      "options": [
+        {
+          "ru": "Порог HIGH модуля: 3,3 В может быть ниже него",
+          "kk": "Модульдің HIGH шегі: 3,3 В одан төмен болуы мүмкін",
+          "en": "The module’s HIGH threshold: 3.3 V may be below it"
+        },
+        {
+          "ru": "Ничего — 3,3 < 5, значит безопасно и работает",
+          "kk": "Ештеңе — 3,3 < 5, демек қауіпсіз және жұмыс істейді",
+          "en": "Nothing — 3.3 < 5 so it is safe and works"
+        },
+        {
+          "ru": "Сопротивление провода",
+          "kk": "Сым кедергісі",
+          "en": "The wire resistance"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Безопасно — да, но работать может не всегда: нужен модуль с порогом ниже 3,3 В или преобразователь уровней.",
+        "kk": "Қауіпсіз — иә, бірақ әрдайым жұмыс істемеуі мүмкін: шегі 3,3 В-тан төмен модуль немесе деңгей түрлендіргіші керек.",
+        "en": "Safe — yes, but it may not always work: you need a module with a threshold below 3.3 V or a level shifter."
+      },
+      "skill": "electricity"
+    }
+  ]
+}

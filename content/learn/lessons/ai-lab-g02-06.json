@@ -1,0 +1,237 @@
+{
+  "id": "ai-lab-g02-06",
+  "track": "ai-lab-g02",
+  "unit": "ai-lab-g02-experiment",
+  "minutes": 12,
+  "practiceMinutes": 16,
+  "skills": [
+    "machine-learning",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Полнота обнаружения",
+    "kk": "Анықтау толықтығы",
+    "en": "Recall of detection"
+  },
+  "goal": {
+    "ru": "Найти порог, при котором робот пропускает не больше одного препятствия и делает как можно меньше лишних остановок.",
+    "kk": "Робот бір кедергіден артық өткізбейтін және мүмкіндігінше аз артық тоқтайтын шекті табу.",
+    "en": "Find the threshold at which the robot misses at most one obstacle with as few needless stops as possible."
+  },
+  "summary": {
+    "ru": "Полнота (recall) = TP / (TP + FN): какую долю препятствий детектор заметил. Требование «не больше одного пропуска из 10» — это полнота ≥ 90 %.",
+    "kk": "Толықтық (recall) = TP / (TP + FN): детектор кедергілердің қандай үлесін байқады. «10-нан бір өткізіп алудан аспасын» талабы — бұл толықтық ≥ 90 %.",
+    "en": "Recall = TP / (TP + FN): which share of obstacles the detector noticed. The requirement “at most one miss of 10” is recall ≥ 90 %."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "recall",
+      "title": {
+        "ru": "Не больше одного пропуска",
+        "kk": "Бір өткізіп алудан аспасын",
+        "en": "At most one miss"
+      },
+      "task": {
+        "ru": "Подбери порог: пропусков не больше одного, а ложных остановок — меньше всего из возможных. Запиши полноту.",
+        "kk": "Шекті таңда: өткізіп алу біреуден аспасын, ал жалған тоқтаулар — мүмкіндігінше ең аз. Толықтықты жаз.",
+        "en": "Pick a threshold: at most one miss, and the fewest false stops possible. Write down the recall."
+      },
+      "scene": {
+        "kind": "detect",
+        "set": "control"
+      },
+      "controls": [
+        {
+          "key": "thr",
+          "kind": "range",
+          "label": {
+            "ru": "Порог тревоги",
+            "kk": "Дабыл шегі",
+            "en": "Alarm threshold"
+          },
+          "min": 0,
+          "max": 1,
+          "step": 0.05,
+          "unit": ""
+        }
+      ],
+      "start": {
+        "thr": 0.7
+      },
+      "answers": [
+        {
+          "key": "rec",
+          "kind": "number",
+          "label": {
+            "ru": "Полнота",
+            "kk": "Толықтық",
+            "en": "Recall"
+          },
+          "unit": "pct"
+        }
+      ],
+      "predict": {
+        "label": {
+          "ru": "Какая полнота у порога 0,70, %?",
+          "kk": "0,70 шегінің толықтығы қандай, %?",
+          "en": "What is the recall at threshold 0.70, %?"
+        },
+        "unit": "pct",
+        "compare": "recall"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "crashes",
+          "max": 1
+        },
+        {
+          "type": "match",
+          "metric": "falseStops",
+          "truth": "bestFp",
+          "fail": {
+            "ru": "Есть порог с меньшим числом ложных остановок.",
+            "kk": "Жалған тоқтаулары азырақ шек бар.",
+            "en": "There is a threshold with fewer false stops."
+          }
+        },
+        {
+          "type": "answer",
+          "key": "rec",
+          "truth": "recall",
+          "tol": 0.6
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Опускай порог шагами по 0,05 и следи за двумя числами: столкновения и ложные остановки.",
+          "kk": "Шекті 0,05 қадаммен түсір және екі санды бақыла: соқтығысулар және жалған тоқтаулар.",
+          "en": "Lower the threshold in 0.05 steps and watch two numbers: collisions and false stops."
+        },
+        {
+          "ru": "Пропуск остаётся один, пока порог выше 0,30 — а ложных остановок становится больше с каждым шагом вниз.",
+          "kk": "Шек 0,30-дан жоғары болғанша өткізіп алу біреу — ал әр төмен қадаммен жалған тоқтаулар көбейеді.",
+          "en": "One miss remains while the threshold is above 0.30 — and false stops grow with each step down."
+        },
+        {
+          "ru": "Самый высокий порог с одним пропуском — 0,40 (это A).",
+          "kk": "Бір өткізіп алуы бар ең жоғары шек — 0,40 (бұл A).",
+          "en": "The highest threshold with one miss is 0.40 (that is A)."
+        }
+      ],
+      "reference": {
+        "config": {
+          "thr": 0.4
+        },
+        "answers": {
+          "0:rec": 90
+        },
+        "history": [
+          {
+            "thr": 0.4
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "thr": 0.3
+        },
+        "answers": {
+          "0:rec": 100
+        },
+        "history": [
+          {
+            "thr": 0.3
+          }
+        ],
+        "why": {
+          "ru": "Ноль пропусков, но 9 ложных остановок вместо 6.",
+          "kk": "Нөл өткізіп алу, бірақ 6-ның орнына 9 жалған тоқтау.",
+          "en": "Zero misses but 9 false stops instead of 6."
+        }
+      },
+      "skill": "data",
+      "wrongs": [
+        {
+          "config": {
+            "thr": 0.45
+          },
+          "answers": {
+            "0:rec": 80
+          },
+          "history": [
+            {
+              "thr": 0.45
+            }
+          ],
+          "why": {
+            "ru": "Порог 0,45 пропускает уже два препятствия.",
+            "kk": "0,45 шегі екі кедергіні өткізіп алады.",
+            "en": "Threshold 0.45 already misses two obstacles."
+          }
+        }
+      ]
+    },
+    {
+      "id": "rec-q",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "На записи 40 препятствий, детектор заметил 36. Какова полнота, %?",
+        "kk": "Жазбада 40 кедергі, детектор 36-сын байқады. Толықтық қандай, %?",
+        "en": "A recording has 40 obstacles, the detector noticed 36. What is the recall, %?"
+      },
+      "answer": 90,
+      "tolerance": 0.1,
+      "unit": {
+        "ru": "%",
+        "kk": "%",
+        "en": "%"
+      },
+      "explanation": {
+        "ru": "36 / 40 = 0,9 = 90 %. Ложные тревоги на полноту не влияют.",
+        "kk": "36 / 40 = 0,9 = 90 %. Жалған дабылдар толықтыққа әсер етпейді.",
+        "en": "36 / 40 = 0.9 = 90 %. False alarms do not affect recall."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "pr-vs",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Порог подняли. Что произойдёт с точностью и полнотой чаще всего?",
+        "kk": "Шекті көтерді. Дәлдік пен толықтықпен көбінесе не болады?",
+        "en": "The threshold was raised. What usually happens to precision and recall?"
+      },
+      "options": [
+        {
+          "ru": "Точность растёт, полнота падает",
+          "kk": "Дәлдік өседі, толықтық төмендейді",
+          "en": "Precision rises, recall falls"
+        },
+        {
+          "ru": "Обе растут",
+          "kk": "Екеуі де өседі",
+          "en": "Both rise"
+        },
+        {
+          "ru": "Обе падают",
+          "kk": "Екеуі де төмендейді",
+          "en": "Both fall"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Высокий порог оставляет только уверенные тревоги (точнее), но не замечает слабые препятствия (менее полно).",
+        "kk": "Жоғары шек тек сенімді дабылдарды қалдырады (дәлірек), бірақ әлсіз кедергілерді байқамайды (толықтығы аз).",
+        "en": "A high threshold keeps only confident alarms (more precise) but misses weak obstacles (less recall)."
+      },
+      "skill": "machine-learning"
+    }
+  ]
+}

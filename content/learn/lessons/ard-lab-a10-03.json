@@ -1,0 +1,199 @@
+{
+  "id": "ard-lab-a10-03",
+  "track": "ard-lab-a10",
+  "unit": "ard-lab-a10-explore",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "data",
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Очередь деталей",
+    "kk": "Бөлшектер кезегі",
+    "en": "The part queue"
+  },
+  "goal": {
+    "ru": "Помнить класс каждой детали между датчиком и заслонкой.",
+    "kk": "Датчик пен қақпақ арасындағы әр бөлшектің класын есте сақтау.",
+    "en": "Remember the class of each part between the sensor and the flap."
+  },
+  "summary": {
+    "ru": "Пока одна деталь едет от датчика к заслонке, следующая уже проходит датчик. Если программа хранит класс в одной переменной «последняя деталь», к заслонке приходит деталь, а в переменной уже класс следующей. Нужна очередь: измерил — добавил в конец, деталь дошла до заслонки — взял из начала.",
+    "kk": "Бір бөлшек датчиктен қақпаққа жүріп бара жатқанда, келесісі датчиктен өтіп жатыр. Бағдарлама класты бір «соңғы бөлшек» айнымалысында сақтаса, қақпаққа бөлшек келеді, ал айнымалыда келесісінің класы. Кезек керек: өлшедің — соңына қостың, бөлшек қақпаққа жетті — басынан алдың.",
+    "en": "While one part travels from the sensor to the flap, the next one is already passing the sensor. If the program keeps the class in one variable “last part”, a part reaches the flap while the variable holds the next one’s class. A queue is needed: measured — add to the end; the part reached the flap — take from the front."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "queue",
+      "title": {
+        "ru": "Не тот класс",
+        "kk": "Басқа класс",
+        "en": "The wrong class"
+      },
+      "task": {
+        "ru": "Детали попадают в чужие ящики. Выбери, как программа хранит детали между датчиком и заслонкой.",
+        "kk": "Бөлшектер бөтен жәшіктерге түседі. Бағдарлама датчик пен қақпақ арасындағы бөлшектерді қалай сақтайтынын таңда.",
+        "en": "Parts land in the wrong bins. Choose how the program keeps parts between the sensor and the flap."
+      },
+      "scene": {
+        "kind": "sorter"
+      },
+      "controls": [
+        {
+          "key": "queue",
+          "kind": "select",
+          "label": {
+            "ru": "Детали между датчиком и заслонкой",
+            "kk": "Датчик пен қақпақ арасындағы бөлшектер",
+            "en": "Parts between the sensor and the flap"
+          },
+          "options": [
+            {
+              "value": "single",
+              "label": {
+                "ru": "одна переменная «последняя деталь»",
+                "kk": "бір «соңғы бөлшек» айнымалысы",
+                "en": "one variable “last part”"
+              }
+            },
+            {
+              "value": "fifo",
+              "label": {
+                "ru": "очередь FIFO",
+                "kk": "FIFO кезегі",
+                "en": "a FIFO queue"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "queue": "single"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько деталей попадёт не туда?",
+          "kk": "Неше бөлшек басқа жерге түседі?",
+          "en": "How many parts will land in the wrong place?"
+        },
+        "unit": "",
+        "compare": "misSorted"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "misSorted",
+          "eq": 0,
+          "fail": {
+            "ru": "Есть детали не в своём ящике.",
+            "kk": "Өз жәшігінде емес бөлшектер бар.",
+            "en": "Some parts are in the wrong bin."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сколько деталей одновременно между датчиком и заслонкой?",
+          "kk": "Датчик пен қақпақ арасында бір уақытта неше бөлшек?",
+          "en": "How many parts are between the sensor and the flap at once?"
+        },
+        {
+          "ru": "Одной переменной мало.",
+          "kk": "Бір айнымалы аз.",
+          "en": "One variable is not enough."
+        },
+        {
+          "ru": "Очередь FIFO.",
+          "kk": "FIFO кезегі.",
+          "en": "A FIFO queue."
+        }
+      ],
+      "reference": {
+        "config": {
+          "queue": "fifo"
+        },
+        "answers": {},
+        "history": [
+          {
+            "queue": "fifo"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "queue": "single"
+        },
+        "answers": {},
+        "history": [
+          {
+            "queue": "single"
+          }
+        ],
+        "why": {
+          "ru": "Класс перезаписан.",
+          "kk": "Класс қайта жазылды.",
+          "en": "The class is overwritten."
+        }
+      },
+      "skill": "data"
+    },
+    {
+      "id": "inside",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "От датчика до заслонки 150 мм, детали идут через 80 мм. Сколько деталей максимум одновременно в пути?",
+        "kk": "Датчиктен қақпаққа дейін 150 мм, бөлшектер 80 мм сайын жүреді. Жолда бір уақытта ең көп неше бөлшек?",
+        "en": "From the sensor to the flap is 150 mm, parts come every 80 mm. At most how many parts are on the way at once?"
+      },
+      "answer": 2,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "150 / 80 ≈ 1,9 — значит до двух деталей.",
+        "kk": "150 / 80 ≈ 1,9 — демек екі бөлшекке дейін.",
+        "en": "150 / 80 ≈ 1.9 — so up to two parts."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "size",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Какой размер очереди нужен на Uno для этой линии?",
+        "kk": "Бұл желі үшін Uno-да кезектің қандай өлшемі керек?",
+        "en": "What queue size does this line need on an Uno?"
+      },
+      "options": [
+        {
+          "ru": "Небольшой массив с запасом, например 4 элемента",
+          "kk": "Қоры бар кішкене массив, мысалы 4 элемент",
+          "en": "A small array with a margin, say 4 elements"
+        },
+        {
+          "ru": "1000 элементов",
+          "kk": "1000 элемент",
+          "en": "1000 elements"
+        },
+        {
+          "ru": "Очередь не нужна",
+          "kk": "Кезек керек емес",
+          "en": "No queue is needed"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "У Uno всего 2 КБ памяти; хватает запаса над максимумом.",
+        "kk": "Uno-да барлығы 2 КБ жад бар; максимумнан қор жеткілікті.",
+        "en": "An Uno has only 2 KB of memory; a margin above the maximum is enough."
+      },
+      "skill": "microcontrollers"
+    }
+  ]
+}

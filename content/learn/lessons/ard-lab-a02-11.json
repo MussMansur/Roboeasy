@@ -1,0 +1,221 @@
+{
+  "id": "ard-lab-a02-11",
+  "track": "ard-lab-a02",
+  "unit": "ard-lab-a02-apply",
+  "minutes": 13,
+  "practiceMinutes": 16,
+  "skills": [
+    "microcontrollers",
+    "conditions"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Аварийная пауза",
+    "kk": "Апаттық үзіліс",
+    "en": "Emergency pause"
+  },
+  "goal": {
+    "ru": "Остановить ленту не позже 20 мс после аварийной кнопки и не дать ей поехать снова после отпускания.",
+    "kk": "Апаттық түймеден кейін 20 мс-тан кешіктірмей таспаны тоқтату және жібергеннен кейін қайта жүруге жол бермеу.",
+    "en": "Stop the belt within 20 ms of the emergency button and keep it from running again after the release."
+  },
+  "summary": {
+    "ru": "Время реакции на аварию — самый долгий проход loop(). delay в loop() делает реакцию до 800 мс. Авария «защёлкивается» флагом: отпускание кнопки ничего не возвращает.",
+    "kk": "Апатқа реакция уақыты — loop()-тың ең ұзақ өтуі. loop()-тағы delay реакцияны 800 мс-қа дейін жасайды. Апат жалаушамен «бекітіледі»: түймені жіберу ештеңені қайтармайды.",
+    "en": "The emergency reaction time is the longest loop() pass. A delay in loop() makes it up to 800 ms. The emergency is “latched” by a flag: releasing the button brings nothing back."
+  },
+  "steps": [
+    {
+      "id": "estop-why",
+      "type": "theory",
+      "title": {
+        "ru": "Время реакции",
+        "kk": "Реакция уақыты",
+        "en": "Reaction time"
+      },
+      "body": {
+        "ru": "Аварийная кнопка нажата в **2,37 с**. Скетч с `delay(400)` дважды за проход прочитает её только в конце прохода: лента остановится примерно в 3,2 с — через **≈ 830 мс**. За это время лента со скоростью 120 мм/с проедет ≈ 10 см.\n\nТребование: ≤ **20 мс**. Значит, в loop() не должно быть ожиданий, а авария должна **защёлкиваться**: `emergency = true` остаётся и после отпускания.\n\n_Это учебная модель: настоящая аварийная остановка делается аппаратно (размыкание питания), а не только программой._",
+        "kk": "Апаттық түйме **2,37 с**-та басылды. Бір өтуде екі рет `delay(400)` бар скетч оны тек өтудің соңында оқиды: таспа шамамен 3,2 с-та тоқтайды — **≈ 830 мс**-тан кейін. Осы уақытта 120 мм/с жылдамдықтағы таспа ≈ 10 см жүреді.\n\nТалап: ≤ **20 мс**. Демек, loop()-та күту болмауы керек, ал апат **бекітілуі** керек: `emergency = true` жібергеннен кейін де қалады.\n\n_Бұл оқу моделі: нағыз апаттық тоқтату тек бағдарламамен емес, аппараттық түрде (қуатты ажырату) жасалады._",
+        "en": "The emergency button is pressed at **2.37 s**. A sketch with two `delay(400)` per pass reads it only at the end of the pass: the belt stops at about 3.2 s — after **≈ 830 ms**. In that time a belt at 120 mm/s moves ≈ 10 cm.\n\nRequirement: ≤ **20 ms**. So loop() must not wait, and the emergency must be **latched**: `emergency = true` stays after the release too.\n\n_This is a teaching model: a real emergency stop is done in hardware (cutting power), not only by the program._"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "estop",
+      "mode": "transfer",
+      "title": {
+        "ru": "Стоп за 20 мс",
+        "kk": "20 мс-та тоқтау",
+        "en": "Stop within 20 ms"
+      },
+      "task": {
+        "ru": "Лента едет с начала. Аварийная кнопка нажимается в разные моменты. Добейся остановки ≤ 20 мс и чтобы после отпускания лента не поехала.",
+        "kk": "Таспа басынан жүреді. Апаттық түйме әртүрлі сәттерде басылады. ≤ 20 мс тоқтауға және жібергеннен кейін таспа жүрмеуіне қол жеткіз.",
+        "en": "The belt runs from the start. The emergency button is pressed at different moments. Achieve a stop ≤ 20 ms and keep the belt still after the release."
+      },
+      "scene": {
+        "kind": "conveyor",
+        "duration": 5
+      },
+      "variants": [
+        {
+          "presses": [
+            {
+              "pin": 3,
+              "t": 2.37,
+              "dur": 0.3
+            }
+          ]
+        },
+        {
+          "presses": [
+            {
+              "pin": 3,
+              "t": 1.13,
+              "dur": 0.5,
+              "bounce": 4
+            }
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Авария в 2,37 с",
+          "kk": "Апат 2,37 с-та",
+          "en": "Emergency at 2.37 s"
+        },
+        {
+          "ru": "Авария в 1,13 с с дребезгом",
+          "kk": "Апат 1,13 с-та дірілмен",
+          "en": "Emergency at 1.13 s with bounce"
+        }
+      ],
+      "program": {
+        "lang": "arduino",
+        "start": "const int STOP_BTN = 3;\nconst int BELT = 9;\nconst int LED = 13;\nbool emergency = false;\n\nvoid setup() {\n  pinMode(STOP_BTN, INPUT_PULLUP);\n  pinMode(BELT, OUTPUT);\n  pinMode(LED, OUTPUT);\n  digitalWrite(BELT, HIGH);\n}\n\nvoid loop() {\n  digitalWrite(LED, HIGH);\n  delay(400);\n  digitalWrite(LED, LOW);\n  delay(400);\n\n  if (digitalRead(STOP_BTN) == LOW) {\n    emergency = true;\n  }\n  if (emergency) {\n    digitalWrite(BELT, LOW);\n  }\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Через сколько миллисекунд остановится лента в стартовом скетче?",
+          "kk": "Бастапқы скетчте таспа неше миллисекундтан кейін тоқтайды?",
+          "en": "After how many milliseconds will the belt stop in the starting sketch?"
+        },
+        "unit": "ms",
+        "compare": "stopDelayMs"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "stopDelayMs",
+          "max": 20,
+          "fail": {
+            "ru": "Лента останавливается слишком поздно.",
+            "kk": "Таспа тым кеш тоқтайды.",
+            "en": "The belt stops too late."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "beltAfterStop",
+          "eq": false,
+          "fail": {
+            "ru": "После отпускания аварийной кнопки лента снова поехала.",
+            "kk": "Апаттық түймені жібергеннен кейін таспа қайта жүрді.",
+            "en": "After releasing the emergency button the belt ran again."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "beltOn",
+          "eq": false
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сравни время нажатия аварийной кнопки и момент, когда D9 стал LOW.",
+          "kk": "Апаттық түйме басылған уақыт пен D9 LOW болған сәтті салыстыр.",
+          "en": "Compare the emergency press time and the moment D9 went LOW."
+        },
+        {
+          "ru": "Мигание через delay держит loop(). Перепиши его на millis(), а флаг emergency оставь.",
+          "kk": "delay арқылы жыпылықтау loop()-ты ұстайды. Оны millis()-ке қайта жаз, ал emergency жалаушасын қалдыр.",
+          "en": "Blinking with delay holds loop(). Rewrite it with millis() and keep the emergency flag."
+        },
+        {
+          "ru": "if (millis() - blinkAt >= 400) { blinkAt += 400; led = !led; digitalWrite(LED, led); } — а проверку STOP_BTN оставь как есть.",
+          "kk": "if (millis() - blinkAt >= 400) { blinkAt += 400; led = !led; digitalWrite(LED, led); } — ал STOP_BTN тексерісін сол күйі қалдыр.",
+          "en": "if (millis() - blinkAt >= 400) { blinkAt += 400; led = !led; digitalWrite(LED, led); } — and keep the STOP_BTN check as is."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int STOP_BTN = 3;\nconst int BELT = 9;\nconst int LED = 13;\nconst unsigned long BLINK = 400;\nbool emergency = false;\nbool led = false;\nunsigned long blinkAt = 0;\n\nvoid setup() {\n  pinMode(STOP_BTN, INPUT_PULLUP);\n  pinMode(BELT, OUTPUT);\n  pinMode(LED, OUTPUT);\n  digitalWrite(BELT, HIGH);\n}\n\nvoid loop() {\n  if (millis() - blinkAt >= BLINK) {\n    blinkAt += BLINK;\n    led = !led;\n    digitalWrite(LED, led);\n  }\n\n  if (digitalRead(STOP_BTN) == LOW) {\n    emergency = true;\n  }\n  if (emergency) {\n    digitalWrite(BELT, LOW);\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int STOP_BTN = 3;\nconst int BELT = 9;\nconst int LED = 13;\nconst unsigned long BLINK = 400;\nbool emergency = false;\nbool led = false;\nunsigned long blinkAt = 0;\n\nvoid setup() {\n  pinMode(STOP_BTN, INPUT_PULLUP);\n  pinMode(BELT, OUTPUT);\n  pinMode(LED, OUTPUT);\n  digitalWrite(BELT, HIGH);\n}\n\nvoid loop() {\n  if (millis() - blinkAt >= BLINK) {\n    blinkAt += BLINK;\n    led = !led;\n    digitalWrite(LED, led);\n  }\n\n  if (digitalRead(STOP_BTN) == LOW) {\n    emergency = true;\n  }\n  if (emergency) {\n    digitalWrite(BELT, LOW);\n  }\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int STOP_BTN = 3;\nconst int BELT = 9;\nconst int LED = 13;\nbool emergency = false;\n\nvoid setup() {\n  pinMode(STOP_BTN, INPUT_PULLUP);\n  pinMode(BELT, OUTPUT);\n  pinMode(LED, OUTPUT);\n  digitalWrite(BELT, HIGH);\n}\n\nvoid loop() {\n  digitalWrite(LED, HIGH);\n  delay(400);\n  digitalWrite(LED, LOW);\n  delay(400);\n\n  if (digitalRead(STOP_BTN) == LOW) {\n    emergency = true;\n  }\n  if (emergency) {\n    digitalWrite(BELT, LOW);\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int STOP_BTN = 3;\nconst int BELT = 9;\nconst int LED = 13;\nbool emergency = false;\n\nvoid setup() {\n  pinMode(STOP_BTN, INPUT_PULLUP);\n  pinMode(BELT, OUTPUT);\n  pinMode(LED, OUTPUT);\n  digitalWrite(BELT, HIGH);\n}\n\nvoid loop() {\n  digitalWrite(LED, HIGH);\n  delay(400);\n  digitalWrite(LED, LOW);\n  delay(400);\n\n  if (digitalRead(STOP_BTN) == LOW) {\n    emergency = true;\n  }\n  if (emergency) {\n    digitalWrite(BELT, LOW);\n  }\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Авария читается раз в 800 мс: лента едет ещё почти секунду.",
+          "kk": "Апат 800 мс-та бір рет оқылады: таспа тағы бір секундқа жуық жүреді.",
+          "en": "The emergency is read once per 800 ms: the belt runs almost another second."
+        }
+      },
+      "skill": "conditions",
+      "wrongs": [
+        {
+          "config": {
+            "program": "const int STOP_BTN = 3;\nconst int BELT = 9;\nconst int LED = 13;\nconst unsigned long BLINK = 400;\nbool emergency = false;\nbool led = false;\nunsigned long blinkAt = 0;\n\nvoid setup() {\n  pinMode(STOP_BTN, INPUT_PULLUP);\n  pinMode(BELT, OUTPUT);\n  pinMode(LED, OUTPUT);\n  digitalWrite(BELT, HIGH);\n}\n\nvoid loop() {\n  if (millis() - blinkAt >= BLINK) {\n    blinkAt += BLINK;\n    led = !led;\n    digitalWrite(LED, led);\n  }\n\n  if (digitalRead(STOP_BTN) == LOW) {\n    digitalWrite(BELT, LOW);\n  } else {\n    digitalWrite(BELT, HIGH);\n  }\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "const int STOP_BTN = 3;\nconst int BELT = 9;\nconst int LED = 13;\nconst unsigned long BLINK = 400;\nbool emergency = false;\nbool led = false;\nunsigned long blinkAt = 0;\n\nvoid setup() {\n  pinMode(STOP_BTN, INPUT_PULLUP);\n  pinMode(BELT, OUTPUT);\n  pinMode(LED, OUTPUT);\n  digitalWrite(BELT, HIGH);\n}\n\nvoid loop() {\n  if (millis() - blinkAt >= BLINK) {\n    blinkAt += BLINK;\n    led = !led;\n    digitalWrite(LED, led);\n  }\n\n  if (digitalRead(STOP_BTN) == LOW) {\n    digitalWrite(BELT, LOW);\n  } else {\n    digitalWrite(BELT, HIGH);\n  }\n}\n"
+            }
+          ],
+          "why": {
+            "ru": "Без флага лента снова едет, как только кнопку отпустили.",
+            "kk": "Жалаушасыз түйме жіберілген бойда таспа қайта жүреді.",
+            "en": "Without a flag the belt runs again as soon as the button is released."
+          }
+        }
+      ]
+    },
+    {
+      "id": "distance",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Лента 120 мм/с, реакция 830 мс. Сколько миллиметров проедет лента после нажатия аварийной кнопки?",
+        "kk": "Таспа 120 мм/с, реакция 830 мс. Апаттық түйме басылғаннан кейін таспа неше миллиметр жүреді?",
+        "en": "The belt moves at 120 mm/s, the reaction is 830 ms. How many millimetres does the belt travel after the emergency press?"
+      },
+      "answer": 100,
+      "tolerance": 2,
+      "unit": {
+        "ru": "мм",
+        "kk": "мм",
+        "en": "mm"
+      },
+      "explanation": {
+        "ru": "120 мм/с × 0,83 с ≈ 100 мм. При реакции 20 мс — 2,4 мм.",
+        "kk": "120 мм/с × 0,83 с ≈ 100 мм. 20 мс реакцияда — 2,4 мм.",
+        "en": "120 mm/s × 0.83 s ≈ 100 mm. With a 20 ms reaction — 2.4 mm."
+      },
+      "skill": "microcontrollers"
+    }
+  ]
+}

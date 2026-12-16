@@ -1,0 +1,220 @@
+{
+  "id": "esp-lab-e09-08",
+  "track": "esp-lab-e09",
+  "unit": "esp-lab-e09-experiment",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "microcontrollers",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Перезапуск при записи",
+    "kk": "Жазу кезінде қайта іске қосу",
+    "en": "A restart during a write"
+  },
+  "goal": {
+    "ru": "Писать новую версию так, чтобы обрыв питания не уничтожал старую.",
+    "kk": "Қорек үзілуі ескі нұсқаны жоймайтындай жаңа нұсқаны жазу.",
+    "en": "Write a new version so a power cut does not destroy the old one."
+  },
+  "summary": {
+    "ru": "Запись поверх старой версии опасна: если питание пропадёт посередине, старой версии уже нет, а новая недописана. Два слота A и B: новая версия пишется в свободный слот, а старая остаётся целой, пока у новой не записан CRC. Обрыв в любой момент оставляет хотя бы одну целую версию.",
+    "kk": "Ескі нұсқаның үстіне жазу қауіпті: қорек ортасында жоғалса, ескі нұсқа жоқ, ал жаңасы жазылып бітпеген. Екі A және B слоты: жаңа нұсқа бос слотқа жазылады, ал ескісі жаңасының CRC-і жазылғанша бүтін қалады. Кез келген сәттегі үзіліс кемінде бір бүтін нұсқаны қалдырады.",
+    "en": "Writing over the old version is dangerous: if power vanishes halfway, the old version is gone and the new one is unfinished. Two slots A and B: the new version goes to the free slot, and the old one stays whole until the new one has its CRC. A cut at any moment leaves at least one whole version."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "cut",
+      "title": {
+        "ru": "Обрыв посреди записи",
+        "kk": "Жазу ортасындағы үзіліс",
+        "en": "A cut mid-write"
+      },
+      "task": {
+        "ru": "Питание пропадает посреди записи версии 8, и после старта нет никаких настроек. Выбери способ записи и проверь обрыв в другой точке.",
+        "kk": "Қорек 8-нұсқаны жазудың ортасында жоғалады, және іске қосылғаннан кейін ешқандай баптау жоқ. Жазу тәсілін таңда және басқа нүктедегі үзілісті тексер.",
+        "en": "Power vanishes in the middle of writing version 8, and after a start there are no settings. Choose a write method and check a cut at another point."
+      },
+      "scene": {
+        "kind": "journal",
+        "sc": "cut"
+      },
+      "variants": [
+        {
+          "cutAt": "payload"
+        },
+        {
+          "cutAt": "beforeCommit"
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Обрыв посреди данных",
+          "kk": "Деректер ортасында үзіліс",
+          "en": "Cut in the data"
+        },
+        {
+          "ru": "Обрыв перед CRC",
+          "kk": "CRC алдында үзіліс",
+          "en": "Cut before the CRC"
+        }
+      ],
+      "controls": [
+        {
+          "key": "writeMethod",
+          "kind": "select",
+          "label": {
+            "ru": "Как записывать новую версию",
+            "kk": "Жаңа нұсқаны қалай жазу",
+            "en": "How to write a new version"
+          },
+          "options": [
+            {
+              "value": "inplace",
+              "label": {
+                "ru": "поверх старой",
+                "kk": "ескісінің үстіне",
+                "en": "over the old one"
+              }
+            },
+            {
+              "value": "ab",
+              "label": {
+                "ru": "в свободный слот A/B, затем CRC",
+                "kk": "бос A/B слотына, содан кейін CRC",
+                "en": "into the free A/B slot, then a CRC"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "writeMethod": "inplace"
+      },
+      "predict": {
+        "label": {
+          "ru": "Какая версия загрузится (0 — никакая)",
+          "kk": "Қай нұсқа жүктеледі (0 — ешқайсысы)",
+          "en": "Which version loads (0 — none)"
+        },
+        "unit": "",
+        "compare": "loadedVersion"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "validAfter",
+          "eq": true
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Где лежит версия 7 во время записи 8?",
+          "kk": "8-ді жазу кезінде 7-нұсқа қайда жатыр?",
+          "en": "Where is version 7 while 8 is written?"
+        },
+        {
+          "ru": "Не трогать старую, пока новая не подтверждена.",
+          "kk": "Жаңасы расталғанша ескісіне тимеу.",
+          "en": "Do not touch the old one until the new one is confirmed."
+        },
+        {
+          "ru": "Слоты A/B.",
+          "kk": "A/B слоттары.",
+          "en": "A/B slots."
+        }
+      ],
+      "reference": {
+        "config": {
+          "writeMethod": "ab"
+        },
+        "answers": {},
+        "history": [
+          {
+            "writeMethod": "ab"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "writeMethod": "inplace"
+        },
+        "answers": {},
+        "history": [
+          {
+            "writeMethod": "inplace"
+          }
+        ],
+        "why": {
+          "ru": "Старая затёрта.",
+          "kk": "Ескісі өшірілді.",
+          "en": "The old one is overwritten."
+        }
+      },
+      "skill": "microcontrollers"
+    },
+    {
+      "id": "last",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему CRC пишут последним?",
+        "kk": "Неге CRC соңғы жазылады?",
+        "en": "Why is the CRC written last?"
+      },
+      "options": [
+        {
+          "ru": "Его наличие доказывает, что все данные до него уже записаны",
+          "kk": "Оның болуы одан бұрынғы барлық деректер жазылғанын дәлелдейді",
+          "en": "Its presence proves all the data before it is written"
+        },
+        {
+          "ru": "Так быстрее",
+          "kk": "Солай жылдамырақ",
+          "en": "It is faster"
+        },
+        {
+          "ru": "CRC не нужен",
+          "kk": "CRC керек емес",
+          "en": "A CRC is not needed"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "CRC — печать «запись закончена».",
+        "kk": "CRC — «жазба аяқталды» мөрі.",
+        "en": "The CRC is the “write finished” seal."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "space",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Версия настроек занимает 64 байта. Сколько байтов нужно на два слота A/B?",
+        "kk": "Баптау нұсқасы 64 байт алады. A/B екі слотына неше байт керек?",
+        "en": "A settings version takes 64 bytes. How many bytes do two A/B slots need?"
+      },
+      "answer": 128,
+      "tolerance": 0,
+      "unit": {
+        "ru": "Б",
+        "kk": "Б",
+        "en": "B"
+      },
+      "explanation": {
+        "ru": "Надёжность стоит вдвое больше места.",
+        "kk": "Сенімділік орынның екі еселенуін қажет етеді.",
+        "en": "Reliability costs twice the space."
+      },
+      "skill": "data"
+    }
+  ]
+}

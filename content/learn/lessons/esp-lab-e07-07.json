@@ -1,0 +1,211 @@
+{
+  "id": "esp-lab-e07-07",
+  "track": "esp-lab-e07",
+  "unit": "esp-lab-e07-experiment",
+  "minutes": 11,
+  "practiceMinutes": 16,
+  "skills": [
+    "data",
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Заполненная очередь",
+    "kk": "Толған кезек",
+    "en": "A full queue"
+  },
+  "goal": {
+    "ru": "Пережить зависание SD-карты на 150 мс без потерь.",
+    "kk": "SD картаның 150 мс қатып қалуын жоғалтусыз өткеру.",
+    "en": "Survive a 150 ms SD card hang without losses."
+  },
+  "summary": {
+    "ru": "Иногда SD-карта на запись думает 150 мс. Всё это время потребитель занят, а отсчёты продолжают приходить: 15 за зависание и ещё 4 до следующего прихода. Очередь на 8 мест переполняется, и отсчёты теряются. Длина очереди — это запас времени: 22 места × 10 мс = 220 мс.",
+    "kk": "Кейде SD карта жазуды 150 мс ойлайды. Осы уақыт бойы тұтынушы бос емес, ал есептер келе береді: қатуға 15 және келесі келуге дейін тағы 4. 8 орындық кезек толып, есептер жоғалады. Кезек ұзындығы — уақыт қоры: 22 орын × 10 мс = 220 мс.",
+    "en": "Sometimes the SD card thinks 150 ms over a write. All that time the consumer is busy while samples keep coming: 15 during the hang and 4 more before the next visit. An 8-place queue overflows and samples are lost. The queue length is a time reserve: 22 places × 10 ms = 220 ms."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "full",
+      "title": {
+        "ru": "Зависшая карта",
+        "kk": "Қатып қалған карта",
+        "en": "A hung card"
+      },
+      "task": {
+        "ru": "На 500 мс SD-карта зависает на 150 мс. Подбери длину очереди, при которой отсчёты не теряются.",
+        "kk": "500 мс-та SD карта 150 мс қатып қалады. Есептер жоғалмайтын кезек ұзындығын таңда.",
+        "en": "At 500 ms the SD card hangs for 150 ms. Choose a queue length at which no samples are lost."
+      },
+      "scene": {
+        "kind": "rtos",
+        "stall": [
+          500,
+          150
+        ]
+      },
+      "controls": [
+        {
+          "key": "queueLen",
+          "kind": "range",
+          "label": {
+            "ru": "Длина очереди",
+            "kk": "Кезек ұзындығы",
+            "en": "Queue length"
+          },
+          "min": 1,
+          "max": 24,
+          "step": 1,
+          "unit": ""
+        }
+      ],
+      "start": {
+        "queueLen": 8
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько отсчётов потеряется?",
+          "kk": "Неше есеп жоғалады?",
+          "en": "How many samples will be lost?"
+        },
+        "unit": "",
+        "compare": "dropped"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "dropped",
+          "eq": 0
+        },
+        {
+          "type": "metric",
+          "metric": "maxGap",
+          "max": 11
+        },
+        {
+          "type": "metric",
+          "metric": "accountOk",
+          "eq": true
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Посмотри на график глубины очереди во время зависания.",
+          "kk": "Қату кезіндегі кезек тереңдігі графигіне қара.",
+          "en": "Look at the queue depth chart during the hang."
+        },
+        {
+          "ru": "150 мс зависания + 40 мс до следующего прихода.",
+          "kk": "150 мс қату + келесі келуге дейін 40 мс.",
+          "en": "150 ms of hang + 40 ms to the next visit."
+        },
+        {
+          "ru": "Не меньше 22 мест.",
+          "kk": "Кемінде 22 орын.",
+          "en": "At least 22 places."
+        }
+      ],
+      "reference": {
+        "config": {
+          "queueLen": 22
+        },
+        "answers": {},
+        "history": [
+          {
+            "queueLen": 22
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "queueLen": 8
+        },
+        "answers": {},
+        "history": [
+          {
+            "queueLen": 8
+          }
+        ],
+        "why": {
+          "ru": "Очередь переполняется.",
+          "kk": "Кезек толып кетеді.",
+          "en": "The queue overflows."
+        }
+      },
+      "skill": "data",
+      "alt": [
+        {
+          "config": {
+            "queueLen": 24
+          },
+          "answers": {},
+          "history": [
+            {
+              "queueLen": 24
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reserve",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Очередь на 22 места, отсчёт каждые 10 мс. На сколько мс простоя потребителя её хватит?",
+        "kk": "22 орындық кезек, есеп 10 мс сайын. Ол тұтынушының неше мс тұруына жетеді?",
+        "en": "A 22-place queue, a sample every 10 ms. How many ms of consumer downtime does it cover?"
+      },
+      "answer": 220,
+      "tolerance": 0,
+      "unit": {
+        "ru": "мс",
+        "kk": "мс",
+        "en": "ms"
+      },
+      "explanation": {
+        "ru": "22 · 10 = 220 мс.",
+        "kk": "22 · 10 = 220 мс.",
+        "en": "22 · 10 = 220 ms."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "mem",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему не сделать очередь на 10 000 мест?",
+        "kk": "Неге 10 000 орындық кезек жасамасқа?",
+        "en": "Why not make a 10 000-place queue?"
+      },
+      "options": [
+        {
+          "ru": "Память ESP32 ограничена, а большая очередь лишь откладывает потери",
+          "kk": "ESP32 жады шектеулі, ал үлкен кезек жоғалтуларды тек кейінге қалдырады",
+          "en": "ESP32 memory is limited, and a huge queue only postpones losses"
+        },
+        {
+          "ru": "FreeRTOS запрещает",
+          "kk": "FreeRTOS тыйым салады",
+          "en": "FreeRTOS forbids it"
+        },
+        {
+          "ru": "Очередь станет медленной",
+          "kk": "Кезек баяу болады",
+          "en": "The queue gets slow"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Длину считают по худшему простою, а не «побольше».",
+        "kk": "Ұзындықты «көбірек» емес, ең нашар тұру бойынша санайды.",
+        "en": "Size it by the worst downtime, not “bigger”."
+      },
+      "skill": "microcontrollers"
+    }
+  ]
+}

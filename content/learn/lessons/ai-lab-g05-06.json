@@ -1,0 +1,224 @@
+{
+  "id": "ai-lab-g05-06",
+  "track": "ai-lab-g05",
+  "unit": "ai-lab-g05-experiment",
+  "minutes": 10,
+  "practiceMinutes": 15,
+  "skills": [
+    "signals",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Пики спектра",
+    "kk": "Спектр шыңдары",
+    "en": "Spectrum peaks"
+  },
+  "goal": {
+    "ru": "Подобрать уровень, выше которого локальные максимумы спектра считаются пиками, — без ложных и пропущенных.",
+    "kk": "Спектрдің жергілікті максимумдары шың болып есептелетін деңгейді таңдау — жалған және өткізіп алынғансыз.",
+    "en": "Choose the level above which local maxima of the spectrum count as peaks — with no false or missed ones."
+  },
+  "summary": {
+    "ru": "Пик — точка спектра выше соседей и выше уровня. Низкий уровень пропускает в пики фоновый шум, высокий теряет слабый пик 60 Гц. Хороший уровень — между самым высоким шумом и самым слабым тоном.",
+    "kk": "Шың — көршілерінен және деңгейден жоғары спектр нүктесі. Төмен деңгей шыңдарға фон шуын өткізеді, жоғары деңгей әлсіз 60 Гц шыңын жоғалтады. Жақсы деңгей — ең жоғары шу мен ең әлсіз тон арасында.",
+    "en": "A peak is a spectrum point above its neighbours and above the level. A low level lets background noise into the peaks; a high level loses the weak 60 Hz peak. A good level lies between the highest noise and the weakest tone."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "peaks",
+      "title": {
+        "ru": "Шумные пики",
+        "kk": "Шулы шыңдар",
+        "en": "Noisy peaks"
+      },
+      "task": {
+        "ru": "В спектре 30 Гц (сильный) и 60 Гц (слабее) на фоне шума. Подбери уровень так, чтобы найдены были ровно эти два пика.",
+        "kk": "Спектрде шу фонында 30 Гц (күшті) және 60 Гц (әлсіздеу). Дәл осы екі шың табылатындай деңгейді таңда.",
+        "en": "The spectrum has 30 Hz (strong) and 60 Hz (weaker) on top of noise. Choose the level so exactly these two peaks are found."
+      },
+      "scene": {
+        "kind": "vibro",
+        "mode": "spectrum",
+        "tones": [
+          [
+            30,
+            1
+          ],
+          [
+            60,
+            0.5
+          ]
+        ],
+        "noise": 0.3
+      },
+      "controls": [
+        {
+          "key": "peakMin",
+          "kind": "range",
+          "label": {
+            "ru": "Уровень пика",
+            "kk": "Шың деңгейі",
+            "en": "Peak level"
+          },
+          "min": 0.02,
+          "max": 1,
+          "step": 0.02,
+          "unit": ""
+        }
+      ],
+      "start": {
+        "peakMin": 0.04
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько пиков найдётся при уровне 0,04?",
+          "kk": "0,04 деңгейде неше шың табылады?",
+          "en": "How many peaks at level 0.04?"
+        },
+        "unit": "",
+        "compare": "peaks"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "falsePeaks",
+          "eq": 0,
+          "fail": {
+            "ru": "Шум принят за пики.",
+            "kk": "Шу шың деп қабылданды.",
+            "en": "Noise was taken for peaks."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "missed",
+          "eq": 0,
+          "fail": {
+            "ru": "Пропущен настоящий пик.",
+            "kk": "Нақты шың өткізіп алынды.",
+            "en": "A real peak was missed."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Шумовые пики — до 0,1.",
+          "kk": "Шу шыңдары — 0,1-ге дейін.",
+          "en": "Noise peaks reach up to 0.1."
+        },
+        {
+          "ru": "Пик 60 Гц — около 0,5.",
+          "kk": "60 Гц шыңы — шамамен 0,5.",
+          "en": "The 60 Hz peak is about 0.5."
+        },
+        {
+          "ru": "Уровень 0,2.",
+          "kk": "0,2 деңгей.",
+          "en": "Level 0.2."
+        }
+      ],
+      "reference": {
+        "config": {
+          "peakMin": 0.2
+        },
+        "answers": {},
+        "history": [
+          {
+            "peakMin": 0.2
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "peakMin": 0.04
+        },
+        "answers": {},
+        "history": [
+          {
+            "peakMin": 0.04
+          }
+        ],
+        "why": {
+          "ru": "Шумовые пики.",
+          "kk": "Шу шыңдары.",
+          "en": "Noise peaks."
+        }
+      },
+      "skill": "signals",
+      "wrongs": [
+        {
+          "config": {
+            "peakMin": 0.6
+          },
+          "answers": {},
+          "history": [
+            {
+              "peakMin": 0.6
+            }
+          ],
+          "why": {
+            "ru": "Пик 60 Гц потерян.",
+            "kk": "60 Гц шыңы жоғалды.",
+            "en": "The 60 Hz peak is lost."
+          }
+        }
+      ]
+    },
+    {
+      "id": "local",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему пик — это локальный максимум, а не любая точка выше уровня?",
+        "kk": "Неге шың — деңгейден жоғары кез келген нүкте емес, жергілікті максимум?",
+        "en": "Why is a peak a local maximum, not any point above the level?"
+      },
+      "options": [
+        {
+          "ru": "Иначе один широкий пик дал бы несколько соседних «пиков»",
+          "kk": "Әйтпесе бір кең шың бірнеше көрші «шың» берер еді",
+          "en": "Otherwise one wide peak would give several neighbouring “peaks”"
+        },
+        {
+          "ru": "Так быстрее считать",
+          "kk": "Солай есептеу жылдамырақ",
+          "en": "It is faster to compute"
+        },
+        {
+          "ru": "Это одно и то же",
+          "kk": "Бұл бір нәрсе",
+          "en": "They are the same"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Каждый тон даёт один пик.",
+        "kk": "Әр тон бір шың береді.",
+        "en": "Each tone gives one peak."
+      },
+      "skill": "signals"
+    },
+    {
+      "id": "bins",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Запись 400 Гц, окно 1 с. Сколько точек в спектре от 0 до 200 Гц включительно?",
+        "kk": "Жазу 400 Гц, терезе 1 с. Спектрде 0-ден 200 Гц-ке дейін қоса алғанда неше нүкте?",
+        "en": "Sampling 400 Hz, window 1 s. How many spectrum points from 0 to 200 Hz inclusive?"
+      },
+      "answer": 201,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "Шаг 1 Гц: 0, 1, …, 200 — 201 точка.",
+        "kk": "Қадам 1 Гц: 0, 1, …, 200 — 201 нүкте.",
+        "en": "Step 1 Hz: 0, 1, …, 200 — 201 points."
+      },
+      "skill": "data"
+    }
+  ]
+}

@@ -1,0 +1,215 @@
+{
+  "id": "esp-lab-e09-05",
+  "track": "esp-lab-e09",
+  "unit": "esp-lab-e09-experiment",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "conditions",
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Контроль диапазонов",
+    "kk": "Ауқымдарды бақылау",
+    "en": "Range checks"
+  },
+  "goal": {
+    "ru": "Проверять загруженные значения и подставлять безопасные по умолчанию.",
+    "kk": "Жүктелген мәндерді тексеру және әдепкі қауіпсіз мәндерді қою.",
+    "en": "Check loaded values and fall back to safe defaults."
+  },
+  "summary": {
+    "ru": "Данные во флеше могут оказаться любыми: после сбоя, старой прошивки или ошибки записи. Скорость 9000 при допустимых 0…255 разгонит мотор до упора. Каждое загруженное значение проверяют на диапазон и при выходе за него берут безопасное значение по умолчанию и пишут предупреждение.",
+    "kk": "Флештегі деректер кез келген болуы мүмкін: ақаудан, ескі микробағдарламадан немесе жазу қатесінен кейін. Рұқсат етілген 0…255 кезінде 9000 жылдамдық моторды шегіне дейін үдетеді. Әр жүктелген мән ауқымға тексеріледі және одан шықса, әдепкі қауіпсіз мән алынып, ескерту жазылады.",
+    "en": "Data in flash can be anything: after a fault, old firmware or a write error. A speed of 9000 when 0…255 is allowed runs the motor flat out. Every loaded value is checked against its range, and if it is outside, a safe default is used and a warning is logged."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "range",
+      "title": {
+        "ru": "Скорость 9000",
+        "kk": "9000 жылдамдық",
+        "en": "A speed of 9000"
+      },
+      "task": {
+        "ru": "Из NVS загрузилась скорость 9000, и мотор рванул на полную. Включи проверку загруженных значений и проверь на втором варианте.",
+        "kk": "NVS-тен 9000 жылдамдық жүктелді, және мотор толық қуатпен жұлқынды. Жүктелген мәндерді тексеруді қос және екінші нұсқада тексер.",
+        "en": "A speed of 9000 loaded from NVS, and the motor jumped to full. Turn on checks for loaded values and test on the second variant."
+      },
+      "scene": {
+        "kind": "journal",
+        "sc": "range"
+      },
+      "variants": [
+        {
+          "raw": 9000
+        },
+        {
+          "raw": -5
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Скорость 9000",
+          "kk": "9000 жылдамдық",
+          "en": "Speed 9000"
+        },
+        {
+          "ru": "Скорость −5",
+          "kk": "−5 жылдамдық",
+          "en": "Speed −5"
+        }
+      ],
+      "controls": [
+        {
+          "key": "validate",
+          "kind": "select",
+          "label": {
+            "ru": "Проверка после загрузки",
+            "kk": "Жүктегеннен кейінгі тексеру",
+            "en": "Check after loading"
+          },
+          "options": [
+            {
+              "value": "off",
+              "label": {
+                "ru": "нет",
+                "kk": "жоқ",
+                "en": "none"
+              }
+            },
+            {
+              "value": "on",
+              "label": {
+                "ru": "диапазон 0…255, иначе 120",
+                "kk": "0…255 ауқымы, әйтпесе 120",
+                "en": "range 0…255, else 120"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "validate": "off"
+      },
+      "predict": {
+        "label": {
+          "ru": "С какой скоростью поедет мотор",
+          "kk": "Мотор қандай жылдамдықпен жүреді",
+          "en": "What speed the motor will use"
+        },
+        "unit": "",
+        "compare": "used"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "outOfRange",
+          "eq": false
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Флеш хранит то, что в него записали, — даже ошибку.",
+          "kk": "Флеш оған не жазылса, соны сақтайды — тіпті қатені де.",
+          "en": "Flash keeps whatever was written — even an error."
+        },
+        {
+          "ru": "Сравни с допустимым диапазоном.",
+          "kk": "Рұқсат етілген ауқыммен салыстыр.",
+          "en": "Compare with the allowed range."
+        },
+        {
+          "ru": "Включи проверку.",
+          "kk": "Тексеруді қос.",
+          "en": "Turn on the check."
+        }
+      ],
+      "reference": {
+        "config": {
+          "validate": "on"
+        },
+        "answers": {},
+        "history": [
+          {
+            "validate": "on"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "validate": "off"
+        },
+        "answers": {},
+        "history": [
+          {
+            "validate": "off"
+          }
+        ],
+        "why": {
+          "ru": "Значение не проверено.",
+          "kk": "Мән тексерілмеген.",
+          "en": "The value is unchecked."
+        }
+      },
+      "skill": "conditions"
+    },
+    {
+      "id": "clamp",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Скорость 300 при пределе 255. Что безопаснее для мотора?",
+        "kk": "255 шегі кезінде 300 жылдамдық. Мотор үшін не қауіпсізірек?",
+        "en": "A speed of 300 with a limit of 255. What is safer for the motor?"
+      },
+      "options": [
+        {
+          "ru": "Значение по умолчанию и предупреждение",
+          "kk": "Әдепкі мән және ескерту",
+          "en": "The default and a warning"
+        },
+        {
+          "ru": "Обрезать до 255 и молчать",
+          "kk": "255-ке дейін кесіп, үндемеу",
+          "en": "Clip to 255 and say nothing"
+        },
+        {
+          "ru": "Ехать на 300",
+          "kk": "300-де жүру",
+          "en": "Run at 300"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Испорченная запись — повод для безопасного значения и записи в журнал.",
+        "kk": "Бүлінген жазба — қауіпсіз мәнге және журналға жазуға себеп.",
+        "en": "A corrupted record is a reason for a safe value and a log entry."
+      },
+      "skill": "conditions"
+    },
+    {
+      "id": "u8",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Какое наибольшее значение помещается в uint8_t?",
+        "kk": "uint8_t-ге сыятын ең үлкен мән қандай?",
+        "en": "What is the largest value a uint8_t holds?"
+      },
+      "answer": 255,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "2⁸ − 1 = 255.",
+        "kk": "2⁸ − 1 = 255.",
+        "en": "2⁸ − 1 = 255."
+      },
+      "skill": "data"
+    }
+  ]
+}

@@ -1,0 +1,209 @@
+{
+  "id": "ard-lab-a04-04",
+  "track": "ard-lab-a04",
+  "unit": "ard-lab-a04-explore",
+  "minutes": 12,
+  "practiceMinutes": 16,
+  "skills": [
+    "data",
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Скользящее среднее",
+    "kk": "Жылжымалы орташа",
+    "en": "A moving average"
+  },
+  "goal": {
+    "ru": "Подобрать окно, при котором средняя ошибка в покое ≤ 5 кодов, а после ступени фильтр доходит до 90 % за ≤ 200 мс.",
+    "kk": "Тыныштықта орташа қате ≤ 5 код, ал сатыдан кейін сүзгі 90 %-ға ≤ 200 мс ішінде жететіндей терезені таңдау.",
+    "en": "Choose a window where the mean error at rest is ≤ 5 codes, and after a step the filter reaches 90% within ≤ 200 ms."
+  },
+  "summary": {
+    "ru": "Большое окно сильнее гасит шум, но дольше догоняет изменение. Окно N при периоде T доходит до новой ступени примерно за N · T. Выбор — компромисс между гладкостью и скоростью.",
+    "kk": "Үлкен терезе шуды күштірек басады, бірақ өзгерісті ұзағырақ қуады. T периодта N терезе жаңа сатыға шамамен N · T ішінде жетеді. Таңдау — тегістік пен жылдамдық арасындағы ымыра.",
+    "en": "A large window suppresses noise more but catches up with a change more slowly. A window N at period T reaches a new step in about N · T. The choice is a compromise between smoothness and speed."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "window",
+      "mode": "experiment",
+      "title": {
+        "ru": "Гладко и быстро",
+        "kk": "Тегіс және жылдам",
+        "en": "Smooth and fast"
+      },
+      "task": {
+        "ru": "Шум ±20 кодов, в 2,5 с уровень прыгает с 400 до 700. Подбери N: средняя ошибка ≤ 5 кодов в покое и подъём до 90 % за ≤ 200 мс.",
+        "kk": "Шу ±20 код, 2,5 с-та деңгей 400-ден 700-ге секіреді. N таңда: тыныштықта орташа қате ≤ 5 код және 90 %-ға дейін көтерілу ≤ 200 мс.",
+        "en": "Noise is ±20 codes; at 2.5 s the level jumps from 400 to 700. Pick N: mean error ≤ 5 codes at rest and a rise to 90% within ≤ 200 ms."
+      },
+      "scene": {
+        "kind": "signal",
+        "duration": 5,
+        "level": 400,
+        "steps": [
+          [
+            2.5,
+            700
+          ]
+        ],
+        "noise": 20,
+        "thr": 900
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "const int N = 1;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 900;        // LED on above this level\nconst int OFF = 900;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  int m = raw;\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = (idx + 1) % N;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Какая средняя ошибка без усреднения (N = 1), кодов?",
+          "kk": "Орташалаусыз (N = 1) орташа қате қандай, код?",
+          "en": "What is the mean error without averaging (N = 1), codes?"
+        },
+        "unit": "",
+        "compare": "meanErr"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "meanErr",
+          "max": 5,
+          "fail": {
+            "ru": "Шум пробивается: окно слишком короткое.",
+            "kk": "Шу өтіп кетеді: терезе тым қысқа.",
+            "en": "Noise gets through: the window is too short."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "reachMs",
+          "max": 200,
+          "fail": {
+            "ru": "Фильтр не успевает за ступенью: окно слишком длинное.",
+            "kk": "Сүзгі сатыға үлгермейді: терезе тым ұзын.",
+            "en": "The filter does not keep up with the step: the window is too long."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "N = 1 быстро, но шумно; N = 32 гладко, но медленно.",
+          "kk": "N = 1 жылдам, бірақ шулы; N = 32 тегіс, бірақ баяу.",
+          "en": "N = 1 is fast but noisy; N = 32 is smooth but slow."
+        },
+        {
+          "ru": "Подъём до 90 % занимает около 0,9 · N · 20 мс.",
+          "kk": "90 %-ға көтерілу шамамен 0,9 · N · 20 мс алады.",
+          "en": "Rising to 90% takes about 0.9 · N · 20 ms."
+        },
+        {
+          "ru": "N = 8: средняя ошибка около 3 кодов, подъём около 145 мс.",
+          "kk": "N = 8: орташа қате шамамен 3 код, көтерілу шамамен 145 мс.",
+          "en": "N = 8: a mean error of about 3 codes, a rise of about 145 ms."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int N = 8;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 900;        // LED on above this level\nconst int OFF = 900;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  int m = raw;\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = (idx + 1) % N;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int N = 8;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 900;        // LED on above this level\nconst int OFF = 900;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  int m = raw;\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = (idx + 1) % N;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int N = 1;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 900;        // LED on above this level\nconst int OFF = 900;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  int m = raw;\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = (idx + 1) % N;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int N = 1;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 900;        // LED on above this level\nconst int OFF = 900;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  int m = raw;\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = (idx + 1) % N;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Без усреднения средняя ошибка 9 кодов.",
+          "kk": "Орташалаусыз орташа қате 9 код.",
+          "en": "Without averaging the mean error is 9 codes."
+        }
+      },
+      "skill": "data",
+      "wrongs": [
+        {
+          "config": {
+            "program": "const int N = 32;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 900;        // LED on above this level\nconst int OFF = 900;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  int m = raw;\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = (idx + 1) % N;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "const int N = 32;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 900;        // LED on above this level\nconst int OFF = 900;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  int m = raw;\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = (idx + 1) % N;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+            }
+          ],
+          "why": {
+            "ru": "N = 32 гладко, но подъём длится больше полсекунды.",
+            "kk": "N = 32 тегіс, бірақ көтерілу жарты секундтан ұзақ.",
+            "en": "N = 32 is smooth, but the rise takes over half a second."
+          }
+        }
+      ]
+    },
+    {
+      "id": "avg-q",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Отсчёты 20, 21, 99, 20, 19. Чему равно среднее первых трёх (2 знака)?",
+        "kk": "20, 21, 99, 20, 19 есептері. Алғашқы үшеуінің орташасы неге тең (2 таңба)?",
+        "en": "Readings 20, 21, 99, 20, 19. What is the mean of the first three (2 digits)?"
+      },
+      "answer": 46.67,
+      "tolerance": 0.01,
+      "explanation": {
+        "ru": "(20 + 21 + 99) / 3 = 140 / 3 ≈ 46,67 — один выброс утащил среднее вдвое.",
+        "kk": "(20 + 21 + 99) / 3 = 140 / 3 ≈ 46,67 — бір шығарынды орташаны екі есе тартты.",
+        "en": "(20 + 21 + 99) / 3 = 140 / 3 ≈ 46.67 — one spike dragged the mean to double."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "tradeoff",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Окно увеличили с 8 до 32. Что произойдёт?",
+        "kk": "Терезені 8-ден 32-ге ұлғайтты. Не болады?",
+        "en": "The window grew from 8 to 32. What happens?"
+      },
+      "options": [
+        {
+          "ru": "Шум меньше, но реакция на изменение в 4 раза медленнее",
+          "kk": "Шу аз, бірақ өзгеріске реакция 4 есе баяу",
+          "en": "Less noise, but the reaction to a change is 4 times slower"
+        },
+        {
+          "ru": "Шум меньше и реакция быстрее",
+          "kk": "Шу аз және реакция жылдам",
+          "en": "Less noise and a faster reaction"
+        },
+        {
+          "ru": "Ничего не изменится",
+          "kk": "Ештеңе өзгермейді",
+          "en": "Nothing changes"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Окно 32 при 20 мс — 640 мс памяти: изменение проявится полностью только через 0,64 с.",
+        "kk": "20 мс-та 32 терезе — 640 мс жады: өзгеріс толық тек 0,64 с-тан кейін көрінеді.",
+        "en": "A window of 32 at 20 ms is 640 ms of memory: a change shows fully only after 0.64 s."
+      },
+      "skill": "data"
+    }
+  ]
+}

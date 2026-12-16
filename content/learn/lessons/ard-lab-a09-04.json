@@ -1,0 +1,218 @@
+{
+  "id": "ard-lab-a09-04",
+  "track": "ard-lab-a09",
+  "unit": "ard-lab-a09-explore",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Знак угла",
+    "kk": "Бұрыш таңбасы",
+    "en": "The sign of the angle"
+  },
+  "goal": {
+    "ru": "Согласовать знак поворота в программе с правилом «против часовой — плюс».",
+    "kk": "Бағдарламадағы бұрылыс таңбасын «сағатқа қарсы — плюс» ережесімен келістіру.",
+    "en": "Match the sign of the turn in the program with the rule “counter-clockwise is plus”."
+  },
+  "summary": {
+    "ru": "Принято считать положительным поворот против часовой стрелки: если правое колесо прошло больше, робот повернул влево, и θ растёт. Если в программе знак перевёрнут, робот на карте поворачивает в другую сторону — и оценка уходит зеркально. Проверка — зеркальный опыт: поворот вокруг правого колеса должен дать −π/2.",
+    "kk": "Сағат тіліне қарсы бұрылысты оң деп санау қабылданған: оң дөңгелек көбірек жүрсе, робот солға бұрылды, және θ өседі. Бағдарламада таңба аударылса, робот картада басқа жаққа бұрылады — және баға айнадай кетеді. Тексеру — айналы тәжірибе: оң дөңгелекті айнала бұрылыс −π/2 беруі керек.",
+    "en": "A counter-clockwise turn is taken as positive: if the right wheel went further, the robot turned left and θ grows. If the sign in the program is flipped, the robot turns the other way on the map — and the estimate goes off as a mirror image. The check is the mirror experiment: a turn about the right wheel must give −π/2."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "sign",
+      "title": {
+        "ru": "Влево или вправо",
+        "kk": "Солға ма, оңға ма",
+        "en": "Left or right"
+      },
+      "task": {
+        "ru": "Робот повернул на 90° вокруг левого колеса (sL = 0, sR = 60π мм). Выбери знак в программе и проверь зеркальный случай.",
+        "kk": "Робот сол дөңгелекті айнала 90°-қа бұрылды (sL = 0, sR = 60π мм). Бағдарламадағы таңбаны таңдап, айналы жағдайды тексер.",
+        "en": "The robot turned 90° about its left wheel (sL = 0, sR = 60π mm). Choose the sign in the program and check the mirror case."
+      },
+      "scene": {
+        "kind": "odom"
+      },
+      "variants": [
+        {
+          "route": "pivot"
+        },
+        {
+          "route": "mirror"
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Вокруг левого колеса",
+          "kk": "Сол дөңгелекті айнала",
+          "en": "About the left wheel"
+        },
+        {
+          "ru": "Зеркально",
+          "kk": "Айнадай",
+          "en": "Mirrored"
+        }
+      ],
+      "controls": [
+        {
+          "key": "sign",
+          "kind": "select",
+          "label": {
+            "ru": "Знак поворота",
+            "kk": "Бұрылыс таңбасы",
+            "en": "Sign of the turn"
+          },
+          "options": [
+            {
+              "value": "cw",
+              "label": {
+                "ru": "по часовой — плюс",
+                "kk": "сағат бойынша — плюс",
+                "en": "clockwise is plus"
+              }
+            },
+            {
+              "value": "ccw",
+              "label": {
+                "ru": "против часовой — плюс",
+                "kk": "сағатқа қарсы — плюс",
+                "en": "counter-clockwise is plus"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "sign": "cw"
+      },
+      "predict": {
+        "label": {
+          "ru": "Какой поворот насчитает программа, °?",
+          "kk": "Бағдарлама қандай бұрылыс санайды, °?",
+          "en": "What turn will the program count, °?"
+        },
+        "unit": "deg",
+        "compare": "estTurn"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "headErr",
+          "max": 1,
+          "fail": {
+            "ru": "Оценка курса ошибается больше чем на 1°.",
+            "kk": "Бағыт бағасы 1°-тан артық қателеседі.",
+            "en": "The heading estimate is off by more than 1°."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Робот повернул влево.",
+          "kk": "Робот солға бұрылды.",
+          "en": "The robot turned left."
+        },
+        {
+          "ru": "Влево — против часовой.",
+          "kk": "Солға — сағатқа қарсы.",
+          "en": "Left is counter-clockwise."
+        },
+        {
+          "ru": "Против часовой — плюс.",
+          "kk": "Сағатқа қарсы — плюс.",
+          "en": "Counter-clockwise is plus."
+        }
+      ],
+      "reference": {
+        "config": {
+          "sign": "ccw"
+        },
+        "answers": {},
+        "history": [
+          {
+            "sign": "ccw"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "sign": "cw"
+        },
+        "answers": {},
+        "history": [
+          {
+            "sign": "cw"
+          }
+        ],
+        "why": {
+          "ru": "Знак перевёрнут.",
+          "kk": "Таңба аударылған.",
+          "en": "The sign is flipped."
+        }
+      },
+      "skill": "data"
+    },
+    {
+      "id": "mirror",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Зеркальный случай: sL = 60π мм, sR = 0, колея 120 мм. Какой угол, рад?",
+        "kk": "Айналы жағдай: sL = 60π мм, sR = 0, жол ені 120 мм. Бұрыш қандай, рад?",
+        "en": "The mirror case: sL = 60π mm, sR = 0, track 120 mm. What angle, rad?"
+      },
+      "answer": -1.571,
+      "tolerance": 0.01,
+      "explanation": {
+        "ru": "(0 − 60π) / 120 = −π/2.",
+        "kk": "(0 − 60π) / 120 = −π/2.",
+        "en": "(0 − 60π) / 120 = −π/2."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "why",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Зачем проверять зеркальный случай?",
+        "kk": "Неге айналы жағдайды тексеру керек?",
+        "en": "Why check the mirror case?"
+      },
+      "options": [
+        {
+          "ru": "Ошибка знака видна, только если повернуть в обе стороны",
+          "kk": "Таңба қатесі тек екі жаққа бұрылғанда көрінеді",
+          "en": "A sign error shows only when turning both ways"
+        },
+        {
+          "ru": "Так красивее",
+          "kk": "Солай әдемірек",
+          "en": "It looks nicer"
+        },
+        {
+          "ru": "Чтобы колёса износились одинаково",
+          "kk": "Дөңгелектер бірдей тозуы үшін",
+          "en": "So the wheels wear evenly"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Один опыт может случайно совпасть.",
+        "kk": "Бір тәжірибе кездейсоқ сәйкес келуі мүмкін.",
+        "en": "One experiment can match by chance."
+      },
+      "skill": "data"
+    }
+  ]
+}

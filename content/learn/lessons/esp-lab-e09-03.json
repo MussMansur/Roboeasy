@@ -1,0 +1,195 @@
+{
+  "id": "esp-lab-e09-03",
+  "track": "esp-lab-e09",
+  "unit": "esp-lab-e09-explore",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "microcontrollers",
+    "variables"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Пространство ключей",
+    "kk": "Кілттер кеңістігі",
+    "en": "Key namespaces"
+  },
+  "goal": {
+    "ru": "Развести настройки разных модулей по своим пространствам имён.",
+    "kk": "Әр модульдің баптауларын өз атаулар кеңістігіне бөлу.",
+    "en": "Split the settings of different modules into their own namespaces."
+  },
+  "summary": {
+    "ru": "В NVS ключ ищется внутри пространства имён. Если мотор и радио пишут ключ \"speed\" в одно пространство \"cfg\", второй затирает первого: мотор после перезапуска поедет со скоростью 6. Своё пространство на модуль (\"motor\", \"radio\") убирает такие столкновения. Имена пространств и ключей — не длиннее 15 символов.",
+    "kk": "NVS-те кілт атаулар кеңістігінің ішінде ізделеді. Егер мотор мен радио \"speed\" кілтін бір \"cfg\" кеңістігіне жазса, екіншісі біріншісін өшіреді: мотор қайта іске қосылғаннан кейін 6 жылдамдықпен жүреді. Әр модульге өз кеңістігі (\"motor\", \"radio\") мұндай қақтығыстарды жояды. Кеңістіктер мен кілттердің атаулары — 15 таңбадан аспайды.",
+    "en": "In NVS a key is looked up inside a namespace. If the motor and the radio both write the key \"speed\" into the same \"cfg\" namespace, the second overwrites the first: after a restart the motor runs at speed 6. A namespace per module (\"motor\", \"radio\") removes such clashes. Namespace and key names are at most 15 characters."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "keys",
+      "title": {
+        "ru": "Чужая скорость",
+        "kk": "Бөгде жылдамдық",
+        "en": "Someone else’s speed"
+      },
+      "task": {
+        "ru": "После перезапуска мотор едет со скоростью 6 вместо 120. Выбери, как хранить ключи модулей.",
+        "kk": "Қайта іске қосқаннан кейін мотор 120-ның орнына 6 жылдамдықпен жүреді. Модульдер кілттерін қалай сақтау керектігін таңда.",
+        "en": "After a restart the motor runs at speed 6 instead of 120. Choose how to store the modules’ keys."
+      },
+      "scene": {
+        "kind": "journal",
+        "sc": "keys"
+      },
+      "controls": [
+        {
+          "key": "ns",
+          "kind": "select",
+          "label": {
+            "ru": "Пространства имён",
+            "kk": "Атаулар кеңістіктері",
+            "en": "Namespaces"
+          },
+          "options": [
+            {
+              "value": "shared",
+              "label": {
+                "ru": "одно \"cfg\" на всех",
+                "kk": "барлығына бір \"cfg\"",
+                "en": "one \"cfg\" for all"
+              }
+            },
+            {
+              "value": "split",
+              "label": {
+                "ru": "своё на модуль: \"motor\", \"radio\"",
+                "kk": "модульге өзі: \"motor\", \"radio\"",
+                "en": "one per module: \"motor\", \"radio\""
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "ns": "shared"
+      },
+      "predict": {
+        "label": {
+          "ru": "Скорость мотора после перезапуска",
+          "kk": "Қайта іске қосқаннан кейінгі мотор жылдамдығы",
+          "en": "Motor speed after a restart"
+        },
+        "unit": "",
+        "compare": "motorSpeed"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "conflicts",
+          "eq": 0
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Кто последним писал \"speed\"?",
+          "kk": "\"speed\"-ті соңғы кім жазды?",
+          "en": "Who wrote \"speed\" last?"
+        },
+        {
+          "ru": "Ключ уникален только внутри пространства.",
+          "kk": "Кілт тек кеңістік ішінде бірегей.",
+          "en": "A key is unique only inside a namespace."
+        },
+        {
+          "ru": "Своё пространство на модуль.",
+          "kk": "Модульге өз кеңістігі.",
+          "en": "A namespace per module."
+        }
+      ],
+      "reference": {
+        "config": {
+          "ns": "split"
+        },
+        "answers": {},
+        "history": [
+          {
+            "ns": "split"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "ns": "shared"
+        },
+        "answers": {},
+        "history": [
+          {
+            "ns": "shared"
+          }
+        ],
+        "why": {
+          "ru": "Ключи сталкиваются.",
+          "kk": "Кілттер соқтығысады.",
+          "en": "The keys clash."
+        }
+      },
+      "skill": "variables"
+    },
+    {
+      "id": "len",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Какая наибольшая длина имени ключа в NVS, символов?",
+        "kk": "NVS-тегі кілт атауының ең үлкен ұзындығы, таңба?",
+        "en": "What is the longest NVS key name, in characters?"
+      },
+      "answer": 15,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "15 символов — длиннее begin или put откажут.",
+        "kk": "15 таңба — ұзынырақ болса begin немесе put бас тартады.",
+        "en": "15 characters — longer and begin or put will fail."
+      },
+      "skill": "microcontrollers"
+    },
+    {
+      "id": "name",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Какое имя ключа надёжнее?",
+        "kk": "Қай кілт атауы сенімдірек?",
+        "en": "Which key name is safer?"
+      },
+      "options": [
+        {
+          "ru": "\"spd\" в пространстве \"motor\"",
+          "kk": "\"motor\" кеңістігіндегі \"spd\"",
+          "en": "\"spd\" in the \"motor\" namespace"
+        },
+        {
+          "ru": "\"motor_max_speed_value\" в \"cfg\"",
+          "kk": "\"cfg\"-дегі \"motor_max_speed_value\"",
+          "en": "\"motor_max_speed_value\" in \"cfg\""
+        },
+        {
+          "ru": "\"s\" в \"cfg\"",
+          "kk": "\"cfg\"-дегі \"s\"",
+          "en": "\"s\" in \"cfg\""
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Короткий ключ в своём пространстве.",
+        "kk": "Өз кеңістігіндегі қысқа кілт.",
+        "en": "A short key in its own namespace."
+      },
+      "skill": "variables"
+    }
+  ]
+}

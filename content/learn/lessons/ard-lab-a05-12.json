@@ -1,0 +1,286 @@
+{
+  "id": "ard-lab-a05-12",
+  "track": "ard-lab-a05",
+  "unit": "ard-lab-a05-apply",
+  "minutes": 15,
+  "practiceMinutes": 35,
+  "skills": [
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Проект «Тахометр с реверсом»",
+    "kk": "«Реверсі бар тахометр» жобасы",
+    "en": "Project “A tachometer with reverse”"
+  },
+  "goal": {
+    "ru": "Показать скорость и знак на трёх участках с остановками между ними.",
+    "kk": "Олардың арасында тоқтаулары бар үш бөлікте жылдамдық пен таңбаны көрсету.",
+    "en": "Show the speed and the sign on three sections with stops between them."
+  },
+  "summary": {
+    "ru": "Тахометр собирает всё: счёт фронтов, знак по каналу B, формулу без переполнения и ноль на стоянке. Защита — числа по участкам и честные границы: самая малая измеримая скорость и задержка нуля.",
+    "kk": "Тахометр бәрін жинайды: фронттарды санау, B арнасы бойынша таңба, толып кетусіз формула және тұрақта нөл. Қорғау — бөліктер бойынша сандар және адал шекаралар: ең төмен өлшенетін жылдамдық және нөлдің кідірісі.",
+    "en": "The tachometer brings it all together: counting edges, the sign from channel B, a formula without overflow and zero at a stop. The defence is numbers per section and honest limits: the lowest measurable speed and the delay of the zero."
+  },
+  "steps": [
+    {
+      "id": "brief",
+      "type": "theory",
+      "title": {
+        "ru": "Задача",
+        "kk": "Тапсырма",
+        "en": "The task"
+      },
+      "body": {
+        "ru": "**Стенд.** Колесо на валу мотора, рядом датчик. Arduino Uno читает канал **A** (пин 2, `ENC_A`) и канал **B** (пин 3, `ENC_B`) функцией `digitalRead` — примерно тысячу раз в секунду, пока `loop()` ничем не занят. Скетч раз в окно печатает в Serial одно число — скорость в об/мин; лаборатория сравнивает его с настоящей скоростью колеса.\n\nКонтрольный опыт модуля: **20 учитываемых фронтов за оборот** и **30 фронтов за 0,5 с** дают **180 об/мин**.\n\n**Участки:** вперёд 180 об/мин → стоянка → назад 120 об/мин → стоянка → вперёд 60 об/мин. Второй вариант: другие скорости и порядок.",
+        "kk": "**Стенд.** Мотор білігіндегі доңғалақ, жанында датчик. Arduino Uno **A** арнасын (2-пин, `ENC_A`) және **B** арнасын (3-пин, `ENC_B`) `digitalRead` функциясымен оқиды — `loop()` бос болса, секундына шамамен мың рет. Скетч әр терезеде Serial-ға бір сан — айн/мин жылдамдықты басады; зертхана оны доңғалақтың нақты жылдамдығымен салыстырады.\n\nМодульдің бақылау тәжірибесі: **айналымға 20 есептелетін фронт** және **0,5 с-та 30 фронт** **180 айн/мин** береді.\n\n**Бөліктер:** алға 180 айн/мин → тұрақ → артқа 120 айн/мин → тұрақ → алға 60 айн/мин. Екінші нұсқа: басқа жылдамдықтар мен рет.",
+        "en": "**The bench.** A wheel on the motor shaft with a sensor next to it. An Arduino Uno reads channel **A** (pin 2, `ENC_A`) and channel **B** (pin 3, `ENC_B`) with `digitalRead` — about a thousand times a second while `loop()` is otherwise idle. Once per window the sketch prints one number to Serial — the speed in rpm; the lab compares it with the wheel’s real speed.\n\nThe module’s control experiment: **20 counted edges per turn** and **30 edges in 0.5 s** give **180 rpm**.\n\n**Sections:** forward 180 rpm → stop → backward 120 rpm → stop → forward 60 rpm. The second variant: other speeds and order."
+      }
+    },
+    {
+      "id": "zero-how",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Какой способ даёт ноль на стоянке без особых усилий?",
+        "kk": "Қай тәсіл тұрақта ерекше күш салмай нөл береді?",
+        "en": "Which method gives zero at a stop with no special effort?"
+      },
+      "options": [
+        {
+          "ru": "Счёт фронтов за окно: нет фронтов — 0",
+          "kk": "Терезедегі фронттарды санау: фронт жоқ — 0",
+          "en": "Counting edges per window: no edges — 0"
+        },
+        {
+          "ru": "Скорость по периоду без тайм-аута",
+          "kk": "Тайм-аутсыз период бойынша жылдамдық",
+          "en": "Speed from the period without a timeout"
+        },
+        {
+          "ru": "Последнее напечатанное значение",
+          "kk": "Соңғы басылған мән",
+          "en": "The last printed value"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Периоду нужен тайм-аут, окну — нет.",
+        "kk": "Периодқа тайм-аут керек, терезеге — жоқ.",
+        "en": "The period needs a timeout, the window does not."
+      },
+      "skill": "microcontrollers"
+    },
+    {
+      "type": "lab",
+      "id": "project",
+      "mode": "project",
+      "title": {
+        "ru": "Тахометр",
+        "kk": "Тахометр",
+        "en": "The tachometer"
+      },
+      "task": {
+        "ru": "Стартовый скетч считает фронты без знака. Пройди оба варианта, найди расхождения и защити решение числами.",
+        "kk": "Бастапқы скетч фронттарды таңбасыз санайды. Екі нұсқадан өтіп, ауытқуларды тап және шешімді сандармен қорға.",
+        "en": "The starting sketch counts edges without a sign. Go through both variants, find the divergences and defend the solution with numbers."
+      },
+      "scene": {
+        "kind": "encoder",
+        "slots": 10
+      },
+      "variants": [
+        {
+          "profile": [
+            [
+              0,
+              180
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              3.5,
+              -120
+            ],
+            [
+              5.5,
+              0
+            ],
+            [
+              7,
+              60
+            ]
+          ],
+          "duration": 9
+        },
+        {
+          "profile": [
+            [
+              0,
+              -90
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              3.5,
+              150
+            ],
+            [
+              5.5,
+              0
+            ],
+            [
+              7,
+              -60
+            ]
+          ],
+          "duration": 9
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Вариант 1",
+          "kk": "1-нұсқа",
+          "en": "Variant 1"
+        },
+        {
+          "ru": "Вариант 2",
+          "kk": "2-нұсқа",
+          "en": "Variant 2"
+        }
+      ],
+      "program": {
+        "lang": "arduino",
+        "start": "const long EDGES = 20;      // counted edges per turn\nconst long WINDOW = 500;     // ms\nlong count = 0;\nint lastA = 0;\nint lastB = 0;\nunsigned long t0 = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(ENC_A, INPUT);\n  pinMode(ENC_B, INPUT);\n  lastA = digitalRead(ENC_A);\n  lastB = digitalRead(ENC_B);\n  t0 = millis();\n}\n\nvoid loop() {\n  int a = digitalRead(ENC_A);\n  if (a != lastA) count++;\n  lastA = a;\n  if (millis() - t0 >= WINDOW) {\n    long rpm = count * 60000L / (EDGES * WINDOW);\n    Serial.println(rpm);\n    count = 0;\n    t0 += WINDOW;\n  }\n}\n"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "signOk",
+          "eq": true
+        },
+        {
+          "type": "metric",
+          "metric": "zeroOk",
+          "eq": true
+        },
+        {
+          "type": "metric",
+          "metric": "maxErr",
+          "max": 7,
+          "fail": {
+            "ru": "Показанная скорость расходится с настоящей.",
+            "kk": "Көрсетілген жылдамдық нақтысынан алшақ.",
+            "en": "The shown speed differs from the real one."
+          }
+        },
+        {
+          "type": "explain",
+          "minWords": 25
+        }
+      ],
+      "explain": {
+        "prompt": {
+          "ru": "Защита: как скетч находит знак и ноль, какая ошибка на каждом участке и какова самая малая скорость, которую он покажет?",
+          "kk": "Қорғау: скетч таңба мен нөлді қалай табады, әр бөліктегі қате қандай және ол көрсететін ең төмен жылдамдық қандай?",
+          "en": "Defence: how does the sketch find the sign and the zero, what is the error on each section and what is the lowest speed it will show?"
+        },
+        "rubric": [
+          {
+            "ru": "Объяснён знак по каналу B",
+            "kk": "B арнасы бойынша таңба түсіндірілді",
+            "en": "The sign from channel B is explained"
+          },
+          {
+            "ru": "Объяснён ноль на стоянке",
+            "kk": "Тұрақтағы нөл түсіндірілді",
+            "en": "Zero at a stop is explained"
+          },
+          {
+            "ru": "Приведены ошибки по участкам",
+            "kk": "Бөліктер бойынша қателер келтірілді",
+            "en": "Errors per section are given"
+          },
+          {
+            "ru": "Названа граница метода",
+            "kk": "Әдіс шекарасы аталды",
+            "en": "The limit of the method is named"
+          }
+        ]
+      },
+      "hints": [
+        {
+          "ru": "Без знака назад показывается как вперёд.",
+          "kk": "Таңбасыз артқа алға болып көрсетіледі.",
+          "en": "Without a sign backward shows as forward."
+        },
+        {
+          "ru": "Знак: в момент смены A сравни B с A.",
+          "kk": "Таңба: A ауысқан сәтте B-ны A-мен салыстыр.",
+          "en": "The sign: compare B with A at the moment A changes."
+        },
+        {
+          "ru": "Счёт за окно сам даёт 0 на стоянке.",
+          "kk": "Терезедегі санау тұрақта өзі 0 береді.",
+          "en": "Counting per window gives 0 at a stop by itself."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const long EDGES = 20;      // counted edges per turn\nconst long WINDOW = 500;     // ms\nlong count = 0;\nint lastA = 0;\nint lastB = 0;\nunsigned long t0 = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(ENC_A, INPUT);\n  pinMode(ENC_B, INPUT);\n  lastA = digitalRead(ENC_A);\n  lastB = digitalRead(ENC_B);\n  t0 = millis();\n}\n\nvoid loop() {\n  int a = digitalRead(ENC_A);\n  if (a != lastA) {\n    if (digitalRead(ENC_B) != a) count++;\n    else count--;\n  }\n  lastA = a;\n  if (millis() - t0 >= WINDOW) {\n    long rpm = count * 60000L / (EDGES * WINDOW);\n    Serial.println(rpm);\n    count = 0;\n    t0 += WINDOW;\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const long EDGES = 20;      // counted edges per turn\nconst long WINDOW = 500;     // ms\nlong count = 0;\nint lastA = 0;\nint lastB = 0;\nunsigned long t0 = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(ENC_A, INPUT);\n  pinMode(ENC_B, INPUT);\n  lastA = digitalRead(ENC_A);\n  lastB = digitalRead(ENC_B);\n  t0 = millis();\n}\n\nvoid loop() {\n  int a = digitalRead(ENC_A);\n  if (a != lastA) {\n    if (digitalRead(ENC_B) != a) count++;\n    else count--;\n  }\n  lastA = a;\n  if (millis() - t0 >= WINDOW) {\n    long rpm = count * 60000L / (EDGES * WINDOW);\n    Serial.println(rpm);\n    count = 0;\n    t0 += WINDOW;\n  }\n}\n"
+          }
+        ],
+        "explain": "Знак беру по каналу B: в момент смены A, если B не равен A, шаг вперёд, иначе назад. Считаю фронты за окно 0,5 с, поэтому на стоянке фронтов нет и показано 0. Ошибка на участках 180, −120 и 60 об/мин не больше 6 об/мин — это шаг окна. Самая малая скорость — около 6 об/мин, ниже нужен счёт по периоду с тайм-аутом."
+      },
+      "wrong": {
+        "config": {
+          "program": "const long EDGES = 20;      // counted edges per turn\nconst long WINDOW = 500;     // ms\nlong count = 0;\nint lastA = 0;\nint lastB = 0;\nunsigned long t0 = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(ENC_A, INPUT);\n  pinMode(ENC_B, INPUT);\n  lastA = digitalRead(ENC_A);\n  lastB = digitalRead(ENC_B);\n  t0 = millis();\n}\n\nvoid loop() {\n  int a = digitalRead(ENC_A);\n  if (a != lastA) count++;\n  lastA = a;\n  if (millis() - t0 >= WINDOW) {\n    long rpm = count * 60000L / (EDGES * WINDOW);\n    Serial.println(rpm);\n    count = 0;\n    t0 += WINDOW;\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const long EDGES = 20;      // counted edges per turn\nconst long WINDOW = 500;     // ms\nlong count = 0;\nint lastA = 0;\nint lastB = 0;\nunsigned long t0 = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(ENC_A, INPUT);\n  pinMode(ENC_B, INPUT);\n  lastA = digitalRead(ENC_A);\n  lastB = digitalRead(ENC_B);\n  t0 = millis();\n}\n\nvoid loop() {\n  int a = digitalRead(ENC_A);\n  if (a != lastA) count++;\n  lastA = a;\n  if (millis() - t0 >= WINDOW) {\n    long rpm = count * 60000L / (EDGES * WINDOW);\n    Serial.println(rpm);\n    count = 0;\n    t0 += WINDOW;\n  }\n}\n"
+          }
+        ],
+        "explain": "Скетч считает все фронты канала A за окно и показывает скорость, этого достаточно, потому что направление видно и так по самому колесу.",
+        "why": {
+          "ru": "Нет знака.",
+          "kk": "Таңба жоқ.",
+          "en": "No sign."
+        }
+      },
+      "skill": "microcontrollers",
+      "wrongs": [
+        {
+          "config": {
+            "program": "const long EDGES = 20;      // counted edges per turn\nconst long TIMEOUT = 0;       // ms without edges = stopped (0 - no check)\nconst int PRINT = 100;        // ms between lines\nunsigned long t0 = 0;\nlong dir = 1;\n\nvoid setup() {\n  Serial.begin(9600);\n  Enc.begin(CHANGE);\n}\n\nvoid loop() {\n  if (millis() - t0 >= PRINT) {\n    t0 += PRINT;\n    long period = Enc.lastPeriod();     // us between the last two edges\n    long c = Enc.read();              // edges since the last line, signed\n    if (c > 0) dir = 1;\n    if (c < 0) dir = -1;\n    Enc.write(0);\n    long rpm = 0;\n    if (period > 0) rpm = dir * 60000000L / (EDGES * period);\n    if (TIMEOUT > 0 && Enc.sinceEdge() > TIMEOUT * 1000L) rpm = 0;\n    Serial.println(rpm);\n  }\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "const long EDGES = 20;      // counted edges per turn\nconst long TIMEOUT = 0;       // ms without edges = stopped (0 - no check)\nconst int PRINT = 100;        // ms between lines\nunsigned long t0 = 0;\nlong dir = 1;\n\nvoid setup() {\n  Serial.begin(9600);\n  Enc.begin(CHANGE);\n}\n\nvoid loop() {\n  if (millis() - t0 >= PRINT) {\n    t0 += PRINT;\n    long period = Enc.lastPeriod();     // us between the last two edges\n    long c = Enc.read();              // edges since the last line, signed\n    if (c > 0) dir = 1;\n    if (c < 0) dir = -1;\n    Enc.write(0);\n    long rpm = 0;\n    if (period > 0) rpm = dir * 60000000L / (EDGES * period);\n    if (TIMEOUT > 0 && Enc.sinceEdge() > TIMEOUT * 1000L) rpm = 0;\n    Serial.println(rpm);\n  }\n}\n"
+            }
+          ],
+          "explain": "Скорость считаю по периоду между фронтами, знак беру по каналу B, это точнее окна на всех участках и сразу показывает реверс.",
+          "why": {
+            "ru": "Без тайм-аута остаётся последнее значение.",
+            "kk": "Тайм-аутсыз соңғы мән қалады.",
+            "en": "Without a timeout the last value stays."
+          }
+        }
+      ]
+    }
+  ]
+}

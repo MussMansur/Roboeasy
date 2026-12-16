@@ -1,0 +1,226 @@
+{
+  "id": "esp-lab-e09-07",
+  "track": "esp-lab-e09",
+  "unit": "esp-lab-e09-experiment",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "data",
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Кольцевой журнал",
+    "kk": "Сақиналы журнал",
+    "en": "A ring log"
+  },
+  "goal": {
+    "ru": "Писать журнал по кругу, затирая самую старую запись.",
+    "kk": "Ең ескі жазбаны өшіре отырып, журналды шеңбер бойынша жазу.",
+    "en": "Write the log in a circle, overwriting the oldest record."
+  },
+  "summary": {
+    "ru": "Журнал на 8 записей заполнится. Остановка записи теряет все новые события — а они обычно самые важные. Стереть всё и начать заново — потерять историю целиком. Кольцевой буфер затирает только самую старую запись: всегда хранятся 8 последних. Индекс следующей записи тоже хранят в постоянной памяти.",
+    "kk": "8 жазбалық журнал толады. Жазуды тоқтату барлық жаңа оқиғаларды жоғалтады — ал олар әдетте ең маңызды. Бәрін өшіріп, қайта бастау — тарихты толық жоғалту. Сақиналы буфер тек ең ескі жазбаны өшіреді: әрқашан соңғы 8 сақталады. Келесі жазбаның индексі де тұрақты жадта сақталады.",
+    "en": "An 8-record log fills up. Stopping loses every new event — usually the most important ones. Erasing everything and starting over loses the whole history. A ring buffer overwrites only the oldest record: the latest 8 are always kept. The index of the next record is also kept in persistent memory."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "ring",
+      "title": {
+        "ru": "Журнал переполнен",
+        "kk": "Журнал толды",
+        "en": "The log is full"
+      },
+      "task": {
+        "ru": "В журнал на 8 записей пришло 12 событий. Выбери поведение при заполнении: ни одной потерянной новой записи и все 8 мест заняты.",
+        "kk": "8 жазбалық журналға 12 оқиға келді. Толған кездегі мінез-құлықты таңда: бір де жоғалған жаңа жазба жоқ және барлық 8 орын толы.",
+        "en": "12 events came into an 8-record log. Choose what happens when it is full: no lost new records and all 8 places in use."
+      },
+      "scene": {
+        "kind": "journal",
+        "sc": "ring"
+      },
+      "controls": [
+        {
+          "key": "full",
+          "kind": "select",
+          "label": {
+            "ru": "Когда журнал заполнен",
+            "kk": "Журнал толғанда",
+            "en": "When the log is full"
+          },
+          "options": [
+            {
+              "value": "stop",
+              "label": {
+                "ru": "перестать писать",
+                "kk": "жазуды тоқтату",
+                "en": "stop writing"
+              }
+            },
+            {
+              "value": "eraseAll",
+              "label": {
+                "ru": "стереть всё и начать заново",
+                "kk": "бәрін өшіріп, қайта бастау",
+                "en": "erase everything and start over"
+              }
+            },
+            {
+              "value": "ring",
+              "label": {
+                "ru": "затирать самую старую запись",
+                "kk": "ең ескі жазбаны өшіру",
+                "en": "overwrite the oldest record"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "full": "stop"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько новых записей потеряно",
+          "kk": "Неше жаңа жазба жоғалды",
+          "en": "How many new records are lost"
+        },
+        "unit": "",
+        "compare": "lostNew"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "lostNew",
+          "eq": 0
+        },
+        {
+          "type": "metric",
+          "metric": "kept",
+          "eq": 8
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Какие записи важнее — старые или новые?",
+          "kk": "Қай жазбалар маңыздырақ — ескі ме, жаңа ма?",
+          "en": "Which records matter more — old or new?"
+        },
+        {
+          "ru": "Стереть всё — потерять историю.",
+          "kk": "Бәрін өшіру — тарихты жоғалту.",
+          "en": "Erasing all loses the history."
+        },
+        {
+          "ru": "Кольцо.",
+          "kk": "Сақина.",
+          "en": "A ring."
+        }
+      ],
+      "reference": {
+        "config": {
+          "full": "ring"
+        },
+        "answers": {},
+        "history": [
+          {
+            "full": "ring"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "full": "stop"
+        },
+        "answers": {},
+        "history": [
+          {
+            "full": "stop"
+          }
+        ],
+        "why": {
+          "ru": "Новые теряются.",
+          "kk": "Жаңалары жоғалады.",
+          "en": "New ones are lost."
+        }
+      },
+      "skill": "data",
+      "wrongs": [
+        {
+          "config": {
+            "full": "eraseAll"
+          },
+          "answers": {},
+          "history": [
+            {
+              "full": "eraseAll"
+            }
+          ],
+          "why": {
+            "ru": "История стёрта.",
+            "kk": "Тарих өшірілді.",
+            "en": "The history is erased."
+          }
+        }
+      ]
+    },
+    {
+      "id": "idx",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Журнал на 8 мест, индексы 0…7. В какое место ляжет 12-я запись (первая — в место 0)?",
+        "kk": "8 орындық журнал, 0…7 индекстер. 12-жазба қай орынға түседі (біріншісі — 0 орынға)?",
+        "en": "An 8-place log, indices 0…7. Which place gets the 12th record (the first goes to 0)?"
+      },
+      "answer": 3,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "(12 − 1) mod 8 = 3.",
+        "kk": "(12 − 1) mod 8 = 3.",
+        "en": "(12 − 1) mod 8 = 3."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "order",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Как после перезапуска найти самую новую запись в кольце?",
+        "kk": "Қайта іске қосқаннан кейін сақинадағы ең жаңа жазбаны қалай табуға болады?",
+        "en": "How to find the newest record in the ring after a restart?"
+      },
+      "options": [
+        {
+          "ru": "По наибольшему порядковому номеру, записанному в каждой записи",
+          "kk": "Әр жазбада жазылған ең үлкен реттік нөмір бойынша",
+          "en": "By the largest sequence number stored in each record"
+        },
+        {
+          "ru": "Она всегда в месте 7",
+          "kk": "Ол әрқашан 7 орында",
+          "en": "It is always in place 7"
+        },
+        {
+          "ru": "Она всегда в месте 0",
+          "kk": "Ол әрқашан 0 орында",
+          "en": "It is always in place 0"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Номер в записи надёжнее одного индекса.",
+        "kk": "Жазбадағы нөмір бір индекстен сенімдірек.",
+        "en": "A number in the record is safer than one index."
+      },
+      "skill": "data"
+    }
+  ]
+}

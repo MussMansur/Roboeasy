@@ -1,0 +1,175 @@
+{
+  "id": "ard-lab-a08-06",
+  "track": "ard-lab-a08",
+  "unit": "ard-lab-a08-experiment",
+  "minutes": 12,
+  "practiceMinutes": 16,
+  "skills": [
+    "mechanisms",
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Два звена",
+    "kk": "Екі буын",
+    "en": "Two links"
+  },
+  "goal": {
+    "ru": "Решить обратную задачу: найти углы серво для точки (100; −30).",
+    "kk": "Кері есепті шешу: (100; −30) нүктесі үшін серво бұрыштарын табу.",
+    "en": "Solve the inverse problem: find the servo angles for the point (100; −30)."
+  },
+  "summary": {
+    "ru": "Обратная задача: по точке найти углы. Сначала локоть: cos q2 = (x² + y² − L1² − L2²) / (2·L1·L2). Потом плечо: q1 = atan2(y, x) − atan2(L2·sin q2, L1 + L2·cos q2). Вторая часть q1 учитывает, что предплечье отклоняет конец от направления плеча.",
+    "kk": "Кері есеп: нүкте бойынша бұрыштарды табу. Алдымен шынтақ: cos q2 = (x² + y² − L1² − L2²) / (2·L1·L2). Содан кейін иық: q1 = atan2(y, x) − atan2(L2·sin q2, L1 + L2·cos q2). q1-дің екінші бөлігі білек ұшты иық бағытынан ауытқытатынын ескереді.",
+    "en": "The inverse problem: find the angles from a point. First the elbow: cos q2 = (x² + y² − L1² − L2²) / (2·L1·L2). Then the shoulder: q1 = atan2(y, x) − atan2(L2·sin q2, L1 + L2·cos q2). The second part of q1 accounts for the forearm turning the end away from the upper arm’s direction."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "ik",
+      "title": {
+        "ru": "В точку",
+        "kk": "Нүктеге",
+        "en": "To the point"
+      },
+      "task": {
+        "ru": "Функция moveTo() должна привести конец руки в (100; −30), но промахивается на 20 мм. Исправь формулу плеча, чтобы ошибка была не больше 3 мм.",
+        "kk": "moveTo() функциясы қол ұшын (100; −30)-ға жеткізуі керек, бірақ 20 мм-ге қателеседі. Қате 3 мм-ден аспайтындай иық формуласын түзет.",
+        "en": "moveTo() should bring the arm end to (100; −30) but misses by 20 mm. Fix the shoulder formula so the error is within 3 mm."
+      },
+      "scene": {
+        "kind": "arm",
+        "duration": 2,
+        "target": [
+          100,
+          -30
+        ]
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "#include <Servo.h>\n\nServo shoulder;\nServo elbow;\nServo grip;\nconst float L1 = 80.0;   // mm\nconst float L2 = 60.0;   // mm\n\n// elbow-up inverse kinematics: returns false if the point cannot be reached\nbool moveTo(float x, float y) {\n  float c = (x * x + y * y - L1 * L1 - L2 * L2) / (2 * L1 * L2);\n  float q2 = -atan2(sqrt(1 - c * c), c);\n  float q1 = atan2(y, x);\n  shoulder.write(round(degrees(q1)));\n  elbow.write(round(degrees(q2)) + 180);\n  return true;\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  shoulder.attach(9);\n  elbow.attach(10);\n  if (!moveTo(100.0, -30.0)) {   // the target\n    Serial.println(\"unreachable\");\n  }\n}\n\nvoid loop() {\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "На сколько мм промахнётся рука?",
+          "kk": "Қол неше мм-ге қателеседі?",
+          "en": "By how many mm will the arm miss?"
+        },
+        "unit": "mm",
+        "compare": "tipErr"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "tipErr",
+          "max": 3,
+          "fail": {
+            "ru": "Конец руки не в точке.",
+            "kk": "Қол ұшы нүктеде емес.",
+            "en": "The arm end is not at the point."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "q1 = atan2(y, x) направляет в точку плечо, а не конец руки.",
+          "kk": "q1 = atan2(y, x) нүктеге қол ұшын емес, иықты бағыттайды.",
+          "en": "q1 = atan2(y, x) points the upper arm at the point, not the arm end."
+        },
+        {
+          "ru": "Вычти угол, на который предплечье отклоняет конец.",
+          "kk": "Білек ұшты ауытқытатын бұрышты шегер.",
+          "en": "Subtract the angle by which the forearm turns the end away."
+        },
+        {
+          "ru": "float q1 = atan2(y, x) - atan2(L2 * sin(q2), L1 + L2 * cos(q2));",
+          "kk": "float q1 = atan2(y, x) - atan2(L2 * sin(q2), L1 + L2 * cos(q2));",
+          "en": "float q1 = atan2(y, x) - atan2(L2 * sin(q2), L1 + L2 * cos(q2));"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "#include <Servo.h>\n\nServo shoulder;\nServo elbow;\nServo grip;\nconst float L1 = 80.0;   // mm\nconst float L2 = 60.0;   // mm\n\n// elbow-up inverse kinematics: returns false if the point cannot be reached\nbool moveTo(float x, float y) {\n  float c = (x * x + y * y - L1 * L1 - L2 * L2) / (2 * L1 * L2);\n  float q2 = -atan2(sqrt(1 - c * c), c);\n  float q1 = atan2(y, x) - atan2(L2 * sin(q2), L1 + L2 * cos(q2));\n  shoulder.write(round(degrees(q1)));\n  elbow.write(round(degrees(q2)) + 180);\n  return true;\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  shoulder.attach(9);\n  elbow.attach(10);\n  if (!moveTo(100.0, -30.0)) {   // the target\n    Serial.println(\"unreachable\");\n  }\n}\n\nvoid loop() {\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "#include <Servo.h>\n\nServo shoulder;\nServo elbow;\nServo grip;\nconst float L1 = 80.0;   // mm\nconst float L2 = 60.0;   // mm\n\n// elbow-up inverse kinematics: returns false if the point cannot be reached\nbool moveTo(float x, float y) {\n  float c = (x * x + y * y - L1 * L1 - L2 * L2) / (2 * L1 * L2);\n  float q2 = -atan2(sqrt(1 - c * c), c);\n  float q1 = atan2(y, x) - atan2(L2 * sin(q2), L1 + L2 * cos(q2));\n  shoulder.write(round(degrees(q1)));\n  elbow.write(round(degrees(q2)) + 180);\n  return true;\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  shoulder.attach(9);\n  elbow.attach(10);\n  if (!moveTo(100.0, -30.0)) {   // the target\n    Serial.println(\"unreachable\");\n  }\n}\n\nvoid loop() {\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "#include <Servo.h>\n\nServo shoulder;\nServo elbow;\nServo grip;\nconst float L1 = 80.0;   // mm\nconst float L2 = 60.0;   // mm\n\n// elbow-up inverse kinematics: returns false if the point cannot be reached\nbool moveTo(float x, float y) {\n  float c = (x * x + y * y - L1 * L1 - L2 * L2) / (2 * L1 * L2);\n  float q2 = -atan2(sqrt(1 - c * c), c);\n  float q1 = atan2(y, x);\n  shoulder.write(round(degrees(q1)));\n  elbow.write(round(degrees(q2)) + 180);\n  return true;\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  shoulder.attach(9);\n  elbow.attach(10);\n  if (!moveTo(100.0, -30.0)) {   // the target\n    Serial.println(\"unreachable\");\n  }\n}\n\nvoid loop() {\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "#include <Servo.h>\n\nServo shoulder;\nServo elbow;\nServo grip;\nconst float L1 = 80.0;   // mm\nconst float L2 = 60.0;   // mm\n\n// elbow-up inverse kinematics: returns false if the point cannot be reached\nbool moveTo(float x, float y) {\n  float c = (x * x + y * y - L1 * L1 - L2 * L2) / (2 * L1 * L2);\n  float q2 = -atan2(sqrt(1 - c * c), c);\n  float q1 = atan2(y, x);\n  shoulder.write(round(degrees(q1)));\n  elbow.write(round(degrees(q2)) + 180);\n  return true;\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  shoulder.attach(9);\n  elbow.attach(10);\n  if (!moveTo(100.0, -30.0)) {   // the target\n    Serial.println(\"unreachable\");\n  }\n}\n\nvoid loop() {\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Не учтён изгиб локтя.",
+          "kk": "Шынтақ иілісі ескерілмеген.",
+          "en": "The elbow bend is not accounted for."
+        }
+      },
+      "skill": "mechanisms"
+    },
+    {
+      "id": "c",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Точка на расстоянии 100 мм от оси. Чему равен cos q2 для звеньев 80 и 60?",
+        "kk": "Нүкте осьтен 100 мм қашықтықта. 80 және 60 буындары үшін cos q2 неге тең?",
+        "en": "The point is 100 mm from the axis. What is cos q2 for 80 and 60 mm links?"
+      },
+      "answer": 0,
+      "tolerance": 0.01,
+      "explanation": {
+        "ru": "(10000 − 6400 − 3600) / 9600 = 0: локоть под прямым углом.",
+        "kk": "(10000 − 6400 − 3600) / 9600 = 0: шынтақ тік бұрышта.",
+        "en": "(10000 − 6400 − 3600) / 9600 = 0: the elbow is at a right angle."
+      },
+      "skill": "mechanisms"
+    },
+    {
+      "id": "round",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему рука промахивается на 1–2 мм даже с верной формулой?",
+        "kk": "Неге дұрыс формуламен де қол 1–2 мм-ге қателеседі?",
+        "en": "Why does the arm miss by 1–2 mm even with the right formula?"
+      },
+      "options": [
+        {
+          "ru": "Серво принимает только целые градусы",
+          "kk": "Серво тек бүтін градустарды қабылдайды",
+          "en": "The servo takes only whole degrees"
+        },
+        {
+          "ru": "Формула приближённая",
+          "kk": "Формула жуық",
+          "en": "The formula is approximate"
+        },
+        {
+          "ru": "Звенья гнутся",
+          "kk": "Буындар иіледі",
+          "en": "The links bend"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "1° на 140 мм — около 2,4 мм.",
+        "kk": "140 мм-де 1° — шамамен 2,4 мм.",
+        "en": "1° at 140 mm is about 2.4 mm."
+      },
+      "skill": "mechanisms"
+    }
+  ]
+}

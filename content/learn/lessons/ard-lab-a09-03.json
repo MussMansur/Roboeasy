@@ -1,0 +1,226 @@
+{
+  "id": "ard-lab-a09-03",
+  "track": "ard-lab-a09",
+  "unit": "ard-lab-a09-explore",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "calibration",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Центр поворота",
+    "kk": "Бұрылу орталығы",
+    "en": "The centre of rotation"
+  },
+  "goal": {
+    "ru": "Подобрать колею в программе по повороту вокруг левого колеса.",
+    "kk": "Сол дөңгелекті айнала бұрылыс бойынша бағдарламадағы жол енін таңдау.",
+    "en": "Choose the track in the program from a turn about the left wheel."
+  },
+  "summary": {
+    "ru": "Если левое колесо стоит, а правое едет, робот поворачивается вокруг точки касания левого колеса. Правое колесо описывает дугу радиусом b, и угол = sR / b. Колея в формуле — расстояние между точками касания колёс; ошибка в ней прямо искажает угол.",
+    "kk": "Сол дөңгелек тұрып, оң жақтағысы жүрсе, робот сол дөңгелектің жанасу нүктесін айнала бұрылады. Оң дөңгелек b радиусты доға сызады, және бұрыш = sR / b. Формуладағы жол ені — дөңгелектердің жанасу нүктелері арасындағы қашықтық; ондағы қате бұрышты тікелей бұрмалайды.",
+    "en": "If the left wheel stands and the right one drives, the robot turns about the left wheel’s contact point. The right wheel draws an arc of radius b, and the angle = sR / b. The track in the formula is the distance between the wheels’ contact points; an error in it distorts the angle directly."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "pivot",
+      "title": {
+        "ru": "Вокруг колеса",
+        "kk": "Дөңгелекті айнала",
+        "en": "Around a wheel"
+      },
+      "task": {
+        "ru": "Робот повернулся на 90° вокруг левого колеса. Подбери колею в программе.",
+        "kk": "Робот сол дөңгелекті айнала 90°-қа бұрылды. Бағдарламадағы жол енін таңда.",
+        "en": "The robot turned 90° about its left wheel. Choose the track in the program."
+      },
+      "scene": {
+        "kind": "odom",
+        "route": "pivot"
+      },
+      "controls": [
+        {
+          "key": "estB",
+          "kind": "select",
+          "label": {
+            "ru": "Колея в программе",
+            "kk": "Бағдарламадағы жол ені",
+            "en": "Track in the program"
+          },
+          "options": [
+            {
+              "value": 100,
+              "label": {
+                "ru": "100 мм",
+                "kk": "100 мм",
+                "en": "100 mm"
+              }
+            },
+            {
+              "value": 120,
+              "label": {
+                "ru": "120 мм",
+                "kk": "120 мм",
+                "en": "120 mm"
+              }
+            },
+            {
+              "value": 140,
+              "label": {
+                "ru": "140 мм",
+                "kk": "140 мм",
+                "en": "140 mm"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "estB": 100
+      },
+      "predict": {
+        "label": {
+          "ru": "Какой поворот насчитает программа, °?",
+          "kk": "Бағдарлама қандай бұрылыс санайды, °?",
+          "en": "What turn will the program count, °?"
+        },
+        "unit": "deg",
+        "compare": "estTurn"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "headErr",
+          "max": 1,
+          "fail": {
+            "ru": "Оценка курса ошибается больше чем на 1°.",
+            "kk": "Бағыт бағасы 1°-тан артық қателеседі.",
+            "en": "The heading estimate is off by more than 1°."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Узкая колея — угол больше.",
+          "kk": "Тар жол ені — бұрыш үлкен.",
+          "en": "A narrow track gives a bigger angle."
+        },
+        {
+          "ru": "Нужна настоящая колея.",
+          "kk": "Шын жол ені керек.",
+          "en": "The real track is needed."
+        },
+        {
+          "ru": "120 мм.",
+          "kk": "120 мм.",
+          "en": "120 mm."
+        }
+      ],
+      "reference": {
+        "config": {
+          "estB": 120
+        },
+        "answers": {},
+        "history": [
+          {
+            "estB": 120
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "estB": 100
+        },
+        "answers": {},
+        "history": [
+          {
+            "estB": 100
+          }
+        ],
+        "why": {
+          "ru": "Колея меньше настоящей.",
+          "kk": "Жол ені шынайыдан кіші.",
+          "en": "The track is smaller than the real one."
+        }
+      },
+      "skill": "calibration",
+      "wrongs": [
+        {
+          "config": {
+            "estB": 140
+          },
+          "answers": {},
+          "history": [
+            {
+              "estB": 140
+            }
+          ],
+          "why": {
+            "ru": "Колея больше настоящей.",
+            "kk": "Жол ені шынайыдан үлкен.",
+            "en": "The track is bigger than the real one."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ang",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Колея 120 мм, левое колесо стоит, правое проехало 60π ≈ 188,5 мм. Какой угол поворота, рад?",
+        "kk": "Жол ені 120 мм, сол дөңгелек тұр, оң жақтағысы 60π ≈ 188,5 мм жүрді. Бұрылу бұрышы қандай, рад?",
+        "en": "Track 120 mm, the left wheel stands, the right one went 60π ≈ 188.5 mm. What is the turn angle, rad?"
+      },
+      "answer": 1.571,
+      "tolerance": 0.01,
+      "explanation": {
+        "ru": "60π / 120 = π/2 ≈ 1,571 рад.",
+        "kk": "60π / 120 = π/2 ≈ 1,571 рад.",
+        "en": "60π / 120 = π/2 ≈ 1.571 rad."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "center",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Где центр поворота при sL = 0?",
+        "kk": "sL = 0 болғанда бұрылу орталығы қайда?",
+        "en": "Where is the centre of rotation when sL = 0?"
+      },
+      "options": [
+        {
+          "ru": "В точке касания левого колеса",
+          "kk": "Сол дөңгелектің жанасу нүктесінде",
+          "en": "At the left wheel’s contact point"
+        },
+        {
+          "ru": "В центре робота",
+          "kk": "Робот орталығында",
+          "en": "At the robot’s centre"
+        },
+        {
+          "ru": "У правого колеса",
+          "kk": "Оң дөңгелектің жанында",
+          "en": "At the right wheel"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Неподвижная точка — та, что не едет.",
+        "kk": "Қозғалмайтын нүкте — жүрмейтіні.",
+        "en": "The fixed point is the one that does not move."
+      },
+      "skill": "data"
+    }
+  ]
+}

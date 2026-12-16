@@ -1,0 +1,366 @@
+{
+  "id": "esp-lab-e04-12",
+  "track": "esp-lab-e04",
+  "unit": "esp-lab-e04-apply",
+  "minutes": 15,
+  "practiceMinutes": 35,
+  "skills": [
+    "networks",
+    "conditions"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Проект «Диспетчер трёх станций»",
+    "kk": "«Үш станция диспетчері» жобасы",
+    "en": "Project “Three-station dispatcher”"
+  },
+  "goal": {
+    "ru": "После обрыва восстановить состояние трёх станций, отбросить просроченную команду и применить повторённое событие один раз — на трёх сценариях.",
+    "kk": "Үзілістен кейін үш станцияның күйін қалпына келтіру, мерзімі өткен команданы тастау және қайталанған оқиғаны бір рет қолдану — үш сценарийде.",
+    "en": "After a drop, restore the state of three stations, drop an expired command and apply a repeated event once — on three scenarios."
+  },
+  "summary": {
+    "ru": "После переподключения приходят: сохранённые состояния станций, старые команды из очереди и повторы свежих событий. Состояние показывают отдельно для каждой станции, команды проверяют на срок, события — на повтор.",
+    "kk": "Қайта қосылғаннан кейін келеді: станциялардың сақталған күйлері, кезектегі ескі командалар және жаңа оқиғалардың қайталаулары. Күй әр станция үшін бөлек көрсетіледі, командалар мерзімге, оқиғалар қайталауға тексеріледі.",
+    "en": "After a reconnect there arrive: retained station states, old queued commands and repeats of fresh events. The state is shown separately for each station, commands are checked for expiry, events for repeats."
+  },
+  "steps": [
+    {
+      "id": "brief",
+      "type": "theory",
+      "title": {
+        "ru": "Темы и сценарии",
+        "kk": "Тақырыптар және сценарийлер",
+        "en": "Topics and scenarios"
+      },
+      "body": {
+        "ru": "Темы мастерской:\n\n| Тема | Кто пишет | Что |\n|---|---|---|\n| ws/<узел>/temp | станция | температура раз в секунду |\n| ws/<узел>/state | станция | open / closed / alarm (сохранённое) |\n| ws/<узел>/status | брокер или узел | online / offline (сохранённое) |\n| ws/<узел>/cmd | диспетчер | {\"do\":\"open\"\\|\"close\"\\|\"dose\",\"exp\":мс} |\n\nШаблоны подписки: **+** — один уровень (ws/+/state), **#** — всё дальше (ws/#).\n\n**Сценарии:** A — обрыв 2–4,5 с, за это время st2 ушла в alarm и пришла команда со сроком 3,8 с, после — доза с повтором; B — обрыв 1,5–3,5 с, просроченное открытие, две дозы, одна с повтором; C — долгий обрыв 3–6 с, команда закрытия со сроком 9 с (ещё действует), смена состояния st1.",
+        "kk": "Шеберхана тақырыптары:\n\n| Тақырып | Кім жазады | Не |\n|---|---|---|\n| ws/<түйін>/temp | станция | секундына бір рет температура |\n| ws/<түйін>/state | станция | open / closed / alarm (сақталған) |\n| ws/<түйін>/status | брокер немесе түйін | online / offline (сақталған) |\n| ws/<түйін>/cmd | диспетчер | {\"do\":\"open\"\\|\"close\"\\|\"dose\",\"exp\":мс} |\n\nЖазылу үлгілері: **+** — бір деңгей (ws/+/state), **#** — әрі қарай бәрі (ws/#).\n\n**Сценарийлер:** A — 2–4,5 с үзіліс, осы уақытта st2 alarm-ға өтті және мерзімі 3,8 с команда келді, кейін — қайталаумен доза; B — 1,5–3,5 с үзіліс, мерзімі өткен ашу, екі доза, біреуі қайталаумен; C — 3–6 с ұзақ үзіліс, мерзімі 9 с жабу командасы (әлі күшінде), st1 күйінің өзгеруі.",
+        "en": "Workshop topics:\n\n| Topic | Who writes | What |\n|---|---|---|\n| ws/<node>/temp | station | temperature once a second |\n| ws/<node>/state | station | open / closed / alarm (retained) |\n| ws/<node>/status | broker or node | online / offline (retained) |\n| ws/<node>/cmd | dispatcher | {\"do\":\"open\"\\|\"close\"\\|\"dose\",\"exp\":ms} |\n\nSubscription wildcards: **+** — one level (ws/+/state), **#** — everything further (ws/#).\n\n**Scenarios:** A — a drop 2–4.5 s, during it st2 went to alarm and a command with a 3.8 s deadline came, then a dose with a repeat; B — a drop 1.5–3.5 s, an expired open, two doses, one repeated; C — a long drop 3–6 s, a close command with a 9 s deadline (still valid), a change of st1’s state."
+      }
+    },
+    {
+      "id": "order",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Что приходит первым сразу после переподключения с подпиской ws/+/state?",
+        "kk": "ws/+/state жазылуымен қайта қосылғаннан кейін бірден не келеді?",
+        "en": "What arrives first right after reconnecting with a ws/+/state subscription?"
+      },
+      "options": [
+        {
+          "ru": "Сохранённые состояния станций",
+          "kk": "Станциялардың сақталған күйлері",
+          "en": "The retained station states"
+        },
+        {
+          "ru": "Ничего, нужно ждать новых",
+          "kk": "Ештеңе, жаңаларын күту керек",
+          "en": "Nothing, you must wait for new ones"
+        },
+        {
+          "ru": "Только температуры",
+          "kk": "Тек температуралар",
+          "en": "Only temperatures"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Сохранённые сообщения брокер отдаёт сразу при подписке — так панель восстанавливается.",
+        "kk": "Сақталған хабарламаларды брокер жазылған кезде бірден береді — панель осылай қалпына келеді.",
+        "en": "The broker hands over retained messages right at subscription — that is how the panel recovers."
+      },
+      "skill": "networks"
+    },
+    {
+      "type": "lab",
+      "id": "project",
+      "mode": "project",
+      "title": {
+        "ru": "Диспетчер трёх станций",
+        "kk": "Үш станция диспетчері",
+        "en": "Three-station dispatcher"
+      },
+      "task": {
+        "ru": "Стартовый диспетчер выполняет любые команды и каждый повтор. Пройди сценарии A, B, C, найди моменты расхождения, исправь и защити решение данными.",
+        "kk": "Бастапқы диспетчер кез келген команданы және әр қайталауды орындайды. A, B, C сценарийлерінен өт, ауытқу сәттерін тап, түзет және шешімді деректермен қорға.",
+        "en": "The starting dispatcher runs any command and every repeat. Go through scenarios A, B and C, find the divergence moments, fix them and defend the solution with data."
+      },
+      "scene": {
+        "kind": "mqtt",
+        "clean": false,
+        "stations": [
+          "st1",
+          "st2",
+          "st3"
+        ],
+        "retained": {
+          "ws/st1/state": "open",
+          "ws/st2/state": "closed",
+          "ws/st3/state": "open"
+        },
+        "duration": 8
+      },
+      "variants": [
+        {
+          "outages": [
+            [
+              2,
+              4.5
+            ]
+          ],
+          "msgs": [
+            {
+              "t": 1,
+              "topic": "ws/disp/cmd",
+              "payload": "{\"do\":\"open\"}",
+              "qos": 1
+            },
+            {
+              "t": 3,
+              "topic": "ws/st2/state",
+              "payload": "alarm",
+              "qos": 1,
+              "retain": true
+            },
+            {
+              "t": 3.2,
+              "topic": "ws/disp/cmd",
+              "payload": "{\"do\":\"close\",\"exp\":3800}",
+              "qos": 1
+            },
+            {
+              "t": 5.5,
+              "topic": "ws/disp/cmd",
+              "payload": "{\"do\":\"dose\"}",
+              "qos": 1,
+              "dup": true
+            }
+          ]
+        },
+        {
+          "outages": [
+            [
+              1.5,
+              3.5
+            ]
+          ],
+          "msgs": [
+            {
+              "t": 2,
+              "topic": "ws/disp/cmd",
+              "payload": "{\"do\":\"open\",\"exp\":2500}",
+              "qos": 1
+            },
+            {
+              "t": 2.5,
+              "topic": "ws/st3/state",
+              "payload": "closed",
+              "qos": 1,
+              "retain": true
+            },
+            {
+              "t": 4.5,
+              "topic": "ws/disp/cmd",
+              "payload": "{\"do\":\"dose\"}",
+              "qos": 1,
+              "dup": true
+            },
+            {
+              "t": 5.5,
+              "topic": "ws/disp/cmd",
+              "payload": "{\"do\":\"dose\"}",
+              "qos": 1
+            }
+          ]
+        },
+        {
+          "outages": [
+            [
+              3,
+              6
+            ]
+          ],
+          "msgs": [
+            {
+              "t": 1,
+              "topic": "ws/disp/cmd",
+              "payload": "{\"do\":\"open\"}",
+              "qos": 1
+            },
+            {
+              "t": 4,
+              "topic": "ws/disp/cmd",
+              "payload": "{\"do\":\"close\",\"exp\":9000}",
+              "qos": 1
+            },
+            {
+              "t": 4.5,
+              "topic": "ws/st1/state",
+              "payload": "service",
+              "qos": 1,
+              "retain": true
+            },
+            {
+              "t": 6.8,
+              "topic": "ws/disp/cmd",
+              "payload": "{\"do\":\"dose\"}",
+              "qos": 1,
+              "dup": true
+            }
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Сценарий A",
+          "kk": "A сценарийі",
+          "en": "Scenario A"
+        },
+        {
+          "ru": "Сценарий B",
+          "kk": "B сценарийі",
+          "en": "Scenario B"
+        },
+        {
+          "ru": "Сценарий C",
+          "kk": "C сценарийі",
+          "en": "Scenario C"
+        }
+      ],
+      "program": {
+        "lang": "arduino",
+        "start": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nint valve = 0;\n\nvoid connectBroker() {\n  Mqtt.will(\"ws/disp/status\", \"offline\");\n  if (Mqtt.connect(\"disp\")) {\n    Mqtt.publish(\"ws/disp/status\", \"online\", 1);\n    Mqtt.subscribe(\"ws/disp/cmd\", 1);\n    Mqtt.subscribe(\"ws/+/state\", 1);\n  }\n}\n\nvoid onMessage() {\n  String t = Mqtt.topic();\n  String m = Mqtt.payload();\n  if (t == \"ws/disp/cmd\") {\n    String d = Json.str(m, \"do\");\n    if (d == \"open\") {\n      valve = 1;\n      digitalWrite(VALVE, HIGH);\n    } else if (d == \"close\") {\n      valve = 0;\n      digitalWrite(VALVE, LOW);\n    } else if (d == \"dose\") {\n      digitalWrite(PUMP, HIGH);\n      delay(50);\n      digitalWrite(PUMP, LOW);\n    }\n    Mqtt.publish(\"ws/disp/state\", valve == 1 ? \"open\" : \"closed\", 1);\n    return;\n  }\n  // ws/<station>/… → the station name is the second part\n  int a = t.indexOf('/');\n  int b = t.indexOf('/', a + 1);\n  String name = t.substring(a + 1, b);\n  if (name != \"disp\") Panel.show(name, m);\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  while (Mqtt.available()) {\n    Mqtt.take();\n    onMessage();\n  }\n}\n"
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "valve",
+          "truth": "valve"
+        },
+        {
+          "type": "match",
+          "metric": "pulses",
+          "truth": "pulses"
+        },
+        {
+          "type": "match",
+          "metric": "shownRight",
+          "truth": "stations"
+        },
+        {
+          "type": "metric",
+          "metric": "shownWrong",
+          "eq": 0
+        },
+        {
+          "type": "metric",
+          "metric": "statusEnd",
+          "eq": "online"
+        },
+        {
+          "type": "explain",
+          "minWords": 25
+        }
+      ],
+      "explain": {
+        "prompt": {
+          "ru": "Защита: что пришло после переподключения в каждом сценарии, какое сообщение вы отбросили и почему, и как панель показывает каждую станцию отдельно?",
+          "kk": "Қорғау: әр сценарийде қайта қосылғаннан кейін не келді, қай хабарламаны тастадыңыз және неге, панель әр станцияны бөлек қалай көрсетеді?",
+          "en": "Defence: what arrived after reconnecting in each scenario, which message did you drop and why, and how does the panel show each station separately?"
+        },
+        "rubric": [
+          {
+            "ru": "Названа просроченная команда и её срок",
+            "kk": "Мерзімі өткен команда және оның мерзімі аталды",
+            "en": "The expired command and its deadline are named"
+          },
+          {
+            "ru": "Объяснена защита от повтора по id",
+            "kk": "id бойынша қайталаудан қорғау түсіндірілді",
+            "en": "Repeat protection by id is explained"
+          },
+          {
+            "ru": "Объяснены сохранённые состояния станций",
+            "kk": "Станциялардың сақталған күйлері түсіндірілді",
+            "en": "Retained station states are explained"
+          },
+          {
+            "ru": "Приведены данные трёх сценариев",
+            "kk": "Үш сценарийдің деректері келтірілді",
+            "en": "Data from three scenarios is given"
+          }
+        ]
+      },
+      "hints": [
+        {
+          "ru": "A: команда close пришла после 4,5 с, а её срок 3,8 с.",
+          "kk": "A: close командасы 4,5 с-тан кейін келді, ал оның мерзімі 3,8 с.",
+          "en": "A: the close command arrived after 4.5 s, but its deadline is 3.8 s."
+        },
+        {
+          "ru": "B и C: доза с повтором должна сработать один раз.",
+          "kk": "B және C: қайталанған доза бір рет іске қосылуы керек.",
+          "en": "B and C: a repeated dose must run once."
+        },
+        {
+          "ru": "C: команда со сроком 9 с ещё действует — её выполнить.",
+          "kk": "C: мерзімі 9 с команда әлі күшінде — оны орындау керек.",
+          "en": "C: the command with a 9 s deadline is still valid — run it."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nint valve = 0;\nint lastId = -1;     // id of the last command taken\n\nvoid connectBroker() {\n  Mqtt.will(\"ws/disp/status\", \"offline\");\n  if (Mqtt.connect(\"disp\")) {\n    Mqtt.publish(\"ws/disp/status\", \"online\", 1);\n    Mqtt.subscribe(\"ws/disp/cmd\", 1);\n    Mqtt.subscribe(\"ws/+/state\", 1);\n  }\n}\n\nvoid onMessage() {\n  String t = Mqtt.topic();\n  String m = Mqtt.payload();\n  if (t == \"ws/disp/cmd\") {\n    int id = Mqtt.id();\n    if (id == lastId) return;  // the same packet again\n    lastId = id;\n    if (Json.isNumber(m, \"exp\") && Json.num(m, \"exp\") <= millis()) return;  // too late\n    String d = Json.str(m, \"do\");\n    if (d == \"open\") {\n      valve = 1;\n      digitalWrite(VALVE, HIGH);\n    } else if (d == \"close\") {\n      valve = 0;\n      digitalWrite(VALVE, LOW);\n    } else if (d == \"dose\") {\n      digitalWrite(PUMP, HIGH);\n      delay(50);\n      digitalWrite(PUMP, LOW);\n    }\n    Mqtt.publish(\"ws/disp/state\", valve == 1 ? \"open\" : \"closed\", 1);\n    return;\n  }\n  // ws/<station>/… → the station name is the second part\n  int a = t.indexOf('/');\n  int b = t.indexOf('/', a + 1);\n  String name = t.substring(a + 1, b);\n  if (name != \"disp\") Panel.show(name, m);\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  while (Mqtt.available()) {\n    Mqtt.take();\n    onMessage();\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nint valve = 0;\nint lastId = -1;     // id of the last command taken\n\nvoid connectBroker() {\n  Mqtt.will(\"ws/disp/status\", \"offline\");\n  if (Mqtt.connect(\"disp\")) {\n    Mqtt.publish(\"ws/disp/status\", \"online\", 1);\n    Mqtt.subscribe(\"ws/disp/cmd\", 1);\n    Mqtt.subscribe(\"ws/+/state\", 1);\n  }\n}\n\nvoid onMessage() {\n  String t = Mqtt.topic();\n  String m = Mqtt.payload();\n  if (t == \"ws/disp/cmd\") {\n    int id = Mqtt.id();\n    if (id == lastId) return;  // the same packet again\n    lastId = id;\n    if (Json.isNumber(m, \"exp\") && Json.num(m, \"exp\") <= millis()) return;  // too late\n    String d = Json.str(m, \"do\");\n    if (d == \"open\") {\n      valve = 1;\n      digitalWrite(VALVE, HIGH);\n    } else if (d == \"close\") {\n      valve = 0;\n      digitalWrite(VALVE, LOW);\n    } else if (d == \"dose\") {\n      digitalWrite(PUMP, HIGH);\n      delay(50);\n      digitalWrite(PUMP, LOW);\n    }\n    Mqtt.publish(\"ws/disp/state\", valve == 1 ? \"open\" : \"closed\", 1);\n    return;\n  }\n  // ws/<station>/… → the station name is the second part\n  int a = t.indexOf('/');\n  int b = t.indexOf('/', a + 1);\n  String name = t.substring(a + 1, b);\n  if (name != \"disp\") Panel.show(name, m);\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  while (Mqtt.available()) {\n    Mqtt.take();\n    onMessage();\n  }\n}\n"
+          }
+        ],
+        "explain": "После переподключения брокер отдал сохранённые состояния трёх станций, и панель показала каждую отдельно. В сценарии A команду close со сроком 3800 мс я отбросил, она пришла после 4,5 с. Повтор дозы с тем же id не выполняется, насос сработал один раз. В C команда со сроком 9 с ещё действовала и закрыла клапан."
+      },
+      "wrong": {
+        "config": {
+          "program": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nint valve = 0;\n\nvoid connectBroker() {\n  Mqtt.will(\"ws/disp/status\", \"offline\");\n  if (Mqtt.connect(\"disp\")) {\n    Mqtt.publish(\"ws/disp/status\", \"online\", 1);\n    Mqtt.subscribe(\"ws/disp/cmd\", 1);\n    Mqtt.subscribe(\"ws/+/state\", 1);\n  }\n}\n\nvoid onMessage() {\n  String t = Mqtt.topic();\n  String m = Mqtt.payload();\n  if (t == \"ws/disp/cmd\") {\n    String d = Json.str(m, \"do\");\n    if (d == \"open\") {\n      valve = 1;\n      digitalWrite(VALVE, HIGH);\n    } else if (d == \"close\") {\n      valve = 0;\n      digitalWrite(VALVE, LOW);\n    } else if (d == \"dose\") {\n      digitalWrite(PUMP, HIGH);\n      delay(50);\n      digitalWrite(PUMP, LOW);\n    }\n    Mqtt.publish(\"ws/disp/state\", valve == 1 ? \"open\" : \"closed\", 1);\n    return;\n  }\n  // ws/<station>/… → the station name is the second part\n  int a = t.indexOf('/');\n  int b = t.indexOf('/', a + 1);\n  String name = t.substring(a + 1, b);\n  if (name != \"disp\") Panel.show(name, m);\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  while (Mqtt.available()) {\n    Mqtt.take();\n    onMessage();\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nint valve = 0;\n\nvoid connectBroker() {\n  Mqtt.will(\"ws/disp/status\", \"offline\");\n  if (Mqtt.connect(\"disp\")) {\n    Mqtt.publish(\"ws/disp/status\", \"online\", 1);\n    Mqtt.subscribe(\"ws/disp/cmd\", 1);\n    Mqtt.subscribe(\"ws/+/state\", 1);\n  }\n}\n\nvoid onMessage() {\n  String t = Mqtt.topic();\n  String m = Mqtt.payload();\n  if (t == \"ws/disp/cmd\") {\n    String d = Json.str(m, \"do\");\n    if (d == \"open\") {\n      valve = 1;\n      digitalWrite(VALVE, HIGH);\n    } else if (d == \"close\") {\n      valve = 0;\n      digitalWrite(VALVE, LOW);\n    } else if (d == \"dose\") {\n      digitalWrite(PUMP, HIGH);\n      delay(50);\n      digitalWrite(PUMP, LOW);\n    }\n    Mqtt.publish(\"ws/disp/state\", valve == 1 ? \"open\" : \"closed\", 1);\n    return;\n  }\n  // ws/<station>/… → the station name is the second part\n  int a = t.indexOf('/');\n  int b = t.indexOf('/', a + 1);\n  String name = t.substring(a + 1, b);\n  if (name != \"disp\") Panel.show(name, m);\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  while (Mqtt.available()) {\n    Mqtt.take();\n    onMessage();\n  }\n}\n"
+          }
+        ],
+        "explain": "Диспетчер выполняет все команды, которые приходят от брокера, потому что брокер доставляет их надёжно и ничего лишнего не присылает никогда.",
+        "why": {
+          "ru": "Просроченная команда и повторы выполняются.",
+          "kk": "Мерзімі өткен команда мен қайталаулар орындалады.",
+          "en": "The expired command and repeats run."
+        }
+      },
+      "skill": "networks",
+      "wrongs": [
+        {
+          "config": {
+            "program": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nint valve = 0;\n\nvoid connectBroker() {\n  Mqtt.will(\"ws/disp/status\", \"offline\");\n  if (Mqtt.connect(\"disp\")) {\n    Mqtt.publish(\"ws/disp/status\", \"online\", 1);\n    Mqtt.subscribe(\"ws/disp/cmd\", 1);\n    Mqtt.subscribe(\"ws/+/state\", 1);\n  }\n}\n\nvoid onMessage() {\n  String t = Mqtt.topic();\n  String m = Mqtt.payload();\n  if (t == \"ws/disp/cmd\") {\n    if (Json.isNumber(m, \"exp\") && Json.num(m, \"exp\") <= millis()) return;  // too late\n    String d = Json.str(m, \"do\");\n    if (d == \"open\") {\n      valve = 1;\n      digitalWrite(VALVE, HIGH);\n    } else if (d == \"close\") {\n      valve = 0;\n      digitalWrite(VALVE, LOW);\n    } else if (d == \"dose\") {\n      digitalWrite(PUMP, HIGH);\n      delay(50);\n      digitalWrite(PUMP, LOW);\n    }\n    Mqtt.publish(\"ws/disp/state\", valve == 1 ? \"open\" : \"closed\", 1);\n    return;\n  }\n  // ws/<station>/… → the station name is the second part\n  int a = t.indexOf('/');\n  int b = t.indexOf('/', a + 1);\n  String name = t.substring(a + 1, b);\n  if (name != \"disp\") Panel.show(name, m);\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  while (Mqtt.available()) {\n    Mqtt.take();\n    onMessage();\n  }\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nint valve = 0;\n\nvoid connectBroker() {\n  Mqtt.will(\"ws/disp/status\", \"offline\");\n  if (Mqtt.connect(\"disp\")) {\n    Mqtt.publish(\"ws/disp/status\", \"online\", 1);\n    Mqtt.subscribe(\"ws/disp/cmd\", 1);\n    Mqtt.subscribe(\"ws/+/state\", 1);\n  }\n}\n\nvoid onMessage() {\n  String t = Mqtt.topic();\n  String m = Mqtt.payload();\n  if (t == \"ws/disp/cmd\") {\n    if (Json.isNumber(m, \"exp\") && Json.num(m, \"exp\") <= millis()) return;  // too late\n    String d = Json.str(m, \"do\");\n    if (d == \"open\") {\n      valve = 1;\n      digitalWrite(VALVE, HIGH);\n    } else if (d == \"close\") {\n      valve = 0;\n      digitalWrite(VALVE, LOW);\n    } else if (d == \"dose\") {\n      digitalWrite(PUMP, HIGH);\n      delay(50);\n      digitalWrite(PUMP, LOW);\n    }\n    Mqtt.publish(\"ws/disp/state\", valve == 1 ? \"open\" : \"closed\", 1);\n    return;\n  }\n  // ws/<station>/… → the station name is the second part\n  int a = t.indexOf('/');\n  int b = t.indexOf('/', a + 1);\n  String name = t.substring(a + 1, b);\n  if (name != \"disp\") Panel.show(name, m);\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  while (Mqtt.available()) {\n    Mqtt.take();\n    onMessage();\n  }\n}\n"
+            }
+          ],
+          "explain": "Проверяю срок каждой команды и отбрасываю просроченные, показываю состояния трёх станций отдельно по сохранённым сообщениям брокера.",
+          "why": {
+            "ru": "Срок проверен, но повтор дозы выполняется.",
+            "kk": "Мерзім тексерілді, бірақ дозаның қайталауы орындалады.",
+            "en": "Expiry is checked, but the repeated dose runs."
+          }
+        }
+      ]
+    }
+  ]
+}

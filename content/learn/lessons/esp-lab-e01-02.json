@@ -1,0 +1,213 @@
+{
+  "id": "esp-lab-e01-02",
+  "track": "esp-lab-e01",
+  "unit": "esp-lab-e01-explore",
+  "minutes": 10,
+  "practiceMinutes": 15,
+  "skills": [
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Версия Arduino Core",
+    "kk": "Arduino Core нұсқасы",
+    "en": "Arduino Core version"
+  },
+  "goal": {
+    "ru": "Подобрать версию Arduino Core ESP32, с которой собирается скетч на ledcAttach().",
+    "kk": "ledcAttach() қолданатын скетч жиналатын Arduino Core ESP32 нұсқасын таңдау.",
+    "en": "Choose the Arduino Core ESP32 version that builds a sketch using ledcAttach()."
+  },
+  "summary": {
+    "ru": "В Core 3.x функции ШИМ поменялись: ledcAttach(pin, freq, bits) вместо пары ledcSetup + ledcAttachPin. Скетч под одну версию не собирается в другой — версию указывают в описании проекта.",
+    "kk": "Core 3.x-те ШИМ функциялары өзгерді: ledcSetup + ledcAttachPin жұбының орнына ledcAttach(pin, freq, bits). Бір нұсқаға арналған скетч басқасында жиналмайды — нұсқаны жоба сипаттамасында көрсетеді.",
+    "en": "In Core 3.x the PWM functions changed: ledcAttach(pin, freq, bits) instead of the ledcSetup + ledcAttachPin pair. A sketch for one version does not build in the other — state the version in the project description."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "core",
+      "title": {
+        "ru": "Не собирается",
+        "kk": "Жиналмайды",
+        "en": "It does not build"
+      },
+      "task": {
+        "ru": "Скетч светодиода написан для ledcAttach(). Сборка падает. Выбери версию Core, с которой он собирается.",
+        "kk": "Жарықдиод скетчі ledcAttach() үшін жазылған. Жинау құлайды. Ол жиналатын Core нұсқасын таңда.",
+        "en": "The LED sketch is written for ledcAttach(). The build fails. Choose the Core version that builds it."
+      },
+      "scene": {
+        "kind": "pinmap",
+        "api": "v3",
+        "need": [
+          "led"
+        ],
+        "defaults": {
+          "board": "devkit",
+          "led": 2,
+          "atten": "11",
+          "method": "mv"
+        }
+      },
+      "controls": [
+        {
+          "key": "core",
+          "kind": "select",
+          "label": {
+            "ru": "Arduino Core ESP32",
+            "kk": "Arduino Core ESP32",
+            "en": "Arduino Core ESP32"
+          },
+          "options": [
+            {
+              "value": "2",
+              "label": {
+                "ru": "2.x",
+                "kk": "2.x",
+                "en": "2.x"
+              }
+            },
+            {
+              "value": "3",
+              "label": {
+                "ru": "3.x",
+                "kk": "3.x",
+                "en": "3.x"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "core": "2"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько проблем покажет проверка с Core 2.x?",
+          "kk": "Core 2.x-пен тексеру неше мәселе көрсетеді?",
+          "en": "How many problems will the check show with Core 2.x?"
+        },
+        "unit": "",
+        "compare": "issues"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "compiles",
+          "eq": true,
+          "fail": {
+            "ru": "Скетч не собирается в этой версии.",
+            "kk": "Скетч бұл нұсқада жиналмайды.",
+            "en": "The sketch does not build in this version."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "ledWorks",
+          "eq": true
+        }
+      ],
+      "hints": [
+        {
+          "ru": "ledcAttach появилась в новой линейке.",
+          "kk": "ledcAttach жаңа желіде пайда болды.",
+          "en": "ledcAttach appeared in the new line."
+        },
+        {
+          "ru": "В 2.x были ledcSetup и ledcAttachPin.",
+          "kk": "2.x-те ledcSetup және ledcAttachPin болды.",
+          "en": "2.x had ledcSetup and ledcAttachPin."
+        },
+        {
+          "ru": "Core 3.x.",
+          "kk": "Core 3.x.",
+          "en": "Core 3.x."
+        }
+      ],
+      "reference": {
+        "config": {
+          "core": "3"
+        },
+        "answers": {},
+        "history": [
+          {
+            "core": "3"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "core": "2"
+        },
+        "answers": {},
+        "history": [
+          {
+            "core": "2"
+          }
+        ],
+        "why": {
+          "ru": "В Core 2.x нет ledcAttach().",
+          "kk": "Core 2.x-те ledcAttach() жоқ.",
+          "en": "Core 2.x has no ledcAttach()."
+        }
+      },
+      "skill": "microcontrollers"
+    },
+    {
+      "id": "pin-version",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Как избежать «у меня собирается, у тебя нет»?",
+        "kk": "«Менде жиналады, сенде жоқ» жағдайынан қалай аулақ болу керек?",
+        "en": "How to avoid “it builds for me but not for you”?"
+      },
+      "options": [
+        {
+          "ru": "Записать версию Core и библиотек в описание проекта",
+          "kk": "Core және кітапханалар нұсқасын жоба сипаттамасына жазу",
+          "en": "Write the Core and library versions in the project description"
+        },
+        {
+          "ru": "Всегда ставить самую новую",
+          "kk": "Әрқашан ең жаңасын орнату",
+          "en": "Always install the newest"
+        },
+        {
+          "ru": "Не обновлять ничего никогда",
+          "kk": "Ешқашан ештеңе жаңартпау",
+          "en": "Never update anything"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Версия — часть проекта, как схема. Обновление — отдельный шаг с проверкой.",
+        "kk": "Нұсқа — сұлба сияқты жобаның бөлігі. Жаңарту — тексерісі бар бөлек қадам.",
+        "en": "The version is part of the project, like the schematic. Updating is a separate, tested step."
+      },
+      "skill": "microcontrollers"
+    },
+    {
+      "id": "ledc-args",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Сколько аргументов у ledcAttach(pin, freq, bits)?",
+        "kk": "ledcAttach(pin, freq, bits) неше аргумент алады?",
+        "en": "How many arguments does ledcAttach(pin, freq, bits) take?"
+      },
+      "answer": 3,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "Вывод, частота и разрядность — канал Core 3.x выбирает сам.",
+        "kk": "Шықпа, жиілік және разрядтылық — Core 3.x арнаны өзі таңдайды.",
+        "en": "Pin, frequency and resolution — Core 3.x picks the channel itself."
+      },
+      "skill": "microcontrollers"
+    }
+  ]
+}

@@ -1,0 +1,205 @@
+{
+  "id": "ai-lab-g02-07",
+  "track": "ai-lab-g02",
+  "unit": "ai-lab-g02-experiment",
+  "minutes": 12,
+  "practiceMinutes": 16,
+  "skills": [
+    "machine-learning",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Цена пропуска",
+    "kk": "Өткізіп алудың құны",
+    "en": "The price of a miss"
+  },
+  "goal": {
+    "ru": "Найти порог с наименьшей общей ценой ошибок, если столкновение в 10 раз дороже лишней остановки.",
+    "kk": "Соқтығысу артық тоқтаудан 10 есе қымбат болса, қателердің ең аз жалпы құны бар шекті табу.",
+    "en": "Find the threshold with the lowest total cost of errors if a collision is 10 times as expensive as a needless stop."
+  },
+  "summary": {
+    "ru": "Цена = FN × цена пропуска + FP × цена остановки. Когда пропуск дорогой, выгодно опустить порог и смириться с лишними остановками.",
+    "kk": "Құн = FN × өткізіп алу құны + FP × тоқтау құны. Өткізіп алу қымбат болғанда, шекті түсіріп, артық тоқтаулармен келіскен тиімді.",
+    "en": "Cost = FN × miss price + FP × stop price. When a miss is expensive it pays to lower the threshold and accept needless stops."
+  },
+  "steps": [
+    {
+      "id": "cost-table",
+      "type": "theory",
+      "title": {
+        "ru": "Ошибки стоят по-разному",
+        "kk": "Қателер әртүрлі тұрады",
+        "en": "Errors cost differently"
+      },
+      "body": {
+        "ru": "Столкновение — ремонт и простой: **10 баллов**. Лишняя остановка — потеря секунды: **1 балл**.\n\n| Порог | FN | FP | Цена |\n|---|---|---|---|\n| A = 0,40 | 1 | 6 | 1 × 10 + 6 × 1 = **16** |\n| B = 0,70 | 3 | 1 | 3 × 10 + 1 × 1 = **31** |\n\nЕсть ли порог дешевле A?",
+        "kk": "Соқтығысу — жөндеу және тоқтап тұру: **10 балл**. Артық тоқтау — бір секундтың жоғалуы: **1 балл**.\n\n| Шек | FN | FP | Құн |\n|---|---|---|---|\n| A = 0,40 | 1 | 6 | 1 × 10 + 6 × 1 = **16** |\n| B = 0,70 | 3 | 1 | 3 × 10 + 1 × 1 = **31** |\n\nA-дан арзан шек бар ма?",
+        "en": "A collision means repairs and downtime: **10 points**. A needless stop loses a second: **1 point**.\n\n| Threshold | FN | FP | Cost |\n|---|---|---|---|\n| A = 0.40 | 1 | 6 | 1 × 10 + 6 × 1 = **16** |\n| B = 0.70 | 3 | 1 | 3 × 10 + 1 × 1 = **31** |\n\nIs there a threshold cheaper than A?"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "cost",
+      "title": {
+        "ru": "Самый дешёвый порог",
+        "kk": "Ең арзан шек",
+        "en": "The cheapest threshold"
+      },
+      "task": {
+        "ru": "Пропуск — 10 баллов, лишняя остановка — 1 балл. Найди порог с наименьшей ценой и запиши её.",
+        "kk": "Өткізіп алу — 10 балл, артық тоқтау — 1 балл. Ең аз құны бар шекті тап және оны жаз.",
+        "en": "A miss costs 10 points, a needless stop 1 point. Find the threshold with the lowest cost and write it down."
+      },
+      "scene": {
+        "kind": "detect",
+        "set": "control",
+        "missCost": 10,
+        "stopCost": 1
+      },
+      "controls": [
+        {
+          "key": "thr",
+          "kind": "range",
+          "label": {
+            "ru": "Порог тревоги",
+            "kk": "Дабыл шегі",
+            "en": "Alarm threshold"
+          },
+          "min": 0,
+          "max": 1,
+          "step": 0.05,
+          "unit": ""
+        }
+      ],
+      "start": {
+        "thr": 0.7
+      },
+      "answers": [
+        {
+          "key": "cost",
+          "kind": "number",
+          "label": {
+            "ru": "Цена ошибок",
+            "kk": "Қателер құны",
+            "en": "Cost of errors"
+          },
+          "unit": ""
+        }
+      ],
+      "predict": {
+        "label": {
+          "ru": "Какая цена у стартового порога 0,70?",
+          "kk": "0,70 бастапқы шегінің құны қандай?",
+          "en": "What is the cost of the starting threshold 0.70?"
+        },
+        "compare": "cost"
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "cost",
+          "truth": "minCost",
+          "fail": {
+            "ru": "Есть порог дешевле.",
+            "kk": "Арзанырақ шек бар.",
+            "en": "There is a cheaper threshold."
+          }
+        },
+        {
+          "type": "answer",
+          "key": "cost",
+          "truth": "minCost"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Посчитай цену для A: 16. Теперь опусти порог ниже 0,40.",
+          "kk": "A үшін құнды есепте: 16. Енді шекті 0,40-тан төмен түсір.",
+          "en": "Compute the cost for A: 16. Now lower the threshold below 0.40."
+        },
+        {
+          "ru": "При пороге 0,30 последнее препятствие (0,30) тоже даёт тревогу: пропусков 0, но ложных остановок больше.",
+          "kk": "0,30 шегінде соңғы кедергі (0,30) де дабыл береді: өткізіп алу 0, бірақ жалған тоқтаулар көбірек.",
+          "en": "At 0.30 the last obstacle (0.30) also gives an alarm: 0 misses, but more false stops."
+        },
+        {
+          "ru": "0 × 10 + 9 × 1 = 9 — дешевле, чем 16.",
+          "kk": "0 × 10 + 9 × 1 = 9 — 16-дан арзан.",
+          "en": "0 × 10 + 9 × 1 = 9 — cheaper than 16."
+        }
+      ],
+      "reference": {
+        "config": {
+          "thr": 0.3
+        },
+        "answers": {
+          "0:cost": 9
+        },
+        "history": [
+          {
+            "thr": 0.3
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "thr": 0.4
+        },
+        "answers": {
+          "0:cost": 16
+        },
+        "history": [
+          {
+            "thr": 0.4
+          }
+        ],
+        "why": {
+          "ru": "A хорош при лимите пропусков, но по цене 16 дороже порога 0,30 (9).",
+          "kk": "A өткізіп алу шегінде жақсы, бірақ құны бойынша 16 0,30 шегінен (9) қымбат.",
+          "en": "A is good for the miss limit, but its cost 16 is higher than 0.30 (9)."
+        }
+      },
+      "skill": "machine-learning",
+      "wrongs": [
+        {
+          "config": {
+            "thr": 0.25
+          },
+          "answers": {
+            "0:cost": 14
+          },
+          "history": [
+            {
+              "thr": 0.25
+            }
+          ],
+          "why": {
+            "ru": "Ниже 0,30 пропусков уже нет, а ложных остановок прибавилось: 14.",
+            "kk": "0,30-дан төмен өткізіп алу жоқ, ал жалған тоқтаулар көбейді: 14.",
+            "en": "Below 0.30 there are no misses left, but false stops grow: 14."
+          }
+        }
+      ]
+    },
+    {
+      "id": "cost2",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Пусть пропуск стоит 2 балла, остановка 1. Цена A (FN=1, FP=6) и B (FN=3, FP=1)? Введи цену B.",
+        "kk": "Өткізіп алу 2 балл, тоқтау 1 болсын. A (FN=1, FP=6) және B (FN=3, FP=1) құны? B құнын енгіз.",
+        "en": "Let a miss cost 2 points and a stop 1. The costs of A (FN=1, FP=6) and B (FN=3, FP=1)? Enter B’s cost."
+      },
+      "answer": 7,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "B: 3 × 2 + 1 = 7, A: 1 × 2 + 6 = 8. При дешёвом пропуске выгоднее B — выбор порога зависит от цены ошибок, а не только от модели.",
+        "kk": "B: 3 × 2 + 1 = 7, A: 1 × 2 + 6 = 8. Өткізіп алу арзан болса, B тиімдірек — шекті таңдау тек модельге емес, қателер құнына байланысты.",
+        "en": "B: 3 × 2 + 1 = 7, A: 1 × 2 + 6 = 8. With a cheap miss B wins — the threshold depends on error prices, not only on the model."
+      },
+      "skill": "data"
+    }
+  ]
+}

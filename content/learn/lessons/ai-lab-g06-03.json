@@ -1,0 +1,232 @@
+{
+  "id": "ai-lab-g06-03",
+  "track": "ai-lab-g06",
+  "unit": "ai-lab-g06-explore",
+  "minutes": 10,
+  "practiceMinutes": 15,
+  "skills": [
+    "ai-literacy",
+    "machine-learning"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Предсказание продолжения",
+    "kk": "Жалғасын болжау",
+    "en": "Predicting the continuation"
+  },
+  "goal": {
+    "ru": "Увидеть, что модель выбирает самое частое продолжение в своих текстах, и как от текстов зависит ответ.",
+    "kk": "Модель өз мәтіндеріндегі ең жиі жалғасты таңдайтынын және жауап мәтіндерге қалай тәуелді екенін көру.",
+    "en": "See that the model picks the most frequent continuation in its texts and how the answer depends on the texts."
+  },
+  "summary": {
+    "ru": "Языковая модель на каждом шаге оценивает вероятности следующего токена. Учебная модель здесь считает, что шло после «LED = pin» в выбранных текстах. Самое частое продолжение — не обязательно верное для вашей платы.",
+    "kk": "Тіл моделі әр қадамда келесі токеннің ықтималдықтарын бағалайды. Мұндағы оқу моделі таңдалған мәтіндерде «LED = pin»-нен кейін не келгенін санайды. Ең жиі жалғас сіздің платаңыз үшін міндетті түрде дұрыс емес.",
+    "en": "At each step a language model estimates the probabilities of the next token. The teaching model here counts what followed “LED = pin” in the chosen texts. The most frequent continuation is not necessarily right for your board."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "predict",
+      "title": {
+        "ru": "Что после «LED = pin»",
+        "kk": "«LED = pin»-нен кейін не",
+        "en": "What comes after “LED = pin”"
+      },
+      "task": {
+        "ru": "Модель дописывает «LED = pin …» для RoboBoard v2. Выбери тексты так, чтобы самым вероятным стало 25.",
+        "kk": "Модель RoboBoard v2 үшін «LED = pin …» деп жазып жатыр. Ең ықтималы 25 болатындай мәтіндерді таңда.",
+        "en": "The model completes “LED = pin …” for RoboBoard v2. Choose the texts so that 25 becomes the most likely."
+      },
+      "scene": {
+        "kind": "docqa",
+        "mode": "predict",
+        "device": 2
+      },
+      "controls": [
+        {
+          "key": "corpus",
+          "kind": "select",
+          "label": {
+            "ru": "На каких текстах посчитана модель",
+            "kk": "Модель қандай мәтіндерде есептелген",
+            "en": "Texts the model was counted on"
+          },
+          "options": [
+            {
+              "value": "web",
+              "label": {
+                "ru": "весь интернет: в основном Uno",
+                "kk": "бүкіл интернет: негізінен Uno",
+                "en": "the whole web: mostly Uno"
+              }
+            },
+            {
+              "value": "v1docs",
+              "label": {
+                "ru": "документация RoboBoard v1",
+                "kk": "RoboBoard v1 құжаттамасы",
+                "en": "RoboBoard v1 docs"
+              }
+            },
+            {
+              "value": "v2docs",
+              "label": {
+                "ru": "документация RoboBoard v2",
+                "kk": "RoboBoard v2 құжаттамасы",
+                "en": "RoboBoard v2 docs"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "corpus": "web"
+      },
+      "predict": {
+        "label": {
+          "ru": "Какой вывод модель назовёт по текстам интернета?",
+          "kk": "Интернет мәтіндері бойынша модель қай шықпаны атайды?",
+          "en": "Which pin will the model name from web texts?"
+        },
+        "unit": "",
+        "compare": "top"
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "top",
+          "truth": "devicePin",
+          "fail": {
+            "ru": "Самое вероятное продолжение — не вывод v2.",
+            "kk": "Ең ықтимал жалғас — v2 шықпасы емес.",
+            "en": "The most likely continuation is not the v2 pin."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "В интернете больше всего текстов про Uno: там pin 13.",
+          "kk": "Интернетте Uno туралы мәтін ең көп: онда pin 13.",
+          "en": "The web has most texts about the Uno: there it is pin 13."
+        },
+        {
+          "ru": "Нужны тексты именно про v2.",
+          "kk": "Дәл v2 туралы мәтіндер керек.",
+          "en": "You need texts about v2 specifically."
+        },
+        {
+          "ru": "Выбери «документация RoboBoard v2».",
+          "kk": "«RoboBoard v2 құжаттамасы»-н таңда.",
+          "en": "Choose “RoboBoard v2 docs”."
+        }
+      ],
+      "reference": {
+        "config": {
+          "corpus": "v2docs"
+        },
+        "answers": {},
+        "history": [
+          {
+            "corpus": "v2docs"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "corpus": "web"
+        },
+        "answers": {},
+        "history": [
+          {
+            "corpus": "web"
+          }
+        ],
+        "why": {
+          "ru": "Тексты про Uno дают pin 13.",
+          "kk": "Uno туралы мәтіндер pin 13 береді.",
+          "en": "Texts about the Uno give pin 13."
+        }
+      },
+      "skill": "machine-learning",
+      "wrongs": [
+        {
+          "config": {
+            "corpus": "v1docs"
+          },
+          "answers": {},
+          "history": [
+            {
+              "corpus": "v1docs"
+            }
+          ],
+          "why": {
+            "ru": "Документация чужой версии.",
+            "kk": "Басқа нұсқаның құжаттамасы.",
+            "en": "Docs of another version."
+          }
+        }
+      ]
+    },
+    {
+      "id": "share",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "После «LED = pin» в текстах: 13 — 12 раз, 25 — 3, 2 — 4, 5 — 1. Какова вероятность «13», %?",
+        "kk": "Мәтіндерде «LED = pin»-нен кейін: 13 — 12 рет, 25 — 3, 2 — 4, 5 — 1. «13»-тің ықтималдығы қандай, %?",
+        "en": "After “LED = pin” in the texts: 13 — 12 times, 25 — 3, 2 — 4, 5 — 1. What is the probability of “13”, %?"
+      },
+      "answer": 60,
+      "tolerance": 0.5,
+      "unit": {
+        "ru": "%",
+        "kk": "%",
+        "en": "%"
+      },
+      "explanation": {
+        "ru": "12 / 20 = 0,6 = 60 %.",
+        "kk": "12 / 20 = 0,6 = 60 %.",
+        "en": "12 / 20 = 0.6 = 60 %."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "likely",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Вероятное продолжение — это…",
+        "kk": "Ықтимал жалғас — бұл…",
+        "en": "A likely continuation is…"
+      },
+      "options": [
+        {
+          "ru": "частое в текстах, но не обязательно верное для моей платы",
+          "kk": "мәтіндерде жиі, бірақ менің платам үшін міндетті түрде дұрыс емес",
+          "en": "frequent in the texts but not necessarily right for my board"
+        },
+        {
+          "ru": "всегда проверенный факт",
+          "kk": "әрқашан тексерілген факт",
+          "en": "always a checked fact"
+        },
+        {
+          "ru": "случайный выбор",
+          "kk": "кездейсоқ таңдау",
+          "en": "a random choice"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Поэтому факты берут из карточек своей платы.",
+        "kk": "Сондықтан фактілерді өз платаңның карточкаларынан алады.",
+        "en": "That is why facts are taken from your board’s cards."
+      },
+      "skill": "ai-literacy"
+    }
+  ]
+}

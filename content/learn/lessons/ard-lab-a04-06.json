@@ -1,0 +1,235 @@
+{
+  "id": "ard-lab-a04-06",
+  "track": "ard-lab-a04",
+  "unit": "ard-lab-a04-experiment",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "data",
+    "conditions"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Одиночный выброс",
+    "kk": "Жалғыз шығарынды",
+    "en": "A single spike"
+  },
+  "goal": {
+    "ru": "Сделать так, чтобы одиночные выбросы не включали тревогу ни на одном баке.",
+    "kk": "Жалғыз шығарындылар бірде-бір бакта дабылды қоспайтындай ету.",
+    "en": "Make single spikes never turn on the alarm on any tank."
+  },
+  "summary": {
+    "ru": "Короткое окно (N = 2) пропускает половину выброса: 400 + 290 > 600 — тревога на 40 мс. Медиана трёх убирает выброс до того, как он попадёт в порог.",
+    "kk": "Қысқа терезе (N = 2) шығарындының жартысын өткізеді: 400 + 290 > 600 — 40 мс дабыл. Үштің медианасы шығарындыны шекке жеткенше алып тастайды.",
+    "en": "A short window (N = 2) lets half a spike through: 400 + 290 > 600 — an alarm for 40 ms. A median of three removes the spike before it reaches the threshold."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "false-alarm",
+      "title": {
+        "ru": "Тревога на пустом месте",
+        "kk": "Бос жердегі дабыл",
+        "en": "An alarm out of nowhere"
+      },
+      "task": {
+        "ru": "Уровень 400, порог 600, но индикатор вспыхивает. Убери ложные включения, не удлиняя окно.",
+        "kk": "Деңгей 400, шек 600, бірақ индикатор жарқ етеді. Терезені ұзартпай жалған қосылуларды алып таста.",
+        "en": "The level is 400, the threshold 600, yet the indicator flashes. Remove the false switches without lengthening the window."
+      },
+      "scene": {
+        "kind": "signal",
+        "duration": 5,
+        "noise": 4,
+        "thr": 600
+      },
+      "variants": [
+        {
+          "level": 400,
+          "spikes": [
+            [
+              1.2,
+              990
+            ],
+            [
+              2.5,
+              980
+            ],
+            [
+              3.7,
+              1000
+            ]
+          ]
+        },
+        {
+          "level": 450,
+          "spikes": [
+            [
+              0.9,
+              1010
+            ],
+            [
+              3.1,
+              995
+            ]
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Бак 1",
+          "kk": "1-бак",
+          "en": "Tank 1"
+        },
+        {
+          "ru": "Бак 2",
+          "kk": "2-бак",
+          "en": "Tank 2"
+        }
+      ],
+      "program": {
+        "lang": "arduino",
+        "start": "const int N = 2;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 600;        // LED on above this level\nconst int OFF = 600;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  int m = raw;\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = (idx + 1) % N;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько раз переключится индикатор у стартового скетча?",
+          "kk": "Бастапқы скетчте индикатор неше рет ауысады?",
+          "en": "How many times will the indicator switch with the starting sketch?"
+        },
+        "unit": "",
+        "compare": "toggles"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "falseToggles",
+          "eq": 0
+        },
+        {
+          "type": "metric",
+          "metric": "periodMs",
+          "max": 21
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Каждый выброс даёт два переключения: вкл и выкл.",
+          "kk": "Әр шығарынды екі ауысу береді: қосу және өшіру.",
+          "en": "Each spike gives two switches: on and off."
+        },
+        {
+          "ru": "Нужно убрать выброс до усреднения, а не размазать его.",
+          "kk": "Шығарындыны жақпай, орташалауға дейін алу керек.",
+          "en": "Remove the spike before averaging rather than smearing it."
+        },
+        {
+          "ru": "Медиана трёх перед средним: int m = med3(a, b, raw);",
+          "kk": "Орташаның алдында үштің медианасы: int m = med3(a, b, raw);",
+          "en": "A median of three before the average: int m = med3(a, b, raw);"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int N = 2;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 600;        // LED on above this level\nconst int OFF = 600;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nint med3(int x, int y, int z) {\n  int lo = min(x, y);\n  int hi = max(x, y);\n  return max(lo, min(hi, z));\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  int m = med3(a, b, raw);\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = (idx + 1) % N;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int N = 2;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 600;        // LED on above this level\nconst int OFF = 600;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nint med3(int x, int y, int z) {\n  int lo = min(x, y);\n  int hi = max(x, y);\n  return max(lo, min(hi, z));\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  int m = med3(a, b, raw);\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = (idx + 1) % N;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int N = 2;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 600;        // LED on above this level\nconst int OFF = 600;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  int m = raw;\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = (idx + 1) % N;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int N = 2;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 600;        // LED on above this level\nconst int OFF = 600;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  int m = raw;\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = (idx + 1) % N;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Половина выброса проходит порог: 6 ложных переключений.",
+          "kk": "Шығарындының жартысы шектен өтеді: 6 жалған ауысу.",
+          "en": "Half a spike passes the threshold: 6 false switches."
+        }
+      },
+      "skill": "conditions",
+      "wrongs": [
+        {
+          "config": {
+            "program": "const int N = 2;          // window, samples\nconst int PERIOD = 60;    // ms between samples\nconst int ON = 600;        // LED on above this level\nconst int OFF = 600;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  int m = raw;\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = (idx + 1) % N;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "const int N = 2;          // window, samples\nconst int PERIOD = 60;    // ms between samples\nconst int ON = 600;        // LED on above this level\nconst int OFF = 600;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  int m = raw;\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = (idx + 1) % N;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+            }
+          ],
+          "why": {
+            "ru": "Реже читать — не значит убрать выброс: он всё равно попадёт в отсчёт.",
+            "kk": "Сирек оқу — шығарындыны алу емес: ол бәрібір есепке түседі.",
+            "en": "Reading less often does not remove a spike: it still lands in a reading."
+          }
+        }
+      ]
+    },
+    {
+      "id": "half-spike",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Уровень 400, выброс 990, среднее по 2. Какой будет результат на выбросе?",
+        "kk": "Деңгей 400, шығарынды 990, 2 бойынша орташа. Шығарындыдағы нәтиже қандай?",
+        "en": "Level 400, a spike of 990, an average of 2. What is the result at the spike?"
+      },
+      "answer": 695,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "(400 + 990) / 2 = 695 > 600 — ложная тревога.",
+        "kk": "(400 + 990) / 2 = 695 > 600 — жалған дабыл.",
+        "en": "(400 + 990) / 2 = 695 > 600 — a false alarm."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "spike-cost",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Чем опасна ложная тревога в насосной станции?",
+        "kk": "Сорғы стансасында жалған дабыл неге қауіпті?",
+        "en": "Why is a false alarm dangerous at a pump station?"
+      },
+      "options": [
+        {
+          "ru": "Насос включается и выключается зря, люди перестают верить тревоге",
+          "kk": "Сорғы бекер қосылып-өшеді, адамдар дабылға сенбей қояды",
+          "en": "The pump switches for nothing and people stop trusting the alarm"
+        },
+        {
+          "ru": "Ничем",
+          "kk": "Ештеңемен",
+          "en": "It is not"
+        },
+        {
+          "ru": "Ломается АЦП",
+          "kk": "АЦТ бұзылады",
+          "en": "The ADC breaks"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Частые ложные тревоги приучают их игнорировать — и настоящую тоже.",
+        "kk": "Жиі жалған дабылдар оларды елемеуге үйретеді — нағызын да.",
+        "en": "Frequent false alarms teach people to ignore them — the real one too."
+      },
+      "skill": "data"
+    }
+  ]
+}

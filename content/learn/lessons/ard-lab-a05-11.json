@@ -1,0 +1,178 @@
+{
+  "id": "ard-lab-a05-11",
+  "track": "ard-lab-a05",
+  "unit": "ard-lab-a05-apply",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Потерянные импульсы",
+    "kk": "Жоғалған импульстер",
+    "en": "Lost pulses"
+  },
+  "goal": {
+    "ru": "Найти, где скетч надолго придерживает прерывание, и вернуть потерянные фронты.",
+    "kk": "Скетч үзілісті ұзақ ұстап тұратын жерді тауып, жоғалған фронттарды қайтару.",
+    "en": "Find where the sketch holds the interrupt for long and get the lost edges back."
+  },
+  "summary": {
+    "ru": "Пока прерывание придержано (noInterrupts), каждый новый фронт лишь ставит один флаг: из десяти фронтов засчитается один. Обновление индикатора на 10 мс внутри такого участка теряет около 9 фронтов на каждой строке. Внутри noInterrupts оставляют только короткое чтение.",
+    "kk": "Үзіліс ұсталғанда (noInterrupts) әр жаңа фронт тек бір жалауша қояды: он фронттың біреуі ғана есептеледі. Мұндай бөліктің ішіндегі 10 мс индикатор жаңартуы әр жолда шамамен 9 фронтты жоғалтады. noInterrupts ішінде тек қысқа оқуды қалдырады.",
+    "en": "While the interrupt is held (noInterrupts), each new edge only sets one flag: of ten edges one gets counted. A 10 ms indicator update inside such a section loses about 9 edges per line. Only a short read stays inside noInterrupts."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "lost",
+      "title": {
+        "ru": "Скорость ниже настоящей",
+        "kk": "Жылдамдық нақтыдан төмен",
+        "en": "A speed below the real one"
+      },
+      "task": {
+        "ru": "Колесо 3000 об/мин, скетч на Enc показывает около 2750. Найди, где теряются фронты, и добейся ошибки не больше 2 %.",
+        "kk": "Доңғалақ 3000 айн/мин, Enc-тегі скетч шамамен 2750 көрсетеді. Фронттар қайда жоғалатынын тауып, қатені 2 %-дан асырма.",
+        "en": "The wheel is at 3000 rpm, the Enc sketch shows about 2750. Find where edges get lost and keep the error within 2 %."
+      },
+      "scene": {
+        "kind": "encoder",
+        "slots": 10,
+        "profile": [
+          [
+            0,
+            3000
+          ]
+        ],
+        "duration": 5,
+        "tol": 60
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "const long EDGES = 20;      // counted edges per turn\nconst long WINDOW = 100;     // ms\nunsigned long t0 = 0;\nlong prev = 0;\nint frame = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  Enc.begin(CHANGE);\n  t0 = millis();\n}\n\nvoid loop() {\n  if (millis() - t0 >= WINDOW) {\n    noInterrupts();\n    long c = Enc.read();\n    delayMicroseconds(10000);      // indicator update\n    interrupts();\n    unsigned long now = millis();\n    long rpm = (c - prev) * 60000L / (EDGES * (long)(now - t0));\n    prev = c;\n    t0 = now;\n    Serial.println(rpm);\n  }\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Что покажет скетч?",
+          "kk": "Скетч нені көрсетеді?",
+          "en": "What will the sketch show?"
+        },
+        "unit": "rpm",
+        "compare": "lastRpm"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "relErr",
+          "max": 0.02,
+          "fail": {
+            "ru": "Фронты теряются.",
+            "kk": "Фронттар жоғалады.",
+            "en": "Edges are lost."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "delayMicroseconds(10000) стоит внутри noInterrupts().",
+          "kk": "delayMicroseconds(10000) noInterrupts() ішінде тұр.",
+          "en": "delayMicroseconds(10000) sits inside noInterrupts()."
+        },
+        {
+          "ru": "Перенеси медленную работу после interrupts() — или убери её.",
+          "kk": "Баяу жұмысты interrupts()-тен кейін көшір — немесе алып таста.",
+          "en": "Move the slow work after interrupts() — or remove it."
+        },
+        {
+          "ru": "noInterrupts(); long c = Enc.read(); unsigned long now = millis(); interrupts();",
+          "kk": "noInterrupts(); long c = Enc.read(); unsigned long now = millis(); interrupts();",
+          "en": "noInterrupts(); long c = Enc.read(); unsigned long now = millis(); interrupts();"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const long EDGES = 20;      // counted edges per turn\nconst long WINDOW = 100;     // ms\nunsigned long t0 = 0;\nlong prev = 0;\nint frame = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  Enc.begin(CHANGE);\n  t0 = millis();\n}\n\nvoid loop() {\n  if (millis() - t0 >= WINDOW) {\n    noInterrupts();\n    long c = Enc.read();\n    unsigned long now = millis();\n    interrupts();\n    long rpm = (c - prev) * 60000L / (EDGES * (long)(now - t0));\n    prev = c;\n    t0 = now;\n    Serial.println(rpm);\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const long EDGES = 20;      // counted edges per turn\nconst long WINDOW = 100;     // ms\nunsigned long t0 = 0;\nlong prev = 0;\nint frame = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  Enc.begin(CHANGE);\n  t0 = millis();\n}\n\nvoid loop() {\n  if (millis() - t0 >= WINDOW) {\n    noInterrupts();\n    long c = Enc.read();\n    unsigned long now = millis();\n    interrupts();\n    long rpm = (c - prev) * 60000L / (EDGES * (long)(now - t0));\n    prev = c;\n    t0 = now;\n    Serial.println(rpm);\n  }\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const long EDGES = 20;      // counted edges per turn\nconst long WINDOW = 100;     // ms\nunsigned long t0 = 0;\nlong prev = 0;\nint frame = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  Enc.begin(CHANGE);\n  t0 = millis();\n}\n\nvoid loop() {\n  if (millis() - t0 >= WINDOW) {\n    noInterrupts();\n    long c = Enc.read();\n    delayMicroseconds(10000);      // indicator update\n    interrupts();\n    unsigned long now = millis();\n    long rpm = (c - prev) * 60000L / (EDGES * (long)(now - t0));\n    prev = c;\n    t0 = now;\n    Serial.println(rpm);\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const long EDGES = 20;      // counted edges per turn\nconst long WINDOW = 100;     // ms\nunsigned long t0 = 0;\nlong prev = 0;\nint frame = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  Enc.begin(CHANGE);\n  t0 = millis();\n}\n\nvoid loop() {\n  if (millis() - t0 >= WINDOW) {\n    noInterrupts();\n    long c = Enc.read();\n    delayMicroseconds(10000);      // indicator update\n    interrupts();\n    unsigned long now = millis();\n    long rpm = (c - prev) * 60000L / (EDGES * (long)(now - t0));\n    prev = c;\n    t0 = now;\n    Serial.println(rpm);\n  }\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Долгий участок без прерываний.",
+          "kk": "Үзіліссіз ұзақ бөлік.",
+          "en": "A long section without interrupts."
+        }
+      },
+      "skill": "microcontrollers"
+    },
+    {
+      "id": "lost-n",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "1000 фронтов в секунду, прерывание придержано на 10 мс. Сколько фронтов потеряно (засчитан один)?",
+        "kk": "Секундына 1000 фронт, үзіліс 10 мс ұсталды. Неше фронт жоғалды (біреуі есептелді)?",
+        "en": "1000 edges a second, the interrupt held for 10 ms. How many edges are lost (one is counted)?"
+      },
+      "answer": 9,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "За 10 мс 10 фронтов, засчитан 1 — потеряно 9.",
+        "kk": "10 мс-та 10 фронт, 1-і есептелді — 9 жоғалды.",
+        "en": "10 edges in 10 ms, 1 counted — 9 lost."
+      },
+      "skill": "microcontrollers"
+    },
+    {
+      "id": "short",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Что можно оставлять внутри noInterrupts()?",
+        "kk": "noInterrupts() ішінде нені қалдыруға болады?",
+        "en": "What may stay inside noInterrupts()?"
+      },
+      "options": [
+        {
+          "ru": "Только короткое чтение общих переменных",
+          "kk": "Тек ортақ айнымалыларды қысқа оқу",
+          "en": "Only a short read of shared variables"
+        },
+        {
+          "ru": "Вывод на дисплей",
+          "kk": "Дисплейге шығару",
+          "en": "Display output"
+        },
+        {
+          "ru": "delay()",
+          "kk": "delay()",
+          "en": "delay()"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Чем короче участок, тем меньше потерь.",
+        "kk": "Бөлік неғұрлым қысқа болса, жоғалту соғұрлым аз.",
+        "en": "The shorter the section, the fewer the losses."
+      },
+      "skill": "microcontrollers"
+    }
+  ]
+}

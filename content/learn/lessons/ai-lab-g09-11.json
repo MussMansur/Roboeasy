@@ -1,0 +1,229 @@
+{
+  "id": "ai-lab-g09-11",
+  "track": "ai-lab-g09",
+  "unit": "ai-lab-g09-apply",
+  "minutes": 12,
+  "practiceMinutes": 18,
+  "skills": [
+    "control",
+    "machine-learning"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Сравнение траекторий",
+    "kk": "Траекторияларды салыстыру",
+    "en": "Comparing trajectories"
+  },
+  "goal": {
+    "ru": "Воспроизвести ошибку «поездка воспроизводится по таймеру», найти момент расхождения, изменить один параметр и проверить на новом варианте.",
+    "kk": "«Сапар таймер бойынша қайталанады» қатесін қайталау, ауытқу сәтін табу, бір параметрді өзгерту және жаңа нұсқада тексеру.",
+    "en": "Reproduce the mistake “the ride is replayed by the clock”, find the divergence, change one parameter and check on a new variant."
+  },
+  "summary": {
+    "ru": "Проще всего «обучить» робота — записать, как оператор крутил руль, и проиграть запись по часам. На идеальной трассе это даже похоже на езду. Но запись не знает, где робот: небольшой увод колёс или сдвиг старта копятся, и траектория уходит от линии. Клон смотрит на линию на каждом шаге.",
+    "kk": "Роботты «оқытудың» ең оңай жолы — оператордың рульді қалай бұрағанын жазып, жазбаны сағат бойынша ойнату. Мінсіз трассада бұл тіпті жүруге ұқсайды. Бірақ жазба роботтың қайда екенін білмейді: дөңгелектердің кішкене бұрылуы немесе старттың ығысуы жиналып, траектория сызықтан кетеді. Клон әр қадамда сызыққа қарайды.",
+    "en": "The easiest way to “teach” a robot is to record how the operator turned the wheel and play it back by the clock. On a perfect track it even looks like driving. But the recording does not know where the robot is: a small wheel drift or a start offset accumulates and the path leaves the line. The clone looks at the line at every step."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "timer",
+      "mode": "experiment",
+      "title": {
+        "ru": "Езда по часам",
+        "kk": "Сағат бойынша жүру",
+        "en": "Driving by the clock"
+      },
+      "task": {
+        "ru": "Робот повторяет запись оператора по таймеру и сходит с линии. Найди момент расхождения, измени один параметр и проверь на новом варианте со сдвигом старта и пропажей линии.",
+        "kk": "Робот оператор жазбасын таймер бойынша қайталап, сызықтан шығады. Ауытқу сәтін тап, бір параметрді өзгерт және старт ығысуы мен сызық жоғалуы бар жаңа нұсқада тексер.",
+        "en": "The robot replays the operator’s recording by the clock and leaves the line. Find the divergence, change one parameter and check on a new variant with a start offset and the line vanishing."
+      },
+      "scene": {
+        "kind": "clone"
+      },
+      "variants": [
+        {
+          "offset": 0
+        },
+        {
+          "offset": 25,
+          "dropout": [
+            3,
+            0.3
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Ровный старт",
+          "kk": "Тегіс старт",
+          "en": "A clean start"
+        },
+        {
+          "ru": "Сдвиг и пропажа линии",
+          "kk": "Ығысу және сызық жоғалуы",
+          "en": "Offset and lost line"
+        }
+      ],
+      "controls": [
+        {
+          "key": "policy",
+          "kind": "select",
+          "label": {
+            "ru": "Кто ведёт робота",
+            "kk": "Роботты кім жүргізеді",
+            "en": "Who steers the robot"
+          },
+          "options": [
+            {
+              "value": "timer",
+              "label": {
+                "ru": "запись оператора по таймеру",
+                "kk": "оператор жазбасы таймер бойынша",
+                "en": "the operator’s recording by the clock"
+              }
+            },
+            {
+              "value": "clone",
+              "label": {
+                "ru": "клон по наблюдениям",
+                "kk": "бақылаулар бойынша клон",
+                "en": "the clone by observations"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "policy": "timer"
+      },
+      "predict": {
+        "label": {
+          "ru": "Какую долю трассы пройдёт робот, %?",
+          "kk": "Робот трассаның қанша үлесін өтеді, %?",
+          "en": "What share of the track will the robot cover, %?"
+        },
+        "unit": "pct",
+        "compare": "progress"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "completed",
+          "eq": true,
+          "fail": {
+            "ru": "Робот не доехал до конца трассы.",
+            "kk": "Робот трассаның соңына жетпеді.",
+            "en": "The robot did not reach the end of the track."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "maxErr",
+          "max": 40
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сравни траекторию с линией: где они расходятся?",
+          "kk": "Траекторияны сызықпен салыстыр: олар қай жерде алшақтайды?",
+          "en": "Compare the path with the line: where do they part?"
+        },
+        {
+          "ru": "Запись не видит, где робот.",
+          "kk": "Жазба роботтың қайда екенін көрмейді.",
+          "en": "The recording does not see where the robot is."
+        },
+        {
+          "ru": "Клон по наблюдениям.",
+          "kk": "Бақылаулар бойынша клон.",
+          "en": "The clone by observations."
+        }
+      ],
+      "reference": {
+        "config": {
+          "policy": "clone"
+        },
+        "answers": {},
+        "history": [
+          {
+            "policy": "clone"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "policy": "timer"
+        },
+        "answers": {},
+        "history": [
+          {
+            "policy": "timer"
+          }
+        ],
+        "why": {
+          "ru": "Запись без наблюдения.",
+          "kk": "Бақылаусыз жазба.",
+          "en": "A recording without observation."
+        }
+      },
+      "skill": "control"
+    },
+    {
+      "id": "when",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Когда запись по таймеру всё же годится?",
+        "kk": "Таймер бойынша жазба қашан жарайды?",
+        "en": "When is a timed recording acceptable?"
+      },
+      "options": [
+        {
+          "ru": "Когда всё точно повторяется: станок, упоры, без увода",
+          "kk": "Бәрі дәл қайталанғанда: станок, тіректер, бұрылыссыз",
+          "en": "When everything repeats exactly: a machine, end stops, no drift"
+        },
+        {
+          "ru": "Всегда",
+          "kk": "Әрқашан",
+          "en": "Always"
+        },
+        {
+          "ru": "На крутых поворотах",
+          "kk": "Тік бұрылыстарда",
+          "en": "On sharp turns"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Без наблюдения ошибка не исправляется.",
+        "kk": "Бақылаусыз қате түзетілмейді.",
+        "en": "Without observation an error is not corrected."
+      },
+      "skill": "control"
+    },
+    {
+      "id": "drift",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Увод 0,03 рад/с. На сколько радиан уйдёт курс за 10 с без исправления?",
+        "kk": "Бұрылу 0,03 рад/с. Түзетусіз 10 с-та бағыт неше радианға кетеді?",
+        "en": "A drift of 0.03 rad/s. By how many radians does the heading go off in 10 s without correction?"
+      },
+      "answer": 0.3,
+      "tolerance": 0.01,
+      "explanation": {
+        "ru": "0,03 · 10 = 0,3 рад ≈ 17°.",
+        "kk": "0,03 · 10 = 0,3 рад ≈ 17°.",
+        "en": "0.03 · 10 = 0.3 rad ≈ 17°."
+      },
+      "skill": "control"
+    }
+  ]
+}

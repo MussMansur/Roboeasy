@@ -1,0 +1,251 @@
+{
+  "id": "ard-lab-a09-05",
+  "track": "ard-lab-a09",
+  "unit": "ard-lab-a09-experiment",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "data",
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Приращение координат",
+    "kk": "Координаталар өсімі",
+    "en": "Coordinate increments"
+  },
+  "goal": {
+    "ru": "Раскладывать путь центра по осям с учётом курса.",
+    "kk": "Орталық жолын бағытты ескеріп осьтер бойынша жіктеу.",
+    "en": "Split the centre’s path along the axes using the heading."
+  },
+  "summary": {
+    "ru": "За короткий шаг центр робота проходит Δs. По оси x это Δs · cos θ, по оси y — Δs · sin θ. Если курс не учитывать, весь путь уходит в x, и квадрат превращается в линию. Точнее брать курс в середине шага: (θ до + θ после) / 2 — это важно, когда шаг расчёта длинный.",
+    "kk": "Қысқа қадамда робот орталығы Δs жүреді. x осі бойынша бұл Δs · cos θ, y осі бойынша — Δs · sin θ. Бағыт ескерілмесе, бүкіл жол x-ке кетеді, және шаршы сызыққа айналады. Қадамның ортасындағы бағытты алу дәлірек: (θ дейін + θ кейін) / 2 — есептеу қадамы ұзын болғанда бұл маңызды.",
+    "en": "In a short step the robot’s centre goes Δs. Along x it is Δs · cos θ, along y Δs · sin θ. Ignore the heading and the whole path goes into x, and a square becomes a line. It is more precise to take the heading in the middle of the step: (θ before + θ after) / 2 — this matters when the calculation step is long."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "inc",
+      "title": {
+        "ru": "Квадрат в линию",
+        "kk": "Шаршы сызыққа",
+        "en": "A square into a line"
+      },
+      "task": {
+        "ru": "Робот объехал квадрат 600 мм, а на карте получилась линия. Выбери, как программа добавляет путь к координатам, и проверь на дуге с длинным шагом расчёта 500 мс.",
+        "kk": "Робот 600 мм шаршыны айналып шықты, ал картада сызық шықты. Бағдарлама жолды координаталарға қалай қосатынын таңда және 500 мс ұзын есептеу қадамымен доғада тексер.",
+        "en": "The robot drove round a 600 mm square, but the map shows a line. Choose how the program adds the path to the coordinates and check on an arc with a long 500 ms calculation step."
+      },
+      "scene": {
+        "kind": "odom"
+      },
+      "variants": [
+        {
+          "route": "square"
+        },
+        {
+          "route": "arc",
+          "estDt": 500
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Квадрат",
+          "kk": "Шаршы",
+          "en": "Square"
+        },
+        {
+          "ru": "Дуга, шаг 500 мс",
+          "kk": "Доға, қадам 500 мс",
+          "en": "Arc, 500 ms step"
+        }
+      ],
+      "controls": [
+        {
+          "key": "integ",
+          "kind": "select",
+          "label": {
+            "ru": "Приращение",
+            "kk": "Өсім",
+            "en": "Increment"
+          },
+          "options": [
+            {
+              "value": "none",
+              "label": {
+                "ru": "Δx = Δs, курс не учитывается",
+                "kk": "Δx = Δs, бағыт ескерілмейді",
+                "en": "Δx = Δs, heading ignored"
+              }
+            },
+            {
+              "value": "start",
+              "label": {
+                "ru": "курс в начале шага",
+                "kk": "қадам басындағы бағыт",
+                "en": "heading at the step start"
+              }
+            },
+            {
+              "value": "mid",
+              "label": {
+                "ru": "курс в середине шага",
+                "kk": "қадам ортасындағы бағыт",
+                "en": "heading at the step middle"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "integ": "none"
+      },
+      "predict": {
+        "label": {
+          "ru": "На сколько мм оценка разойдётся с настоящим положением?",
+          "kk": "Баға шын орыннан неше мм алшақтайды?",
+          "en": "By how many mm will the estimate differ from the real position?"
+        },
+        "unit": "mm",
+        "compare": "endErr"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "endErr",
+          "max": 5,
+          "fail": {
+            "ru": "Оценка положения разошлась с настоящим больше чем на 5 мм.",
+            "kk": "Орын бағасы шын орыннан 5 мм-ден артық алшақтады.",
+            "en": "The position estimate is off by more than 5 mm."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Куда уходит путь, когда робот едет вверх?",
+          "kk": "Робот жоғары жүргенде жол қайда кетеді?",
+          "en": "Where does the path go when the robot drives up?"
+        },
+        {
+          "ru": "Нужны cos θ и sin θ, а на длинном шаге — курс в середине.",
+          "kk": "cos θ және sin θ керек, ал ұзын қадамда — ортадағы бағыт.",
+          "en": "cos θ and sin θ are needed, and on a long step the middle heading."
+        },
+        {
+          "ru": "Курс в середине шага.",
+          "kk": "Қадам ортасындағы бағыт.",
+          "en": "Heading at the step middle."
+        }
+      ],
+      "reference": {
+        "config": {
+          "integ": "mid"
+        },
+        "answers": {},
+        "history": [
+          {
+            "integ": "mid"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "integ": "none"
+        },
+        "answers": {},
+        "history": [
+          {
+            "integ": "none"
+          }
+        ],
+        "why": {
+          "ru": "Курс не учтён.",
+          "kk": "Бағыт ескерілмеген.",
+          "en": "The heading is ignored."
+        }
+      },
+      "skill": "data",
+      "wrongs": [
+        {
+          "config": {
+            "integ": "start"
+          },
+          "answers": {},
+          "history": [
+            {
+              "integ": "start"
+            }
+          ],
+          "why": {
+            "ru": "На длинном шаге запаздывает.",
+            "kk": "Ұзын қадамда кешігеді.",
+            "en": "Lags on a long step."
+          }
+        }
+      ]
+    },
+    {
+      "id": "dy",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Робот проехал 100 мм при курсе 30°. На сколько мм выросла y?",
+        "kk": "Робот 30° бағытта 100 мм жүрді. y неше мм-ге өсті?",
+        "en": "The robot drove 100 mm at a heading of 30°. By how many mm did y grow?"
+      },
+      "answer": 50,
+      "tolerance": 0.5,
+      "unit": {
+        "ru": "мм",
+        "kk": "мм",
+        "en": "mm"
+      },
+      "explanation": {
+        "ru": "100 · sin 30° = 50 мм.",
+        "kk": "100 · sin 30° = 50 мм.",
+        "en": "100 · sin 30° = 50 mm."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "step",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Когда курс в середине шага особенно важен?",
+        "kk": "Қадам ортасындағы бағыт қашан ерекше маңызды?",
+        "en": "When does the mid-step heading matter most?"
+      },
+      "options": [
+        {
+          "ru": "Когда шаг расчёта длинный, а робот поворачивает",
+          "kk": "Есептеу қадамы ұзын, ал робот бұрылғанда",
+          "en": "When the calculation step is long and the robot turns"
+        },
+        {
+          "ru": "На прямой",
+          "kk": "Түзуде",
+          "en": "On a straight"
+        },
+        {
+          "ru": "Когда робот стоит",
+          "kk": "Робот тұрғанда",
+          "en": "When the robot stands"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "На прямой курс не меняется внутри шага.",
+        "kk": "Түзуде бағыт қадам ішінде өзгермейді.",
+        "en": "On a straight the heading does not change within a step."
+      },
+      "skill": "data"
+    }
+  ]
+}

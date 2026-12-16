@@ -1,0 +1,376 @@
+{
+  "id": "ai-lab-g01-05",
+  "track": "ai-lab-g01",
+  "unit": "ai-lab-g01-experiment",
+  "minutes": 12,
+  "practiceMinutes": 15,
+  "skills": [
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Пропуски в журнале",
+    "kk": "Журналдағы бос орындар",
+    "en": "Gaps in the log"
+  },
+  "goal": {
+    "ru": "Сравнить три способа обработки пустых ячеек и выбрать тот, что не даёт ложных тревог из-за пропусков.",
+    "kk": "Бос ұяшықтарды өңдеудің үш тәсілін салыстырып, бос орындар салдарынан жалған дабыл бермейтінін таңдау.",
+    "en": "Compare three ways of handling empty cells and choose one that gives no false alarms from gaps."
+  },
+  "summary": {
+    "ru": "Пустая ячейка — «не измерено», а не 0. Ноль в скорости корпуса превращает обычную езду в «пробуксовку».",
+    "kk": "Бос ұяшық — «өлшенбеген», 0 емес. Корпус жылдамдығындағы нөл әдеттегі жүрісті «тайғанауға» айналдырады.",
+    "en": "An empty cell means “not measured”, not 0. A zero body speed turns normal driving into a “slip”."
+  },
+  "steps": [
+    {
+      "id": "gaps",
+      "type": "theory",
+      "title": {
+        "ru": "Пустая ячейка",
+        "kk": "Бос ұяшық",
+        "en": "An empty cell"
+      },
+      "body": {
+        "ru": "Оптический датчик иногда не отвечает: в журнале пусто. Способы:\n- **записать 0** — просто, но опасно: обод 300, корпус «0» → разность 300 мм/с, это выглядит как пробуксовка;\n- **повторить прошлое значение** — честно для коротких пропусков (0,1–0,3 с), скорость не успевает сильно измениться;\n- **убрать строку** — честно, но строк меньше, а окна по времени становятся неровными.\n\nВыбор объясни словами в отчёте: какой способ, почему, сколько строк затронуто.",
+        "kk": "Оптикалық датчик кейде жауап бермейді: журналда бос. Тәсілдер:\n- **0 жазу** — оңай, бірақ қауіпті: жиек 300, корпус «0» → айырма 300 мм/с, бұл тайғанау сияқты;\n- **алдыңғы мәнді қайталау** — қысқа бос орындар үшін (0,1–0,3 с) адал, жылдамдық айтарлықтай өзгеріп үлгермейді;\n- **жолды алып тастау** — адал, бірақ жолдар азаяды, ал уақыт терезелері біркелкі болмайды.\n\nТаңдауыңды есепте сөзбен түсіндір: қай тәсіл, неге, неше жол қамтылды.",
+        "en": "The optical sensor sometimes does not answer: the log cell is empty. Ways:\n- **write 0** — easy but dangerous: rim 300, body “0” → a 300 mm/s difference that looks like a slip;\n- **repeat the previous value** — honest for short gaps (0.1–0.3 s), the speed has no time to change much;\n- **remove the row** — honest, but fewer rows and uneven time windows.\n\nExplain the choice in words in the report: which way, why, how many rows were touched."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "fill",
+      "title": {
+        "ru": "Чем заполнить пропуск",
+        "kk": "Бос орынды немен толтыру",
+        "en": "How to fill a gap"
+      },
+      "task": {
+        "ru": "В поездке A датчик корпуса молчал 4 раза. Сейчас пропуски заменены нулём. Попробуй другие способы и найди тот, что убирает ложные тревоги из-за пропусков.",
+        "kk": "A жүрісінде корпус датчигі 4 рет үнсіз қалды. Қазір бос орындар нөлмен ауыстырылған. Басқа тәсілдерді байқап, бос орындар салдарынан жалған дабылды жоятынын тап.",
+        "en": "In ride A the body sensor was silent 4 times. Now the gaps are replaced by zero. Try other ways and find one that removes false alarms caused by gaps."
+      },
+      "scene": {
+        "kind": "slip",
+        "test": "A",
+        "rides": [
+          "B",
+          "C"
+        ],
+        "gaps": {
+          "A": [
+            20,
+            21,
+            22,
+            40
+          ]
+        }
+      },
+      "controls": [
+        {
+          "key": "missing",
+          "kind": "select",
+          "label": {
+            "ru": "Что делать с пустой ячейкой",
+            "kk": "Бос ұяшықпен не істеу",
+            "en": "What to do with an empty cell"
+          },
+          "options": [
+            {
+              "value": "zero",
+              "label": {
+                "ru": "записать 0",
+                "kk": "0 жазу",
+                "en": "write 0"
+              }
+            },
+            {
+              "value": "hold",
+              "label": {
+                "ru": "повторить прошлое значение",
+                "kk": "алдыңғы мәнді қайталау",
+                "en": "repeat the previous value"
+              }
+            },
+            {
+              "value": "drop",
+              "label": {
+                "ru": "убрать строку",
+                "kk": "жолды алып тастау",
+                "en": "remove the row"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "missing": "zero"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько ложных тревог дадут нули вместо пропусков?",
+          "kk": "Бос орын орнындағы нөлдер неше жалған дабыл береді?",
+          "en": "How many false alarms will zeros in the gaps give?"
+        },
+        "compare": "gapAlarms"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "gapAlarms",
+          "max": 0
+        },
+        {
+          "type": "runs",
+          "key": "missing",
+          "min": 2
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Включи воспроизведение и смотри события «пропуск в журнале».",
+          "kk": "Ойнатуды қос та, «журналдағы бос орын» оқиғаларын қара.",
+          "en": "Play it and watch the “gap in the log” events."
+        },
+        {
+          "ru": "Нуль в корпусе при ободе 300 — разность 300.",
+          "kk": "Жиек 300 болғанда корпустағы нөл — айырма 300.",
+          "en": "A body zero with the rim at 300 gives a difference of 300."
+        },
+        {
+          "ru": "Подойдут «повторить прошлое» или «убрать строку».",
+          "kk": "«Алдыңғыны қайталау» немесе «жолды алып тастау» жарайды.",
+          "en": "“Repeat the previous” or “remove the row” will do."
+        }
+      ],
+      "reference": {
+        "config": {
+          "missing": "hold"
+        },
+        "answers": {},
+        "history": [
+          {
+            "missing": "zero"
+          },
+          {
+            "missing": "hold"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "missing": "zero"
+        },
+        "answers": {},
+        "history": [
+          {
+            "missing": "zero"
+          },
+          {
+            "missing": "zero"
+          }
+        ],
+        "why": {
+          "ru": "Нули остались: корпус «стоит», а колесо крутится — это ложная пробуксовка.",
+          "kk": "Нөлдер қалды: корпус «тұр», ал доңғалақ айналады — бұл жалған тайғанау.",
+          "en": "The zeros stayed: the body “stands” while the wheel turns — a false slip."
+        }
+      },
+      "skill": "data",
+      "alt": [
+        {
+          "config": {
+            "missing": "drop"
+          },
+          "answers": {},
+          "history": [
+            {
+              "missing": "zero"
+            },
+            {
+              "missing": "drop"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "lab",
+      "id": "gap-count",
+      "mode": "transfer",
+      "title": {
+        "ru": "Пропуски на другой поездке",
+        "kk": "Басқа жүрістегі бос орындар",
+        "en": "Gaps on another ride"
+      },
+      "task": {
+        "ru": "В поездке D другие пропуски. Посчитай пустые ячейки корпуса и выбери способ без ложных тревог из-за них. Коротко объясни выбор.",
+        "kk": "D жүрісінде басқа бос орындар бар. Корпустың бос ұяшықтарын санап, олардан жалған дабыл бермейтін тәсілді таңда. Таңдауды қысқа түсіндір.",
+        "en": "Ride D has other gaps. Count the empty body cells and choose a way with no false alarms from them. Explain the choice briefly."
+      },
+      "scene": {
+        "kind": "slip",
+        "test": "D",
+        "rides": [
+          "A",
+          "B",
+          "C"
+        ],
+        "method": "rule",
+        "feat": "ratio",
+        "share": 0.2,
+        "gaps": {
+          "D": [
+            14,
+            15,
+            31,
+            32,
+            33,
+            50
+          ]
+        }
+      },
+      "controls": [
+        {
+          "key": "missing",
+          "kind": "select",
+          "label": {
+            "ru": "Что делать с пустой ячейкой",
+            "kk": "Бос ұяшықпен не істеу",
+            "en": "What to do with an empty cell"
+          },
+          "options": [
+            {
+              "value": "zero",
+              "label": {
+                "ru": "записать 0",
+                "kk": "0 жазу",
+                "en": "write 0"
+              }
+            },
+            {
+              "value": "hold",
+              "label": {
+                "ru": "повторить прошлое значение",
+                "kk": "алдыңғы мәнді қайталау",
+                "en": "repeat the previous value"
+              }
+            },
+            {
+              "value": "drop",
+              "label": {
+                "ru": "убрать строку",
+                "kk": "жолды алып тастау",
+                "en": "remove the row"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "missing": "zero"
+      },
+      "answers": [
+        {
+          "key": "gaps",
+          "kind": "number",
+          "label": {
+            "ru": "Пустых ячеек",
+            "kk": "Бос ұяшықтар",
+            "en": "Empty cells"
+          },
+          "unit": ""
+        }
+      ],
+      "checks": [
+        {
+          "type": "answer",
+          "key": "gaps",
+          "truth": "gapRows"
+        },
+        {
+          "type": "metric",
+          "metric": "gapAlarms",
+          "max": 0
+        },
+        {
+          "type": "explain",
+          "minWords": 8
+        }
+      ],
+      "explain": {
+        "prompt": {
+          "ru": "Какой способ выбран и почему он честен для этих пропусков?",
+          "kk": "Қай тәсіл таңдалды және неге ол осы бос орындар үшін адал?",
+          "en": "Which way did you choose and why is it honest for these gaps?"
+        },
+        "rubric": [
+          {
+            "ru": "Назван способ и число затронутых строк",
+            "kk": "Тәсіл және қамтылған жолдар саны аталды",
+            "en": "The way and the number of touched rows are named"
+          },
+          {
+            "ru": "Сказано, почему 0 опасен для скорости корпуса",
+            "kk": "Корпус жылдамдығы үшін 0 неге қауіпті екені айтылды",
+            "en": "It says why 0 is dangerous for the body speed"
+          }
+        ]
+      },
+      "hints": [
+        {
+          "ru": "Пустые ячейки отмечены словом «пусто».",
+          "kk": "Бос ұяшықтар «бос» сөзімен белгіленген.",
+          "en": "Empty cells are marked “empty”."
+        },
+        {
+          "ru": "Их шесть групп? Нет — посчитай каждую ячейку.",
+          "kk": "Олар алты топ па? Жоқ — әр ұяшықты сана.",
+          "en": "Six groups? No — count every cell."
+        },
+        {
+          "ru": "Короткие пропуски честно закрыть прошлым значением.",
+          "kk": "Қысқа бос орындарды алдыңғы мәнмен жабу адал.",
+          "en": "Short gaps are honestly closed with the previous value."
+        }
+      ],
+      "reference": {
+        "config": {
+          "missing": "hold"
+        },
+        "answers": {
+          "0:gaps": 6
+        },
+        "history": [
+          {
+            "missing": "hold"
+          }
+        ],
+        "explain": "Повторяю прошлое значение: пропуски по 0,1–0,3 с, скорость корпуса за это время почти не меняется, а ноль дал бы ложную пробуксовку в шести строках."
+      },
+      "wrong": {
+        "config": {
+          "missing": "zero"
+        },
+        "answers": {
+          "0:gaps": 6
+        },
+        "history": [
+          {
+            "missing": "zero"
+          }
+        ],
+        "explain": "Нули проще всего, так быстрее работает модель и меньше кода.",
+        "why": {
+          "ru": "Нули остались и дают ложные тревоги.",
+          "kk": "Нөлдер қалды және жалған дабыл береді.",
+          "en": "The zeros stayed and give false alarms."
+        }
+      },
+      "skill": "data"
+    }
+  ]
+}

@@ -1,0 +1,397 @@
+{
+  "id": "ai-lab-g04-08",
+  "track": "ai-lab-g04",
+  "unit": "ai-lab-g04-experiment",
+  "minutes": 12,
+  "practiceMinutes": 16,
+  "skills": [
+    "data",
+    "machine-learning"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Класс кадра и положение",
+    "kk": "Кадр класы және орны",
+    "en": "Frame class and position"
+  },
+  "goal": {
+    "ru": "Воспроизвести ошибку «один предмет посчитан на каждом кадре», найти момент расхождения, сменить способ счёта и проверить на новом варианте.",
+    "kk": "«Бір зат әр кадрда саналды» қатесін қайталау, ауытқу сәтін табу, санау тәсілін ауыстыру және жаңа нұсқада тексеру.",
+    "en": "Reproduce the mistake “one object counted on every frame”, find the divergence, change the counting method and check on a new variant."
+  },
+  "summary": {
+    "ru": "Класс кадра отвечает «есть ли деталь», но не «где» — деталь B стоит всё время, и класс не меняется. Счёт «каждый кадр, где центр правее линии» засчитывает одну деталь на каждом кадре. Считать нужно событие: трек был левее линии и стал правее.",
+    "kk": "Кадр класы «бөлшек бар ма» деп жауап береді, бірақ «қайда» емес — B бөлшегі үнемі тұрады және класс өзгермейді. «Центр сызықтан оңда тұрған әр кадр» санауы бір бөлшекті әр кадрда есептейді. Оқиғаны санау керек: трек сызықтан солда болып, оңға өтті.",
+    "en": "A frame class answers “is there a part”, not “where” — part B stands all the time and the class does not change. Counting “every frame where a centre is right of the line” counts one part on every frame. Count the event: a track was left of the line and became right."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "count-mode",
+      "mode": "experiment",
+      "title": {
+        "ru": "Один предмет — много раз",
+        "kk": "Бір зат — көп рет",
+        "en": "One object — many times"
+      },
+      "task": {
+        "ru": "Контрольный опыт: A идёт по x = 65, 79, 82, 91, B стоит у 40, граница 80. Правильный счёт — 1. Найди кадр, где счёт расходится, смени способ и проверь второй вариант с двумя деталями.",
+        "kk": "Бақылау тәжірибесі: A x = 65, 79, 82, 91 бойынша жүреді, B 40-та тұр, шекара 80. Дұрыс санау — 1. Санау алшақтайтын кадрды тап, тәсілді ауыстыр және екі бөлшегі бар екінші нұсқаны тексер.",
+        "en": "Control experiment: A goes along x = 65, 79, 82, 91, B stands at 40, the boundary is 80. The right count is 1. Find the frame where the count diverges, change the method and check the second variant with two parts."
+      },
+      "scene": {
+        "kind": "vision"
+      },
+      "variants": [
+        {
+          "frames": [
+            [
+              [
+                "A",
+                65,
+                60,
+                null,
+                null
+              ],
+              [
+                "B",
+                40,
+                60,
+                null,
+                null
+              ]
+            ],
+            [
+              [
+                "A",
+                79,
+                60,
+                null,
+                null
+              ],
+              [
+                "B",
+                40,
+                60,
+                null,
+                null
+              ]
+            ],
+            [
+              [
+                "A",
+                82,
+                60,
+                null,
+                null
+              ],
+              [
+                "B",
+                40,
+                60,
+                null,
+                null
+              ]
+            ],
+            [
+              [
+                "A",
+                91,
+                60,
+                null,
+                null
+              ],
+              [
+                "B",
+                40,
+                60,
+                null,
+                null
+              ]
+            ]
+          ]
+        },
+        {
+          "frames": [
+            [
+              [
+                "A",
+                60,
+                60,
+                null,
+                null
+              ],
+              [
+                "C",
+                44,
+                60,
+                null,
+                null
+              ]
+            ],
+            [
+              [
+                "A",
+                72,
+                60,
+                null,
+                null
+              ],
+              [
+                "C",
+                56,
+                60,
+                null,
+                null
+              ]
+            ],
+            [
+              [
+                "A",
+                84,
+                60,
+                null,
+                null
+              ],
+              [
+                "C",
+                68,
+                60,
+                null,
+                null
+              ]
+            ],
+            [
+              [
+                "A",
+                96,
+                60,
+                null,
+                null
+              ],
+              [
+                "C",
+                86,
+                60,
+                null,
+                null
+              ]
+            ]
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Контрольный опыт",
+          "kk": "Бақылау тәжірибесі",
+          "en": "Control experiment"
+        },
+        {
+          "ru": "Две детали",
+          "kk": "Екі бөлшек",
+          "en": "Two parts"
+        }
+      ],
+      "controls": [
+        {
+          "key": "countMode",
+          "kind": "select",
+          "label": {
+            "ru": "Как считать",
+            "kk": "Қалай санау",
+            "en": "How to count"
+          },
+          "options": [
+            {
+              "value": "class",
+              "label": {
+                "ru": "кадр с деталью (класс кадра)",
+                "kk": "бөлшегі бар кадр (кадр класы)",
+                "en": "a frame with a part (frame class)"
+              }
+            },
+            {
+              "value": "perFrame",
+              "label": {
+                "ru": "каждый кадр, где центр правее линии",
+                "kk": "центр сызықтан оңда тұрған әр кадр",
+                "en": "every frame where a centre is right of the line"
+              }
+            },
+            {
+              "value": "crossing",
+              "label": {
+                "ru": "пересечение линии треком",
+                "kk": "трекпен сызықты қиып өту",
+                "en": "a track crossing the line"
+              }
+            },
+            {
+              "value": "dir",
+              "label": {
+                "ru": "пересечение с учётом направления",
+                "kk": "бағытты ескеріп қиып өту",
+                "en": "crossing with direction"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "countMode": "perFrame"
+      },
+      "predict": {
+        "label": {
+          "ru": "Что насчитает «каждый кадр» на контрольном опыте?",
+          "kk": "«Әр кадр» бақылау тәжірибесінде нені санайды?",
+          "en": "What will “every frame” count on the control experiment?"
+        },
+        "unit": "",
+        "compare": "count"
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "count",
+          "truth": "count",
+          "fail": {
+            "ru": "Счёт не совпадает с правдой.",
+            "kk": "Санау шындықпен сәйкес келмейді.",
+            "en": "The count does not match the truth."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Расхождение начинается на 4-м кадре: A правее линии второй раз.",
+          "kk": "Ауытқу 4-кадрда басталады: A екінші рет сызықтан оңда.",
+          "en": "The divergence starts at frame 4: A is right of the line a second time."
+        },
+        {
+          "ru": "Класс кадра не меняется, пока B в кадре.",
+          "kk": "B кадрда тұрғанда кадр класы өзгермейді.",
+          "en": "The frame class does not change while B is in the frame."
+        },
+        {
+          "ru": "Выбери «пересечение линии треком».",
+          "kk": "«Трекпен сызықты қиып өту»-ді таңда.",
+          "en": "Choose “a track crossing the line”."
+        }
+      ],
+      "reference": {
+        "config": {
+          "countMode": "crossing"
+        },
+        "answers": {},
+        "history": [
+          {
+            "countMode": "crossing"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "countMode": "perFrame"
+        },
+        "answers": {},
+        "history": [
+          {
+            "countMode": "perFrame"
+          }
+        ],
+        "why": {
+          "ru": "Одна деталь засчитана на каждом кадре.",
+          "kk": "Бір бөлшек әр кадрда саналды.",
+          "en": "One part was counted on every frame."
+        }
+      },
+      "skill": "machine-learning",
+      "alt": [
+        {
+          "config": {
+            "countMode": "dir"
+          },
+          "answers": {},
+          "history": [
+            {
+              "countMode": "dir"
+            }
+          ]
+        }
+      ],
+      "wrongs": [
+        {
+          "config": {
+            "countMode": "class"
+          },
+          "answers": {},
+          "history": [
+            {
+              "countMode": "class"
+            }
+          ],
+          "why": {
+            "ru": "Класс кадра не видит второй детали.",
+            "kk": "Кадр класы екінші бөлшекті көрмейді.",
+            "en": "The frame class does not see the second part."
+          }
+        }
+      ]
+    },
+    {
+      "id": "class-pos",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Что нужно знать, чтобы посчитать пересечение линии?",
+        "kk": "Сызықты қиып өтуді санау үшін не білу керек?",
+        "en": "What must be known to count a line crossing?"
+      },
+      "options": [
+        {
+          "ru": "Положение одной и той же детали в двух соседних кадрах",
+          "kk": "Бір бөлшектің екі көрші кадрдағы орны",
+          "en": "The position of the same part in two neighbouring frames"
+        },
+        {
+          "ru": "Только есть ли деталь в кадре",
+          "kk": "Тек кадрда бөлшек бар ма",
+          "en": "Only whether a part is in the frame"
+        },
+        {
+          "ru": "Яркость кадра",
+          "kk": "Кадр жарықтығы",
+          "en": "The frame brightness"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Событие — это изменение положения, а не состояние кадра.",
+        "kk": "Оқиға — кадр күйі емес, орынның өзгеруі.",
+        "en": "An event is a change of position, not the state of a frame."
+      },
+      "skill": "machine-learning"
+    },
+    {
+      "id": "frames",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Деталь была правее линии 4 кадра подряд. Сколько насчитает способ «каждый кадр»?",
+        "kk": "Бөлшек сызықтан оң жақта қатарынан 4 кадр болды. «Әр кадр» тәсілі неше санайды?",
+        "en": "A part was right of the line for 4 frames in a row. How many will “every frame” count?"
+      },
+      "answer": 4,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "Одна деталь — 4 засчитывания.",
+        "kk": "Бір бөлшек — 4 есептеу.",
+        "en": "One part — 4 counts."
+      },
+      "skill": "machine-learning"
+    }
+  ]
+}

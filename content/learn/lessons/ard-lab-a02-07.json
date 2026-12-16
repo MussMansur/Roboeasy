@@ -1,0 +1,218 @@
+{
+  "id": "ard-lab-a02-07",
+  "track": "ard-lab-a02",
+  "unit": "ard-lab-a02-experiment",
+  "minutes": 12,
+  "practiceMinutes": 15,
+  "skills": [
+    "microcontrollers",
+    "conditions"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Короткое нажатие",
+    "kk": "Қысқа басу",
+    "en": "A short press"
+  },
+  "goal": {
+    "ru": "Распознать короткое нажатие (< 600 мс) по моменту отпускания и переключать ленту только им.",
+    "kk": "Қысқа басуды (< 600 мс) жіберу сәті бойынша тану және таспаны тек сонымен ауыстыру.",
+    "en": "Recognise a short press (< 600 ms) at the release and switch the belt only with it."
+  },
+  "summary": {
+    "ru": "Длину нажатия узнают только при отпускании: момент нажатия pressedAt запоминается, а при отпускании сравнивается now − pressedAt с 600 мс.",
+    "kk": "Басу ұзақтығы тек жібергенде белгілі: басу сәті pressedAt есте сақталады, ал жібергенде now − pressedAt 600 мс-пен салыстырылады.",
+    "en": "The length of a press is known only at release: the press moment pressedAt is stored, and at release now − pressedAt is compared with 600 ms."
+  },
+  "steps": [
+    {
+      "id": "short-why",
+      "type": "theory",
+      "title": {
+        "ru": "Нажатие с длиной",
+        "kk": "Ұзақтығы бар басу",
+        "en": "A press with a length"
+      },
+      "body": {
+        "ru": "Одна кнопка — две команды: **коротко** (< 600 мс) — включить или выключить ленту, **долго** (≥ 1 с) — другое действие (следующий урок). Нажатие от 600 мс до 1 с — неясное, его игнорируем.\n\nНа фронте нажатия длина ещё неизвестна, поэтому ленту переключают на **отпускании**: `now − pressedAt < SHORT_MAX`.\n\nВ опыте 5 нажатий: 0,3 с, 1,5 с, 0,25 с, 0,8 с, 0,2 с, дребезг 6 мс. Коротких — три.",
+        "kk": "Бір түйме — екі команда: **қысқа** (< 600 мс) — таспаны қосу немесе сөндіру, **ұзақ** (≥ 1 с) — басқа әрекет (келесі сабақ). 600 мс-тан 1 с-қа дейінгі басу — түсініксіз, оны елемейміз.\n\nБасу фронтында ұзақтық әлі белгісіз, сондықтан таспа **жібергенде** ауыстырылады: `now − pressedAt < SHORT_MAX`.\n\nТәжірибеде 5 басу: 0,3 с, 1,5 с, 0,25 с, 0,8 с, 0,2 с, дірілдеу 6 мс. Қысқасы — үшеу.",
+        "en": "One button, two commands: **short** (< 600 ms) toggles the belt, **long** (≥ 1 s) does something else (next lesson). A press from 600 ms to 1 s is unclear and is ignored.\n\nAt the press edge the length is not known yet, so the belt switches at the **release**: `now − pressedAt < SHORT_MAX`.\n\nThe experiment has 5 presses: 0.3 s, 1.5 s, 0.25 s, 0.8 s, 0.2 s, with 6 ms bounce. Three are short."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "short",
+      "title": {
+        "ru": "Лента только от коротких",
+        "kk": "Таспа тек қысқалардан",
+        "en": "The belt only from short presses"
+      },
+      "task": {
+        "ru": "Сейчас лента переключается на каждое нажатие (5 раз). Сделай так, чтобы переключали только короткие нажатия, на отпускании.",
+        "kk": "Қазір таспа әр басуда ауысады (5 рет). Тек қысқа басулар, жібергенде ауыстыратындай жаса.",
+        "en": "Now the belt switches on every press (5 times). Make only short presses switch it, at the release."
+      },
+      "scene": {
+        "kind": "conveyor",
+        "presses": [
+          {
+            "pin": 2,
+            "t": 0.4,
+            "dur": 0.3,
+            "bounce": 6
+          },
+          {
+            "pin": 2,
+            "t": 1.2,
+            "dur": 1.5,
+            "bounce": 6
+          },
+          {
+            "pin": 2,
+            "t": 3.2,
+            "dur": 0.25,
+            "bounce": 6
+          },
+          {
+            "pin": 2,
+            "t": 4,
+            "dur": 0.8,
+            "bounce": 6
+          },
+          {
+            "pin": 2,
+            "t": 5.2,
+            "dur": 0.2,
+            "bounce": 6
+          }
+        ],
+        "duration": 6.5
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "const int BTN = 2;\nconst int REV = 8;\nconst int BELT = 9;\nconst unsigned long DEBOUNCE = 20;\nconst unsigned long SHORT_MAX = 600;\nconst unsigned long HOLD = 1000;\nint stable = HIGH;\nint lastRaw = HIGH;\nunsigned long changedAt = 0;\nunsigned long pressedAt = 0;\nbool holdDone = false;\nbool belt = false;\nbool reverse = false;\n\nvoid setup() {\n  pinMode(BTN, INPUT_PULLUP);\n  pinMode(REV, OUTPUT);\n  pinMode(BELT, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  int raw = digitalRead(BTN);\n  if (raw != lastRaw) {\n    lastRaw = raw;\n    changedAt = now;\n  }\n  if (now - changedAt >= DEBOUNCE && raw != stable) {\n    stable = raw;\n    if (stable == LOW) {\n      belt = !belt;\n      digitalWrite(BELT, belt);\n    }\n  }\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько раз должна переключиться лента?",
+          "kk": "Таспа неше рет ауысуы керек?",
+          "en": "How many times should the belt switch?"
+        },
+        "compare": "beltToggles"
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "beltToggles",
+          "truth": "shortPresses",
+          "fail": {
+            "ru": "Переключений ленты не столько, сколько коротких нажатий.",
+            "kk": "Таспа ауысулары қысқа басулар санына тең емес.",
+            "en": "The belt switches do not match the number of short presses."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Где в скетче лента переключается — на нажатии или на отпускании?",
+          "kk": "Скетчте таспа қай жерде ауысады — басқанда ма, әлде жібергенде ме?",
+          "en": "Where does the sketch switch the belt — on press or on release?"
+        },
+        {
+          "ru": "На нажатии запомни pressedAt = now; на отпускании проверь длину.",
+          "kk": "Басқанда pressedAt = now; сақта; жібергенде ұзақтықты тексер.",
+          "en": "On press store pressedAt = now; on release check the length."
+        },
+        {
+          "ru": "if (stable == LOW) { pressedAt = now; } else if (now - pressedAt < SHORT_MAX) { belt = !belt; digitalWrite(BELT, belt); }",
+          "kk": "if (stable == LOW) { pressedAt = now; } else if (now - pressedAt < SHORT_MAX) { belt = !belt; digitalWrite(BELT, belt); }",
+          "en": "if (stable == LOW) { pressedAt = now; } else if (now - pressedAt < SHORT_MAX) { belt = !belt; digitalWrite(BELT, belt); }"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int BTN = 2;\nconst int REV = 8;\nconst int BELT = 9;\nconst unsigned long DEBOUNCE = 20;\nconst unsigned long SHORT_MAX = 600;\nconst unsigned long HOLD = 1000;\nint stable = HIGH;\nint lastRaw = HIGH;\nunsigned long changedAt = 0;\nunsigned long pressedAt = 0;\nbool holdDone = false;\nbool belt = false;\nbool reverse = false;\n\nvoid setup() {\n  pinMode(BTN, INPUT_PULLUP);\n  pinMode(REV, OUTPUT);\n  pinMode(BELT, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  int raw = digitalRead(BTN);\n  if (raw != lastRaw) {\n    lastRaw = raw;\n    changedAt = now;\n  }\n  if (now - changedAt >= DEBOUNCE && raw != stable) {\n    stable = raw;\n    if (stable == LOW) {\n      pressedAt = now;\n      holdDone = false;\n    } else if (now - pressedAt < SHORT_MAX) {\n      belt = !belt;\n      digitalWrite(BELT, belt);\n    }\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int BTN = 2;\nconst int REV = 8;\nconst int BELT = 9;\nconst unsigned long DEBOUNCE = 20;\nconst unsigned long SHORT_MAX = 600;\nconst unsigned long HOLD = 1000;\nint stable = HIGH;\nint lastRaw = HIGH;\nunsigned long changedAt = 0;\nunsigned long pressedAt = 0;\nbool holdDone = false;\nbool belt = false;\nbool reverse = false;\n\nvoid setup() {\n  pinMode(BTN, INPUT_PULLUP);\n  pinMode(REV, OUTPUT);\n  pinMode(BELT, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  int raw = digitalRead(BTN);\n  if (raw != lastRaw) {\n    lastRaw = raw;\n    changedAt = now;\n  }\n  if (now - changedAt >= DEBOUNCE && raw != stable) {\n    stable = raw;\n    if (stable == LOW) {\n      pressedAt = now;\n      holdDone = false;\n    } else if (now - pressedAt < SHORT_MAX) {\n      belt = !belt;\n      digitalWrite(BELT, belt);\n    }\n  }\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int BTN = 2;\nconst int REV = 8;\nconst int BELT = 9;\nconst unsigned long DEBOUNCE = 20;\nconst unsigned long SHORT_MAX = 600;\nconst unsigned long HOLD = 1000;\nint stable = HIGH;\nint lastRaw = HIGH;\nunsigned long changedAt = 0;\nunsigned long pressedAt = 0;\nbool holdDone = false;\nbool belt = false;\nbool reverse = false;\n\nvoid setup() {\n  pinMode(BTN, INPUT_PULLUP);\n  pinMode(REV, OUTPUT);\n  pinMode(BELT, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  int raw = digitalRead(BTN);\n  if (raw != lastRaw) {\n    lastRaw = raw;\n    changedAt = now;\n  }\n  if (now - changedAt >= DEBOUNCE && raw != stable) {\n    stable = raw;\n    if (stable == LOW) {\n      belt = !belt;\n      digitalWrite(BELT, belt);\n    }\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int BTN = 2;\nconst int REV = 8;\nconst int BELT = 9;\nconst unsigned long DEBOUNCE = 20;\nconst unsigned long SHORT_MAX = 600;\nconst unsigned long HOLD = 1000;\nint stable = HIGH;\nint lastRaw = HIGH;\nunsigned long changedAt = 0;\nunsigned long pressedAt = 0;\nbool holdDone = false;\nbool belt = false;\nbool reverse = false;\n\nvoid setup() {\n  pinMode(BTN, INPUT_PULLUP);\n  pinMode(REV, OUTPUT);\n  pinMode(BELT, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  int raw = digitalRead(BTN);\n  if (raw != lastRaw) {\n    lastRaw = raw;\n    changedAt = now;\n  }\n  if (now - changedAt >= DEBOUNCE && raw != stable) {\n    stable = raw;\n    if (stable == LOW) {\n      belt = !belt;\n      digitalWrite(BELT, belt);\n    }\n  }\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Переключение на фронте нажатия: длина ещё неизвестна, считаются все 5.",
+          "kk": "Басу фронтында ауысу: ұзақтық әлі белгісіз, барлық 5-еуі саналады.",
+          "en": "Switching at the press edge: the length is not known yet, all 5 count."
+        }
+      },
+      "skill": "conditions",
+      "wrongs": [
+        {
+          "config": {
+            "program": "const int BTN = 2;\nconst int REV = 8;\nconst int BELT = 9;\nconst unsigned long DEBOUNCE = 20;\nconst unsigned long SHORT_MAX = 1000;\nconst unsigned long HOLD = 1000;\nint stable = HIGH;\nint lastRaw = HIGH;\nunsigned long changedAt = 0;\nunsigned long pressedAt = 0;\nbool holdDone = false;\nbool belt = false;\nbool reverse = false;\n\nvoid setup() {\n  pinMode(BTN, INPUT_PULLUP);\n  pinMode(REV, OUTPUT);\n  pinMode(BELT, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  int raw = digitalRead(BTN);\n  if (raw != lastRaw) {\n    lastRaw = raw;\n    changedAt = now;\n  }\n  if (now - changedAt >= DEBOUNCE && raw != stable) {\n    stable = raw;\n    if (stable == LOW) {\n      pressedAt = now;\n      holdDone = false;\n    } else if (now - pressedAt < SHORT_MAX) {\n      belt = !belt;\n      digitalWrite(BELT, belt);\n    }\n  }\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "const int BTN = 2;\nconst int REV = 8;\nconst int BELT = 9;\nconst unsigned long DEBOUNCE = 20;\nconst unsigned long SHORT_MAX = 1000;\nconst unsigned long HOLD = 1000;\nint stable = HIGH;\nint lastRaw = HIGH;\nunsigned long changedAt = 0;\nunsigned long pressedAt = 0;\nbool holdDone = false;\nbool belt = false;\nbool reverse = false;\n\nvoid setup() {\n  pinMode(BTN, INPUT_PULLUP);\n  pinMode(REV, OUTPUT);\n  pinMode(BELT, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  int raw = digitalRead(BTN);\n  if (raw != lastRaw) {\n    lastRaw = raw;\n    changedAt = now;\n  }\n  if (now - changedAt >= DEBOUNCE && raw != stable) {\n    stable = raw;\n    if (stable == LOW) {\n      pressedAt = now;\n      holdDone = false;\n    } else if (now - pressedAt < SHORT_MAX) {\n      belt = !belt;\n      digitalWrite(BELT, belt);\n    }\n  }\n}\n"
+            }
+          ],
+          "why": {
+            "ru": "Граница 1000 мс засчитывает неясное нажатие 0,8 с как короткое.",
+            "kk": "1000 мс шекарасы 0,8 с түсініксіз басуды қысқа деп есептейді.",
+            "en": "A 1000 ms border counts the unclear 0.8 s press as short."
+          }
+        }
+      ]
+    },
+    {
+      "id": "flow",
+      "type": "quiz",
+      "kind": "order",
+      "question": {
+        "ru": "Расставь шаги обработки короткого нажатия по порядку.",
+        "kk": "Қысқа басуды өңдеу қадамдарын ретімен қой.",
+        "en": "Put the steps of handling a short press in order."
+      },
+      "items": [
+        {
+          "ru": "Сырой уровень изменился — запомнить changedAt",
+          "kk": "Шикі деңгей өзгерді — changedAt сақтау",
+          "en": "The raw level changed — store changedAt"
+        },
+        {
+          "ru": "20 мс без изменений — принять stable = LOW, запомнить pressedAt",
+          "kk": "20 мс өзгеріссіз — stable = LOW қабылдау, pressedAt сақтау",
+          "en": "20 ms without changes — accept stable = LOW, store pressedAt"
+        },
+        {
+          "ru": "Отпускание стало устойчивым — stable = HIGH",
+          "kk": "Жіберу тұрақты болды — stable = HIGH",
+          "en": "The release became stable — stable = HIGH"
+        },
+        {
+          "ru": "now − pressedAt < 600 — переключить ленту",
+          "kk": "now − pressedAt < 600 — таспаны ауыстыру",
+          "en": "now − pressedAt < 600 — switch the belt"
+        }
+      ],
+      "explanation": {
+        "ru": "Сначала антидребезг, потом событие нажатия, и только на отпускании — решение по длине.",
+        "kk": "Алдымен дірілге қарсы өңдеу, сосын басу оқиғасы, және тек жібергенде — ұзақтық бойынша шешім.",
+        "en": "First debouncing, then the press event, and only at release — the decision by length."
+      },
+      "skill": "conditions"
+    }
+  ]
+}

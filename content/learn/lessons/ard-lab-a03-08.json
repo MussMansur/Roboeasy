@@ -1,0 +1,209 @@
+{
+  "id": "ard-lab-a03-08",
+  "track": "ard-lab-a03",
+  "unit": "ard-lab-a03-experiment",
+  "minutes": 12,
+  "practiceMinutes": 15,
+  "skills": [
+    "microcontrollers",
+    "electricity"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Подтяжка линий",
+    "kk": "Желілерді тарту",
+    "en": "Pull-up lines"
+  },
+  "goal": {
+    "ru": "Заставить шину без внешних резисторов работать, включив внутреннюю подтяжку, и выяснить, на какой частоте её хватает.",
+    "kk": "Ішкі тартуды қосып, сыртқы резисторларсыз шинаны жұмыс істету және ол қандай жиілікте жететінін анықтау.",
+    "en": "Make a bus without external resistors work by enabling the internal pull-ups, and find out at which frequency they suffice."
+  },
+  "summary": {
+    "ru": "Линии SDA и SCL только «тянут вниз»; вверх их возвращают резисторы подтяжки. Без них шина молчит. Внутренние (~35 кОм) — слабые: хватает на 100 кГц, но не на 400 кГц. Надёжно — внешние 4,7 кОм.",
+    "kk": "SDA және SCL желілері тек «төмен тартады»; жоғары оларды тарту резисторлары қайтарады. Оларсыз шина үндемейді. Ішкілері (~35 кОм) — әлсіз: 100 кГц-ке жетеді, бірақ 400 кГц-ке емес. Сенімдісі — сыртқы 4,7 кОм.",
+    "en": "SDA and SCL only “pull down”; pull-up resistors bring them back up. Without them the bus is silent. Internal ones (~35 kΩ) are weak: enough for 100 kHz but not 400 kHz. Reliable: external 4.7 kΩ."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "pullup",
+      "title": {
+        "ru": "Шина без резисторов",
+        "kk": "Резисторсыз шина",
+        "en": "A bus without resistors"
+      },
+      "task": {
+        "ru": "На макете забыли резисторы подтяжки. Включи внутреннюю подтяжку SDA (A4) и SCL (A5) и добейся ответов термометра.",
+        "kk": "Макетте тарту резисторларын ұмытқан. SDA (A4) және SCL (A5) ішкі тартуын қосып, термометр жауаптарына қол жеткіз.",
+        "en": "The pull-up resistors were forgotten on the breadboard. Enable the internal pull-ups of SDA (A4) and SCL (A5) and get replies from the thermometer."
+      },
+      "scene": {
+        "kind": "proto",
+        "i2c": [
+          {
+            "addr": 72,
+            "temp": 23.5
+          }
+        ],
+        "pullups": false,
+        "duration": 3
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "#include <Wire.h>\n\nconst int ADDR1 = 0x48;  // thermometer address\n\nvoid setup() {\n  Serial.begin(9600);\n  Wire.begin();\n  Wire.setClock(400000);\n}\n\nfloat readTemp(int addr) {\n  Wire.beginTransmission(addr);\n  Wire.write(0x00);  // temperature register\n  if (Wire.endTransmission() != 0) return -999;\n  if (Wire.requestFrom(addr, 2) != 2) return -999;\n  int hi = Wire.read();\n  int lo = Wire.read();\n  return (hi * 256 + lo) / 10.0;\n}\n\nvoid show(String name, float t) {\n  Serial.print(name);\n  Serial.print(\" \");\n  if (t < -100) {\n    Serial.println(\"ERR 4\");\n  } else {\n    Serial.println(t, 1);\n  }\n}\n\nvoid loop() {\n  show(\"T1\", readTemp(ADDR1));\n  delay(250);\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько верных строк с температурой выведет стартовый скетч?",
+          "kk": "Бастапқы скетч температурамен неше дұрыс жол шығарады?",
+          "en": "How many correct temperature lines will the starting sketch print?"
+        },
+        "unit": "",
+        "compare": "dev1Lines"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "dev1Lines",
+          "min": 10,
+          "fail": {
+            "ru": "Термометр не отвечает: шина не работает.",
+            "kk": "Термометр жауап бермейді: шина жұмыс істемейді.",
+            "en": "The thermometer does not answer: the bus is not working."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Без подтяжки линии не возвращаются в 1 — ни одного ответа.",
+          "kk": "Тартусыз желілер 1-ге оралмайды — бірде-бір жауап жоқ.",
+          "en": "Without pull-ups the lines do not return to 1 — no replies."
+        },
+        {
+          "ru": "pinMode(A4, INPUT_PULLUP); pinMode(A5, INPUT_PULLUP); — перед Wire.begin().",
+          "kk": "pinMode(A4, INPUT_PULLUP); pinMode(A5, INPUT_PULLUP); — Wire.begin() алдында.",
+          "en": "pinMode(A4, INPUT_PULLUP); pinMode(A5, INPUT_PULLUP); — before Wire.begin()."
+        },
+        {
+          "ru": "Слабой подтяжке не хватает на 400 кГц: убери Wire.setClock(400000).",
+          "kk": "Әлсіз тартуға 400 кГц жетпейді: Wire.setClock(400000) алып таста.",
+          "en": "Weak pull-ups are not enough for 400 kHz: remove Wire.setClock(400000)."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "#include <Wire.h>\n\nconst int ADDR1 = 0x48;  // thermometer address\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(A4, INPUT_PULLUP);  // SDA\n  pinMode(A5, INPUT_PULLUP);  // SCL\n  Wire.begin();\n}\n\nfloat readTemp(int addr) {\n  Wire.beginTransmission(addr);\n  Wire.write(0x00);  // temperature register\n  if (Wire.endTransmission() != 0) return -999;\n  if (Wire.requestFrom(addr, 2) != 2) return -999;\n  int hi = Wire.read();\n  int lo = Wire.read();\n  return (hi * 256 + lo) / 10.0;\n}\n\nvoid show(String name, float t) {\n  Serial.print(name);\n  Serial.print(\" \");\n  if (t < -100) {\n    Serial.println(\"ERR 4\");\n  } else {\n    Serial.println(t, 1);\n  }\n}\n\nvoid loop() {\n  show(\"T1\", readTemp(ADDR1));\n  delay(250);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "#include <Wire.h>\n\nconst int ADDR1 = 0x48;  // thermometer address\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(A4, INPUT_PULLUP);  // SDA\n  pinMode(A5, INPUT_PULLUP);  // SCL\n  Wire.begin();\n}\n\nfloat readTemp(int addr) {\n  Wire.beginTransmission(addr);\n  Wire.write(0x00);  // temperature register\n  if (Wire.endTransmission() != 0) return -999;\n  if (Wire.requestFrom(addr, 2) != 2) return -999;\n  int hi = Wire.read();\n  int lo = Wire.read();\n  return (hi * 256 + lo) / 10.0;\n}\n\nvoid show(String name, float t) {\n  Serial.print(name);\n  Serial.print(\" \");\n  if (t < -100) {\n    Serial.println(\"ERR 4\");\n  } else {\n    Serial.println(t, 1);\n  }\n}\n\nvoid loop() {\n  show(\"T1\", readTemp(ADDR1));\n  delay(250);\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "#include <Wire.h>\n\nconst int ADDR1 = 0x48;  // thermometer address\n\nvoid setup() {\n  Serial.begin(9600);\n  Wire.begin();\n  Wire.setClock(400000);\n}\n\nfloat readTemp(int addr) {\n  Wire.beginTransmission(addr);\n  Wire.write(0x00);  // temperature register\n  if (Wire.endTransmission() != 0) return -999;\n  if (Wire.requestFrom(addr, 2) != 2) return -999;\n  int hi = Wire.read();\n  int lo = Wire.read();\n  return (hi * 256 + lo) / 10.0;\n}\n\nvoid show(String name, float t) {\n  Serial.print(name);\n  Serial.print(\" \");\n  if (t < -100) {\n    Serial.println(\"ERR 4\");\n  } else {\n    Serial.println(t, 1);\n  }\n}\n\nvoid loop() {\n  show(\"T1\", readTemp(ADDR1));\n  delay(250);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "#include <Wire.h>\n\nconst int ADDR1 = 0x48;  // thermometer address\n\nvoid setup() {\n  Serial.begin(9600);\n  Wire.begin();\n  Wire.setClock(400000);\n}\n\nfloat readTemp(int addr) {\n  Wire.beginTransmission(addr);\n  Wire.write(0x00);  // temperature register\n  if (Wire.endTransmission() != 0) return -999;\n  if (Wire.requestFrom(addr, 2) != 2) return -999;\n  int hi = Wire.read();\n  int lo = Wire.read();\n  return (hi * 256 + lo) / 10.0;\n}\n\nvoid show(String name, float t) {\n  Serial.print(name);\n  Serial.print(\" \");\n  if (t < -100) {\n    Serial.println(\"ERR 4\");\n  } else {\n    Serial.println(t, 1);\n  }\n}\n\nvoid loop() {\n  show(\"T1\", readTemp(ADDR1));\n  delay(250);\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Без подтяжки шина молчит.",
+          "kk": "Тартусыз шина үндемейді.",
+          "en": "Without pull-ups the bus is silent."
+        }
+      },
+      "skill": "electricity",
+      "alt": [
+        {
+          "config": {
+            "program": "#include <Wire.h>\n\nconst int ADDR1 = 0x48;  // thermometer address\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(A4, INPUT_PULLUP);  // SDA\n  pinMode(A5, INPUT_PULLUP);  // SCL\n  Wire.begin();\n  Wire.setClock(100000);\n}\n\nfloat readTemp(int addr) {\n  Wire.beginTransmission(addr);\n  Wire.write(0x00);  // temperature register\n  if (Wire.endTransmission() != 0) return -999;\n  if (Wire.requestFrom(addr, 2) != 2) return -999;\n  int hi = Wire.read();\n  int lo = Wire.read();\n  return (hi * 256 + lo) / 10.0;\n}\n\nvoid show(String name, float t) {\n  Serial.print(name);\n  Serial.print(\" \");\n  if (t < -100) {\n    Serial.println(\"ERR 4\");\n  } else {\n    Serial.println(t, 1);\n  }\n}\n\nvoid loop() {\n  show(\"T1\", readTemp(ADDR1));\n  delay(250);\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "#include <Wire.h>\n\nconst int ADDR1 = 0x48;  // thermometer address\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(A4, INPUT_PULLUP);  // SDA\n  pinMode(A5, INPUT_PULLUP);  // SCL\n  Wire.begin();\n  Wire.setClock(100000);\n}\n\nfloat readTemp(int addr) {\n  Wire.beginTransmission(addr);\n  Wire.write(0x00);  // temperature register\n  if (Wire.endTransmission() != 0) return -999;\n  if (Wire.requestFrom(addr, 2) != 2) return -999;\n  int hi = Wire.read();\n  int lo = Wire.read();\n  return (hi * 256 + lo) / 10.0;\n}\n\nvoid show(String name, float t) {\n  Serial.print(name);\n  Serial.print(\" \");\n  if (t < -100) {\n    Serial.println(\"ERR 4\");\n  } else {\n    Serial.println(t, 1);\n  }\n}\n\nvoid loop() {\n  show(\"T1\", readTemp(ADDR1));\n  delay(250);\n}\n"
+            }
+          ]
+        }
+      ],
+      "wrongs": [
+        {
+          "config": {
+            "program": "#include <Wire.h>\n\nconst int ADDR1 = 0x48;  // thermometer address\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(A4, INPUT_PULLUP);  // SDA\n  pinMode(A5, INPUT_PULLUP);  // SCL\n  Wire.begin();\n  Wire.setClock(400000);\n}\n\nfloat readTemp(int addr) {\n  Wire.beginTransmission(addr);\n  Wire.write(0x00);  // temperature register\n  if (Wire.endTransmission() != 0) return -999;\n  if (Wire.requestFrom(addr, 2) != 2) return -999;\n  int hi = Wire.read();\n  int lo = Wire.read();\n  return (hi * 256 + lo) / 10.0;\n}\n\nvoid show(String name, float t) {\n  Serial.print(name);\n  Serial.print(\" \");\n  if (t < -100) {\n    Serial.println(\"ERR 4\");\n  } else {\n    Serial.println(t, 1);\n  }\n}\n\nvoid loop() {\n  show(\"T1\", readTemp(ADDR1));\n  delay(250);\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "#include <Wire.h>\n\nconst int ADDR1 = 0x48;  // thermometer address\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(A4, INPUT_PULLUP);  // SDA\n  pinMode(A5, INPUT_PULLUP);  // SCL\n  Wire.begin();\n  Wire.setClock(400000);\n}\n\nfloat readTemp(int addr) {\n  Wire.beginTransmission(addr);\n  Wire.write(0x00);  // temperature register\n  if (Wire.endTransmission() != 0) return -999;\n  if (Wire.requestFrom(addr, 2) != 2) return -999;\n  int hi = Wire.read();\n  int lo = Wire.read();\n  return (hi * 256 + lo) / 10.0;\n}\n\nvoid show(String name, float t) {\n  Serial.print(name);\n  Serial.print(\" \");\n  if (t < -100) {\n    Serial.println(\"ERR 4\");\n  } else {\n    Serial.println(t, 1);\n  }\n}\n\nvoid loop() {\n  show(\"T1\", readTemp(ADDR1));\n  delay(250);\n}\n"
+            }
+          ],
+          "why": {
+            "ru": "Внутренней подтяжки не хватает на 400 кГц.",
+            "kk": "Ішкі тарту 400 кГц-ке жетпейді.",
+            "en": "Internal pull-ups are not enough for 400 kHz."
+          }
+        }
+      ]
+    },
+    {
+      "id": "fix-hw",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Какое решение правильное для готового прибора?",
+        "kk": "Дайын аспап үшін қандай шешім дұрыс?",
+        "en": "Which solution is right for a finished device?"
+      },
+      "options": [
+        {
+          "ru": "Поставить внешние резисторы 4,7 кОм на SDA и SCL",
+          "kk": "SDA мен SCL-ге 4,7 кОм сыртқы резисторлар қою",
+          "en": "Fit external 4.7 kΩ resistors on SDA and SCL"
+        },
+        {
+          "ru": "Оставить внутренние и снизить частоту до 10 кГц",
+          "kk": "Ішкілерін қалдырып, жиілікті 10 кГц-ке түсіру",
+          "en": "Keep the internal ones and lower the frequency to 10 kHz"
+        },
+        {
+          "ru": "Подтяжка не нужна",
+          "kk": "Тарту керек емес",
+          "en": "Pull-ups are not needed"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Внутренняя подтяжка — временная заплатка для макета. Внешние резисторы дают крутые фронты и запас по длине проводов.",
+        "kk": "Ішкі тарту — макетке арналған уақытша жамау. Сыртқы резисторлар тік фронттар мен сым ұзындығы бойынша қор береді.",
+        "en": "Internal pull-ups are a temporary patch for a breadboard. External resistors give sharp edges and margin for wire length."
+      },
+      "skill": "electricity"
+    },
+    {
+      "id": "i2c-a4",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Какой номер вывода у A4 на Uno (A0 = 14)?",
+        "kk": "Uno-да A4 шықпасының нөмірі қандай (A0 = 14)?",
+        "en": "What pin number does A4 have on the Uno (A0 = 14)?"
+      },
+      "answer": 18,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "A0…A5 — это 14…19, значит A4 = 18 (SDA), A5 = 19 (SCL).",
+        "kk": "A0…A5 — бұл 14…19, демек A4 = 18 (SDA), A5 = 19 (SCL).",
+        "en": "A0…A5 are 14…19, so A4 = 18 (SDA), A5 = 19 (SCL)."
+      },
+      "skill": "microcontrollers"
+    }
+  ]
+}

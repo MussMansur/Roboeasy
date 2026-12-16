@@ -1,0 +1,514 @@
+{
+  "id": "esp-lab-e08-12",
+  "track": "esp-lab-e08",
+  "unit": "esp-lab-e08-apply",
+  "minutes": 15,
+  "practiceMinutes": 35,
+  "skills": [
+    "electricity",
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Проект «Маяк на батарее»",
+    "kk": "«Батареядағы маяк» жобасы",
+    "en": "Project “A battery beacon”"
+  },
+  "goal": {
+    "ru": "Сравнить два расписания с равным числом измерений с учётом радио и собрать маяк, которому хватит батареи не меньше 500 ч.",
+    "kk": "Радионы ескеріп, өлшеулер саны бірдей екі кестені салыстыру және батареясы 500 сағаттан кем емес жететін маяк жинау.",
+    "en": "Compare two schedules with an equal number of measurements, counting the radio, and build a beacon whose battery lasts at least 500 h."
+  },
+  "summary": {
+    "ru": "Проект собирает модуль: сон, радио, пакеты, сохранение номера, конденсатор от просадок и честная оценка. Оба расписания делают одно измерение в минуту — разница только в том, как спать и как отправлять. Защита — числами: средний ток и идеальная оценка до и после, с напоминанием, что оценка идеальная.",
+    "kk": "Жоба модульді жинайды: ұйқы, радио, пакеттер, нөмірді сақтау, төмендеуден конденсатор және адал баға. Екі кесте де минутына бір өлшеу жасайды — айырма тек қалай ұйықтау және қалай жіберуде. Қорғау — сандармен: дейінгі және кейінгі орташа ток пен идеал баға, бағаның идеал екенін еске салумен.",
+    "en": "The project brings the module together: sleep, radio, batches, keeping the number, a capacitor against sags and an honest estimate. Both schedules take one measurement a minute — they differ only in how to sleep and how to send. The defence is numbers: mean current and the ideal estimate before and after, with a reminder that the estimate is idealised."
+  },
+  "steps": [
+    {
+      "id": "brief",
+      "type": "theory",
+      "title": {
+        "ru": "Задача",
+        "kk": "Тапсырма",
+        "en": "The task"
+      },
+      "body": {
+        "ru": "Маяк на ESP32 и аккумуляторе 430 мА·ч (3,7 В) раз в минуту измеряет температуру и отправляет её. Учебный профиль тока: измерение 0,2 с при 40 мА, подключение к Wi-Fi 1,5 с при 120 мА, передача 0,3 с при 40 мА — всего 2 с при 100 мА в среднем; лёгкий сон — 1 мА, глубокий — 0,01 мА, но после него загрузка 0,25 с при 40 мА. Заряд считается как сумма I·Δt. Оценка времени работы «ёмкость / средний ток» — идеальная: без саморазряда, холода, старения и напряжения отсечки.\n\n**Контрольный опыт:** в учебном профиле 100 мА в течение 2 с и 1 мА в течение 58 с дают 4,3 мА в среднем. При 430 мА·ч идеальная оценка — 100 ч. Сравни с вариантом дополнительного пробуждения. Затем сравни два расписания с равным числом измерений с учётом радиопередачи.",
+        "kk": "ESP32 және 430 мА·сағ (3,7 В) аккумулятордағы маяк минутына бір рет температураны өлшеп, жібереді. Оқу ток профилі: өлшеу 40 мА-да 0,2 с, Wi-Fi-ға қосылу 120 мА-да 1,5 с, жіберу 40 мА-да 0,3 с — барлығы орташа 100 мА-да 2 с; жеңіл ұйқы — 1 мА, терең — 0,01 мА, бірақ одан кейін 40 мА-да 0,25 с жүктелу. Заряд I·Δt қосындысы ретінде есептеледі. «Сыйымдылық / орташа ток» жұмыс уақытының бағасы — идеал: өздігінен разрядсыз, суықсыз, ескірусіз және ажырату кернеуінсіз.\n\n**Бақылау тәжірибесі:** оқу профилінде 2 с бойы 100 мА және 58 с бойы 1 мА орташа 4,3 мА береді. 430 мА·сағ-та идеал баға — 100 сағ. Қосымша ояну нұсқасымен салыстыр. Содан кейін радио жіберуді ескеріп, өлшеулер саны бірдей екі кестені салыстыр.",
+        "en": "A beacon on an ESP32 and a 430 mAh (3.7 V) battery measures the temperature once a minute and sends it. A teaching current profile: measuring 0.2 s at 40 mA, connecting to Wi-Fi 1.5 s at 120 mA, transmitting 0.3 s at 40 mA — 2 s at 100 mA on average; light sleep 1 mA, deep sleep 0.01 mA but then a 0.25 s boot at 40 mA. Charge is counted as the sum of I·Δt. The run time estimate “capacity / mean current” is idealised: no self-discharge, cold, ageing or cut-off voltage.\n\n**Control experiment:** in the teaching profile 100 mA for 2 s and 1 mA for 58 s give 4.3 mA on average. With 430 mAh the ideal estimate is 100 h. Compare with the extra-wake variant. Then compare two schedules with an equal number of measurements, counting the radio."
+      }
+    },
+    {
+      "id": "extra",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Дополнительное пробуждение 2 с при 100 мА в каждом цикле. Какой средний ток, мА?",
+        "kk": "Әр циклде 100 мА-де 2 с қосымша ояну. Орташа ток қандай, мА?",
+        "en": "An extra wake of 2 s at 100 mA every cycle. What is the mean current, mA?"
+      },
+      "answer": 7.6,
+      "tolerance": 0.05,
+      "unit": {
+        "ru": "мА",
+        "kk": "мА",
+        "en": "mA"
+      },
+      "explanation": {
+        "ru": "(200 + 200 + 56) / 60 = 7,6 мА — оценка падает до 56,6 ч.",
+        "kk": "(200 + 200 + 56) / 60 = 7,6 мА — баға 56,6 сағ-қа түседі.",
+        "en": "(200 + 200 + 56) / 60 = 7.6 mA — the estimate falls to 56.6 h."
+      },
+      "skill": "data"
+    },
+    {
+      "type": "lab",
+      "id": "project",
+      "mode": "project",
+      "title": {
+        "ru": "Маяк на батарее",
+        "kk": "Батареядағы маяк",
+        "en": "A battery beacon"
+      },
+      "task": {
+        "ru": "Стартовое расписание: лёгкий сон, Wi-Fi на каждое измерение. Собери второе расписание с тем же измерением раз в минуту, которое проходит все требования на обоих вариантах, и запиши средний ток стартового.",
+        "kk": "Бастапқы кесте: жеңіл ұйқы, әр өлшеуге Wi-Fi. Минутына бір рет өлшеуі бар, екі нұсқада да барлық талаптардан өтетін екінші кестені жинап, бастапқысының орташа тогын жаз.",
+        "en": "The starting schedule: light sleep, Wi-Fi for every measurement. Build a second schedule with the same once-a-minute measurement that meets all requirements on both variants, and record the starting one’s mean current."
+      },
+      "scene": {
+        "kind": "power"
+      },
+      "variants": [
+        {},
+        {
+          "extraWake": "on"
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Учебный профиль",
+          "kk": "Оқу профилі",
+          "en": "Teaching profile"
+        },
+        {
+          "ru": "Дополнительное пробуждение",
+          "kk": "Қосымша ояну",
+          "en": "An extra wake"
+        }
+      ],
+      "controls": [
+        {
+          "key": "sleep",
+          "kind": "select",
+          "label": {
+            "ru": "Между измерениями",
+            "kk": "Өлшеулер арасында",
+            "en": "Between measurements"
+          },
+          "options": [
+            {
+              "value": "none",
+              "label": {
+                "ru": "не спать (delay)",
+                "kk": "ұйықтамау (delay)",
+                "en": "no sleep (delay)"
+              }
+            },
+            {
+              "value": "light",
+              "label": {
+                "ru": "лёгкий сон",
+                "kk": "жеңіл ұйқы",
+                "en": "light sleep"
+              }
+            },
+            {
+              "value": "deep",
+              "label": {
+                "ru": "глубокий сон",
+                "kk": "терең ұйқы",
+                "en": "deep sleep"
+              }
+            }
+          ],
+          "unit": ""
+        },
+        {
+          "key": "radio",
+          "kind": "select",
+          "label": {
+            "ru": "Радио",
+            "kk": "Радио",
+            "en": "Radio"
+          },
+          "options": [
+            {
+              "value": "wifi",
+              "label": {
+                "ru": "Wi-Fi: подключение 1,5 с",
+                "kk": "Wi-Fi: қосылу 1,5 с",
+                "en": "Wi-Fi: 1.5 s to connect"
+              }
+            },
+            {
+              "value": "espnow",
+              "label": {
+                "ru": "ESP-NOW: без подключения",
+                "kk": "ESP-NOW: қосылусыз",
+                "en": "ESP-NOW: no connection"
+              }
+            }
+          ],
+          "unit": ""
+        },
+        {
+          "key": "batch",
+          "kind": "select",
+          "label": {
+            "ru": "Отправлять раз в … измерений",
+            "kk": "… өлшеуде бір рет жіберу",
+            "en": "Send once per … measurements"
+          },
+          "options": [
+            {
+              "value": 1,
+              "label": {
+                "ru": "1",
+                "kk": "1",
+                "en": "1"
+              }
+            },
+            {
+              "value": 5,
+              "label": {
+                "ru": "5",
+                "kk": "5",
+                "en": "5"
+              }
+            },
+            {
+              "value": 10,
+              "label": {
+                "ru": "10",
+                "kk": "10",
+                "en": "10"
+              }
+            },
+            {
+              "value": 20,
+              "label": {
+                "ru": "20",
+                "kk": "20",
+                "en": "20"
+              }
+            }
+          ],
+          "unit": ""
+        },
+        {
+          "key": "store",
+          "kind": "select",
+          "label": {
+            "ru": "Где хранить номер пакета",
+            "kk": "Пакет нөмірін қайда сақтау",
+            "en": "Where to keep the packet number"
+          },
+          "options": [
+            {
+              "value": "ram",
+              "label": {
+                "ru": "обычная переменная",
+                "kk": "кәдімгі айнымалы",
+                "en": "an ordinary variable"
+              }
+            },
+            {
+              "value": "rtc",
+              "label": {
+                "ru": "RTC_DATA_ATTR",
+                "kk": "RTC_DATA_ATTR",
+                "en": "RTC_DATA_ATTR"
+              }
+            }
+          ],
+          "unit": ""
+        },
+        {
+          "key": "capUF",
+          "kind": "select",
+          "label": {
+            "ru": "Конденсатор у питания модуля",
+            "kk": "Модуль қорегіндегі конденсатор",
+            "en": "Capacitor at the module’s supply"
+          },
+          "options": [
+            {
+              "value": 0,
+              "label": {
+                "ru": "нет",
+                "kk": "жоқ",
+                "en": "none"
+              }
+            },
+            {
+              "value": 100,
+              "label": {
+                "ru": "100 мкФ",
+                "kk": "100 мкФ",
+                "en": "100 µF"
+              }
+            },
+            {
+              "value": 470,
+              "label": {
+                "ru": "470 мкФ",
+                "kk": "470 мкФ",
+                "en": "470 µF"
+              }
+            }
+          ],
+          "unit": ""
+        },
+        {
+          "key": "calc",
+          "kind": "select",
+          "label": {
+            "ru": "Как программа оценивает время работы",
+            "kk": "Бағдарлама жұмыс уақытын қалай бағалайды",
+            "en": "How the program estimates the run time"
+          },
+          "options": [
+            {
+              "value": "sleepOnly",
+              "label": {
+                "ru": "ёмкость / ток сна",
+                "kk": "сыйымдылық / ұйқы тогы",
+                "en": "capacity / sleep current"
+              }
+            },
+            {
+              "value": "peak",
+              "label": {
+                "ru": "ёмкость / пиковый ток",
+                "kk": "сыйымдылық / шың тогы",
+                "en": "capacity / peak current"
+              }
+            },
+            {
+              "value": "all",
+              "label": {
+                "ru": "ёмкость / средний ток по всем режимам",
+                "kk": "сыйымдылық / барлық режимдер бойынша орташа ток",
+                "en": "capacity / mean current over all modes"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "sleep": "light",
+        "radio": "wifi",
+        "batch": 1,
+        "store": "ram",
+        "capUF": 0,
+        "calc": "sleepOnly"
+      },
+      "answers": [
+        {
+          "key": "before",
+          "kind": "number",
+          "label": {
+            "ru": "Средний ток стартового расписания, мА",
+            "kk": "Бастапқы кестенің орташа тогы, мА",
+            "en": "Mean current of the starting schedule, mA"
+          },
+          "unit": "mA"
+        }
+      ],
+      "predict": {
+        "label": {
+          "ru": "Идеальная оценка, ч",
+          "kk": "Идеал баға, сағ",
+          "en": "Ideal estimate, h"
+        },
+        "unit": "h",
+        "compare": "lifeH"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "lifeH",
+          "min": 500,
+          "variant": 0
+        },
+        {
+          "type": "metric",
+          "metric": "latencyS",
+          "max": 600
+        },
+        {
+          "type": "metric",
+          "metric": "brownouts",
+          "eq": 0
+        },
+        {
+          "type": "metric",
+          "metric": "counterOk",
+          "eq": true
+        },
+        {
+          "type": "metric",
+          "metric": "estErrPct",
+          "max": 5
+        },
+        {
+          "type": "answer",
+          "key": "before",
+          "truth": "baseAvgMA",
+          "tol": 0.05,
+          "variant": 0
+        },
+        {
+          "type": "explain",
+          "minWords": 25
+        }
+      ],
+      "explain": {
+        "prompt": {
+          "ru": "Защита: какой средний ток и идеальная оценка у стартового и у твоего расписания, что дало больше всего экономии и почему оценка идеальная?",
+          "kk": "Қорғау: бастапқы және сенің кестеңнің орташа тогы мен идеал бағасы қандай, ең көп үнемді не берді және неге баға идеал?",
+          "en": "Defence: what are the mean current and the ideal estimate of the starting schedule and yours, what saved the most and why is the estimate idealised?"
+        },
+        "rubric": [
+          {
+            "ru": "Названы средние токи обоих расписаний",
+            "kk": "Екі кестенің орташа токтары аталды",
+            "en": "Both schedules’ mean currents are named"
+          },
+          {
+            "ru": "Названы оценки в часах",
+            "kk": "Сағаттағы бағалар аталды",
+            "en": "The estimates in hours are named"
+          },
+          {
+            "ru": "Объяснено, где была основная экономия",
+            "kk": "Негізгі үнем қайда болғаны түсіндірілді",
+            "en": "Where the main saving was is explained"
+          },
+          {
+            "ru": "Сказано об идеализации оценки",
+            "kk": "Бағаның идеалдандырылғаны айтылды",
+            "en": "The idealisation is mentioned"
+          }
+        ]
+      },
+      "hints": [
+        {
+          "ru": "Глубокий сон и номер в RTC_DATA_ATTR.",
+          "kk": "Терең ұйқы және RTC_DATA_ATTR-дағы нөмір.",
+          "en": "Deep sleep and the number in RTC_DATA_ATTR."
+        },
+        {
+          "ru": "ESP-NOW или пакет по 10 измерений.",
+          "kk": "ESP-NOW немесе 10 өлшеуден пакет.",
+          "en": "ESP-NOW or a batch of 10 measurements."
+        },
+        {
+          "ru": "470 мкФ и расчёт по всем режимам.",
+          "kk": "470 мкФ және барлық режимдер бойынша есептеу.",
+          "en": "470 µF and a calculation over all modes."
+        }
+      ],
+      "reference": {
+        "config": {
+          "sleep": "deep",
+          "radio": "espnow",
+          "batch": 10,
+          "store": "rtc",
+          "capUF": 470,
+          "calc": "all"
+        },
+        "answers": {
+          "0:before": 4.3,
+          "1:before": 4.3
+        },
+        "history": [
+          {
+            "sleep": "deep",
+            "radio": "espnow",
+            "batch": 10,
+            "store": "rtc",
+            "capUF": 470,
+            "calc": "all"
+          }
+        ],
+        "explain": "Стартовое расписание тратило 4,3 мА в среднем, это 100 часов по идеальной оценке. Моё делает то же измерение раз в минуту, но спит глубоко, хранит номер в RTC-памяти и шлёт ESP-NOW пакетом из десяти измерений: около 0,33 мА и больше 1200 часов. Больше всего сэкономил отказ от подключения к Wi-Fi. Оценка идеальная: саморазряд и холод её уменьшат."
+      },
+      "wrong": {
+        "config": {
+          "sleep": "light",
+          "radio": "wifi",
+          "batch": 1,
+          "store": "ram",
+          "capUF": 0,
+          "calc": "sleepOnly"
+        },
+        "answers": {
+          "0:before": 4.3,
+          "1:before": 4.3
+        },
+        "history": [
+          {
+            "sleep": "light",
+            "radio": "wifi",
+            "batch": 1,
+            "store": "ram",
+            "capUF": 0,
+            "calc": "sleepOnly"
+          }
+        ],
+        "explain": "Маяк спит почти всё время на одном миллиампере, поэтому батареи хватит на 430 часов, а 4,3 мА — это редкие пики.",
+        "why": {
+          "ru": "Расчёт учитывает только сон.",
+          "kk": "Есептеу тек ұйқыны ескереді.",
+          "en": "The calculation counts only sleep."
+        }
+      },
+      "skill": "electricity",
+      "wrongs": [
+        {
+          "config": {
+            "sleep": "deep",
+            "radio": "espnow",
+            "batch": 10,
+            "store": "ram",
+            "capUF": 470,
+            "calc": "all"
+          },
+          "answers": {
+            "0:before": 4.3,
+            "1:before": 4.3
+          },
+          "history": [
+            {
+              "sleep": "deep",
+              "radio": "espnow",
+              "batch": 10,
+              "store": "ram",
+              "capUF": 470,
+              "calc": "all"
+            }
+          ],
+          "explain": "Глубокий сон и ESP-NOW дают больше 1200 часов вместо 100 при 4,3 мА, а номер пакета приёмнику не нужен.",
+          "why": {
+            "ru": "Номер пакета теряется.",
+            "kk": "Пакет нөмірі жоғалады.",
+            "en": "The packet number is lost."
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -109,6 +109,8 @@ export interface SceneRunner {
 
 export interface SceneDef {
   kind: string
+  /** Drawn by the generic sketch view (frames carry `base` / `sk` / `out`). */
+  sketch?: boolean
   create(ctx: SceneContext): SceneRunner
 }
 

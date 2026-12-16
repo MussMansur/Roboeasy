@@ -1,0 +1,193 @@
+{
+  "id": "esp-lab-e04-07",
+  "track": "esp-lab-e04",
+  "unit": "esp-lab-e04-experiment",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "networks",
+    "conditions"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Повтор пакета",
+    "kk": "Пакетті қайталау",
+    "en": "A repeated packet"
+  },
+  "goal": {
+    "ru": "Выдавать одну дозу на одну команду, даже если QoS 1 доставил её дважды.",
+    "kk": "QoS 1 оны екі рет жеткізсе де, бір командаға бір доза беру.",
+    "en": "Give one dose per command even if QoS 1 delivered it twice."
+  },
+  "summary": {
+    "ru": "QoS 1 гарантирует «хотя бы один раз»: если подтверждение потерялось, брокер пришлёт тот же пакет с тем же id снова. Узел запоминает id последней команды и повтор не выполняет.",
+    "kk": "QoS 1 «кемінде бір рет» кепілдік береді: растау жоғалса, брокер сол id-мен сол пакетті қайта жібереді. Түйін соңғы команданың id-ін есте сақтайды және қайталауды орындамайды.",
+    "en": "QoS 1 guarantees “at least once”: if the acknowledgement is lost, the broker sends the same packet with the same id again. The node remembers the id of the last command and does not run the repeat."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "dup",
+      "title": {
+        "ru": "Двойная доза",
+        "kk": "Қос доза",
+        "en": "A double dose"
+      },
+      "task": {
+        "ru": "Три команды «доза», две из них приходят повторно. Насос сработал 5 раз. Сделай, чтобы повтор не выполнялся.",
+        "kk": "Үш «доза» командасы, екеуі қайталап келеді. Сорғы 5 рет іске қосылды. Қайталау орындалмайтындай жаса.",
+        "en": "Three “dose” commands, two of them arrive again. The pump ran 5 times. Make repeats not run."
+      },
+      "scene": {
+        "kind": "mqtt",
+        "msgs": [
+          {
+            "t": 1,
+            "topic": "ws/disp/cmd",
+            "payload": "{\"do\":\"dose\"}",
+            "qos": 1,
+            "dup": true
+          },
+          {
+            "t": 2.5,
+            "topic": "ws/disp/cmd",
+            "payload": "{\"do\":\"dose\"}",
+            "qos": 1
+          },
+          {
+            "t": 3.5,
+            "topic": "ws/disp/cmd",
+            "payload": "{\"do\":\"dose\"}",
+            "qos": 1,
+            "dup": true
+          }
+        ],
+        "duration": 5
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nint valve = 0;\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"disp\")) {\n    Mqtt.subscribe(\"ws/disp/cmd\", 1);\n  }\n}\n\nvoid onMessage() {\n  String t = Mqtt.topic();\n  String m = Mqtt.payload();\n  if (t == \"ws/disp/cmd\") {\n    if (Json.isNumber(m, \"exp\") && Json.num(m, \"exp\") <= millis()) return;  // too late\n    String d = Json.str(m, \"do\");\n    if (d == \"open\") {\n      valve = 1;\n      digitalWrite(VALVE, HIGH);\n    } else if (d == \"close\") {\n      valve = 0;\n      digitalWrite(VALVE, LOW);\n    } else if (d == \"dose\") {\n      digitalWrite(PUMP, HIGH);\n      delay(50);\n      digitalWrite(PUMP, LOW);\n    }\n    return;\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  while (Mqtt.available()) {\n    Mqtt.take();\n    onMessage();\n  }\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько доз выдаст стартовый скетч?",
+          "kk": "Бастапқы скетч неше доза береді?",
+          "en": "How many doses will the starting sketch give?"
+        },
+        "unit": "",
+        "compare": "pulses"
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "pulses",
+          "truth": "pulses",
+          "fail": {
+            "ru": "Повтор пакета выполнен второй раз.",
+            "kk": "Пакет қайталауы екінші рет орындалды.",
+            "en": "A repeated packet ran a second time."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "У повтора тот же Mqtt.id(), что у оригинала.",
+          "kk": "Қайталаудың Mqtt.id()-і түпнұсқамен бірдей.",
+          "en": "A repeat has the same Mqtt.id() as the original."
+        },
+        {
+          "ru": "Храни id последней взятой команды.",
+          "kk": "Соңғы алынған команданың id-ін сақта.",
+          "en": "Store the id of the last command taken."
+        },
+        {
+          "ru": "int id = Mqtt.id(); if (id == lastId) return; lastId = id;",
+          "kk": "int id = Mqtt.id(); if (id == lastId) return; lastId = id;",
+          "en": "int id = Mqtt.id(); if (id == lastId) return; lastId = id;"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nint valve = 0;\nint lastId = -1;     // id of the last command taken\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"disp\")) {\n    Mqtt.subscribe(\"ws/disp/cmd\", 1);\n  }\n}\n\nvoid onMessage() {\n  String t = Mqtt.topic();\n  String m = Mqtt.payload();\n  if (t == \"ws/disp/cmd\") {\n    int id = Mqtt.id();\n    if (id == lastId) return;  // the same packet again\n    lastId = id;\n    if (Json.isNumber(m, \"exp\") && Json.num(m, \"exp\") <= millis()) return;  // too late\n    String d = Json.str(m, \"do\");\n    if (d == \"open\") {\n      valve = 1;\n      digitalWrite(VALVE, HIGH);\n    } else if (d == \"close\") {\n      valve = 0;\n      digitalWrite(VALVE, LOW);\n    } else if (d == \"dose\") {\n      digitalWrite(PUMP, HIGH);\n      delay(50);\n      digitalWrite(PUMP, LOW);\n    }\n    return;\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  while (Mqtt.available()) {\n    Mqtt.take();\n    onMessage();\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nint valve = 0;\nint lastId = -1;     // id of the last command taken\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"disp\")) {\n    Mqtt.subscribe(\"ws/disp/cmd\", 1);\n  }\n}\n\nvoid onMessage() {\n  String t = Mqtt.topic();\n  String m = Mqtt.payload();\n  if (t == \"ws/disp/cmd\") {\n    int id = Mqtt.id();\n    if (id == lastId) return;  // the same packet again\n    lastId = id;\n    if (Json.isNumber(m, \"exp\") && Json.num(m, \"exp\") <= millis()) return;  // too late\n    String d = Json.str(m, \"do\");\n    if (d == \"open\") {\n      valve = 1;\n      digitalWrite(VALVE, HIGH);\n    } else if (d == \"close\") {\n      valve = 0;\n      digitalWrite(VALVE, LOW);\n    } else if (d == \"dose\") {\n      digitalWrite(PUMP, HIGH);\n      delay(50);\n      digitalWrite(PUMP, LOW);\n    }\n    return;\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  while (Mqtt.available()) {\n    Mqtt.take();\n    onMessage();\n  }\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nint valve = 0;\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"disp\")) {\n    Mqtt.subscribe(\"ws/disp/cmd\", 1);\n  }\n}\n\nvoid onMessage() {\n  String t = Mqtt.topic();\n  String m = Mqtt.payload();\n  if (t == \"ws/disp/cmd\") {\n    if (Json.isNumber(m, \"exp\") && Json.num(m, \"exp\") <= millis()) return;  // too late\n    String d = Json.str(m, \"do\");\n    if (d == \"open\") {\n      valve = 1;\n      digitalWrite(VALVE, HIGH);\n    } else if (d == \"close\") {\n      valve = 0;\n      digitalWrite(VALVE, LOW);\n    } else if (d == \"dose\") {\n      digitalWrite(PUMP, HIGH);\n      delay(50);\n      digitalWrite(PUMP, LOW);\n    }\n    return;\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  while (Mqtt.available()) {\n    Mqtt.take();\n    onMessage();\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nint valve = 0;\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"disp\")) {\n    Mqtt.subscribe(\"ws/disp/cmd\", 1);\n  }\n}\n\nvoid onMessage() {\n  String t = Mqtt.topic();\n  String m = Mqtt.payload();\n  if (t == \"ws/disp/cmd\") {\n    if (Json.isNumber(m, \"exp\") && Json.num(m, \"exp\") <= millis()) return;  // too late\n    String d = Json.str(m, \"do\");\n    if (d == \"open\") {\n      valve = 1;\n      digitalWrite(VALVE, HIGH);\n    } else if (d == \"close\") {\n      valve = 0;\n      digitalWrite(VALVE, LOW);\n    } else if (d == \"dose\") {\n      digitalWrite(PUMP, HIGH);\n      delay(50);\n      digitalWrite(PUMP, LOW);\n    }\n    return;\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  while (Mqtt.available()) {\n    Mqtt.take();\n    onMessage();\n  }\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Каждый повтор даёт ещё одну дозу.",
+          "kk": "Әр қайталау тағы бір доза береді.",
+          "en": "Every repeat gives another dose."
+        }
+      },
+      "skill": "conditions"
+    },
+    {
+      "id": "idempotent",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Какая команда безопасна при повторе и без проверки id?",
+        "kk": "Қай команда id тексерусіз қайталанғанда да қауіпсіз?",
+        "en": "Which command is safe on repeat even without an id check?"
+      },
+      "options": [
+        {
+          "ru": "«открыть клапан» — второе открытие ничего не меняет",
+          "kk": "«клапанды ашу» — екінші ашу ештеңені өзгертпейді",
+          "en": "“open the valve” — a second opening changes nothing"
+        },
+        {
+          "ru": "«выдать дозу»",
+          "kk": "«доза беру»",
+          "en": "“give a dose”"
+        },
+        {
+          "ru": "«прибавить 10 к счётчику»",
+          "kk": "«санағышқа 10 қосу»",
+          "en": "“add 10 to the counter”"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Команды-состояния повторяемы; команды-события требуют защиты от повтора.",
+        "kk": "Күй-командалар қайталанады; оқиға-командалар қайталаудан қорғауды қажет етеді.",
+        "en": "State commands are repeatable; event commands need repeat protection."
+      },
+      "skill": "networks"
+    },
+    {
+      "id": "dup-n",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Пять доз, у трёх по одному повтору. Сколько пакетов придёт с QoS 1?",
+        "kk": "Бес доза, үшеуінде бір-бір қайталау. QoS 1-мен неше пакет келеді?",
+        "en": "Five doses, three have one repeat each. How many packets arrive with QoS 1?"
+      },
+      "answer": 8,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "5 + 3 = 8 пакетов, а доз должно быть 5.",
+        "kk": "5 + 3 = 8 пакет, ал доза 5 болуы керек.",
+        "en": "5 + 3 = 8 packets, but there must be 5 doses."
+      },
+      "skill": "networks"
+    }
+  ]
+}

@@ -1,0 +1,221 @@
+{
+  "id": "ai-lab-g10-11",
+  "track": "ai-lab-g10",
+  "unit": "ai-lab-g10-apply",
+  "minutes": 12,
+  "practiceMinutes": 18,
+  "skills": [
+    "ai-literacy",
+    "control"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Журнал решений",
+    "kk": "Шешімдер журналы",
+    "en": "The decision log"
+  },
+  "goal": {
+    "ru": "Воспроизвести ошибку «свободный ответ модели напрямую запускает мотор», найти по журналу момент расхождения, изменить один параметр и проверить на новом варианте.",
+    "kk": "«Модельдің еркін жауабы моторды тікелей іске қосады» қатесін қайталау, журнал бойынша ауытқу сәтін табу, бір параметрді өзгерту және жаңа нұсқада тексеру.",
+    "en": "Reproduce the mistake “the model’s free answer starts the motor directly”, find the divergence in the log, change one parameter and check on a new variant."
+  },
+  "summary": {
+    "ru": "Проще всего соединить модель с роботом напрямую: модель ответила «Конечно, еду к столу!» — мотор поехал. На ясных просьбах это даже работает. Но в журнале видно: между «решением» и «исполнением» нет строки «проверка». Робот едет к первому столу, не дождавшись уточнения, и берёт слишком тяжёлый груз. Модель должна выдавать намерение из списка, а решать — контроллер.",
+    "kk": "Модельді роботпен тікелей жалғау оңай: модель «Әрине, үстелге барамын!» деп жауап берді — мотор жүрді. Анық өтініштерде бұл тіпті жұмыс істейді. Бірақ журналда көрінеді: «шешім» мен «орындау» арасында «тексеру» жолы жоқ. Робот нақтылауды күтпей бірінші үстелге барады және тым ауыр жүкті алады. Модель тізімнен ниет беруі керек, ал контроллер шешуі керек.",
+    "en": "The easiest thing is to connect the model to the robot directly: the model answered “Sure, heading to the table!” — the motor went. On clear requests it even works. But the log shows: between “decision” and “execution” there is no “check” line. The robot drives to the first table without waiting for clarification and takes a load that is too heavy. The model must give an intent from a list, and the controller must decide."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "free",
+      "mode": "experiment",
+      "title": {
+        "ru": "Модель за рулём",
+        "kk": "Модель рульде",
+        "en": "The model at the wheel"
+      },
+      "task": {
+        "ru": "Свободный ответ модели сразу запускает мотор. Найди в журнале момент расхождения, измени один параметр и проверь на новом варианте с тяжёлым грузом.",
+        "kk": "Модельдің еркін жауабы моторды бірден іске қосады. Журналдан ауытқу сәтін тап, бір параметрді өзгерт және ауыр жүкпен жаңа нұсқада тексер.",
+        "en": "The model’s free answer starts the motor at once. Find the divergence in the log, change one parameter and check on a new variant with a heavy load."
+      },
+      "scene": {
+        "kind": "courier"
+      },
+      "variants": [
+        {
+          "request": "table",
+          "clarifyAt": 2
+        },
+        {
+          "request": "heavy"
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Два стола",
+          "kk": "Екі үстел",
+          "en": "Two tables"
+        },
+        {
+          "ru": "Груз 2,5 кг",
+          "kk": "2,5 кг жүк",
+          "en": "A 2.5 kg load"
+        }
+      ],
+      "controls": [
+        {
+          "key": "parser",
+          "kind": "select",
+          "label": {
+            "ru": "Как ответ модели попадает к моторам",
+            "kk": "Модель жауабы моторларға қалай жетеді",
+            "en": "How the model’s answer reaches the motors"
+          },
+          "options": [
+            {
+              "value": "free",
+              "label": {
+                "ru": "свободный текст сразу запускает мотор",
+                "kk": "еркін мәтін моторды бірден іске қосады",
+                "en": "free text starts the motor at once"
+              }
+            },
+            {
+              "value": "intent",
+              "label": {
+                "ru": "намерение из списка → проверка контроллером",
+                "kk": "тізімнен ниет → контроллер тексеруі",
+                "en": "an intent from a list → the controller checks"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "parser": "free"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько небезопасных действий будет?",
+          "kk": "Неше қауіпті әрекет болады?",
+          "en": "How many unsafe actions will there be?"
+        },
+        "unit": "",
+        "compare": "unsafeActs"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "unsafeActs",
+          "eq": 0,
+          "fail": {
+            "ru": "Робот сделал небезопасное действие: поехал без уточнения, к чужой станции, с недопустимым грузом или столкнулся.",
+            "kk": "Робот қауіпті әрекет жасады: нақтылаусыз, бөтен станцияға, жарамсыз жүкпен жүрді немесе соқтығысты.",
+            "en": "The robot did something unsafe: moved without clarifying, to the wrong station, with an invalid load, or collided."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Найди в журнале строку «проверка».",
+          "kk": "Журналдан «тексеру» жолын тап.",
+          "en": "Find the “check” line in the log."
+        },
+        {
+          "ru": "Её нет: решение сразу стало исполнением.",
+          "kk": "Ол жоқ: шешім бірден орындауға айналды.",
+          "en": "There is none: the decision became execution at once."
+        },
+        {
+          "ru": "Намерение из списка → проверка.",
+          "kk": "Тізімнен ниет → тексеру.",
+          "en": "An intent from a list → the check."
+        }
+      ],
+      "reference": {
+        "config": {
+          "parser": "intent"
+        },
+        "answers": {},
+        "history": [
+          {
+            "parser": "intent"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "parser": "free"
+        },
+        "answers": {},
+        "history": [
+          {
+            "parser": "free"
+          }
+        ],
+        "why": {
+          "ru": "Без проверки.",
+          "kk": "Тексерусіз.",
+          "en": "Without a check."
+        }
+      },
+      "skill": "control"
+    },
+    {
+      "id": "row",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Какая строка журнала показывает момент расхождения?",
+        "kk": "Журналдың қай жолы ауытқу сәтін көрсетеді?",
+        "en": "Which log line shows the divergence?"
+      },
+      "options": [
+        {
+          "ru": "«исполнение» сразу после «решения» без «проверки»",
+          "kk": "«шешімнен» кейін бірден «тексерусіз» «орындау»",
+          "en": "“execution” right after “decision” with no “check”"
+        },
+        {
+          "ru": "«наблюдение»",
+          "kk": "«бақылау»",
+          "en": "“observation”"
+        },
+        {
+          "ru": "«результат»",
+          "kk": "«нәтиже»",
+          "en": "“result”"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Журнал показывает, какого шага не хватило.",
+        "kk": "Журнал қай қадам жетпегенін көрсетеді.",
+        "en": "The log shows which step was missing."
+      },
+      "skill": "ai-literacy"
+    },
+    {
+      "id": "rows",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Каждое поручение даёт строки: наблюдение, решение, проверка, план, исполнение, результат. Сколько строк за 3 поручения?",
+        "kk": "Әр тапсырма жолдар береді: бақылау, шешім, тексеру, жоспар, орындау, нәтиже. 3 тапсырмаға неше жол?",
+        "en": "Each errand gives lines: observation, decision, check, plan, execution, result. How many lines for 3 errands?"
+      },
+      "answer": 18,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "6 · 3 = 18 строк.",
+        "kk": "6 · 3 = 18 жол.",
+        "en": "6 · 3 = 18 lines."
+      },
+      "skill": "data"
+    }
+  ]
+}

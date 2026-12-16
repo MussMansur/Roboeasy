@@ -1,0 +1,244 @@
+{
+  "id": "ard-lab-a04-05",
+  "track": "ard-lab-a04",
+  "unit": "ard-lab-a04-experiment",
+  "minutes": 12,
+  "practiceMinutes": 16,
+  "skills": [
+    "data",
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Медиана трёх",
+    "kk": "Үштің медианасы",
+    "en": "The median of three"
+  },
+  "goal": {
+    "ru": "Добавить медиану трёх перед средним, чтобы одиночные выбросы отклоняли результат не больше чем на 10 кодов.",
+    "kk": "Жалғыз шығарындылар нәтижені 10 кодтан артық ауытқытпайтындай орташаның алдына үштің медианасын қосу.",
+    "en": "Add a median of three before the average so single spikes move the result by no more than 10 codes."
+  },
+  "summary": {
+    "ru": "Медиана трёх берёт среднее по величине из трёх последних отсчётов. Для 20, 21, 99 это 21: одиночный выброс просто выпадает, а среднее (46,67) его размазывает.",
+    "kk": "Үштің медианасы соңғы үш есептің шамасы бойынша ортаңғысын алады. 20, 21, 99 үшін бұл 21: жалғыз шығарынды жай түсіп қалады, ал орташа (46,67) оны жағады.",
+    "en": "A median of three takes the middle value of the last three readings. For 20, 21, 99 it is 21: a single spike just drops out, while the mean (46.67) smears it."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "median",
+      "title": {
+        "ru": "Выбросы датчика",
+        "kk": "Датчик шығарындылары",
+        "en": "Sensor spikes"
+      },
+      "task": {
+        "ru": "Иногда датчик выдаёт один дикий отсчёт (950…1000 или 20). Включи медиану трёх: отклонение на выбросах ≤ 10 кодов. Проверь на втором баке.",
+        "kk": "Кейде датчик бір жабайы есеп береді (950…1000 немесе 20). Үштің медианасын қос: шығарындыларда ауытқу ≤ 10 код. Екінші бакта тексер.",
+        "en": "Sometimes the sensor gives one wild reading (950…1000 or 20). Turn on the median of three: deviation on spikes ≤ 10 codes. Check on the second tank."
+      },
+      "scene": {
+        "kind": "signal",
+        "duration": 5,
+        "noise": 4,
+        "thr": 900
+      },
+      "variants": [
+        {
+          "level": 400,
+          "spikes": [
+            [
+              1.2,
+              950
+            ],
+            [
+              2.5,
+              980
+            ],
+            [
+              3.7,
+              20
+            ]
+          ]
+        },
+        {
+          "level": 620,
+          "spikes": [
+            [
+              0.8,
+              1000
+            ],
+            [
+              2.1,
+              10
+            ],
+            [
+              4,
+              990
+            ]
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Бак 1",
+          "kk": "1-бак",
+          "en": "Tank 1"
+        },
+        {
+          "ru": "Бак 2",
+          "kk": "2-бак",
+          "en": "Tank 2"
+        }
+      ],
+      "program": {
+        "lang": "arduino",
+        "start": "const int N = 4;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 900;        // LED on above this level\nconst int OFF = 900;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  int m = raw;\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = (idx + 1) % N;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "На сколько кодов выброс 950 сдвинет среднее по 4, примерно?",
+          "kk": "950 шығарындысы 4 бойынша орташаны шамамен неше кодқа жылжытады?",
+          "en": "By roughly how many codes will a 950 spike shift an average of 4?"
+        },
+        "unit": "",
+        "compare": "spikeDev"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "spikeDev",
+          "max": 10,
+          "fail": {
+            "ru": "Выброс всё ещё виден в результате.",
+            "kk": "Шығарынды нәтижеде әлі көрінеді.",
+            "en": "The spike still shows in the result."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "maxErr",
+          "max": 6
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Среднее по 4 делит выброс на 4, но не убирает его.",
+          "kk": "4 бойынша орташа шығарындыны 4-ке бөледі, бірақ алып тастамайды.",
+          "en": "An average of 4 divides the spike by 4 but does not remove it."
+        },
+        {
+          "ru": "Перед средним возьми медиану трёх последних сырых отсчётов.",
+          "kk": "Орташаның алдында соңғы үш шикі есептің медианасын ал.",
+          "en": "Before averaging take the median of the last three raw readings."
+        },
+        {
+          "ru": "int m = med3(a, b, raw); где med3 = max(min(x, y), min(max(x, y), z)).",
+          "kk": "int m = med3(a, b, raw); мұнда med3 = max(min(x, y), min(max(x, y), z)).",
+          "en": "int m = med3(a, b, raw); where med3 = max(min(x, y), min(max(x, y), z))."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int N = 4;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 900;        // LED on above this level\nconst int OFF = 900;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nint med3(int x, int y, int z) {\n  int lo = min(x, y);\n  int hi = max(x, y);\n  return max(lo, min(hi, z));\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  int m = med3(a, b, raw);\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = (idx + 1) % N;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int N = 4;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 900;        // LED on above this level\nconst int OFF = 900;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nint med3(int x, int y, int z) {\n  int lo = min(x, y);\n  int hi = max(x, y);\n  return max(lo, min(hi, z));\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  int m = med3(a, b, raw);\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = (idx + 1) % N;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int N = 4;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 900;        // LED on above this level\nconst int OFF = 900;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  int m = raw;\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = (idx + 1) % N;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int N = 4;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 900;        // LED on above this level\nconst int OFF = 900;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  int m = raw;\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = (idx + 1) % N;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Только среднее: выброс сдвигает результат на 140 кодов.",
+          "kk": "Тек орташа: шығарынды нәтижені 140 кодқа жылжытады.",
+          "en": "Average only: a spike shifts the result by 140 codes."
+        }
+      },
+      "skill": "data",
+      "wrongs": [
+        {
+          "config": {
+            "program": "const int N = 16;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 900;        // LED on above this level\nconst int OFF = 900;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  int m = raw;\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = (idx + 1) % N;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "const int N = 16;          // window, samples\nconst int PERIOD = 20;    // ms between samples\nconst int ON = 900;        // LED on above this level\nconst int OFF = 900;       // LED off below this level\nconst int LED = 13;\n\nint buf[N];\nint idx = 0;\nlong sum = 0;\nint a = 0;\nint b = 0;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED, OUTPUT);\n  int x = analogRead(A0);\n  for (int i = 0; i < N; i++) {\n    buf[i] = x;\n  }\n  sum = (long)x * N;\n  a = x;\n  b = x;\n}\n\nvoid loop() {\n  if (millis() - last < PERIOD) return;\n  last = millis();\n  int raw = analogRead(A0);\n  int m = raw;\n  a = b;\n  b = raw;\n  sum -= buf[idx];\n  buf[idx] = m;\n  sum += m;\n  idx = (idx + 1) % N;\n  float y = sum / (float)N;\n  if (!led && y > ON) {\n    led = true;\n    digitalWrite(LED, HIGH);\n  }\n  if (led && y < OFF) {\n    led = false;\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(y, 1);\n}\n"
+            }
+          ],
+          "why": {
+            "ru": "Длинное окно уменьшает выброс, но не убирает: 37 кодов.",
+            "kk": "Ұзын терезе шығарындыны азайтады, бірақ алмайды: 37 код.",
+            "en": "A long window shrinks the spike but does not remove it: 37 codes."
+          }
+        }
+      ]
+    },
+    {
+      "id": "med-q",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Чему равна медиана чисел 20, 21, 99?",
+        "kk": "20, 21, 99 сандарының медианасы неге тең?",
+        "en": "What is the median of 20, 21, 99?"
+      },
+      "answer": 21,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "Упорядочим: 20, 21, 99 — посередине 21.",
+        "kk": "Ретке келтірейік: 20, 21, 99 — ортасында 21.",
+        "en": "Sort: 20, 21, 99 — 21 is in the middle."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "two-spikes",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Когда медиана трёх не спасёт?",
+        "kk": "Үштің медианасы қашан құтқармайды?",
+        "en": "When will a median of three not help?"
+      },
+      "options": [
+        {
+          "ru": "Если выбросы идут два подряд",
+          "kk": "Шығарындылар қатарынан екеу болса",
+          "en": "If spikes come two in a row"
+        },
+        {
+          "ru": "Если шум маленький",
+          "kk": "Шу кішкентай болса",
+          "en": "If noise is small"
+        },
+        {
+          "ru": "Если уровень растёт",
+          "kk": "Деңгей өссе",
+          "en": "If the level rises"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Из трёх отсчётов два плохих — медиана выберет плохой. Для пар выбросов нужна медиана пяти.",
+        "kk": "Үш есептің екеуі жаман — медиана жаманды таңдайды. Жұп шығарындыларға бестің медианасы керек.",
+        "en": "Two bad readings out of three — the median picks a bad one. Pairs of spikes need a median of five."
+      },
+      "skill": "data"
+    }
+  ]
+}

@@ -1,0 +1,221 @@
+{
+  "id": "ard-lab-a02-08",
+  "track": "ard-lab-a02",
+  "unit": "ard-lab-a02-experiment",
+  "minutes": 12,
+  "practiceMinutes": 16,
+  "skills": [
+    "microcontrollers",
+    "variables"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Удержание кнопки",
+    "kk": "Түймені ұстап тұру",
+    "en": "Holding the button"
+  },
+  "goal": {
+    "ru": "Через 1 с удержания один раз переключить направление ленты, не дожидаясь отпускания, и не путать удержание с коротким нажатием.",
+    "kk": "Ұстап тұрудың 1 с-інен кейін жіберуді күтпей таспа бағытын бір рет ауыстыру және ұстап тұруды қысқа басумен шатастырмау.",
+    "en": "After 1 s of holding, switch the belt direction once without waiting for the release, and do not confuse a hold with a short press."
+  },
+  "summary": {
+    "ru": "Удержание проверяют на каждом проходе, пока кнопка нажата. Флаг holdDone гарантирует одно срабатывание на одно удержание.",
+    "kk": "Ұстап тұру түйме басулы тұрғанда әр өтуде тексеріледі. holdDone жалаушасы бір ұстауға бір іске қосылуды қамтамасыз етеді.",
+    "en": "The hold is checked on every pass while the button is pressed. The holdDone flag guarantees one firing per hold."
+  },
+  "steps": [
+    {
+      "id": "hold-why",
+      "type": "theory",
+      "title": {
+        "ru": "Флаг «уже сработало»",
+        "kk": "«Іске қосылып қойды» жалаушасы",
+        "en": "The “already fired” flag"
+      },
+      "body": {
+        "ru": "Условие `stable == LOW && now − pressedAt >= 1000` истинно **каждую миллисекунду** после первой секунды удержания. Без флага направление сменилось бы сотни раз.\n\nФлаг `holdDone`: сбрасываем на новом нажатии, ставим при срабатывании. Пока он `true`, удержание не повторяется.\n\nКонтрольный опыт: нажатие 1,5 с даёт **ровно одно** переключение D8 в момент 1,0 с от начала нажатия (плюс 20 мс антидребезга).",
+        "kk": "`stable == LOW && now − pressedAt >= 1000` шарты ұстаудың бірінші секундынан кейін **әр миллисекунд** ақиқат. Жалаушасыз бағыт жүздеген рет ауысар еді.\n\n`holdDone` жалаушасы: жаңа басуда тастаймыз, іске қосылғанда қоямыз. Ол `true` болғанша ұстау қайталанбайды.\n\nБақылау тәжірибесі: 1,5 с басу басудың басынан 1,0 с сәтінде (плюс 20 мс дірілге қарсы) D8-дің **дәл бір** ауысуын береді.",
+        "en": "The condition `stable == LOW && now − pressedAt >= 1000` is true **every millisecond** after the first second of holding. Without a flag the direction would change hundreds of times.\n\nThe `holdDone` flag: cleared on a new press, set when firing. While it is `true`, the hold does not repeat.\n\nControl experiment: a 1.5 s press gives **exactly one** D8 switch at 1.0 s from the press start (plus 20 ms of debouncing)."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "hold",
+      "title": {
+        "ru": "Одно удержание — один реверс",
+        "kk": "Бір ұстау — бір реверс",
+        "en": "One hold, one reverse"
+      },
+      "task": {
+        "ru": "Удержание ≥ 1 с должно один раз переключить D8 (направление), короткие нажатия по-прежнему переключают ленту. Сейчас реверс «дребезжит».",
+        "kk": "≥ 1 с ұстау D8-ді (бағытты) бір рет ауыстыруы керек, қысқа басулар бұрынғыдай таспаны ауыстырады. Қазір реверс «дірілдейді».",
+        "en": "A hold ≥ 1 s must switch D8 (direction) once, short presses still switch the belt. Now the reverse “chatters”."
+      },
+      "scene": {
+        "kind": "conveyor",
+        "presses": [
+          {
+            "pin": 2,
+            "t": 0.4,
+            "dur": 0.3,
+            "bounce": 6
+          },
+          {
+            "pin": 2,
+            "t": 1.2,
+            "dur": 1.5,
+            "bounce": 6
+          },
+          {
+            "pin": 2,
+            "t": 3.2,
+            "dur": 0.25,
+            "bounce": 6
+          },
+          {
+            "pin": 2,
+            "t": 4,
+            "dur": 0.8,
+            "bounce": 6
+          },
+          {
+            "pin": 2,
+            "t": 5.2,
+            "dur": 0.2,
+            "bounce": 6
+          }
+        ],
+        "duration": 6.5
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "const int BTN = 2;\nconst int REV = 8;\nconst int BELT = 9;\nconst unsigned long DEBOUNCE = 20;\nconst unsigned long SHORT_MAX = 600;\nconst unsigned long HOLD = 1000;\nint stable = HIGH;\nint lastRaw = HIGH;\nunsigned long changedAt = 0;\nunsigned long pressedAt = 0;\nbool holdDone = false;\nbool belt = false;\nbool reverse = false;\n\nvoid setup() {\n  pinMode(BTN, INPUT_PULLUP);\n  pinMode(REV, OUTPUT);\n  pinMode(BELT, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  int raw = digitalRead(BTN);\n  if (raw != lastRaw) {\n    lastRaw = raw;\n    changedAt = now;\n  }\n  if (now - changedAt >= DEBOUNCE && raw != stable) {\n    stable = raw;\n    if (stable == LOW) {\n      pressedAt = now;\n      holdDone = false;\n    } else if (now - pressedAt < SHORT_MAX) {\n      belt = !belt;\n      digitalWrite(BELT, belt);\n    }\n  }\n  if (stable == LOW && now - pressedAt >= HOLD) {\n    holdDone = true;\n    reverse = !reverse;\n    digitalWrite(REV, reverse);\n  }\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько раз сменится направление в стартовом скетче?",
+          "kk": "Бастапқы скетчте бағыт неше рет ауысады?",
+          "en": "How many times will the direction change in the starting sketch?"
+        },
+        "compare": "revToggles"
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "revToggles",
+          "truth": "holds",
+          "fail": {
+            "ru": "Направление сменилось не один раз на удержание.",
+            "kk": "Бағыт бір ұстауға бір реттен көп ауысты.",
+            "en": "The direction changed more than once per hold."
+          }
+        },
+        {
+          "type": "match",
+          "metric": "beltToggles",
+          "truth": "shortPresses"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Условие удержания истинно на каждом проходе после 1 с.",
+          "kk": "Ұстау шарты 1 с-тан кейін әр өтуде ақиқат.",
+          "en": "The hold condition is true on every pass after 1 s."
+        },
+        {
+          "ru": "Добавь в условие !holdDone и ставь holdDone = true при срабатывании.",
+          "kk": "Шартқа !holdDone қос және іске қосылғанда holdDone = true қой.",
+          "en": "Add !holdDone to the condition and set holdDone = true when firing."
+        },
+        {
+          "ru": "if (stable == LOW && !holdDone && now - pressedAt >= HOLD) { holdDone = true; … }",
+          "kk": "if (stable == LOW && !holdDone && now - pressedAt >= HOLD) { holdDone = true; … }",
+          "en": "if (stable == LOW && !holdDone && now - pressedAt >= HOLD) { holdDone = true; … }"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int BTN = 2;\nconst int REV = 8;\nconst int BELT = 9;\nconst unsigned long DEBOUNCE = 20;\nconst unsigned long SHORT_MAX = 600;\nconst unsigned long HOLD = 1000;\nint stable = HIGH;\nint lastRaw = HIGH;\nunsigned long changedAt = 0;\nunsigned long pressedAt = 0;\nbool holdDone = false;\nbool belt = false;\nbool reverse = false;\n\nvoid setup() {\n  pinMode(BTN, INPUT_PULLUP);\n  pinMode(REV, OUTPUT);\n  pinMode(BELT, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  int raw = digitalRead(BTN);\n  if (raw != lastRaw) {\n    lastRaw = raw;\n    changedAt = now;\n  }\n  if (now - changedAt >= DEBOUNCE && raw != stable) {\n    stable = raw;\n    if (stable == LOW) {\n      pressedAt = now;\n      holdDone = false;\n    } else if (now - pressedAt < SHORT_MAX) {\n      belt = !belt;\n      digitalWrite(BELT, belt);\n    }\n  }\n  if (stable == LOW && !holdDone && now - pressedAt >= HOLD) {\n    holdDone = true;\n    reverse = !reverse;\n    digitalWrite(REV, reverse);\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int BTN = 2;\nconst int REV = 8;\nconst int BELT = 9;\nconst unsigned long DEBOUNCE = 20;\nconst unsigned long SHORT_MAX = 600;\nconst unsigned long HOLD = 1000;\nint stable = HIGH;\nint lastRaw = HIGH;\nunsigned long changedAt = 0;\nunsigned long pressedAt = 0;\nbool holdDone = false;\nbool belt = false;\nbool reverse = false;\n\nvoid setup() {\n  pinMode(BTN, INPUT_PULLUP);\n  pinMode(REV, OUTPUT);\n  pinMode(BELT, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  int raw = digitalRead(BTN);\n  if (raw != lastRaw) {\n    lastRaw = raw;\n    changedAt = now;\n  }\n  if (now - changedAt >= DEBOUNCE && raw != stable) {\n    stable = raw;\n    if (stable == LOW) {\n      pressedAt = now;\n      holdDone = false;\n    } else if (now - pressedAt < SHORT_MAX) {\n      belt = !belt;\n      digitalWrite(BELT, belt);\n    }\n  }\n  if (stable == LOW && !holdDone && now - pressedAt >= HOLD) {\n    holdDone = true;\n    reverse = !reverse;\n    digitalWrite(REV, reverse);\n  }\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int BTN = 2;\nconst int REV = 8;\nconst int BELT = 9;\nconst unsigned long DEBOUNCE = 20;\nconst unsigned long SHORT_MAX = 600;\nconst unsigned long HOLD = 1000;\nint stable = HIGH;\nint lastRaw = HIGH;\nunsigned long changedAt = 0;\nunsigned long pressedAt = 0;\nbool holdDone = false;\nbool belt = false;\nbool reverse = false;\n\nvoid setup() {\n  pinMode(BTN, INPUT_PULLUP);\n  pinMode(REV, OUTPUT);\n  pinMode(BELT, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  int raw = digitalRead(BTN);\n  if (raw != lastRaw) {\n    lastRaw = raw;\n    changedAt = now;\n  }\n  if (now - changedAt >= DEBOUNCE && raw != stable) {\n    stable = raw;\n    if (stable == LOW) {\n      pressedAt = now;\n      holdDone = false;\n    } else if (now - pressedAt < SHORT_MAX) {\n      belt = !belt;\n      digitalWrite(BELT, belt);\n    }\n  }\n  if (stable == LOW && now - pressedAt >= HOLD) {\n    holdDone = true;\n    reverse = !reverse;\n    digitalWrite(REV, reverse);\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int BTN = 2;\nconst int REV = 8;\nconst int BELT = 9;\nconst unsigned long DEBOUNCE = 20;\nconst unsigned long SHORT_MAX = 600;\nconst unsigned long HOLD = 1000;\nint stable = HIGH;\nint lastRaw = HIGH;\nunsigned long changedAt = 0;\nunsigned long pressedAt = 0;\nbool holdDone = false;\nbool belt = false;\nbool reverse = false;\n\nvoid setup() {\n  pinMode(BTN, INPUT_PULLUP);\n  pinMode(REV, OUTPUT);\n  pinMode(BELT, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  int raw = digitalRead(BTN);\n  if (raw != lastRaw) {\n    lastRaw = raw;\n    changedAt = now;\n  }\n  if (now - changedAt >= DEBOUNCE && raw != stable) {\n    stable = raw;\n    if (stable == LOW) {\n      pressedAt = now;\n      holdDone = false;\n    } else if (now - pressedAt < SHORT_MAX) {\n      belt = !belt;\n      digitalWrite(BELT, belt);\n    }\n  }\n  if (stable == LOW && now - pressedAt >= HOLD) {\n    holdDone = true;\n    reverse = !reverse;\n    digitalWrite(REV, reverse);\n  }\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Без флага реверс срабатывает на каждом проходе после первой секунды.",
+          "kk": "Жалаушасыз реверс бірінші секундтан кейін әр өтуде іске қосылады.",
+          "en": "Without the flag the reverse fires on every pass after the first second."
+        }
+      },
+      "skill": "variables",
+      "wrongs": [
+        {
+          "config": {
+            "program": "const int BTN = 2;\nconst int REV = 8;\nconst int BELT = 9;\nconst unsigned long DEBOUNCE = 20;\nconst unsigned long SHORT_MAX = 600;\nconst unsigned long HOLD = 1000;\nint stable = HIGH;\nint lastRaw = HIGH;\nunsigned long changedAt = 0;\nunsigned long pressedAt = 0;\nbool holdDone = false;\nbool belt = false;\nbool reverse = false;\n\nvoid setup() {\n  pinMode(BTN, INPUT_PULLUP);\n  pinMode(REV, OUTPUT);\n  pinMode(BELT, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  int raw = digitalRead(BTN);\n  if (raw != lastRaw) {\n    lastRaw = raw;\n    changedAt = now;\n  }\n  if (now - changedAt >= DEBOUNCE && raw != stable) {\n    stable = raw;\n    if (stable == LOW) {\n      pressedAt = now;\n      holdDone = false;\n    } else if (true) {\n      belt = !belt;\n      digitalWrite(BELT, belt);\n    }\n  }\n  if (stable == LOW && !holdDone && now - pressedAt >= HOLD) {\n    holdDone = true;\n    reverse = !reverse;\n    digitalWrite(REV, reverse);\n  }\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "const int BTN = 2;\nconst int REV = 8;\nconst int BELT = 9;\nconst unsigned long DEBOUNCE = 20;\nconst unsigned long SHORT_MAX = 600;\nconst unsigned long HOLD = 1000;\nint stable = HIGH;\nint lastRaw = HIGH;\nunsigned long changedAt = 0;\nunsigned long pressedAt = 0;\nbool holdDone = false;\nbool belt = false;\nbool reverse = false;\n\nvoid setup() {\n  pinMode(BTN, INPUT_PULLUP);\n  pinMode(REV, OUTPUT);\n  pinMode(BELT, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  int raw = digitalRead(BTN);\n  if (raw != lastRaw) {\n    lastRaw = raw;\n    changedAt = now;\n  }\n  if (now - changedAt >= DEBOUNCE && raw != stable) {\n    stable = raw;\n    if (stable == LOW) {\n      pressedAt = now;\n      holdDone = false;\n    } else if (true) {\n      belt = !belt;\n      digitalWrite(BELT, belt);\n    }\n  }\n  if (stable == LOW && !holdDone && now - pressedAt >= HOLD) {\n    holdDone = true;\n    reverse = !reverse;\n    digitalWrite(REV, reverse);\n  }\n}\n"
+            }
+          ],
+          "why": {
+            "ru": "Без проверки длины на отпускании удержание ещё и переключает ленту.",
+            "kk": "Жібергенде ұзақтықты тексермесе, ұстау таспаны да ауыстырады.",
+            "en": "Without checking the length at release, the hold also switches the belt."
+          }
+        }
+      ]
+    },
+    {
+      "id": "flag",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Где сбрасывать holdDone = false?",
+        "kk": "holdDone = false қай жерде тастау керек?",
+        "en": "Where should holdDone = false be cleared?"
+      },
+      "options": [
+        {
+          "ru": "На устойчивом фронте нового нажатия",
+          "kk": "Жаңа басудың тұрақты фронтында",
+          "en": "At the stable edge of a new press"
+        },
+        {
+          "ru": "На каждом проходе loop()",
+          "kk": "loop()-тың әр өтуінде",
+          "en": "On every loop() pass"
+        },
+        {
+          "ru": "Только в setup()",
+          "kk": "Тек setup()-та",
+          "en": "Only in setup()"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Сброс на каждом проходе вернёт повторы, а только в setup() разрешит лишь одно удержание за всю работу.",
+        "kk": "Әр өтуде тастау қайталауларды қайтарады, ал тек setup()-та тастау бүкіл жұмыста бір ғана ұстауға рұқсат береді.",
+        "en": "Clearing on every pass brings the repeats back, clearing only in setup() allows just one hold for the whole run."
+      },
+      "skill": "variables"
+    }
+  ]
+}

@@ -1,0 +1,233 @@
+{
+  "id": "ard-lab-a08-02",
+  "track": "ard-lab-a08",
+  "unit": "ard-lab-a08-explore",
+  "minutes": 10,
+  "practiceMinutes": 15,
+  "skills": [
+    "mechanisms",
+    "calibration"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Нулевое положение",
+    "kk": "Нөлдік күй",
+    "en": "The zero position"
+  },
+  "goal": {
+    "ru": "Найти ошибку установки качалки серво и скомпенсировать её поправкой.",
+    "kk": "Серво тербелгішін орнату қатесін тауып, оны түзетумен өтеу.",
+    "en": "Find the servo horn mounting error and compensate it with a correction."
+  },
+  "summary": {
+    "ru": "Качалку надевают на шлицы серво с шагом в несколько градусов, поэтому угол 90 почти никогда не даёт ровно «вверх». Ошибку нуля находят опытом и прибавляют поправку ко всем командам — один раз, в одном месте.",
+    "kk": "Тербелгішті серво шлицтеріне бірнеше градус қадаммен кигізеді, сондықтан 90 бұрышы ешқашан дерлік дәл «жоғары» бермейді. Нөл қатесін тәжірибемен тауып, барлық командаларға түзетуді қосады — бір рет, бір жерде.",
+    "en": "A horn goes onto the servo splines in steps of several degrees, so the angle 90 almost never gives exactly “up”. The zero error is found by experiment and a correction is added to every command — once, in one place."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "zero",
+      "title": {
+        "ru": "Ровно вверх",
+        "kk": "Дәл жоғары",
+        "en": "Straight up"
+      },
+      "task": {
+        "ru": "Команда плеча 90°, локоть прямой — рука должна смотреть ровно вверх, но наклонена. Подбери поправку, чтобы конец руки был в точке (0; 140) с точностью 3 мм, и запиши ошибку установки качалки.",
+        "kk": "Иық командасы 90°, шынтақ түзу — қол дәл жоғары қарауы керек, бірақ еңкейген. Қол ұшы (0; 140) нүктесінде 3 мм дәлдікпен болатындай түзетуді таңда және тербелгішті орнату қатесін жаз.",
+        "en": "The shoulder command is 90°, the elbow straight — the arm should point straight up but leans. Choose a correction so the end is at (0; 140) within 3 mm and write the horn mounting error."
+      },
+      "scene": {
+        "kind": "arm",
+        "mode": "servo",
+        "s2": 180,
+        "trim": 8,
+        "target": [
+          0,
+          140
+        ]
+      },
+      "controls": [
+        {
+          "key": "cal",
+          "kind": "range",
+          "label": {
+            "ru": "Поправка",
+            "kk": "Түзету",
+            "en": "Correction"
+          },
+          "min": -15,
+          "max": 15,
+          "step": 1,
+          "unit": "deg"
+        }
+      ],
+      "start": {
+        "cal": 0
+      },
+      "answers": [
+        {
+          "key": "trim",
+          "kind": "number",
+          "label": {
+            "ru": "Ошибка установки качалки",
+            "kk": "Тербелгішті орнату қатесі",
+            "en": "Horn mounting error"
+          },
+          "unit": "deg"
+        }
+      ],
+      "predict": {
+        "label": {
+          "ru": "Какой x у конца руки без поправки?",
+          "kk": "Түзетусіз қол ұшының x-і қандай?",
+          "en": "What is the end’s x without a correction?"
+        },
+        "unit": "mm",
+        "compare": "tipX"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "tipErr",
+          "max": 3
+        },
+        {
+          "type": "answer",
+          "key": "trim",
+          "truth": "trim",
+          "tol": 1
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Конец ушёл влево — рука повернулась больше, чем на 90°.",
+          "kk": "Ұшы солға кетті — қол 90°-тан көп бұрылды.",
+          "en": "The end went left — the arm turned more than 90°."
+        },
+        {
+          "ru": "x ≈ −19,5 мм: asin(19,5 / 140) ≈ 8°.",
+          "kk": "x ≈ −19,5 мм: asin(19,5 / 140) ≈ 8°.",
+          "en": "x ≈ −19.5 mm: asin(19.5 / 140) ≈ 8°."
+        },
+        {
+          "ru": "Поправка −8, ошибка установки +8°.",
+          "kk": "Түзету −8, орнату қатесі +8°.",
+          "en": "Correction −8, mounting error +8°."
+        }
+      ],
+      "reference": {
+        "config": {
+          "cal": -8
+        },
+        "answers": {
+          "0:trim": 8
+        },
+        "history": [
+          {
+            "cal": -8
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "cal": 0
+        },
+        "answers": {
+          "0:trim": 0
+        },
+        "history": [
+          {
+            "cal": 0
+          }
+        ],
+        "why": {
+          "ru": "Ошибка нуля не учтена.",
+          "kk": "Нөл қатесі ескерілмеген.",
+          "en": "The zero error is not accounted for."
+        }
+      },
+      "skill": "calibration",
+      "wrongs": [
+        {
+          "config": {
+            "cal": 8
+          },
+          "answers": {
+            "0:trim": 8
+          },
+          "history": [
+            {
+              "cal": 8
+            }
+          ],
+          "why": {
+            "ru": "Поправка не в ту сторону.",
+            "kk": "Түзету басқа жаққа.",
+            "en": "The correction goes the wrong way."
+          }
+        }
+      ]
+    },
+    {
+      "id": "where",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Где в скетче лучше хранить поправку нуля?",
+        "kk": "Нөл түзетуін скетчте қай жерде сақтаған дұрыс?",
+        "en": "Where in a sketch is the zero correction best kept?"
+      },
+      "options": [
+        {
+          "ru": "В одной константе, которую прибавляет функция записи угла",
+          "kk": "Бұрыш жазу функциясы қосатын бір константада",
+          "en": "In one constant added by the function that writes the angle"
+        },
+        {
+          "ru": "В каждой строке write() своим числом",
+          "kk": "Әр write() жолында өз санымен",
+          "en": "In every write() line as its own number"
+        },
+        {
+          "ru": "Нигде, переставить качалку",
+          "kk": "Еш жерде, тербелгішті қайта қою",
+          "en": "Nowhere, re-mount the horn"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Одна константа — одна правка при замене серво.",
+        "kk": "Бір константа — серво ауыстырғанда бір түзету.",
+        "en": "One constant — one fix when the servo is replaced."
+      },
+      "skill": "calibration"
+    },
+    {
+      "id": "asin",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Вытянутая рука 140 мм, конец ушёл на 24 мм вбок от вертикали. На сколько градусов ошибка нуля?",
+        "kk": "140 мм созылған қол, ұшы тігінен 24 мм бүйірге кетті. Нөл қатесі неше градус?",
+        "en": "The straight 140 mm arm’s end is 24 mm off the vertical. How many degrees is the zero error?"
+      },
+      "answer": 9.9,
+      "tolerance": 0.3,
+      "unit": {
+        "ru": "°",
+        "kk": "°",
+        "en": "°"
+      },
+      "explanation": {
+        "ru": "asin(24 / 140) ≈ 9,9°.",
+        "kk": "asin(24 / 140) ≈ 9,9°.",
+        "en": "asin(24 / 140) ≈ 9.9°."
+      },
+      "skill": "calibration"
+    }
+  ]
+}

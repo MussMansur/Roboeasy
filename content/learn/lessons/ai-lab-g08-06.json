@@ -1,0 +1,209 @@
+{
+  "id": "ai-lab-g08-06",
+  "track": "ai-lab-g08",
+  "unit": "ai-lab-g08-experiment",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "vibe-coding"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Две гипотезы ИИ",
+    "kk": "ЖИ-дің екі болжамы",
+    "en": "Two AI hypotheses"
+  },
+  "goal": {
+    "ru": "Проверить запуском две гипотезы ИИ о причине дефекта и выбрать ту, что объясняет все случаи.",
+    "kk": "ЖИ-дің ақау себебі туралы екі болжамын іске қосу арқылы тексеру және барлық жағдайды түсіндіретінін таңдау.",
+    "en": "Check by running two AI hypotheses about the cause and pick the one that explains all cases."
+  },
+  "summary": {
+    "ru": "ИИ предложил: 1) окно мало — увеличить до 200 мс; 2) начальное last = 0 подавляет событие в момент 0 — начать с None. Обе звучат правдоподобно. Первая «чинит» 0, 5, 130 ценой законной команды: при окне 200 подавлено и 130 мс.",
+    "kk": "ЖИ ұсынды: 1) терезе кішкентай — 200 мс-қа дейін үлкейту; 2) бастапқы last = 0 0 сәтіндегі оқиғаны басады — None-дан бастау. Екеуі де сенімді естіледі. Бірінші 0, 5, 130-ды заңды команда есебінен «жөндейді»: 200 терезесінде 130 мс та басылады.",
+    "en": "AI suggested: 1) the window is small — raise it to 200 ms; 2) the initial last = 0 suppresses the event at 0 — start from None. Both sound plausible. The first “fixes” 0, 5, 130 at the cost of a legitimate command: with a 200 window 130 ms is suppressed too."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "hyp",
+      "title": {
+        "ru": "Какая гипотеза верна",
+        "kk": "Қай болжам дұрыс",
+        "en": "Which hypothesis is right"
+      },
+      "task": {
+        "ru": "Примени каждую гипотезу и запусти скрытый набор из 8 случаев.",
+        "kk": "Әр болжамды қолданып, 8 жағдайдан тұратын жасырын жиынды іске қос.",
+        "en": "Apply each hypothesis and run the hidden suite of 8 cases."
+      },
+      "scene": {
+        "kind": "debug",
+        "mode": "hyp",
+        "cases": [
+          [
+            [
+              0,
+              5,
+              130
+            ],
+            25
+          ]
+        ]
+      },
+      "controls": [
+        {
+          "key": "hypothesis",
+          "kind": "select",
+          "label": {
+            "ru": "Гипотеза",
+            "kk": "Болжам",
+            "en": "Hypothesis"
+          },
+          "options": [
+            {
+              "value": "window",
+              "label": {
+                "ru": "1: окно мало — сделать 200 мс",
+                "kk": "1: терезе кіші — 200 мс жасау",
+                "en": "1: window too small — make it 200 ms"
+              }
+            },
+            {
+              "value": "init",
+              "label": {
+                "ru": "2: начальное last = 0 — начать с None",
+                "kk": "2: бастапқы last = 0 — None-дан бастау",
+                "en": "2: initial last = 0 — start from None"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "hypothesis": "window"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько скрытых случаев пройдёт гипотеза 1?",
+          "kk": "1-болжам неше жасырын жағдайдан өтеді?",
+          "en": "How many hidden cases will hypothesis 1 pass?"
+        },
+        "unit": "",
+        "compare": "hiddenPass"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "hiddenOk",
+          "eq": true,
+          "fail": {
+            "ru": "Гипотеза ломает другие случаи.",
+            "kk": "Болжам басқа жағдайларды бұзады.",
+            "en": "The hypothesis breaks other cases."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "При окне 200 подавлено и законное событие в 130 мс.",
+          "kk": "200 терезесінде 130 мс-тағы заңды оқиға да басылады.",
+          "en": "With a 200 window the legitimate event at 130 ms is suppressed too."
+        },
+        {
+          "ru": "Дефект только при старте в 0 мс.",
+          "kk": "Ақау тек 0 мс-тан басталғанда.",
+          "en": "The defect is only when starting at 0 ms."
+        },
+        {
+          "ru": "Выбери гипотезу 2.",
+          "kk": "2-болжамды таңда.",
+          "en": "Choose hypothesis 2."
+        }
+      ],
+      "reference": {
+        "config": {
+          "hypothesis": "init"
+        },
+        "answers": {},
+        "history": [
+          {
+            "hypothesis": "init"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "hypothesis": "window"
+        },
+        "answers": {},
+        "history": [
+          {
+            "hypothesis": "window"
+          }
+        ],
+        "why": {
+          "ru": "Окно 200 мс подавляет законные команды.",
+          "kk": "200 мс терезе заңды командаларды басады.",
+          "en": "A 200 ms window suppresses legitimate commands."
+        }
+      },
+      "skill": "vibe-coding"
+    },
+    {
+      "id": "plausible",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Как выбрать между двумя правдоподобными гипотезами?",
+        "kk": "Екі сенімді болжамның арасынан қалай таңдауға болады?",
+        "en": "How to choose between two plausible hypotheses?"
+      },
+      "options": [
+        {
+          "ru": "Проверить обе на одном наборе случаев",
+          "kk": "Екеуін бірдей жағдайлар жиынында тексеру",
+          "en": "Check both on the same set of cases"
+        },
+        {
+          "ru": "Взять первую",
+          "kk": "Біріншісін алу",
+          "en": "Take the first"
+        },
+        {
+          "ru": "Взять ту, что длиннее объяснена",
+          "kk": "Ұзағырақ түсіндірілгенін алу",
+          "en": "Take the longer-explained one"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Правдоподобие — не доказательство; запуск — доказательство.",
+        "kk": "Сенімділік — дәлел емес; іске қосу — дәлел.",
+        "en": "Plausibility is not proof; running is."
+      },
+      "skill": "vibe-coding"
+    },
+    {
+      "id": "lost",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Окно 200 мс, нажатия каждые 150 мс в течение 3 с (20 нажатий). Сколько засчитает счётчик?",
+        "kk": "200 мс терезе, басулар 3 с бойы әр 150 мс сайын (20 басу). Санағыш нешеуін есептейді?",
+        "en": "A 200 ms window, presses every 150 ms for 3 s (20 presses). How many will the counter count?"
+      },
+      "answer": 10,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "Засчитывается каждое второе: 0, 300, 600, … — 10 из 20.",
+        "kk": "Әр екіншісі есептеледі: 0, 300, 600, … — 20-дан 10.",
+        "en": "Every second one counts: 0, 300, 600, … — 10 of 20."
+      },
+      "skill": "data"
+    }
+  ]
+}

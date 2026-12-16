@@ -1,0 +1,256 @@
+{
+  "id": "ai-lab-g04-02",
+  "track": "ai-lab-g04",
+  "unit": "ai-lab-g04-explore",
+  "minutes": 10,
+  "practiceMinutes": 15,
+  "skills": [
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Координаты пикселя",
+    "kk": "Пиксель координаталары",
+    "en": "Pixel coordinates"
+  },
+  "goal": {
+    "ru": "Найти центр детали в пикселях и перевести его в миллиметры на ленте.",
+    "kk": "Бөлшек орталығын пиксельмен тауып, оны таспадағы миллиметрге аудару.",
+    "en": "Find the part centre in pixels and convert it to millimetres on the belt."
+  },
+  "summary": {
+    "ru": "Координаты кадра отсчитываются от левого верхнего угла: x вправо, y вниз — не как на школьном графике. Чтобы робот знал, где деталь на ленте, пиксели переводят в миллиметры: здесь x_мм = 2 · x_px.",
+    "kk": "Кадр координаталары сол жақ жоғарғы бұрыштан саналады: x оңға, y төмен — мектеп графигіндегідей емес. Робот бөлшектің таспада қайда екенін білуі үшін пиксельдерді миллиметрге аударады: мұнда x_мм = 2 · x_px.",
+    "en": "Frame coordinates are measured from the top-left corner: x to the right, y down — not like a school graph. For the robot to know where the part is on the belt, pixels are converted to millimetres: here x_mm = 2 · x_px."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "coords",
+      "title": {
+        "ru": "Где деталь",
+        "kk": "Бөлшек қайда",
+        "en": "Where the part is"
+      },
+      "task": {
+        "ru": "Найди центр детали курсором, запиши его x в пикселях и в миллиметрах.",
+        "kk": "Бөлшек орталығын курсормен тауып, оның x-ін пиксельмен және миллиметрмен жаз.",
+        "en": "Find the part centre with the cursor, write down its x in pixels and in millimetres."
+      },
+      "scene": {
+        "kind": "vision",
+        "mode": "pixel",
+        "frames": [
+          [
+            [
+              "A",
+              101,
+              37
+            ]
+          ]
+        ]
+      },
+      "controls": [
+        {
+          "key": "px",
+          "kind": "range",
+          "label": {
+            "ru": "x пикселя",
+            "kk": "Пиксель x",
+            "en": "Pixel x"
+          },
+          "min": 0,
+          "max": 159,
+          "step": 1,
+          "unit": "px"
+        },
+        {
+          "key": "py",
+          "kind": "range",
+          "label": {
+            "ru": "y пикселя",
+            "kk": "Пиксель y",
+            "en": "Pixel y"
+          },
+          "min": 0,
+          "max": 119,
+          "step": 1,
+          "unit": "px"
+        }
+      ],
+      "start": {
+        "px": 0,
+        "py": 0
+      },
+      "answers": [
+        {
+          "key": "cx",
+          "kind": "number",
+          "label": {
+            "ru": "x центра",
+            "kk": "Орталық x",
+            "en": "Centre x"
+          },
+          "unit": "px"
+        },
+        {
+          "key": "cxMm",
+          "kind": "number",
+          "label": {
+            "ru": "x центра на ленте",
+            "kk": "Таспадағы орталық x",
+            "en": "Centre x on the belt"
+          },
+          "unit": "mm"
+        }
+      ],
+      "predict": {
+        "label": {
+          "ru": "Какая яркость у угла (0, 0)?",
+          "kk": "(0, 0) бұрышының жарықтығы қандай?",
+          "en": "What is the brightness of corner (0, 0)?"
+        },
+        "unit": "",
+        "compare": "value"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "onPart",
+          "eq": true
+        },
+        {
+          "type": "answer",
+          "key": "cx",
+          "truth": "cx",
+          "tol": 1
+        },
+        {
+          "type": "answer",
+          "key": "cxMm",
+          "truth": "cxMm",
+          "tol": 2
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Деталь в правой верхней части: y маленький.",
+          "kk": "Бөлшек оң жақ жоғарғы бөлікте: y кіші.",
+          "en": "The part is in the upper right: y is small."
+        },
+        {
+          "ru": "Центр — середина между левым и правым краем.",
+          "kk": "Орталық — сол және оң жиектің ортасы.",
+          "en": "The centre is midway between the left and right edges."
+        },
+        {
+          "ru": "x = 101 px, на ленте 202 мм.",
+          "kk": "x = 101 px, таспада 202 мм.",
+          "en": "x = 101 px, 202 mm on the belt."
+        }
+      ],
+      "reference": {
+        "config": {
+          "px": 101,
+          "py": 37
+        },
+        "answers": {
+          "0:cx": 101,
+          "0:cxMm": 202
+        },
+        "history": [
+          {
+            "px": 101,
+            "py": 37
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "px": 101,
+          "py": 37
+        },
+        "answers": {
+          "0:cx": 101,
+          "0:cxMm": 101
+        },
+        "history": [
+          {
+            "px": 101,
+            "py": 37
+          }
+        ],
+        "why": {
+          "ru": "Пиксели не переведены в миллиметры.",
+          "kk": "Пиксельдер миллиметрге аударылмаған.",
+          "en": "Pixels are not converted to millimetres."
+        }
+      },
+      "skill": "data",
+      "wrongs": [
+        {
+          "config": {
+            "px": 101,
+            "py": 83
+          },
+          "answers": {
+            "0:cx": 101,
+            "0:cxMm": 202
+          },
+          "history": [
+            {
+              "px": 101,
+              "py": 83
+            }
+          ],
+          "why": {
+            "ru": "y отсчитан снизу, а не сверху.",
+            "kk": "y жоғарыдан емес, төменнен саналды.",
+            "en": "y was measured from the bottom, not the top."
+          }
+        }
+      ]
+    },
+    {
+      "id": "flip",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Пиксель (30, 100) в кадре высотой 120. На сколько пикселей он выше нижнего края?",
+        "kk": "Биіктігі 120 кадрдағы (30, 100) пиксель. Ол төменгі жиектен неше пиксель жоғары?",
+        "en": "Pixel (30, 100) in a frame 120 tall. How many pixels above the bottom edge is it?"
+      },
+      "answer": 19,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "Последняя строка — 119: 119 − 100 = 19.",
+        "kk": "Соңғы жол — 119: 119 − 100 = 19.",
+        "en": "The last row is 119: 119 − 100 = 19."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "mm",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Деталь сместилась на 12 пикселей. На сколько миллиметров?",
+        "kk": "Бөлшек 12 пиксельге жылжыды. Неше миллиметрге?",
+        "en": "A part moved 12 pixels. How many millimetres?"
+      },
+      "answer": 24,
+      "tolerance": 0,
+      "unit": {
+        "ru": "мм",
+        "kk": "мм",
+        "en": "mm"
+      },
+      "explanation": {
+        "ru": "12 · 2 = 24 мм.",
+        "kk": "12 · 2 = 24 мм.",
+        "en": "12 · 2 = 24 mm."
+      },
+      "skill": "data"
+    }
+  ]
+}

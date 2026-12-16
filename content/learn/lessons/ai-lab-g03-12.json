@@ -1,0 +1,387 @@
+{
+  "id": "ai-lab-g03-12",
+  "track": "ai-lab-g03",
+  "unit": "ai-lab-g03-apply",
+  "minutes": 15,
+  "practiceMinutes": 35,
+  "skills": [
+    "data",
+    "machine-learning"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Проект «Калькулятор торможения»",
+    "kk": "«Тежелу калькуляторы» жобасы",
+    "en": "Project “Braking calculator”"
+  },
+  "goal": {
+    "ru": "Собрать калькулятор тормозного пути, сравнить среднюю ошибку прямой и модели с квадратом на новых скоростях, показать зону неопределённости и отдельно проверить низкое сцепление.",
+    "kk": "Тежелу жолының калькуляторын құрастыру, жаңа жылдамдықтарда түзу мен квадратты модельдің орташа қатесін салыстыру, анықсыздық аймағын көрсету және төмен ілінісуді бөлек тексеру.",
+    "en": "Build a stopping-distance calculator, compare the mean error of the line and the squared model on new speeds, show the zone of uncertainty and check low grip separately."
+  },
+  "summary": {
+    "ru": "Калькулятор прошёл три проверки: новые скорости, контрольные 2 и 4 м/с, низкое сцепление (обучение на своих замерах). Ошибка прямой и модели с квадратом записана числами; прогноз вне обучения помечен.",
+    "kk": "Калькулятор үш тексеруден өтті: жаңа жылдамдықтар, бақылау 2 және 4 м/с, төмен ілінісу (өз өлшемдерінде оқыту). Түзу мен квадратты модельдің қатесі сандармен жазылды; оқытудан тыс болжам белгіленді.",
+    "en": "The calculator passed three checks: new speeds, the control 2 and 4 m/s, low grip (trained on its own measurements). The errors of the line and the squared model are recorded in numbers; forecasts beyond training are marked."
+  },
+  "steps": [
+    {
+      "id": "brief",
+      "type": "theory",
+      "title": {
+        "ru": "Требования",
+        "kk": "Талаптар",
+        "en": "Requirements"
+      },
+      "body": {
+        "ru": "1. Средняя ошибка на проверке ≤ **0,12 м** на каждой вкладке.\n2. Низкое сцепление — отдельная модель на своих замерах: смешивать сухой и скользкий пол нельзя.\n3. Записать MAE прямой и MAE модели с квадратом на новых скоростях.\n4. Зона вне обучающих скоростей показана на графике.\n\n**Вкладки:** новые скорости (1,25; 2,75; 3,75; 4,5 м/с), контрольный опыт (2 и 4 м/с), низкое сцепление (a = 1,2 м/с²).",
+        "kk": "1. Тексерудегі орташа қате әр қойындыда ≤ **0,12 м**.\n2. Төмен ілінісу — өз өлшемдеріндегі бөлек модель: құрғақ және тайғақ еденді араластыруға болмайды.\n3. Жаңа жылдамдықтарда түзудің MAE мен квадратты модельдің MAE-ін жазу.\n4. Оқыту жылдамдықтарынан тыс аймақ графикте көрсетілген.\n\n**Қойындылар:** жаңа жылдамдықтар (1,25; 2,75; 3,75; 4,5 м/с), бақылау тәжірибесі (2 және 4 м/с), төмен ілінісу (a = 1,2 м/с²).",
+        "en": "1. Mean check error ≤ **0.12 m** on every tab.\n2. Low grip is a separate model on its own measurements: dry and slippery floor must not be mixed.\n3. Record the MAE of the line and of the squared model on new speeds.\n4. The zone beyond training speeds is shown on the graph.\n\n**Tabs:** new speeds (1.25; 2.75; 3.75; 4.5 m/s), the control experiment (2 and 4 m/s), low grip (a = 1.2 m/s²)."
+      }
+    },
+    {
+      "id": "plan",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Какую модель выбрать, если на обучении у многочлена степени 5 ошибка 0,005 м, а у модели с квадратом 0,01 м?",
+        "kk": "Оқытуда 5 дәрежелі көпмүшенің қатесі 0,005 м, ал квадратты модельдікі 0,01 м болса, қай модельді таңдау керек?",
+        "en": "Which model to choose if the degree-5 polynomial has 0.005 m training error and the squared model 0.01 m?"
+      },
+      "options": [
+        {
+          "ru": "Ту, что лучше на проверке и опирается на физику",
+          "kk": "Тексеруде жақсырақ және физикаға сүйенетінін",
+          "en": "The one better on the check that rests on physics"
+        },
+        {
+          "ru": "Многочлен: у него ошибка меньше",
+          "kk": "Көпмүшені: оның қатесі азырақ",
+          "en": "The polynomial: its error is smaller"
+        },
+        {
+          "ru": "Любую",
+          "kk": "Кез келгенін",
+          "en": "Either"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Сравнивают на проверке. Разница 5 мм на обучении ничего не значит, если на новых скоростях многочлен ошибается на метры.",
+        "kk": "Тексеруде салыстырады. Оқытудағы 5 мм айырма жаңа жылдамдықтарда көпмүше метрлерге қателессе, ештеңе білдірмейді.",
+        "en": "Compare on the check. A 5 mm training difference means nothing if the polynomial errs by metres on new speeds."
+      },
+      "skill": "machine-learning"
+    },
+    {
+      "type": "lab",
+      "id": "project",
+      "mode": "project",
+      "title": {
+        "ru": "Калькулятор торможения",
+        "kk": "Тежелу калькуляторы",
+        "en": "Braking calculator"
+      },
+      "task": {
+        "ru": "Стартовый калькулятор — прямая. Пройди три вкладки, найди, где он не дотягивает, выбери модель, проверь снова все вкладки, запиши MAE прямой и модели с квадратом на новых скоростях и защити решение.",
+        "kk": "Бастапқы калькулятор — түзу. Үш қойындыдан өт, ол қай жерде жетпейтінін тап, модельді таңда, барлық қойындыны қайта тексер, жаңа жылдамдықтарда түзу мен квадратты модельдің MAE-ін жаз және шешімді қорға.",
+        "en": "The starting calculator is a line. Go through the three tabs, find where it falls short, choose a model, check every tab again, write down the MAE of the line and of the squared model on new speeds and defend the solution."
+      },
+      "scene": {
+        "kind": "brake",
+        "band": true
+      },
+      "variants": [
+        {
+          "set": "new"
+        },
+        {
+          "set": "base"
+        },
+        {
+          "set": "low"
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Новые скорости",
+          "kk": "Жаңа жылдамдықтар",
+          "en": "New speeds"
+        },
+        {
+          "ru": "Контрольный опыт",
+          "kk": "Бақылау тәжірибесі",
+          "en": "Control experiment"
+        },
+        {
+          "ru": "Низкое сцепление",
+          "kk": "Төмен ілінісу",
+          "en": "Low grip"
+        }
+      ],
+      "controls": [
+        {
+          "key": "model",
+          "kind": "select",
+          "label": {
+            "ru": "Модель",
+            "kk": "Модель",
+            "en": "Model"
+          },
+          "options": [
+            {
+              "value": "fitline",
+              "label": {
+                "ru": "прямая d = k·v + b",
+                "kk": "түзу d = k·v + b",
+                "en": "line d = k·v + b"
+              }
+            },
+            {
+              "value": "quad",
+              "label": {
+                "ru": "с квадратом: d = a + b·v + c·v²",
+                "kk": "квадратпен: d = a + b·v + c·v²",
+                "en": "with a square: d = a + b·v + c·v²"
+              }
+            },
+            {
+              "value": "poly",
+              "label": {
+                "ru": "многочлен степени n",
+                "kk": "n дәрежелі көпмүше",
+                "en": "a degree-n polynomial"
+              }
+            }
+          ],
+          "unit": ""
+        },
+        {
+          "key": "deg",
+          "kind": "range",
+          "label": {
+            "ru": "Степень многочлена",
+            "kk": "Көпмүше дәрежесі",
+            "en": "Polynomial degree"
+          },
+          "min": 1,
+          "max": 6,
+          "step": 1,
+          "unit": ""
+        }
+      ],
+      "start": {
+        "model": "fitline",
+        "deg": 2
+      },
+      "answers": [
+        {
+          "key": "maeLine",
+          "kind": "number",
+          "label": {
+            "ru": "MAE прямой на новых скоростях",
+            "kk": "Жаңа жылдамдықтардағы түзудің MAE",
+            "en": "MAE of the line on new speeds"
+          },
+          "unit": "m"
+        },
+        {
+          "key": "maeQuad",
+          "kind": "number",
+          "label": {
+            "ru": "MAE модели с квадратом на новых скоростях",
+            "kk": "Жаңа жылдамдықтардағы квадратты модельдің MAE",
+            "en": "MAE of the squared model on new speeds"
+          },
+          "unit": "m"
+        }
+      ],
+      "predict": {
+        "label": {
+          "ru": "Какая MAE у прямой на новых скоростях, м?",
+          "kk": "Жаңа жылдамдықтарда түзудің MAE қандай, м?",
+          "en": "What is the line’s MAE on new speeds, m?"
+        },
+        "unit": "m",
+        "compare": "testMae"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "testMae",
+          "max": 0.12,
+          "fail": {
+            "ru": "На одной из вкладок ошибка больше 0,12 м.",
+            "kk": "Қойындылардың бірінде қате 0,12 м-ден көп.",
+            "en": "One of the tabs has an error above 0.12 m."
+          }
+        },
+        {
+          "type": "answer",
+          "key": "maeLine",
+          "truth": "maeLine",
+          "tol": 0.02,
+          "variant": 0
+        },
+        {
+          "type": "answer",
+          "key": "maeQuad",
+          "truth": "maeQuad",
+          "tol": 0.02,
+          "variant": 0
+        },
+        {
+          "type": "explain",
+          "minWords": 25
+        }
+      ],
+      "explain": {
+        "prompt": {
+          "ru": "Защита: какую модель ты выбрал, какие MAE у прямой и у неё на новых скоростях, как вёл себя калькулятор на низком сцеплении и где кончается зона, которой можно доверять?",
+          "kk": "Қорғау: қай модельді таңдадың, жаңа жылдамдықтарда түзу мен оның MAE қандай, калькулятор төмен ілінісуде өзін қалай ұстады және сенуге болатын аймақ қай жерде аяқталады?",
+          "en": "Defence: which model did you choose, what are the MAEs of the line and yours on new speeds, how did the calculator behave on low grip and where does the trustworthy zone end?"
+        },
+        "rubric": [
+          {
+            "ru": "Названы две MAE и их сравнение",
+            "kk": "Екі MAE және оларды салыстыру аталды",
+            "en": "Both MAEs and their comparison are named"
+          },
+          {
+            "ru": "Объяснено, почему выбран признак v²",
+            "kk": "v² белгісі неге таңдалғаны түсіндірілді",
+            "en": "Why v² was chosen is explained"
+          },
+          {
+            "ru": "Низкое сцепление обсуждено отдельно",
+            "kk": "Төмен ілінісу бөлек талқыланды",
+            "en": "Low grip is discussed separately"
+          },
+          {
+            "ru": "Названа граница доверия (до 3,5 м/с обучения)",
+            "kk": "Сенім шекарасы аталды (оқыту 3,5 м/с-қа дейін)",
+            "en": "The trust edge is named (training up to 3.5 m/s)"
+          }
+        ]
+      },
+      "hints": [
+        {
+          "ru": "Сравни MAE прямой на всех вкладках: на скользком полу она ещё хуже.",
+          "kk": "Барлық қойындыда түзудің MAE-ін салыстыр: тайғақ еденде ол одан да нашар.",
+          "en": "Compare the line’s MAE on every tab: on the slippery floor it is even worse."
+        },
+        {
+          "ru": "Модель с квадратом обучается на замерах своей вкладки — для низкого сцепления это и есть отдельная модель.",
+          "kk": "Квадратты модель өз қойындысының өлшемдерінде оқиды — төмен ілінісу үшін бұл бөлек модель.",
+          "en": "The squared model learns from its own tab’s measurements — for low grip that is the separate model."
+        },
+        {
+          "ru": "Выбери «с квадратом»; MAE прямой и модели с квадратом видны в результатах первой вкладки.",
+          "kk": "«Квадратпен» таңда; түзу мен квадратты модельдің MAE бірінші қойынды нәтижелерінде көрінеді.",
+          "en": "Choose “with a square”; the MAEs of the line and the squared model show in the first tab’s results."
+        }
+      ],
+      "reference": {
+        "config": {
+          "model": "quad",
+          "deg": 2
+        },
+        "answers": {
+          "0:maeLine": 0.501,
+          "1:maeLine": 0.501,
+          "2:maeLine": 0.822,
+          "0:maeQuad": 0.009,
+          "1:maeQuad": 0.072,
+          "2:maeQuad": 0.007
+        },
+        "history": [
+          {
+            "model": "quad",
+            "deg": 2
+          }
+        ],
+        "explain": "Выбрал модель с квадратом скорости: на новых скоростях MAE прямой около 0,4 м, а модели с квадратом около 0,05 м. На низком сцеплении модель обучена на своих замерах и ошибается меньше 0,12 м. Доверять можно до 3,5 м/с, дальше прогноз помечаю."
+      },
+      "wrong": {
+        "config": {
+          "model": "fitline",
+          "deg": 2
+        },
+        "answers": {
+          "0:maeLine": 0.501,
+          "1:maeLine": 0.501,
+          "2:maeLine": 0.822,
+          "0:maeQuad": 0.009,
+          "1:maeQuad": 0.072,
+          "2:maeQuad": 0.007
+        },
+        "history": [
+          {
+            "model": "fitline",
+            "deg": 2
+          }
+        ],
+        "explain": "Прямая простая и понятная, её легко объяснить, ошибка у неё небольшая на обучении, поэтому оставляю прямую для всех вкладок без изменений.",
+        "why": {
+          "ru": "Прямая ошибается на новых скоростях и на скользком полу больше чем на 0,12 м.",
+          "kk": "Түзу жаңа жылдамдықтарда және тайғақ еденде 0,12 м-ден көп қателеседі.",
+          "en": "The line errs by more than 0.12 m on new speeds and on the slippery floor."
+        }
+      },
+      "skill": "machine-learning",
+      "alt": [
+        {
+          "config": {
+            "model": "poly",
+            "deg": 2
+          },
+          "answers": {
+            "0:maeLine": 0.501,
+            "1:maeLine": 0.501,
+            "2:maeLine": 0.822,
+            "0:maeQuad": 0.009,
+            "1:maeQuad": 0.072,
+            "2:maeQuad": 0.007
+          },
+          "history": [
+            {
+              "model": "poly",
+              "deg": 2
+            }
+          ],
+          "explain": "Многочлен степени 2 — та же модель с квадратом. MAE на новых скоростях около 0,05 м против 0,4 м у прямой. Скользкий пол обучен отдельно и тоже в пределах 0,12 м. Выше 3,5 м/с прогноз неуверенный."
+        }
+      ],
+      "wrongs": [
+        {
+          "config": {
+            "model": "poly",
+            "deg": 5
+          },
+          "answers": {
+            "0:maeLine": 0.501,
+            "1:maeLine": 0.501,
+            "2:maeLine": 0.822,
+            "0:maeQuad": 0.009,
+            "1:maeQuad": 0.072,
+            "2:maeQuad": 0.007
+          },
+          "history": [
+            {
+              "model": "poly",
+              "deg": 5
+            }
+          ],
+          "explain": "Многочлен степени 5 проходит через все обучающие точки почти без ошибки, значит, это самый точный калькулятор, который можно построить на этих данных.",
+          "why": {
+            "ru": "Степень 5 запомнила шум и ошибается на новых скоростях.",
+            "kk": "5 дәреже шуды есте сақтап, жаңа жылдамдықтарда қателеседі.",
+            "en": "Degree 5 memorised the noise and errs on new speeds."
+          }
+        }
+      ]
+    }
+  ]
+}

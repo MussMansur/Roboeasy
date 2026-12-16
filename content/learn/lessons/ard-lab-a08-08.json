@@ -1,0 +1,192 @@
+{
+  "id": "ard-lab-a08-08",
+  "track": "ard-lab-a08",
+  "unit": "ard-lab-a08-experiment",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "mechanisms"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Выбор положения локтя",
+    "kk": "Шынтақ күйін таңдау",
+    "en": "Choosing the elbow position"
+  },
+  "goal": {
+    "ru": "Выбрать знак q2, при котором рука достаёт точку (100; −30), не выходя за ход серво и не задевая столик.",
+    "kk": "Қол серво жүрісінен шықпай және үстелге тимей (100; −30) нүктесіне жететін q2 таңбасын таңдау.",
+    "en": "Choose the sign of q2 with which the arm reaches (100; −30) without leaving the servo range or touching the platform."
+  },
+  "summary": {
+    "ru": "У обратной задачи два решения: локоть сверху (q2 < 0) и локоть снизу (q2 > 0). На этой руке серво локтя даёт только q2 от −180 до 0, а плечо — q1 от 0 до 180. Решение «локоть снизу» требует q1 ≈ −58° — серво упирается в 0, и рука попадает не туда.",
+    "kk": "Кері есептің екі шешімі бар: шынтақ жоғарыда (q2 < 0) және шынтақ төменде (q2 > 0). Бұл қолда шынтақ сервосы тек −180-нен 0-ге дейін q2, ал иық 0-ден 180-ге дейін q1 береді. «Шынтақ төменде» шешімі q1 ≈ −58° талап етеді — серво 0-ге тіреліп, қол басқа жерге тиеді.",
+    "en": "The inverse problem has two solutions: elbow up (q2 < 0) and elbow down (q2 > 0). On this arm the elbow servo gives only q2 from −180 to 0 and the shoulder q1 from 0 to 180. The elbow-down solution needs q1 ≈ −58° — the servo stops at 0 and the arm lands elsewhere."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "elbow",
+      "title": {
+        "ru": "Локоть не туда",
+        "kk": "Шынтақ басқа жаққа",
+        "en": "The elbow goes the wrong way"
+      },
+      "task": {
+        "ru": "moveTo() выбирает решение «локоть снизу», и рука промахивается мимо (100; −30). Выбери другое решение, чтобы ошибка была не больше 3 мм.",
+        "kk": "moveTo() «шынтақ төменде» шешімін таңдайды, және қол (100; −30)-дан қателеседі. Қате 3 мм-ден аспайтындай басқа шешімді таңда.",
+        "en": "moveTo() picks the elbow-down solution and the arm misses (100; −30). Choose the other solution so the error is within 3 mm."
+      },
+      "scene": {
+        "kind": "arm",
+        "duration": 2,
+        "target": [
+          100,
+          -30
+        ]
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "#include <Servo.h>\n\nServo shoulder;\nServo elbow;\nServo grip;\nconst float L1 = 80.0;   // mm\nconst float L2 = 60.0;   // mm\n\n// elbow-up inverse kinematics: returns false if the point cannot be reached\nbool moveTo(float x, float y) {\n  float c = (x * x + y * y - L1 * L1 - L2 * L2) / (2 * L1 * L2);\n  float q2 = atan2(sqrt(1 - c * c), c);\n  float q1 = atan2(y, x) - atan2(L2 * sin(q2), L1 + L2 * cos(q2));\n  shoulder.write(round(degrees(q1)));\n  elbow.write(round(degrees(q2)) + 180);\n  return true;\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  shoulder.attach(9);\n  elbow.attach(10);\n  if (!moveTo(100.0, -30.0)) {   // the target\n    Serial.println(\"unreachable\");\n  }\n}\n\nvoid loop() {\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "На сколько мм промахнётся рука?",
+          "kk": "Қол неше мм-ге қателеседі?",
+          "en": "By how many mm will the arm miss?"
+        },
+        "unit": "mm",
+        "compare": "tipErr"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "tipErr",
+          "max": 3
+        },
+        {
+          "type": "metric",
+          "metric": "tableHit",
+          "eq": false
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Посмотри на q1 в измерениях: серво не уходит ниже 0.",
+          "kk": "Өлшемдердегі q1-ге қара: серво 0-ден төмен түспейді.",
+          "en": "Look at q1 in the measurements: the servo does not go below 0."
+        },
+        {
+          "ru": "Нужен q2 < 0.",
+          "kk": "q2 < 0 керек.",
+          "en": "You need q2 < 0."
+        },
+        {
+          "ru": "float q2 = -atan2(sqrt(1 - c * c), c);",
+          "kk": "float q2 = -atan2(sqrt(1 - c * c), c);",
+          "en": "float q2 = -atan2(sqrt(1 - c * c), c);"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "#include <Servo.h>\n\nServo shoulder;\nServo elbow;\nServo grip;\nconst float L1 = 80.0;   // mm\nconst float L2 = 60.0;   // mm\n\n// elbow-up inverse kinematics: returns false if the point cannot be reached\nbool moveTo(float x, float y) {\n  float c = (x * x + y * y - L1 * L1 - L2 * L2) / (2 * L1 * L2);\n  float q2 = -atan2(sqrt(1 - c * c), c);\n  float q1 = atan2(y, x) - atan2(L2 * sin(q2), L1 + L2 * cos(q2));\n  shoulder.write(round(degrees(q1)));\n  elbow.write(round(degrees(q2)) + 180);\n  return true;\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  shoulder.attach(9);\n  elbow.attach(10);\n  if (!moveTo(100.0, -30.0)) {   // the target\n    Serial.println(\"unreachable\");\n  }\n}\n\nvoid loop() {\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "#include <Servo.h>\n\nServo shoulder;\nServo elbow;\nServo grip;\nconst float L1 = 80.0;   // mm\nconst float L2 = 60.0;   // mm\n\n// elbow-up inverse kinematics: returns false if the point cannot be reached\nbool moveTo(float x, float y) {\n  float c = (x * x + y * y - L1 * L1 - L2 * L2) / (2 * L1 * L2);\n  float q2 = -atan2(sqrt(1 - c * c), c);\n  float q1 = atan2(y, x) - atan2(L2 * sin(q2), L1 + L2 * cos(q2));\n  shoulder.write(round(degrees(q1)));\n  elbow.write(round(degrees(q2)) + 180);\n  return true;\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  shoulder.attach(9);\n  elbow.attach(10);\n  if (!moveTo(100.0, -30.0)) {   // the target\n    Serial.println(\"unreachable\");\n  }\n}\n\nvoid loop() {\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "#include <Servo.h>\n\nServo shoulder;\nServo elbow;\nServo grip;\nconst float L1 = 80.0;   // mm\nconst float L2 = 60.0;   // mm\n\n// elbow-up inverse kinematics: returns false if the point cannot be reached\nbool moveTo(float x, float y) {\n  float c = (x * x + y * y - L1 * L1 - L2 * L2) / (2 * L1 * L2);\n  float q2 = atan2(sqrt(1 - c * c), c);\n  float q1 = atan2(y, x) - atan2(L2 * sin(q2), L1 + L2 * cos(q2));\n  shoulder.write(round(degrees(q1)));\n  elbow.write(round(degrees(q2)) + 180);\n  return true;\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  shoulder.attach(9);\n  elbow.attach(10);\n  if (!moveTo(100.0, -30.0)) {   // the target\n    Serial.println(\"unreachable\");\n  }\n}\n\nvoid loop() {\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "#include <Servo.h>\n\nServo shoulder;\nServo elbow;\nServo grip;\nconst float L1 = 80.0;   // mm\nconst float L2 = 60.0;   // mm\n\n// elbow-up inverse kinematics: returns false if the point cannot be reached\nbool moveTo(float x, float y) {\n  float c = (x * x + y * y - L1 * L1 - L2 * L2) / (2 * L1 * L2);\n  float q2 = atan2(sqrt(1 - c * c), c);\n  float q1 = atan2(y, x) - atan2(L2 * sin(q2), L1 + L2 * cos(q2));\n  shoulder.write(round(degrees(q1)));\n  elbow.write(round(degrees(q2)) + 180);\n  return true;\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  shoulder.attach(9);\n  elbow.attach(10);\n  if (!moveTo(100.0, -30.0)) {   // the target\n    Serial.println(\"unreachable\");\n  }\n}\n\nvoid loop() {\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Решение вне хода серво.",
+          "kk": "Шешім серво жүрісінен тыс.",
+          "en": "The solution is outside the servo range."
+        }
+      },
+      "skill": "mechanisms"
+    },
+    {
+      "id": "two",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Сколько решений у обратной задачи для точки внутри кольца?",
+        "kk": "Сақина ішіндегі нүкте үшін кері есептің неше шешімі бар?",
+        "en": "How many solutions does the inverse problem have for a point inside the ring?"
+      },
+      "options": [
+        {
+          "ru": "Два: локоть сверху и снизу",
+          "kk": "Екеу: шынтақ жоғарыда және төменде",
+          "en": "Two: elbow up and elbow down"
+        },
+        {
+          "ru": "Одно",
+          "kk": "Біреу",
+          "en": "One"
+        },
+        {
+          "ru": "Бесконечно много",
+          "kk": "Шексіз көп",
+          "en": "Infinitely many"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "На границе кольца два решения сливаются в одно.",
+        "kk": "Сақина шекарасында екі шешім бірге қосылады.",
+        "en": "On the ring’s edge the two solutions merge into one."
+      },
+      "skill": "mechanisms"
+    },
+    {
+      "id": "pick",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Как выбирать решение в общем случае?",
+        "kk": "Жалпы жағдайда шешімді қалай таңдау керек?",
+        "en": "How to choose a solution in general?"
+      },
+      "options": [
+        {
+          "ru": "Взять то, что укладывается в ход серво и не задевает препятствий",
+          "kk": "Серво жүрісіне сыйып, кедергілерге тимейтінін алу",
+          "en": "Take the one that fits the servo range and avoids obstacles"
+        },
+        {
+          "ru": "Всегда первое",
+          "kk": "Әрқашан біріншісін",
+          "en": "Always the first"
+        },
+        {
+          "ru": "Случайно",
+          "kk": "Кездейсоқ",
+          "en": "At random"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Математика даёт оба, механика оставляет одно.",
+        "kk": "Математика екеуін де береді, механика біреуін қалдырады.",
+        "en": "Maths gives both, mechanics keeps one."
+      },
+      "skill": "mechanisms"
+    }
+  ]
+}

@@ -1,0 +1,217 @@
+{
+  "id": "ard-lab-a03-03",
+  "track": "ard-lab-a03",
+  "unit": "ard-lab-a03-explore",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "microcontrollers",
+    "conditions"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Конец строки",
+    "kk": "Жол соңы",
+    "en": "End of line"
+  },
+  "goal": {
+    "ru": "Сделать так, чтобы команды из терминала с концом строки «\\n» и «\\r\\n» понимались одинаково.",
+    "kk": "«\\n» және «\\r\\n» жол соңы бар терминал командалары бірдей түсінілетіндей ету.",
+    "en": "Make commands from terminals ending in “\\n” and “\\r\\n” understood the same way."
+  },
+  "summary": {
+    "ru": "Монитор порта Windows-программ часто шлёт «\\r\\n». Символ \\r остаётся в строке, и \"PING\\r\" ≠ \"PING\". cmd.trim() убирает пробелы и \\r по краям.",
+    "kk": "Windows бағдарламаларының порт мониторы жиі «\\r\\n» жібереді. \\r таңбасы жолда қалады, ал \"PING\\r\" ≠ \"PING\". cmd.trim() шеттердегі бос орындар мен \\r-ды алады.",
+    "en": "Port monitors of Windows programs often send “\\r\\n”. The \\r stays in the string, and \"PING\\r\" ≠ \"PING\". cmd.trim() removes spaces and \\r at the edges."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "crlf",
+      "title": {
+        "ru": "Два терминала",
+        "kk": "Екі терминал",
+        "en": "Two terminals"
+      },
+      "task": {
+        "ru": "Первый терминал заканчивает строки «\\n», второй — «\\r\\n». На втором плата отвечает ERR 1. Исправь разбор, чтобы оба получали верные ответы.",
+        "kk": "Бірінші терминал жолдарды «\\n»-мен, екіншісі «\\r\\n»-мен аяқтайды. Екіншісінде плата ERR 1 деп жауап береді. Екеуі де дұрыс жауап алатындай талдауды түзет.",
+        "en": "The first terminal ends lines with “\\n”, the second with “\\r\\n”. On the second the board answers ERR 1. Fix the parsing so both get the right replies."
+      },
+      "scene": {
+        "kind": "proto",
+        "duration": 3
+      },
+      "variants": [
+        {
+          "packets": [
+            [
+              0.5,
+              "PING\n"
+            ],
+            [
+              1.2,
+              "SET 40\n"
+            ],
+            [
+              2,
+              "GET\n"
+            ]
+          ]
+        },
+        {
+          "packets": [
+            [
+              0.5,
+              "PING\r\n"
+            ],
+            [
+              1.2,
+              "SET 40\r\n"
+            ],
+            [
+              2,
+              "GET\r\n"
+            ]
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Терминал «\\n»",
+          "kk": "«\\n» терминалы",
+          "en": "Terminal “\\n”"
+        },
+        {
+          "ru": "Терминал «\\r\\n»",
+          "kk": "«\\r\\n» терминалы",
+          "en": "Terminal “\\r\\n”"
+        }
+      ],
+      "program": {
+        "lang": "arduino",
+        "start": "const int FAN = 9;    // fan PWM\nconst int MAX = 100;  // allowed SET range 0…MAX\nString line = \"\";\nint fan = 0;\n\nbool isNumber(String s) {\n  if (s.length() == 0) return false;\n  for (int i = 0; i < s.length(); i++) {\n    char c = s.charAt(i);\n    if (i == 0 && c == '-' && s.length() > 1) continue;\n    if (c < '0' || c > '9') return false;\n  }\n  return true;\n}\n\nvoid handle(String cmd) {\n  if (cmd == \"PING\") {\n    Serial.println(\"PONG\");\n  } else if (cmd.startsWith(\"SET \")) {\n    String arg = cmd.substring(4);\n    if (!isNumber(arg)) {\n      Serial.println(\"ERR 3\");\n      return;\n    }\n    int v = arg.toInt();\n    if (v < 0 || v > MAX) {\n      Serial.println(\"ERR 2\");\n      return;\n    }\n    fan = v;\n    analogWrite(FAN, fan);\n    Serial.print(\"OK \");\n    Serial.println(fan);\n  } else if (cmd == \"GET\") {\n    Serial.print(\"VAL \");\n    Serial.println(fan);\n  } else {\n    Serial.println(\"ERR 1\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(FAN, OUTPUT);\n}\n\nvoid loop() {\n  while (Serial.available() > 0) {\n    char c = Serial.read();\n    if (c == '\\n') {\n      handle(line);\n      line = \"\";\n    } else {\n      line += c;\n    }\n  }\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько команд второго терминала получат ERR 1?",
+          "kk": "Екінші терминалдың неше командасы ERR 1 алады?",
+          "en": "How many commands of the second terminal will get ERR 1?"
+        },
+        "unit": "",
+        "compare": "errLines"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "replyMatch",
+          "eq": true,
+          "fail": {
+            "ru": "Ответы не совпадают с протоколом.",
+            "kk": "Жауаптар хаттамаға сәйкес емес.",
+            "en": "The replies do not match the protocol."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Выведи длину команды: у \"PING\\r\" она 5, а не 4.",
+          "kk": "Команда ұзындығын шығар: \"PING\\r\"-да ол 4 емес, 5.",
+          "en": "Print the command length: \"PING\\r\" has 5, not 4."
+        },
+        {
+          "ru": "Перед сравнением убери невидимые символы по краям строки.",
+          "kk": "Салыстыру алдында жол шеттеріндегі көрінбейтін таңбаларды алып таста.",
+          "en": "Before comparing, remove invisible characters at the edges."
+        },
+        {
+          "ru": "Первой строкой handle(): cmd.trim();",
+          "kk": "handle() бірінші жолы: cmd.trim();",
+          "en": "The first line of handle(): cmd.trim();"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int FAN = 9;    // fan PWM\nconst int MAX = 100;  // allowed SET range 0…MAX\nString line = \"\";\nint fan = 0;\n\nbool isNumber(String s) {\n  if (s.length() == 0) return false;\n  for (int i = 0; i < s.length(); i++) {\n    char c = s.charAt(i);\n    if (i == 0 && c == '-' && s.length() > 1) continue;\n    if (c < '0' || c > '9') return false;\n  }\n  return true;\n}\n\nvoid handle(String cmd) {\n  cmd.trim();\n  if (cmd == \"PING\") {\n    Serial.println(\"PONG\");\n  } else if (cmd.startsWith(\"SET \")) {\n    String arg = cmd.substring(4);\n    if (!isNumber(arg)) {\n      Serial.println(\"ERR 3\");\n      return;\n    }\n    int v = arg.toInt();\n    if (v < 0 || v > MAX) {\n      Serial.println(\"ERR 2\");\n      return;\n    }\n    fan = v;\n    analogWrite(FAN, fan);\n    Serial.print(\"OK \");\n    Serial.println(fan);\n  } else if (cmd == \"GET\") {\n    Serial.print(\"VAL \");\n    Serial.println(fan);\n  } else {\n    Serial.println(\"ERR 1\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(FAN, OUTPUT);\n}\n\nvoid loop() {\n  while (Serial.available() > 0) {\n    char c = Serial.read();\n    if (c == '\\n') {\n      handle(line);\n      line = \"\";\n    } else {\n      line += c;\n    }\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int FAN = 9;    // fan PWM\nconst int MAX = 100;  // allowed SET range 0…MAX\nString line = \"\";\nint fan = 0;\n\nbool isNumber(String s) {\n  if (s.length() == 0) return false;\n  for (int i = 0; i < s.length(); i++) {\n    char c = s.charAt(i);\n    if (i == 0 && c == '-' && s.length() > 1) continue;\n    if (c < '0' || c > '9') return false;\n  }\n  return true;\n}\n\nvoid handle(String cmd) {\n  cmd.trim();\n  if (cmd == \"PING\") {\n    Serial.println(\"PONG\");\n  } else if (cmd.startsWith(\"SET \")) {\n    String arg = cmd.substring(4);\n    if (!isNumber(arg)) {\n      Serial.println(\"ERR 3\");\n      return;\n    }\n    int v = arg.toInt();\n    if (v < 0 || v > MAX) {\n      Serial.println(\"ERR 2\");\n      return;\n    }\n    fan = v;\n    analogWrite(FAN, fan);\n    Serial.print(\"OK \");\n    Serial.println(fan);\n  } else if (cmd == \"GET\") {\n    Serial.print(\"VAL \");\n    Serial.println(fan);\n  } else {\n    Serial.println(\"ERR 1\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(FAN, OUTPUT);\n}\n\nvoid loop() {\n  while (Serial.available() > 0) {\n    char c = Serial.read();\n    if (c == '\\n') {\n      handle(line);\n      line = \"\";\n    } else {\n      line += c;\n    }\n  }\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int FAN = 9;    // fan PWM\nconst int MAX = 100;  // allowed SET range 0…MAX\nString line = \"\";\nint fan = 0;\n\nbool isNumber(String s) {\n  if (s.length() == 0) return false;\n  for (int i = 0; i < s.length(); i++) {\n    char c = s.charAt(i);\n    if (i == 0 && c == '-' && s.length() > 1) continue;\n    if (c < '0' || c > '9') return false;\n  }\n  return true;\n}\n\nvoid handle(String cmd) {\n  if (cmd == \"PING\") {\n    Serial.println(\"PONG\");\n  } else if (cmd.startsWith(\"SET \")) {\n    String arg = cmd.substring(4);\n    if (!isNumber(arg)) {\n      Serial.println(\"ERR 3\");\n      return;\n    }\n    int v = arg.toInt();\n    if (v < 0 || v > MAX) {\n      Serial.println(\"ERR 2\");\n      return;\n    }\n    fan = v;\n    analogWrite(FAN, fan);\n    Serial.print(\"OK \");\n    Serial.println(fan);\n  } else if (cmd == \"GET\") {\n    Serial.print(\"VAL \");\n    Serial.println(fan);\n  } else {\n    Serial.println(\"ERR 1\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(FAN, OUTPUT);\n}\n\nvoid loop() {\n  while (Serial.available() > 0) {\n    char c = Serial.read();\n    if (c == '\\n') {\n      handle(line);\n      line = \"\";\n    } else {\n      line += c;\n    }\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int FAN = 9;    // fan PWM\nconst int MAX = 100;  // allowed SET range 0…MAX\nString line = \"\";\nint fan = 0;\n\nbool isNumber(String s) {\n  if (s.length() == 0) return false;\n  for (int i = 0; i < s.length(); i++) {\n    char c = s.charAt(i);\n    if (i == 0 && c == '-' && s.length() > 1) continue;\n    if (c < '0' || c > '9') return false;\n  }\n  return true;\n}\n\nvoid handle(String cmd) {\n  if (cmd == \"PING\") {\n    Serial.println(\"PONG\");\n  } else if (cmd.startsWith(\"SET \")) {\n    String arg = cmd.substring(4);\n    if (!isNumber(arg)) {\n      Serial.println(\"ERR 3\");\n      return;\n    }\n    int v = arg.toInt();\n    if (v < 0 || v > MAX) {\n      Serial.println(\"ERR 2\");\n      return;\n    }\n    fan = v;\n    analogWrite(FAN, fan);\n    Serial.print(\"OK \");\n    Serial.println(fan);\n  } else if (cmd == \"GET\") {\n    Serial.print(\"VAL \");\n    Serial.println(fan);\n  } else {\n    Serial.println(\"ERR 1\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(FAN, OUTPUT);\n}\n\nvoid loop() {\n  while (Serial.available() > 0) {\n    char c = Serial.read();\n    if (c == '\\n') {\n      handle(line);\n      line = \"\";\n    } else {\n      line += c;\n    }\n  }\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "\\r остаётся в команде: \"PING\\r\" не равно \"PING\".",
+          "kk": "\\r командада қалады: \"PING\\r\" \"PING\"-ке тең емес.",
+          "en": "\\r stays in the command: \"PING\\r\" is not \"PING\"."
+        }
+      },
+      "skill": "conditions"
+    },
+    {
+      "id": "cr-code",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Какой код у символа \\r?",
+        "kk": "\\r таңбасының коды қандай?",
+        "en": "What is the code of the \\r character?"
+      },
+      "answer": 13,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "\\r — 13 (возврат каретки), \\n — 10 (перевод строки).",
+        "kk": "\\r — 13 (кареткаға оралу), \\n — 10 (жол ауыстыру).",
+        "en": "\\r is 13 (carriage return), \\n is 10 (line feed)."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "robust",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Какое правило делает приёмник надёжнее?",
+        "kk": "Қандай ереже қабылдағышты сенімдірек етеді?",
+        "en": "Which rule makes a receiver more robust?"
+      },
+      "options": [
+        {
+          "ru": "Строго отправляй, мягко принимай",
+          "kk": "Қатаң жібер, жұмсақ қабылда",
+          "en": "Be strict in what you send, lenient in what you accept"
+        },
+        {
+          "ru": "Принимай только идеальные команды",
+          "kk": "Тек мінсіз командаларды қабылда",
+          "en": "Accept only perfect commands"
+        },
+        {
+          "ru": "Отвечай на всё OK",
+          "kk": "Бәріне OK деп жауап бер",
+          "en": "Answer OK to everything"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Лишний \\r или пробел — не повод отказать. Но неверное число — повод: мягкость не означает угадывание.",
+        "kk": "Артық \\r немесе бос орын — бас тартуға себеп емес. Бірақ қате сан — себеп: жұмсақтық болжау дегенді білдірмейді.",
+        "en": "An extra \\r or space is no reason to refuse. A wrong number is: leniency does not mean guessing."
+      },
+      "skill": "conditions"
+    }
+  ]
+}

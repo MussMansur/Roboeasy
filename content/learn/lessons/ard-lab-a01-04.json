@@ -1,0 +1,195 @@
+{
+  "id": "ard-lab-a01-04",
+  "track": "ard-lab-a01",
+  "unit": "ard-lab-a01-explore",
+  "minutes": 12,
+  "practiceMinutes": 16,
+  "skills": [
+    "electricity",
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Делитель напряжения",
+    "kk": "Кернеу бөлгіш",
+    "en": "A voltage divider"
+  },
+  "goal": {
+    "ru": "Измерить батарею 7–12 В через делитель 20 кОм : 10 кОм с ошибкой ≤ 0,05 В.",
+    "kk": "7–12 В батареяны 20 кОм : 10 кОм бөлгіш арқылы ≤ 0,05 В қатемен өлшеу.",
+    "en": "Measure a 7–12 V battery through a 20 kΩ : 10 kΩ divider within 0.05 V."
+  },
+  "summary": {
+    "ru": "Делитель R1 = 20 кОм, R2 = 10 кОм даёт на A0 треть входа: V_A0 = Vin · R2 / (R1 + R2). Скетч умножает напряжение на A0 на K = 3. Предел измерения — 15 В.",
+    "kk": "R1 = 20 кОм, R2 = 10 кОм бөлгіші A0-ге кірістің үштен бірін береді: V_A0 = Vin · R2 / (R1 + R2). Скетч A0-дегі кернеуді K = 3-ке көбейтеді. Өлшеу шегі — 15 В.",
+    "en": "A divider R1 = 20 kΩ, R2 = 10 kΩ gives A0 a third of the input: V_A0 = Vin · R2 / (R1 + R2). The sketch multiplies the A0 voltage by K = 3. The measurement limit is 15 V."
+  },
+  "steps": [
+    {
+      "id": "why-divider",
+      "type": "theory",
+      "title": {
+        "ru": "Зачем делитель",
+        "kk": "Бөлгіш не үшін",
+        "en": "Why a divider"
+      },
+      "body": {
+        "ru": "На вход Uno нельзя подавать больше 5 В. Батарея робота — 7–12 В. Два резистора делят напряжение:\n\n| R1 | R2 | V_A0 при 12 В |\n|---|---|---|\n| 20 кОм | 10 кОм | 12 · 10 / 30 = 4 В |\n\nОбратно: Vin = V_A0 · (R1 + R2) / R2 = V_A0 · 3.",
+        "kk": "Uno кірісіне 5 В-тан көп беруге болмайды. Робот батареясы — 7–12 В. Екі резистор кернеуді бөледі:\n\n| R1 | R2 | 12 В кезіндегі V_A0 |\n|---|---|---|\n| 20 кОм | 10 кОм | 12 · 10 / 30 = 4 В |\n\nКері: Vin = V_A0 · (R1 + R2) / R2 = V_A0 · 3.",
+        "en": "An Uno input must not get more than 5 V. The robot battery is 7–12 V. Two resistors divide the voltage:\n\n| R1 | R2 | V_A0 at 12 V |\n|---|---|---|\n| 20 kΩ | 10 kΩ | 12 · 10 / 30 = 4 V |\n\nBack: Vin = V_A0 · (R1 + R2) / R2 = V_A0 · 3."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "divider",
+      "title": {
+        "ru": "Батарея робота",
+        "kk": "Робот батареясы",
+        "en": "The robot battery"
+      },
+      "task": {
+        "ru": "Скетч показывает напряжение на A0, а нужно напряжение батареи. Поправь коэффициент K и проверь на двух батареях.",
+        "kk": "Скетч A0-дегі кернеуді көрсетеді, ал батарея кернеуі керек. K коэффициентін түзет және екі батареяда тексер.",
+        "en": "The sketch shows the voltage at A0, but the battery voltage is needed. Fix the factor K and check on two batteries."
+      },
+      "scene": {
+        "kind": "adc",
+        "div": 3
+      },
+      "variants": [
+        {
+          "vin": [
+            12,
+            9.6,
+            7.4
+          ]
+        },
+        {
+          "vin": [
+            8.1,
+            11.2,
+            10.5
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Батарея 1",
+          "kk": "1-батарея",
+          "en": "Battery 1"
+        },
+        {
+          "ru": "Батарея 2",
+          "kk": "2-батарея",
+          "en": "Battery 2"
+        }
+      ],
+      "program": {
+        "lang": "arduino",
+        "start": "const float K = 1.0;  // divider factor: Vin = V_A0 * K\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int code = analogRead(A0);\n  float v = (code + 0.5) * 5.0 / 1024.0 * K;\n  Serial.println(v, 2);\n  delay(250);\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Что покажет стартовый скетч для 12 В, В?",
+          "kk": "Бастапқы скетч 12 В үшін не көрсетеді, В?",
+          "en": "What will the starting sketch show for 12 V, V?"
+        },
+        "unit": "V",
+        "compare": "firstNum"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "maxErr",
+          "max": 0.05
+        }
+      ],
+      "hints": [
+        {
+          "ru": "12 В превратились в 4 В — в три раза меньше.",
+          "kk": "12 В 4 В-қа айналды — үш есе аз.",
+          "en": "12 V became 4 V — three times less."
+        },
+        {
+          "ru": "Vin = V_A0 · (R1 + R2) / R2.",
+          "kk": "Vin = V_A0 · (R1 + R2) / R2.",
+          "en": "Vin = V_A0 · (R1 + R2) / R2."
+        },
+        {
+          "ru": "const float K = 3.0;",
+          "kk": "const float K = 3.0;",
+          "en": "const float K = 3.0;"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const float K = 3.0;  // divider factor: Vin = V_A0 * K\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int code = analogRead(A0);\n  float v = (code + 0.5) * 5.0 / 1024.0 * K;\n  Serial.println(v, 2);\n  delay(250);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const float K = 3.0;  // divider factor: Vin = V_A0 * K\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int code = analogRead(A0);\n  float v = (code + 0.5) * 5.0 / 1024.0 * K;\n  Serial.println(v, 2);\n  delay(250);\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const float K = 1.0;  // divider factor: Vin = V_A0 * K\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int code = analogRead(A0);\n  float v = (code + 0.5) * 5.0 / 1024.0 * K;\n  Serial.println(v, 2);\n  delay(250);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const float K = 1.0;  // divider factor: Vin = V_A0 * K\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int code = analogRead(A0);\n  float v = (code + 0.5) * 5.0 / 1024.0 * K;\n  Serial.println(v, 2);\n  delay(250);\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "K = 1: показано напряжение на A0, а не батареи.",
+          "kk": "K = 1: батареяның емес, A0-дегі кернеу көрсетілген.",
+          "en": "K = 1: the A0 voltage is shown, not the battery’s."
+        }
+      },
+      "skill": "electricity",
+      "wrongs": [
+        {
+          "config": {
+            "program": "const float K = 2.0;  // divider factor: Vin = V_A0 * K\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int code = analogRead(A0);\n  float v = (code + 0.5) * 5.0 / 1024.0 * K;\n  Serial.println(v, 2);\n  delay(250);\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "const float K = 2.0;  // divider factor: Vin = V_A0 * K\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int code = analogRead(A0);\n  float v = (code + 0.5) * 5.0 / 1024.0 * K;\n  Serial.println(v, 2);\n  delay(250);\n}\n"
+            }
+          ],
+          "why": {
+            "ru": "K = 2 — это R1 / R2, а нужно (R1 + R2) / R2 = 3.",
+            "kk": "K = 2 — бұл R1 / R2, ал (R1 + R2) / R2 = 3 керек.",
+            "en": "K = 2 is R1 / R2, but (R1 + R2) / R2 = 3 is needed."
+          }
+        }
+      ]
+    },
+    {
+      "id": "div-max",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Какое наибольшее напряжение батареи измерит этот делитель (опора 5 В), В?",
+        "kk": "Бұл бөлгіш (тірек 5 В) батареяның қандай ең үлкен кернеуін өлшейді, В?",
+        "en": "What is the largest battery voltage this divider (5 V reference) can measure, V?"
+      },
+      "answer": 15,
+      "tolerance": 0.05,
+      "unit": {
+        "ru": "В",
+        "kk": "В",
+        "en": "V"
+      },
+      "explanation": {
+        "ru": "5 В на A0 × 3 = 15 В. Выше — код 1023, насыщение.",
+        "kk": "A0-де 5 В × 3 = 15 В. Жоғары — 1023 коды, қанығу.",
+        "en": "5 V at A0 × 3 = 15 V. Above it — code 1023, saturation."
+      },
+      "skill": "electricity"
+    }
+  ]
+}

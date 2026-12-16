@@ -1,0 +1,203 @@
+{
+  "id": "esp-lab-e07-10",
+  "track": "esp-lab-e07",
+  "unit": "esp-lab-e07-apply",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Голодание",
+    "kk": "Аштық",
+    "en": "Starvation"
+  },
+  "goal": {
+    "ru": "Не дать потребителю отнимать весь процессор у экрана.",
+    "kk": "Тұтынушының экраннан бүкіл процессорды тартып алуына жол бермеу.",
+    "en": "Keep the consumer from taking the whole CPU away from the screen."
+  },
+  "summary": {
+    "ru": "Потребитель проверяет очередь в цикле без ожидания. Он важнее экрана и всегда готов, поэтому экран не получает ни одного такта — голодает. Записи при этом идут идеально, и ошибку легко не заметить. Задача должна спать, когда ей нечего делать.",
+    "kk": "Тұтынушы кезекті күтусіз циклде тексереді. Ол экраннан маңыздырақ және әрқашан дайын, сондықтан экран бір такт та алмайды — аштықта. Жазбалар бұл кезде мінсіз жүреді, және қатені байқамау оңай. Тапсырма істейтін ісі жоқ кезде ұйықтауы керек.",
+    "en": "The consumer checks the queue in a loop without waiting. It matters more than the screen and is always ready, so the screen gets no tick at all — it starves. Writes go perfectly meanwhile, and the mistake is easy to miss. A task must sleep when it has nothing to do."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "starve",
+      "title": {
+        "ru": "Голодный экран",
+        "kk": "Аш экран",
+        "en": "A starving screen"
+      },
+      "task": {
+        "ru": "Экран не обновился ни разу. Выбери, как потребитель ждёт данных.",
+        "kk": "Экран бір рет те жаңарған жоқ. Тұтынушы деректерді қалай күтетінін таңда.",
+        "en": "The screen has not updated once. Choose how the consumer waits for data."
+      },
+      "scene": {
+        "kind": "rtos"
+      },
+      "controls": [
+        {
+          "key": "recv",
+          "kind": "select",
+          "label": {
+            "ru": "Как потребитель ждёт данных",
+            "kk": "Тұтынушы деректерді қалай күтеді",
+            "en": "How the consumer waits for data"
+          },
+          "options": [
+            {
+              "value": "poll",
+              "label": {
+                "ru": "проверяет очередь без ожидания (таймаут 0) в цикле",
+                "kk": "кезекті циклде күтусіз тексереді (таймаут 0)",
+                "en": "checks the queue without waiting (timeout 0) in a loop"
+              }
+            },
+            {
+              "value": "block",
+              "label": {
+                "ru": "спит до своего срока",
+                "kk": "өз мерзіміне дейін ұйықтайды",
+                "en": "sleeps until its time"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "recv": "poll"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько раз обновится экран?",
+          "kk": "Экран неше рет жаңарады?",
+          "en": "How many times will the screen update?"
+        },
+        "unit": "",
+        "compare": "screenUpdates"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "screenUpdates",
+          "min": 9
+        },
+        {
+          "type": "metric",
+          "metric": "dropped",
+          "eq": 0
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Посмотри на загрузку процессора.",
+          "kk": "Процессор жүктемесіне қара.",
+          "en": "Look at the CPU load."
+        },
+        {
+          "ru": "Потребитель готов всегда.",
+          "kk": "Тұтынушы әрқашан дайын.",
+          "en": "The consumer is always ready."
+        },
+        {
+          "ru": "Пусть спит до своего срока.",
+          "kk": "Өз мерзіміне дейін ұйықтасын.",
+          "en": "Let it sleep until its time."
+        }
+      ],
+      "reference": {
+        "config": {
+          "recv": "block"
+        },
+        "answers": {},
+        "history": [
+          {
+            "recv": "block"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "recv": "poll"
+        },
+        "answers": {},
+        "history": [
+          {
+            "recv": "poll"
+          }
+        ],
+        "why": {
+          "ru": "Опрос в цикле.",
+          "kk": "Циклдегі сұрау.",
+          "en": "Polling in a loop."
+        }
+      },
+      "skill": "microcontrollers"
+    },
+    {
+      "id": "hidden",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему голодание легко не заметить?",
+        "kk": "Неге аштықты байқамау оңай?",
+        "en": "Why is starvation easy to miss?"
+      },
+      "options": [
+        {
+          "ru": "Важная задача работает отлично — страдает только менее важная",
+          "kk": "Маңызды тапсырма тамаша жұмыс істейді — тек маңыздылығы төмені зардап шегеді",
+          "en": "The important task works perfectly — only the less important one suffers"
+        },
+        {
+          "ru": "Программа падает",
+          "kk": "Бағдарлама құлайды",
+          "en": "The program crashes"
+        },
+        {
+          "ru": "Его видно сразу",
+          "kk": "Ол бірден көрінеді",
+          "en": "It shows at once"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Проверяй все задачи, а не только главную.",
+        "kk": "Тек бастыны емес, барлық тапсырманы тексер.",
+        "en": "Check every task, not just the main one."
+      },
+      "skill": "microcontrollers"
+    },
+    {
+      "id": "idle",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "После исправления загрузка 65 %. Сколько процентов времени процессор свободен?",
+        "kk": "Түзетуден кейін жүктеме 65 %. Процессор уақыттың неше пайызында бос?",
+        "en": "After the fix the load is 65 %. What percentage of time is the CPU free?"
+      },
+      "answer": 35,
+      "tolerance": 0,
+      "unit": {
+        "ru": "%",
+        "kk": "%",
+        "en": "%"
+      },
+      "explanation": {
+        "ru": "100 − 65 = 35 %.",
+        "kk": "100 − 65 = 35 %.",
+        "en": "100 − 65 = 35 %."
+      },
+      "skill": "data"
+    }
+  ]
+}

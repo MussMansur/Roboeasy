@@ -1,0 +1,215 @@
+{
+  "id": "esp-lab-e09-09",
+  "track": "esp-lab-e09",
+  "unit": "esp-lab-e09-apply",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "conditions",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Последняя целая версия",
+    "kk": "Соңғы бүтін нұсқа",
+    "en": "The last whole version"
+  },
+  "goal": {
+    "ru": "После старта загружать самую новую версию с верным CRC.",
+    "kk": "Іске қосылғаннан кейін дұрыс CRC-мен ең жаңа нұсқаны жүктеу.",
+    "en": "After a start load the newest version with a valid CRC."
+  },
+  "summary": {
+    "ru": "Слоты A/B спасут, только если программа правильно выбирает слот. Наибольший номер версии — не обязательно целая версия: обрыв перед CRC оставляет слот с номером 8 и битыми данными. Правильно: среди слотов с верным CRC взять наибольший номер. Если запись 8 закончилась, загрузится 8; если нет — 7.",
+    "kk": "A/B слоттары бағдарлама слотты дұрыс таңдаған жағдайда ғана құтқарады. Нұсқаның ең үлкен нөмірі — міндетті түрде бүтін нұсқа емес: CRC алдындағы үзіліс 8 нөмірлі және бүлінген деректері бар слотты қалдырады. Дұрысы: дұрыс CRC-і бар слоттардың ішінен ең үлкен нөмірді алу. 8-жазба аяқталса, 8 жүктеледі; әйтпесе — 7.",
+    "en": "A/B slots help only if the program picks the right slot. The highest version number is not necessarily a whole version: a cut before the CRC leaves a slot numbered 8 with broken data. The right way: among slots with a valid CRC take the highest number. If writing 8 finished, 8 loads; if not, 7."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "pick",
+      "title": {
+        "ru": "Номер 8 без печати",
+        "kk": "Мөрсіз 8 нөмір",
+        "en": "Number 8 without a seal"
+      },
+      "task": {
+        "ru": "После обрыва перед CRC программа загрузила битую версию 8. Выбери правило загрузки и проверь, что после законченной записи загружается 8.",
+        "kk": "CRC алдындағы үзілістен кейін бағдарлама бүлінген 8-нұсқаны жүктеді. Жүктеу ережесін таңда және аяқталған жазбадан кейін 8 жүктелетінін тексер.",
+        "en": "After a cut before the CRC the program loaded a broken version 8. Choose the load rule and check that 8 loads after a finished write."
+      },
+      "scene": {
+        "kind": "journal",
+        "sc": "pick"
+      },
+      "variants": [
+        {
+          "cutAt": "beforeCommit"
+        },
+        {
+          "cutAt": "none"
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Обрыв перед CRC",
+          "kk": "CRC алдында үзіліс",
+          "en": "Cut before the CRC"
+        },
+        {
+          "ru": "Запись закончена",
+          "kk": "Жазба аяқталды",
+          "en": "The write finished"
+        }
+      ],
+      "controls": [
+        {
+          "key": "pick",
+          "kind": "select",
+          "label": {
+            "ru": "Что загружать после старта",
+            "kk": "Іске қосылғаннан кейін нені жүктеу",
+            "en": "What to load after a start"
+          },
+          "options": [
+            {
+              "value": "newestSeq",
+              "label": {
+                "ru": "наибольший номер версии",
+                "kk": "нұсқаның ең үлкен нөмірі",
+                "en": "the highest version number"
+              }
+            },
+            {
+              "value": "newestValid",
+              "label": {
+                "ru": "наибольший номер с верным CRC",
+                "kk": "дұрыс CRC-мен ең үлкен нөмір",
+                "en": "the highest number with a valid CRC"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "pick": "newestSeq"
+      },
+      "predict": {
+        "label": {
+          "ru": "Какая версия загрузится",
+          "kk": "Қай нұсқа жүктеледі",
+          "en": "Which version loads"
+        },
+        "unit": "",
+        "compare": "loadedVersion"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "loadedOk",
+          "eq": true
+        }
+      ],
+      "hints": [
+        {
+          "ru": "У слота 8 нет верного CRC.",
+          "kk": "8 слотында дұрыс CRC жоқ.",
+          "en": "Slot 8 has no valid CRC."
+        },
+        {
+          "ru": "Сначала проверка, потом номер.",
+          "kk": "Алдымен тексеру, содан кейін нөмір.",
+          "en": "First the check, then the number."
+        },
+        {
+          "ru": "Наибольший номер с верным CRC.",
+          "kk": "Дұрыс CRC-мен ең үлкен нөмір.",
+          "en": "The highest number with a valid CRC."
+        }
+      ],
+      "reference": {
+        "config": {
+          "pick": "newestValid"
+        },
+        "answers": {},
+        "history": [
+          {
+            "pick": "newestValid"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "pick": "newestSeq"
+        },
+        "answers": {},
+        "history": [
+          {
+            "pick": "newestSeq"
+          }
+        ],
+        "why": {
+          "ru": "Загружена битая версия.",
+          "kk": "Бүлінген нұсқа жүктелді.",
+          "en": "A broken version loaded."
+        }
+      },
+      "skill": "conditions"
+    },
+    {
+      "id": "none",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Оба слота битые. Что загрузить?",
+        "kk": "Екі слот та бүлінген. Нені жүктеу керек?",
+        "en": "Both slots are broken. What to load?"
+      },
+      "options": [
+        {
+          "ru": "Значения по умолчанию и запись в журнал",
+          "kk": "Әдепкі мәндер және журналға жазба",
+          "en": "Defaults and a log entry"
+        },
+        {
+          "ru": "Слот с большим номером",
+          "kk": "Нөмірі үлкен слотты",
+          "en": "The slot with the higher number"
+        },
+        {
+          "ru": "Не запускаться никогда",
+          "kk": "Ешқашан іске қосылмау",
+          "en": "Never start"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Безопасный старт и след для разбора.",
+        "kk": "Қауіпсіз іске қосу және талдау үшін із.",
+        "en": "A safe start and a trace for the analysis."
+      },
+      "skill": "conditions"
+    },
+    {
+      "id": "wrap",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Номер версии — uint8. После какого номера он снова станет 0?",
+        "kk": "Нұсқа нөмірі — uint8. Қай нөмірден кейін ол қайтадан 0 болады?",
+        "en": "The version number is a uint8. After which number does it wrap to 0?"
+      },
+      "answer": 255,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "После 255 — поэтому сравнивать номера нужно с учётом переполнения или брать uint32.",
+        "kk": "255-тен кейін — сондықтан нөмірлерді толуды ескеріп салыстыру немесе uint32 алу керек.",
+        "en": "After 255 — so compare numbers with wrap-around in mind or use a uint32."
+      },
+      "skill": "data"
+    }
+  ]
+}

@@ -1,0 +1,208 @@
+{
+  "id": "esp-lab-e07-02",
+  "track": "esp-lab-e07",
+  "unit": "esp-lab-e07-explore",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Периодическая задача",
+    "kk": "Периодты тапсырма",
+    "en": "A periodic task"
+  },
+  "goal": {
+    "ru": "Получить ровно 100 отсчётов за секунду, даже если отсчёт занимает 2 мс.",
+    "kk": "Есеп 2 мс алса да, секундына дәл 100 есеп алу.",
+    "en": "Get exactly 100 samples a second even if a sample takes 2 ms."
+  },
+  "summary": {
+    "ru": "vTaskDelay(10) после работы ждёт 10 мс от конца работы: период становится 12 мс, и за секунду выходит 84 отсчёта. vTaskDelayUntil(&last, 10) отмеряет 10 мс от прошлого пробуждения — сетка не плывёт, сколько бы ни длилась работа (если меньше периода).",
+    "kk": "Жұмыстан кейінгі vTaskDelay(10) жұмыс аяқталғаннан бастап 10 мс күтеді: период 12 мс болады, және секундына 84 есеп шығады. vTaskDelayUntil(&last, 10) 10 мс-ты өткен оянудан бастап өлшейді — жұмыс қанша созылса да (периодтан аз болса), тор жылжымайды.",
+    "en": "vTaskDelay(10) after the work waits 10 ms from the end of the work: the period becomes 12 ms and a second gives 84 samples. vTaskDelayUntil(&last, 10) measures 10 ms from the previous wake — the grid does not drift however long the work takes (if shorter than the period)."
+  },
+  "steps": [
+    {
+      "id": "code",
+      "type": "theory",
+      "title": {
+        "ru": "Задача в коде",
+        "kk": "Коддағы тапсырма",
+        "en": "The task in code"
+      },
+      "body": {
+        "ru": "```\nvoid sampler(void *) {\n  TickType_t last = xTaskGetTickCount();\n  for (;;) {\n    Sample s = { millis(), analogRead(SENSOR) };\n    if (xQueueSend(q, &s, 0) != pdTRUE) dropped++;\n    vTaskDelayUntil(&last, pdMS_TO_TICKS(10));\n  }\n}\n```\nТак выглядит задача отсчётов. В лаборатории ты меняешь её настройки переключателями: способ ожидания, приоритет, длину очереди, поведение при полной очереди.",
+        "kk": "```\nvoid sampler(void *) {\n  TickType_t last = xTaskGetTickCount();\n  for (;;) {\n    Sample s = { millis(), analogRead(SENSOR) };\n    if (xQueueSend(q, &s, 0) != pdTRUE) dropped++;\n    vTaskDelayUntil(&last, pdMS_TO_TICKS(10));\n  }\n}\n```\nЕсеп тапсырмасы осылай көрінеді. Зертханада оның баптауларын ауыстырғыштармен өзгертесің: күту тәсілі, басымдық, кезек ұзындығы, кезек толғандағы әрекет.",
+        "en": "```\nvoid sampler(void *) {\n  TickType_t last = xTaskGetTickCount();\n  for (;;) {\n    Sample s = { millis(), analogRead(SENSOR) };\n    if (xQueueSend(q, &s, 0) != pdTRUE) dropped++;\n    vTaskDelayUntil(&last, pdMS_TO_TICKS(10));\n  }\n}\n```\nThis is the sampling task. In the lab you change its settings with switches: the way it waits, its priority, the queue length, what to do when the queue is full."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "period",
+      "title": {
+        "ru": "Плывущий период",
+        "kk": "Жылжымалы период",
+        "en": "A drifting period"
+      },
+      "task": {
+        "ru": "Отсчёт теперь занимает 2 мс, и за секунду выходит меньше 100 отсчётов. Выбери способ ожидания, при котором сетка не плывёт.",
+        "kk": "Есеп енді 2 мс алады, және секундына 100-ден аз есеп шығады. Тор жылжымайтын күту тәсілін таңда.",
+        "en": "A sample now takes 2 ms and a second gives fewer than 100 samples. Choose the waiting method that keeps the grid."
+      },
+      "scene": {
+        "kind": "rtos",
+        "sampleWork": 2
+      },
+      "controls": [
+        {
+          "key": "wait",
+          "kind": "select",
+          "label": {
+            "ru": "Как задача ждёт следующего отсчёта",
+            "kk": "Тапсырма келесі есепті қалай күтеді",
+            "en": "How the task waits for the next sample"
+          },
+          "options": [
+            {
+              "value": "spin",
+              "label": {
+                "ru": "крутится в цикле, проверяя millis()",
+                "kk": "millis()-ті тексеріп, циклде айналады",
+                "en": "spins in a loop checking millis()"
+              }
+            },
+            {
+              "value": "delay",
+              "label": {
+                "ru": "vTaskDelay(10) после работы",
+                "kk": "жұмыстан кейін vTaskDelay(10)",
+                "en": "vTaskDelay(10) after the work"
+              }
+            },
+            {
+              "value": "until",
+              "label": {
+                "ru": "vTaskDelayUntil(&last, 10)",
+                "kk": "vTaskDelayUntil(&last, 10)",
+                "en": "vTaskDelayUntil(&last, 10)"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "wait": "delay"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько отсчётов за секунду?",
+          "kk": "Секундына неше есеп?",
+          "en": "How many samples in a second?"
+        },
+        "unit": "",
+        "compare": "samples"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "samples",
+          "min": 100
+        },
+        {
+          "type": "metric",
+          "metric": "screenUpdates",
+          "min": 9,
+          "fail": {
+            "ru": "Экран не обновляется.",
+            "kk": "Экран жаңармайды.",
+            "en": "The screen does not update."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "vTaskDelay считает от конца работы.",
+          "kk": "vTaskDelay жұмыс соңынан санайды.",
+          "en": "vTaskDelay counts from the end of the work."
+        },
+        {
+          "ru": "Нужно ждать до точки сетки.",
+          "kk": "Тор нүктесіне дейін күту керек.",
+          "en": "You need to wait until the grid point."
+        },
+        {
+          "ru": "vTaskDelayUntil.",
+          "kk": "vTaskDelayUntil.",
+          "en": "vTaskDelayUntil."
+        }
+      ],
+      "reference": {
+        "config": {
+          "wait": "until"
+        },
+        "answers": {},
+        "history": [
+          {
+            "wait": "until"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "wait": "delay"
+        },
+        "answers": {},
+        "history": [
+          {
+            "wait": "delay"
+          }
+        ],
+        "why": {
+          "ru": "Период плывёт.",
+          "kk": "Период жылжиды.",
+          "en": "The period drifts."
+        }
+      },
+      "skill": "microcontrollers",
+      "wrongs": [
+        {
+          "config": {
+            "wait": "spin"
+          },
+          "answers": {},
+          "history": [
+            {
+              "wait": "spin"
+            }
+          ],
+          "why": {
+            "ru": "Задача съедает процессор.",
+            "kk": "Тапсырма процессорды жейді.",
+            "en": "The task eats the CPU."
+          }
+        }
+      ]
+    },
+    {
+      "id": "n84",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Период 12 мс. Сколько отсчётов попадёт в [0; 1000) мс?",
+        "kk": "Период 12 мс. [0; 1000) мс-қа неше есеп түседі?",
+        "en": "A 12 ms period. How many samples fall into [0; 1000) ms?"
+      },
+      "answer": 84,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "0, 12, …, 996 — это 84 отсчёта.",
+        "kk": "0, 12, …, 996 — бұл 84 есеп.",
+        "en": "0, 12, …, 996 — that is 84 samples."
+      },
+      "skill": "data"
+    }
+  ]
+}

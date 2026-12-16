@@ -1,0 +1,352 @@
+{
+  "id": "ard-lab-a09-12",
+  "track": "ard-lab-a09",
+  "unit": "ard-lab-a09-apply",
+  "minutes": 15,
+  "practiceMinutes": 35,
+  "skills": [
+    "calibration",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Проект «Обмер учебной площадки»",
+    "kk": "«Оқу алаңын өлшеу» жобасы",
+    "en": "Project “Surveying the training ground”"
+  },
+  "goal": {
+    "ru": "Откалибровать одометрию и сравнить оценку до и после калибровки на новом маршруте.",
+    "kk": "Одометрияны калибрлеп, жаңа маршрутта калибрлеуге дейінгі және кейінгі бағаны салыстыру.",
+    "en": "Calibrate the odometry and compare the estimate before and after calibration on a new route."
+  },
+  "summary": {
+    "ru": "Проект собирает модуль: правильные формулы, знак, курс в середине шага, расчёт только по энкодерам и калибровка диаметра правого колеса и колеи. Защита — числами: ошибка оценки до калибровки и после на маршруте, которого не было в калибровке.",
+    "kk": "Жоба модульді жинайды: дұрыс формулалар, таңба, қадам ортасындағы бағыт, тек энкодерлер бойынша есептеу және оң дөңгелек диаметрі мен жол енін калибрлеу. Қорғау — сандармен: калибрлеуде болмаған маршруттағы калибрлеуге дейінгі және кейінгі баға қатесі.",
+    "en": "The project brings the module together: the right formulas, the sign, the mid-step heading, calculation from encoders only and calibration of the right wheel’s diameter and the track. The defence is numbers: the estimate’s error before and after calibration on a route that was not used for calibration."
+  },
+  "steps": [
+    {
+      "id": "brief",
+      "type": "theory",
+      "title": {
+        "ru": "Задача",
+        "kk": "Тапсырма",
+        "en": "The task"
+      },
+      "body": {
+        "ru": "Двухколёсный робот на Uno едет по маршруту, поворачивая колёса на заданные углы. На каждом колесе энкодер: 360 отсчётов за оборот. Программа робота пересчитывает отсчёты в путь каждого колеса и обновляет оценку x, y и курса θ (положительный угол — против часовой стрелки). Чёрная линия — где робот на самом деле, пунктир — где он думает, что находится. Сетка — 100 мм. Номинальные размеры: колёса 56 мм, колея 120 мм.\n\n**Контрольный опыт:** при колее 120 мм и путях левого и правого колеса 0 и 60π мм поворот равен π/2 (против часовой — плюс); зеркальный случай даёт −π/2. У этого робота правая шина 56,6 мм, а настоящая колея 124 мм. Обмерь площадку по новому маршруту до и после калибровки.",
+        "kk": "Uno-дағы екі дөңгелекті робот дөңгелектерді берілген бұрыштарға бұрып, маршрут бойымен жүреді. Әр дөңгелекте энкодер: бір айналымға 360 есеп. Робот бағдарламасы есептерді әр дөңгелектің жолына айналдырып, x, y және θ бағытының бағасын жаңартады (оң бұрыш — сағат тіліне қарсы). Қара сызық — робот шын мәнінде қайда, пунктир — ол өзін қайда деп ойлайды. Тор — 100 мм. Номиналды өлшемдер: дөңгелектер 56 мм, жол ені 120 мм.\n\n**Бақылау тәжірибесі:** жол ені 120 мм және сол мен оң дөңгелек жолдары 0 және 60π мм болғанда бұрылыс π/2 (сағатқа қарсы — плюс); айналы жағдай −π/2 береді. Бұл роботтың оң шинасы 56,6 мм, ал шын жол ені 124 мм. Алаңды жаңа маршрут бойынша калибрлеуге дейін және кейін өлше.",
+        "en": "A two-wheel Uno robot drives a route by turning its wheels through set angles. Each wheel has an encoder: 360 ticks per turn. The robot’s program turns ticks into each wheel’s path and updates its estimate of x, y and heading θ (a positive angle is counter-clockwise). The black line is where the robot really is, the dashed one where it thinks it is. The grid is 100 mm. Nominal sizes: 56 mm wheels, a 120 mm track.\n\n**Control experiment:** with a 120 mm track and left and right wheel paths of 0 and 60π mm the turn is π/2 (counter-clockwise is plus); the mirror case gives −π/2. This robot’s right tyre is 56.6 mm and its real track is 124 mm. Survey the ground along a new route before and after calibration."
+      }
+    },
+    {
+      "id": "plan",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему проверять калибровку надо на новом маршруте?",
+        "kk": "Неге калибрлеуді жаңа маршрутта тексеру керек?",
+        "en": "Why must the calibration be checked on a new route?"
+      },
+      "options": [
+        {
+          "ru": "На маршруте калибровки параметры могли подогнаться под него",
+          "kk": "Калибрлеу маршрутында параметрлер оған бейімделуі мүмкін",
+          "en": "On the calibration route the parameters may have been fitted to it"
+        },
+        {
+          "ru": "Старый маршрут сломан",
+          "kk": "Ескі маршрут бұзылған",
+          "en": "The old route is broken"
+        },
+        {
+          "ru": "Так быстрее",
+          "kk": "Солай жылдамырақ",
+          "en": "It is faster"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Новые данные показывают, перенесётся ли калибровка.",
+        "kk": "Жаңа деректер калибрлеудің ауысатынын көрсетеді.",
+        "en": "New data shows whether the calibration carries over."
+      },
+      "skill": "calibration"
+    },
+    {
+      "type": "lab",
+      "id": "project",
+      "mode": "project",
+      "title": {
+        "ru": "Обмер площадки",
+        "kk": "Алаңды өлшеу",
+        "en": "Surveying the ground"
+      },
+      "task": {
+        "ru": "Стартовая версия берёт позицию из симулятора и номинальные размеры. Собери честную одометрию, откалибруй её и запиши ошибку до калибровки.",
+        "kk": "Бастапқы нұсқа орынды симулятордан және номиналды өлшемдерді алады. Адал одометрия жинап, оны калибрле және калибрлеуге дейінгі қатені жаз.",
+        "en": "The starting version takes the pose from the simulator and the nominal sizes. Build honest odometry, calibrate it and record the error before calibration."
+      },
+      "scene": {
+        "kind": "odom",
+        "b": 124,
+        "dR": 56.6
+      },
+      "variants": [
+        {
+          "route": "field",
+          "noTruth": true
+        },
+        {
+          "route": "square",
+          "noTruth": true
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Новый маршрут",
+          "kk": "Жаңа маршрут",
+          "en": "New route"
+        },
+        {
+          "ru": "Квадрат",
+          "kk": "Шаршы",
+          "en": "Square"
+        }
+      ],
+      "controls": [
+        {
+          "key": "source",
+          "kind": "select",
+          "label": {
+            "ru": "Откуда расчёт берёт движение",
+            "kk": "Есептеу қозғалысты қайдан алады",
+            "en": "Where the calculation takes motion from"
+          },
+          "options": [
+            {
+              "value": "truth",
+              "label": {
+                "ru": "позиция из симулятора",
+                "kk": "симулятордан орын",
+                "en": "the pose from the simulator"
+              }
+            },
+            {
+              "value": "encoders",
+              "label": {
+                "ru": "энкодеры колёс",
+                "kk": "дөңгелек энкодерлері",
+                "en": "the wheel encoders"
+              }
+            }
+          ],
+          "unit": ""
+        },
+        {
+          "key": "estDR",
+          "kind": "range",
+          "label": {
+            "ru": "Диаметр правого колеса",
+            "kk": "Оң дөңгелек диаметрі",
+            "en": "Right wheel diameter"
+          },
+          "min": 55.4,
+          "max": 57.2,
+          "step": 0.2,
+          "unit": "mm"
+        },
+        {
+          "key": "estB",
+          "kind": "range",
+          "label": {
+            "ru": "Колея",
+            "kk": "Жол ені",
+            "en": "Track"
+          },
+          "min": 116,
+          "max": 128,
+          "step": 2,
+          "unit": "mm"
+        }
+      ],
+      "start": {
+        "source": "truth",
+        "estDR": 56,
+        "estB": 120
+      },
+      "answers": [
+        {
+          "key": "raw",
+          "kind": "number",
+          "label": {
+            "ru": "Ошибка до калибровки, мм (вариант 1)",
+            "kk": "Калибрлеуге дейінгі қате, мм (1-нұсқа)",
+            "en": "Error before calibration, mm (variant 1)"
+          },
+          "unit": "mm"
+        }
+      ],
+      "predict": {
+        "label": {
+          "ru": "На сколько мм оценка разойдётся с настоящим положением?",
+          "kk": "Баға шын орыннан неше мм алшақтайды?",
+          "en": "By how many mm will the estimate differ from the real position?"
+        },
+        "unit": "mm",
+        "compare": "endErr"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "endErr",
+          "max": 10,
+          "fail": {
+            "ru": "Оценка положения разошлась с настоящим больше чем на 10 мм.",
+            "kk": "Орын бағасы шын орыннан 10 мм-ден артық алшақтады.",
+            "en": "The position estimate is off by more than 10 mm."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "headErr",
+          "max": 1,
+          "fail": {
+            "ru": "Оценка курса ошибается больше чем на 1°.",
+            "kk": "Бағыт бағасы 1°-тан артық қателеседі.",
+            "en": "The heading estimate is off by more than 1°."
+          }
+        },
+        {
+          "type": "answer",
+          "key": "raw",
+          "truth": "rawErr",
+          "tol": 3,
+          "variant": 0
+        },
+        {
+          "type": "explain",
+          "minWords": 25
+        }
+      ],
+      "explain": {
+        "prompt": {
+          "ru": "Защита: какой была ошибка до калибровки, какой стала после, какие параметры ты изменил и почему проверял на новом маршруте?",
+          "kk": "Қорғау: калибрлеуге дейін қате қандай болды, кейін қандай болды, қандай параметрлерді өзгерттің және неге жаңа маршрутта тексердің?",
+          "en": "Defence: what was the error before calibration, what is it after, which parameters did you change and why did you check on a new route?"
+        },
+        "rubric": [
+          {
+            "ru": "Названа ошибка до калибровки",
+            "kk": "Калибрлеуге дейінгі қате аталды",
+            "en": "The error before calibration is named"
+          },
+          {
+            "ru": "Названа ошибка после",
+            "kk": "Кейінгі қате аталды",
+            "en": "The error after is named"
+          },
+          {
+            "ru": "Названы изменённые параметры",
+            "kk": "Өзгертілген параметрлер аталды",
+            "en": "The changed parameters are named"
+          },
+          {
+            "ru": "Объяснён новый маршрут",
+            "kk": "Жаңа маршрут түсіндірілді",
+            "en": "The new route is explained"
+          }
+        ]
+      },
+      "hints": [
+        {
+          "ru": "Сначала — энкодеры вместо симулятора.",
+          "kk": "Алдымен — симулятордың орнына энкодерлер.",
+          "en": "First, encoders instead of the simulator."
+        },
+        {
+          "ru": "Правая шина толще номинала, колея шире.",
+          "kk": "Оң шина номиналдан қалың, жол ені кең.",
+          "en": "The right tyre is thicker than nominal, the track is wider."
+        },
+        {
+          "ru": "56,6 мм и 124 мм.",
+          "kk": "56,6 мм және 124 мм.",
+          "en": "56.6 mm and 124 mm."
+        }
+      ],
+      "reference": {
+        "config": {
+          "source": "encoders",
+          "estDR": 56.6,
+          "estB": 124
+        },
+        "answers": {
+          "0:raw": 52.6,
+          "1:raw": 52.6
+        },
+        "history": [
+          {
+            "source": "encoders",
+            "estDR": 56.6,
+            "estB": 124
+          }
+        ],
+        "explain": "До калибровки с номиналом 56 и 120 мм оценка на новом маршруте разошлась с настоящим положением на 52,6 мм. Я взял движение только из энкодеров, поставил правое колесо 56,6 мм и колею 124 мм, и ошибка стала меньше миллиметра. Новый маршрут нужен, чтобы проверить, что калибровка не подогнана под один квадрат."
+      },
+      "wrong": {
+        "config": {
+          "source": "truth",
+          "estDR": 56,
+          "estB": 120
+        },
+        "answers": {
+          "0:raw": 52.6,
+          "1:raw": 52.6
+        },
+        "history": [
+          {
+            "source": "truth",
+            "estDR": 56,
+            "estB": 120
+          }
+        ],
+        "explain": "В симуляторе ошибка ноль, значит одометрия уже идеальна и калибровать ничего не нужно, хотя до калибровки было 52,6 мм.",
+        "why": {
+          "ru": "Подсказка симулятора.",
+          "kk": "Симулятор кеңесі.",
+          "en": "The simulator’s hint."
+        }
+      },
+      "skill": "calibration",
+      "wrongs": [
+        {
+          "config": {
+            "source": "encoders",
+            "estDR": 56,
+            "estB": 120
+          },
+          "answers": {
+            "0:raw": 52.6,
+            "1:raw": 52.6
+          },
+          "history": [
+            {
+              "source": "encoders",
+              "estDR": 56,
+              "estB": 120
+            }
+          ],
+          "explain": "Энкодеры честные, номинальные размеры написаны на коробке, поэтому ошибка 52,6 мм — это просто шум датчиков.",
+          "why": {
+            "ru": "Без калибровки.",
+            "kk": "Калибрлеусіз.",
+            "en": "Without calibration."
+          }
+        }
+      ]
+    }
+  ]
+}

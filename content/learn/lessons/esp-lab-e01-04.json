@@ -1,0 +1,250 @@
+{
+  "id": "esp-lab-e01-04",
+  "track": "esp-lab-e01",
+  "unit": "esp-lab-e01-explore",
+  "minutes": 10,
+  "practiceMinutes": 15,
+  "skills": [
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Выводы только для входа",
+    "kk": "Тек кіріс шықпалары",
+    "en": "Input-only pins"
+  },
+  "goal": {
+    "ru": "Найти выход, непригодный на DevKitC, и переназначить светодиод.",
+    "kk": "DevKitC-те жарамсыз шығысты тауып, жарықдиодты қайта тағайындау.",
+    "en": "Find an output that is unusable on the DevKitC and reassign the LED."
+  },
+  "summary": {
+    "ru": "GPIO 34–39 у DevKitC — только входы: у них нет выходного каскада и внутренней подтяжки. Светодиод на GPIO 35 не загорится никогда. На S3 таких выводов нет — тот же номер там работает.",
+    "kk": "DevKitC-тің GPIO 34–39 — тек кірістер: оларда шығыс каскады мен ішкі тарту жоқ. GPIO 35-тегі жарықдиод ешқашан жанбайды. S3-те мұндай шықпалар жоқ — сол нөмір онда жұмыс істейді.",
+    "en": "DevKitC GPIO 34–39 are inputs only: they have no output stage and no internal pull-up. An LED on GPIO 35 will never light. The S3 has no such pins — the same number works there."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "input-only",
+      "mode": "experiment",
+      "title": {
+        "ru": "Тёмный светодиод",
+        "kk": "Сөнген жарықдиод",
+        "en": "A dark LED"
+      },
+      "task": {
+        "ru": "Светодиод и кнопку подключили к GPIO 35 и 27. На S3 всё работает, на DevKitC светодиод тёмный. Сверь тип ножки с документацией и переназначь светодиод так, чтобы работало на обеих.",
+        "kk": "Жарықдиод пен түйме GPIO 35 және 27-ге қосылды. S3-те бәрі жұмыс істейді, DevKitC-те жарықдиод сөнген. Аяқ түрін құжаттамамен салыстырып, жарықдиодты екеуінде де жұмыс істейтіндей қайта тағайында.",
+        "en": "The LED and the button were wired to GPIO 35 and 27. On the S3 everything works; on the DevKitC the LED is dark. Check the pin type against the datasheet and reassign the LED so it works on both."
+      },
+      "scene": {
+        "kind": "pinmap",
+        "need": [
+          "led",
+          "btn"
+        ],
+        "defaults": {
+          "btn": 4,
+          "core": "3",
+          "atten": "11",
+          "method": "mv"
+        }
+      },
+      "variants": [
+        {
+          "board": "devkit"
+        },
+        {
+          "board": "s3"
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "DevKitC",
+          "kk": "DevKitC",
+          "en": "DevKitC"
+        },
+        {
+          "ru": "S3",
+          "kk": "S3",
+          "en": "S3"
+        }
+      ],
+      "controls": [
+        {
+          "key": "led",
+          "kind": "range",
+          "label": {
+            "ru": "Светодиод, GPIO",
+            "kk": "Жарықдиод, GPIO",
+            "en": "LED, GPIO"
+          },
+          "min": 0,
+          "max": 39,
+          "step": 1,
+          "unit": ""
+        }
+      ],
+      "start": {
+        "led": 35
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько проблем найдёт проверка на DevKitC?",
+          "kk": "DevKitC-те тексеру неше мәселе табады?",
+          "en": "How many problems will the check find on the DevKitC?"
+        },
+        "unit": "",
+        "compare": "issues"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "ledWorks",
+          "eq": true,
+          "fail": {
+            "ru": "Светодиод на этом выводе не работает.",
+            "kk": "Бұл шықпадағы жарықдиод жұмыс істемейді.",
+            "en": "The LED does not work on this pin."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "inputOnlyOut",
+          "eq": false
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Найди строку «Только вход» в таблице.",
+          "kk": "Кестеден «Тек кіріс» жолын тап.",
+          "en": "Find the “Input only” row in the table."
+        },
+        {
+          "ru": "Нужен вывод, обычный на обеих платах.",
+          "kk": "Екі платада да қарапайым шықпа керек.",
+          "en": "You need a pin that is ordinary on both boards."
+        },
+        {
+          "ru": "Например, GPIO 18.",
+          "kk": "Мысалы, GPIO 18.",
+          "en": "For example, GPIO 18."
+        }
+      ],
+      "reference": {
+        "config": {
+          "led": 18
+        },
+        "answers": {},
+        "history": [
+          {
+            "led": 18
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "led": 35
+        },
+        "answers": {},
+        "history": [
+          {
+            "led": 35
+          }
+        ],
+        "why": {
+          "ru": "GPIO 35 на DevKitC — только вход.",
+          "kk": "DevKitC-те GPIO 35 — тек кіріс.",
+          "en": "GPIO 35 on the DevKitC is input only."
+        }
+      },
+      "skill": "microcontrollers",
+      "alt": [
+        {
+          "config": {
+            "led": 16
+          },
+          "answers": {},
+          "history": [
+            {
+              "led": 16
+            }
+          ]
+        }
+      ],
+      "wrongs": [
+        {
+          "config": {
+            "led": 33
+          },
+          "answers": {},
+          "history": [
+            {
+              "led": 33
+            }
+          ],
+          "why": {
+            "ru": "GPIO 33 на S3 занят памятью.",
+            "kk": "S3-те GPIO 33 жадпен бос емес.",
+            "en": "GPIO 33 on the S3 belongs to the memory."
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-in",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Сколько выводов «только вход» у DevKitC (34…39)?",
+        "kk": "DevKitC-те неше «тек кіріс» шықпасы бар (34…39)?",
+        "en": "How many input-only pins does the DevKitC have (34…39)?"
+      },
+      "answer": 6,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "34, 35, 36, 37, 38, 39 — шесть. Им подходит роль датчика, но не светодиода.",
+        "kk": "34, 35, 36, 37, 38, 39 — алты. Оларға датчик рөлі сәйкес, жарықдиод емес.",
+        "en": "34, 35, 36, 37, 38, 39 — six. They suit a sensor but not an LED."
+      },
+      "skill": "microcontrollers"
+    },
+    {
+      "id": "btn-34",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Кнопку подключили к GPIO 34 с INPUT_PULLUP. Что не так?",
+        "kk": "Түйме INPUT_PULLUP-пен GPIO 34-ке қосылды. Не дұрыс емес?",
+        "en": "A button is on GPIO 34 with INPUT_PULLUP. What is wrong?"
+      },
+      "options": [
+        {
+          "ru": "У 34–39 нет внутренней подтяжки — нужен внешний резистор",
+          "kk": "34–39-да ішкі тарту жоқ — сыртқы резистор керек",
+          "en": "Pins 34–39 have no internal pull-up — an external resistor is needed"
+        },
+        {
+          "ru": "Всё правильно",
+          "kk": "Бәрі дұрыс",
+          "en": "Everything is right"
+        },
+        {
+          "ru": "Кнопки на ESP32 не работают",
+          "kk": "ESP32-де түймелер жұмыс істемейді",
+          "en": "Buttons do not work on an ESP32"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Без подтяжки вход «висит» и сам собой переключается.",
+        "kk": "Тартусыз кіріс «ілініп» өздігінен ауысады.",
+        "en": "Without a pull-up the input floats and switches by itself."
+      },
+      "skill": "electricity"
+    }
+  ]
+}

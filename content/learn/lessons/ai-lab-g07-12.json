@@ -1,0 +1,307 @@
+{
+  "id": "ai-lab-g07-12",
+  "track": "ai-lab-g07",
+  "unit": "ai-lab-g07-apply",
+  "minutes": 15,
+  "practiceMinutes": 35,
+  "skills": [
+    "vibe-coding",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Проект «Панель робота из журнала»",
+    "kk": "«Журналдан робот панелі» жобасы",
+    "en": "Project “Robot panel from a log”"
+  },
+  "goal": {
+    "ru": "Довести панель до критериев готовности на трёх журналах и показать проверенный фрагмент изменения.",
+    "kk": "Панельді үш журналда дайындық критерийлеріне жеткізу және тексерілген өзгеріс фрагментін көрсету.",
+    "en": "Bring the panel to the done criteria on three logs and show a checked fragment of the change."
+  },
+  "summary": {
+    "ru": "Панель готова, когда выполнены все критерии: строки по контракту, единицы, разрывы, пустой журнал, пауза без сдвига и потерь, доступные кнопки. Каждое изменение проверяют запуском на журнале, а в защите показывают изменённые строки и числа до и после.",
+    "kk": "Барлық критерий орындалғанда панель дайын: келісім бойынша жолдар, бірліктер, үзілістер, бос журнал, жылжусыз және жоғалтусыз пауза, қолжетімді батырмалар. Әр өзгерісті журналда іске қосу арқылы тексереді, ал қорғауда өзгертілген жолдар мен дейінгі және кейінгі сандарды көрсетеді.",
+    "en": "The panel is done when all criteria hold: rows per the contract, units, breaks, an empty log, a pause without shifting or losses, accessible buttons. Each change is checked by running on a log, and the defence shows the changed lines and the numbers before and after."
+  },
+  "steps": [
+    {
+      "id": "brief",
+      "type": "theory",
+      "title": {
+        "ru": "Журналы проекта",
+        "kk": "Жоба журналдары",
+        "en": "Project logs"
+      },
+      "body": {
+        "ru": "**Контракт телеметрии** — договор между роботом и панелью:\n\n| Поле | Тип | Единица | Правило |\n|---|---|---|---|\n| t_ms | целое | мс от старта | растёт; шаг 100 мс, пропуск > 250 мс — разрыв |\n| speed_mm_s | целое или None | мм/с | None — датчик выпал, строку пропускаем |\n\nПанель показывает время в секундах и скорость в м/с: 1200 мм/с → 1,2 м/с.\n\nКод панели — учебный Python. Он исполняется в ограниченной среде лаборатории: видит только модуль `panel` (events, chart, ui), без сети, хранилища и аккаунта, с пределами времени и вывода.\n\n**Журналы:** A — 40 строк, 1200 мм/с, пропуск после 1,2 с, пауза с выбором точки; B — пустой журнал; C — 40 строк, два выпадения датчика, два пропуска, пауза с выбором.",
+        "kk": "**Телеметрия келісімі** — робот пен панель арасындағы шарт:\n\n| Өріс | Түрі | Бірлік | Ереже |\n|---|---|---|---|\n| t_ms | бүтін | бастаудан мс | өседі; қадам 100 мс, > 250 мс өткізу — үзіліс |\n| speed_mm_s | бүтін немесе None | мм/с | None — датчик түсіп қалды, жолды өткіземіз |\n\nПанель уақытты секундпен, жылдамдықты м/с-пен көрсетеді: 1200 мм/с → 1,2 м/с.\n\nПанель коды — оқу Python-ы. Ол зертхананың шектеулі ортасында орындалады: тек `panel` модулін (events, chart, ui) көреді, желісіз, қоймасыз және аккаунтсыз, уақыт пен шығыс шектеулерімен.\n\n**Журналдар:** A — 40 жол, 1200 мм/с, 1,2 с-тан кейін өткізу, нүкте таңдауы бар пауза; B — бос журнал; C — 40 жол, датчиктің екі рет түсуі, екі өткізу, таңдауы бар пауза.",
+        "en": "**Telemetry contract** — the agreement between the robot and the panel:\n\n| Field | Type | Unit | Rule |\n|---|---|---|---|\n| t_ms | integer | ms from start | grows; step 100 ms, a skip > 250 ms is a break |\n| speed_mm_s | integer or None | mm/s | None — the sensor dropped out, skip the row |\n\nThe panel shows time in seconds and speed in m/s: 1200 mm/s → 1.2 m/s.\n\nThe panel code is teaching Python. It runs in the lab’s restricted environment: it sees only the `panel` module (events, chart, ui), no network, storage or account, with limits on time and output.\n\n**Logs:** A — 40 rows, 1200 mm/s, a skip after 1.2 s, a pause with a point selection; B — an empty log; C — 40 rows, two sensor dropouts, two skips, a pause with a selection."
+      }
+    },
+    {
+      "id": "order",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "В каком порядке вносить исправления?",
+        "kk": "Түзетулерді қандай ретпен енгізу керек?",
+        "en": "In what order to make the fixes?"
+      },
+      "options": [
+        {
+          "ru": "По одному, с запуском после каждого",
+          "kk": "Бір-бірлеп, әрқайсысынан кейін іске қосып",
+          "en": "One at a time, running after each"
+        },
+        {
+          "ru": "Все сразу, потом один запуск",
+          "kk": "Бәрін бірден, кейін бір іске қосу",
+          "en": "All at once, then one run"
+        },
+        {
+          "ru": "Без запусков",
+          "kk": "Іске қосусыз",
+          "en": "Without runs"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Так видно, какое изменение что починило или сломало.",
+        "kk": "Сонда қай өзгеріс нені жөндегені немесе бұзғаны көрінеді.",
+        "en": "That way you see which change fixed or broke what."
+      },
+      "skill": "vibe-coding"
+    },
+    {
+      "type": "lab",
+      "id": "project",
+      "mode": "project",
+      "title": {
+        "ru": "Панель робота",
+        "kk": "Робот панелі",
+        "en": "Robot panel"
+      },
+      "task": {
+        "ru": "Стартовая панель от ИИ проходит только первый взгляд. Прогони журналы A, B, C, найди расхождения, исправь по одному и защити решение данными.",
+        "kk": "ЖИ-дің бастапқы панелі тек бірінші көзқарастан өтеді. A, B, C журналдарын өткізіп, ауытқуларды тап, бір-бірлеп түзет және шешімді деректермен қорға.",
+        "en": "The starting AI panel passes only at first glance. Run logs A, B and C, find the divergences, fix them one by one and defend the solution with data."
+      },
+      "scene": {
+        "kind": "dash"
+      },
+      "variants": [
+        {
+          "log": {
+            "n": 40,
+            "gapAfter": [
+              12
+            ]
+          },
+          "actions": [
+            [
+              2.6,
+              "pause"
+            ],
+            [
+              2.7,
+              "select",
+              10
+            ],
+            [
+              3.6,
+              "resume"
+            ]
+          ]
+        },
+        {
+          "log": {
+            "empty": true
+          }
+        },
+        {
+          "log": {
+            "n": 40,
+            "gapAfter": [
+              8,
+              30
+            ],
+            "nullAt": [
+              5,
+              20
+            ]
+          },
+          "actions": [
+            [
+              3,
+              "pause"
+            ],
+            [
+              3.05,
+              "select",
+              12
+            ],
+            [
+              3.8,
+              "resume"
+            ]
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Журнал A",
+          "kk": "A журналы",
+          "en": "Log A"
+        },
+        {
+          "ru": "Журнал B",
+          "kk": "B журналы",
+          "en": "Log B"
+        },
+        {
+          "ru": "Журнал C",
+          "kk": "C журналы",
+          "en": "Log C"
+        }
+      ],
+      "program": {
+        "lang": "python",
+        "start": "from panel import events, chart, ui\n\nui.button(\"pause\", \"\", None)\nui.button(\"resume\", \"\", None)\nchart.units(\"s\", \"m/s\")\npaused = False\nqueue = []\nlast_t = None\ntotal = 0\nn = 0\n\ndef add(r):\n    global last_t, total, n\n    last_t = r[\"t_ms\"]\n    chart.add(r[\"t_ms\"], r[\"speed_mm_s\"])\n    total += r[\"speed_mm_s\"]\n    n += 1\n\nwhile True:\n    e = events.wait()\n    kind = e[\"type\"]\n    if kind == \"end\":\n        break\n    if kind == \"pause\":\n        paused = True\n    elif kind == \"resume\":\n        paused = False\n    if kind == \"select\":\n        chart.select(e[\"index\"])\n    if kind == \"row\":\n        add(e)\n\nui.value(\"Average: \" + str(round(total / n, 2)))\n"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "crashed",
+          "eq": false
+        },
+        {
+          "type": "match",
+          "metric": "points",
+          "truth": "validRows"
+        },
+        {
+          "type": "metric",
+          "metric": "emptyHandled",
+          "eq": true
+        },
+        {
+          "type": "metric",
+          "metric": "gapsOk",
+          "eq": true
+        },
+        {
+          "type": "metric",
+          "metric": "selStable",
+          "eq": true
+        },
+        {
+          "type": "metric",
+          "metric": "buttonsOk",
+          "eq": true
+        },
+        {
+          "type": "explain",
+          "minWords": 25
+        }
+      ],
+      "explain": {
+        "prompt": {
+          "ru": "Защита: покажите одно изменённое место (было → стало), скажите, какой журнал и какое число его проверили, и перечислите, что ещё исправлено.",
+          "kk": "Қорғау: бір өзгертілген орынды көрсетіңіз (болды → болды), оны қай журнал және қай сан тексергенін айтыңыз, тағы не түзетілгенін тізіп шығыңыз.",
+          "en": "Defence: show one changed place (was → is), say which log and which number checked it, and list what else was fixed."
+        },
+        "rubric": [
+          {
+            "ru": "Показан фрагмент «было → стало»",
+            "kk": "«Болды → болды» фрагменті көрсетілді",
+            "en": "A “was → is” fragment is shown"
+          },
+          {
+            "ru": "Названо число, которое подтвердило исправление",
+            "kk": "Түзетуді растаған сан аталды",
+            "en": "The number confirming the fix is named"
+          },
+          {
+            "ru": "Объяснена пауза с очередью",
+            "kk": "Кезекпен пауза түсіндірілді",
+            "en": "The queued pause is explained"
+          },
+          {
+            "ru": "Упомянуты пустой журнал и выпадения",
+            "kk": "Бос журнал мен түсіп қалулар айтылды",
+            "en": "The empty log and dropouts are mentioned"
+          }
+        ]
+      },
+      "hints": [
+        {
+          "ru": "C: ошибка типа на строке с None — пропусти её по контракту.",
+          "kk": "C: None бар жолда түр қатесі — келісім бойынша оны өткіз.",
+          "en": "C: a type error on a row with None — skip it per the contract."
+        },
+        {
+          "ru": "B: деление на ноль в средней скорости.",
+          "kk": "B: орташа жылдамдықта нөлге бөлу.",
+          "en": "B: division by zero in the average speed."
+        },
+        {
+          "ru": "A: точка сдвигается на паузе — версия с очередью из урока 11.",
+          "kk": "A: нүкте паузада жылжиды — 11-сабақтағы кезекті нұсқа.",
+          "en": "A: the point shifts during the pause — the queued version from lesson 11."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "from panel import events, chart, ui\n\nui.button(\"pause\", \"Pause\", \"Space\")\nui.button(\"resume\", \"Resume\", \"Enter\")\nchart.units(\"s\", \"m/s\")\npaused = False\nqueue = []\nlast_t = None\ntotal = 0\nn = 0\n\ndef add(r):\n    global last_t, total, n\n    if last_t != None and r[\"t_ms\"] - last_t > 250:\n        chart.gap()\n    last_t = r[\"t_ms\"]\n    chart.add(r[\"t_ms\"] / 1000, r[\"speed_mm_s\"] / 1000)\n    total += r[\"speed_mm_s\"] / 1000\n    n += 1\n\nwhile True:\n    e = events.wait()\n    kind = e[\"type\"]\n    if kind == \"end\":\n        break\n    if kind == \"pause\":\n        paused = True\n    elif kind == \"resume\":\n        paused = False\n        for r in queue:\n            add(r)\n        queue = []\n    if kind == \"select\":\n        chart.select(e[\"index\"])\n    if kind == \"row\":\n        if e[\"speed_mm_s\"] == None:\n            continue\n        if paused:\n            queue.append(e)\n            continue\n        add(e)\n\nif n == 0:\n    ui.message(\"No data\")\nelse:\n    ui.value(\"Average: \" + str(round(total / n, 2)))\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from panel import events, chart, ui\n\nui.button(\"pause\", \"Pause\", \"Space\")\nui.button(\"resume\", \"Resume\", \"Enter\")\nchart.units(\"s\", \"m/s\")\npaused = False\nqueue = []\nlast_t = None\ntotal = 0\nn = 0\n\ndef add(r):\n    global last_t, total, n\n    if last_t != None and r[\"t_ms\"] - last_t > 250:\n        chart.gap()\n    last_t = r[\"t_ms\"]\n    chart.add(r[\"t_ms\"] / 1000, r[\"speed_mm_s\"] / 1000)\n    total += r[\"speed_mm_s\"] / 1000\n    n += 1\n\nwhile True:\n    e = events.wait()\n    kind = e[\"type\"]\n    if kind == \"end\":\n        break\n    if kind == \"pause\":\n        paused = True\n    elif kind == \"resume\":\n        paused = False\n        for r in queue:\n            add(r)\n        queue = []\n    if kind == \"select\":\n        chart.select(e[\"index\"])\n    if kind == \"row\":\n        if e[\"speed_mm_s\"] == None:\n            continue\n        if paused:\n            queue.append(e)\n            continue\n        add(e)\n\nif n == 0:\n    ui.message(\"No data\")\nelse:\n    ui.value(\"Average: \" + str(round(total / n, 2)))\n"
+          }
+        ],
+        "explain": "Было: if kind == \"row\": add(e). Стало: на паузе queue.append(e), после resume add(r) для очереди. На журнале A сдвиг выбора был 9 точек, стал 0, потерь нет. Ещё добавил пропуск строк с None, деление на 1000, разрывы, сообщение No data на пустом журнале и подписи с клавишами."
+      },
+      "wrong": {
+        "config": {
+          "program": "from panel import events, chart, ui\n\nui.button(\"pause\", \"\", None)\nui.button(\"resume\", \"\", None)\nchart.units(\"s\", \"m/s\")\npaused = False\nqueue = []\nlast_t = None\ntotal = 0\nn = 0\n\ndef add(r):\n    global last_t, total, n\n    last_t = r[\"t_ms\"]\n    chart.add(r[\"t_ms\"], r[\"speed_mm_s\"])\n    total += r[\"speed_mm_s\"]\n    n += 1\n\nwhile True:\n    e = events.wait()\n    kind = e[\"type\"]\n    if kind == \"end\":\n        break\n    if kind == \"pause\":\n        paused = True\n    elif kind == \"resume\":\n        paused = False\n    if kind == \"select\":\n        chart.select(e[\"index\"])\n    if kind == \"row\":\n        add(e)\n\nui.value(\"Average: \" + str(round(total / n, 2)))\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "from panel import events, chart, ui\n\nui.button(\"pause\", \"\", None)\nui.button(\"resume\", \"\", None)\nchart.units(\"s\", \"m/s\")\npaused = False\nqueue = []\nlast_t = None\ntotal = 0\nn = 0\n\ndef add(r):\n    global last_t, total, n\n    last_t = r[\"t_ms\"]\n    chart.add(r[\"t_ms\"], r[\"speed_mm_s\"])\n    total += r[\"speed_mm_s\"]\n    n += 1\n\nwhile True:\n    e = events.wait()\n    kind = e[\"type\"]\n    if kind == \"end\":\n        break\n    if kind == \"pause\":\n        paused = True\n    elif kind == \"resume\":\n        paused = False\n    if kind == \"select\":\n        chart.select(e[\"index\"])\n    if kind == \"row\":\n        add(e)\n\nui.value(\"Average: \" + str(round(total / n, 2)))\n"
+          }
+        ],
+        "explain": "Панель написал ИИ, на первом журнале график выглядит правильно, поэтому её можно сдавать без дополнительных проверок и запусков.",
+        "why": {
+          "ru": "Стартовая панель от ИИ без проверок.",
+          "kk": "ЖИ-дің тексерусіз бастапқы панелі.",
+          "en": "The starting AI panel without checks."
+        }
+      },
+      "skill": "vibe-coding",
+      "wrongs": [
+        {
+          "config": {
+            "program": "from panel import events, chart, ui\n\nui.button(\"pause\", \"Pause\", \"Space\")\nui.button(\"resume\", \"Resume\", \"Enter\")\nchart.units(\"s\", \"m/s\")\npaused = False\nqueue = []\nlast_t = None\ntotal = 0\nn = 0\n\ndef add(r):\n    global last_t, total, n\n    if last_t != None and r[\"t_ms\"] - last_t > 250:\n        chart.gap()\n    last_t = r[\"t_ms\"]\n    chart.add(r[\"t_ms\"] / 1000, r[\"speed_mm_s\"] / 1000)\n    total += r[\"speed_mm_s\"] / 1000\n    n += 1\n\nwhile True:\n    e = events.wait()\n    kind = e[\"type\"]\n    if kind == \"end\":\n        break\n    if kind == \"pause\":\n        paused = True\n    elif kind == \"resume\":\n        paused = False\n    if kind == \"select\":\n        chart.select(e[\"index\"])\n    if kind == \"row\":\n        if e[\"speed_mm_s\"] == None:\n            continue\n        if paused:\n            continue\n        add(e)\n\nif n == 0:\n    ui.message(\"No data\")\nelse:\n    ui.value(\"Average: \" + str(round(total / n, 2)))\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "from panel import events, chart, ui\n\nui.button(\"pause\", \"Pause\", \"Space\")\nui.button(\"resume\", \"Resume\", \"Enter\")\nchart.units(\"s\", \"m/s\")\npaused = False\nqueue = []\nlast_t = None\ntotal = 0\nn = 0\n\ndef add(r):\n    global last_t, total, n\n    if last_t != None and r[\"t_ms\"] - last_t > 250:\n        chart.gap()\n    last_t = r[\"t_ms\"]\n    chart.add(r[\"t_ms\"] / 1000, r[\"speed_mm_s\"] / 1000)\n    total += r[\"speed_mm_s\"] / 1000\n    n += 1\n\nwhile True:\n    e = events.wait()\n    kind = e[\"type\"]\n    if kind == \"end\":\n        break\n    if kind == \"pause\":\n        paused = True\n    elif kind == \"resume\":\n        paused = False\n    if kind == \"select\":\n        chart.select(e[\"index\"])\n    if kind == \"row\":\n        if e[\"speed_mm_s\"] == None:\n            continue\n        if paused:\n            continue\n        add(e)\n\nif n == 0:\n    ui.message(\"No data\")\nelse:\n    ui.value(\"Average: \" + str(round(total / n, 2)))\n"
+            }
+          ],
+          "explain": "Исправил единицы, разрывы, пустой журнал, строки с None и кнопки, а на паузе просто пропускаю новые строки, чтобы точка не двигалась.",
+          "why": {
+            "ru": "Пауза теряет строки.",
+            "kk": "Пауза жолдарды жоғалтады.",
+            "en": "The pause loses rows."
+          }
+        }
+      ]
+    }
+  ]
+}

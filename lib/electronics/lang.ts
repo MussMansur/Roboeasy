@@ -264,7 +264,7 @@ export type Expr =
   | { t: 'call'; name: string; args: Expr[]; line: number }
   | { t: 'method'; object: string; method: string; args: Expr[]; line: number }
   | { t: 'index'; array: Expr; index: Expr; line: number }
-  | { t: 'cast'; kind: Kind; a: Expr; line: number }
+  | { t: 'cast'; kind: Kind; a: Expr; line: number; arg?: Expr }
 
 export interface Declarator {
   name: string
@@ -366,6 +366,11 @@ export function parse(source: string, intBits: 16 | 32 = 16): Program {
       else break
       p++
     }
+    // `const char* NAME = "text"` (a C string) is kept as a String value.
+    if (words.length === 1 && words[0] === 'char' && peek().text === '*') {
+      p++
+      return { kind: 'str', isConst, line }
+    }
     const kind = kindOf(words, intBits)
     if (!kind) throw new CodeError('unknown_type', line, { type: words.join(' ') })
     return { kind, isConst, line }
@@ -405,9 +410,11 @@ export function parse(source: string, intBits: 16 | 32 = 16): Program {
       if (TYPE_WORDS.has(t.text) && is('(', 1)) {
         const { kind } = readType()
         expect('(')
-        const a = is(')') ? ({ t: 'str', value: '', line: t.line } as Expr) : expression()
+        const a = is(')') ? ({ t: 'str', value: '', line: t.line } as Expr) : assignment()
+        // String(x, decimals) for a float, String(x, base) for an integer
+        const arg = kind === 'str' && accept(',') ? assignment() : undefined
         expect(')')
-        return { t: 'cast', kind, a, line: t.line }
+        return arg ? { t: 'cast', kind, a, arg, line: t.line } : { t: 'cast', kind, a, line: t.line }
       }
       p++
       if (t.text === 'true' || t.text === 'false') return { t: 'num', value: t.text === 'true' ? 1 : 0, float: false, long: false, unsigned: false, line: t.line }

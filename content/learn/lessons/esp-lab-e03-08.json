@@ -1,0 +1,204 @@
+{
+  "id": "esp-lab-e03-08",
+  "track": "esp-lab-e03",
+  "unit": "esp-lab-e03-experiment",
+  "minutes": 12,
+  "practiceMinutes": 16,
+  "skills": [
+    "networks",
+    "variables"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Команда настройки",
+    "kk": "Баптау командасы",
+    "en": "A setting command"
+  },
+  "goal": {
+    "ru": "Повторить контрольный опыт: одна установка 35, переданная дважды, даёт уставку 35, и GET её подтверждает.",
+    "kk": "Бақылау тәжірибесін қайталау: екі рет жіберілген бір 35 баптауы 35 баптауын береді, GET оны растайды.",
+    "en": "Repeat the control experiment: the same setting 35 sent twice gives a setpoint of 35, and GET confirms it."
+  },
+  "summary": {
+    "ru": "PUT задаёт значение целиком: повтор того же запроса даёт то же состояние (идемпотентность). Но значение должно попасть в глобальную переменную: «int setpoint = v;» внутри функции создаёт новую локальную, и состояние не меняется.",
+    "kk": "PUT мәнді толығымен береді: сол сұрауды қайталау сол күйді береді (идемпотенттілік). Бірақ мән жаһандық айнымалыға түсуі керек: функция ішіндегі «int setpoint = v;» жаңа жергілікті айнымалы жасайды, күй өзгермейді.",
+    "en": "PUT sets a whole value: repeating the same request gives the same state (idempotence). But the value must land in the global variable: “int setpoint = v;” inside a function creates a new local one, and the state does not change."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "set",
+      "mode": "experiment",
+      "title": {
+        "ru": "Установка 35 дважды",
+        "kk": "35 баптауы екі рет",
+        "en": "Setting 35 twice"
+      },
+      "task": {
+        "ru": "Панель дважды передаёт {\"value\":35}. Ответы «OK 35», но GET показывает 20. Найди, куда пропадает значение, и исправь.",
+        "kk": "Панель {\"value\":35}-ті екі рет жібереді. Жауаптар «35», бірақ GET 20 көрсетеді. Мән қайда жоғалатынын тауып, түзет.",
+        "en": "The dashboard sends {\"value\":35} twice. The replies say 35, but GET shows 20. Find where the value disappears and fix it."
+      },
+      "scene": {
+        "kind": "http",
+        "requests": [
+          {
+            "t": 1,
+            "m": "PUT",
+            "p": "/api/set",
+            "b": "{\"value\":35}"
+          },
+          {
+            "t": 2,
+            "m": "PUT",
+            "p": "/api/set",
+            "b": "{\"value\":35}"
+          },
+          {
+            "t": 3,
+            "m": "GET",
+            "p": "/api/state"
+          }
+        ],
+        "fields": [
+          "set"
+        ],
+        "duration": 4
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "const int LAMP = 2;      // dashboard lamp\nconst int MAX_SET = 60;   // allowed setpoint 0…60\n\nint setpoint = 20;\nint lamp = 0;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  String s = \"{\\\"set\\\":\" + String(setpoint);\n  s += \",\\\"temp\\\":\" + String(temp, 1);\n  s += \",\\\"t\\\":\" + String(tempMs);\n  s += \",\\\"lamp\\\":\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  String b = Server.body();\n  if (p == \"/api/state\") {\n    if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    Server.reply(200, state());\n  } else if (p == \"/api/set\") {\n    if (m != \"PUT\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    if (Json.has(b, \"value\") == 0) { Server.reply(400, \"{\\\"error\\\":\\\"field\\\"}\"); return; }\n    if (Json.isNumber(b, \"value\") == 0) { Server.reply(400, \"{\\\"error\\\":\\\"type\\\"}\"); return; }\n    int v = Json.num(b, \"value\");\n    if (v < 0 || v > MAX_SET) { Server.reply(422, \"{\\\"error\\\":\\\"range\\\"}\"); return; }\n    int setpoint = v;\n    Server.reply(200, \"{\\\"set\\\":\" + String(setpoint) + \"}\");\n  } else {\n    Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n}\n\nvoid loop() {\n  if (Sensor.ready()) {\n    temp = Sensor.value();\n    tempMs = Sensor.time();\n  }\n  if (Server.available()) {\n    handle();\n  }\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Какую уставку покажет GET после двух установок 35?",
+          "kk": "Екі 35 баптауынан кейін GET қандай баптау көрсетеді?",
+          "en": "What setpoint will GET show after two settings of 35?"
+        },
+        "unit": "",
+        "compare": "shownSet"
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "shownSet",
+          "truth": "set",
+          "fail": {
+            "ru": "Состояние не изменилось.",
+            "kk": "Күй өзгермеді.",
+            "en": "The state did not change."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "replyMatch",
+          "eq": true,
+          "fail": {
+            "ru": "Ответы расходятся с договором.",
+            "kk": "Жауаптар келісімнен ауытқиды.",
+            "en": "The replies diverge from the contract."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Ответ на PUT печатает локальную переменную.",
+          "kk": "PUT жауабы жергілікті айнымалыны басады.",
+          "en": "The PUT reply prints the local variable."
+        },
+        {
+          "ru": "Слово int перед setpoint создаёт новую переменную.",
+          "kk": "setpoint алдындағы int сөзі жаңа айнымалы жасайды.",
+          "en": "The word int before setpoint creates a new variable."
+        },
+        {
+          "ru": "setpoint = v;",
+          "kk": "setpoint = v;",
+          "en": "setpoint = v;"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int LAMP = 2;      // dashboard lamp\nconst int MAX_SET = 60;   // allowed setpoint 0…60\n\nint setpoint = 20;\nint lamp = 0;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  String s = \"{\\\"set\\\":\" + String(setpoint);\n  s += \",\\\"temp\\\":\" + String(temp, 1);\n  s += \",\\\"t\\\":\" + String(tempMs);\n  s += \",\\\"lamp\\\":\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  String b = Server.body();\n  if (p == \"/api/state\") {\n    if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    Server.reply(200, state());\n  } else if (p == \"/api/set\") {\n    if (m != \"PUT\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    if (Json.has(b, \"value\") == 0) { Server.reply(400, \"{\\\"error\\\":\\\"field\\\"}\"); return; }\n    if (Json.isNumber(b, \"value\") == 0) { Server.reply(400, \"{\\\"error\\\":\\\"type\\\"}\"); return; }\n    int v = Json.num(b, \"value\");\n    if (v < 0 || v > MAX_SET) { Server.reply(422, \"{\\\"error\\\":\\\"range\\\"}\"); return; }\n    setpoint = v;\n    Server.reply(200, \"{\\\"set\\\":\" + String(setpoint) + \"}\");\n  } else {\n    Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n}\n\nvoid loop() {\n  if (Sensor.ready()) {\n    temp = Sensor.value();\n    tempMs = Sensor.time();\n  }\n  if (Server.available()) {\n    handle();\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int LAMP = 2;      // dashboard lamp\nconst int MAX_SET = 60;   // allowed setpoint 0…60\n\nint setpoint = 20;\nint lamp = 0;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  String s = \"{\\\"set\\\":\" + String(setpoint);\n  s += \",\\\"temp\\\":\" + String(temp, 1);\n  s += \",\\\"t\\\":\" + String(tempMs);\n  s += \",\\\"lamp\\\":\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  String b = Server.body();\n  if (p == \"/api/state\") {\n    if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    Server.reply(200, state());\n  } else if (p == \"/api/set\") {\n    if (m != \"PUT\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    if (Json.has(b, \"value\") == 0) { Server.reply(400, \"{\\\"error\\\":\\\"field\\\"}\"); return; }\n    if (Json.isNumber(b, \"value\") == 0) { Server.reply(400, \"{\\\"error\\\":\\\"type\\\"}\"); return; }\n    int v = Json.num(b, \"value\");\n    if (v < 0 || v > MAX_SET) { Server.reply(422, \"{\\\"error\\\":\\\"range\\\"}\"); return; }\n    setpoint = v;\n    Server.reply(200, \"{\\\"set\\\":\" + String(setpoint) + \"}\");\n  } else {\n    Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n}\n\nvoid loop() {\n  if (Sensor.ready()) {\n    temp = Sensor.value();\n    tempMs = Sensor.time();\n  }\n  if (Server.available()) {\n    handle();\n  }\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int LAMP = 2;      // dashboard lamp\nconst int MAX_SET = 60;   // allowed setpoint 0…60\n\nint setpoint = 20;\nint lamp = 0;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  String s = \"{\\\"set\\\":\" + String(setpoint);\n  s += \",\\\"temp\\\":\" + String(temp, 1);\n  s += \",\\\"t\\\":\" + String(tempMs);\n  s += \",\\\"lamp\\\":\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  String b = Server.body();\n  if (p == \"/api/state\") {\n    if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    Server.reply(200, state());\n  } else if (p == \"/api/set\") {\n    if (m != \"PUT\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    if (Json.has(b, \"value\") == 0) { Server.reply(400, \"{\\\"error\\\":\\\"field\\\"}\"); return; }\n    if (Json.isNumber(b, \"value\") == 0) { Server.reply(400, \"{\\\"error\\\":\\\"type\\\"}\"); return; }\n    int v = Json.num(b, \"value\");\n    if (v < 0 || v > MAX_SET) { Server.reply(422, \"{\\\"error\\\":\\\"range\\\"}\"); return; }\n    int setpoint = v;\n    Server.reply(200, \"{\\\"set\\\":\" + String(setpoint) + \"}\");\n  } else {\n    Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n}\n\nvoid loop() {\n  if (Sensor.ready()) {\n    temp = Sensor.value();\n    tempMs = Sensor.time();\n  }\n  if (Server.available()) {\n    handle();\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int LAMP = 2;      // dashboard lamp\nconst int MAX_SET = 60;   // allowed setpoint 0…60\n\nint setpoint = 20;\nint lamp = 0;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  String s = \"{\\\"set\\\":\" + String(setpoint);\n  s += \",\\\"temp\\\":\" + String(temp, 1);\n  s += \",\\\"t\\\":\" + String(tempMs);\n  s += \",\\\"lamp\\\":\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  String b = Server.body();\n  if (p == \"/api/state\") {\n    if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    Server.reply(200, state());\n  } else if (p == \"/api/set\") {\n    if (m != \"PUT\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    if (Json.has(b, \"value\") == 0) { Server.reply(400, \"{\\\"error\\\":\\\"field\\\"}\"); return; }\n    if (Json.isNumber(b, \"value\") == 0) { Server.reply(400, \"{\\\"error\\\":\\\"type\\\"}\"); return; }\n    int v = Json.num(b, \"value\");\n    if (v < 0 || v > MAX_SET) { Server.reply(422, \"{\\\"error\\\":\\\"range\\\"}\"); return; }\n    int setpoint = v;\n    Server.reply(200, \"{\\\"set\\\":\" + String(setpoint) + \"}\");\n  } else {\n    Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n}\n\nvoid loop() {\n  if (Sensor.ready()) {\n    temp = Sensor.value();\n    tempMs = Sensor.time();\n  }\n  if (Server.available()) {\n    handle();\n  }\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Значение записано в локальную переменную.",
+          "kk": "Мән жергілікті айнымалыға жазылды.",
+          "en": "The value went into a local variable."
+        }
+      },
+      "skill": "variables"
+    },
+    {
+      "id": "idem",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Какой запрос можно безопасно повторить при плохой связи?",
+        "kk": "Байланыс нашар болғанда қай сұрауды қауіпсіз қайталауға болады?",
+        "en": "Which request can be safely repeated on a poor link?"
+      },
+      "options": [
+        {
+          "ru": "PUT /api/set {\"value\":35} — результат тот же",
+          "kk": "PUT /api/set {\"value\":35} — нәтиже сол",
+          "en": "PUT /api/set {\"value\":35} — the result is the same"
+        },
+        {
+          "ru": "«прибавь 5» — уставка растёт с каждым повтором",
+          "kk": "«5 қос» — баптау әр қайталауда өседі",
+          "en": "“add 5” — the setpoint grows with every repeat"
+        },
+        {
+          "ru": "«переключи лампу» без номера запроса",
+          "kk": "сұрау нөмірісіз «шамды ауыстыр»",
+          "en": "“toggle the lamp” without a request number"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Задавай целевое значение, а не изменение: тогда повтор ничего не испортит.",
+        "kk": "Өзгерісті емес, мақсатты мәнді бер: сонда қайталау ештеңені бұзбайды.",
+        "en": "Send the target value, not a change: then a repeat spoils nothing."
+      },
+      "skill": "networks"
+    },
+    {
+      "id": "add5",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Уставка 20. Команда «прибавь 5» пришла трижды из-за повторов. Какая уставка?",
+        "kk": "Баптау 20. «5 қос» командасы қайталаулар салдарынан үш рет келді. Баптау қандай?",
+        "en": "The setpoint is 20. The command “add 5” arrived three times because of repeats. What is the setpoint?"
+      },
+      "answer": 35,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "20 + 3 · 5 = 35, хотя хотели 25.",
+        "kk": "20 + 3 · 5 = 35, ал 25 керек еді.",
+        "en": "20 + 3 · 5 = 35, although 25 was wanted."
+      },
+      "skill": "variables"
+    }
+  ]
+}

@@ -57,7 +57,7 @@ export function toClientLesson(lesson: Lesson): ClientLesson {
         return rest
       }
       if (s.type === 'lab') {
-        const { reference: _reference, wrong: _wrong, ...rest } = s
+        const { reference: _reference, wrong: _wrong, alt: _alt, wrongs: _wrongs, ...rest } = s
         return rest
       }
       if (s.type === 'wedo_code') {

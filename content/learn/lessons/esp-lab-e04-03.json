@@ -1,0 +1,227 @@
+{
+  "id": "esp-lab-e04-03",
+  "track": "esp-lab-e04",
+  "unit": "esp-lab-e04-explore",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "networks"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Подписка",
+    "kk": "Жазылу",
+    "en": "Subscribing"
+  },
+  "goal": {
+    "ru": "Подписать диспетчер на состояния всех станций одним шаблоном, не захватив лишние темы.",
+    "kk": "Артық тақырыптарды алмай, диспетчерді бір үлгімен барлық станциялардың күйіне жазу.",
+    "en": "Subscribe the dispatcher to the states of all stations with one wildcard without catching extra topics."
+  },
+  "summary": {
+    "ru": "Шаблон + заменяет ровно один уровень: ws/+/state — состояния всех станций. Шаблон # берёт всё, включая температуры, и тогда на панели вместо состояния появляется число.",
+    "kk": "+ үлгісі дәл бір деңгейді алмастырады: ws/+/state — барлық станциялардың күйі. # үлгісі температураларды қоса бәрін алады, сонда панельде күйдің орнына сан шығады.",
+    "en": "The + wildcard replaces exactly one level: ws/+/state — the states of all stations. The # wildcard takes everything, temperatures included, and the dashboard then shows a number instead of a state."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "subscribe",
+      "title": {
+        "ru": "Одна станция из трёх",
+        "kk": "Үш станцияның біреуі",
+        "en": "One station of three"
+      },
+      "task": {
+        "ru": "Панель диспетчера показывает только st1. Подпишись так, чтобы видеть все три станции и ничего лишнего.",
+        "kk": "Диспетчер панелі тек st1-ді көрсетеді. Үш станцияны да көретіндей және артығы жоқ етіп жазыл.",
+        "en": "The dispatcher panel shows only st1. Subscribe so you see all three stations and nothing extra."
+      },
+      "scene": {
+        "kind": "mqtt",
+        "stations": [
+          "st1",
+          "st2",
+          "st3"
+        ],
+        "retained": {
+          "ws/st1/state": "open",
+          "ws/st2/state": "closed",
+          "ws/st3/state": "open"
+        },
+        "msgs": [
+          {
+            "t": 1,
+            "topic": "ws/st1/temp",
+            "payload": "21.5"
+          },
+          {
+            "t": 3,
+            "topic": "ws/st2/state",
+            "payload": "alarm",
+            "qos": 1,
+            "retain": true
+          },
+          {
+            "t": 3.5,
+            "topic": "ws/st3/temp",
+            "payload": "24.0"
+          }
+        ],
+        "duration": 5
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"disp\")) {\n    Mqtt.subscribe(\"ws/st1/state\", 1);\n  }\n}\n\nvoid onMessage() {\n  String t = Mqtt.topic();\n  String m = Mqtt.payload();\n  // ws/<station>/… → the station name is the second part\n  int a = t.indexOf('/');\n  int b = t.indexOf('/', a + 1);\n  String name = t.substring(a + 1, b);\n  if (name != \"disp\") Panel.show(name, m);\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  while (Mqtt.available()) {\n    Mqtt.take();\n    onMessage();\n  }\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько станций покажет панель со стартовой подпиской?",
+          "kk": "Бастапқы жазылумен панель неше станция көрсетеді?",
+          "en": "How many stations will the panel show with the starting subscription?"
+        },
+        "unit": "",
+        "compare": "shownRight"
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "shownRight",
+          "truth": "stations",
+          "fail": {
+            "ru": "Панель показывает не все станции.",
+            "kk": "Панель барлық станцияны көрсетпейді.",
+            "en": "The panel does not show every station."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "shownWrong",
+          "eq": 0,
+          "fail": {
+            "ru": "На панели неверные значения.",
+            "kk": "Панельде қате мәндер.",
+            "en": "The panel shows wrong values."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Подписка ws/st1/state ловит только одну станцию.",
+          "kk": "ws/st1/state жазылуы тек бір станцияны ұстайды.",
+          "en": "The ws/st1/state subscription catches one station only."
+        },
+        {
+          "ru": "Нужен шаблон на месте имени станции.",
+          "kk": "Станция атауының орнында үлгі керек.",
+          "en": "You need a wildcard in place of the station name."
+        },
+        {
+          "ru": "Mqtt.subscribe(\"ws/+/state\", 1);",
+          "kk": "Mqtt.subscribe(\"ws/+/state\", 1);",
+          "en": "Mqtt.subscribe(\"ws/+/state\", 1);"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"disp\")) {\n    Mqtt.subscribe(\"ws/+/state\", 1);\n  }\n}\n\nvoid onMessage() {\n  String t = Mqtt.topic();\n  String m = Mqtt.payload();\n  // ws/<station>/… → the station name is the second part\n  int a = t.indexOf('/');\n  int b = t.indexOf('/', a + 1);\n  String name = t.substring(a + 1, b);\n  if (name != \"disp\") Panel.show(name, m);\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  while (Mqtt.available()) {\n    Mqtt.take();\n    onMessage();\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"disp\")) {\n    Mqtt.subscribe(\"ws/+/state\", 1);\n  }\n}\n\nvoid onMessage() {\n  String t = Mqtt.topic();\n  String m = Mqtt.payload();\n  // ws/<station>/… → the station name is the second part\n  int a = t.indexOf('/');\n  int b = t.indexOf('/', a + 1);\n  String name = t.substring(a + 1, b);\n  if (name != \"disp\") Panel.show(name, m);\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  while (Mqtt.available()) {\n    Mqtt.take();\n    onMessage();\n  }\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"disp\")) {\n    Mqtt.subscribe(\"ws/st1/state\", 1);\n  }\n}\n\nvoid onMessage() {\n  String t = Mqtt.topic();\n  String m = Mqtt.payload();\n  // ws/<station>/… → the station name is the second part\n  int a = t.indexOf('/');\n  int b = t.indexOf('/', a + 1);\n  String name = t.substring(a + 1, b);\n  if (name != \"disp\") Panel.show(name, m);\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  while (Mqtt.available()) {\n    Mqtt.take();\n    onMessage();\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"disp\")) {\n    Mqtt.subscribe(\"ws/st1/state\", 1);\n  }\n}\n\nvoid onMessage() {\n  String t = Mqtt.topic();\n  String m = Mqtt.payload();\n  // ws/<station>/… → the station name is the second part\n  int a = t.indexOf('/');\n  int b = t.indexOf('/', a + 1);\n  String name = t.substring(a + 1, b);\n  if (name != \"disp\") Panel.show(name, m);\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  while (Mqtt.available()) {\n    Mqtt.take();\n    onMessage();\n  }\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Подписка на одну станцию.",
+          "kk": "Бір станцияға жазылу.",
+          "en": "A subscription to one station."
+        }
+      },
+      "skill": "networks",
+      "wrongs": [
+        {
+          "config": {
+            "program": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"disp\")) {\n    Mqtt.subscribe(\"ws/#\", 1);\n  }\n}\n\nvoid onMessage() {\n  String t = Mqtt.topic();\n  String m = Mqtt.payload();\n  // ws/<station>/… → the station name is the second part\n  int a = t.indexOf('/');\n  int b = t.indexOf('/', a + 1);\n  String name = t.substring(a + 1, b);\n  if (name != \"disp\") Panel.show(name, m);\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  while (Mqtt.available()) {\n    Mqtt.take();\n    onMessage();\n  }\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"disp\")) {\n    Mqtt.subscribe(\"ws/#\", 1);\n  }\n}\n\nvoid onMessage() {\n  String t = Mqtt.topic();\n  String m = Mqtt.payload();\n  // ws/<station>/… → the station name is the second part\n  int a = t.indexOf('/');\n  int b = t.indexOf('/', a + 1);\n  String name = t.substring(a + 1, b);\n  if (name != \"disp\") Panel.show(name, m);\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  while (Mqtt.available()) {\n    Mqtt.take();\n    onMessage();\n  }\n}\n"
+            }
+          ],
+          "why": {
+            "ru": "# захватывает температуры: на панели числа вместо состояний.",
+            "kk": "# температураларды алады: панельде күйлердің орнына сандар.",
+            "en": "# catches temperatures: numbers instead of states on the panel."
+          }
+        }
+      ]
+    },
+    {
+      "id": "plus",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Какие темы поймает фильтр ws/+/state?",
+        "kk": "ws/+/state сүзгісі қандай тақырыптарды ұстайды?",
+        "en": "Which topics does the filter ws/+/state catch?"
+      },
+      "options": [
+        {
+          "ru": "ws/st1/state и ws/st9/state",
+          "kk": "ws/st1/state және ws/st9/state",
+          "en": "ws/st1/state and ws/st9/state"
+        },
+        {
+          "ru": "ws/st1/temp",
+          "kk": "ws/st1/temp",
+          "en": "ws/st1/temp"
+        },
+        {
+          "ru": "ws/a/b/state",
+          "kk": "ws/a/b/state",
+          "en": "ws/a/b/state"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "+ — ровно один уровень; ws/a/b/state имеет на уровень больше.",
+        "kk": "+ — дәл бір деңгей; ws/a/b/state-те бір деңгей артық.",
+        "en": "+ is exactly one level; ws/a/b/state has one level more."
+      },
+      "skill": "networks"
+    },
+    {
+      "id": "hash-n",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Темы: ws/st1/state, ws/st1/temp, ws/st2/state, ws/st2/temp, ws/st3/state. Сколько поймает ws/#?",
+        "kk": "Тақырыптар: ws/st1/state, ws/st1/temp, ws/st2/state, ws/st2/temp, ws/st3/state. ws/# нешеуін ұстайды?",
+        "en": "Topics: ws/st1/state, ws/st1/temp, ws/st2/state, ws/st2/temp, ws/st3/state. How many does ws/# catch?"
+      },
+      "answer": 5,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "# берёт всё под ws/ — все пять, а ws/+/state — только три.",
+        "kk": "# ws/ астындағының бәрін алады — бесеуін, ал ws/+/state — тек үшеуін.",
+        "en": "# takes everything under ws/ — all five, while ws/+/state takes three."
+      },
+      "skill": "networks"
+    }
+  ]
+}

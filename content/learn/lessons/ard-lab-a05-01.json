@@ -1,0 +1,156 @@
+{
+  "id": "ard-lab-a05-01",
+  "track": "ard-lab-a05",
+  "unit": "ard-lab-a05-explore",
+  "minutes": 10,
+  "practiceMinutes": 15,
+  "skills": [
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Метка на колесе",
+    "kk": "Доңғалақтағы белгі",
+    "en": "A mark on the wheel"
+  },
+  "goal": {
+    "ru": "Посчитать обороты по одной метке: считать появления метки, а не проходы цикла, пока она видна.",
+    "kk": "Бір белгі бойынша айналымдарды санау: белгі көрінгенде цикл өтулерін емес, белгінің пайда болуын санау.",
+    "en": "Count turns by one mark: count the mark’s appearances, not loop passes while it is visible."
+  },
+  "summary": {
+    "ru": "Метка занимает десятую часть оборота. Пока она под датчиком, `digitalRead` возвращает HIGH сотни раз подряд. Один оборот — это одно появление метки: переход LOW → HIGH, то есть передний фронт.",
+    "kk": "Белгі айналымның оннан бір бөлігін алады. Ол датчик астында болғанда `digitalRead` қатарынан жүздеген рет HIGH қайтарады. Бір айналым — белгінің бір рет пайда болуы: LOW → HIGH ауысуы, яғни алдыңғы фронт.",
+    "en": "The mark takes a tenth of a turn. While it is under the sensor, `digitalRead` returns HIGH hundreds of times in a row. One turn is one appearance of the mark: a LOW → HIGH change, that is a rising edge."
+  },
+  "steps": [
+    {
+      "id": "bench",
+      "type": "theory",
+      "title": {
+        "ru": "Стенд",
+        "kk": "Стенд",
+        "en": "The bench"
+      },
+      "body": {
+        "ru": "**Стенд.** Колесо на валу мотора, рядом датчик. Arduino Uno читает канал **A** (пин 2, `ENC_A`) и канал **B** (пин 3, `ENC_B`) функцией `digitalRead` — примерно тысячу раз в секунду, пока `loop()` ничем не занят. Скетч раз в окно печатает в Serial одно число — скорость в об/мин; лаборатория сравнивает его с настоящей скоростью колеса.\n\nКонтрольный опыт модуля: **20 учитываемых фронтов за оборот** и **30 фронтов за 0,5 с** дают **180 об/мин**.",
+        "kk": "**Стенд.** Мотор білігіндегі доңғалақ, жанында датчик. Arduino Uno **A** арнасын (2-пин, `ENC_A`) және **B** арнасын (3-пин, `ENC_B`) `digitalRead` функциясымен оқиды — `loop()` бос болса, секундына шамамен мың рет. Скетч әр терезеде Serial-ға бір сан — айн/мин жылдамдықты басады; зертхана оны доңғалақтың нақты жылдамдығымен салыстырады.\n\nМодульдің бақылау тәжірибесі: **айналымға 20 есептелетін фронт** және **0,5 с-та 30 фронт** **180 айн/мин** береді.",
+        "en": "**The bench.** A wheel on the motor shaft with a sensor next to it. An Arduino Uno reads channel **A** (pin 2, `ENC_A`) and channel **B** (pin 3, `ENC_B`) with `digitalRead` — about a thousand times a second while `loop()` is otherwise idle. Once per window the sketch prints one number to Serial — the speed in rpm; the lab compares it with the wheel’s real speed.\n\nThe module’s control experiment: **20 counted edges per turn** and **30 edges in 0.5 s** give **180 rpm**."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "mark",
+      "title": {
+        "ru": "Метка и уровень",
+        "kk": "Белгі және деңгей",
+        "en": "The mark and the level"
+      },
+      "task": {
+        "ru": "Колесо крутится со скоростью 120 об/мин. Скетч показывает тысячи оборотов. Исправь счёт так, чтобы каждое появление метки давало один импульс.",
+        "kk": "Доңғалақ 120 айн/мин жылдамдықпен айналады. Скетч мыңдаған айналым көрсетеді. Белгінің әр пайда болуы бір импульс беретіндей санауды түзет.",
+        "en": "The wheel turns at 120 rpm. The sketch shows thousands of rpm. Fix the counting so each appearance of the mark gives one pulse."
+      },
+      "scene": {
+        "kind": "encoder",
+        "mark": true,
+        "duty": 0.1,
+        "profile": [
+          [
+            0,
+            120
+          ]
+        ],
+        "duration": 5
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "const long EDGES = 1;      // counted edges per turn\nconst long WINDOW = 1000;     // ms\nlong count = 0;\nint lastA = 0;\nint lastB = 0;\nunsigned long t0 = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(ENC_A, INPUT);\n  pinMode(ENC_B, INPUT);\n  lastA = digitalRead(ENC_A);\n  lastB = digitalRead(ENC_B);\n  t0 = millis();\n}\n\nvoid loop() {\n  int a = digitalRead(ENC_A);\n  if (a == HIGH) count++;\n  if (millis() - t0 >= WINDOW) {\n    long rpm = count * 60000L / (EDGES * WINDOW);\n    Serial.println(rpm);\n    count = 0;\n    t0 += WINDOW;\n  }\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Что покажет скетч, который считает каждый проход с HIGH?",
+          "kk": "HIGH бар әр өтуді санайтын скетч нені көрсетеді?",
+          "en": "What will a sketch counting every pass with HIGH show?"
+        },
+        "unit": "rpm",
+        "compare": "lastRpm"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "maxErr",
+          "max": 7,
+          "fail": {
+            "ru": "Показанная скорость расходится с настоящей.",
+            "kk": "Көрсетілген жылдамдық нақтысынан алшақ.",
+            "en": "The shown speed differs from the real one."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Пока метка под датчиком, цикл проходит около ста раз.",
+          "kk": "Белгі датчик астында болғанда цикл шамамен жүз рет өтеді.",
+          "en": "While the mark is under the sensor the loop runs about a hundred times."
+        },
+        {
+          "ru": "Запоминай прошлое значение в lastA.",
+          "kk": "Алдыңғы мәнді lastA-да сақта.",
+          "en": "Remember the previous value in lastA."
+        },
+        {
+          "ru": "if (a == HIGH && lastA == LOW) count++; lastA = a;",
+          "kk": "if (a == HIGH && lastA == LOW) count++; lastA = a;",
+          "en": "if (a == HIGH && lastA == LOW) count++; lastA = a;"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const long EDGES = 1;      // counted edges per turn\nconst long WINDOW = 1000;     // ms\nlong count = 0;\nint lastA = 0;\nint lastB = 0;\nunsigned long t0 = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(ENC_A, INPUT);\n  pinMode(ENC_B, INPUT);\n  lastA = digitalRead(ENC_A);\n  lastB = digitalRead(ENC_B);\n  t0 = millis();\n}\n\nvoid loop() {\n  int a = digitalRead(ENC_A);\n  if (a == HIGH && lastA == LOW) count++;\n  lastA = a;\n  if (millis() - t0 >= WINDOW) {\n    long rpm = count * 60000L / (EDGES * WINDOW);\n    Serial.println(rpm);\n    count = 0;\n    t0 += WINDOW;\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const long EDGES = 1;      // counted edges per turn\nconst long WINDOW = 1000;     // ms\nlong count = 0;\nint lastA = 0;\nint lastB = 0;\nunsigned long t0 = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(ENC_A, INPUT);\n  pinMode(ENC_B, INPUT);\n  lastA = digitalRead(ENC_A);\n  lastB = digitalRead(ENC_B);\n  t0 = millis();\n}\n\nvoid loop() {\n  int a = digitalRead(ENC_A);\n  if (a == HIGH && lastA == LOW) count++;\n  lastA = a;\n  if (millis() - t0 >= WINDOW) {\n    long rpm = count * 60000L / (EDGES * WINDOW);\n    Serial.println(rpm);\n    count = 0;\n    t0 += WINDOW;\n  }\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const long EDGES = 1;      // counted edges per turn\nconst long WINDOW = 1000;     // ms\nlong count = 0;\nint lastA = 0;\nint lastB = 0;\nunsigned long t0 = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(ENC_A, INPUT);\n  pinMode(ENC_B, INPUT);\n  lastA = digitalRead(ENC_A);\n  lastB = digitalRead(ENC_B);\n  t0 = millis();\n}\n\nvoid loop() {\n  int a = digitalRead(ENC_A);\n  if (a == HIGH) count++;\n  if (millis() - t0 >= WINDOW) {\n    long rpm = count * 60000L / (EDGES * WINDOW);\n    Serial.println(rpm);\n    count = 0;\n    t0 += WINDOW;\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const long EDGES = 1;      // counted edges per turn\nconst long WINDOW = 1000;     // ms\nlong count = 0;\nint lastA = 0;\nint lastB = 0;\nunsigned long t0 = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(ENC_A, INPUT);\n  pinMode(ENC_B, INPUT);\n  lastA = digitalRead(ENC_A);\n  lastB = digitalRead(ENC_B);\n  t0 = millis();\n}\n\nvoid loop() {\n  int a = digitalRead(ENC_A);\n  if (a == HIGH) count++;\n  if (millis() - t0 >= WINDOW) {\n    long rpm = count * 60000L / (EDGES * WINDOW);\n    Serial.println(rpm);\n    count = 0;\n    t0 += WINDOW;\n  }\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Счёт проходов цикла, а не меток.",
+          "kk": "Белгілерді емес, цикл өтулерін санау.",
+          "en": "Counting loop passes, not marks."
+        }
+      },
+      "skill": "microcontrollers"
+    },
+    {
+      "id": "per-s",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Колесо 120 об/мин. Сколько раз в секунду появляется метка?",
+        "kk": "Доңғалақ 120 айн/мин. Белгі секундына неше рет пайда болады?",
+        "en": "A wheel at 120 rpm. How many times a second does the mark appear?"
+      },
+      "answer": 2,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "120 / 60 = 2.",
+        "kk": "120 / 60 = 2.",
+        "en": "120 / 60 = 2."
+      },
+      "skill": "microcontrollers"
+    }
+  ]
+}

@@ -1,0 +1,225 @@
+{
+  "id": "esp-lab-e08-07",
+  "track": "esp-lab-e08",
+  "unit": "esp-lab-e08-experiment",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "microcontrollers",
+    "electricity"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Глубокий сон",
+    "kk": "Терең ұйқы",
+    "en": "Deep sleep"
+  },
+  "goal": {
+    "ru": "Перейти на глубокий сон, учитывая цену повторной загрузки.",
+    "kk": "Қайта жүктелу бағасын ескеріп, терең ұйқыға өту.",
+    "en": "Switch to deep sleep, counting the cost of booting again."
+  },
+  "summary": {
+    "ru": "В глубоком сне ESP32 берёт 0,01 мА вместо 1 мА — в сто раз меньше. Но после него чип загружается заново: 0,25 с при 40 мА, 10 мА·с на каждое пробуждение. При периоде 60 с выгода всё равно большая: средний ток падает с 4,3 до 3,5 мА. При периоде в 1 с загрузки съели бы всю выгоду.",
+    "kk": "Терең ұйқыда ESP32 1 мА-нің орнына 0,01 мА алады — жүз есе аз. Бірақ одан кейін чип қайта жүктеледі: 40 мА-де 0,25 с, әр оянуға 10 мА·с. 60 с кезеңде пайда бәрібір үлкен: орташа ток 4,3-тен 3,5 мА-ге түседі. 1 с кезеңде жүктелулер бүкіл пайданы жеп қояр еді.",
+    "en": "In deep sleep the ESP32 draws 0.01 mA instead of 1 mA — a hundred times less. But afterwards the chip boots again: 0.25 s at 40 mA, 10 mA·s per wake. With a 60 s period the gain is still big: the mean current falls from 4.3 to 3.5 mA. With a 1 s period the boots would eat all the gain."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "deep",
+      "title": {
+        "ru": "Спать глубже",
+        "kk": "Тереңірек ұйықтау",
+        "en": "Sleep deeper"
+      },
+      "task": {
+        "ru": "Нужна идеальная оценка не меньше 120 ч без изменения расписания. Выбери вид сна.",
+        "kk": "Кестені өзгертпей 120 сағаттан кем емес идеал баға керек. Ұйқы түрін таңда.",
+        "en": "An ideal estimate of at least 120 h is needed without changing the schedule. Choose the kind of sleep."
+      },
+      "scene": {
+        "kind": "power"
+      },
+      "controls": [
+        {
+          "key": "sleep",
+          "kind": "select",
+          "label": {
+            "ru": "Между измерениями",
+            "kk": "Өлшеулер арасында",
+            "en": "Between measurements"
+          },
+          "options": [
+            {
+              "value": "none",
+              "label": {
+                "ru": "не спать (delay)",
+                "kk": "ұйықтамау (delay)",
+                "en": "no sleep (delay)"
+              }
+            },
+            {
+              "value": "light",
+              "label": {
+                "ru": "лёгкий сон",
+                "kk": "жеңіл ұйқы",
+                "en": "light sleep"
+              }
+            },
+            {
+              "value": "deep",
+              "label": {
+                "ru": "глубокий сон",
+                "kk": "терең ұйқы",
+                "en": "deep sleep"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "sleep": "light"
+      },
+      "predict": {
+        "label": {
+          "ru": "Идеальная оценка, ч",
+          "kk": "Идеал баға, сағ",
+          "en": "Ideal estimate, h"
+        },
+        "unit": "h",
+        "compare": "lifeH"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "lifeH",
+          "min": 120
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Лёгкий сон даёт 100 ч.",
+          "kk": "Жеңіл ұйқы 100 сағ береді.",
+          "en": "Light sleep gives 100 h."
+        },
+        {
+          "ru": "Сон глубже, но с загрузкой.",
+          "kk": "Ұйқы тереңірек, бірақ жүктелумен.",
+          "en": "Deeper sleep, but with a boot."
+        },
+        {
+          "ru": "Глубокий сон.",
+          "kk": "Терең ұйқы.",
+          "en": "Deep sleep."
+        }
+      ],
+      "reference": {
+        "config": {
+          "sleep": "deep"
+        },
+        "answers": {},
+        "history": [
+          {
+            "sleep": "deep"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "sleep": "light"
+        },
+        "answers": {},
+        "history": [
+          {
+            "sleep": "light"
+          }
+        ],
+        "why": {
+          "ru": "Мало.",
+          "kk": "Аз.",
+          "en": "Not enough."
+        }
+      },
+      "skill": "electricity",
+      "wrongs": [
+        {
+          "config": {
+            "sleep": "none"
+          },
+          "answers": {},
+          "history": [
+            {
+              "sleep": "none"
+            }
+          ],
+          "why": {
+            "ru": "Без сна.",
+            "kk": "Ұйқысыз.",
+            "en": "No sleep."
+          }
+        }
+      ]
+    },
+    {
+      "id": "boot",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Загрузка 0,25 с при 40 мА. Сколько мА·с стоит одно пробуждение из глубокого сна?",
+        "kk": "Жүктелу 40 мА-де 0,25 с. Терең ұйқыдан бір ояну неше мА·с тұрады?",
+        "en": "A boot is 0.25 s at 40 mA. How many mA·s does one wake from deep sleep cost?"
+      },
+      "answer": 10,
+      "tolerance": 0,
+      "unit": {
+        "ru": "мА·с",
+        "kk": "мА·с",
+        "en": "mA·s"
+      },
+      "explanation": {
+        "ru": "0,25 · 40 = 10 мА·с.",
+        "kk": "0,25 · 40 = 10 мА·с.",
+        "en": "0.25 · 40 = 10 mA·s."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "when",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Когда глубокий сон невыгоден?",
+        "kk": "Терең ұйқы қашан тиімсіз?",
+        "en": "When is deep sleep not worth it?"
+      },
+      "options": [
+        {
+          "ru": "Когда просыпаться надо очень часто — загрузки съедают выгоду",
+          "kk": "Өте жиі ояну керек болғанда — жүктелулер пайданы жейді",
+          "en": "When waking very often — the boots eat the gain"
+        },
+        {
+          "ru": "Ночью",
+          "kk": "Түнде",
+          "en": "At night"
+        },
+        {
+          "ru": "Никогда",
+          "kk": "Ешқашан",
+          "en": "Never"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Сравни 10 мА·с загрузки с экономией за время сна.",
+        "kk": "10 мА·с жүктелуді ұйқы уақытындағы үнеммен салыстыр.",
+        "en": "Compare the 10 mA·s boot with the saving over the sleep time."
+      },
+      "skill": "electricity"
+    }
+  ]
+}

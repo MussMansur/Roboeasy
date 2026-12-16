@@ -1,0 +1,165 @@
+{
+  "id": "ard-lab-a03-09",
+  "track": "ard-lab-a03",
+  "unit": "ard-lab-a03-apply",
+  "minutes": 12,
+  "practiceMinutes": 15,
+  "skills": [
+    "microcontrollers",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Чтение регистра",
+    "kk": "Регистрді оқу",
+    "en": "Reading a register"
+  },
+  "goal": {
+    "ru": "Прочитать регистр ID (0x0F) термометра и получить 163, а не температуру.",
+    "kk": "Термометрдің ID регистрін (0x0F) оқу және температураны емес, 163-ті алу.",
+    "en": "Read the thermometer’s ID register (0x0F) and get 163, not the temperature."
+  },
+  "summary": {
+    "ru": "Чтение регистра — два шага: записать номер регистра (указатель), затем запросить байты. Без первого шага прибор отдаёт регистр, на который указатель смотрел раньше.",
+    "kk": "Регистрді оқу — екі қадам: регистр нөмірін (көрсеткішті) жазу, сосын байттарды сұрау. Бірінші қадамсыз аспап көрсеткіш бұрын қараған регистрді береді.",
+    "en": "Reading a register takes two steps: write the register number (the pointer), then request bytes. Without the first step the device returns whichever register the pointer was on before."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "register",
+      "title": {
+        "ru": "Кто ты?",
+        "kk": "Сен кімсің?",
+        "en": "Who are you?"
+      },
+      "task": {
+        "ru": "Скетч должен печатать ID прибора (регистр 0x0F, ожидается 163), а печатает 0. Исправь чтение.",
+        "kk": "Скетч аспап ID-ін (0x0F регистрі, 163 күтіледі) басуы керек, ал ол 0 басады. Оқуды түзет.",
+        "en": "The sketch must print the device ID (register 0x0F, 163 expected) but prints 0. Fix the reading."
+      },
+      "scene": {
+        "kind": "proto",
+        "i2c": [
+          {
+            "addr": 72,
+            "temp": 23.5,
+            "id": 163
+          }
+        ],
+        "duration": 2
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "#include <Wire.h>\n\nconst int ADDR1 = 0x48;  // thermometer address\n\nvoid setup() {\n  Serial.begin(9600);\n  Wire.begin();\n}\n\nint readId(int addr) {\n  if (Wire.requestFrom(addr, 1) != 1) return -1;\n  return Wire.read();\n}\n\nvoid loop() {\n  Serial.println(readId(ADDR1));\n  delay(500);\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Какое число печатает стартовый скетч?",
+          "kk": "Бастапқы скетч қандай сан басады?",
+          "en": "What number does the starting sketch print?"
+        },
+        "unit": "",
+        "compare": "lastNum"
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "lastNum",
+          "truth": "id",
+          "fail": {
+            "ru": "Прочитан не регистр ID.",
+            "kk": "ID регистрі оқылмады.",
+            "en": "The ID register was not read."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "0 — это старший байт температуры (регистр 0).",
+          "kk": "0 — бұл температураның жоғарғы байты (0 регистрі).",
+          "en": "0 is the high byte of the temperature (register 0)."
+        },
+        {
+          "ru": "Перед requestFrom запиши номер регистра: beginTransmission, write(0x0F), endTransmission.",
+          "kk": "requestFrom алдында регистр нөмірін жаз: beginTransmission, write(0x0F), endTransmission.",
+          "en": "Before requestFrom write the register number: beginTransmission, write(0x0F), endTransmission."
+        },
+        {
+          "ru": "Wire.beginTransmission(addr); Wire.write(0x0F); if (Wire.endTransmission() != 0) return -1;",
+          "kk": "Wire.beginTransmission(addr); Wire.write(0x0F); if (Wire.endTransmission() != 0) return -1;",
+          "en": "Wire.beginTransmission(addr); Wire.write(0x0F); if (Wire.endTransmission() != 0) return -1;"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "#include <Wire.h>\n\nconst int ADDR1 = 0x48;  // thermometer address\n\nvoid setup() {\n  Serial.begin(9600);\n  Wire.begin();\n}\n\nint readId(int addr) {\n  Wire.beginTransmission(addr);\n  Wire.write(0x0F);  // ID register\n  if (Wire.endTransmission() != 0) return -1;\n  if (Wire.requestFrom(addr, 1) != 1) return -1;\n  return Wire.read();\n}\n\nvoid loop() {\n  Serial.println(readId(ADDR1));\n  delay(500);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "#include <Wire.h>\n\nconst int ADDR1 = 0x48;  // thermometer address\n\nvoid setup() {\n  Serial.begin(9600);\n  Wire.begin();\n}\n\nint readId(int addr) {\n  Wire.beginTransmission(addr);\n  Wire.write(0x0F);  // ID register\n  if (Wire.endTransmission() != 0) return -1;\n  if (Wire.requestFrom(addr, 1) != 1) return -1;\n  return Wire.read();\n}\n\nvoid loop() {\n  Serial.println(readId(ADDR1));\n  delay(500);\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "#include <Wire.h>\n\nconst int ADDR1 = 0x48;  // thermometer address\n\nvoid setup() {\n  Serial.begin(9600);\n  Wire.begin();\n}\n\nint readId(int addr) {\n  if (Wire.requestFrom(addr, 1) != 1) return -1;\n  return Wire.read();\n}\n\nvoid loop() {\n  Serial.println(readId(ADDR1));\n  delay(500);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "#include <Wire.h>\n\nconst int ADDR1 = 0x48;  // thermometer address\n\nvoid setup() {\n  Serial.begin(9600);\n  Wire.begin();\n}\n\nint readId(int addr) {\n  if (Wire.requestFrom(addr, 1) != 1) return -1;\n  return Wire.read();\n}\n\nvoid loop() {\n  Serial.println(readId(ADDR1));\n  delay(500);\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Указатель не установлен: прочитан регистр 0.",
+          "kk": "Көрсеткіш орнатылмаған: 0 регистрі оқылды.",
+          "en": "The pointer was not set: register 0 was read."
+        }
+      },
+      "skill": "microcontrollers"
+    },
+    {
+      "id": "hex",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "ID 0xA3 — сколько это в десятичном виде?",
+        "kk": "ID 0xA3 — ондық түрде бұл қанша?",
+        "en": "ID 0xA3 — what is it in decimal?"
+      },
+      "answer": 163,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "A = 10: 10 · 16 + 3 = 163.",
+        "kk": "A = 10: 10 · 16 + 3 = 163.",
+        "en": "A = 10: 10 · 16 + 3 = 163."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "temp-bytes",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Регистр температуры дал байты 0 и 235 (температура × 10). Какая температура, °C?",
+        "kk": "Температура регистрі 0 және 235 байттарын берді (температура × 10). Температура қандай, °C?",
+        "en": "The temperature register gave bytes 0 and 235 (temperature × 10). What is the temperature, °C?"
+      },
+      "answer": 23.5,
+      "tolerance": 0.01,
+      "unit": {
+        "ru": "°C",
+        "kk": "°C",
+        "en": "°C"
+      },
+      "explanation": {
+        "ru": "(0 · 256 + 235) / 10 = 23,5 °C.",
+        "kk": "(0 · 256 + 235) / 10 = 23,5 °C.",
+        "en": "(0 · 256 + 235) / 10 = 23.5 °C."
+      },
+      "skill": "data"
+    }
+  ]
+}

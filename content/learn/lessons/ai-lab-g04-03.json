@@ -1,0 +1,337 @@
+{
+  "id": "ai-lab-g04-03",
+  "track": "ai-lab-g04",
+  "unit": "ai-lab-g04-explore",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "data",
+    "machine-learning"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Яркость и тень",
+    "kk": "Жарықтық және көлеңке",
+    "en": "Brightness and shadow"
+  },
+  "goal": {
+    "ru": "Подобрать порог, который отделяет детали от ленты и на свету, и в тени.",
+    "kk": "Бөлшектерді таспадан жарықта да, көлеңкеде де ажырататын шекті таңдау.",
+    "en": "Choose a threshold that separates parts from the belt both in light and in shadow."
+  },
+  "summary": {
+    "ru": "Свет падает неравномерно: справа кадр в тени. Деталь в тени темнее ленты на свету, поэтому один порог на весь кадр не работает. Порог «во сколько раз ярче фона своего столбца» подстраивается под освещение.",
+    "kk": "Жарық біркелкі түспейді: кадрдың оң жағы көлеңкеде. Көлеңкедегі бөлшек жарықтағы таспадан қараңғы, сондықтан бүкіл кадрға бір шек жұмыс істемейді. «Өз бағанының фонынан неше есе жарық» шегі жарыққа бейімделеді.",
+    "en": "Light falls unevenly: the right of the frame is in shadow. A part in the shadow is darker than the belt in the light, so one threshold for the whole frame fails. A threshold “times brighter than the background of its column” adapts to the lighting."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "shadow",
+      "title": {
+        "ru": "Деталь в тени",
+        "kk": "Көлеңкедегі бөлшек",
+        "en": "A part in the shadow"
+      },
+      "task": {
+        "ru": "Две детали: на свету и в тени. Подбери порог так, чтобы маска нашла обе и почти не ошиблась. Проверь и кадр с ярким светом.",
+        "kk": "Екі бөлшек: жарықта және көлеңкеде. Маска екеуін тауып, дерлік қателеспейтіндей шекті таңда. Жарық кадрды да тексер.",
+        "en": "Two parts: in the light and in the shadow. Choose the threshold so the mask finds both and hardly errs. Check the bright frame too."
+      },
+      "scene": {
+        "kind": "vision",
+        "frames": [
+          [
+            [
+              "A",
+              40,
+              40
+            ],
+            [
+              "B",
+              140,
+              80
+            ]
+          ]
+        ]
+      },
+      "variants": [
+        {
+          "shadow": 0.8
+        },
+        {
+          "light": 1.3,
+          "shadow": 0.3
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Тень справа",
+          "kk": "Оң жақта көлеңке",
+          "en": "Shadow on the right"
+        },
+        {
+          "ru": "Яркий свет",
+          "kk": "Жарық",
+          "en": "Bright light"
+        }
+      ],
+      "controls": [
+        {
+          "key": "thrMode",
+          "kind": "select",
+          "label": {
+            "ru": "Порог",
+            "kk": "Шек",
+            "en": "Threshold"
+          },
+          "options": [
+            {
+              "value": "global",
+              "label": {
+                "ru": "один на весь кадр",
+                "kk": "бүкіл кадрға біреу",
+                "en": "one for the whole frame"
+              }
+            },
+            {
+              "value": "local",
+              "label": {
+                "ru": "по фону своего столбца",
+                "kk": "өз бағанының фоны бойынша",
+                "en": "by the background of its column"
+              }
+            }
+          ],
+          "unit": ""
+        },
+        {
+          "key": "thr",
+          "kind": "range",
+          "label": {
+            "ru": "Глобальный порог яркости",
+            "kk": "Жарықтықтың жаһандық шегі",
+            "en": "Global brightness threshold"
+          },
+          "min": 0,
+          "max": 255,
+          "step": 5,
+          "unit": ""
+        },
+        {
+          "key": "ratio",
+          "kind": "range",
+          "label": {
+            "ru": "Во сколько раз ярче фона",
+            "kk": "Фоннан неше есе жарық",
+            "en": "Times brighter than the background"
+          },
+          "min": 1.1,
+          "max": 3,
+          "step": 0.1,
+          "unit": "x"
+        },
+        {
+          "key": "view",
+          "kind": "select",
+          "label": {
+            "ru": "Показывать",
+            "kk": "Көрсету",
+            "en": "Show"
+          },
+          "options": [
+            {
+              "value": "image",
+              "label": {
+                "ru": "исходный кадр",
+                "kk": "бастапқы кадр",
+                "en": "the original frame"
+              }
+            },
+            {
+              "value": "mask",
+              "label": {
+                "ru": "маску",
+                "kk": "масканы",
+                "en": "the mask"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "thrMode": "global",
+        "thr": 128,
+        "ratio": 1.6,
+        "view": "mask"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько деталей найдёт порог 128?",
+          "kk": "128 шегі неше бөлшек табады?",
+          "en": "How many parts will threshold 128 find?"
+        },
+        "unit": "",
+        "compare": "blobs"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "blobsOk",
+          "eq": true,
+          "fail": {
+            "ru": "Найдены не все детали или лишние пятна.",
+            "kk": "Барлық бөлшек табылмады немесе артық дақтар бар.",
+            "en": "Not all parts found or extra blobs."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "maskErr",
+          "max": 1,
+          "fail": {
+            "ru": "Маска ошибается больше 1 %.",
+            "kk": "Маска 1 %-дан көп қателеседі.",
+            "en": "The mask errs more than 1 %."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Деталь в тени около 60, лента на свету около 70.",
+          "kk": "Көлеңкедегі бөлшек шамамен 60, жарықтағы таспа шамамен 70.",
+          "en": "The shadowed part is about 60, the lit belt about 70."
+        },
+        {
+          "ru": "Сравнивай пиксель с фоном его столбца.",
+          "kk": "Пикселді оның бағанының фонымен салыстыр.",
+          "en": "Compare a pixel with the background of its column."
+        },
+        {
+          "ru": "Порог «по фону своего столбца», в 1,6 раза ярче.",
+          "kk": "«Өз бағанының фоны бойынша» шек, 1,6 есе жарық.",
+          "en": "Threshold “by the background of its column”, 1.6 times brighter."
+        }
+      ],
+      "reference": {
+        "config": {
+          "thrMode": "local",
+          "thr": 128,
+          "ratio": 1.6,
+          "view": "mask"
+        },
+        "answers": {},
+        "history": [
+          {
+            "thrMode": "local",
+            "thr": 128,
+            "ratio": 1.6,
+            "view": "mask"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "thrMode": "global",
+          "thr": 128,
+          "ratio": 1.6,
+          "view": "mask"
+        },
+        "answers": {},
+        "history": [
+          {
+            "thrMode": "global",
+            "thr": 128,
+            "ratio": 1.6,
+            "view": "mask"
+          }
+        ],
+        "why": {
+          "ru": "Деталь в тени темнее порога.",
+          "kk": "Көлеңкедегі бөлшек шектен қараңғы.",
+          "en": "The shadowed part is darker than the threshold."
+        }
+      },
+      "skill": "machine-learning",
+      "wrongs": [
+        {
+          "config": {
+            "thrMode": "global",
+            "thr": 60,
+            "ratio": 1.6,
+            "view": "mask"
+          },
+          "answers": {},
+          "history": [
+            {
+              "thrMode": "global",
+              "thr": 60,
+              "ratio": 1.6,
+              "view": "mask"
+            }
+          ],
+          "why": {
+            "ru": "Низкий порог захватывает освещённую ленту.",
+            "kk": "Төмен шек жарықтандырылған таспаны алады.",
+            "en": "A low threshold catches the lit belt."
+          }
+        }
+      ]
+    },
+    {
+      "id": "shade",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Деталь яркостью 210 попала в тень, свет ослаб до 30 %. Какая будет яркость?",
+        "kk": "210 жарықтықтағы бөлшек көлеңкеге түсіп, жарық 30 %-ға дейін әлсіреді. Жарықтық қандай болады?",
+        "en": "A part of brightness 210 went into shadow with light down to 30 %. What will the brightness be?"
+      },
+      "answer": 63,
+      "tolerance": 1,
+      "explanation": {
+        "ru": "210 · 0,3 = 63 — темнее ленты на свету (70).",
+        "kk": "210 · 0,3 = 63 — жарықтағы таспадан (70) қараңғы.",
+        "en": "210 · 0.3 = 63 — darker than the lit belt (70)."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "one-thr",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему один порог не работает в тени?",
+        "kk": "Неге көлеңкеде бір шек жұмыс істемейді?",
+        "en": "Why does one threshold fail in shadow?"
+      },
+      "options": [
+        {
+          "ru": "Деталь в тени темнее ленты на свету",
+          "kk": "Көлеңкедегі бөлшек жарықтағы таспадан қараңғы",
+          "en": "A shadowed part is darker than the lit belt"
+        },
+        {
+          "ru": "Порог слишком точный",
+          "kk": "Шек тым дәл",
+          "en": "The threshold is too precise"
+        },
+        {
+          "ru": "Камера медленная",
+          "kk": "Камера баяу",
+          "en": "The camera is slow"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Сравнивать надо с местным фоном, а не с одним числом.",
+        "kk": "Бір санмен емес, жергілікті фонмен салыстыру керек.",
+        "en": "Compare with the local background, not one number."
+      },
+      "skill": "data"
+    }
+  ]
+}

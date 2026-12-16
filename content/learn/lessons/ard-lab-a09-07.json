@@ -1,0 +1,241 @@
+{
+  "id": "ard-lab-a09-07",
+  "track": "ard-lab-a09",
+  "unit": "ard-lab-a09-experiment",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "calibration"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Разный радиус шин",
+    "kk": "Әртүрлі шина радиусы",
+    "en": "Different tyre radii"
+  },
+  "goal": {
+    "ru": "Откалибровать диаметр правого колеса по уводу на длинной прямой.",
+    "kk": "Ұзын түзудегі бұрылу бойынша оң дөңгелек диаметрін калибрлеу.",
+    "en": "Calibrate the right wheel’s diameter from the drift on a long straight."
+  },
+  "summary": {
+    "ru": "Правая шина чуть толще: 56,6 мм вместо 56. Колёса крутятся одинаково, но правое проходит на 1 % больше — робот плавно уходит влево. Программа с номиналом 56/56 думает, что едет прямо, и не видит увода. Калибровка: проехать 2 м, измерить, куда ушёл робот, и подобрать диаметр, при котором оценка совпадёт.",
+    "kk": "Оң шина сәл қалың: 56-ның орнына 56,6 мм. Дөңгелектер бірдей айналады, бірақ оң жақтағысы 1 %-ға көп жүреді — робот біртіндеп солға кетеді. 56/56 номиналы бар бағдарлама түзу жүріп келеді деп ойлайды және бұрылуды көрмейді. Калибрлеу: 2 м жүріп, робот қайда кеткенін өлшеп, баға сәйкес келетін диаметрді таңдау.",
+    "en": "The right tyre is a little thicker: 56.6 mm instead of 56. The wheels turn equally but the right one goes 1 % further — the robot slowly drifts left. A program with the nominal 56/56 thinks it drives straight and does not see the drift. Calibration: drive 2 m, measure where the robot went and choose the diameter at which the estimate matches."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "tyre",
+      "title": {
+        "ru": "Толстая шина",
+        "kk": "Қалың шина",
+        "en": "A thick tyre"
+      },
+      "task": {
+        "ru": "Робот проехал 2 м и ушёл влево на 18 см, а оценка показывает прямую. Подбери диаметр правого колеса в программе.",
+        "kk": "Робот 2 м жүріп, солға 18 см кетті, ал баға түзуді көрсетеді. Бағдарламадағы оң дөңгелек диаметрін таңда.",
+        "en": "The robot drove 2 m and drifted 18 cm left, but the estimate shows a straight line. Choose the right wheel’s diameter in the program."
+      },
+      "scene": {
+        "kind": "odom",
+        "route": "long",
+        "dR": 56.6
+      },
+      "controls": [
+        {
+          "key": "estDR",
+          "kind": "select",
+          "label": {
+            "ru": "Диаметр правого колеса",
+            "kk": "Оң дөңгелек диаметрі",
+            "en": "Right wheel diameter"
+          },
+          "options": [
+            {
+              "value": 56,
+              "label": {
+                "ru": "56,0 мм",
+                "kk": "56,0 мм",
+                "en": "56.0 mm"
+              }
+            },
+            {
+              "value": 56.6,
+              "label": {
+                "ru": "56,6 мм",
+                "kk": "56,6 мм",
+                "en": "56.6 mm"
+              }
+            },
+            {
+              "value": 57.2,
+              "label": {
+                "ru": "57,2 мм",
+                "kk": "57,2 мм",
+                "en": "57.2 mm"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "estDR": 56
+      },
+      "predict": {
+        "label": {
+          "ru": "На сколько мм оценка разойдётся с настоящим положением?",
+          "kk": "Баға шын орыннан неше мм алшақтайды?",
+          "en": "By how many mm will the estimate differ from the real position?"
+        },
+        "unit": "mm",
+        "compare": "endErr"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "endErr",
+          "max": 5,
+          "fail": {
+            "ru": "Оценка положения разошлась с настоящим больше чем на 5 мм.",
+            "kk": "Орын бағасы шын орыннан 5 мм-ден артық алшақтады.",
+            "en": "The position estimate is off by more than 5 mm."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "headErr",
+          "max": 0.5,
+          "fail": {
+            "ru": "Оценка курса ошибается больше чем на 0.5°.",
+            "kk": "Бағыт бағасы 0.5°-тан артық қателеседі.",
+            "en": "The heading estimate is off by more than 0.5°."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Робот ушёл влево — правое колесо больше.",
+          "kk": "Робот солға кетті — оң дөңгелек үлкен.",
+          "en": "The robot went left — the right wheel is bigger."
+        },
+        {
+          "ru": "Больше, но не вдвое больше, чем на 0,6 мм.",
+          "kk": "Үлкен, бірақ 0,6 мм-ден екі есе емес.",
+          "en": "Bigger, but not twice by 0.6 mm."
+        },
+        {
+          "ru": "56,6 мм.",
+          "kk": "56,6 мм.",
+          "en": "56.6 mm."
+        }
+      ],
+      "reference": {
+        "config": {
+          "estDR": 56.6
+        },
+        "answers": {},
+        "history": [
+          {
+            "estDR": 56.6
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "estDR": 56
+        },
+        "answers": {},
+        "history": [
+          {
+            "estDR": 56
+          }
+        ],
+        "why": {
+          "ru": "Номинал не видит увода.",
+          "kk": "Номинал бұрылуды көрмейді.",
+          "en": "The nominal does not see the drift."
+        }
+      },
+      "skill": "calibration",
+      "wrongs": [
+        {
+          "config": {
+            "estDR": 57.2
+          },
+          "answers": {},
+          "history": [
+            {
+              "estDR": 57.2
+            }
+          ],
+          "why": {
+            "ru": "Перекалибровано.",
+            "kk": "Артық калибрленді.",
+            "en": "Over-calibrated."
+          }
+        }
+      ]
+    },
+    {
+      "id": "pct",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Колёса 56 и 56,6 мм. На сколько процентов правое проходит больше?",
+        "kk": "Дөңгелектер 56 және 56,6 мм. Оң жақтағысы неше пайызға көп жүреді?",
+        "en": "Wheels of 56 and 56.6 mm. By what percent does the right one go further?"
+      },
+      "answer": 1.07,
+      "tolerance": 0.03,
+      "unit": {
+        "ru": "%",
+        "kk": "%",
+        "en": "%"
+      },
+      "explanation": {
+        "ru": "0,6 / 56 ≈ 1,07 %.",
+        "kk": "0,6 / 56 ≈ 1,07 %.",
+        "en": "0.6 / 56 ≈ 1.07 %."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "how",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Как лучше всего измерить увод для калибровки?",
+        "kk": "Калибрлеу үшін бұрылуды қалай өлшеген дұрыс?",
+        "en": "How best to measure the drift for calibration?"
+      },
+      "options": [
+        {
+          "ru": "Проехать длинную прямую несколько раз и измерить смещение рулеткой",
+          "kk": "Ұзын түзуді бірнеше рет жүріп, ығысуды рулеткамен өлшеу",
+          "en": "Drive a long straight several times and measure the offset with a tape"
+        },
+        {
+          "ru": "Проехать 10 см",
+          "kk": "10 см жүру",
+          "en": "Drive 10 cm"
+        },
+        {
+          "ru": "Посмотреть на шины",
+          "kk": "Шиналарға қарау",
+          "en": "Look at the tyres"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "На длинном пути малая разница становится заметной.",
+        "kk": "Ұзын жолда кішкене айырма байқалады.",
+        "en": "Over a long path a small difference becomes visible."
+      },
+      "skill": "calibration"
+    }
+  ]
+}

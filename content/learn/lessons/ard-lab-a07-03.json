@@ -1,0 +1,177 @@
+{
+  "id": "ard-lab-a07-03",
+  "track": "ard-lab-a07",
+  "unit": "ard-lab-a07-explore",
+  "minutes": 10,
+  "practiceMinutes": 15,
+  "skills": [
+    "control",
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Ошибка скорости",
+    "kk": "Жылдамдық қатесі",
+    "en": "Speed error"
+  },
+  "goal": {
+    "ru": "Найти неверный знак ошибки, из-за которого регулятор не даёт мотору разогнаться.",
+    "kk": "Реттегіш моторды үдетпейтін қате таңбасын табу.",
+    "en": "Find the wrong sign of the error that keeps the controller from letting the motor speed up."
+  },
+  "summary": {
+    "ru": "Регулятор прибавляет команду, когда скорость ниже уставки, и убавляет, когда выше. Если перепутать знак (rpm − SET), всё наоборот: на старте ошибка −100, команда падает до 0, и мотор так и стоит.",
+    "kk": "Реттегіш жылдамдық орнатымнан төмен болса команданы қосады, жоғары болса азайтады. Таңбаны шатастырса (rpm − SET), бәрі керісінше: басында қате −100, команда 0-ге түседі, мотор тұра береді.",
+    "en": "The controller adds to the command when the speed is below the setpoint and subtracts when above. If the sign is mixed up (rpm − SET), it is all backwards: at the start the error is −100, the command drops to 0 and the motor just stands."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "sign",
+      "title": {
+        "ru": "Мотор не трогается",
+        "kk": "Мотор қозғалмайды",
+        "en": "The motor does not start"
+      },
+      "task": {
+        "ru": "Скетч с регулятором, а мотор стоит. Найди ошибку и добейся скорости 100 ± 3 об/мин.",
+        "kk": "Реттегіші бар скетч, ал мотор тұр. Қатені тауып, 100 ± 3 айн/мин жылдамдыққа жет.",
+        "en": "A sketch with a controller, yet the motor stands. Find the mistake and reach 100 ± 3 rpm."
+      },
+      "scene": {
+        "kind": "speedctl",
+        "load": [
+          [
+            0,
+            0.01
+          ]
+        ],
+        "duration": 3
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "const int SET = 100;       // wanted speed, rpm\nconst int U0 = 168;        // PWM that gives SET with the usual load\nconst float KP = 2.0;    // PWM per rpm of error\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int rpm = readRpm();\n  int err = rpm - SET;\n  int u = U0 + KP * err;\n  u = constrain(u, 0, 255);\n  analogWrite(ENA, u);\n  Serial.println(rpm);\n  delay(20);\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Какая будет скорость?",
+          "kk": "Жылдамдық қандай болады?",
+          "en": "What will the speed be?"
+        },
+        "unit": "rpm",
+        "compare": "last"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "errLast",
+          "max": 3,
+          "fail": {
+            "ru": "Скорость далека от 100.",
+            "kk": "Жылдамдық 100-ден алыс.",
+            "en": "The speed is far from 100."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "На старте rpm = 0. Посчитай err.",
+          "kk": "Басында rpm = 0. err-ді есепте.",
+          "en": "At the start rpm = 0. Compute err."
+        },
+        {
+          "ru": "err получается −100, u = 168 − 200 < 0.",
+          "kk": "err −100 болады, u = 168 − 200 < 0.",
+          "en": "err comes out −100, u = 168 − 200 < 0."
+        },
+        {
+          "ru": "int err = SET - rpm;",
+          "kk": "int err = SET - rpm;",
+          "en": "int err = SET - rpm;"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int SET = 100;       // wanted speed, rpm\nconst int U0 = 168;        // PWM that gives SET with the usual load\nconst float KP = 2.0;    // PWM per rpm of error\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int rpm = readRpm();\n  int err = SET - rpm;\n  int u = U0 + KP * err;\n  u = constrain(u, 0, 255);\n  analogWrite(ENA, u);\n  Serial.println(rpm);\n  delay(20);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int SET = 100;       // wanted speed, rpm\nconst int U0 = 168;        // PWM that gives SET with the usual load\nconst float KP = 2.0;    // PWM per rpm of error\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int rpm = readRpm();\n  int err = SET - rpm;\n  int u = U0 + KP * err;\n  u = constrain(u, 0, 255);\n  analogWrite(ENA, u);\n  Serial.println(rpm);\n  delay(20);\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int SET = 100;       // wanted speed, rpm\nconst int U0 = 168;        // PWM that gives SET with the usual load\nconst float KP = 2.0;    // PWM per rpm of error\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int rpm = readRpm();\n  int err = rpm - SET;\n  int u = U0 + KP * err;\n  u = constrain(u, 0, 255);\n  analogWrite(ENA, u);\n  Serial.println(rpm);\n  delay(20);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int SET = 100;       // wanted speed, rpm\nconst int U0 = 168;        // PWM that gives SET with the usual load\nconst float KP = 2.0;    // PWM per rpm of error\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int rpm = readRpm();\n  int err = rpm - SET;\n  int u = U0 + KP * err;\n  u = constrain(u, 0, 255);\n  analogWrite(ENA, u);\n  Serial.println(rpm);\n  delay(20);\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Знак ошибки перепутан.",
+          "kk": "Қате таңбасы шатастырылған.",
+          "en": "The sign of the error is mixed up."
+        }
+      },
+      "skill": "control"
+    },
+    {
+      "id": "pos",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Скорость 110 при уставке 100. Что должен сделать регулятор?",
+        "kk": "Орнатым 100 кезінде жылдамдық 110. Реттегіш не істеуі керек?",
+        "en": "The speed is 110 with a setpoint of 100. What should the controller do?"
+      },
+      "options": [
+        {
+          "ru": "Уменьшить команду: ошибка −10",
+          "kk": "Команданы азайту: қате −10",
+          "en": "Lower the command: the error is −10"
+        },
+        {
+          "ru": "Увеличить команду",
+          "kk": "Команданы көбейту",
+          "en": "Raise the command"
+        },
+        {
+          "ru": "Ничего",
+          "kk": "Ештеңе",
+          "en": "Nothing"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Знак ошибки говорит, в какую сторону поправлять.",
+        "kk": "Қате таңбасы қай жаққа түзету керегін айтады.",
+        "en": "The sign of the error tells which way to correct."
+      },
+      "skill": "control"
+    },
+    {
+      "id": "u-calc",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "U0 = 168, KP = 2, скорость 90 при уставке 100. Какая команда u?",
+        "kk": "U0 = 168, KP = 2, орнатым 100 кезінде жылдамдық 90. u командасы қандай?",
+        "en": "U0 = 168, KP = 2, the speed is 90 with a setpoint of 100. What is the command u?"
+      },
+      "answer": 188,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "168 + 2 · 10 = 188.",
+        "kk": "168 + 2 · 10 = 188.",
+        "en": "168 + 2 · 10 = 188."
+      },
+      "skill": "control"
+    }
+  ]
+}

@@ -1,0 +1,220 @@
+{
+  "id": "ard-lab-a01-02",
+  "track": "ard-lab-a01",
+  "unit": "ard-lab-a01-explore",
+  "minutes": 12,
+  "practiceMinutes": 16,
+  "skills": [
+    "microcontrollers",
+    "electricity"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Опорное напряжение",
+    "kk": "Тірек кернеуі",
+    "en": "The reference voltage"
+  },
+  "goal": {
+    "ru": "Измерить два напряжения с ошибкой ≤ 0,02 В на платах с опорой 5,0 и 4,8 В, вычисляя опору по точному источнику 2,048 В.",
+    "kk": "2,048 В дәл көз бойынша тіректі есептеп, 5,0 және 4,8 В тірегі бар платаларда екі кернеуді ≤ 0,02 В қатемен өлшеу.",
+    "en": "Measure two voltages within 0.02 V on boards with a 5.0 V and a 4.8 V reference, computing the reference from a precise 2.048 V source."
+  },
+  "summary": {
+    "ru": "Код — это доля опоры. От USB опора бывает 4,8 В, и формула с 5,0 завышает результат на 4 %. Точный источник известного напряжения позволяет вычислить настоящую опору: Vref = 2,048 · 1024 / код(A1).",
+    "kk": "Код — тіректің үлесі. USB-ден тірек 4,8 В болуы мүмкін, ал 5,0 бар формула нәтижені 4 %-ға асырады. Белгілі кернеудің дәл көзі нағыз тіректі есептеуге мүмкіндік береді: Vref = 2,048 · 1024 / код(A1).",
+    "en": "A code is a fraction of the reference. From USB the reference may be 4.8 V, and a formula with 5.0 overstates by 4%. A precise source of known voltage lets you compute the real reference: Vref = 2.048 · 1024 / code(A1)."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "vref",
+      "title": {
+        "ru": "Плата от USB",
+        "kk": "USB-ден қоректенетін плата",
+        "en": "A board on USB"
+      },
+      "task": {
+        "ru": "На A1 стоит точный источник 2,048 В. Сделай так, чтобы опора вычислялась по нему, — тогда скетч будет верен и при 5,0 В, и при 4,8 В.",
+        "kk": "A1-де 2,048 В дәл көз тұр. Тірек сол бойынша есептелетіндей ет — сонда скетч 5,0 В-та да, 4,8 В-та да дұрыс болады.",
+        "en": "A precise 2.048 V source sits on A1. Make the reference computed from it — then the sketch is right at 5.0 V and at 4.8 V."
+      },
+      "scene": {
+        "kind": "adc",
+        "vin": [
+          1.3,
+          3.6
+        ],
+        "hold": 1.5,
+        "refs": {
+          "15": 2.048
+        }
+      },
+      "variants": [
+        {
+          "vref": 4.8
+        },
+        {
+          "vref": 5,
+          "vin": [
+            0.8,
+            4.1
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "USB, 4,8 В",
+          "kk": "USB, 4,8 В",
+          "en": "USB, 4.8 V"
+        },
+        {
+          "ru": "Блок питания, 5,0 В",
+          "kk": "Қорек блогы, 5,0 В",
+          "en": "Power supply, 5.0 V"
+        }
+      ],
+      "program": {
+        "lang": "arduino",
+        "start": "const float REF = 2.048;  // precision reference on A1, V\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  float vref = 5.0;\n  int code = analogRead(A0);\n  float v = (code + 0.5) * vref / 1024.0;\n  Serial.println(v, 3);\n  delay(250);\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Какую наибольшую ошибку даст опора 5,0 при настоящих 4,8 В, В?",
+          "kk": "Нағыз 4,8 В кезінде 5,0 тірегі қандай ең үлкен қате береді, В?",
+          "en": "What largest error will a 5.0 reference give when the real one is 4.8 V, V?"
+        },
+        "unit": "V",
+        "compare": "maxErr"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "maxErr",
+          "max": 0.02,
+          "fail": {
+            "ru": "Показания расходятся с напряжением больше чем на 0,02 В.",
+            "kk": "Көрсеткіштер кернеуден 0,02 В-тан көп ауытқиды.",
+            "en": "The readings differ from the voltage by more than 0.02 V."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "На первом стенде показания завышены на 4 %: 3,6 В читается как 3,75 В.",
+          "kk": "Бірінші стендте көрсеткіштер 4 %-ға асырылған: 3,6 В 3,75 В болып оқылады.",
+          "en": "On the first bench readings are 4% high: 3.6 V reads as 3.75 V."
+        },
+        {
+          "ru": "Если опора неизвестна, её можно найти по входу с известным напряжением: код(A1) = 2,048 · 1024 / Vref.",
+          "kk": "Тірек белгісіз болса, оны белгілі кернеуі бар кіріс арқылы табуға болады: код(A1) = 2,048 · 1024 / Vref.",
+          "en": "If the reference is unknown, find it from an input of known voltage: code(A1) = 2.048 · 1024 / Vref."
+        },
+        {
+          "ru": "float vref = REF * 1024.0 / analogRead(A1);",
+          "kk": "float vref = REF * 1024.0 / analogRead(A1);",
+          "en": "float vref = REF * 1024.0 / analogRead(A1);"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const float REF = 2.048;  // precision reference on A1, V\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  float vref = REF * 1024.0 / analogRead(A1);\n  int code = analogRead(A0);\n  float v = (code + 0.5) * vref / 1024.0;\n  Serial.println(v, 3);\n  delay(250);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const float REF = 2.048;  // precision reference on A1, V\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  float vref = REF * 1024.0 / analogRead(A1);\n  int code = analogRead(A0);\n  float v = (code + 0.5) * vref / 1024.0;\n  Serial.println(v, 3);\n  delay(250);\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const float REF = 2.048;  // precision reference on A1, V\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  float vref = 5.0;\n  int code = analogRead(A0);\n  float v = (code + 0.5) * vref / 1024.0;\n  Serial.println(v, 3);\n  delay(250);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const float REF = 2.048;  // precision reference on A1, V\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  float vref = 5.0;\n  int code = analogRead(A0);\n  float v = (code + 0.5) * vref / 1024.0;\n  Serial.println(v, 3);\n  delay(250);\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Опора 5,0 записана жёстко, а от USB она 4,8 В.",
+          "kk": "5,0 тірегі қатаң жазылған, ал USB-ден ол 4,8 В.",
+          "en": "The 5.0 reference is hard-coded, but from USB it is 4.8 V."
+        }
+      },
+      "skill": "electricity",
+      "wrongs": [
+        {
+          "config": {
+            "program": "const float REF = 2.048;  // precision reference on A1, V\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  float vref = 4.8;\n  int code = analogRead(A0);\n  float v = (code + 0.5) * vref / 1024.0;\n  Serial.println(v, 3);\n  delay(250);\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "const float REF = 2.048;  // precision reference on A1, V\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  float vref = 4.8;\n  int code = analogRead(A0);\n  float v = (code + 0.5) * vref / 1024.0;\n  Serial.println(v, 3);\n  delay(250);\n}\n"
+            }
+          ],
+          "why": {
+            "ru": "4,8 подходит только первой плате: от блока питания опора 5,0 В.",
+            "kk": "4,8 тек бірінші платаға сай: қорек блогынан тірек 5,0 В.",
+            "en": "4.8 fits only the first board: from the power supply the reference is 5.0 V."
+          }
+        }
+      ]
+    },
+    {
+      "id": "vref-code",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Опора 4,8 В. Какой код даст источник 2,048 В?",
+        "kk": "Тірек 4,8 В. 2,048 В көзі қандай код береді?",
+        "en": "The reference is 4.8 V. What code will a 2.048 V source give?"
+      },
+      "answer": 436,
+      "tolerance": 1,
+      "explanation": {
+        "ru": "floor(2,048 · 1024 / 4,8) = floor(436,9) = 436. При опоре 5,0 было бы 419.",
+        "kk": "floor(2,048 · 1024 / 4,8) = floor(436,9) = 436. 5,0 тірегінде 419 болар еді.",
+        "en": "floor(2.048 · 1024 / 4.8) = floor(436.9) = 436. With a 5.0 reference it would be 419."
+      },
+      "skill": "electricity"
+    },
+    {
+      "id": "vref-why",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему опора от USB может быть 4,8 В вместо 5,0?",
+        "kk": "Неге USB-ден тірек 5,0 орнына 4,8 В болуы мүмкін?",
+        "en": "Why can the reference from USB be 4.8 V instead of 5.0?"
+      },
+      "options": [
+        {
+          "ru": "Напряжение USB падает на кабеле и защитном диоде",
+          "kk": "USB кернеуі кабельде және қорғаныс диодында түседі",
+          "en": "USB voltage drops along the cable and the protection diode"
+        },
+        {
+          "ru": "АЦП работает только до 4,8 В",
+          "kk": "АЦТ тек 4,8 В-қа дейін жұмыс істейді",
+          "en": "The ADC only works up to 4.8 V"
+        },
+        {
+          "ru": "Так задаёт скетч",
+          "kk": "Скетч солай береді",
+          "en": "The sketch sets it"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Опора по умолчанию — питание платы. Всё, что «съедает» кабель, уменьшает опору — а с ней и шкалу.",
+        "kk": "Әдепкі тірек — плата қорегі. Кабель «жеген» нәрсенің бәрі тіректі — онымен бірге шкаланы да — азайтады.",
+        "en": "The default reference is the board supply. Whatever the cable “eats” lowers the reference — and the scale with it."
+      },
+      "skill": "electricity"
+    }
+  ]
+}

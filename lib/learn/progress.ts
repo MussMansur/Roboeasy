@@ -198,9 +198,9 @@ export const SKILL_GROUPS = [
   { id: 'motion', skills: ['motion', 'turns'], title: { ru: 'Движение', kk: 'Қозғалыс', en: 'Motion' } },
   { id: 'algorithms', skills: ['sequence', 'loops', 'conditions', 'variables', 'functions'], title: { ru: 'Алгоритмы', kk: 'Алгоритмдер', en: 'Algorithms' } },
   { id: 'sensors', skills: ['sensor-color', 'sensor-distance', 'sensor-force', 'gyro', 'line-follow', 'sensor-motion', 'sensor-tilt'], title: { ru: 'Датчики', kk: 'Датчиктер', en: 'Sensors' } },
-  { id: 'precision', skills: ['control', 'calibration'], title: { ru: 'Точность', kk: 'Дәлдік', en: 'Precision' } },
+  { id: 'precision', skills: ['control', 'calibration', 'signals'], title: { ru: 'Точность', kk: 'Дәлдік', en: 'Precision' } },
   { id: 'building', skills: ['parts', 'structures', 'gears', 'mechanisms', 'wedo-mechanics'], title: { ru: 'Конструирование', kk: 'Құрастыру', en: 'Building' } },
-  { id: 'code', skills: ['python', 'microcontrollers'], title: { ru: 'Код', kk: 'Код', en: 'Code' } },
+  { id: 'code', skills: ['python', 'microcontrollers', 'data', 'machine-learning', 'vibe-coding', 'networks'], title: { ru: 'Код', kk: 'Код', en: 'Code' } },
   { id: 'team', skills: ['strategy', 'teamwork'], title: { ru: 'Команда', kk: 'Команда', en: 'Team' } },
 ] as const satisfies readonly { id: string; skills: readonly Skill[]; title: Record<'ru' | 'kk' | 'en', string> }[]
 

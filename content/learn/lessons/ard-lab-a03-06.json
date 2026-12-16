@@ -1,0 +1,249 @@
+{
+  "id": "ard-lab-a03-06",
+  "track": "ard-lab-a03",
+  "unit": "ard-lab-a03-experiment",
+  "minutes": 13,
+  "practiceMinutes": 16,
+  "skills": [
+    "conditions",
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Ответ с кодом ошибки",
+    "kk": "Қате коды бар жауап",
+    "en": "A reply with an error code"
+  },
+  "goal": {
+    "ru": "Воспроизвести ошибку «повреждённый пакет меняет уставку», найти момент расхождения, изменить одну проверку и подтвердить на новом наборе команд.",
+    "kk": "«Зақымдалған пакет баптауды өзгертеді» қатесін қайталау, сәйкессіздік сәтін табу, бір тексерісті өзгерту және жаңа командалар жиынында растау.",
+    "en": "Reproduce the mistake “a damaged packet changes the setpoint”, find the divergence, change one check and confirm on a new set of commands."
+  },
+  "summary": {
+    "ru": "toInt() читает цифры до первого чужого символа: «2?5» превращается в 2. Повреждённый пакет становится настоящей командой. Проверка «всё — цифры» отвечает ERR 3 и сохраняет уставку.",
+    "kk": "toInt() бірінші бөгде таңбаға дейінгі цифрларды оқиды: «2?5» 2-ге айналады. Зақымдалған пакет нағыз командаға айналады. «Бәрі — цифр» тексерісі ERR 3 деп жауап беріп, баптауды сақтайды.",
+    "en": "toInt() reads digits up to the first foreign character: “2?5” becomes 2. A damaged packet turns into a real command. A check that “all are digits” replies ERR 3 and keeps the setpoint."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "damaged",
+      "mode": "experiment",
+      "title": {
+        "ru": "Помеха на линии",
+        "kk": "Желідегі кедергі",
+        "en": "Interference on the line"
+      },
+      "task": {
+        "ru": "Помеха испортила один байт: пришло «SET 2?5». Найди момент, когда вентилятор изменился, исправь одну проверку и убедись на втором наборе: все ответы по протоколу с кодами.",
+        "kk": "Кедергі бір байтты бұзды: «SET 2?5» келді. Желдеткіш өзгерген сәтті тап, бір тексерісті түзет және екінші жиында көз жеткіз: барлық жауап кодтармен хаттама бойынша.",
+        "en": "Interference spoiled one byte: “SET 2?5” arrived. Find the moment the fan changed, fix one check and make sure on the second set: every reply follows the protocol with codes."
+      },
+      "scene": {
+        "kind": "proto",
+        "duration": 3
+      },
+      "variants": [
+        {
+          "packets": [
+            [
+              0.5,
+              "SET 25\n"
+            ],
+            [
+              1.2,
+              "SET 2?5\n"
+            ],
+            [
+              2,
+              "GET\n"
+            ]
+          ]
+        },
+        {
+          "packets": [
+            [
+              0.5,
+              "SET 70\n"
+            ],
+            [
+              1,
+              "SET 7O\n"
+            ],
+            [
+              1.5,
+              "SET 1.5\n"
+            ],
+            [
+              2,
+              "FAN 3\n"
+            ],
+            [
+              2.4,
+              "GET\n"
+            ]
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Набор 1",
+          "kk": "1-жиын",
+          "en": "Set 1"
+        },
+        {
+          "ru": "Набор 2, новые помехи",
+          "kk": "2-жиын, жаңа кедергілер",
+          "en": "Set 2, new interference"
+        }
+      ],
+      "program": {
+        "lang": "arduino",
+        "start": "const int FAN = 9;    // fan PWM\nconst int MAX = 100;  // allowed SET range 0…MAX\nString line = \"\";\nint fan = 0;\n\nvoid handle(String cmd) {\n  cmd.trim();\n  if (cmd == \"PING\") {\n    Serial.println(\"PONG\");\n  } else if (cmd.startsWith(\"SET \")) {\n    String arg = cmd.substring(4);\n    int v = arg.toInt();\n    if (v < 0 || v > MAX) {\n      Serial.println(\"ERR 2\");\n      return;\n    }\n    fan = v;\n    analogWrite(FAN, fan);\n    Serial.print(\"OK \");\n    Serial.println(fan);\n  } else if (cmd == \"GET\") {\n    Serial.print(\"VAL \");\n    Serial.println(fan);\n  } else {\n    Serial.println(\"ERR 1\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(FAN, OUTPUT);\n}\n\nvoid loop() {\n  while (Serial.available() > 0) {\n    char c = Serial.read();\n    if (c == '\\n') {\n      handle(line);\n      line = \"\";\n    } else {\n      line += c;\n    }\n  }\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Какой будет уставка после «SET 2?5»?",
+          "kk": "«SET 2?5»-тен кейін баптау қандай болады?",
+          "en": "What will the setpoint be after “SET 2?5”?"
+        },
+        "unit": "",
+        "compare": "fan"
+      },
+      "checks": [
+        {
+          "type": "match",
+          "metric": "fan",
+          "truth": "fan",
+          "fail": {
+            "ru": "Повреждённый пакет изменил уставку.",
+            "kk": "Зақымдалған пакет баптауды өзгертті.",
+            "en": "A damaged packet changed the setpoint."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "replyMatch",
+          "eq": true
+        }
+      ],
+      "hints": [
+        {
+          "ru": "В мониторе «OK 2» — плата приняла мусор за число.",
+          "kk": "Мониторда «OK 2» — плата қоқысты сан деп қабылдады.",
+          "en": "The monitor shows “OK 2” — the board took garbage for a number."
+        },
+        {
+          "ru": "Перед toInt() проверь, что аргумент состоит только из цифр (и, может быть, минуса в начале).",
+          "kk": "toInt() алдында аргумент тек цифрлардан (және, мүмкін, басындағы минустан) тұратынын тексер.",
+          "en": "Before toInt() check the argument consists only of digits (and maybe a leading minus)."
+        },
+        {
+          "ru": "if (!isNumber(arg)) { Serial.println(\"ERR 3\"); return; }",
+          "kk": "if (!isNumber(arg)) { Serial.println(\"ERR 3\"); return; }",
+          "en": "if (!isNumber(arg)) { Serial.println(\"ERR 3\"); return; }"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int FAN = 9;    // fan PWM\nconst int MAX = 100;  // allowed SET range 0…MAX\nString line = \"\";\nint fan = 0;\n\nbool isNumber(String s) {\n  if (s.length() == 0) return false;\n  for (int i = 0; i < s.length(); i++) {\n    char c = s.charAt(i);\n    if (i == 0 && c == '-' && s.length() > 1) continue;\n    if (c < '0' || c > '9') return false;\n  }\n  return true;\n}\n\nvoid handle(String cmd) {\n  cmd.trim();\n  if (cmd == \"PING\") {\n    Serial.println(\"PONG\");\n  } else if (cmd.startsWith(\"SET \")) {\n    String arg = cmd.substring(4);\n    if (!isNumber(arg)) {\n      Serial.println(\"ERR 3\");\n      return;\n    }\n    int v = arg.toInt();\n    if (v < 0 || v > MAX) {\n      Serial.println(\"ERR 2\");\n      return;\n    }\n    fan = v;\n    analogWrite(FAN, fan);\n    Serial.print(\"OK \");\n    Serial.println(fan);\n  } else if (cmd == \"GET\") {\n    Serial.print(\"VAL \");\n    Serial.println(fan);\n  } else {\n    Serial.println(\"ERR 1\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(FAN, OUTPUT);\n}\n\nvoid loop() {\n  while (Serial.available() > 0) {\n    char c = Serial.read();\n    if (c == '\\n') {\n      handle(line);\n      line = \"\";\n    } else {\n      line += c;\n    }\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int FAN = 9;    // fan PWM\nconst int MAX = 100;  // allowed SET range 0…MAX\nString line = \"\";\nint fan = 0;\n\nbool isNumber(String s) {\n  if (s.length() == 0) return false;\n  for (int i = 0; i < s.length(); i++) {\n    char c = s.charAt(i);\n    if (i == 0 && c == '-' && s.length() > 1) continue;\n    if (c < '0' || c > '9') return false;\n  }\n  return true;\n}\n\nvoid handle(String cmd) {\n  cmd.trim();\n  if (cmd == \"PING\") {\n    Serial.println(\"PONG\");\n  } else if (cmd.startsWith(\"SET \")) {\n    String arg = cmd.substring(4);\n    if (!isNumber(arg)) {\n      Serial.println(\"ERR 3\");\n      return;\n    }\n    int v = arg.toInt();\n    if (v < 0 || v > MAX) {\n      Serial.println(\"ERR 2\");\n      return;\n    }\n    fan = v;\n    analogWrite(FAN, fan);\n    Serial.print(\"OK \");\n    Serial.println(fan);\n  } else if (cmd == \"GET\") {\n    Serial.print(\"VAL \");\n    Serial.println(fan);\n  } else {\n    Serial.println(\"ERR 1\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(FAN, OUTPUT);\n}\n\nvoid loop() {\n  while (Serial.available() > 0) {\n    char c = Serial.read();\n    if (c == '\\n') {\n      handle(line);\n      line = \"\";\n    } else {\n      line += c;\n    }\n  }\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int FAN = 9;    // fan PWM\nconst int MAX = 100;  // allowed SET range 0…MAX\nString line = \"\";\nint fan = 0;\n\nvoid handle(String cmd) {\n  cmd.trim();\n  if (cmd == \"PING\") {\n    Serial.println(\"PONG\");\n  } else if (cmd.startsWith(\"SET \")) {\n    String arg = cmd.substring(4);\n    int v = arg.toInt();\n    if (v < 0 || v > MAX) {\n      Serial.println(\"ERR 2\");\n      return;\n    }\n    fan = v;\n    analogWrite(FAN, fan);\n    Serial.print(\"OK \");\n    Serial.println(fan);\n  } else if (cmd == \"GET\") {\n    Serial.print(\"VAL \");\n    Serial.println(fan);\n  } else {\n    Serial.println(\"ERR 1\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(FAN, OUTPUT);\n}\n\nvoid loop() {\n  while (Serial.available() > 0) {\n    char c = Serial.read();\n    if (c == '\\n') {\n      handle(line);\n      line = \"\";\n    } else {\n      line += c;\n    }\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int FAN = 9;    // fan PWM\nconst int MAX = 100;  // allowed SET range 0…MAX\nString line = \"\";\nint fan = 0;\n\nvoid handle(String cmd) {\n  cmd.trim();\n  if (cmd == \"PING\") {\n    Serial.println(\"PONG\");\n  } else if (cmd.startsWith(\"SET \")) {\n    String arg = cmd.substring(4);\n    int v = arg.toInt();\n    if (v < 0 || v > MAX) {\n      Serial.println(\"ERR 2\");\n      return;\n    }\n    fan = v;\n    analogWrite(FAN, fan);\n    Serial.print(\"OK \");\n    Serial.println(fan);\n  } else if (cmd == \"GET\") {\n    Serial.print(\"VAL \");\n    Serial.println(fan);\n  } else {\n    Serial.println(\"ERR 1\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(FAN, OUTPUT);\n}\n\nvoid loop() {\n  while (Serial.available() > 0) {\n    char c = Serial.read();\n    if (c == '\\n') {\n      handle(line);\n      line = \"\";\n    } else {\n      line += c;\n    }\n  }\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "«2?5» прочитано как 2: уставка испорчена.",
+          "kk": "«2?5» 2 ретінде оқылды: баптау бұзылды.",
+          "en": "“2?5” was read as 2: the setpoint is spoiled."
+        }
+      },
+      "skill": "conditions",
+      "wrongs": [
+        {
+          "config": {
+            "program": "const int FAN = 9;    // fan PWM\nconst int MAX = 100;  // allowed SET range 0…MAX\nString line = \"\";\nint fan = 0;\n\nbool isNumber(String s) {\n  if (s.length() == 0) return false;\n  for (int i = 0; i < s.length(); i++) {\n    char c = s.charAt(i);\n    if (i == 0 && c == '-' && s.length() > 1) continue;\n    if (c < '0' || c > '9') return false;\n  }\n  return true;\n}\n\nvoid handle(String cmd) {\n  cmd.trim();\n  if (cmd == \"PING\") {\n    Serial.println(\"PONG\");\n  } else if (cmd.startsWith(\"SET \")) {\n    String arg = cmd.substring(4);\n    if (!isNumber(arg)) {\n      Serial.println(\"ERR\");\n      return;\n    }\n    int v = arg.toInt();\n    if (v < 0 || v > MAX) {\n      Serial.println(\"ERR\");\n      return;\n    }\n    fan = v;\n    analogWrite(FAN, fan);\n    Serial.print(\"OK \");\n    Serial.println(fan);\n  } else if (cmd == \"GET\") {\n    Serial.print(\"VAL \");\n    Serial.println(fan);\n  } else {\n    Serial.println(\"ERR\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(FAN, OUTPUT);\n}\n\nvoid loop() {\n  while (Serial.available() > 0) {\n    char c = Serial.read();\n    if (c == '\\n') {\n      handle(line);\n      line = \"\";\n    } else {\n      line += c;\n    }\n  }\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "const int FAN = 9;    // fan PWM\nconst int MAX = 100;  // allowed SET range 0…MAX\nString line = \"\";\nint fan = 0;\n\nbool isNumber(String s) {\n  if (s.length() == 0) return false;\n  for (int i = 0; i < s.length(); i++) {\n    char c = s.charAt(i);\n    if (i == 0 && c == '-' && s.length() > 1) continue;\n    if (c < '0' || c > '9') return false;\n  }\n  return true;\n}\n\nvoid handle(String cmd) {\n  cmd.trim();\n  if (cmd == \"PING\") {\n    Serial.println(\"PONG\");\n  } else if (cmd.startsWith(\"SET \")) {\n    String arg = cmd.substring(4);\n    if (!isNumber(arg)) {\n      Serial.println(\"ERR\");\n      return;\n    }\n    int v = arg.toInt();\n    if (v < 0 || v > MAX) {\n      Serial.println(\"ERR\");\n      return;\n    }\n    fan = v;\n    analogWrite(FAN, fan);\n    Serial.print(\"OK \");\n    Serial.println(fan);\n  } else if (cmd == \"GET\") {\n    Serial.print(\"VAL \");\n    Serial.println(fan);\n  } else {\n    Serial.println(\"ERR\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(FAN, OUTPUT);\n}\n\nvoid loop() {\n  while (Serial.available() > 0) {\n    char c = Serial.read();\n    if (c == '\\n') {\n      handle(line);\n      line = \"\";\n    } else {\n      line += c;\n    }\n  }\n}\n"
+            }
+          ],
+          "why": {
+            "ru": "Ответы без кодов: оператор не узнает, что именно не так.",
+            "kk": "Кодсыз жауаптар: оператор нақты не дұрыс емес екенін білмейді.",
+            "en": "Replies without codes: the operator will not know what exactly is wrong."
+          }
+        }
+      ]
+    },
+    {
+      "id": "code-why",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Зачем ответу ERR нужен номер?",
+        "kk": "ERR жауабына нөмір не үшін керек?",
+        "en": "Why does an ERR reply need a number?"
+      },
+      "options": [
+        {
+          "ru": "Программа на другой стороне решает по номеру: повторить, исправить или сообщить человеку",
+          "kk": "Екінші жақтағы бағдарлама нөмір бойынша шешеді: қайталау, түзету немесе адамға хабарлау",
+          "en": "The program on the other side decides by the number: retry, correct or tell a person"
+        },
+        {
+          "ru": "Для красоты",
+          "kk": "Әдемілік үшін",
+          "en": "For looks"
+        },
+        {
+          "ru": "Чтобы занять больше байтов",
+          "kk": "Көбірек байт алу үшін",
+          "en": "To use more bytes"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "ERR 2 (диапазон) — человек ввёл не то; ERR 3 (не число) — возможна помеха, стоит повторить.",
+        "kk": "ERR 2 (ауқым) — адам басқасын енгізді; ERR 3 (сан емес) — кедергі болуы мүмкін, қайталаған жөн.",
+        "en": "ERR 2 (range) — a person typed the wrong thing; ERR 3 (not a number) — possibly interference, worth retrying."
+      },
+      "skill": "conditions"
+    },
+    {
+      "id": "toint",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Что вернёт \"7O\".toInt() (буква O вместо нуля)?",
+        "kk": "\"7O\".toInt() не қайтарады (нөлдің орнына O әрпі)?",
+        "en": "What does \"7O\".toInt() return (the letter O instead of zero)?"
+      },
+      "answer": 7,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "toInt останавливается на букве: 7. Без проверки уставка стала бы 7 вместо 70.",
+        "kk": "toInt әріпте тоқтайды: 7. Тексерусіз баптау 70 орнына 7 болар еді.",
+        "en": "toInt stops at the letter: 7. Without a check the setpoint would be 7 instead of 70."
+      },
+      "skill": "variables"
+    }
+  ]
+}

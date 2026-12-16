@@ -1,0 +1,226 @@
+{
+  "id": "ard-lab-a10-04",
+  "track": "ard-lab-a10",
+  "unit": "ard-lab-a10-explore",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "microcontrollers",
+    "conditions"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Датчик входа",
+    "kk": "Кіру датчигі",
+    "en": "The entry sensor"
+  },
+  "goal": {
+    "ru": "Не считать отверстие в детали за промежуток между деталями.",
+    "kk": "Бөлшектегі тесікті бөлшектер арасындағы аралық деп санамау.",
+    "en": "Not take a hole in a part for a gap between parts."
+  },
+  "summary": {
+    "ru": "У второй детали посередине отверстие: луч на 20 мс проходит насквозь. Программа без задержки видит две детали — появляется фантом, очередь сдвигается, и все следующие детали едут не в свои ящики. Помогает подавление дребезга: промежуток считается настоящим, только если луч свободен дольше заданного времени. Время больше дырки, но меньше промежутка между деталями (0,58 с).",
+    "kk": "Екінші бөлшектің ортасында тесік бар: сәуле 20 мс бойы өтіп кетеді. Кідіріссіз бағдарлама екі бөлшек көреді — фантом пайда болады, кезек жылжиды, және келесі бөлшектердің бәрі өз жәшіктеріне бармайды. Дірілді басу көмектеседі: сәуле берілген уақыттан ұзақ бос болса ғана аралық шын деп саналады. Уақыт тесіктен үлкен, бірақ бөлшектер арасындағы аралықтан (0,58 с) кіші.",
+    "en": "The second part has a hole in the middle: the beam passes through for 20 ms. Without a delay the program sees two parts — a phantom appears, the queue shifts and all the following parts go to the wrong bins. Debouncing helps: a gap counts as real only if the beam is free longer than a set time. The time is longer than the hole but shorter than the gap between parts (0.58 s)."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "debounce",
+      "title": {
+        "ru": "Деталь с отверстием",
+        "kk": "Тесігі бар бөлшек",
+        "en": "A part with a hole"
+      },
+      "task": {
+        "ru": "Луч видит отверстие во второй детали. Подбери подавление дребезга.",
+        "kk": "Сәуле екінші бөлшектегі тесікті көреді. Дірілді басуды таңда.",
+        "en": "The beam sees the hole in the second part. Choose the debounce."
+      },
+      "scene": {
+        "kind": "sorter",
+        "glitch": 1
+      },
+      "controls": [
+        {
+          "key": "debounce",
+          "kind": "range",
+          "label": {
+            "ru": "Подавление дребезга",
+            "kk": "Дірілді басу",
+            "en": "Debounce"
+          },
+          "min": 0,
+          "max": 50,
+          "step": 10,
+          "unit": "ms"
+        }
+      ],
+      "start": {
+        "debounce": 0
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько деталей попадёт не туда?",
+          "kk": "Неше бөлшек басқа жерге түседі?",
+          "en": "How many parts will land in the wrong place?"
+        },
+        "unit": "",
+        "compare": "misSorted"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "misSorted",
+          "eq": 0,
+          "fail": {
+            "ru": "Есть детали не в своём ящике.",
+            "kk": "Өз жәшігінде емес бөлшектер бар.",
+            "en": "Some parts are in the wrong bin."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "phantom",
+          "eq": 0
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Отверстие — 20 мс свободного луча.",
+          "kk": "Тесік — 20 мс бос сәуле.",
+          "en": "The hole is 20 ms of free beam."
+        },
+        {
+          "ru": "Задержка должна быть больше 20 мс.",
+          "kk": "Кідіріс 20 мс-тан үлкен болуы керек.",
+          "en": "The delay must be longer than 20 ms."
+        },
+        {
+          "ru": "30 мс.",
+          "kk": "30 мс.",
+          "en": "30 ms."
+        }
+      ],
+      "reference": {
+        "config": {
+          "debounce": 30
+        },
+        "answers": {},
+        "history": [
+          {
+            "debounce": 30
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "debounce": 0
+        },
+        "answers": {},
+        "history": [
+          {
+            "debounce": 0
+          }
+        ],
+        "why": {
+          "ru": "Фантомная деталь.",
+          "kk": "Фантом бөлшек.",
+          "en": "A phantom part."
+        }
+      },
+      "skill": "microcontrollers",
+      "alt": [
+        {
+          "config": {
+            "debounce": 50
+          },
+          "answers": {},
+          "history": [
+            {
+              "debounce": 50
+            }
+          ]
+        }
+      ],
+      "wrongs": [
+        {
+          "config": {
+            "debounce": 10
+          },
+          "answers": {},
+          "history": [
+            {
+              "debounce": 10
+            }
+          ],
+          "why": {
+            "ru": "Меньше отверстия.",
+            "kk": "Тесіктен кіші.",
+            "en": "Shorter than the hole."
+          }
+        }
+      ]
+    },
+    {
+      "id": "hole",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Отверстие 2 мм, лента 100 мм/с. Сколько мс луч свободен?",
+        "kk": "Тесік 2 мм, таспа 100 мм/с. Сәуле неше мс бос?",
+        "en": "A 2 mm hole, a belt at 100 mm/s. For how many ms is the beam free?"
+      },
+      "answer": 20,
+      "tolerance": 0,
+      "unit": {
+        "ru": "мс",
+        "kk": "мс",
+        "en": "ms"
+      },
+      "explanation": {
+        "ru": "2 / 100 = 0,02 с = 20 мс.",
+        "kk": "2 / 100 = 0,02 с = 20 мс.",
+        "en": "2 / 100 = 0.02 s = 20 ms."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "long",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Что будет, если подавление дребезга сделать 1 с?",
+        "kk": "Дірілді басуды 1 с етсе не болады?",
+        "en": "What happens with a 1 s debounce?"
+      },
+      "options": [
+        {
+          "ru": "Две соседние детали сольются в одну",
+          "kk": "Екі көрші бөлшек біреуге қосылады",
+          "en": "Two neighbouring parts merge into one"
+        },
+        {
+          "ru": "Станет ещё точнее",
+          "kk": "Одан да дәл болады",
+          "en": "It gets even more exact"
+        },
+        {
+          "ru": "Ничего",
+          "kk": "Ештеңе",
+          "en": "Nothing"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Задержка должна быть меньше промежутка между деталями.",
+        "kk": "Кідіріс бөлшектер арасындағы аралықтан кіші болуы керек.",
+        "en": "The delay must be shorter than the gap between parts."
+      },
+      "skill": "conditions"
+    }
+  ]
+}

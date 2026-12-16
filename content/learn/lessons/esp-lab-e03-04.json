@@ -1,0 +1,198 @@
+{
+  "id": "esp-lab-e03-04",
+  "track": "esp-lab-e03",
+  "unit": "esp-lab-e03-explore",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "networks",
+    "conditions"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Ответ и статус",
+    "kk": "Жауап және мәртебе",
+    "en": "Reply and status"
+  },
+  "goal": {
+    "ru": "Отвечать 404 на неизвестный путь и 405 на неверный метод вместо 200 со случайными данными.",
+    "kk": "Белгісіз жолға 404, қате әдіске 405 деп кездейсоқ деректермен 200 орнына жауап беру.",
+    "en": "Answer 404 to an unknown path and 405 to a wrong method instead of 200 with random data."
+  },
+  "summary": {
+    "ru": "Код статуса — первое, что читает клиент: 2xx — успех, 4xx — ошибка запроса, 5xx — ошибка сервера. Ответ 200 на неверный запрос обманывает панель: она решит, что всё в порядке.",
+    "kk": "Мәртебе коды — клиент бірінші оқитын нәрсе: 2xx — сәттілік, 4xx — сұрау қатесі, 5xx — сервер қатесі. Қате сұрауға 200 жауабы панельді алдайды: ол бәрі жақсы деп шешеді.",
+    "en": "The status code is the first thing a client reads: 2xx is success, 4xx a request error, 5xx a server error. A 200 to a bad request deceives the dashboard: it decides all is well."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "status",
+      "title": {
+        "ru": "Всегда 200",
+        "kk": "Әрқашан 200",
+        "en": "Always 200"
+      },
+      "task": {
+        "ru": "Устройство на всё отвечает 200 и состоянием. Добавь коды 404 и 405 по договору.",
+        "kk": "Құрылғы бәріне 200 және күймен жауап береді. Келісім бойынша 404 және 405 кодтарын қос.",
+        "en": "The device answers everything with 200 and the state. Add codes 404 and 405 per the contract."
+      },
+      "scene": {
+        "kind": "http",
+        "requests": [
+          {
+            "t": 1,
+            "m": "GET",
+            "p": "/api/state"
+          },
+          {
+            "t": 2,
+            "m": "GET",
+            "p": "/api/temp"
+          },
+          {
+            "t": 3,
+            "m": "PUT",
+            "p": "/api/state",
+            "b": "{}"
+          },
+          {
+            "t": 4,
+            "m": "GET",
+            "p": "/api/state"
+          }
+        ],
+        "fields": [
+          "set",
+          "error"
+        ],
+        "duration": 5
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "const int LAMP = 2;      // dashboard lamp\n\nint setpoint = 20;\nint lamp = 0;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  String s = \"{\\\"set\\\":\" + String(setpoint);\n  s += \",\\\"temp\\\":\" + String(temp, 1);\n  s += \",\\\"t\\\":\" + String(tempMs);\n  s += \",\\\"lamp\\\":\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  if (p == \"/api/state\") {\n    Server.reply(200, state());\n  } else {\n    Server.reply(200, state());\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n}\n\nvoid loop() {\n  if (Sensor.ready()) {\n    temp = Sensor.value();\n    tempMs = Sensor.time();\n  }\n  if (Server.available()) {\n    handle();\n  }\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько ответов совпадёт с договором у стартового скетча?",
+          "kk": "Бастапқы скетчте неше жауап келісіммен сәйкес келеді?",
+          "en": "How many replies of the starting sketch will match the contract?"
+        },
+        "unit": "",
+        "compare": "matched"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "replyMatch",
+          "eq": true,
+          "fail": {
+            "ru": "Ответы расходятся с договором.",
+            "kk": "Жауаптар келісімнен ауытқиды.",
+            "en": "The replies diverge from the contract."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "GET /api/temp — такого ресурса нет; PUT /api/state — метод не тот.",
+          "kk": "GET /api/temp — мұндай ресурс жоқ; PUT /api/state — әдіс басқа.",
+          "en": "GET /api/temp — no such resource; PUT /api/state — the wrong method."
+        },
+        {
+          "ru": "В ветке пути проверь метод; в последней ветке else ответь 404.",
+          "kk": "Жол тармағында әдісті тексер; соңғы else тармағында 404 деп жауап бер.",
+          "en": "In the path branch check the method; in the final else answer 404."
+        },
+        {
+          "ru": "if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; } … else { Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\"); }",
+          "kk": "if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; } … else { Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\"); }",
+          "en": "if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; } … else { Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\"); }"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int LAMP = 2;      // dashboard lamp\n\nint setpoint = 20;\nint lamp = 0;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  String s = \"{\\\"set\\\":\" + String(setpoint);\n  s += \",\\\"temp\\\":\" + String(temp, 1);\n  s += \",\\\"t\\\":\" + String(tempMs);\n  s += \",\\\"lamp\\\":\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  if (p == \"/api/state\") {\n    if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    Server.reply(200, state());\n  } else {\n    Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n}\n\nvoid loop() {\n  if (Sensor.ready()) {\n    temp = Sensor.value();\n    tempMs = Sensor.time();\n  }\n  if (Server.available()) {\n    handle();\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int LAMP = 2;      // dashboard lamp\n\nint setpoint = 20;\nint lamp = 0;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  String s = \"{\\\"set\\\":\" + String(setpoint);\n  s += \",\\\"temp\\\":\" + String(temp, 1);\n  s += \",\\\"t\\\":\" + String(tempMs);\n  s += \",\\\"lamp\\\":\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  if (p == \"/api/state\") {\n    if (m != \"GET\") { Server.reply(405, \"{\\\"error\\\":\\\"method\\\"}\"); return; }\n    Server.reply(200, state());\n  } else {\n    Server.reply(404, \"{\\\"error\\\":\\\"path\\\"}\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n}\n\nvoid loop() {\n  if (Sensor.ready()) {\n    temp = Sensor.value();\n    tempMs = Sensor.time();\n  }\n  if (Server.available()) {\n    handle();\n  }\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int LAMP = 2;      // dashboard lamp\n\nint setpoint = 20;\nint lamp = 0;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  String s = \"{\\\"set\\\":\" + String(setpoint);\n  s += \",\\\"temp\\\":\" + String(temp, 1);\n  s += \",\\\"t\\\":\" + String(tempMs);\n  s += \",\\\"lamp\\\":\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  if (p == \"/api/state\") {\n    Server.reply(200, state());\n  } else {\n    Server.reply(200, state());\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n}\n\nvoid loop() {\n  if (Sensor.ready()) {\n    temp = Sensor.value();\n    tempMs = Sensor.time();\n  }\n  if (Server.available()) {\n    handle();\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int LAMP = 2;      // dashboard lamp\n\nint setpoint = 20;\nint lamp = 0;\nfloat temp = 0;\nlong tempMs = 0;\n\nString state() {\n  String s = \"{\\\"set\\\":\" + String(setpoint);\n  s += \",\\\"temp\\\":\" + String(temp, 1);\n  s += \",\\\"t\\\":\" + String(tempMs);\n  s += \",\\\"lamp\\\":\" + String(lamp) + \"}\";\n  return s;\n}\n\nvoid handle() {\n  String m = Server.method();\n  String p = Server.path();\n  if (p == \"/api/state\") {\n    Server.reply(200, state());\n  } else {\n    Server.reply(200, state());\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LAMP, OUTPUT);\n}\n\nvoid loop() {\n  if (Sensor.ready()) {\n    temp = Sensor.value();\n    tempMs = Sensor.time();\n  }\n  if (Server.available()) {\n    handle();\n  }\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "200 на неверный путь и метод.",
+          "kk": "Қате жол мен әдіске 200.",
+          "en": "200 for a wrong path and method."
+        }
+      },
+      "skill": "networks"
+    },
+    {
+      "id": "codes",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Устройство перегрелось и не может выполнить команду, хотя запрос верный. Какой класс кода?",
+        "kk": "Құрылғы қызып кетті және сұрау дұрыс болса да команданы орындай алмайды. Қандай код класы?",
+        "en": "The device overheated and cannot carry out a command although the request is valid. Which code class?"
+      },
+      "options": [
+        {
+          "ru": "5xx — проблема на стороне сервера",
+          "kk": "5xx — сервер жағындағы мәселе",
+          "en": "5xx — a problem on the server side"
+        },
+        {
+          "ru": "4xx — клиент ошибся",
+          "kk": "4xx — клиент қателесті",
+          "en": "4xx — the client made a mistake"
+        },
+        {
+          "ru": "2xx — всё хорошо",
+          "kk": "2xx — бәрі жақсы",
+          "en": "2xx — all is well"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "4xx — «исправь запрос», 5xx — «запрос верный, но сервер не смог».",
+        "kk": "4xx — «сұрауды түзет», 5xx — «сұрау дұрыс, бірақ сервер істей алмады».",
+        "en": "4xx means “fix your request”, 5xx means “the request is fine but the server could not”."
+      },
+      "skill": "networks"
+    },
+    {
+      "id": "code405",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Какой код означает «метод не разрешён»?",
+        "kk": "Қай код «әдіс рұқсат етілмеген» дегенді білдіреді?",
+        "en": "Which code means “method not allowed”?"
+      },
+      "answer": 405,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "405 Method Not Allowed.",
+        "kk": "405 Method Not Allowed.",
+        "en": "405 Method Not Allowed."
+      },
+      "skill": "networks"
+    }
+  ]
+}

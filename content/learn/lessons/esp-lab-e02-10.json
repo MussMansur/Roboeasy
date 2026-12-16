@@ -1,0 +1,372 @@
+{
+  "id": "esp-lab-e02-10",
+  "track": "esp-lab-e02",
+  "unit": "esp-lab-e02-apply",
+  "minutes": 13,
+  "practiceMinutes": 25,
+  "skills": [
+    "networks",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Работа без сети",
+    "kk": "Желісіз жұмыс",
+    "en": "Working offline"
+  },
+  "goal": {
+    "ru": "Не терять измерения во время обрыва: хранить их в буфере, отправить после восстановления связи и решить, что выбросить, если обрыв длиннее буфера.",
+    "kk": "Үзілу кезінде өлшемдерді жоғалтпау: оларды буферде сақтау, байланыс қалпына келгеннен кейін жіберу және үзілу буферден ұзақ болса нені тастау керегін шешу.",
+    "en": "Do not lose measurements during an outage: keep them in a buffer, send them once the link is back and decide what to drop when the outage outlasts the buffer."
+  },
+  "summary": {
+    "ru": "Отправка «только если в сети» теряет всё, что измерено за обрыв (12 значений за 12 с). Очередь в массиве сохраняет их до восстановления связи.",
+    "kk": "«Тек желіде болса» жіберу үзілу кезінде өлшенгеннің бәрін жоғалтады (12 с ішінде 12 мән). Массивтегі кезек оларды байланыс қалпына келгенше сақтайды.",
+    "en": "Sending “only if online” loses everything measured during an outage (12 values in 12 s). A queue in an array keeps them until the link is back."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "buffer",
+      "mode": "experiment",
+      "title": {
+        "ru": "Ничего не потерять",
+        "kk": "Ештеңе жоғалтпау",
+        "en": "Lose nothing"
+      },
+      "task": {
+        "ru": "Обрыв 5–17 с. Стартовый скетч отправляет измерение, только если станция в сети. Добавь буфер на 32 значения, чтобы к концу опыта сервер получил все измерения.",
+        "kk": "Үзілу 5–17 с. Бастапқы скетч өлшемді станция желіде болса ғана жібереді. Тәжірибе соңында сервер барлық өлшемді алатындай 32 мәнге буфер қос.",
+        "en": "Outage 5–17 s. The starting sketch sends a measurement only if the station is online. Add a 32-value buffer so the server gets every measurement by the end."
+      },
+      "scene": {
+        "kind": "wifi",
+        "outages": [
+          [
+            5,
+            17
+          ]
+        ],
+        "duration": 25
+      },
+      "program": {
+        "lang": "esp32",
+        "start": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nconst int LINK_LED = 2;\nunsigned long readAt = 0;\nunsigned long tryAt = 0;\nunsigned long backoff = 1000;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LINK_LED, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  bool online = WiFi.status() == WL_CONNECTED;\n  digitalWrite(LINK_LED, online);\n\n  if (online) {\n    backoff = 1000;\n    tryAt = now;\n  } else if (now - tryAt >= backoff) {\n    WiFi.begin(SSID, PASS);\n    tryAt = now;\n    backoff = backoff * 2;\n    if (backoff > 8000) {\n      backoff = 8000;\n    }\n  }\n\n  if (now - readAt >= 1000) {\n    readAt += 1000;\n    int raw = analogRead(SENSOR);\n    if (online) {\n      Cloud.send(raw, now);\n    }\n  }\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько измерений потеряет стартовый скетч?",
+          "kk": "Бастапқы скетч неше өлшемді жоғалтады?",
+          "en": "How many measurements will the starting sketch lose?"
+        },
+        "compare": "lost"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "lost",
+          "eq": 0,
+          "fail": {
+            "ru": "Часть измерений не дошла до сервера.",
+            "kk": "Өлшемдердің бір бөлігі серверге жетпеді.",
+            "en": "Some measurements did not reach the server."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "readGapS",
+          "max": 1.05
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Измерения за обрыв никуда не сохраняются.",
+          "kk": "Үзілу кезіндегі өлшемдер ешқайда сақталмайды.",
+          "en": "Measurements during the outage are not stored anywhere."
+        },
+        {
+          "ru": "Складывай каждое измерение в массив bufVal[], а отправляй из массива, пока Cloud.send возвращает 1.",
+          "kk": "Әр өлшемді bufVal[] массивіне сал, ал Cloud.send 1 қайтарғанша массивтен жібер.",
+          "en": "Put each measurement into bufVal[] and send from the array while Cloud.send returns 1."
+        },
+        {
+          "ru": "Очередь: head — самое старое, count — сколько лежит; новое кладём в (head + count) % BUF.",
+          "kk": "Кезек: head — ең ескісі, count — қаншасы жатыр; жаңасын (head + count) % BUF орнына саламыз.",
+          "en": "A queue: head is the oldest, count how many are stored; a new one goes to (head + count) % BUF."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nconst int LINK_LED = 2;\nconst int BUF = 32;\n\nint bufVal[BUF];\nunsigned long bufStamp[BUF];\nint head = 0;\nint count = 0;\nunsigned long readAt = 0;\nunsigned long tryAt = 0;\nunsigned long backoff = 1000;\n\nvoid store(int v, unsigned long stamp) {\n  if (count == BUF) {\n    head = (head + 1) % BUF;\n    count--;\n  }\n  int i = (head + count) % BUF;\n  bufVal[i] = v;\n  bufStamp[i] = stamp;\n  count++;\n}\n\nvoid flush() {\n  while (count > 0) {\n    if (!Cloud.send(bufVal[head], bufStamp[head])) {\n      return;\n    }\n    head = (head + 1) % BUF;\n    count--;\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LINK_LED, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  bool online = WiFi.status() == WL_CONNECTED;\n  digitalWrite(LINK_LED, online);\n\n  if (online) {\n    backoff = 1000;\n    tryAt = now;\n  } else if (now - tryAt >= backoff) {\n    WiFi.begin(SSID, PASS);\n    tryAt = now;\n    backoff = backoff * 2;\n    if (backoff > 8000) {\n      backoff = 8000;\n    }\n  }\n\n  if (now - readAt >= 1000) {\n    readAt += 1000;\n    store(analogRead(SENSOR), now);\n  }\n  if (online) {\n    flush();\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nconst int LINK_LED = 2;\nconst int BUF = 32;\n\nint bufVal[BUF];\nunsigned long bufStamp[BUF];\nint head = 0;\nint count = 0;\nunsigned long readAt = 0;\nunsigned long tryAt = 0;\nunsigned long backoff = 1000;\n\nvoid store(int v, unsigned long stamp) {\n  if (count == BUF) {\n    head = (head + 1) % BUF;\n    count--;\n  }\n  int i = (head + count) % BUF;\n  bufVal[i] = v;\n  bufStamp[i] = stamp;\n  count++;\n}\n\nvoid flush() {\n  while (count > 0) {\n    if (!Cloud.send(bufVal[head], bufStamp[head])) {\n      return;\n    }\n    head = (head + 1) % BUF;\n    count--;\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LINK_LED, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  bool online = WiFi.status() == WL_CONNECTED;\n  digitalWrite(LINK_LED, online);\n\n  if (online) {\n    backoff = 1000;\n    tryAt = now;\n  } else if (now - tryAt >= backoff) {\n    WiFi.begin(SSID, PASS);\n    tryAt = now;\n    backoff = backoff * 2;\n    if (backoff > 8000) {\n      backoff = 8000;\n    }\n  }\n\n  if (now - readAt >= 1000) {\n    readAt += 1000;\n    store(analogRead(SENSOR), now);\n  }\n  if (online) {\n    flush();\n  }\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nconst int LINK_LED = 2;\nunsigned long readAt = 0;\nunsigned long tryAt = 0;\nunsigned long backoff = 1000;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LINK_LED, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  bool online = WiFi.status() == WL_CONNECTED;\n  digitalWrite(LINK_LED, online);\n\n  if (online) {\n    backoff = 1000;\n    tryAt = now;\n  } else if (now - tryAt >= backoff) {\n    WiFi.begin(SSID, PASS);\n    tryAt = now;\n    backoff = backoff * 2;\n    if (backoff > 8000) {\n      backoff = 8000;\n    }\n  }\n\n  if (now - readAt >= 1000) {\n    readAt += 1000;\n    int raw = analogRead(SENSOR);\n    if (online) {\n      Cloud.send(raw, now);\n    }\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nconst int LINK_LED = 2;\nunsigned long readAt = 0;\nunsigned long tryAt = 0;\nunsigned long backoff = 1000;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LINK_LED, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  bool online = WiFi.status() == WL_CONNECTED;\n  digitalWrite(LINK_LED, online);\n\n  if (online) {\n    backoff = 1000;\n    tryAt = now;\n  } else if (now - tryAt >= backoff) {\n    WiFi.begin(SSID, PASS);\n    tryAt = now;\n    backoff = backoff * 2;\n    if (backoff > 8000) {\n      backoff = 8000;\n    }\n  }\n\n  if (now - readAt >= 1000) {\n    readAt += 1000;\n    int raw = analogRead(SENSOR);\n    if (online) {\n      Cloud.send(raw, now);\n    }\n  }\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Без буфера 12 измерений обрыва пропадают навсегда.",
+          "kk": "Буферсіз үзілудің 12 өлшемі мәңгіге жоғалады.",
+          "en": "Without a buffer the 12 outage measurements are lost forever."
+        }
+      },
+      "skill": "data",
+      "wrongs": [
+        {
+          "config": {
+            "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nconst int LINK_LED = 2;\nconst int BUF = 8;\n\nint bufVal[BUF];\nunsigned long bufStamp[BUF];\nint head = 0;\nint count = 0;\nunsigned long readAt = 0;\nunsigned long tryAt = 0;\nunsigned long backoff = 1000;\n\nvoid store(int v, unsigned long stamp) {\n  if (count == BUF) {\n    head = (head + 1) % BUF;\n    count--;\n  }\n  int i = (head + count) % BUF;\n  bufVal[i] = v;\n  bufStamp[i] = stamp;\n  count++;\n}\n\nvoid flush() {\n  while (count > 0) {\n    if (!Cloud.send(bufVal[head], bufStamp[head])) {\n      return;\n    }\n    head = (head + 1) % BUF;\n    count--;\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LINK_LED, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  bool online = WiFi.status() == WL_CONNECTED;\n  digitalWrite(LINK_LED, online);\n\n  if (online) {\n    backoff = 1000;\n    tryAt = now;\n  } else if (now - tryAt >= backoff) {\n    WiFi.begin(SSID, PASS);\n    tryAt = now;\n    backoff = backoff * 2;\n    if (backoff > 8000) {\n      backoff = 8000;\n    }\n  }\n\n  if (now - readAt >= 1000) {\n    readAt += 1000;\n    store(analogRead(SENSOR), now);\n  }\n  if (online) {\n    flush();\n  }\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nconst int LINK_LED = 2;\nconst int BUF = 8;\n\nint bufVal[BUF];\nunsigned long bufStamp[BUF];\nint head = 0;\nint count = 0;\nunsigned long readAt = 0;\nunsigned long tryAt = 0;\nunsigned long backoff = 1000;\n\nvoid store(int v, unsigned long stamp) {\n  if (count == BUF) {\n    head = (head + 1) % BUF;\n    count--;\n  }\n  int i = (head + count) % BUF;\n  bufVal[i] = v;\n  bufStamp[i] = stamp;\n  count++;\n}\n\nvoid flush() {\n  while (count > 0) {\n    if (!Cloud.send(bufVal[head], bufStamp[head])) {\n      return;\n    }\n    head = (head + 1) % BUF;\n    count--;\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LINK_LED, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  bool online = WiFi.status() == WL_CONNECTED;\n  digitalWrite(LINK_LED, online);\n\n  if (online) {\n    backoff = 1000;\n    tryAt = now;\n  } else if (now - tryAt >= backoff) {\n    WiFi.begin(SSID, PASS);\n    tryAt = now;\n    backoff = backoff * 2;\n    if (backoff > 8000) {\n      backoff = 8000;\n    }\n  }\n\n  if (now - readAt >= 1000) {\n    readAt += 1000;\n    store(analogRead(SENSOR), now);\n  }\n  if (online) {\n    flush();\n  }\n}\n"
+            }
+          ],
+          "why": {
+            "ru": "Буфер на 8 значений меньше обрыва в 12 с: старые измерения вытесняются.",
+            "kk": "8 мәндік буфер 12 с үзілуден кіші: ескі өлшемдер ығыстырылады.",
+            "en": "An 8-value buffer is smaller than a 12 s outage: old measurements get pushed out."
+          }
+        }
+      ]
+    },
+    {
+      "id": "size",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Измерение раз в 5 с, самый долгий обрыв 3 минуты. Сколько ячеек нужно в буфере как минимум?",
+        "kk": "5 с сайын өлшем, ең ұзақ үзілу 3 минут. Буферде кемінде неше ұяшық керек?",
+        "en": "A measurement every 5 s, the longest outage 3 minutes. At least how many buffer cells are needed?"
+      },
+      "answer": 36,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "180 с / 5 с = 36 измерений. На практике берут запас.",
+        "kk": "180 с / 5 с = 36 өлшем. Іс жүзінде қор қалдырады.",
+        "en": "180 s / 5 s = 36 measurements. In practice one adds margin."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "queue",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Какой элемент очереди отправлять первым?",
+        "kk": "Кезектің қай элементін бірінші жіберу керек?",
+        "en": "Which queue element goes first?"
+      },
+      "options": [
+        {
+          "ru": "Самый старый (head) — тогда сервер получает измерения по порядку",
+          "kk": "Ең ескісін (head) — сонда сервер өлшемдерді ретімен алады",
+          "en": "The oldest (head) — then the server gets measurements in order"
+        },
+        {
+          "ru": "Самый новый",
+          "kk": "Ең жаңасын",
+          "en": "The newest"
+        },
+        {
+          "ru": "Любой",
+          "kk": "Кез келгенін",
+          "en": "Any"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Очередь «первым пришёл — первым ушёл» сохраняет порядок; head сдвигается только после подтверждённой отправки.",
+        "kk": "«Бірінші келді — бірінші кетті» кезегі ретті сақтайды; head тек расталған жіберуден кейін жылжиды.",
+        "en": "A first-in-first-out queue keeps the order; head moves only after a confirmed send."
+      },
+      "skill": "data"
+    },
+    {
+      "type": "lab",
+      "id": "ring",
+      "mode": "experiment",
+      "title": {
+        "ru": "Свежие важнее",
+        "kk": "Жаңалары маңыздырақ",
+        "en": "Fresh matters more"
+      },
+      "task": {
+        "ru": "Обрыв 5–35 с, буфер на 20 значений. Стартовый скетч перестаёт сохранять, когда буфер полон. Сделай так, чтобы при восстановлении связи самое новое отправленное значение было не старше 2 с.",
+        "kk": "Үзілу 5–35 с, буфер 20 мәнге. Бастапқы скетч буфер толғанда сақтауды тоқтатады. Байланыс қалпына келгенде жіберілген ең жаңа мән 2 с-тан ескі болмайтындай жаса.",
+        "en": "Outage 5–35 s, a 20-value buffer. The starting sketch stops storing when the buffer is full. Make the newest value sent at reconnection no older than 2 s."
+      },
+      "scene": {
+        "kind": "wifi",
+        "outages": [
+          [
+            5,
+            35
+          ]
+        ],
+        "duration": 45
+      },
+      "program": {
+        "lang": "esp32",
+        "start": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nconst int LINK_LED = 2;\nconst int BUF = 20;\n\nint bufVal[BUF];\nunsigned long bufStamp[BUF];\nint head = 0;\nint count = 0;\nunsigned long readAt = 0;\nunsigned long tryAt = 0;\nunsigned long backoff = 1000;\n\nvoid store(int v, unsigned long stamp) {\n  if (count == BUF) {\n    return;\n  }\n  int i = (head + count) % BUF;\n  bufVal[i] = v;\n  bufStamp[i] = stamp;\n  count++;\n}\n\nvoid flush() {\n  while (count > 0) {\n    if (!Cloud.send(bufVal[head], bufStamp[head])) {\n      return;\n    }\n    head = (head + 1) % BUF;\n    count--;\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LINK_LED, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  bool online = WiFi.status() == WL_CONNECTED;\n  digitalWrite(LINK_LED, online);\n\n  if (online) {\n    backoff = 1000;\n    tryAt = now;\n  } else if (now - tryAt >= backoff) {\n    WiFi.begin(SSID, PASS);\n    tryAt = now;\n    backoff = backoff * 2;\n    if (backoff > 8000) {\n      backoff = 8000;\n    }\n  }\n\n  if (now - readAt >= 1000) {\n    readAt += 1000;\n    store(analogRead(SENSOR), now);\n  }\n  if (online) {\n    flush();\n  }\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Насколько устарело самое новое значение при восстановлении связи в стартовом скетче, с?",
+          "kk": "Бастапқы скетчте байланыс қалпына келгенде ең жаңа мән қаншалықты ескірген, с?",
+          "en": "How old is the newest value at reconnection in the starting sketch, s?"
+        },
+        "unit": "s",
+        "compare": "staleS"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "staleS",
+          "max": 2,
+          "fail": {
+            "ru": "При восстановлении связи отправлены устаревшие данные.",
+            "kk": "Байланыс қалпына келгенде ескірген деректер жіберілді.",
+            "en": "Out-of-date data were sent at reconnection."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "lost",
+          "max": 12
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Посмотри, какие значения уходят первыми после 37 с: из какого времени они?",
+          "kk": "37 с-тан кейін алдымен қандай мәндер кетеді: олар қай уақыттан?",
+          "en": "Look which values go first after 37 s: from which time are they?"
+        },
+        {
+          "ru": "Когда буфер полон, освободи место, забыв самое старое значение.",
+          "kk": "Буфер толғанда ең ескі мәнді ұмытып, орын босат.",
+          "en": "When the buffer is full, make room by forgetting the oldest value."
+        },
+        {
+          "ru": "if (count == BUF) { head = (head + 1) % BUF; count--; } — и дальше обычная запись.",
+          "kk": "if (count == BUF) { head = (head + 1) % BUF; count--; } — содан кейін әдеттегі жазу.",
+          "en": "if (count == BUF) { head = (head + 1) % BUF; count--; } — then the usual write."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nconst int LINK_LED = 2;\nconst int BUF = 20;\n\nint bufVal[BUF];\nunsigned long bufStamp[BUF];\nint head = 0;\nint count = 0;\nunsigned long readAt = 0;\nunsigned long tryAt = 0;\nunsigned long backoff = 1000;\n\nvoid store(int v, unsigned long stamp) {\n  if (count == BUF) {\n    head = (head + 1) % BUF;\n    count--;\n  }\n  int i = (head + count) % BUF;\n  bufVal[i] = v;\n  bufStamp[i] = stamp;\n  count++;\n}\n\nvoid flush() {\n  while (count > 0) {\n    if (!Cloud.send(bufVal[head], bufStamp[head])) {\n      return;\n    }\n    head = (head + 1) % BUF;\n    count--;\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LINK_LED, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  bool online = WiFi.status() == WL_CONNECTED;\n  digitalWrite(LINK_LED, online);\n\n  if (online) {\n    backoff = 1000;\n    tryAt = now;\n  } else if (now - tryAt >= backoff) {\n    WiFi.begin(SSID, PASS);\n    tryAt = now;\n    backoff = backoff * 2;\n    if (backoff > 8000) {\n      backoff = 8000;\n    }\n  }\n\n  if (now - readAt >= 1000) {\n    readAt += 1000;\n    store(analogRead(SENSOR), now);\n  }\n  if (online) {\n    flush();\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nconst int LINK_LED = 2;\nconst int BUF = 20;\n\nint bufVal[BUF];\nunsigned long bufStamp[BUF];\nint head = 0;\nint count = 0;\nunsigned long readAt = 0;\nunsigned long tryAt = 0;\nunsigned long backoff = 1000;\n\nvoid store(int v, unsigned long stamp) {\n  if (count == BUF) {\n    head = (head + 1) % BUF;\n    count--;\n  }\n  int i = (head + count) % BUF;\n  bufVal[i] = v;\n  bufStamp[i] = stamp;\n  count++;\n}\n\nvoid flush() {\n  while (count > 0) {\n    if (!Cloud.send(bufVal[head], bufStamp[head])) {\n      return;\n    }\n    head = (head + 1) % BUF;\n    count--;\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LINK_LED, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  bool online = WiFi.status() == WL_CONNECTED;\n  digitalWrite(LINK_LED, online);\n\n  if (online) {\n    backoff = 1000;\n    tryAt = now;\n  } else if (now - tryAt >= backoff) {\n    WiFi.begin(SSID, PASS);\n    tryAt = now;\n    backoff = backoff * 2;\n    if (backoff > 8000) {\n      backoff = 8000;\n    }\n  }\n\n  if (now - readAt >= 1000) {\n    readAt += 1000;\n    store(analogRead(SENSOR), now);\n  }\n  if (online) {\n    flush();\n  }\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nconst int LINK_LED = 2;\nconst int BUF = 20;\n\nint bufVal[BUF];\nunsigned long bufStamp[BUF];\nint head = 0;\nint count = 0;\nunsigned long readAt = 0;\nunsigned long tryAt = 0;\nunsigned long backoff = 1000;\n\nvoid store(int v, unsigned long stamp) {\n  if (count == BUF) {\n    return;\n  }\n  int i = (head + count) % BUF;\n  bufVal[i] = v;\n  bufStamp[i] = stamp;\n  count++;\n}\n\nvoid flush() {\n  while (count > 0) {\n    if (!Cloud.send(bufVal[head], bufStamp[head])) {\n      return;\n    }\n    head = (head + 1) % BUF;\n    count--;\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LINK_LED, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  bool online = WiFi.status() == WL_CONNECTED;\n  digitalWrite(LINK_LED, online);\n\n  if (online) {\n    backoff = 1000;\n    tryAt = now;\n  } else if (now - tryAt >= backoff) {\n    WiFi.begin(SSID, PASS);\n    tryAt = now;\n    backoff = backoff * 2;\n    if (backoff > 8000) {\n      backoff = 8000;\n    }\n  }\n\n  if (now - readAt >= 1000) {\n    readAt += 1000;\n    store(analogRead(SENSOR), now);\n  }\n  if (online) {\n    flush();\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nconst int LINK_LED = 2;\nconst int BUF = 20;\n\nint bufVal[BUF];\nunsigned long bufStamp[BUF];\nint head = 0;\nint count = 0;\nunsigned long readAt = 0;\nunsigned long tryAt = 0;\nunsigned long backoff = 1000;\n\nvoid store(int v, unsigned long stamp) {\n  if (count == BUF) {\n    return;\n  }\n  int i = (head + count) % BUF;\n  bufVal[i] = v;\n  bufStamp[i] = stamp;\n  count++;\n}\n\nvoid flush() {\n  while (count > 0) {\n    if (!Cloud.send(bufVal[head], bufStamp[head])) {\n      return;\n    }\n    head = (head + 1) % BUF;\n    count--;\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LINK_LED, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  bool online = WiFi.status() == WL_CONNECTED;\n  digitalWrite(LINK_LED, online);\n\n  if (online) {\n    backoff = 1000;\n    tryAt = now;\n  } else if (now - tryAt >= backoff) {\n    WiFi.begin(SSID, PASS);\n    tryAt = now;\n    backoff = backoff * 2;\n    if (backoff > 8000) {\n      backoff = 8000;\n    }\n  }\n\n  if (now - readAt >= 1000) {\n    readAt += 1000;\n    store(analogRead(SENSOR), now);\n  }\n  if (online) {\n    flush();\n  }\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Полный буфер хранит первые 20 с обрыва, последние 10 с теряются — данные устарели.",
+          "kk": "Толық буфер үзілудің алғашқы 20 с-ін сақтайды, соңғы 10 с жоғалады — деректер ескірген.",
+          "en": "A full buffer keeps the first 20 s of the outage, the last 10 s are lost — the data are stale."
+        }
+      },
+      "skill": "data",
+      "wrongs": [
+        {
+          "config": {
+            "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nconst int LINK_LED = 2;\nunsigned long readAt = 0;\nunsigned long tryAt = 0;\nunsigned long backoff = 1000;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LINK_LED, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  bool online = WiFi.status() == WL_CONNECTED;\n  digitalWrite(LINK_LED, online);\n\n  if (online) {\n    backoff = 1000;\n    tryAt = now;\n  } else if (now - tryAt >= backoff) {\n    WiFi.begin(SSID, PASS);\n    tryAt = now;\n    backoff = backoff * 2;\n    if (backoff > 8000) {\n      backoff = 8000;\n    }\n  }\n\n  if (now - readAt >= 1000) {\n    readAt += 1000;\n    int raw = analogRead(SENSOR);\n    if (online) {\n      Cloud.send(raw, now);\n    }\n  }\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nconst int LINK_LED = 2;\nunsigned long readAt = 0;\nunsigned long tryAt = 0;\nunsigned long backoff = 1000;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LINK_LED, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  bool online = WiFi.status() == WL_CONNECTED;\n  digitalWrite(LINK_LED, online);\n\n  if (online) {\n    backoff = 1000;\n    tryAt = now;\n  } else if (now - tryAt >= backoff) {\n    WiFi.begin(SSID, PASS);\n    tryAt = now;\n    backoff = backoff * 2;\n    if (backoff > 8000) {\n      backoff = 8000;\n    }\n  }\n\n  if (now - readAt >= 1000) {\n    readAt += 1000;\n    int raw = analogRead(SENSOR);\n    if (online) {\n      Cloud.send(raw, now);\n    }\n  }\n}\n"
+            }
+          ],
+          "why": {
+            "ru": "Без буфера свежо, но потеряно всё за 30 с.",
+            "kk": "Буферсіз жаңа, бірақ 30 с ішіндегінің бәрі жоғалды.",
+            "en": "Without a buffer the data are fresh, but 30 s are lost."
+          }
+        }
+      ]
+    },
+    {
+      "id": "policy",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Для какой задачи лучше хранить САМЫЕ СТАРЫЕ значения, а не свежие?",
+        "kk": "Қай есеп үшін жаңа емес, ЕҢ ЕСКІ мәндерді сақтаған жақсы?",
+        "en": "For which task is it better to keep the OLDEST values, not fresh ones?"
+      },
+      "options": [
+        {
+          "ru": "Расследование: важно, что было в момент начала аварии",
+          "kk": "Тергеу: апат басталған сәтте не болғаны маңызды",
+          "en": "An investigation: what happened when the failure started matters"
+        },
+        {
+          "ru": "Индикатор текущей температуры",
+          "kk": "Ағымдағы температура индикаторы",
+          "en": "A current-temperature display"
+        },
+        {
+          "ru": "Сигнализация перегрева",
+          "kk": "Қызып кету дабылы",
+          "en": "An overheating alarm"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Политика буфера зависит от цели: управлению нужны свежие данные, журналу аварий — начало события.",
+        "kk": "Буфер саясаты мақсатқа байланысты: басқаруға жаңа деректер, апаттар журналына — оқиғаның басы керек.",
+        "en": "The buffer policy depends on the purpose: control needs fresh data, a failure log needs the start of the event."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "ring-lost",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Обрыв 30 с, измерение раз в секунду, кольцевой буфер на 20. Сколько измерений обрыва потеряется?",
+        "kk": "30 с үзілу, секундына бір өлшем, 20-лық сақиналы буфер. Үзілудің неше өлшемі жоғалады?",
+        "en": "A 30 s outage, one measurement a second, a 20-cell ring buffer. How many outage measurements are lost?"
+      },
+      "answer": 10,
+      "tolerance": 1,
+      "explanation": {
+        "ru": "30 − 20 = 10 самых старых. Плюс пара измерений, пока идёт подключение.",
+        "kk": "30 − 20 = 10 ең ескісі. Плюс қосылу жүріп жатқандағы бірнеше өлшем.",
+        "en": "30 − 20 = 10 of the oldest. Plus a couple while joining."
+      },
+      "skill": "data"
+    }
+  ]
+}

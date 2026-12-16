@@ -1,0 +1,202 @@
+{
+  "id": "ard-lab-a03-01",
+  "track": "ard-lab-a03",
+  "unit": "ard-lab-a03-explore",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "microcontrollers",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Байт и сообщение",
+    "kk": "Байт және хабарлама",
+    "en": "A byte and a message"
+  },
+  "goal": {
+    "ru": "Увидеть, из каких байтов состоит команда SET 25 и чем отмечен её конец.",
+    "kk": "SET 25 командасы қандай байттардан тұратынын және оның соңы немен белгіленгенін көру.",
+    "en": "See which bytes make up the command SET 25 and what marks its end."
+  },
+  "summary": {
+    "ru": "Сообщение — это последовательность байтов. «SET 25» и перевод строки — 7 байтов: 83 69 84 32 50 53 10. Байт 10 (\\n) — граница сообщения.",
+    "kk": "Хабарлама — байттар тізбегі. «SET 25» және жол ауыстыру — 7 байт: 83 69 84 32 50 53 10. 10 байты (\\n) — хабарлама шекарасы.",
+    "en": "A message is a sequence of bytes. “SET 25” plus a newline is 7 bytes: 83 69 84 32 50 53 10. Byte 10 (\\n) is the message boundary."
+  },
+  "steps": [
+    {
+      "id": "protocol",
+      "type": "theory",
+      "title": {
+        "ru": "Протокол мастерской",
+        "kk": "Шеберхана протоколы",
+        "en": "The workshop protocol"
+      },
+      "body": {
+        "ru": "Протокол мастерской: одна команда — одна строка, конец строки `\\n`.\n\n| Команда | Ответ |\n|---|---|\n| PING | PONG |\n| SET n (0…100) | OK n — вентилятор D9 = n |\n| SET вне диапазона | ERR 2 |\n| SET не число | ERR 3 |\n| GET | VAL n |\n| GET 1 / GET 2 | T1 23.5 или ERR 4 |\n| другое | ERR 1 |",
+        "kk": "Шеберхана протоколы: бір команда — бір жол, жол соңы `\\n`.\n\n| Команда | Жауап |\n|---|---|\n| PING | PONG |\n| SET n (0…100) | OK n — желдеткіш D9 = n |\n| SET ауқымнан тыс | ERR 2 |\n| SET сан емес | ERR 3 |\n| GET | VAL n |\n| GET 1 / GET 2 | T1 23.5 немесе ERR 4 |\n| басқа | ERR 1 |",
+        "en": "The workshop protocol: one command — one line, the line ends with `\\n`.\n\n| Command | Reply |\n|---|---|\n| PING | PONG |\n| SET n (0…100) | OK n — fan D9 = n |\n| SET out of range | ERR 2 |\n| SET not a number | ERR 3 |\n| GET | VAL n |\n| GET 1 / GET 2 | T1 23.5 or ERR 4 |\n| anything else | ERR 1 |"
+      }
+    },
+    {
+      "type": "lab",
+      "id": "bytes",
+      "mode": "experiment",
+      "title": {
+        "ru": "Байты команды",
+        "kk": "Команда байттары",
+        "en": "The bytes of a command"
+      },
+      "task": {
+        "ru": "Терминал отправляет «SET 25» с переводом строки. Скетч печатает код каждого байта. Запиши, сколько байтов пришло и какой код у последнего.",
+        "kk": "Терминал «SET 25»-ті жол ауыстырумен жібереді. Скетч әр байттың кодын басады. Неше байт келгенін және соңғысының коды қандай екенін жаз.",
+        "en": "The terminal sends “SET 25” with a newline. The sketch prints the code of every byte. Write down how many bytes arrived and the code of the last one."
+      },
+      "scene": {
+        "kind": "proto",
+        "packets": [
+          [
+            0.5,
+            "SET 25\n"
+          ]
+        ],
+        "duration": 2
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  while (Serial.available() > 0) {\n    int b = Serial.read();\n    Serial.println(b);  // the code of every received byte\n  }\n}\n"
+      },
+      "answers": [
+        {
+          "key": "bytes",
+          "kind": "number",
+          "label": {
+            "ru": "Сколько байтов",
+            "kk": "Неше байт",
+            "en": "How many bytes"
+          },
+          "unit": ""
+        },
+        {
+          "key": "last",
+          "kind": "number",
+          "label": {
+            "ru": "Код последнего байта",
+            "kk": "Соңғы байттың коды",
+            "en": "Code of the last byte"
+          },
+          "unit": ""
+        }
+      ],
+      "predict": {
+        "label": {
+          "ru": "Сколько байтов в «SET 25» с переводом строки?",
+          "kk": "Жол ауыстыруы бар «SET 25»-те неше байт?",
+          "en": "How many bytes in “SET 25” with a newline?"
+        },
+        "unit": "",
+        "compare": "bytes"
+      },
+      "checks": [
+        {
+          "type": "answer",
+          "key": "bytes",
+          "truth": "bytes"
+        },
+        {
+          "type": "answer",
+          "key": "last",
+          "truth": "lastByte"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Посчитай строки в мониторе — одна строка на байт.",
+          "kk": "Мониторда жолдарды сана — бір байтқа бір жол.",
+          "en": "Count the lines in the monitor — one line per byte."
+        },
+        {
+          "ru": "Пробел — тоже байт (32).",
+          "kk": "Бос орын да байт (32).",
+          "en": "A space is a byte too (32)."
+        },
+        {
+          "ru": "7 байтов; последний — перевод строки, код 10.",
+          "kk": "7 байт; соңғысы — жол ауыстыру, коды 10.",
+          "en": "7 bytes; the last is the newline, code 10."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  while (Serial.available() > 0) {\n    int b = Serial.read();\n    Serial.println(b);  // the code of every received byte\n  }\n}\n"
+        },
+        "answers": {
+          "0:bytes": 7,
+          "0:last": 10
+        },
+        "history": [
+          {
+            "program": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  while (Serial.available() > 0) {\n    int b = Serial.read();\n    Serial.println(b);  // the code of every received byte\n  }\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  while (Serial.available() > 0) {\n    int b = Serial.read();\n    Serial.println(b);  // the code of every received byte\n  }\n}\n"
+        },
+        "answers": {
+          "0:bytes": 6,
+          "0:last": 53
+        },
+        "history": [
+          {
+            "program": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  while (Serial.available() > 0) {\n    int b = Serial.read();\n    Serial.println(b);  // the code of every received byte\n  }\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Перевод строки — тоже байт: их 7, а не 6.",
+          "kk": "Жол ауыстыру да байт: олар 6 емес, 7.",
+          "en": "The newline is a byte too: there are 7, not 6."
+        }
+      },
+      "skill": "data"
+    },
+    {
+      "id": "why-eol",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Зачем протоколу нужен перевод строки в конце?",
+        "kk": "Хаттамаға соңында жол ауыстыру не үшін керек?",
+        "en": "Why does the protocol need a newline at the end?"
+      },
+      "options": [
+        {
+          "ru": "Чтобы приёмник знал, где кончается команда",
+          "kk": "Қабылдағыш команда қай жерде аяқталатынын білу үшін",
+          "en": "So the receiver knows where the command ends"
+        },
+        {
+          "ru": "Чтобы текст был красивым",
+          "kk": "Мәтін әдемі болу үшін",
+          "en": "To make the text pretty"
+        },
+        {
+          "ru": "Для скорости",
+          "kk": "Жылдамдық үшін",
+          "en": "For speed"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Байты приходят потоком, без пауз-разделителей. Только маркер конца говорит: команда целиком здесь.",
+        "kk": "Байттар үзіліссіз ағынмен келеді. Тек соңғы маркер айтады: команда толық осында.",
+        "en": "Bytes arrive as a stream with no separating pauses. Only an end marker says the whole command is here."
+      },
+      "skill": "data"
+    }
+  ]
+}

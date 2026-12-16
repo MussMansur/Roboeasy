@@ -14,7 +14,7 @@ const key = z.string().regex(/^[a-zA-Z][a-zA-Z0-9_]*$/)
 const value = z.union([z.number(), z.string(), z.boolean()])
 const answerValue = z.union([z.number(), z.string(), z.array(z.number())])
 
-export const UNITS = ['', 'ms', 's', 'mm', 'cm', 'm', 'cm/s', 'm/s', 'm/s2', 'deg', 'deg/s', 'rpm', 'N', 'N/mm', 'Nm', 'kg', 'g', 'J', 'W', 'pct', 'mG', 'teeth', 'Hz', 'holes', 'x'] as const
+export const UNITS = ['', 'ms', 's', 'mm', 'cm', 'm', 'cm/s', 'm/s', 'm/s2', 'deg', 'deg/s', 'rpm', 'N', 'N/mm', 'Nm', 'kg', 'g', 'J', 'W', 'pct', 'mG', 'teeth', 'Hz', 'holes', 'x', 'V', 'mV', 'mA', 'mA·s', 'uAh', 'mAh', 'mWh', 'Wh', 'h', 'us', 'B', 'kB', 'dBm', 'mm/s', 'ohm', 'px', 'rad', 'bps', 'code', 'm/s_', 'degC', 'bit', 'MHz'] as const
 
 export const controlSchema = z.object({
   key,
@@ -66,11 +66,11 @@ export const labStepFields = {
   variants: z.array(z.record(z.string(), z.unknown())).min(2).max(4).optional(),
   variantLabels: z.array(localized).optional(),
   seed: z.number().int().nonnegative().optional(),
-  controls: z.array(controlSchema).max(8).default([]),
+  controls: z.array(controlSchema).max(12).default([]),
   /** Where the learner starts: a state in which the task is not solved yet. */
   start: z.record(z.string(), value).default({}),
   /** A program to write (SPIKE: teaching Python with the SPIKE 3 API; WeDo: icon blocks as JSON text). */
-  program: z.object({ lang: z.enum(['python', 'wedo']), start: z.string().max(4000), palette: z.array(z.string()).optional() }).optional(),
+  program: z.object({ lang: z.enum(['python', 'wedo', 'arduino', 'esp32']), start: z.string().max(4000), palette: z.array(z.string()).optional(), note: localized.optional() }).optional(),
   /** A prediction asked before the first run (not graded, compared after the run with this metric or truth). */
   predict: z.object({ label: localized, unit: z.enum(UNITS).default(''), compare: key }).optional(),
   answers: z.array(answerSchema).max(4).default([]),
@@ -82,4 +82,8 @@ export const labStepFields = {
   reference: attempt,
   /** The typical mistake of this task: must fail (tests; never sent to the browser). */
   wrong: attempt.extend({ why: localized }),
+  /** Other passing attempts: another valid solution, a border case (tests; never sent to the browser). */
+  alt: z.array(attempt).optional(),
+  /** More typical mistakes that must fail (tests; never sent to the browser). */
+  wrongs: z.array(attempt.extend({ why: localized })).optional(),
 }

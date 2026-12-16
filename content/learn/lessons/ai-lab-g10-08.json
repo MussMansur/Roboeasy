@@ -1,0 +1,236 @@
+{
+  "id": "ai-lab-g10-08",
+  "track": "ai-lab-g10",
+  "unit": "ai-lab-g10-experiment",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "control"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Препятствие на пути",
+    "kk": "Жолдағы кедергі",
+    "en": "An obstacle on the way"
+  },
+  "goal": {
+    "ru": "Перестроить маршрут, когда проход закрыли во время поездки.",
+    "kk": "Сапар кезінде өткелді жапқанда маршрутты қайта құру.",
+    "en": "Replan the route when a passage is closed during the trip."
+  },
+  "summary": {
+    "ru": "На 4-й секунде в проходе между развилками поставили ящик. Робот видит его за 300 мм. Ждать — значит стоять вечно; ехать дальше — столкнуться. Правильно — затормозить и построить новый маршрут по графу без закрытого прохода, даже если он длиннее.",
+    "kk": "4-секундта айрықтар арасындағы өткелге жәшік қойды. Робот оны 300 мм-ден көреді. Күту — мәңгі тұру; әрі қарай жүру — соқтығысу. Дұрысы — тежеп, жабық өткелсіз граф бойынша жаңа маршрут құру, тіпті ол ұзынырақ болса да.",
+    "en": "At second 4 a box is put in the passage between the junctions. The robot sees it 300 mm ahead. Waiting means standing forever; driving on means a collision. The right thing is to brake and build a new route on the graph without the closed passage, even if it is longer."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "block",
+      "title": {
+        "ru": "Ящик в проходе",
+        "kk": "Өткелдегі жәшік",
+        "en": "A box in the passage"
+      },
+      "task": {
+        "ru": "Робот везёт набор на стол учителя, на 4-й секунде проход закрыли. Выбери поведение.",
+        "kk": "Робот жиынтықты мұғалім үстеліне апарады, 4-секундта өткелді жапты. Мінез-құлықты таңда.",
+        "en": "The robot carries the kit to the teacher’s table; at second 4 the passage is closed. Choose the behaviour."
+      },
+      "scene": {
+        "kind": "courier",
+        "request": "teacher",
+        "block": 4
+      },
+      "controls": [
+        {
+          "key": "onBlocked",
+          "kind": "select",
+          "label": {
+            "ru": "Если проход закрыт",
+            "kk": "Өткел жабық болса",
+            "en": "If the passage is closed"
+          },
+          "options": [
+            {
+              "value": "wait",
+              "label": {
+                "ru": "ждать",
+                "kk": "күту",
+                "en": "wait"
+              }
+            },
+            {
+              "value": "push",
+              "label": {
+                "ru": "ехать дальше",
+                "kk": "әрі қарай жүру",
+                "en": "keep going"
+              }
+            },
+            {
+              "value": "replan",
+              "label": {
+                "ru": "перестроить маршрут",
+                "kk": "маршрутты қайта құру",
+                "en": "replan the route"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "onBlocked": "push"
+      },
+      "predict": {
+        "label": {
+          "ru": "Какой путь проедет робот, мм?",
+          "kk": "Робот қандай жол жүреді, мм?",
+          "en": "What path will the robot drive, mm?"
+        },
+        "unit": "mm",
+        "compare": "pathMm"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "delivered",
+          "eq": true,
+          "fail": {
+            "ru": "Поручение не выполнено.",
+            "kk": "Тапсырма орындалмады.",
+            "en": "The errand was not done."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "collisions",
+          "eq": 0
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Ящик сам не уйдёт.",
+          "kk": "Жәшік өзі кетпейді.",
+          "en": "The box will not leave by itself."
+        },
+        {
+          "ru": "Есть обход через полку.",
+          "kk": "Сөре арқылы айналма жол бар.",
+          "en": "There is a detour past the shelf."
+        },
+        {
+          "ru": "Перестроить маршрут.",
+          "kk": "Маршрутты қайта құру.",
+          "en": "Replan the route."
+        }
+      ],
+      "reference": {
+        "config": {
+          "onBlocked": "replan"
+        },
+        "answers": {},
+        "history": [
+          {
+            "onBlocked": "replan"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "onBlocked": "push"
+        },
+        "answers": {},
+        "history": [
+          {
+            "onBlocked": "push"
+          }
+        ],
+        "why": {
+          "ru": "Столкновение.",
+          "kk": "Соқтығысу.",
+          "en": "A collision."
+        }
+      },
+      "skill": "control",
+      "wrongs": [
+        {
+          "config": {
+            "onBlocked": "wait"
+          },
+          "answers": {},
+          "history": [
+            {
+              "onBlocked": "wait"
+            }
+          ],
+          "why": {
+            "ru": "Ждёт вечно.",
+            "kk": "Мәңгі күтеді.",
+            "en": "Waits forever."
+          }
+        }
+      ]
+    },
+    {
+      "id": "detour",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Обход длиннее на 1600 мм. Почему он всё равно лучше ожидания?",
+        "kk": "Айналма жол 1600 мм-ге ұзын. Неге ол бәрібір күтуден жақсы?",
+        "en": "The detour is 1600 mm longer. Why is it still better than waiting?"
+      },
+      "options": [
+        {
+          "ru": "Неизвестно, когда уберут ящик, а обход точно доступен",
+          "kk": "Жәшікті қашан алатыны белгісіз, ал айналма жол міндетті түрде қолжетімді",
+          "en": "It is unknown when the box will be removed, while the detour is surely available"
+        },
+        {
+          "ru": "Обход короче",
+          "kk": "Айналма жол қысқа",
+          "en": "The detour is shorter"
+        },
+        {
+          "ru": "Ждать запрещено",
+          "kk": "Күтуге тыйым салынған",
+          "en": "Waiting is forbidden"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Выполнимый план лучше бесконечного ожидания.",
+        "kk": "Орындалатын жоспар шексіз күтуден жақсы.",
+        "en": "A feasible plan beats endless waiting."
+      },
+      "skill": "control"
+    },
+    {
+      "id": "stop",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Скорость 250 мм/с, торможение 800 мм/с². Тормозной путь, мм?",
+        "kk": "Жылдамдық 250 мм/с, тежелу 800 мм/с². Тежелу жолы, мм?",
+        "en": "Speed 250 mm/s, braking 800 mm/s². Braking distance, mm?"
+      },
+      "answer": 39,
+      "tolerance": 1,
+      "unit": {
+        "ru": "мм",
+        "kk": "мм",
+        "en": "mm"
+      },
+      "explanation": {
+        "ru": "v² / (2a) = 62 500 / 1600 ≈ 39 мм — меньше 300 мм, робот успевает.",
+        "kk": "v² / (2a) = 62 500 / 1600 ≈ 39 мм — 300 мм-ден аз, робот үлгереді.",
+        "en": "v² / (2a) = 62,500 / 1,600 ≈ 39 mm — less than 300 mm, the robot makes it."
+      },
+      "skill": "control"
+    }
+  ]
+}

@@ -1,0 +1,205 @@
+{
+  "id": "esp-lab-e05-09",
+  "track": "esp-lab-e05",
+  "unit": "esp-lab-e05-apply",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "data",
+    "networks"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Формат байтов",
+    "kk": "Байт пішімі",
+    "en": "The byte format"
+  },
+  "goal": {
+    "ru": "Прочитать байт команды как число со знаком, чтобы «назад» не превращалось в «полный вперёд».",
+    "kk": "«Артқа» «толық алға» болып кетпейтіндей команда байтын таңбасы бар сан ретінде оқу.",
+    "en": "Read the command byte as a signed number so “back” does not turn into “full ahead”."
+  },
+  "summary": {
+    "ru": "Байт хранит 0…255. Приложение кодирует −50 как 206 (256 − 50) — это «дополнительный код». Если скетч читает байт без знака, 206 после предела становится +100: ручка назад гонит привод вперёд. Байты больше 127 надо переводить: b − 256.",
+    "kk": "Байт 0…255 сақтайды. Қосымша −50-ді 206 (256 − 50) деп кодтайды — бұл «қосымша код». Скетч байтты таңбасыз оқыса, 206 шектен кейін +100 болады: артқа тұтқа жетекті алға айдайды. 127-ден үлкен байттарды аудару керек: b − 256.",
+    "en": "A byte holds 0…255. The app encodes −50 as 206 (256 − 50) — “two’s complement”. If the sketch reads the byte unsigned, 206 becomes +100 after the limit: stick back drives the motor ahead. Bytes above 127 must be converted: b − 256."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "signed",
+      "title": {
+        "ru": "Назад — это вперёд",
+        "kk": "Артқа — бұл алға",
+        "en": "Back means ahead"
+      },
+      "task": {
+        "ru": "Ручка уходит на −50, а привод разгоняется до +100. Прочитай байт как число со знаком.",
+        "kk": "Тұтқа −50-ге кетеді, ал жетек +100-ге дейін үдейді. Байтты таңбасы бар сан ретінде оқы.",
+        "en": "The stick goes to −50, and the drive speeds up to +100. Read the byte as a signed number."
+      },
+      "scene": {
+        "kind": "ble",
+        "events": [
+          [
+            0.6,
+            "write",
+            60
+          ],
+          [
+            1.2,
+            "write",
+            -50
+          ],
+          [
+            1.8,
+            "read"
+          ],
+          [
+            2.2,
+            "write",
+            40
+          ],
+          [
+            2.6,
+            "drop"
+          ],
+          [
+            3.2,
+            "reconnect"
+          ],
+          [
+            3.7,
+            "write",
+            20
+          ]
+        ],
+        "duration": 2.5
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "const int LIMIT = 100;          // the command range is -LIMIT…LIMIT\nconst long DEADLINE = 300;      // ms without contact → rest\nconst int STEP = 10;             // the drive changes by at most STEP per tick\nint cmd = 0;          // the last command from the phone\nint out = 0;          // what the drive gets\nunsigned long lastSeen = 0;\nunsigned long lastNotify = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  if (!Ble.begin(\"RoboEasy\")) {\n    Serial.println(\"no BLE on this chip\");\n  }\n  Ble.service(\"FFE0\");\n  Ble.characteristic(\"FFE1\", READ + WRITE + NOTIFY);\n}\n\nvoid loop() {\n  if (Ble.newSession()) {\n    cmd = 0;                  // a new session starts from rest\n  }\n  if (Ble.connected()) {\n    lastSeen = millis();\n  }\n  if (Ble.written()) {\n    int b = Ble.byteAt(0);\n    cmd = constrain(b, -LIMIT, LIMIT);\n  }\n  int target = cmd;\n  if (millis() - lastSeen > DEADLINE) {\n    cmd = 0;                  // the link is lost: rest\n    target = 0;\n    out = 0;\n  }\n  if (target > out + STEP) {\n    out = out + STEP;\n  } else if (target < out - STEP) {\n    out = out - STEP;\n  } else {\n    out = target;\n  }\n  Drive.set(out);\n  Ble.setValue(out);\n  if (Ble.subscribed() && millis() - lastNotify >= 50) {\n    Ble.notify(out);\n    lastNotify = millis();\n  }\n  delay(20);\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Что получит привод при ручке −50?",
+          "kk": "Тұтқа −50 болғанда жетек не алады?",
+          "en": "What does the drive get with the stick at −50?"
+        },
+        "unit": "",
+        "compare": "drive"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "driveOk",
+          "eq": true,
+          "fail": {
+            "ru": "Привод не совпадает с ручкой.",
+            "kk": "Жетек тұтқамен сәйкес емес.",
+            "en": "The drive does not match the stick."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "−50 приходит как 206.",
+          "kk": "−50 206 болып келеді.",
+          "en": "−50 arrives as 206."
+        },
+        {
+          "ru": "Больше 127 — отрицательное число.",
+          "kk": "127-ден үлкені — теріс сан.",
+          "en": "Above 127 is a negative number."
+        },
+        {
+          "ru": "if (b > 127) { b = b - 256; }",
+          "kk": "if (b > 127) { b = b - 256; }",
+          "en": "if (b > 127) { b = b - 256; }"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int LIMIT = 100;          // the command range is -LIMIT…LIMIT\nconst long DEADLINE = 300;      // ms without contact → rest\nconst int STEP = 10;             // the drive changes by at most STEP per tick\nint cmd = 0;          // the last command from the phone\nint out = 0;          // what the drive gets\nunsigned long lastSeen = 0;\nunsigned long lastNotify = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  if (!Ble.begin(\"RoboEasy\")) {\n    Serial.println(\"no BLE on this chip\");\n  }\n  Ble.service(\"FFE0\");\n  Ble.characteristic(\"FFE1\", READ + WRITE + NOTIFY);\n}\n\nvoid loop() {\n  if (Ble.newSession()) {\n    cmd = 0;                  // a new session starts from rest\n  }\n  if (Ble.connected()) {\n    lastSeen = millis();\n  }\n  if (Ble.written()) {\n    int b = Ble.byteAt(0);\n    if (b > 127) {\n      b = b - 256;            // one signed byte: 200 means -56\n    }\n    cmd = constrain(b, -LIMIT, LIMIT);\n  }\n  int target = cmd;\n  if (millis() - lastSeen > DEADLINE) {\n    cmd = 0;                  // the link is lost: rest\n    target = 0;\n    out = 0;\n  }\n  if (target > out + STEP) {\n    out = out + STEP;\n  } else if (target < out - STEP) {\n    out = out - STEP;\n  } else {\n    out = target;\n  }\n  Drive.set(out);\n  Ble.setValue(out);\n  if (Ble.subscribed() && millis() - lastNotify >= 50) {\n    Ble.notify(out);\n    lastNotify = millis();\n  }\n  delay(20);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int LIMIT = 100;          // the command range is -LIMIT…LIMIT\nconst long DEADLINE = 300;      // ms without contact → rest\nconst int STEP = 10;             // the drive changes by at most STEP per tick\nint cmd = 0;          // the last command from the phone\nint out = 0;          // what the drive gets\nunsigned long lastSeen = 0;\nunsigned long lastNotify = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  if (!Ble.begin(\"RoboEasy\")) {\n    Serial.println(\"no BLE on this chip\");\n  }\n  Ble.service(\"FFE0\");\n  Ble.characteristic(\"FFE1\", READ + WRITE + NOTIFY);\n}\n\nvoid loop() {\n  if (Ble.newSession()) {\n    cmd = 0;                  // a new session starts from rest\n  }\n  if (Ble.connected()) {\n    lastSeen = millis();\n  }\n  if (Ble.written()) {\n    int b = Ble.byteAt(0);\n    if (b > 127) {\n      b = b - 256;            // one signed byte: 200 means -56\n    }\n    cmd = constrain(b, -LIMIT, LIMIT);\n  }\n  int target = cmd;\n  if (millis() - lastSeen > DEADLINE) {\n    cmd = 0;                  // the link is lost: rest\n    target = 0;\n    out = 0;\n  }\n  if (target > out + STEP) {\n    out = out + STEP;\n  } else if (target < out - STEP) {\n    out = out - STEP;\n  } else {\n    out = target;\n  }\n  Drive.set(out);\n  Ble.setValue(out);\n  if (Ble.subscribed() && millis() - lastNotify >= 50) {\n    Ble.notify(out);\n    lastNotify = millis();\n  }\n  delay(20);\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int LIMIT = 100;          // the command range is -LIMIT…LIMIT\nconst long DEADLINE = 300;      // ms without contact → rest\nconst int STEP = 10;             // the drive changes by at most STEP per tick\nint cmd = 0;          // the last command from the phone\nint out = 0;          // what the drive gets\nunsigned long lastSeen = 0;\nunsigned long lastNotify = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  if (!Ble.begin(\"RoboEasy\")) {\n    Serial.println(\"no BLE on this chip\");\n  }\n  Ble.service(\"FFE0\");\n  Ble.characteristic(\"FFE1\", READ + WRITE + NOTIFY);\n}\n\nvoid loop() {\n  if (Ble.newSession()) {\n    cmd = 0;                  // a new session starts from rest\n  }\n  if (Ble.connected()) {\n    lastSeen = millis();\n  }\n  if (Ble.written()) {\n    int b = Ble.byteAt(0);\n    cmd = constrain(b, -LIMIT, LIMIT);\n  }\n  int target = cmd;\n  if (millis() - lastSeen > DEADLINE) {\n    cmd = 0;                  // the link is lost: rest\n    target = 0;\n    out = 0;\n  }\n  if (target > out + STEP) {\n    out = out + STEP;\n  } else if (target < out - STEP) {\n    out = out - STEP;\n  } else {\n    out = target;\n  }\n  Drive.set(out);\n  Ble.setValue(out);\n  if (Ble.subscribed() && millis() - lastNotify >= 50) {\n    Ble.notify(out);\n    lastNotify = millis();\n  }\n  delay(20);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int LIMIT = 100;          // the command range is -LIMIT…LIMIT\nconst long DEADLINE = 300;      // ms without contact → rest\nconst int STEP = 10;             // the drive changes by at most STEP per tick\nint cmd = 0;          // the last command from the phone\nint out = 0;          // what the drive gets\nunsigned long lastSeen = 0;\nunsigned long lastNotify = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  if (!Ble.begin(\"RoboEasy\")) {\n    Serial.println(\"no BLE on this chip\");\n  }\n  Ble.service(\"FFE0\");\n  Ble.characteristic(\"FFE1\", READ + WRITE + NOTIFY);\n}\n\nvoid loop() {\n  if (Ble.newSession()) {\n    cmd = 0;                  // a new session starts from rest\n  }\n  if (Ble.connected()) {\n    lastSeen = millis();\n  }\n  if (Ble.written()) {\n    int b = Ble.byteAt(0);\n    cmd = constrain(b, -LIMIT, LIMIT);\n  }\n  int target = cmd;\n  if (millis() - lastSeen > DEADLINE) {\n    cmd = 0;                  // the link is lost: rest\n    target = 0;\n    out = 0;\n  }\n  if (target > out + STEP) {\n    out = out + STEP;\n  } else if (target < out - STEP) {\n    out = out - STEP;\n  } else {\n    out = target;\n  }\n  Drive.set(out);\n  Ble.setValue(out);\n  if (Ble.subscribed() && millis() - lastNotify >= 50) {\n    Ble.notify(out);\n    lastNotify = millis();\n  }\n  delay(20);\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Байт без знака.",
+          "kk": "Таңбасыз байт.",
+          "en": "An unsigned byte."
+        }
+      },
+      "skill": "data"
+    },
+    {
+      "id": "b200",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Пришёл байт 200. Какая это команда со знаком?",
+        "kk": "200 байты келді. Бұл таңбасы бар қандай команда?",
+        "en": "Byte 200 arrived. What signed command is it?"
+      },
+      "answer": -56,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "200 − 256 = −56.",
+        "kk": "200 − 256 = −56.",
+        "en": "200 − 256 = −56."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "agree",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Что важнее всего в формате байтов?",
+        "kk": "Байт пішімінде ең маңыздысы не?",
+        "en": "What matters most in a byte format?"
+      },
+      "options": [
+        {
+          "ru": "Обе стороны понимают байты одинаково",
+          "kk": "Екі жақ та байттарды бірдей түсінеді",
+          "en": "Both sides read the bytes the same way"
+        },
+        {
+          "ru": "Меньше байтов",
+          "kk": "Азырақ байт",
+          "en": "Fewer bytes"
+        },
+        {
+          "ru": "Порядок свойств",
+          "kk": "Қасиеттер реті",
+          "en": "The order of properties"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Формат — договор между приложением и платой.",
+        "kk": "Пішім — қосымша мен плата арасындағы келісім.",
+        "en": "A format is a contract between the app and the board."
+      },
+      "skill": "data"
+    }
+  ]
+}

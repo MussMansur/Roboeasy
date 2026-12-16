@@ -1,0 +1,249 @@
+{
+  "id": "ai-lab-g03-07",
+  "track": "ai-lab-g03",
+  "unit": "ai-lab-g03-experiment",
+  "minutes": 13,
+  "practiceMinutes": 16,
+  "skills": [
+    "data",
+    "machine-learning"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Средняя абсолютная ошибка",
+    "kk": "Орташа абсолют қате",
+    "en": "Mean absolute error"
+  },
+  "goal": {
+    "ru": "Воспроизвести ошибку «скорость в см/с подана как м/с», найти момент расхождения по прогнозу на 2 м/с, исправить один параметр и проверить на новой записи по средней абсолютной ошибке.",
+    "kk": "«Жылдамдық см/с-та м/с ретінде берілді» қатесін қайталау, 2 м/с болжамы бойынша сәйкессіздік сәтін табу, бір параметрді түзету және жаңа жазбада орташа абсолют қате бойынша тексеру.",
+    "en": "Reproduce the “speed in cm/s given as m/s” mistake, find the divergence in the forecast at 2 m/s, fix one parameter and check on a new recording by mean absolute error."
+  },
+  "summary": {
+    "ru": "MAE = среднее |замер − прогноз|, в тех же единицах, что путь. Если столбец скорости в см/с читать как м/с, модель «обучается» на числах 50…350 и при запросе 2 м/с даёт −0,7 м.",
+    "kk": "MAE = |өлшем − болжам| орташасы, жолмен бірдей бірлікте. Жылдамдық бағанын см/с ретінде емес м/с ретінде оқыса, модель 50…350 сандарында «оқиды» және 2 м/с сұрауында −0,7 м береді.",
+    "en": "MAE = the mean of |measurement − forecast|, in the same unit as distance. Read a cm/s speed column as m/s and the model “learns” on numbers 50…350 and answers −0.7 m for 2 m/s."
+  },
+  "steps": [
+    {
+      "id": "mae",
+      "type": "theory",
+      "title": {
+        "ru": "Как считают MAE",
+        "kk": "MAE қалай есептеледі",
+        "en": "How MAE is computed"
+      },
+      "body": {
+        "ru": "Проверочные запросы: 2 и 4 м/с, настоящие пути 1,4 и 4,8 м. Если прогнозы 1,7 и 4,1 м:\n\nMAE = (|1,4 − 1,7| + |4,8 − 4,1|) / 2 = (0,3 + 0,7) / 2 = **0,5 м**.\n\nМодуль нужен, чтобы ошибки «вверх» и «вниз» не гасили друг друга.",
+        "kk": "Тексеру сұраулары: 2 және 4 м/с, нағыз жолдар 1,4 және 4,8 м. Болжамдар 1,7 және 4,1 м болса:\n\nMAE = (|1,4 − 1,7| + |4,8 − 4,1|) / 2 = (0,3 + 0,7) / 2 = **0,5 м**.\n\nМодуль «жоғары» және «төмен» қателер бірін-бірі жоймауы үшін керек.",
+        "en": "Check queries: 2 and 4 m/s, true distances 1.4 and 4.8 m. If the forecasts are 1.7 and 4.1 m:\n\nMAE = (|1.4 − 1.7| + |4.8 − 4.1|) / 2 = (0.3 + 0.7) / 2 = **0.5 m**.\n\nThe absolute value keeps “up” and “down” errors from cancelling out."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "units",
+      "mode": "experiment",
+      "title": {
+        "ru": "Сантиметры вместо метров",
+        "kk": "Метрдің орнына сантиметр",
+        "en": "Centimetres instead of metres"
+      },
+      "task": {
+        "ru": "В новом журнале скорость записана в см/с. Запусти: модель отлично сходится на своих точках, но робот спрашивает путь при 2 и 4 м/с. Найди расхождение, измени один параметр и проверь на второй записи. Запиши MAE запросов.",
+        "kk": "Жаңа журналда жылдамдық см/с-та жазылған. Іске қос: модель өз нүктелерінде тамаша жинақталады, бірақ робот 2 және 4 м/с кезіндегі жолды сұрайды. Сәйкессіздікті тап, бір параметрді өзгерт және екінші жазбада тексер. Сұраулардың MAE-ін жаз.",
+        "en": "In the new log speed is in cm/s. Run it: the model fits its own points perfectly, but the robot asks for the distance at 2 and 4 m/s. Find the divergence, change one parameter and check on the second recording. Write down the MAE of the queries."
+      },
+      "scene": {
+        "kind": "brake",
+        "model": "fitline"
+      },
+      "variants": [
+        {
+          "set": "cm"
+        },
+        {
+          "set": "cm2"
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Журнал 1",
+          "kk": "1-журнал",
+          "en": "Log 1"
+        },
+        {
+          "ru": "Журнал 2, новые скорости",
+          "kk": "2-журнал, жаңа жылдамдықтар",
+          "en": "Log 2, new speeds"
+        }
+      ],
+      "controls": [
+        {
+          "key": "speedUnit",
+          "kind": "select",
+          "label": {
+            "ru": "Столбец speed записан в",
+            "kk": "speed бағаны жазылған",
+            "en": "The speed column is in"
+          },
+          "options": [
+            {
+              "value": "ms",
+              "label": {
+                "ru": "м/с",
+                "kk": "м/с",
+                "en": "m/s"
+              }
+            },
+            {
+              "value": "cms",
+              "label": {
+                "ru": "см/с (делим на 100)",
+                "kk": "см/с (100-ге бөлеміз)",
+                "en": "cm/s (divide by 100)"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "speedUnit": "ms"
+      },
+      "answers": [
+        {
+          "key": "mae",
+          "kind": "number",
+          "label": {
+            "ru": "MAE запросов 2 и 4 м/с",
+            "kk": "2 және 4 м/с сұрауларының MAE",
+            "en": "MAE of the 2 and 4 m/s queries"
+          },
+          "unit": "m"
+        }
+      ],
+      "predict": {
+        "label": {
+          "ru": "Какой путь при 2 м/с даст стартовая настройка, м?",
+          "kk": "Бастапқы баптау 2 м/с кезінде қандай жол береді, м?",
+          "en": "What distance at 2 m/s will the starting setting give, m?"
+        },
+        "unit": "m",
+        "compare": "pred2"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "askMae",
+          "max": 0.6,
+          "fail": {
+            "ru": "Прогнозы на запросы робота неверны на метры.",
+            "kk": "Робот сұрауларына болжамдар метрлерге қате.",
+            "en": "Forecasts for the robot’s queries are off by metres."
+          }
+        },
+        {
+          "type": "answer",
+          "key": "mae",
+          "truth": "askMae",
+          "tol": 0.02
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Смотри на подписи оси скорости: 50, 100 … 350. Это м/с?",
+          "kk": "Жылдамдық осінің жазуларына қара: 50, 100 … 350. Бұл м/с па?",
+          "en": "Look at the speed axis labels: 50, 100 … 350. Are these m/s?"
+        },
+        {
+          "ru": "Модель верна для своих чисел, но запрос «2» она понимает как 2 см/с.",
+          "kk": "Модель өз сандары үшін дұрыс, бірақ «2» сұрауын 2 см/с деп түсінеді.",
+          "en": "The model is right for its own numbers but reads the query “2” as 2 cm/s."
+        },
+        {
+          "ru": "Выбери «см/с (делим на 100)» — один параметр — и проверь обе записи.",
+          "kk": "«см/с (100-ге бөлеміз)» таңда — бір параметр — және екі жазбаны да тексер.",
+          "en": "Choose “cm/s (divide by 100)” — one parameter — and check both recordings."
+        }
+      ],
+      "reference": {
+        "config": {
+          "speedUnit": "cms"
+        },
+        "answers": {
+          "0:mae": 0.495,
+          "1:mae": 0.49
+        },
+        "history": [
+          {
+            "speedUnit": "cms"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "speedUnit": "ms"
+        },
+        "answers": {
+          "0:mae": 3.78,
+          "1:mae": 3.805
+        },
+        "history": [
+          {
+            "speedUnit": "ms"
+          }
+        ],
+        "why": {
+          "ru": "Скорость в см/с прочитана как м/с: при запросе 2 м/с прогноз −0,7 м.",
+          "kk": "см/с-тағы жылдамдық м/с ретінде оқылды: 2 м/с сұрауында болжам −0,7 м.",
+          "en": "Speed in cm/s read as m/s: the forecast for 2 m/s is −0.7 m."
+        }
+      },
+      "skill": "data",
+      "wrongs": [
+        {
+          "config": {
+            "speedUnit": "cms"
+          },
+          "answers": {
+            "0:mae": 0.05,
+            "1:mae": 0.05
+          },
+          "history": [
+            {
+              "speedUnit": "cms"
+            }
+          ],
+          "why": {
+            "ru": "Записана ошибка на обучении, а не на запросах робота.",
+            "kk": "Робот сұрауларындағы емес, оқытудағы қате жазылған.",
+            "en": "The training error was written instead of the error on the robot’s queries."
+          }
+        }
+      ]
+    },
+    {
+      "id": "mae-q",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Три проверки: ошибки +0,2; −0,4; +0,3 м. Чему равна MAE, м?",
+        "kk": "Үш тексеру: қателер +0,2; −0,4; +0,3 м. MAE неге тең, м?",
+        "en": "Three checks: errors +0.2; −0.4; +0.3 m. What is the MAE, m?"
+      },
+      "answer": 0.3,
+      "tolerance": 0.001,
+      "unit": {
+        "ru": "м",
+        "kk": "м",
+        "en": "m"
+      },
+      "explanation": {
+        "ru": "(0,2 + 0,4 + 0,3) / 3 = 0,3 м. Без модуля вышло бы 0,03 — ошибки бы «сократились».",
+        "kk": "(0,2 + 0,4 + 0,3) / 3 = 0,3 м. Модульсіз 0,03 шығар еді — қателер «қысқарар» еді.",
+        "en": "(0.2 + 0.4 + 0.3) / 3 = 0.3 m. Without the absolute value it would be 0.03 — the errors would “cancel”."
+      },
+      "skill": "data"
+    }
+  ]
+}

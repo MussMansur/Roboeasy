@@ -1,0 +1,255 @@
+{
+  "id": "ard-lab-a01-09",
+  "track": "ard-lab-a01",
+  "unit": "ard-lab-a01-apply",
+  "minutes": 12,
+  "practiceMinutes": 16,
+  "skills": [
+    "microcontrollers",
+    "conditions"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Плавающий вход",
+    "kk": "Қалқымалы кіріс",
+    "en": "A floating input"
+  },
+  "goal": {
+    "ru": "Отличить отключённый провод от настоящего напряжения и печатать NC, если вход «плавает».",
+    "kk": "Ажыратылған сымды нағыз кернеуден ажырату және кіріс «қалқыса» NC басу.",
+    "en": "Tell a disconnected wire from a real voltage and print NC if the input “floats”."
+  },
+  "summary": {
+    "ru": "Неподключённый вход ловит наводки: подряд идущие отсчёты прыгают на сотни кодов. У подключённого источника разброс 1–2 кода. Разброс четырёх быстрых отсчётов больше 40 кодов — признак обрыва.",
+    "kk": "Қосылмаған кіріс кедергілерді ұстайды: қатарынан есептер жүздеген кодқа секіреді. Қосылған көздің шашырауы 1–2 код. Төрт жылдам есептің шашырауы 40 кодтан көп — үзілу белгісі.",
+    "en": "An unconnected input picks up interference: consecutive readings jump by hundreds of codes. A connected source spreads by 1–2 codes. A spread of four fast readings above 40 codes signals a break."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "floating",
+      "title": {
+        "ru": "Обрыв провода",
+        "kk": "Сымның үзілуі",
+        "en": "A broken wire"
+      },
+      "task": {
+        "ru": "Во второй и четвёртой секунде провод A0 отходит. Добавь проверку разброса четырёх отсчётов: при обрыве печатай NC.",
+        "kk": "Екінші және төртінші секундта A0 сымы ажырайды. Төрт есептің шашырау тексерісін қос: үзілуде NC бас.",
+        "en": "In the second and fourth second the A0 wire comes loose. Add a spread check of four readings: print NC on a break."
+      },
+      "scene": {
+        "kind": "adc",
+        "noise": 1
+      },
+      "variants": [
+        {
+          "vin": [
+            3.1,
+            3.1,
+            2,
+            2
+          ],
+          "floating": [
+            1,
+            3
+          ]
+        },
+        {
+          "vin": [
+            1.2,
+            4.4,
+            4.4,
+            2.7
+          ],
+          "floating": [
+            0,
+            2
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Стенд 1",
+          "kk": "1-стенд",
+          "en": "Bench 1"
+        },
+        {
+          "ru": "Стенд 2",
+          "kk": "2-стенд",
+          "en": "Bench 2"
+        }
+      ],
+      "program": {
+        "lang": "arduino",
+        "start": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  long sum = 0;\n  for (int i = 0; i < 4; i++) {\n    sum += analogRead(A0);\n  }\n  float v = (sum / 4.0 + 0.5) * 5.0 / 1024.0;\n  Serial.println(v, 3);\n  delay(250);\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько строк при обрыве будут выглядеть как обычное напряжение?",
+          "kk": "Үзілуде неше жол қалыпты кернеу сияқты көрінеді?",
+          "en": "How many lines during a break will look like a normal voltage?"
+        },
+        "unit": "",
+        "compare": "ncMissed"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "ncMissed",
+          "eq": 0,
+          "fail": {
+            "ru": "Во время обрыва напечатано правдоподобное число.",
+            "kk": "Үзілу кезінде шынайы көрінетін сан басылды.",
+            "en": "A plausible number was printed during the break."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "falseNc",
+          "eq": 0,
+          "fail": {
+            "ru": "NC напечатан при подключённом источнике.",
+            "kk": "Көз қосулы кезде NC басылды.",
+            "en": "NC was printed with the source connected."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "maxErr",
+          "max": 0.01
+        }
+      ],
+      "hints": [
+        {
+          "ru": "При обрыве среднее выглядит как 2–3 В — опасно похоже на правду.",
+          "kk": "Үзілуде орташа 2–3 В сияқты көрінеді — шындыққа қауіпті ұқсас.",
+          "en": "During a break the average looks like 2–3 V — dangerously plausible."
+        },
+        {
+          "ru": "Запомни наименьший и наибольший из четырёх кодов и сравни разность с 40.",
+          "kk": "Төрт кодтың ең кішісі мен ең үлкенін есте сақтап, айырманы 40-пен салыстыр.",
+          "en": "Remember the smallest and largest of the four codes and compare the difference with 40."
+        },
+        {
+          "ru": "if (hi - lo > 40) Serial.println(\"NC\"); else { … }",
+          "kk": "if (hi - lo > 40) Serial.println(\"NC\"); else { … }",
+          "en": "if (hi - lo > 40) Serial.println(\"NC\"); else { … }"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int lo = 1023;\n  int hi = 0;\n  long sum = 0;\n  for (int i = 0; i < 4; i++) {\n    int c = analogRead(A0);\n    sum += c;\n    if (c < lo) lo = c;\n    if (c > hi) hi = c;\n  }\n  if (hi - lo > 40) {\n    Serial.println(\"NC\");\n  } else {\n    float v = (sum / 4.0 + 0.5) * 5.0 / 1024.0;\n    Serial.println(v, 3);\n  }\n  delay(250);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int lo = 1023;\n  int hi = 0;\n  long sum = 0;\n  for (int i = 0; i < 4; i++) {\n    int c = analogRead(A0);\n    sum += c;\n    if (c < lo) lo = c;\n    if (c > hi) hi = c;\n  }\n  if (hi - lo > 40) {\n    Serial.println(\"NC\");\n  } else {\n    float v = (sum / 4.0 + 0.5) * 5.0 / 1024.0;\n    Serial.println(v, 3);\n  }\n  delay(250);\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  long sum = 0;\n  for (int i = 0; i < 4; i++) {\n    sum += analogRead(A0);\n  }\n  float v = (sum / 4.0 + 0.5) * 5.0 / 1024.0;\n  Serial.println(v, 3);\n  delay(250);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  long sum = 0;\n  for (int i = 0; i < 4; i++) {\n    sum += analogRead(A0);\n  }\n  float v = (sum / 4.0 + 0.5) * 5.0 / 1024.0;\n  Serial.println(v, 3);\n  delay(250);\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Среднее плавающего входа выглядит как настоящее напряжение.",
+          "kk": "Қалқымалы кірістің орташасы нағыз кернеу сияқты көрінеді.",
+          "en": "The average of a floating input looks like a real voltage."
+        }
+      },
+      "skill": "conditions",
+      "alt": [
+        {
+          "config": {
+            "program": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int lo = 1023;\n  int hi = 0;\n  long sum = 0;\n  for (int i = 0; i < 4; i++) {\n    int c = analogRead(A0);\n    sum += c;\n    if (c < lo) lo = c;\n    if (c > hi) hi = c;\n  }\n  if (hi - lo > 60) {\n    Serial.println(\"NC\");\n  } else {\n    float v = (sum / 4.0 + 0.5) * 5.0 / 1024.0;\n    Serial.println(v, 3);\n  }\n  delay(250);\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int lo = 1023;\n  int hi = 0;\n  long sum = 0;\n  for (int i = 0; i < 4; i++) {\n    int c = analogRead(A0);\n    sum += c;\n    if (c < lo) lo = c;\n    if (c > hi) hi = c;\n  }\n  if (hi - lo > 60) {\n    Serial.println(\"NC\");\n  } else {\n    float v = (sum / 4.0 + 0.5) * 5.0 / 1024.0;\n    Serial.println(v, 3);\n  }\n  delay(250);\n}\n"
+            }
+          ]
+        }
+      ],
+      "wrongs": [
+        {
+          "config": {
+            "program": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int lo = 1023;\n  int hi = 0;\n  long sum = 0;\n  for (int i = 0; i < 4; i++) {\n    int c = analogRead(A0);\n    sum += c;\n    if (c < lo) lo = c;\n    if (c > hi) hi = c;\n  }\n  if (hi - lo > 0) {\n    Serial.println(\"NC\");\n  } else {\n    float v = (sum / 4.0 + 0.5) * 5.0 / 1024.0;\n    Serial.println(v, 3);\n  }\n  delay(250);\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int lo = 1023;\n  int hi = 0;\n  long sum = 0;\n  for (int i = 0; i < 4; i++) {\n    int c = analogRead(A0);\n    sum += c;\n    if (c < lo) lo = c;\n    if (c > hi) hi = c;\n  }\n  if (hi - lo > 0) {\n    Serial.println(\"NC\");\n  } else {\n    float v = (sum / 4.0 + 0.5) * 5.0 / 1024.0;\n    Serial.println(v, 3);\n  }\n  delay(250);\n}\n"
+            }
+          ],
+          "why": {
+            "ru": "Порог 0: шум в один код уже считается обрывом.",
+            "kk": "0 шегі: бір кодтық шу үзілу болып саналады.",
+            "en": "A threshold of 0: one code of noise already counts as a break."
+          }
+        }
+      ]
+    },
+    {
+      "id": "pulldown",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Как сделать, чтобы оборванный вход показывал 0, а не случайные числа?",
+        "kk": "Үзілген кіріс кездейсоқ сандар емес, 0 көрсететіндей не істеу керек?",
+        "en": "How do you make a broken input show 0 rather than random numbers?"
+      },
+      "options": [
+        {
+          "ru": "Поставить резистор 100 кОм от входа к GND",
+          "kk": "Кірістен GND-ге 100 кОм резистор қою",
+          "en": "Put a 100 kΩ resistor from the input to GND"
+        },
+        {
+          "ru": "Читать вход чаще",
+          "kk": "Кірісті жиірек оқу",
+          "en": "Read the input more often"
+        },
+        {
+          "ru": "Увеличить delay",
+          "kk": "delay-ді ұлғайту",
+          "en": "Increase delay"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Подтягивающий к земле резистор задаёт входу уровень, когда источник отключён. Большое сопротивление почти не мешает измерению.",
+        "kk": "Жерге тартатын резистор көз ажыратылғанда кіріске деңгей береді. Үлкен кедергі өлшеуге әрең кедергі келтіреді.",
+        "en": "A pull-down resistor gives the input a level when the source is disconnected. A large resistance barely disturbs the measurement."
+      },
+      "skill": "electricity"
+    },
+    {
+      "id": "spread-q",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Четыре кода: 512, 513, 511, 512. Чему равен разброс hi − lo?",
+        "kk": "Төрт код: 512, 513, 511, 512. hi − lo шашырауы неге тең?",
+        "en": "Four codes: 512, 513, 511, 512. What is the spread hi − lo?"
+      },
+      "answer": 2,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "513 − 511 = 2 — подключённый источник, обрыва нет.",
+        "kk": "513 − 511 = 2 — қосылған көз, үзілу жоқ.",
+        "en": "513 − 511 = 2 — a connected source, no break."
+      },
+      "skill": "data"
+    }
+  ]
+}

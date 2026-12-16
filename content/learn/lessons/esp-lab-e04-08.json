@@ -1,0 +1,204 @@
+{
+  "id": "esp-lab-e04-08",
+  "track": "esp-lab-e04",
+  "unit": "esp-lab-e04-experiment",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "networks",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Сохранённое сообщение",
+    "kk": "Сақталған хабарлама",
+    "en": "A retained message"
+  },
+  "goal": {
+    "ru": "Публиковать состояние с флагом retain, чтобы подписчик, пришедший позже, сразу его увидел.",
+    "kk": "Кейін келген жазылушы оны бірден көретіндей күйді retain белгісімен жариялау.",
+    "en": "Publish the state with the retain flag so a subscriber who arrives later sees it at once."
+  },
+  "summary": {
+    "ru": "Обычное сообщение получают только те, кто подписан в момент публикации. Сохранённое (retain) брокер держит и отдаёт каждому новому подписчику сразу — так телефон, открытый позже, видит текущее состояние.",
+    "kk": "Қарапайым хабарламаны тек жариялау сәтінде жазылғандар алады. Сақталғанды (retain) брокер ұстап, әр жаңа жазылушыға бірден береді — сонда кейін ашылған телефон ағымдағы күйді көреді.",
+    "en": "A normal message reaches only those subscribed at publish time. A retained one is kept by the broker and handed to each new subscriber at once — so a phone opened later sees the current state."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "retain",
+      "title": {
+        "ru": "Телефон открыли позже",
+        "kk": "Телефон кейін ашылды",
+        "en": "The phone was opened later"
+      },
+      "task": {
+        "ru": "Телефон подписывается на ws/+/state на 5,5 с и видит st1 и st2, но не диспетчер. Сделай состояние диспетчера сохранённым.",
+        "kk": "Телефон 5,5 с-та ws/+/state-ке жазылады және st1 мен st2-ні көреді, бірақ диспетчерді емес. Диспетчер күйін сақталған ет.",
+        "en": "The phone subscribes to ws/+/state at 5.5 s and sees st1 and st2, but not the dispatcher. Make the dispatcher state retained."
+      },
+      "scene": {
+        "kind": "mqtt",
+        "retained": {
+          "ws/st1/state": "open",
+          "ws/st2/state": "closed"
+        },
+        "msgs": [
+          {
+            "t": 1,
+            "topic": "ws/disp/cmd",
+            "payload": "{\"do\":\"open\"}",
+            "qos": 1
+          },
+          {
+            "t": 3,
+            "topic": "ws/disp/cmd",
+            "payload": "{\"do\":\"close\"}",
+            "qos": 1
+          },
+          {
+            "t": 4,
+            "topic": "ws/disp/cmd",
+            "payload": "{\"do\":\"open\"}",
+            "qos": 1
+          }
+        ],
+        "late": [
+          5.5,
+          "ws/+/state"
+        ],
+        "duration": 6
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nint valve = 0;\nint lastId = -1;     // id of the last command taken\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"disp\")) {\n    Mqtt.subscribe(\"ws/disp/cmd\", 1);\n  }\n}\n\nvoid onMessage() {\n  String t = Mqtt.topic();\n  String m = Mqtt.payload();\n  if (t == \"ws/disp/cmd\") {\n    int id = Mqtt.id();\n    if (id == lastId) return;  // the same packet again\n    lastId = id;\n    if (Json.isNumber(m, \"exp\") && Json.num(m, \"exp\") <= millis()) return;  // too late\n    String d = Json.str(m, \"do\");\n    if (d == \"open\") {\n      valve = 1;\n      digitalWrite(VALVE, HIGH);\n    } else if (d == \"close\") {\n      valve = 0;\n      digitalWrite(VALVE, LOW);\n    } else if (d == \"dose\") {\n      digitalWrite(PUMP, HIGH);\n      delay(50);\n      digitalWrite(PUMP, LOW);\n    }\n    Mqtt.publish(\"ws/disp/state\", valve == 1 ? \"open\" : \"closed\");\n    return;\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  while (Mqtt.available()) {\n    Mqtt.take();\n    onMessage();\n  }\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько состояний увидит телефон со стартовым скетчем?",
+          "kk": "Бастапқы скетчпен телефон неше күйді көреді?",
+          "en": "How many states will the phone see with the starting sketch?"
+        },
+        "unit": "",
+        "compare": "lateGot"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "meRetained",
+          "eq": true,
+          "fail": {
+            "ru": "Состояние диспетчера не сохранено у брокера.",
+            "kk": "Диспетчер күйі брокерде сақталмаған.",
+            "en": "The dispatcher state is not retained at the broker."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "lateGot",
+          "min": 3
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Публикация есть, но без флага retain.",
+          "kk": "Жариялау бар, бірақ retain белгісіз.",
+          "en": "There is a publication, but without the retain flag."
+        },
+        {
+          "ru": "Третий аргумент publish — retain.",
+          "kk": "publish-тің үшінші аргументі — retain.",
+          "en": "The third argument of publish is retain."
+        },
+        {
+          "ru": "Mqtt.publish(\"ws/disp/state\", …, 1);",
+          "kk": "Mqtt.publish(\"ws/disp/state\", …, 1);",
+          "en": "Mqtt.publish(\"ws/disp/state\", …, 1);"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nint valve = 0;\nint lastId = -1;     // id of the last command taken\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"disp\")) {\n    Mqtt.subscribe(\"ws/disp/cmd\", 1);\n  }\n}\n\nvoid onMessage() {\n  String t = Mqtt.topic();\n  String m = Mqtt.payload();\n  if (t == \"ws/disp/cmd\") {\n    int id = Mqtt.id();\n    if (id == lastId) return;  // the same packet again\n    lastId = id;\n    if (Json.isNumber(m, \"exp\") && Json.num(m, \"exp\") <= millis()) return;  // too late\n    String d = Json.str(m, \"do\");\n    if (d == \"open\") {\n      valve = 1;\n      digitalWrite(VALVE, HIGH);\n    } else if (d == \"close\") {\n      valve = 0;\n      digitalWrite(VALVE, LOW);\n    } else if (d == \"dose\") {\n      digitalWrite(PUMP, HIGH);\n      delay(50);\n      digitalWrite(PUMP, LOW);\n    }\n    Mqtt.publish(\"ws/disp/state\", valve == 1 ? \"open\" : \"closed\", 1);\n    return;\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  while (Mqtt.available()) {\n    Mqtt.take();\n    onMessage();\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nint valve = 0;\nint lastId = -1;     // id of the last command taken\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"disp\")) {\n    Mqtt.subscribe(\"ws/disp/cmd\", 1);\n  }\n}\n\nvoid onMessage() {\n  String t = Mqtt.topic();\n  String m = Mqtt.payload();\n  if (t == \"ws/disp/cmd\") {\n    int id = Mqtt.id();\n    if (id == lastId) return;  // the same packet again\n    lastId = id;\n    if (Json.isNumber(m, \"exp\") && Json.num(m, \"exp\") <= millis()) return;  // too late\n    String d = Json.str(m, \"do\");\n    if (d == \"open\") {\n      valve = 1;\n      digitalWrite(VALVE, HIGH);\n    } else if (d == \"close\") {\n      valve = 0;\n      digitalWrite(VALVE, LOW);\n    } else if (d == \"dose\") {\n      digitalWrite(PUMP, HIGH);\n      delay(50);\n      digitalWrite(PUMP, LOW);\n    }\n    Mqtt.publish(\"ws/disp/state\", valve == 1 ? \"open\" : \"closed\", 1);\n    return;\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  while (Mqtt.available()) {\n    Mqtt.take();\n    onMessage();\n  }\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nint valve = 0;\nint lastId = -1;     // id of the last command taken\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"disp\")) {\n    Mqtt.subscribe(\"ws/disp/cmd\", 1);\n  }\n}\n\nvoid onMessage() {\n  String t = Mqtt.topic();\n  String m = Mqtt.payload();\n  if (t == \"ws/disp/cmd\") {\n    int id = Mqtt.id();\n    if (id == lastId) return;  // the same packet again\n    lastId = id;\n    if (Json.isNumber(m, \"exp\") && Json.num(m, \"exp\") <= millis()) return;  // too late\n    String d = Json.str(m, \"do\");\n    if (d == \"open\") {\n      valve = 1;\n      digitalWrite(VALVE, HIGH);\n    } else if (d == \"close\") {\n      valve = 0;\n      digitalWrite(VALVE, LOW);\n    } else if (d == \"dose\") {\n      digitalWrite(PUMP, HIGH);\n      delay(50);\n      digitalWrite(PUMP, LOW);\n    }\n    Mqtt.publish(\"ws/disp/state\", valve == 1 ? \"open\" : \"closed\");\n    return;\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  while (Mqtt.available()) {\n    Mqtt.take();\n    onMessage();\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int VALVE = 4;  // valve output\nconst int PUMP = 5;   // dosing pump\n\nlong lastTry = 0;\nint valve = 0;\nint lastId = -1;     // id of the last command taken\n\nvoid connectBroker() {\n  if (Mqtt.connect(\"disp\")) {\n    Mqtt.subscribe(\"ws/disp/cmd\", 1);\n  }\n}\n\nvoid onMessage() {\n  String t = Mqtt.topic();\n  String m = Mqtt.payload();\n  if (t == \"ws/disp/cmd\") {\n    int id = Mqtt.id();\n    if (id == lastId) return;  // the same packet again\n    lastId = id;\n    if (Json.isNumber(m, \"exp\") && Json.num(m, \"exp\") <= millis()) return;  // too late\n    String d = Json.str(m, \"do\");\n    if (d == \"open\") {\n      valve = 1;\n      digitalWrite(VALVE, HIGH);\n    } else if (d == \"close\") {\n      valve = 0;\n      digitalWrite(VALVE, LOW);\n    } else if (d == \"dose\") {\n      digitalWrite(PUMP, HIGH);\n      delay(50);\n      digitalWrite(PUMP, LOW);\n    }\n    Mqtt.publish(\"ws/disp/state\", valve == 1 ? \"open\" : \"closed\");\n    return;\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VALVE, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  connectBroker();\n}\n\nvoid loop() {\n  if (!Mqtt.connected() && millis() - lastTry > 1000) {\n    lastTry = millis();\n    connectBroker();\n  }\n  while (Mqtt.available()) {\n    Mqtt.take();\n    onMessage();\n  }\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Без retain поздний подписчик ничего не узнает.",
+          "kk": "retain-сіз кеш жазылушы ештеңе білмейді.",
+          "en": "Without retain a late subscriber learns nothing."
+        }
+      },
+      "skill": "networks"
+    },
+    {
+      "id": "retain-cmd",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Можно ли публиковать команду «выдать дозу» с retain?",
+        "kk": "«Доза беру» командасын retain-мен жариялауға бола ма?",
+        "en": "May the command “give a dose” be published with retain?"
+      },
+      "options": [
+        {
+          "ru": "Нет: каждый новый подписчик получит её снова и выполнит",
+          "kk": "Жоқ: әр жаңа жазылушы оны қайта алып, орындайды",
+          "en": "No: each new subscriber will get it again and run it"
+        },
+        {
+          "ru": "Да, так надёжнее",
+          "kk": "Иә, бұл сенімдірек",
+          "en": "Yes, it is more reliable"
+        },
+        {
+          "ru": "Да, retain отменяет команду",
+          "kk": "Иә, retain команданы болдырмайды",
+          "en": "Yes, retain cancels the command"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Retain — для состояний, а не для событий и команд.",
+        "kk": "Retain — күйлер үшін, оқиғалар мен командалар үшін емес.",
+        "en": "Retain is for states, not for events and commands."
+      },
+      "skill": "networks"
+    },
+    {
+      "id": "late-n",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "У брокера сохранены st1, st2, st3 и disp. Сколько сообщений получит новый подписчик ws/+/state сразу?",
+        "kk": "Брокерде st1, st2, st3 және disp сақталған. Жаңа ws/+/state жазылушысы бірден неше хабарлама алады?",
+        "en": "The broker retains st1, st2, st3 and disp. How many messages does a new ws/+/state subscriber get at once?"
+      },
+      "answer": 4,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "По одному сохранённому на каждую тему: 4.",
+        "kk": "Әр тақырыпқа бір сақталған: 4.",
+        "en": "One retained message per topic: 4."
+      },
+      "skill": "networks"
+    }
+  ]
+}

@@ -1,0 +1,241 @@
+{
+  "id": "ard-lab-a02-01",
+  "track": "ard-lab-a02",
+  "unit": "ard-lab-a02-explore",
+  "minutes": 13,
+  "practiceMinutes": 15,
+  "skills": [
+    "microcontrollers",
+    "loops"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Почему delay мешает кнопке",
+    "kk": "Неге delay түймеге кедергі",
+    "en": "Why delay blocks a button"
+  },
+  "goal": {
+    "ru": "Измерить, как долго скетч с delay не смотрит на кнопку, и переписать мигание так, чтобы ни одно нажатие не терялось.",
+    "kk": "delay бар скетч түймеге қанша уақыт қарамайтынын өлшеу және ешбір басу жоғалмайтындай жыпылықтауды қайта жазу.",
+    "en": "Measure how long a sketch with delay does not look at the button and rewrite the blinking so no press is lost."
+  },
+  "summary": {
+    "ru": "Пока идёт delay(500), loop() стоит и кнопку никто не читает. Проверка «пора ли?» по millis() оставляет loop() свободным: кнопка читается каждую миллисекунду.",
+    "kk": "delay(500) жүріп жатқанда loop() тұрады және түймені ешкім оқымайды. millis() бойынша «уақыты келді ме?» тексеруі loop()-ты бос қалдырады: түйме әр миллисекунд сайын оқылады.",
+    "en": "While delay(500) runs, loop() stands still and nobody reads the button. A millis() check “is it time yet?” keeps loop() free: the button is read every millisecond."
+  },
+  "steps": [
+    {
+      "id": "wiring",
+      "type": "theory",
+      "title": {
+        "ru": "Стенд конвейера",
+        "kk": "Конвейер стенді",
+        "en": "The conveyor bench"
+      },
+      "body": {
+        "ru": "Схема стенда: кнопка ПУСК на D2 и АВАРИЙНАЯ на D3 замыкают вывод на GND, поэтому включён `INPUT_PULLUP` и нажатая кнопка читается как `LOW`. Драйвер ленты — D9 (`HIGH` — лента едет), направление — D8 (`HIGH` — назад), индикатор — D13. Плата в модели делает около 1000 проходов `loop()` в секунду.\n\nСтартовый скетч мигает индикатором через `delay(500)` и после мигания один раз читает кнопку. Нажатие длится 150 мс. Если оно целиком попало внутрь паузы, плата его просто не увидела.\n\nВажная величина — **самый долгий промежуток между чтениями кнопки**, в миллисекундах. Если он больше длины нажатия, нажатия теряются.",
+        "kk": "Стенд сұлбасы: D2-дегі ІСКЕ ҚОСУ және D3-тегі АПАТТЫҚ түйме шықпаны GND-ге тұйықтайды, сондықтан `INPUT_PULLUP` қосулы және басылған түйме `LOW` болып оқылады. Таспа драйвері — D9 (`HIGH` — таспа жүреді), бағыт — D8 (`HIGH` — артқа), индикатор — D13. Модельдегі плата секундына шамамен 1000 рет `loop()` өтеді.\n\nБастапқы скетч индикаторды `delay(500)` арқылы жыпылықтатады және жыпылықтаудан кейін түймені бір рет оқиды. Басу 150 мс созылады. Егер ол толығымен үзілістің ішіне түссе, плата оны көрмейді.\n\nМаңызды шама — **түймені оқулар арасындағы ең ұзақ аралық**, миллисекундпен. Ол басу ұзақтығынан үлкен болса, басулар жоғалады.",
+        "en": "Bench wiring: the START button on D2 and the EMERGENCY button on D3 connect the pin to GND, so `INPUT_PULLUP` is on and a pressed button reads `LOW`. The belt driver is D9 (`HIGH` — the belt runs), direction is D8 (`HIGH` — backwards), the indicator is D13. The board in the model makes about 1000 `loop()` passes a second.\n\nThe starting sketch blinks the indicator with `delay(500)` and reads the button once after the blink. A press lasts 150 ms. If it falls entirely inside a pause, the board simply does not see it.\n\nThe key quantity is **the longest gap between button reads**, in milliseconds. If it is longer than a press, presses get lost."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "blocked",
+      "mode": "experiment",
+      "title": {
+        "ru": "Четыре нажатия",
+        "kk": "Төрт басу",
+        "en": "Four presses"
+      },
+      "task": {
+        "ru": "Оператор нажимает ПУСК 4 раза по 150 мс. Запусти скетч и посмотри, сколько раз переключилась лента. Затем перепиши мигание на millis(), чтобы лента переключилась 4 раза.",
+        "kk": "Оператор ІСКЕ ҚОСУ-ды 150 мс-тан 4 рет басады. Скетчті іске қосып, таспа неше рет ауысқанын қара. Содан кейін жыпылықтауды millis()-ке қайта жаз, сонда таспа 4 рет ауысады.",
+        "en": "The operator presses START 4 times for 150 ms. Run the sketch and see how many times the belt switched. Then rewrite the blinking with millis() so the belt switches 4 times."
+      },
+      "scene": {
+        "kind": "conveyor",
+        "presses": [
+          {
+            "pin": 2,
+            "t": 0.3,
+            "dur": 0.15
+          },
+          {
+            "pin": 2,
+            "t": 1.95,
+            "dur": 0.15
+          },
+          {
+            "pin": 2,
+            "t": 3.4,
+            "dur": 0.15
+          },
+          {
+            "pin": 2,
+            "t": 4.97,
+            "dur": 0.15
+          }
+        ],
+        "duration": 6
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "const int BTN = 2;\nconst int BELT = 9;\nconst int LED = 13;\nint prev = HIGH;\nbool belt = false;\n\nvoid setup() {\n  pinMode(BTN, INPUT_PULLUP);\n  pinMode(BELT, OUTPUT);\n  pinMode(LED, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(LED, HIGH);\n  delay(500);\n  digitalWrite(LED, LOW);\n  delay(500);\n\n  int b = digitalRead(BTN);\n  if (b == LOW && prev == HIGH) {\n    belt = !belt;\n    digitalWrite(BELT, belt);\n  }\n  prev = b;\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько миллисекунд подряд кнопка не читается?",
+          "kk": "Түйме қатарынан неше миллисекунд оқылмайды?",
+          "en": "For how many milliseconds in a row is the button not read?"
+        },
+        "unit": "ms",
+        "compare": "readGapMs"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "readGapMs",
+          "max": 20,
+          "fail": {
+            "ru": "Кнопка всё ещё долго не читается: внутри loop() осталась длинная пауза.",
+            "kk": "Түйме әлі ұзақ оқылмайды: loop() ішінде ұзақ үзіліс қалды.",
+            "en": "The button is still unread for long: a long pause remains in loop()."
+          }
+        },
+        {
+          "type": "match",
+          "metric": "beltToggles",
+          "truth": "presses",
+          "fail": {
+            "ru": "Лента переключилась не на каждое нажатие.",
+            "kk": "Таспа әр басуға ауыспады.",
+            "en": "The belt did not switch on every press."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Посмотри на измерение «самый долгий промежуток между чтениями» — около 1000 мс.",
+          "kk": "«Оқулар арасындағы ең ұзақ аралық» өлшеміне қара — шамамен 1000 мс.",
+          "en": "Look at the measurement “longest gap between reads” — about 1000 ms."
+        },
+        {
+          "ru": "Убери delay: запоминай момент последнего переключения в unsigned long last и сравнивай millis() - last с 500.",
+          "kk": "delay-ді алып таста: соңғы ауысу сәтін unsigned long last-қа жаз және millis() - last-ты 500-мен салыстыр.",
+          "en": "Remove delay: store the moment of the last switch in unsigned long last and compare millis() - last with 500."
+        },
+        {
+          "ru": "if (millis() - last >= 500) { last = millis(); led = !led; digitalWrite(LED, led); } — а чтение кнопки оставь как есть.",
+          "kk": "if (millis() - last >= 500) { last = millis(); led = !led; digitalWrite(LED, led); } — ал түймені оқуды сол күйі қалдыр.",
+          "en": "if (millis() - last >= 500) { last = millis(); led = !led; digitalWrite(LED, led); } — and keep the button reading as is."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int BTN = 2;\nconst int BELT = 9;\nconst int LED = 13;\nint prev = HIGH;\nbool belt = false;\nconst unsigned long HALF = 500;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  pinMode(BTN, INPUT_PULLUP);\n  pinMode(BELT, OUTPUT);\n  pinMode(LED, OUTPUT);\n}\n\nvoid loop() {\n  if (millis() - last >= HALF) {\n    last = millis();\n    led = !led;\n    digitalWrite(LED, led);\n  }\n\n  int b = digitalRead(BTN);\n  if (b == LOW && prev == HIGH) {\n    belt = !belt;\n    digitalWrite(BELT, belt);\n  }\n  prev = b;\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int BTN = 2;\nconst int BELT = 9;\nconst int LED = 13;\nint prev = HIGH;\nbool belt = false;\nconst unsigned long HALF = 500;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  pinMode(BTN, INPUT_PULLUP);\n  pinMode(BELT, OUTPUT);\n  pinMode(LED, OUTPUT);\n}\n\nvoid loop() {\n  if (millis() - last >= HALF) {\n    last = millis();\n    led = !led;\n    digitalWrite(LED, led);\n  }\n\n  int b = digitalRead(BTN);\n  if (b == LOW && prev == HIGH) {\n    belt = !belt;\n    digitalWrite(BELT, belt);\n  }\n  prev = b;\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int BTN = 2;\nconst int BELT = 9;\nconst int LED = 13;\nint prev = HIGH;\nbool belt = false;\n\nvoid setup() {\n  pinMode(BTN, INPUT_PULLUP);\n  pinMode(BELT, OUTPUT);\n  pinMode(LED, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(LED, HIGH);\n  delay(500);\n  digitalWrite(LED, LOW);\n  delay(500);\n\n  int b = digitalRead(BTN);\n  if (b == LOW && prev == HIGH) {\n    belt = !belt;\n    digitalWrite(BELT, belt);\n  }\n  prev = b;\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int BTN = 2;\nconst int BELT = 9;\nconst int LED = 13;\nint prev = HIGH;\nbool belt = false;\n\nvoid setup() {\n  pinMode(BTN, INPUT_PULLUP);\n  pinMode(BELT, OUTPUT);\n  pinMode(LED, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(LED, HIGH);\n  delay(500);\n  digitalWrite(LED, LOW);\n  delay(500);\n\n  int b = digitalRead(BTN);\n  if (b == LOW && prev == HIGH) {\n    belt = !belt;\n    digitalWrite(BELT, belt);\n  }\n  prev = b;\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "delay(500) дважды за проход: кнопка читается раз в секунду, короткие нажатия теряются.",
+          "kk": "Бір өтуде екі рет delay(500): түйме секундына бір рет оқылады, қысқа басулар жоғалады.",
+          "en": "Two delay(500) per pass: the button is read once a second, short presses are lost."
+        }
+      },
+      "skill": "microcontrollers",
+      "wrongs": [
+        {
+          "config": {
+            "program": "const int BTN = 2;\nconst int BELT = 9;\nconst int LED = 13;\nint prev = HIGH;\nbool belt = false;\n\nvoid setup() {\n  pinMode(BTN, INPUT_PULLUP);\n  pinMode(BELT, OUTPUT);\n  pinMode(LED, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(LED, HIGH);\n  delay(250);\n  digitalWrite(LED, LOW);\n  delay(250);\n\n  int b = digitalRead(BTN);\n  if (b == LOW && prev == HIGH) {\n    belt = !belt;\n    digitalWrite(BELT, belt);\n  }\n  prev = b;\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "const int BTN = 2;\nconst int BELT = 9;\nconst int LED = 13;\nint prev = HIGH;\nbool belt = false;\n\nvoid setup() {\n  pinMode(BTN, INPUT_PULLUP);\n  pinMode(BELT, OUTPUT);\n  pinMode(LED, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(LED, HIGH);\n  delay(250);\n  digitalWrite(LED, LOW);\n  delay(250);\n\n  int b = digitalRead(BTN);\n  if (b == LOW && prev == HIGH) {\n    belt = !belt;\n    digitalWrite(BELT, belt);\n  }\n  prev = b;\n}\n"
+            }
+          ],
+          "why": {
+            "ru": "Короче пауза — меньше потерь, но 500 мс без чтения всё ещё длиннее нажатия в 150 мс.",
+            "kk": "Үзіліс қысқа — жоғалту аз, бірақ оқусыз 500 мс әлі де 150 мс басудан ұзақ.",
+            "en": "A shorter pause loses less, but 500 ms without reading is still longer than a 150 ms press."
+          }
+        }
+      ]
+    },
+    {
+      "id": "gap",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Скетч делает delay(300) и delay(300) за проход и читает кнопку один раз. Каков самый долгий промежуток между чтениями, мс?",
+        "kk": "Скетч бір өтуде delay(300) және delay(300) жасайды және түймені бір рет оқиды. Оқулар арасындағы ең ұзақ аралық қандай, мс?",
+        "en": "A sketch does delay(300) and delay(300) per pass and reads the button once. What is the longest gap between reads, ms?"
+      },
+      "answer": 600,
+      "tolerance": 5,
+      "unit": {
+        "ru": "мс",
+        "kk": "мс",
+        "en": "ms"
+      },
+      "explanation": {
+        "ru": "300 + 300 = 600 мс (плюс доля миллисекунды на остальные строки). Нажатие короче 600 мс может целиком пропасть.",
+        "kk": "300 + 300 = 600 мс (қалған жолдарға миллисекундтың бір бөлігі). 600 мс-тан қысқа басу толығымен жоғалуы мүмкін.",
+        "en": "300 + 300 = 600 ms (plus a fraction of a millisecond for other lines). A press shorter than 600 ms may vanish entirely."
+      },
+      "skill": "microcontrollers"
+    },
+    {
+      "id": "why",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему вариант с millis() не теряет нажатия?",
+        "kk": "Неге millis() нұсқасы басуларды жоғалтпайды?",
+        "en": "Why does the millis() version not lose presses?"
+      },
+      "options": [
+        {
+          "ru": "loop() ничего не ждёт и проходит примерно раз в миллисекунду, кнопка читается на каждом проходе",
+          "kk": "loop() ештеңе күтпейді және шамамен миллисекундта бір рет өтеді, түйме әр өтуде оқылады",
+          "en": "loop() waits for nothing and passes about once a millisecond, the button is read on every pass"
+        },
+        {
+          "ru": "millis() ускоряет плату",
+          "kk": "millis() платаны жылдамдатады",
+          "en": "millis() speeds the board up"
+        },
+        {
+          "ru": "millis() сам ловит нажатия",
+          "kk": "millis() басуларды өзі ұстайды",
+          "en": "millis() catches presses by itself"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "millis() только сообщает время. Выигрыш в том, что пауза превратилась в проверку «пора ли?», а не в ожидание.",
+        "kk": "millis() тек уақытты хабарлайды. Пайда — үзіліс күту емес, «уақыты келді ме?» тексерісіне айналды.",
+        "en": "millis() only reports the time. The gain is that the pause became a check “is it time?” instead of waiting."
+      },
+      "skill": "microcontrollers"
+    }
+  ]
+}

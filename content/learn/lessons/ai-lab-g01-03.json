@@ -1,0 +1,329 @@
+{
+  "id": "ai-lab-g01-03",
+  "track": "ai-lab-g01",
+  "unit": "ai-lab-g01-explore",
+  "minutes": 12,
+  "practiceMinutes": 14,
+  "skills": [
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Строка одного заезда",
+    "kk": "Бір жүрістің жолы",
+    "en": "One row of a ride"
+  },
+  "goal": {
+    "ru": "Прочитать в выбранной строке обе скорости с единицами и найти строку, где робота толкают.",
+    "kk": "Таңдалған жолдан екі жылдамдықты өлшем бірлігімен оқу және роботты итерген жолды табу.",
+    "en": "Read both speeds with units in a chosen row and find a row where the robot is pushed."
+  },
+  "summary": {
+    "ru": "Строка — один момент: время, входы, метка. Два входа вместе отличают «толкают» от пробуксовки и от остановки.",
+    "kk": "Жол — бір сәт: уақыт, кірістер, белгі. Екі кіріс бірге «итереді» дегенді тайғанаудан және тоқтаудан ажыратады.",
+    "en": "A row is one moment: time, inputs, label. The two inputs together tell “pushed” from a slip and from a stop."
+  },
+  "steps": [
+    {
+      "id": "row",
+      "type": "theory",
+      "title": {
+        "ru": "Что в строке",
+        "kk": "Жолда не бар",
+        "en": "What a row holds"
+      },
+      "body": {
+        "ru": "Строка 26 поездки D: время **2,6 с**, обод **≈ 360 мм/с**, корпус **≈ 215 мм/с**. Разность ≈ 145 мм/с — колесо обгоняет корпус, это пробуксовка на гладком полу.\n\nЧетыре случая:\n- обод ≈ корпус > 0 — едет;\n- обод ≫ корпус — пробуксовка;\n- обод = 0, корпус > 0 — робота толкают (или он скатывается);\n- обод ≈ 0 и корпус ≈ 0 — стоит.\n\nЕдиницы обязательны: 360 мм/с = 0,36 м/с. Без единиц число нельзя сравнить с другим прибором.",
+        "kk": "D жүрісінің 26-жолы: уақыт **2,6 с**, жиек **≈ 360 мм/с**, корпус **≈ 215 мм/с**. Айырма ≈ 145 мм/с — доңғалақ корпустан озады, бұл тегіс едендегі тайғанау.\n\nТөрт жағдай:\n- жиек ≈ корпус > 0 — жүріп келеді;\n- жиек ≫ корпус — тайғанау;\n- жиек = 0, корпус > 0 — роботты итереді (немесе ол сырғанап кетеді);\n- жиек ≈ 0 және корпус ≈ 0 — тұр.\n\nӨлшем бірлігі міндетті: 360 мм/с = 0,36 м/с. Бірліксіз санды басқа аспаппен салыстыруға болмайды.",
+        "en": "Row 26 of ride D: time **2.6 s**, rim **≈ 360 mm/s**, body **≈ 215 mm/s**. The difference ≈ 145 mm/s — the wheel outruns the body: a slip on a smooth floor.\n\nFour cases:\n- rim ≈ body > 0 — drive;\n- rim ≫ body — slip;\n- rim = 0, body > 0 — the robot is pushed (or rolls);\n- rim ≈ 0 and body ≈ 0 — stop.\n\nUnits are a must: 360 mm/s = 0.36 m/s. Without a unit a number cannot be compared with another instrument."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "read-row",
+      "title": {
+        "ru": "Прочитай строку",
+        "kk": "Жолды оқы",
+        "en": "Read a row"
+      },
+      "task": {
+        "ru": "Выбери строку 30 поездки D и запиши обе скорости.",
+        "kk": "D жүрісінің 30-жолын таңда да, екі жылдамдықты жаз.",
+        "en": "Choose row 30 of ride D and write both speeds."
+      },
+      "scene": {
+        "kind": "slip",
+        "test": "D",
+        "rides": [
+          "A"
+        ],
+        "view": "table",
+        "win": 1,
+        "stride": 1
+      },
+      "controls": [
+        {
+          "key": "row",
+          "kind": "range",
+          "label": {
+            "ru": "Строка журнала",
+            "kk": "Журнал жолы",
+            "en": "Log row"
+          },
+          "min": 0,
+          "max": 59,
+          "step": 1,
+          "unit": ""
+        }
+      ],
+      "start": {
+        "row": 0
+      },
+      "answers": [
+        {
+          "key": "wheel",
+          "kind": "number",
+          "label": {
+            "ru": "Обод",
+            "kk": "Жиек",
+            "en": "Rim"
+          },
+          "unit": "mm/s"
+        },
+        {
+          "key": "body",
+          "kind": "number",
+          "label": {
+            "ru": "Корпус",
+            "kk": "Корпус",
+            "en": "Body"
+          },
+          "unit": "mm/s"
+        }
+      ],
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "rowState",
+          "eq": "drive",
+          "fail": {
+            "ru": "Выбрана не та строка.",
+            "kk": "Басқа жол таңдалған.",
+            "en": "A different row is chosen."
+          }
+        },
+        {
+          "type": "answer",
+          "key": "wheel",
+          "truth": "rowWheel",
+          "tol": 1
+        },
+        {
+          "type": "answer",
+          "key": "body",
+          "truth": "rowBody",
+          "tol": 1
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Номер строки начинается с 0: строка 30 — тридцать первая по счёту.",
+          "kk": "Жол нөмірі 0-ден басталады: 30-жол — санау бойынша отыз бірінші.",
+          "en": "Rows start at 0: row 30 is the thirty-first."
+        },
+        {
+          "ru": "Время строки 30 — 3,0 с.",
+          "kk": "30-жолдың уақыты — 3,0 с.",
+          "en": "Row 30 is at 3.0 s."
+        },
+        {
+          "ru": "Первое число — обод, второе — корпус.",
+          "kk": "Бірінші сан — жиек, екіншісі — корпус.",
+          "en": "The first number is the rim, the second the body."
+        }
+      ],
+      "reference": {
+        "config": {
+          "row": 30
+        },
+        "answers": {
+          "0:wheel": 259,
+          "0:body": 258
+        },
+        "history": [
+          {
+            "row": 30
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "row": 30
+        },
+        "answers": {
+          "0:wheel": 0.259,
+          "0:body": 0.258
+        },
+        "history": [
+          {
+            "row": 30
+          }
+        ],
+        "why": {
+          "ru": "Скорости записаны в м/с, а поле просит мм/с.",
+          "kk": "Жылдамдықтар м/с-пен жазылған, ал өріс мм/с сұрайды.",
+          "en": "The speeds were written in m/s but the field asks for mm/s."
+        }
+      },
+      "skill": "data"
+    },
+    {
+      "type": "lab",
+      "id": "find-push",
+      "mode": "transfer",
+      "title": {
+        "ru": "Найди, где толкают",
+        "kk": "Итерген жерді тап",
+        "en": "Find where it is pushed"
+      },
+      "task": {
+        "ru": "На поездке B робота в какой-то момент толкают рукой. Выбери любую такую строку.",
+        "kk": "B жүрісінде робот бір сәтте қолмен итеріледі. Осындай кез келген жолды таңда.",
+        "en": "On ride B someone pushes the robot by hand for a while. Choose any such row."
+      },
+      "scene": {
+        "kind": "slip",
+        "test": "B",
+        "rides": [
+          "A"
+        ],
+        "view": "table",
+        "win": 1,
+        "stride": 1
+      },
+      "controls": [
+        {
+          "key": "row",
+          "kind": "range",
+          "label": {
+            "ru": "Строка журнала",
+            "kk": "Журнал жолы",
+            "en": "Log row"
+          },
+          "min": 0,
+          "max": 59,
+          "step": 1,
+          "unit": ""
+        }
+      ],
+      "start": {
+        "row": 0
+      },
+      "answers": [
+        {
+          "key": "why",
+          "kind": "choice",
+          "label": {
+            "ru": "Почему это не пробуксовка?",
+            "kk": "Неге бұл тайғанау емес?",
+            "en": "Why is this not a slip?"
+          },
+          "options": [
+            {
+              "value": "rim0",
+              "label": {
+                "ru": "обод стоит, а корпус движется",
+                "kk": "жиек тұр, ал корпус қозғалады",
+                "en": "the rim stands while the body moves"
+              }
+            },
+            {
+              "value": "fast",
+              "label": {
+                "ru": "обе скорости большие",
+                "kk": "екі жылдамдық та үлкен",
+                "en": "both speeds are high"
+              }
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "rowState",
+          "eq": "push"
+        },
+        {
+          "type": "answer",
+          "key": "why",
+          "truth": "rowReason"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Ищи строку, где обод 0, а корпус не 0.",
+          "kk": "Жиегі 0, ал корпусы 0 емес жолды ізде.",
+          "en": "Look for a row with rim 0 and body not 0."
+        },
+        {
+          "ru": "Это после первого торможения, около 3,2–3,7 с.",
+          "kk": "Бұл бірінші тежеуден кейін, шамамен 3,2–3,7 с.",
+          "en": "It is after the first braking, around 3.2–3.7 s."
+        },
+        {
+          "ru": "Строки 32–37.",
+          "kk": "32–37 жолдар.",
+          "en": "Rows 32–37."
+        }
+      ],
+      "reference": {
+        "config": {
+          "row": 36
+        },
+        "answers": {
+          "0:why": "rim0"
+        },
+        "history": [
+          {
+            "row": 36
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "row": 10
+        },
+        "answers": {
+          "0:why": "rim0"
+        },
+        "history": [
+          {
+            "row": 10
+          }
+        ],
+        "why": {
+          "ru": "Выбрана строка, где робот едет сам.",
+          "kk": "Робот өзі жүріп келе жатқан жол таңдалған.",
+          "en": "A row where the robot drives by itself was chosen."
+        }
+      },
+      "skill": "data",
+      "alt": [
+        {
+          "config": {
+            "row": 34
+          },
+          "answers": {
+            "0:why": "rim0"
+          },
+          "history": [
+            {
+              "row": 34
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

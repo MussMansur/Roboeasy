@@ -1,0 +1,220 @@
+{
+  "id": "ard-lab-a01-11",
+  "track": "ard-lab-a01",
+  "unit": "ard-lab-a01-apply",
+  "minutes": 12,
+  "practiceMinutes": 16,
+  "skills": [
+    "data",
+    "electricity"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "График отклонений",
+    "kk": "Ауытқулар графигі",
+    "en": "A deviation graph"
+  },
+  "goal": {
+    "ru": "По графику отклонений найти напряжение с наибольшей ошибкой, подобрать поправочный множитель и снизить ошибку до 0,01 В.",
+    "kk": "Ауытқулар графигі бойынша қатесі ең үлкен кернеуді табу, түзету көбейткішін таңдау және қатені 0,01 В-қа дейін азайту.",
+    "en": "Use the deviation graph to find the voltage with the largest error, pick a correction factor and cut the error to 0.01 V."
+  },
+  "summary": {
+    "ru": "Отклонение = показание − настоящее напряжение. Если оно растёт пропорционально напряжению, это ошибка усиления: её убирает множитель GAIN = настоящее / показание.",
+    "kk": "Ауытқу = көрсеткіш − нағыз кернеу. Ол кернеуге пропорционал өссе, бұл күшейту қатесі: оны GAIN = нағыз / көрсеткіш көбейткіші алады.",
+    "en": "Deviation = reading − true voltage. If it grows in proportion to the voltage, it is a gain error: a factor GAIN = true / reading removes it."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "deviation",
+      "title": {
+        "ru": "Растущее отклонение",
+        "kk": "Өсетін ауытқу",
+        "en": "A growing deviation"
+      },
+      "task": {
+        "ru": "Пять известных напряжений. Посмотри на график кода и показаний, запиши, при каком напряжении ошибка наибольшая, и подбери GAIN, чтобы ошибка стала ≤ 0,01 В.",
+        "kk": "Бес белгілі кернеу. Код пен көрсеткіштер графигіне қарап, қай кернеуде қате ең үлкен екенін жаз және қате ≤ 0,01 В болатындай GAIN таңда.",
+        "en": "Five known voltages. Look at the code and reading graph, write down at which voltage the error is largest and pick GAIN so the error is ≤ 0.01 V."
+      },
+      "scene": {
+        "kind": "adc",
+        "vin": [
+          0.5,
+          1.5,
+          2.5,
+          3.5,
+          4.5
+        ],
+        "gain": 0.97
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "const float GAIN = 1.00;  // correction after the deviation graph\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  long sum = 0;\n  for (int i = 0; i < 8; i++) {\n    sum += analogRead(A0);\n  }\n  float v = (sum / 8.0 + 0.5) * 5.0 / 1024.0 * GAIN;\n  Serial.println(v, 3);\n  delay(250);\n}\n"
+      },
+      "answers": [
+        {
+          "key": "worstV",
+          "kind": "number",
+          "label": {
+            "ru": "Напряжение с наибольшей ошибкой (до GAIN)",
+            "kk": "Қатесі ең үлкен кернеу (GAIN-ге дейін)",
+            "en": "Voltage with the largest error (before GAIN)"
+          },
+          "unit": "V"
+        }
+      ],
+      "predict": {
+        "label": {
+          "ru": "Какая наибольшая ошибка без поправки, В?",
+          "kk": "Түзетусіз ең үлкен қате қандай, В?",
+          "en": "What is the largest error without correction, V?"
+        },
+        "unit": "V",
+        "compare": "maxErr"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "maxErr",
+          "max": 0.01
+        },
+        {
+          "type": "answer",
+          "key": "worstV",
+          "truth": "top",
+          "tol": 0.01,
+          "fail": {
+            "ru": "Наибольшая ошибка была при другом напряжении.",
+            "kk": "Ең үлкен қате басқа кернеуде болды.",
+            "en": "The largest error was at another voltage."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Показания ниже настоящих на 3 %: 4,5 В читается как 4,37 В.",
+          "kk": "Көрсеткіштер нағыздан 3 %-ға төмен: 4,5 В 4,37 В болып оқылады.",
+          "en": "Readings are 3% below the truth: 4.5 V reads as 4.37 V."
+        },
+        {
+          "ru": "Ошибка пропорциональна напряжению — значит, наибольшая при 4,5 В. Поправка: 4,5 / 4,37.",
+          "kk": "Қате кернеуге пропорционал — демек, ең үлкені 4,5 В-та. Түзету: 4,5 / 4,37.",
+          "en": "The error is proportional to the voltage — so largest at 4.5 V. Correction: 4.5 / 4.37."
+        },
+        {
+          "ru": "const float GAIN = 1.03;",
+          "kk": "const float GAIN = 1.03;",
+          "en": "const float GAIN = 1.03;"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const float GAIN = 1.03;  // correction after the deviation graph\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  long sum = 0;\n  for (int i = 0; i < 8; i++) {\n    sum += analogRead(A0);\n  }\n  float v = (sum / 8.0 + 0.5) * 5.0 / 1024.0 * GAIN;\n  Serial.println(v, 3);\n  delay(250);\n}\n"
+        },
+        "answers": {
+          "0:worstV": 4.5
+        },
+        "history": [
+          {
+            "program": "const float GAIN = 1.03;  // correction after the deviation graph\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  long sum = 0;\n  for (int i = 0; i < 8; i++) {\n    sum += analogRead(A0);\n  }\n  float v = (sum / 8.0 + 0.5) * 5.0 / 1024.0 * GAIN;\n  Serial.println(v, 3);\n  delay(250);\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const float GAIN = 1.00;  // correction after the deviation graph\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  long sum = 0;\n  for (int i = 0; i < 8; i++) {\n    sum += analogRead(A0);\n  }\n  float v = (sum / 8.0 + 0.5) * 5.0 / 1024.0 * GAIN;\n  Serial.println(v, 3);\n  delay(250);\n}\n"
+        },
+        "answers": {
+          "0:worstV": 4.5
+        },
+        "history": [
+          {
+            "program": "const float GAIN = 1.00;  // correction after the deviation graph\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  long sum = 0;\n  for (int i = 0; i < 8; i++) {\n    sum += analogRead(A0);\n  }\n  float v = (sum / 8.0 + 0.5) * 5.0 / 1024.0 * GAIN;\n  Serial.println(v, 3);\n  delay(250);\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Без поправки ошибка 0,13 В.",
+          "kk": "Түзетусіз қате 0,13 В.",
+          "en": "Without correction the error is 0.13 V."
+        }
+      },
+      "skill": "data",
+      "wrongs": [
+        {
+          "config": {
+            "program": "const float GAIN = 1.03;  // correction after the deviation graph\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  long sum = 0;\n  for (int i = 0; i < 8; i++) {\n    sum += analogRead(A0);\n  }\n  float v = (sum / 8.0 + 0.5) * 5.0 / 1024.0 * GAIN;\n  Serial.println(v, 3);\n  delay(250);\n}\n"
+          },
+          "answers": {
+            "0:worstV": 0.5
+          },
+          "history": [
+            {
+              "program": "const float GAIN = 1.03;  // correction after the deviation graph\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  long sum = 0;\n  for (int i = 0; i < 8; i++) {\n    sum += analogRead(A0);\n  }\n  float v = (sum / 8.0 + 0.5) * 5.0 / 1024.0 * GAIN;\n  Serial.println(v, 3);\n  delay(250);\n}\n"
+            }
+          ],
+          "why": {
+            "ru": "Наибольшая ошибка не при 0,5 В: она растёт с напряжением.",
+            "kk": "Ең үлкен қате 0,5 В-та емес: ол кернеумен өседі.",
+            "en": "The largest error is not at 0.5 V: it grows with voltage."
+          }
+        }
+      ]
+    },
+    {
+      "id": "dev-kind",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Отклонение одинаковое (+0,03 В) при всех напряжениях. Какая это ошибка?",
+        "kk": "Ауытқу барлық кернеуде бірдей (+0,03 В). Бұл қандай қате?",
+        "en": "The deviation is the same (+0.03 V) at every voltage. What error is it?"
+      },
+      "options": [
+        {
+          "ru": "Смещение: вычесть 0,03 В",
+          "kk": "Ығысу: 0,03 В алу",
+          "en": "An offset: subtract 0.03 V"
+        },
+        {
+          "ru": "Усиление: умножить",
+          "kk": "Күшейту: көбейту",
+          "en": "A gain: multiply"
+        },
+        {
+          "ru": "Шум: усреднить",
+          "kk": "Шу: орташалау",
+          "en": "Noise: average"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Постоянное отклонение — сдвиг, растущее — растяжение, скачущее — шум. График отклонений сразу показывает, что чинить.",
+        "kk": "Тұрақты ауытқу — ығысу, өсетін — созылу, секіретін — шу. Ауытқулар графигі нені жөндеу керегін бірден көрсетеді.",
+        "en": "A constant deviation is a shift, a growing one a stretch, a jumping one noise. The deviation graph shows at once what to fix."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "gain-q",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "4,500 В читается как 4,365 В. Какой нужен множитель GAIN (3 знака)?",
+        "kk": "4,500 В 4,365 В болып оқылады. Қандай GAIN көбейткіші керек (3 таңба)?",
+        "en": "4.500 V reads as 4.365 V. What GAIN factor is needed (3 digits)?"
+      },
+      "answer": 1.031,
+      "tolerance": 0.002,
+      "explanation": {
+        "ru": "4,5 / 4,365 ≈ 1,031.",
+        "kk": "4,5 / 4,365 ≈ 1,031.",
+        "en": "4.5 / 4.365 ≈ 1.031."
+      },
+      "skill": "data"
+    }
+  ]
+}

@@ -1,0 +1,316 @@
+{
+  "id": "ai-lab-g05-09",
+  "track": "ai-lab-g05",
+  "unit": "ai-lab-g05-apply",
+  "minutes": 12,
+  "practiceMinutes": 16,
+  "skills": [
+    "machine-learning",
+    "signals"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Классификатор окон",
+    "kk": "Терезе классификаторы",
+    "en": "A window classifier"
+  },
+  "goal": {
+    "ru": "Выбрать признак, по которому классификатор различает холостой ход и нагрузку при любом расстоянии до датчика.",
+    "kk": "Классификатор датчикке дейінгі кез келген қашықтықта бос жүріс пен жүктемені ажырататын белгіні таңдау.",
+    "en": "Choose a feature by which the classifier tells idle from load at any sensor distance."
+  },
+  "summary": {
+    "ru": "Классификатор окон решает по одному числу-признаку. Энергия выше порога работает, пока датчик стоит на месте. Отношение пиков 60 и 30 Гц не зависит от усиления: если всё стало громче вдвое, оба пика выросли вдвое.",
+    "kk": "Терезе классификаторы бір сан-белгі бойынша шешеді. Шектен жоғары энергия датчик орнында тұрғанша жұмыс істейді. 60 және 30 Гц шыңдарының қатынасы күшейтуге тәуелді емес: бәрі екі есе қатты болса, екі шың да екі есе өсті.",
+    "en": "A window classifier decides by one number — a feature. Energy above a threshold works while the sensor stays put. The ratio of the 60 and 30 Hz peaks does not depend on the gain: if everything got twice as loud, both peaks doubled."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "classifier",
+      "title": {
+        "ru": "Датчик переставили",
+        "kk": "Датчикті ауыстырды",
+        "en": "The sensor was moved"
+      },
+      "task": {
+        "ru": "Классификатор настроен на сеансе 1. В сеансе 2 датчик ближе на холостом ходу и дальше под нагрузкой. Добейся точности не ниже 90 % в обоих сеансах.",
+        "kk": "Классификатор 1-сеанста бапталған. 2-сеанста датчик бос жүрісте жақынырақ, жүктемеде алысырақ. Екі сеанста да кемінде 90 % дәлдікке жет.",
+        "en": "The classifier is tuned on session 1. In session 2 the sensor is closer at idle and farther under load. Reach at least 90 % accuracy in both sessions."
+      },
+      "scene": {
+        "kind": "vibro",
+        "mode": "session",
+        "noise": 0.1
+      },
+      "variants": [
+        {
+          "session": [
+            [
+              "idle",
+              3
+            ],
+            [
+              "load",
+              4
+            ],
+            [
+              "idle",
+              3
+            ]
+          ]
+        },
+        {
+          "session": [
+            [
+              "idle",
+              3,
+              0,
+              1.6
+            ],
+            [
+              "load",
+              4,
+              0,
+              0.9
+            ],
+            [
+              "idle",
+              3,
+              0,
+              1.6
+            ]
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Сеанс 1",
+          "kk": "1-сеанс",
+          "en": "Session 1"
+        },
+        {
+          "ru": "Сеанс 2: датчик переставлен",
+          "kk": "2-сеанс: датчик ауыстырылды",
+          "en": "Session 2: sensor moved"
+        }
+      ],
+      "controls": [
+        {
+          "key": "feature",
+          "kind": "select",
+          "label": {
+            "ru": "Признак нагрузки",
+            "kk": "Жүктеме белгісі",
+            "en": "Load feature"
+          },
+          "options": [
+            {
+              "value": "energy",
+              "label": {
+                "ru": "энергия окна выше порога",
+                "kk": "терезе энергиясы шектен жоғары",
+                "en": "window energy above a threshold"
+              }
+            },
+            {
+              "value": "peak",
+              "label": {
+                "ru": "пик 60 Гц выше пика 30 Гц",
+                "kk": "60 Гц шыңы 30 Гц шыңынан жоғары",
+                "en": "the 60 Hz peak above the 30 Hz peak"
+              }
+            }
+          ],
+          "unit": ""
+        },
+        {
+          "key": "thr",
+          "kind": "range",
+          "label": {
+            "ru": "Порог энергии (СКЗ)",
+            "kk": "Энергия шегі (ОКМ)",
+            "en": "Energy threshold (RMS)"
+          },
+          "min": 0.2,
+          "max": 2,
+          "step": 0.05,
+          "unit": ""
+        },
+        {
+          "key": "ratio",
+          "kind": "range",
+          "label": {
+            "ru": "Во сколько раз пик 60 Гц выше 30 Гц",
+            "kk": "60 Гц шыңы 30 Гц-тен неше есе жоғары",
+            "en": "Times the 60 Hz peak exceeds 30 Hz"
+          },
+          "min": 0.5,
+          "max": 4,
+          "step": 0.1,
+          "unit": "x"
+        }
+      ],
+      "start": {
+        "feature": "energy",
+        "thr": 0.8,
+        "ratio": 1
+      },
+      "predict": {
+        "label": {
+          "ru": "Какая точность у энергии на сеансе 2, доля?",
+          "kk": "2-сеанста энергияның дәлдігі қандай, үлес?",
+          "en": "What accuracy does energy get on session 2, as a fraction?"
+        },
+        "unit": "",
+        "compare": "accuracy"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "accuracy",
+          "min": 0.9,
+          "fail": {
+            "ru": "Точность ниже 90 %.",
+            "kk": "Дәлдік 90 %-дан төмен.",
+            "en": "Accuracy is below 90 %."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "В сеансе 2 холостой ход громче порога.",
+          "kk": "2-сеанста бос жүріс шектен қаттырақ.",
+          "en": "In session 2 idle is louder than the threshold."
+        },
+        {
+          "ru": "Нужен признак, не зависящий от громкости.",
+          "kk": "Қаттылыққа тәуелсіз белгі керек.",
+          "en": "You need a feature that does not depend on loudness."
+        },
+        {
+          "ru": "Пик 60 Гц выше пика 30 Гц, отношение 1.",
+          "kk": "60 Гц шыңы 30 Гц шыңынан жоғары, қатынас 1.",
+          "en": "The 60 Hz peak above the 30 Hz peak, ratio 1."
+        }
+      ],
+      "reference": {
+        "config": {
+          "feature": "peak",
+          "thr": 0.8,
+          "ratio": 1
+        },
+        "answers": {},
+        "history": [
+          {
+            "feature": "peak",
+            "thr": 0.8,
+            "ratio": 1
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "feature": "energy",
+          "thr": 0.8,
+          "ratio": 1
+        },
+        "answers": {},
+        "history": [
+          {
+            "feature": "energy",
+            "thr": 0.8,
+            "ratio": 1
+          }
+        ],
+        "why": {
+          "ru": "Энергия зависит от расстояния до датчика.",
+          "kk": "Энергия датчикке дейінгі қашықтыққа тәуелді.",
+          "en": "Energy depends on the sensor distance."
+        }
+      },
+      "skill": "machine-learning",
+      "wrongs": [
+        {
+          "config": {
+            "feature": "peak",
+            "thr": 0.8,
+            "ratio": 4
+          },
+          "answers": {},
+          "history": [
+            {
+              "feature": "peak",
+              "thr": 0.8,
+              "ratio": 4
+            }
+          ],
+          "why": {
+            "ru": "Отношение 4 не достигается и под нагрузкой.",
+            "kk": "4 қатынасына жүктемеде де жетпейді.",
+            "en": "A ratio of 4 is not reached even under load."
+          }
+        }
+      ]
+    },
+    {
+      "id": "acc",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Классификатор верно назвал 27 окон из 30. Какая точность, %?",
+        "kk": "Классификатор 30 терезенің 27-сін дұрыс атады. Дәлдік қандай, %?",
+        "en": "A classifier named 27 windows of 30 right. What is the accuracy, %?"
+      },
+      "answer": 90,
+      "tolerance": 0.1,
+      "unit": {
+        "ru": "%",
+        "kk": "%",
+        "en": "%"
+      },
+      "explanation": {
+        "ru": "27 / 30 = 0,9 = 90 %.",
+        "kk": "27 / 30 = 0,9 = 90 %.",
+        "en": "27 / 30 = 0.9 = 90 %."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "ratio-why",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему отношение пиков не зависит от расстояния до датчика?",
+        "kk": "Неге шыңдар қатынасы датчикке дейінгі қашықтыққа тәуелді емес?",
+        "en": "Why does the peak ratio not depend on the sensor distance?"
+      },
+      "options": [
+        {
+          "ru": "Усиление умножает оба пика одинаково и сокращается",
+          "kk": "Күшейту екі шыңды бірдей көбейтеді және қысқарады",
+          "en": "The gain multiplies both peaks equally and cancels out"
+        },
+        {
+          "ru": "Датчик не меняет сигнал",
+          "kk": "Датчик сигналды өзгертпейді",
+          "en": "The sensor does not change the signal"
+        },
+        {
+          "ru": "Пики всегда равны",
+          "kk": "Шыңдар әрқашан тең",
+          "en": "The peaks are always equal"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Признак-отношение устойчив к громкости.",
+        "kk": "Қатынас-белгі қаттылыққа төзімді.",
+        "en": "A ratio feature is robust to loudness."
+      },
+      "skill": "machine-learning"
+    }
+  ]
+}

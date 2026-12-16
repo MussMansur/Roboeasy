@@ -1,0 +1,218 @@
+{
+  "id": "esp-lab-e09-11",
+  "track": "esp-lab-e09",
+  "unit": "esp-lab-e09-apply",
+  "minutes": 12,
+  "practiceMinutes": 18,
+  "skills": [
+    "data",
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Отправка накопленного",
+    "kk": "Жинақталғанды жіберу",
+    "en": "Uploading what was stored"
+  },
+  "goal": {
+    "ru": "Воспроизвести ошибку «подтверждение старого пакета удаляет новую запись», найти момент расхождения, изменить один параметр и проверить на новом варианте.",
+    "kk": "«Ескі пакетті растау жаңа жазбаны жояды» қатесін қайталау, ауытқу сәтін табу, бір параметрді өзгерту және жаңа нұсқада тексеру.",
+    "en": "Reproduce the mistake “an ack for an old packet deletes a new record”, find the divergence, change one parameter and check on a new variant."
+  },
+  "summary": {
+    "ru": "Чёрный ящик отправляет очередь записей и удаляет запись, когда сервер подтвердил приём. Если подтверждение просто удаляет первую запись очереди, повторное подтверждение (сеть доставила его дважды) удалит следующую — ещё не отправленную — запись. Расхождение видно в журнале: «подтверждение #3 → удалена #4». Подтверждение должно нести номер записи, и удалять нужно запись именно с этим номером.",
+    "kk": "Қара жәшік жазбалар кезегін жібереді және сервер қабылдауды растағанда жазбаны жояды. Егер растау жай кезектің бірінші жазбасын жойса, қайталанған растау (желі оны екі рет жеткізді) келесі — әлі жіберілмеген — жазбаны жояды. Алшақтық журналда көрінеді: «растау #3 → #4 жойылды». Растау жазба нөмірін алып жүруі керек, және дәл осы нөмірлі жазбаны жою керек.",
+    "en": "The black box sends a queue of records and deletes a record once the server confirms receipt. If an ack simply deletes the first record in the queue, a repeated ack (the network delivered it twice) deletes the next — not yet sent — record. The divergence shows in the log: “ack #3 → deleted #4”. An ack must carry the record number, and exactly the record with that number is deleted."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "ack",
+      "mode": "experiment",
+      "title": {
+        "ru": "Пропавшая запись",
+        "kk": "Жоғалған жазба",
+        "en": "The missing record"
+      },
+      "task": {
+        "ru": "Сервер получил не все записи: одна пропала, хотя её никто не отправлял. Найди в журнале момент, где подтверждение удалило не ту запись, измени один параметр и проверь на втором варианте.",
+        "kk": "Сервер барлық жазбаларды алмады: біреуі жоғалды, бірақ оны ешкім жіберген жоқ. Журналдан растау басқа жазбаны жойған сәтті тап, бір параметрді өзгерт және екінші нұсқада тексер.",
+        "en": "The server did not get every record: one vanished though nobody sent it. Find the moment in the log where an ack deleted the wrong record, change one parameter and check on the second variant."
+      },
+      "scene": {
+        "kind": "journal",
+        "sc": "ack"
+      },
+      "variants": [
+        {
+          "records": 5,
+          "lateAfter": 3
+        },
+        {
+          "records": 8,
+          "lateAfter": 2
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "5 записей, повтор подтверждения #3",
+          "kk": "5 жазба, #3 растауының қайталануы",
+          "en": "5 records, ack #3 repeated"
+        },
+        {
+          "ru": "8 записей, повтор подтверждения #2",
+          "kk": "8 жазба, #2 растауының қайталануы",
+          "en": "8 records, ack #2 repeated"
+        }
+      ],
+      "controls": [
+        {
+          "key": "ackMode",
+          "kind": "select",
+          "label": {
+            "ru": "Что удаляет подтверждение",
+            "kk": "Растау нені жояды",
+            "en": "What an acknowledgement deletes"
+          },
+          "options": [
+            {
+              "value": "head",
+              "label": {
+                "ru": "первую запись очереди",
+                "kk": "кезектің бірінші жазбасын",
+                "en": "the first record in the queue"
+              }
+            },
+            {
+              "value": "seq",
+              "label": {
+                "ru": "запись с номером из подтверждения",
+                "kk": "растаудағы нөмірі бар жазбаны",
+                "en": "the record with the number in the ack"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "ackMode": "head"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько записей потеряно",
+          "kk": "Неше жазба жоғалды",
+          "en": "How many records are lost"
+        },
+        "unit": "",
+        "compare": "lostRecords"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "lostRecords",
+          "eq": 0
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Найди строку, где номер подтверждения и удалённой записи различаются.",
+          "kk": "Растау нөмірі мен жойылған жазба нөмірі әртүрлі жолды тап.",
+          "en": "Find the line where the ack number and the deleted record differ."
+        },
+        {
+          "ru": "Повторное подтверждение не должно ничего удалять.",
+          "kk": "Қайталанған растау ештеңе жоймауы керек.",
+          "en": "A repeated ack must delete nothing."
+        },
+        {
+          "ru": "Удалять по номеру.",
+          "kk": "Нөмір бойынша жою.",
+          "en": "Delete by number."
+        }
+      ],
+      "reference": {
+        "config": {
+          "ackMode": "seq"
+        },
+        "answers": {},
+        "history": [
+          {
+            "ackMode": "seq"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "ackMode": "head"
+        },
+        "answers": {},
+        "history": [
+          {
+            "ackMode": "head"
+          }
+        ],
+        "why": {
+          "ru": "Удалена не та запись.",
+          "kk": "Басқа жазба жойылды.",
+          "en": "The wrong record is deleted."
+        }
+      },
+      "skill": "data"
+    },
+    {
+      "id": "dup",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Сервер получил запись #3 дважды. Как ему поступить?",
+        "kk": "Сервер #3 жазбаны екі рет алды. Ол қалай әрекет етуі керек?",
+        "en": "The server got record #3 twice. What should it do?"
+      },
+      "options": [
+        {
+          "ru": "Сохранить один раз и снова подтвердить #3",
+          "kk": "Бір рет сақтап, #3-ті қайта растау",
+          "en": "Store it once and acknowledge #3 again"
+        },
+        {
+          "ru": "Сохранить дважды",
+          "kk": "Екі рет сақтау",
+          "en": "Store it twice"
+        },
+        {
+          "ru": "Не отвечать",
+          "kk": "Жауап бермеу",
+          "en": "Not reply"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Номер записи делает повтор безопасным.",
+        "kk": "Жазба нөмірі қайталауды қауіпсіз етеді.",
+        "en": "The record number makes a repeat safe."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "left",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "В очереди записи #4…#9. Пришло подтверждение #2 (старое). Сколько записей должно остаться?",
+        "kk": "Кезекте #4…#9 жазбалар. #2 растауы (ескі) келді. Неше жазба қалуы керек?",
+        "en": "The queue holds records #4…#9. An ack for #2 (old) arrives. How many records should remain?"
+      },
+      "answer": 6,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "#2 уже удалена — ничего не удаляем, остаются 6.",
+        "kk": "#2 бұрын жойылған — ештеңе жоймаймыз, 6 қалады.",
+        "en": "#2 is already gone — delete nothing, 6 remain."
+      },
+      "skill": "data"
+    }
+  ]
+}

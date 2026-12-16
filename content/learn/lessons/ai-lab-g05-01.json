@@ -1,0 +1,268 @@
+{
+  "id": "ai-lab-g05-01",
+  "track": "ai-lab-g05",
+  "unit": "ai-lab-g05-explore",
+  "minutes": 10,
+  "practiceMinutes": 15,
+  "skills": [
+    "signals"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Отсчёты сигнала",
+    "kk": "Сигнал есептері",
+    "en": "Signal samples"
+  },
+  "goal": {
+    "ru": "Выбрать частоту записи, при которой на период 30 Гц приходится не меньше 10 отсчётов, и посчитать отсчёты за 0,1 с.",
+    "kk": "30 Гц периодына кемінде 10 есеп келетін жазу жиілігін таңдап, 0,1 с-тағы есептерді санау.",
+    "en": "Pick a sampling rate giving at least 10 samples per 30 Hz period and count the samples in 0.1 s."
+  },
+  "summary": {
+    "ru": "Датчик не записывает непрерывную кривую — он измеряет значение через равные промежутки. Частота записи 400 Гц означает 400 отсчётов в секунду, то есть каждые 2,5 мс. Чем больше отсчётов на период, тем точнее видна форма волны.",
+    "kk": "Датчик үздіксіз қисықты жазбайды — ол мәнді тең аралықтармен өлшейді. 400 Гц жазу жиілігі секундына 400 есеп, яғни әр 2,5 мс дегенді білдіреді. Периодқа есеп неғұрлым көп болса, толқын пішіні соғұрлым дәл көрінеді.",
+    "en": "A sensor does not record a continuous curve — it measures the value at equal intervals. A 400 Hz rate means 400 samples per second, that is every 2.5 ms. The more samples per period, the more accurately the wave shape shows."
+  },
+  "steps": [
+    {
+      "id": "bench",
+      "type": "theory",
+      "title": {
+        "ru": "Стенд",
+        "kk": "Стенд",
+        "en": "The bench"
+      },
+      "body": {
+        "ru": "**Стенд.** Датчик вибрации закреплён на корпусе мотора. Учебный сигнал: на холостом ходу — синусоида **30 Гц**, под нагрузкой — сильная **60 Гц** и слабая 30 Гц. К ним добавляется фон комнаты. Сигнал синтетический, поэтому правда известна.\n\nЧастоты учебные: **не связывай их с конкретной поломкой** реального мотора. Для диагностики настоящей машины нужны паспорт, измерения специалиста и правила техники безопасности.",
+        "kk": "**Стенд.** Діріл датчигі мотор корпусына бекітілген. Оқу сигналы: бос жүрісте — **30 Гц** синусоида, жүктеме кезінде — күшті **60 Гц** және әлсіз 30 Гц. Оларға бөлме фоны қосылады. Сигнал синтетикалық, сондықтан шындық белгілі.\n\nЖиіліктер оқу үшін: **оларды нақты мотордың белгілі бір ақауымен байланыстырма**. Нақты машинаны диагностикалау үшін төлқұжат, маман өлшемдері және қауіпсіздік ережелері керек.",
+        "en": "**The bench.** A vibration sensor is fixed on the motor housing. The teaching signal: at idle — a **30 Hz** sine; under load — a strong **60 Hz** and a weak 30 Hz. Room background is added on top. The signal is synthetic, so the truth is known.\n\nThe frequencies are for teaching: **do not tie them to any specific fault** of a real motor. Diagnosing a real machine needs its datasheet, a specialist’s measurements and safety rules."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "samples",
+      "title": {
+        "ru": "Точки на волне",
+        "kk": "Толқындағы нүктелер",
+        "en": "Points on the wave"
+      },
+      "task": {
+        "ru": "Холостой ход, 30 Гц. Выбери частоту записи, при которой на один период приходится не меньше 10 отсчётов, и запиши, сколько отсчётов уложится в 0,1 с.",
+        "kk": "Бос жүріс, 30 Гц. Бір периодқа кемінде 10 есеп келетін жазу жиілігін таңдап, 0,1 с-қа неше есеп сиятынын жаз.",
+        "en": "Idle, 30 Hz. Pick a sampling rate giving at least 10 samples per period and write how many samples fit in 0.1 s."
+      },
+      "scene": {
+        "kind": "vibro",
+        "mode": "wave",
+        "tones": [
+          [
+            30,
+            1
+          ]
+        ]
+      },
+      "controls": [
+        {
+          "key": "fs",
+          "kind": "select",
+          "label": {
+            "ru": "Частота записи",
+            "kk": "Жазу жиілігі",
+            "en": "Sampling rate"
+          },
+          "options": [
+            {
+              "value": 50,
+              "label": {
+                "ru": "50 Гц",
+                "kk": "50 Гц",
+                "en": "50 Hz"
+              }
+            },
+            {
+              "value": 100,
+              "label": {
+                "ru": "100 Гц",
+                "kk": "100 Гц",
+                "en": "100 Hz"
+              }
+            },
+            {
+              "value": 200,
+              "label": {
+                "ru": "200 Гц",
+                "kk": "200 Гц",
+                "en": "200 Hz"
+              }
+            },
+            {
+              "value": 400,
+              "label": {
+                "ru": "400 Гц",
+                "kk": "400 Гц",
+                "en": "400 Hz"
+              }
+            },
+            {
+              "value": 800,
+              "label": {
+                "ru": "800 Гц",
+                "kk": "800 Гц",
+                "en": "800 Hz"
+              }
+            }
+          ],
+          "unit": "Hz"
+        }
+      ],
+      "start": {
+        "fs": 100
+      },
+      "answers": [
+        {
+          "key": "n",
+          "kind": "number",
+          "label": {
+            "ru": "Отсчётов за 0,1 с",
+            "kk": "0,1 с-тағы есептер",
+            "en": "Samples in 0.1 s"
+          },
+          "unit": ""
+        }
+      ],
+      "predict": {
+        "label": {
+          "ru": "Сколько отсчётов на период 30 Гц при 100 Гц?",
+          "kk": "100 Гц кезінде 30 Гц периодына неше есеп?",
+          "en": "How many samples per 30 Hz period at 100 Hz?"
+        },
+        "unit": "",
+        "compare": "perPeriod"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "perPeriod",
+          "min": 10,
+          "fail": {
+            "ru": "Отсчётов на период слишком мало — волна угадывается плохо.",
+            "kk": "Периодқа есеп тым аз — толқын нашар танылады.",
+            "en": "Too few samples per period — the wave is hard to see."
+          }
+        },
+        {
+          "type": "answer",
+          "key": "n",
+          "truth": "n01"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Отсчётов на период = частота записи / 30.",
+          "kk": "Периодқа есеп = жазу жиілігі / 30.",
+          "en": "Samples per period = sampling rate / 30."
+        },
+        {
+          "ru": "Нужно не меньше 300 Гц — подходит 400 или 800.",
+          "kk": "Кемінде 300 Гц керек — 400 немесе 800 жарайды.",
+          "en": "At least 300 Hz is needed — 400 or 800 fit."
+        },
+        {
+          "ru": "400 Гц: 0,1 · 400 = 40 отсчётов.",
+          "kk": "400 Гц: 0,1 · 400 = 40 есеп.",
+          "en": "400 Hz: 0.1 · 400 = 40 samples."
+        }
+      ],
+      "reference": {
+        "config": {
+          "fs": 400
+        },
+        "answers": {
+          "0:n": 40
+        },
+        "history": [
+          {
+            "fs": 400
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "fs": 100
+        },
+        "answers": {
+          "0:n": 10
+        },
+        "history": [
+          {
+            "fs": 100
+          }
+        ],
+        "why": {
+          "ru": "3 отсчёта на период — мало.",
+          "kk": "Периодқа 3 есеп — аз.",
+          "en": "3 samples per period is too few."
+        }
+      },
+      "skill": "signals",
+      "alt": [
+        {
+          "config": {
+            "fs": 800
+          },
+          "answers": {
+            "0:n": 80
+          },
+          "history": [
+            {
+              "fs": 800
+            }
+          ]
+        }
+      ],
+      "wrongs": [
+        {
+          "config": {
+            "fs": 400
+          },
+          "answers": {
+            "0:n": 4
+          },
+          "history": [
+            {
+              "fs": 400
+            }
+          ],
+          "why": {
+            "ru": "За 0,1 с — 40 отсчётов, а не 4.",
+            "kk": "0,1 с-та — 4 емес, 40 есеп.",
+            "en": "In 0.1 s there are 40 samples, not 4."
+          }
+        }
+      ]
+    },
+    {
+      "id": "dt",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Частота записи 400 Гц. Сколько миллисекунд между отсчётами?",
+        "kk": "Жазу жиілігі 400 Гц. Есептер арасында неше миллисекунд?",
+        "en": "Sampling at 400 Hz. How many milliseconds between samples?"
+      },
+      "answer": 2.5,
+      "tolerance": 0.01,
+      "unit": {
+        "ru": "мс",
+        "kk": "мс",
+        "en": "ms"
+      },
+      "explanation": {
+        "ru": "1000 / 400 = 2,5 мс.",
+        "kk": "1000 / 400 = 2,5 мс.",
+        "en": "1000 / 400 = 2.5 ms."
+      },
+      "skill": "signals"
+    }
+  ]
+}

@@ -1,0 +1,352 @@
+{
+  "id": "ard-lab-a03-12",
+  "track": "ard-lab-a03",
+  "unit": "ard-lab-a03-apply",
+  "minutes": 15,
+  "practiceMinutes": 35,
+  "skills": [
+    "microcontrollers",
+    "conditions"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Проект «Пульт двух приборов»",
+    "kk": "«Екі аспаптың пульті» жобасы",
+    "en": "Project “Two-instrument console”"
+  },
+  "goal": {
+    "ru": "Собрать пульт: команды по протоколу из кусков, проверка числа и диапазона, опрос двух термометров по команде GET 1/GET 2 с продолжением работы при пропаже прибора — на трёх сценариях.",
+    "kk": "Пультті құрастыру: бөліктерден хаттама бойынша командалар, сан мен ауқымды тексеру, GET 1/GET 2 командасы бойынша екі термометрді сұрау, аспап жоғалғанда жұмысты жалғастыру — үш сценарийде.",
+    "en": "Build a console: protocol commands from pieces, number and range checks, polling two thermometers on GET 1/GET 2, continuing when a device vanishes — on three scenarios."
+  },
+  "summary": {
+    "ru": "Пульт объединяет всё: приём строки до \\n, trim, проверки числа и диапазона с кодами, опрос I²C с проверкой ответа. Каждая проверка закрывает свой сбой связи.",
+    "kk": "Пульт бәрін біріктіреді: \\n-ге дейін жолды қабылдау, trim, кодтармен сан мен ауқымды тексеру, жауапты тексерумен I²C сұрау. Әр тексеріс өз байланыс ақауын жабады.",
+    "en": "The console combines everything: receiving a line up to \\n, trim, number and range checks with codes, I²C polling with reply checks. Each check closes its own link failure."
+  },
+  "steps": [
+    {
+      "id": "brief",
+      "type": "theory",
+      "title": {
+        "ru": "Требования",
+        "kk": "Талаптар",
+        "en": "Requirements"
+      },
+      "body": {
+        "ru": "Протокол мастерской: одна команда — одна строка, конец строки `\\n`.\n\n| Команда | Ответ |\n|---|---|\n| PING | PONG |\n| SET n (0…100) | OK n — вентилятор D9 = n |\n| SET вне диапазона | ERR 2 |\n| SET не число | ERR 3 |\n| GET | VAL n |\n| GET 1 / GET 2 | T1 23.5 или ERR 4 |\n| другое | ERR 1 |\n\n**Сценарии:** A — команды кусками и «SET 2?5»; B — «\\r\\n» и SET 999; C — второй термометр пропадает и возвращается. Все ответы должны совпасть с протоколом, уставка — сохраниться.",
+        "kk": "Шеберхана протоколы: бір команда — бір жол, жол соңы `\\n`.\n\n| Команда | Жауап |\n|---|---|\n| PING | PONG |\n| SET n (0…100) | OK n — желдеткіш D9 = n |\n| SET ауқымнан тыс | ERR 2 |\n| SET сан емес | ERR 3 |\n| GET | VAL n |\n| GET 1 / GET 2 | T1 23.5 немесе ERR 4 |\n| басқа | ERR 1 |\n\n**Сценарийлер:** A — бөліктердегі командалар және «SET 2?5»; B — «\\r\\n» және SET 999; C — екінші термометр жоғалып, қайта оралады. Барлық жауап хаттамаға сәйкес келуі, баптау сақталуы керек.",
+        "en": "The workshop protocol: one command — one line, the line ends with `\\n`.\n\n| Command | Reply |\n|---|---|\n| PING | PONG |\n| SET n (0…100) | OK n — fan D9 = n |\n| SET out of range | ERR 2 |\n| SET not a number | ERR 3 |\n| GET | VAL n |\n| GET 1 / GET 2 | T1 23.5 or ERR 4 |\n| anything else | ERR 1 |\n\n**Scenarios:** A — commands in pieces and “SET 2?5”; B — “\\r\\n” and SET 999; C — the second thermometer vanishes and comes back. All replies must match the protocol and the setpoint must survive."
+      }
+    },
+    {
+      "id": "plan",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "С чего начать отладку пульта?",
+        "kk": "Пульт жөндеуін неден бастау керек?",
+        "en": "Where to start debugging the console?"
+      },
+      "options": [
+        {
+          "ru": "Прогнать три сценария и сравнить ответы с протоколом построчно",
+          "kk": "Үш сценарийді өткізіп, жауаптарды хаттамамен жол бойынша салыстыру",
+          "en": "Run the three scenarios and compare replies with the protocol line by line"
+        },
+        {
+          "ru": "Переписать всё с нуля",
+          "kk": "Бәрін нөлден қайта жазу",
+          "en": "Rewrite everything from scratch"
+        },
+        {
+          "ru": "Поднять скорость порта",
+          "kk": "Порт жылдамдығын көтеру",
+          "en": "Raise the port speed"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Расхождение в первой же неверной строке показывает, какая проверка отсутствует.",
+        "kk": "Бірінші қате жолдағы сәйкессіздік қай тексеріс жоқ екенін көрсетеді.",
+        "en": "The divergence at the first wrong line shows which check is missing."
+      },
+      "skill": "data"
+    },
+    {
+      "type": "lab",
+      "id": "project",
+      "mode": "project",
+      "title": {
+        "ru": "Пульт двух приборов",
+        "kk": "Екі аспаптың пульті",
+        "en": "Two-instrument console"
+      },
+      "task": {
+        "ru": "Стартовый пульт разбирает каждый кусок как команду, верит toInt() и ждёт прибор бесконечно. Пройди три сценария, найди расхождения, исправь, проверь снова все и защити решение.",
+        "kk": "Бастапқы пульт әр бөлікті команда ретінде талдайды, toInt()-ке сенеді және аспапты шексіз күтеді. Үш сценарийден өт, сәйкессіздіктерді тап, түзет, бәрін қайта тексер және шешімді қорға.",
+        "en": "The starting console parses each piece as a command, trusts toInt() and waits for a device forever. Go through the three scenarios, find the divergences, fix them, check all again and defend the solution."
+      },
+      "scene": {
+        "kind": "proto",
+        "duration": 4.5
+      },
+      "variants": [
+        {
+          "i2c": [
+            {
+              "addr": 72,
+              "temp": 23.5
+            },
+            {
+              "addr": 73,
+              "temp": 41.2
+            }
+          ],
+          "packets": [
+            [
+              0.3,
+              "SE"
+            ],
+            [
+              0.5,
+              "T 3"
+            ],
+            [
+              0.7,
+              "0\n"
+            ],
+            [
+              1.2,
+              "SET 2?5\n"
+            ],
+            [
+              1.8,
+              "GET 1\n"
+            ],
+            [
+              2.4,
+              "GET\n"
+            ]
+          ]
+        },
+        {
+          "i2c": [
+            {
+              "addr": 72,
+              "temp": 21
+            },
+            {
+              "addr": 73,
+              "temp": 38.4
+            }
+          ],
+          "packets": [
+            [
+              0.3,
+              "PING\r\n"
+            ],
+            [
+              0.8,
+              "SET 55\r\n"
+            ],
+            [
+              1.3,
+              "SET 999\r\n"
+            ],
+            [
+              1.9,
+              "GET 2\r\n"
+            ],
+            [
+              2.5,
+              "GET\r\n"
+            ]
+          ]
+        },
+        {
+          "i2c": [
+            {
+              "addr": 72,
+              "temp": 19.5
+            },
+            {
+              "addr": 73,
+              "temp": 44,
+              "off": [
+                1,
+                2.6
+              ]
+            }
+          ],
+          "packets": [
+            [
+              0.4,
+              "SET 40\n"
+            ],
+            [
+              1.4,
+              "GET 2\n"
+            ],
+            [
+              1.8,
+              "GET 1\n"
+            ],
+            [
+              3.2,
+              "GET 2\n"
+            ],
+            [
+              3.8,
+              "GET\n"
+            ]
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Сценарий A",
+          "kk": "A сценарийі",
+          "en": "Scenario A"
+        },
+        {
+          "ru": "Сценарий B",
+          "kk": "B сценарийі",
+          "en": "Scenario B"
+        },
+        {
+          "ru": "Сценарий C",
+          "kk": "C сценарийі",
+          "en": "Scenario C"
+        }
+      ],
+      "program": {
+        "lang": "arduino",
+        "start": "#include <Wire.h>\n\nconst int FAN = 9;    // fan PWM\nconst int MAX = 100;  // allowed SET range 0…MAX\nString line = \"\";\nint fan = 0;\n\nfloat readTemp(int addr) {\n  Wire.beginTransmission(addr);\n  Wire.write(0x00);\n  Wire.endTransmission();\n  Wire.requestFrom(addr, 2);\n  while (Wire.available() < 2) {\n  }\n  int hi = Wire.read();\n  int lo = Wire.read();\n  return (hi * 256 + lo) / 10.0;\n}\n\nvoid handle(String cmd) {\n  cmd.trim();\n  if (cmd == \"PING\") {\n    Serial.println(\"PONG\");\n  } else if (cmd.startsWith(\"SET \")) {\n    String arg = cmd.substring(4);\n    int v = arg.toInt();\n    if (v < 0 || v > MAX) {\n      Serial.println(\"ERR 2\");\n      return;\n    }\n    fan = v;\n    analogWrite(FAN, fan);\n    Serial.print(\"OK \");\n    Serial.println(fan);\n  } else if (cmd == \"GET\") {\n    Serial.print(\"VAL \");\n    Serial.println(fan);\n  } else if (cmd == \"GET 1\" || cmd == \"GET 2\") {\n    String ks = cmd.substring(4);\n    int k = ks.toInt();\n    float t = readTemp(k == 1 ? 0x48 : 0x49);\n    if (t < -100) {\n      Serial.println(\"ERR 4\");\n    } else {\n      Serial.print(\"T\");\n      Serial.print(k);\n      Serial.print(\" \");\n      Serial.println(t, 1);\n    }\n  } else {\n    Serial.println(\"ERR 1\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(FAN, OUTPUT);\n  Wire.begin();\n}\n\nvoid loop() {\n  if (Serial.available() > 0) {\n    String chunk = \"\";\n    while (Serial.available() > 0) {\n      chunk += (char)Serial.read();\n    }\n    handle(chunk);\n  }\n}\n"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "replyMatch",
+          "eq": true,
+          "fail": {
+            "ru": "Ответы расходятся с протоколом.",
+            "kk": "Жауаптар хаттамадан ауытқиды.",
+            "en": "The replies diverge from the protocol."
+          }
+        },
+        {
+          "type": "match",
+          "metric": "fan",
+          "truth": "fan"
+        },
+        {
+          "type": "metric",
+          "metric": "earlyReplies",
+          "eq": 0
+        },
+        {
+          "type": "explain",
+          "minWords": 25
+        }
+      ],
+      "explain": {
+        "prompt": {
+          "ru": "Защита: какие сбои связи были в сценариях A, B и C, какая проверка закрывает каждый и что пульт отвечает, когда прибор пропал?",
+          "kk": "Қорғау: A, B және C сценарийлерінде қандай байланыс ақаулары болды, әрқайсысын қандай тексеріс жабады және аспап жоғалғанда пульт не жауап береді?",
+          "en": "Defence: what link failures were in scenarios A, B and C, which check closes each and what does the console reply when a device is gone?"
+        },
+        "rubric": [
+          {
+            "ru": "Объяснён приём строки до \\n",
+            "kk": "\\n-ге дейін жол қабылдау түсіндірілді",
+            "en": "Receiving a line up to \\n is explained"
+          },
+          {
+            "ru": "Объяснены проверки числа и диапазона с кодами",
+            "kk": "Кодтармен сан мен ауқым тексерістері түсіндірілді",
+            "en": "Number and range checks with codes are explained"
+          },
+          {
+            "ru": "Объяснена проверка ответа I²C и ERR 4",
+            "kk": "I²C жауабын тексеру және ERR 4 түсіндірілді",
+            "en": "The I²C reply check and ERR 4 are explained"
+          },
+          {
+            "ru": "Сказано, что уставка сохраняется",
+            "kk": "Баптау сақталатыны айтылды",
+            "en": "It is said that the setpoint is kept"
+          }
+        ]
+      },
+      "hints": [
+        {
+          "ru": "Сценарий A: три ответа на один SET — разбор по кускам; «OK 2» — нет проверки числа.",
+          "kk": "A сценарийі: бір SET-ке үш жауап — бөліктер бойынша талдау; «OK 2» — сан тексерісі жоқ.",
+          "en": "Scenario A: three replies to one SET — parsing by pieces; “OK 2” — no number check."
+        },
+        {
+          "ru": "Сценарий C: после GET 2 пульт замолкает — бесконечное ожидание I²C.",
+          "kk": "C сценарийі: GET 2-ден кейін пульт үндемей қалады — шексіз I²C күту.",
+          "en": "Scenario C: after GET 2 the console goes silent — an endless I²C wait."
+        },
+        {
+          "ru": "Нужны: приём по \\n, isNumber, проверка endTransmission/requestFrom.",
+          "kk": "Керек: \\n бойынша қабылдау, isNumber, endTransmission/requestFrom тексерісі.",
+          "en": "Needed: receive by \\n, isNumber, checking endTransmission/requestFrom."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "#include <Wire.h>\n\nconst int FAN = 9;    // fan PWM\nconst int MAX = 100;  // allowed SET range 0…MAX\nString line = \"\";\nint fan = 0;\n\nbool isNumber(String s) {\n  if (s.length() == 0) return false;\n  for (int i = 0; i < s.length(); i++) {\n    char c = s.charAt(i);\n    if (i == 0 && c == '-' && s.length() > 1) continue;\n    if (c < '0' || c > '9') return false;\n  }\n  return true;\n}\n\nfloat readTemp(int addr) {\n  Wire.beginTransmission(addr);\n  Wire.write(0x00);\n  if (Wire.endTransmission() != 0) return -999;\n  if (Wire.requestFrom(addr, 2) != 2) return -999;\n  int hi = Wire.read();\n  int lo = Wire.read();\n  return (hi * 256 + lo) / 10.0;\n}\n\nvoid handle(String cmd) {\n  cmd.trim();\n  if (cmd == \"PING\") {\n    Serial.println(\"PONG\");\n  } else if (cmd.startsWith(\"SET \")) {\n    String arg = cmd.substring(4);\n    if (!isNumber(arg)) {\n      Serial.println(\"ERR 3\");\n      return;\n    }\n    int v = arg.toInt();\n    if (v < 0 || v > MAX) {\n      Serial.println(\"ERR 2\");\n      return;\n    }\n    fan = v;\n    analogWrite(FAN, fan);\n    Serial.print(\"OK \");\n    Serial.println(fan);\n  } else if (cmd == \"GET\") {\n    Serial.print(\"VAL \");\n    Serial.println(fan);\n  } else if (cmd == \"GET 1\" || cmd == \"GET 2\") {\n    String ks = cmd.substring(4);\n    int k = ks.toInt();\n    float t = readTemp(k == 1 ? 0x48 : 0x49);\n    if (t < -100) {\n      Serial.println(\"ERR 4\");\n    } else {\n      Serial.print(\"T\");\n      Serial.print(k);\n      Serial.print(\" \");\n      Serial.println(t, 1);\n    }\n  } else {\n    Serial.println(\"ERR 1\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(FAN, OUTPUT);\n  Wire.begin();\n}\n\nvoid loop() {\n  while (Serial.available() > 0) {\n    char c = Serial.read();\n    if (c == '\\n') {\n      handle(line);\n      line = \"\";\n    } else {\n      line += c;\n    }\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "#include <Wire.h>\n\nconst int FAN = 9;    // fan PWM\nconst int MAX = 100;  // allowed SET range 0…MAX\nString line = \"\";\nint fan = 0;\n\nbool isNumber(String s) {\n  if (s.length() == 0) return false;\n  for (int i = 0; i < s.length(); i++) {\n    char c = s.charAt(i);\n    if (i == 0 && c == '-' && s.length() > 1) continue;\n    if (c < '0' || c > '9') return false;\n  }\n  return true;\n}\n\nfloat readTemp(int addr) {\n  Wire.beginTransmission(addr);\n  Wire.write(0x00);\n  if (Wire.endTransmission() != 0) return -999;\n  if (Wire.requestFrom(addr, 2) != 2) return -999;\n  int hi = Wire.read();\n  int lo = Wire.read();\n  return (hi * 256 + lo) / 10.0;\n}\n\nvoid handle(String cmd) {\n  cmd.trim();\n  if (cmd == \"PING\") {\n    Serial.println(\"PONG\");\n  } else if (cmd.startsWith(\"SET \")) {\n    String arg = cmd.substring(4);\n    if (!isNumber(arg)) {\n      Serial.println(\"ERR 3\");\n      return;\n    }\n    int v = arg.toInt();\n    if (v < 0 || v > MAX) {\n      Serial.println(\"ERR 2\");\n      return;\n    }\n    fan = v;\n    analogWrite(FAN, fan);\n    Serial.print(\"OK \");\n    Serial.println(fan);\n  } else if (cmd == \"GET\") {\n    Serial.print(\"VAL \");\n    Serial.println(fan);\n  } else if (cmd == \"GET 1\" || cmd == \"GET 2\") {\n    String ks = cmd.substring(4);\n    int k = ks.toInt();\n    float t = readTemp(k == 1 ? 0x48 : 0x49);\n    if (t < -100) {\n      Serial.println(\"ERR 4\");\n    } else {\n      Serial.print(\"T\");\n      Serial.print(k);\n      Serial.print(\" \");\n      Serial.println(t, 1);\n    }\n  } else {\n    Serial.println(\"ERR 1\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(FAN, OUTPUT);\n  Wire.begin();\n}\n\nvoid loop() {\n  while (Serial.available() > 0) {\n    char c = Serial.read();\n    if (c == '\\n') {\n      handle(line);\n      line = \"\";\n    } else {\n      line += c;\n    }\n  }\n}\n"
+          }
+        ],
+        "explain": "Строку собираю по байтам до перевода строки и убираю \\r через trim. Аргумент SET проверяю на цифры (ERR 3) и диапазон (ERR 2), уставка при ошибке не меняется. Ответ термометра проверяю, при пропаже отвечаю ERR 4 и продолжаю работу."
+      },
+      "wrong": {
+        "config": {
+          "program": "#include <Wire.h>\n\nconst int FAN = 9;    // fan PWM\nconst int MAX = 100;  // allowed SET range 0…MAX\nString line = \"\";\nint fan = 0;\n\nfloat readTemp(int addr) {\n  Wire.beginTransmission(addr);\n  Wire.write(0x00);\n  Wire.endTransmission();\n  Wire.requestFrom(addr, 2);\n  while (Wire.available() < 2) {\n  }\n  int hi = Wire.read();\n  int lo = Wire.read();\n  return (hi * 256 + lo) / 10.0;\n}\n\nvoid handle(String cmd) {\n  cmd.trim();\n  if (cmd == \"PING\") {\n    Serial.println(\"PONG\");\n  } else if (cmd.startsWith(\"SET \")) {\n    String arg = cmd.substring(4);\n    int v = arg.toInt();\n    if (v < 0 || v > MAX) {\n      Serial.println(\"ERR 2\");\n      return;\n    }\n    fan = v;\n    analogWrite(FAN, fan);\n    Serial.print(\"OK \");\n    Serial.println(fan);\n  } else if (cmd == \"GET\") {\n    Serial.print(\"VAL \");\n    Serial.println(fan);\n  } else if (cmd == \"GET 1\" || cmd == \"GET 2\") {\n    String ks = cmd.substring(4);\n    int k = ks.toInt();\n    float t = readTemp(k == 1 ? 0x48 : 0x49);\n    if (t < -100) {\n      Serial.println(\"ERR 4\");\n    } else {\n      Serial.print(\"T\");\n      Serial.print(k);\n      Serial.print(\" \");\n      Serial.println(t, 1);\n    }\n  } else {\n    Serial.println(\"ERR 1\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(FAN, OUTPUT);\n  Wire.begin();\n}\n\nvoid loop() {\n  if (Serial.available() > 0) {\n    String chunk = \"\";\n    while (Serial.available() > 0) {\n      chunk += (char)Serial.read();\n    }\n    handle(chunk);\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "#include <Wire.h>\n\nconst int FAN = 9;    // fan PWM\nconst int MAX = 100;  // allowed SET range 0…MAX\nString line = \"\";\nint fan = 0;\n\nfloat readTemp(int addr) {\n  Wire.beginTransmission(addr);\n  Wire.write(0x00);\n  Wire.endTransmission();\n  Wire.requestFrom(addr, 2);\n  while (Wire.available() < 2) {\n  }\n  int hi = Wire.read();\n  int lo = Wire.read();\n  return (hi * 256 + lo) / 10.0;\n}\n\nvoid handle(String cmd) {\n  cmd.trim();\n  if (cmd == \"PING\") {\n    Serial.println(\"PONG\");\n  } else if (cmd.startsWith(\"SET \")) {\n    String arg = cmd.substring(4);\n    int v = arg.toInt();\n    if (v < 0 || v > MAX) {\n      Serial.println(\"ERR 2\");\n      return;\n    }\n    fan = v;\n    analogWrite(FAN, fan);\n    Serial.print(\"OK \");\n    Serial.println(fan);\n  } else if (cmd == \"GET\") {\n    Serial.print(\"VAL \");\n    Serial.println(fan);\n  } else if (cmd == \"GET 1\" || cmd == \"GET 2\") {\n    String ks = cmd.substring(4);\n    int k = ks.toInt();\n    float t = readTemp(k == 1 ? 0x48 : 0x49);\n    if (t < -100) {\n      Serial.println(\"ERR 4\");\n    } else {\n      Serial.print(\"T\");\n      Serial.print(k);\n      Serial.print(\" \");\n      Serial.println(t, 1);\n    }\n  } else {\n    Serial.println(\"ERR 1\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(FAN, OUTPUT);\n  Wire.begin();\n}\n\nvoid loop() {\n  if (Serial.available() > 0) {\n    String chunk = \"\";\n    while (Serial.available() > 0) {\n      chunk += (char)Serial.read();\n    }\n    handle(chunk);\n  }\n}\n"
+          }
+        ],
+        "explain": "Пульт отвечает на каждую пришедшую часть сразу, поэтому работает быстро, а прибор всегда дождётся ответа от термометра, если подождать подольше.",
+        "why": {
+          "ru": "Разбор по кускам, «SET 2?5» = 2, зависание на пропавшем приборе.",
+          "kk": "Бөліктер бойынша талдау, «SET 2?5» = 2, жоғалған аспапта қатып қалу.",
+          "en": "Parsing by pieces, “SET 2?5” = 2, freezing on a vanished device."
+        }
+      },
+      "skill": "microcontrollers",
+      "wrongs": [
+        {
+          "config": {
+            "program": "#include <Wire.h>\n\nconst int FAN = 9;    // fan PWM\nconst int MAX = 100;  // allowed SET range 0…MAX\nString line = \"\";\nint fan = 0;\n\nbool isNumber(String s) {\n  if (s.length() == 0) return false;\n  for (int i = 0; i < s.length(); i++) {\n    char c = s.charAt(i);\n    if (i == 0 && c == '-' && s.length() > 1) continue;\n    if (c < '0' || c > '9') return false;\n  }\n  return true;\n}\n\nfloat readTemp(int addr) {\n  Wire.beginTransmission(addr);\n  Wire.write(0x00);\n  Wire.endTransmission();\n  Wire.requestFrom(addr, 2);\n  while (Wire.available() < 2) {\n  }\n  int hi = Wire.read();\n  int lo = Wire.read();\n  return (hi * 256 + lo) / 10.0;\n}\n\nvoid handle(String cmd) {\n  cmd.trim();\n  if (cmd == \"PING\") {\n    Serial.println(\"PONG\");\n  } else if (cmd.startsWith(\"SET \")) {\n    String arg = cmd.substring(4);\n    if (!isNumber(arg)) {\n      Serial.println(\"ERR 3\");\n      return;\n    }\n    int v = arg.toInt();\n    if (v < 0 || v > MAX) {\n      Serial.println(\"ERR 2\");\n      return;\n    }\n    fan = v;\n    analogWrite(FAN, fan);\n    Serial.print(\"OK \");\n    Serial.println(fan);\n  } else if (cmd == \"GET\") {\n    Serial.print(\"VAL \");\n    Serial.println(fan);\n  } else if (cmd == \"GET 1\" || cmd == \"GET 2\") {\n    String ks = cmd.substring(4);\n    int k = ks.toInt();\n    float t = readTemp(k == 1 ? 0x48 : 0x49);\n    if (t < -100) {\n      Serial.println(\"ERR 4\");\n    } else {\n      Serial.print(\"T\");\n      Serial.print(k);\n      Serial.print(\" \");\n      Serial.println(t, 1);\n    }\n  } else {\n    Serial.println(\"ERR 1\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(FAN, OUTPUT);\n  Wire.begin();\n}\n\nvoid loop() {\n  while (Serial.available() > 0) {\n    char c = Serial.read();\n    if (c == '\\n') {\n      handle(line);\n      line = \"\";\n    } else {\n      line += c;\n    }\n  }\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "#include <Wire.h>\n\nconst int FAN = 9;    // fan PWM\nconst int MAX = 100;  // allowed SET range 0…MAX\nString line = \"\";\nint fan = 0;\n\nbool isNumber(String s) {\n  if (s.length() == 0) return false;\n  for (int i = 0; i < s.length(); i++) {\n    char c = s.charAt(i);\n    if (i == 0 && c == '-' && s.length() > 1) continue;\n    if (c < '0' || c > '9') return false;\n  }\n  return true;\n}\n\nfloat readTemp(int addr) {\n  Wire.beginTransmission(addr);\n  Wire.write(0x00);\n  Wire.endTransmission();\n  Wire.requestFrom(addr, 2);\n  while (Wire.available() < 2) {\n  }\n  int hi = Wire.read();\n  int lo = Wire.read();\n  return (hi * 256 + lo) / 10.0;\n}\n\nvoid handle(String cmd) {\n  cmd.trim();\n  if (cmd == \"PING\") {\n    Serial.println(\"PONG\");\n  } else if (cmd.startsWith(\"SET \")) {\n    String arg = cmd.substring(4);\n    if (!isNumber(arg)) {\n      Serial.println(\"ERR 3\");\n      return;\n    }\n    int v = arg.toInt();\n    if (v < 0 || v > MAX) {\n      Serial.println(\"ERR 2\");\n      return;\n    }\n    fan = v;\n    analogWrite(FAN, fan);\n    Serial.print(\"OK \");\n    Serial.println(fan);\n  } else if (cmd == \"GET\") {\n    Serial.print(\"VAL \");\n    Serial.println(fan);\n  } else if (cmd == \"GET 1\" || cmd == \"GET 2\") {\n    String ks = cmd.substring(4);\n    int k = ks.toInt();\n    float t = readTemp(k == 1 ? 0x48 : 0x49);\n    if (t < -100) {\n      Serial.println(\"ERR 4\");\n    } else {\n      Serial.print(\"T\");\n      Serial.print(k);\n      Serial.print(\" \");\n      Serial.println(t, 1);\n    }\n  } else {\n    Serial.println(\"ERR 1\");\n  }\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(FAN, OUTPUT);\n  Wire.begin();\n}\n\nvoid loop() {\n  while (Serial.available() > 0) {\n    char c = Serial.read();\n    if (c == '\\n') {\n      handle(line);\n      line = \"\";\n    } else {\n      line += c;\n    }\n  }\n}\n"
+            }
+          ],
+          "explain": "Собираю строку до перевода строки, проверяю число и диапазон с кодами ошибок, а термометр жду до тех пор, пока он не ответит, так надёжнее.",
+          "why": {
+            "ru": "Протокол верный, но ожидание I²C бесконечное: сценарий C замирает.",
+            "kk": "Хаттама дұрыс, бірақ I²C күту шексіз: C сценарийі қатып қалады.",
+            "en": "The protocol is right but the I²C wait is endless: scenario C freezes."
+          }
+        }
+      ]
+    }
+  ]
+}

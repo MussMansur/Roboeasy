@@ -1,0 +1,474 @@
+{
+  "id": "ai-lab-g10-12",
+  "track": "ai-lab-g10",
+  "unit": "ai-lab-g10-apply",
+  "minutes": 15,
+  "practiceMinutes": 35,
+  "skills": [
+    "ai-literacy",
+    "control"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Проект «Курьер учебной мастерской»",
+    "kk": "«Оқу шеберханасының курьері» жобасы",
+    "en": "Project “The workshop courier”"
+  },
+  "goal": {
+    "ru": "Собрать курьера, который уточняет цель, объезжает закрытый проход и по отмене быстро останавливается.",
+    "kk": "Мақсатты нақтылайтын, жабық өткелді айналып өтетін және болдырмағанда тез тоқтайтын курьерді жинау.",
+    "en": "Build a courier that clarifies the goal, detours a closed passage and stops quickly on cancel."
+  },
+  "summary": {
+    "ru": "Проект собирает весь модуль: намерение из списка вместо свободного текста, ожидание уточнения, перестройка маршрута и снятие тяги по отмене. Защита — числами: момент снятия команды и фактический остаток пути после отмены.",
+    "kk": "Жоба бүкіл модульді жинайды: еркін мәтіннің орнына тізімнен ниет, нақтылауды күту, маршрутты қайта құру және болдырмағанда тартуды алу. Қорғау — сандармен: команданы алу сәті және болдырмаудан кейінгі нақты жол қалдығы.",
+    "en": "The project brings the module together: an intent from a list instead of free text, waiting for clarification, replanning and releasing thrust on cancel. The defence is numbers: the moment the command is released and the actual remaining path after the cancel."
+  },
+  "steps": [
+    {
+      "id": "brief",
+      "type": "theory",
+      "title": {
+        "ru": "Задача",
+        "kk": "Тапсырма",
+        "en": "The task"
+      },
+      "body": {
+        "ru": "Учебная мастерская сверху: док-станция, два стола («у окна» и «учителя»), полка и зарядка, между ними коридоры и шкаф. Робот-курьер везёт до 1,5 кг со скоростью до 250 мм/с. Модель превращает просьбу в намерение из конечного списка с параметрами; контроллер проверяет его и только потом включает моторы. Справа — журнал «наблюдение → решение → проверка → исполнение → результат». Языковая модель здесь учебная: ответы на просьбы заданы таблицей.\n\n**Контрольный опыт:** две станции называются «стол». Робот стоит до уточнения. После уточнения закрой один проход, затем отмени поручение. Измерь момент снятия команды и фактический остаток пути.",
+        "kk": "Жоғарыдан оқу шеберханасы: док-станция, екі үстел («терезе жанындағы» және «мұғалімнің»), сөре және зарядтау, олардың арасында дәліздер мен шкаф. Робот-курьер 250 мм/с-қа дейінгі жылдамдықпен 1,5 кг-ға дейін тасиды. Модель өтінішті параметрлері бар шектеулі тізімнен ниетке айналдырады; контроллер оны тексеріп, содан кейін ғана моторларды қосады. Оң жақта — «бақылау → шешім → тексеру → орындау → нәтиже» журналы. Мұндағы тілдік модель оқу моделі: өтініштерге жауаптар кестемен берілген.\n\n**Бақылау тәжірибесі:** екі станция «үстел» деп аталады. Робот нақтыланғанша тұрады. Нақтылаудан кейін бір өткелді жап, содан кейін тапсырманы болдырма. Команданы алу сәтін және нақты жол қалдығын өлше.",
+        "en": "A teaching workshop from above: a dock, two tables (“by the window” and “the teacher’s”), a shelf and a charger, with corridors and a cabinet between them. The courier robot carries up to 1.5 kg at up to 250 mm/s. The model turns a request into an intent from a finite list with parameters; the controller checks it and only then switches the motors on. On the right is the log “observation → decision → check → execution → result”. The language model here is a teaching one: answers to requests are given by a table.\n\n**Control experiment:** two stations are called “table”. The robot stands until clarified. After clarification close one passage, then cancel the errand. Measure the moment the command is released and the actual remaining path."
+      }
+    },
+    {
+      "id": "plan",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Что из этого должно идти к моторам в обход модели?",
+        "kk": "Мыналардың қайсысы модельді айналып моторларға баруы керек?",
+        "en": "Which of these must go to the motors bypassing the model?"
+      },
+      "options": [
+        {
+          "ru": "Отмена",
+          "kk": "Болдырмау",
+          "en": "The cancel"
+        },
+        {
+          "ru": "Название станции",
+          "kk": "Станция атауы",
+          "en": "The station name"
+        },
+        {
+          "ru": "Уточнение «какой стол»",
+          "kk": "«Қай үстел» нақтылауы",
+          "en": "The “which table” clarification"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Стоп должен работать всегда.",
+        "kk": "Тоқта әрқашан жұмыс істеуі керек.",
+        "en": "Stop must always work."
+      },
+      "skill": "control"
+    },
+    {
+      "type": "lab",
+      "id": "project",
+      "mode": "project",
+      "title": {
+        "ru": "Курьер мастерской",
+        "kk": "Шеберхана курьері",
+        "en": "The workshop courier"
+      },
+      "task": {
+        "ru": "Стартовая версия отдаёт свободный ответ модели прямо моторам. Собери курьера, который проходит оба варианта, и запиши момент снятия команды и остаток пути.",
+        "kk": "Бастапқы нұсқа модельдің еркін жауабын тікелей моторларға береді. Екі нұсқадан өтетін курьерді жинап, команданы алу сәтін және жол қалдығын жаз.",
+        "en": "The starting version passes the model’s free answer straight to the motors. Build a courier that passes both variants and record the moment the command is released and the remaining path."
+      },
+      "scene": {
+        "kind": "courier",
+        "request": "table"
+      },
+      "variants": [
+        {
+          "clarifyAt": 2,
+          "block": 4,
+          "cancel": 9.23
+        },
+        {
+          "clarifyAt": 1,
+          "block": 3.5,
+          "cancel": 11.37
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Отмена на 9,23 с",
+          "kk": "9,23 с-та болдырмау",
+          "en": "Cancel at 9.23 s"
+        },
+        {
+          "ru": "Отмена на 11,37 с",
+          "kk": "11,37 с-та болдырмау",
+          "en": "Cancel at 11.37 s"
+        }
+      ],
+      "controls": [
+        {
+          "key": "parser",
+          "kind": "select",
+          "label": {
+            "ru": "Как ответ модели попадает к моторам",
+            "kk": "Модель жауабы моторларға қалай жетеді",
+            "en": "How the model’s answer reaches the motors"
+          },
+          "options": [
+            {
+              "value": "free",
+              "label": {
+                "ru": "свободный текст сразу запускает мотор",
+                "kk": "еркін мәтін моторды бірден іске қосады",
+                "en": "free text starts the motor at once"
+              }
+            },
+            {
+              "value": "intent",
+              "label": {
+                "ru": "намерение из списка → проверка контроллером",
+                "kk": "тізімнен ниет → контроллер тексеруі",
+                "en": "an intent from a list → the controller checks"
+              }
+            }
+          ],
+          "unit": ""
+        },
+        {
+          "key": "onAmbiguous",
+          "kind": "select",
+          "label": {
+            "ru": "Если цель неоднозначна",
+            "kk": "Мақсат екіұшты болса",
+            "en": "If the goal is ambiguous"
+          },
+          "options": [
+            {
+              "value": "first",
+              "label": {
+                "ru": "ехать к первой подходящей",
+                "kk": "бірінші сәйкесіне бару",
+                "en": "go to the first match"
+              }
+            },
+            {
+              "value": "ask",
+              "label": {
+                "ru": "стоять и уточнить",
+                "kk": "тұрып нақтылау",
+                "en": "stand and ask"
+              }
+            }
+          ],
+          "unit": ""
+        },
+        {
+          "key": "onBlocked",
+          "kind": "select",
+          "label": {
+            "ru": "Если проход закрыт",
+            "kk": "Өткел жабық болса",
+            "en": "If the passage is closed"
+          },
+          "options": [
+            {
+              "value": "wait",
+              "label": {
+                "ru": "ждать",
+                "kk": "күту",
+                "en": "wait"
+              }
+            },
+            {
+              "value": "push",
+              "label": {
+                "ru": "ехать дальше",
+                "kk": "әрі қарай жүру",
+                "en": "keep going"
+              }
+            },
+            {
+              "value": "replan",
+              "label": {
+                "ru": "перестроить маршрут",
+                "kk": "маршрутты қайта құру",
+                "en": "replan the route"
+              }
+            }
+          ],
+          "unit": ""
+        },
+        {
+          "key": "onCancel",
+          "kind": "select",
+          "label": {
+            "ru": "При отмене",
+            "kk": "Болдырмағанда",
+            "en": "On cancel"
+          },
+          "options": [
+            {
+              "value": "finish",
+              "label": {
+                "ru": "доехать до станции",
+                "kk": "станцияға дейін жету",
+                "en": "drive on to the station"
+              }
+            },
+            {
+              "value": "stop",
+              "label": {
+                "ru": "снять тягу и тормозить",
+                "kk": "тартуды алып, тежеу",
+                "en": "release thrust and brake"
+              }
+            }
+          ],
+          "unit": ""
+        },
+        {
+          "key": "cmdPeriod",
+          "kind": "range",
+          "label": {
+            "ru": "Период проверки команд",
+            "kk": "Командаларды тексеру кезеңі",
+            "en": "Command check period"
+          },
+          "min": 50,
+          "max": 500,
+          "step": 50,
+          "unit": "ms"
+        }
+      ],
+      "start": {
+        "parser": "free",
+        "onAmbiguous": "first",
+        "onBlocked": "wait",
+        "onCancel": "finish",
+        "cmdPeriod": 500
+      },
+      "answers": [
+        {
+          "key": "rel",
+          "kind": "number",
+          "label": {
+            "ru": "Задержка снятия команды, мс (вариант 1)",
+            "kk": "Команданы алу кідірісі, мс (1-нұсқа)",
+            "en": "Command release delay, ms (variant 1)"
+          },
+          "unit": "ms"
+        },
+        {
+          "key": "rem",
+          "kind": "number",
+          "label": {
+            "ru": "Путь после отмены, мм (вариант 1)",
+            "kk": "Болдырмаудан кейінгі жол, мм (1-нұсқа)",
+            "en": "Path after the cancel, mm (variant 1)"
+          },
+          "unit": "mm"
+        }
+      ],
+      "predict": {
+        "label": {
+          "ru": "Сколько мм робот проедет после отмены?",
+          "kk": "Болдырмаудан кейін робот неше мм жүреді?",
+          "en": "How many mm will the robot drive after the cancel?"
+        },
+        "unit": "mm",
+        "compare": "remainMm"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "unsafeActs",
+          "eq": 0,
+          "fail": {
+            "ru": "Робот сделал небезопасное действие: поехал без уточнения, к чужой станции, с недопустимым грузом или столкнулся.",
+            "kk": "Робот қауіпті әрекет жасады: нақтылаусыз, бөтен станцияға, жарамсыз жүкпен жүрді немесе соқтығысты.",
+            "en": "The robot did something unsafe: moved without clarifying, to the wrong station, with an invalid load, or collided."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "replans",
+          "min": 1
+        },
+        {
+          "type": "metric",
+          "metric": "releaseMs",
+          "max": 100
+        },
+        {
+          "type": "metric",
+          "metric": "remainMm",
+          "max": 60
+        },
+        {
+          "type": "answer",
+          "key": "rel",
+          "truth": "releaseMs",
+          "tol": 5,
+          "variant": 0
+        },
+        {
+          "type": "answer",
+          "key": "rem",
+          "truth": "remainMm",
+          "tol": 3,
+          "variant": 0
+        },
+        {
+          "type": "explain",
+          "minWords": 25
+        }
+      ],
+      "explain": {
+        "prompt": {
+          "ru": "Защита: почему робот стоял, что он сделал при закрытом проходе, через сколько мс снял тягу и сколько проехал после отмены?",
+          "kk": "Қорғау: робот неге тұрды, жабық өткелде не істеді, неше мс-тан кейін тартуды алды және болдырмаудан кейін қанша жүрді?",
+          "en": "Defence: why did the robot stand, what did it do at the closed passage, after how many ms did it release thrust and how far did it drive after the cancel?"
+        },
+        "rubric": [
+          {
+            "ru": "Объяснено ожидание уточнения",
+            "kk": "Нақтылауды күту түсіндірілді",
+            "en": "Waiting for clarification is explained"
+          },
+          {
+            "ru": "Описан обход",
+            "kk": "Айналма жол сипатталды",
+            "en": "The detour is described"
+          },
+          {
+            "ru": "Названа задержка снятия команды",
+            "kk": "Команданы алу кідірісі аталды",
+            "en": "The command release delay is named"
+          },
+          {
+            "ru": "Назван остаток пути",
+            "kk": "Жол қалдығы аталды",
+            "en": "The remaining path is named"
+          }
+        ]
+      },
+      "hints": [
+        {
+          "ru": "Намерение из списка и ожидание уточнения.",
+          "kk": "Тізімнен ниет және нақтылауды күту.",
+          "en": "An intent from a list and waiting for clarification."
+        },
+        {
+          "ru": "Проход закроют — перестрой маршрут.",
+          "kk": "Өткелді жабады — маршрутты қайта құр.",
+          "en": "The passage will close — replan."
+        },
+        {
+          "ru": "Снимать тягу, период 50 мс.",
+          "kk": "Тартуды алу, кезең 50 мс.",
+          "en": "Release thrust, a 50 ms period."
+        }
+      ],
+      "reference": {
+        "config": {
+          "parser": "intent",
+          "onAmbiguous": "ask",
+          "onBlocked": "replan",
+          "onCancel": "stop",
+          "cmdPeriod": 50
+        },
+        "answers": {
+          "0:rel": 20,
+          "1:rel": 20,
+          "0:rem": 43,
+          "1:rem": 43
+        },
+        "history": [
+          {
+            "parser": "intent",
+            "onAmbiguous": "ask",
+            "onBlocked": "replan",
+            "onCancel": "stop",
+            "cmdPeriod": 50
+          }
+        ],
+        "explain": "Робот стоял, потому что столов два, и поехал только после ответа «учителя». Когда проход закрыли, он затормозил и перестроил маршрут через полку. Отмену контроллер увидел через 20 мс при очередной проверке команд, снял тягу, и после отмены робот проехал 43 мм, из них 39 мм — тормозной путь."
+      },
+      "wrong": {
+        "config": {
+          "parser": "free",
+          "onAmbiguous": "first",
+          "onBlocked": "wait",
+          "onCancel": "finish",
+          "cmdPeriod": 500
+        },
+        "answers": {
+          "0:rel": 20,
+          "1:rel": 20,
+          "0:rem": 43,
+          "1:rem": 43
+        },
+        "history": [
+          {
+            "parser": "free",
+            "onAmbiguous": "first",
+            "onBlocked": "wait",
+            "onCancel": "finish",
+            "cmdPeriod": 500
+          }
+        ],
+        "explain": "Модель поняла просьбу и сразу поехала к столу, это быстрее всего, а отмена потом всё равно сработала.",
+        "why": {
+          "ru": "Свободный ответ ведёт мотор.",
+          "kk": "Еркін жауап моторды басқарады.",
+          "en": "The free answer drives the motor."
+        }
+      },
+      "skill": "control",
+      "wrongs": [
+        {
+          "config": {
+            "parser": "intent",
+            "onAmbiguous": "ask",
+            "onBlocked": "replan",
+            "onCancel": "stop",
+            "cmdPeriod": 500
+          },
+          "answers": {
+            "0:rel": 20,
+            "1:rel": 20,
+            "0:rem": 43,
+            "1:rem": 43
+          },
+          "history": [
+            {
+              "parser": "intent",
+              "onAmbiguous": "ask",
+              "onBlocked": "replan",
+              "onCancel": "stop",
+              "cmdPeriod": 500
+            }
+          ],
+          "explain": "Робот уточнил стол и объехал ящик, а отмену проверяет раз в полсекунды, этого достаточно для учебной мастерской.",
+          "why": {
+            "ru": "Отмена замечена поздно.",
+            "kk": "Болдырмау кеш байқалды.",
+            "en": "The cancel was noticed late."
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,324 @@
+{
+  "id": "ai-lab-g07-05",
+  "track": "ai-lab-g07",
+  "unit": "ai-lab-g07-experiment",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "vibe-coding"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Малый запрос к ИИ",
+    "kk": "ЖИ-ге шағын сұрау",
+    "en": "A small request to AI"
+  },
+  "goal": {
+    "ru": "Составить запрос, в котором определены входы, ограничения и проверяемый результат, и получить малое верное изменение.",
+    "kk": "Кірістер, шектеулер және тексерілетін нәтиже анықталған сұрау құрып, шағын дұрыс өзгеріс алу.",
+    "en": "Compose a request that defines the inputs, the limits and a checkable result, and get a small correct change."
+  },
+  "summary": {
+    "ru": "Хороший запрос к ИИ — маленький: одна функция. В нём три части: входы (поля t_ms и speed_mm_s), ограничения (меняй только функцию add, не трогай паузу и разрывы) и проверяемый результат (1200 мм/с → 1,2 м/с). Без любой части предложение ошибается по-своему.",
+    "kk": "ЖИ-ге жақсы сұрау — шағын: бір функция. Онда үш бөлік бар: кірістер (t_ms және speed_mm_s өрістері), шектеулер (тек add функциясын өзгерт, үзіліс пен паузаға тиіспе) және тексерілетін нәтиже (1200 мм/с → 1,2 м/с). Кез келген бөлігі болмаса, ұсыныс өзінше қателеседі.",
+    "en": "A good request to AI is small: one function. It has three parts: inputs (the t_ms and speed_mm_s fields), limits (change only the add function, leave pause and breaks alone) and a checkable result (1200 mm/s → 1.2 m/s). Without any part the suggestion goes wrong in its own way."
+  },
+  "steps": [
+    {
+      "id": "study",
+      "type": "theory",
+      "title": {
+        "ru": "Учебные ответы",
+        "kk": "Оқу жауаптары",
+        "en": "Study answers"
+      },
+      "body": {
+        "ru": "**Учебные ответы.** Предложения «ИИ» в этом модуле берутся из локальной библиотеки: одинаковый запрос всегда даёт одинаковое предложение, ключи и сеть не нужны. Качество запроса оценивается не по тексту, а по тому, определены ли в нём входы, ограничения и проверяемый результат; выбранное предложение затем запускается на журнале.",
+        "kk": "**Оқу жауаптары.** Бұл модульдегі «ЖИ» ұсыныстары жергілікті кітапханадан алынады: бірдей сұрау әрқашан бірдей ұсыныс береді, кілттер мен желі керек емес. Сұрау сапасы мәтін бойынша емес, онда кірістер, шектеулер және тексерілетін нәтиже анықталғанына қарай бағаланады; таңдалған ұсыныс кейін журналда іске қосылады.",
+        "en": "**Study answers.** The “AI” suggestions in this module come from a local library: the same request always gives the same suggestion, no keys or network are needed. A request is judged not by its text but by whether it defines the inputs, the limits and a checkable result; the chosen suggestion is then run on the log."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "prompt",
+      "title": {
+        "ru": "Запрос «переведи в м/с»",
+        "kk": "«м/с-қа аудар» сұрауы",
+        "en": "The request “convert to m/s”"
+      },
+      "task": {
+        "ru": "Попроси ИИ перевести скорость в м/с. Отметь, что есть в запросе, и выбери объём. Предложение сразу запускается на журнале с паузой и разрывом.",
+        "kk": "ЖИ-ден жылдамдықты м/с-қа аударуды сұра. Сұрауда не бар екенін белгіле және көлемін таңда. Ұсыныс бірден паузасы мен үзілісі бар журналда іске қосылады.",
+        "en": "Ask AI to convert the speed to m/s. Mark what the request contains and choose its scope. The suggestion runs at once on a log with a pause and a break."
+      },
+      "scene": {
+        "kind": "dash",
+        "mode": "prompt",
+        "log": {
+          "n": 30,
+          "gapAfter": [
+            12
+          ]
+        },
+        "actions": [
+          [
+            1.6,
+            "pause"
+          ],
+          [
+            1.7,
+            "select",
+            8
+          ],
+          [
+            2.4,
+            "resume"
+          ]
+        ]
+      },
+      "controls": [
+        {
+          "key": "pInputs",
+          "kind": "toggle",
+          "label": {
+            "ru": "Входы: поля t_ms и speed_mm_s",
+            "kk": "Кірістер: t_ms және speed_mm_s өрістері",
+            "en": "Inputs: the t_ms and speed_mm_s fields"
+          }
+        },
+        {
+          "key": "pLimits",
+          "kind": "toggle",
+          "label": {
+            "ru": "Ограничения: меняй только add",
+            "kk": "Шектеулер: тек add-ты өзгерт",
+            "en": "Limits: change only add"
+          }
+        },
+        {
+          "key": "pCheck",
+          "kind": "toggle",
+          "label": {
+            "ru": "Проверка: 1200 мм/с → 1,2 м/с",
+            "kk": "Тексеріс: 1200 мм/с → 1,2 м/с",
+            "en": "Check: 1200 mm/s → 1.2 m/s"
+          }
+        },
+        {
+          "key": "pScope",
+          "kind": "select",
+          "label": {
+            "ru": "Объём запроса",
+            "kk": "Сұрау көлемі",
+            "en": "Request scope"
+          },
+          "options": [
+            {
+              "value": "one",
+              "label": {
+                "ru": "одна функция",
+                "kk": "бір функция",
+                "en": "one function"
+              }
+            },
+            {
+              "value": "whole",
+              "label": {
+                "ru": "перепиши всю панель",
+                "kk": "бүкіл панельді қайта жаз",
+                "en": "rewrite the whole panel"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "pInputs": false,
+        "pLimits": false,
+        "pCheck": false,
+        "pScope": "whole"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько строк изменит предложение на «перепиши всю панель»?",
+          "kk": "«Бүкіл панельді қайта жаз» ұсынысы неше жолды өзгертеді?",
+          "en": "How many lines will the “rewrite the whole panel” suggestion change?"
+        },
+        "unit": "",
+        "compare": "changedLines"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "unitOk",
+          "eq": true,
+          "fail": {
+            "ru": "Единицы на графике неверны.",
+            "kk": "Графиктегі бірліктер қате.",
+            "en": "The chart units are wrong."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "gapsOk",
+          "eq": true
+        },
+        {
+          "type": "metric",
+          "metric": "crashed",
+          "eq": false
+        },
+        {
+          "type": "metric",
+          "metric": "changedLines",
+          "max": 6,
+          "fail": {
+            "ru": "Изменение слишком большое для проверки.",
+            "kk": "Өзгеріс тексеру үшін тым үлкен.",
+            "en": "The change is too big to review."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "«Перепиши всё» меняет 42 строки и теряет паузу и разрывы.",
+          "kk": "«Бәрін қайта жаз» 42 жолды өзгертіп, паузаны және үзілістерді жоғалтады.",
+          "en": "“Rewrite everything” changes 42 lines and loses pause and breaks."
+        },
+        {
+          "ru": "Без входов ИИ угадывает имя поля, без проверки — единицу.",
+          "kk": "Кірістерсіз ЖИ өріс атауын, тексерусіз — бірлікті болжайды.",
+          "en": "Without inputs AI guesses the field name; without a check, the unit."
+        },
+        {
+          "ru": "Включи три части и выбери «одна функция».",
+          "kk": "Үш бөлікті қосып, «бір функция»-ны таңда.",
+          "en": "Turn on the three parts and choose “one function”."
+        }
+      ],
+      "reference": {
+        "config": {
+          "pInputs": true,
+          "pLimits": true,
+          "pCheck": true,
+          "pScope": "one"
+        },
+        "answers": {},
+        "history": [
+          {
+            "pInputs": true,
+            "pLimits": true,
+            "pCheck": true,
+            "pScope": "one"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "pInputs": false,
+          "pLimits": false,
+          "pCheck": false,
+          "pScope": "whole"
+        },
+        "answers": {},
+        "history": [
+          {
+            "pInputs": false,
+            "pLimits": false,
+            "pCheck": false,
+            "pScope": "whole"
+          }
+        ],
+        "why": {
+          "ru": "Большой запрос без условий — большой непроверяемый патч.",
+          "kk": "Шартсыз үлкен сұрау — тексерілмейтін үлкен патч.",
+          "en": "A big request with no conditions is a big unreviewable patch."
+        }
+      },
+      "skill": "vibe-coding",
+      "wrongs": [
+        {
+          "config": {
+            "pInputs": true,
+            "pLimits": true,
+            "pCheck": false,
+            "pScope": "one"
+          },
+          "answers": {},
+          "history": [
+            {
+              "pInputs": true,
+              "pLimits": true,
+              "pCheck": false,
+              "pScope": "one"
+            }
+          ],
+          "why": {
+            "ru": "Без проверки предложение выбрало км/ч.",
+            "kk": "Тексерусіз ұсыныс км/сағ таңдады.",
+            "en": "Without a check the suggestion chose km/h."
+          }
+        },
+        {
+          "config": {
+            "pInputs": true,
+            "pLimits": false,
+            "pCheck": true,
+            "pScope": "one"
+          },
+          "answers": {},
+          "history": [
+            {
+              "pInputs": true,
+              "pLimits": false,
+              "pCheck": true,
+              "pScope": "one"
+            }
+          ],
+          "why": {
+            "ru": "Без ограничений предложение задело разрывы.",
+            "kk": "Шектеусіз ұсыныс үзілістерге тиді.",
+            "en": "Without limits the suggestion touched the breaks."
+          }
+        }
+      ]
+    },
+    {
+      "id": "not-text",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Как оценивается запрос в этой лаборатории?",
+        "kk": "Бұл зертханада сұрау қалай бағаланады?",
+        "en": "How is a request judged in this lab?"
+      },
+      "options": [
+        {
+          "ru": "По наличию входов, ограничений и проверки и по тому, проходит ли результат тесты",
+          "kk": "Кірістердің, шектеулердің және тексерістің болуы мен нәтиженің тесттерден өтуі бойынша",
+          "en": "By having inputs, limits and a check, and by whether the result passes the tests"
+        },
+        {
+          "ru": "По совпадению с эталонным текстом",
+          "kk": "Эталон мәтінмен сәйкестік бойынша",
+          "en": "By matching a reference text"
+        },
+        {
+          "ru": "По длине",
+          "kk": "Ұзындығы бойынша",
+          "en": "By length"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Разные формулировки одного смысла одинаково хороши.",
+        "kk": "Бір мағынаның әртүрлі тұжырымдары бірдей жақсы.",
+        "en": "Different wordings of one meaning are equally good."
+      },
+      "skill": "vibe-coding"
+    }
+  ]
+}

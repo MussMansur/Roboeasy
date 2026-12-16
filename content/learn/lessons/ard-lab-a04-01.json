@@ -1,0 +1,182 @@
+{
+  "id": "ard-lab-a04-01",
+  "track": "ard-lab-a04",
+  "unit": "ard-lab-a04-explore",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "data",
+    "microcontrollers"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Шум в покое",
+    "kk": "Тыныштықтағы шу",
+    "en": "Noise at rest"
+  },
+  "goal": {
+    "ru": "Измерить размах шума неподвижного уровня в кодах.",
+    "kk": "Қозғалмайтын деңгей шуының құлашын кодпен өлшеу.",
+    "en": "Measure the noise amplitude of a still level in codes."
+  },
+  "summary": {
+    "ru": "Даже неподвижный уровень даёт разные отсчёты: шум ±6 кодов вокруг 500. Это ограничивает, какие изменения вообще можно заметить.",
+    "kk": "Қозғалмайтын деңгей де әртүрлі есептер береді: 500 маңында ±6 код шу. Бұл қандай өзгерістерді байқауға болатынын шектейді.",
+    "en": "Even a still level gives different readings: ±6 codes of noise around 500. This limits which changes can be noticed at all."
+  },
+  "steps": [
+    {
+      "id": "bench",
+      "type": "theory",
+      "title": {
+        "ru": "Стенд уровня",
+        "kk": "Деңгей стенді",
+        "en": "The level bench"
+      },
+      "body": {
+        "ru": "Датчик уровня жидкости подключён к A0 (коды 0…1023). Индикатор тревоги — D13: он должен гореть, пока **настоящий** уровень выше порога. На графике: пунктир — настоящий уровень, серая линия — сырые отсчёты, синяя — что печатает скетч.",
+        "kk": "Сұйықтық деңгейінің датчигі A0-ге қосылған (кодтар 0…1023). Дабыл индикаторы — D13: ол **нағыз** деңгей шектен жоғары болғанда жануы керек. Графикте: пунктир — нағыз деңгей, сұр сызық — шикі есептер, көк — скетч басатын мән.",
+        "en": "A liquid level sensor is wired to A0 (codes 0…1023). The alarm indicator is D13: it must be on while the **true** level is above the threshold. On the graph: dashed — the true level, grey — raw readings, blue — what the sketch prints."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "rest",
+      "mode": "experiment",
+      "title": {
+        "ru": "Бак стоит",
+        "kk": "Бак тұр",
+        "en": "The tank stands still"
+      },
+      "task": {
+        "ru": "Уровень не меняется. Запусти скетч, посмотри на разброс чисел и запиши, на сколько кодов отсчёт отходит от среднего (±).",
+        "kk": "Деңгей өзгермейді. Скетчті іске қосып, сандардың шашырауына қара және есеп орташадан неше кодқа ауытқитынын жаз (±).",
+        "en": "The level does not change. Run the sketch, look at the spread of numbers and write how many codes a reading departs from the mean (±)."
+      },
+      "scene": {
+        "kind": "signal",
+        "duration": 5,
+        "level": 500,
+        "noise": 6
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int raw = analogRead(A0);\n  Serial.println(raw);\n  delay(100);\n}\n"
+      },
+      "answers": [
+        {
+          "key": "amp",
+          "kind": "number",
+          "label": {
+            "ru": "Амплитуда шума, ± кодов",
+            "kk": "Шу амплитудасы, ± код",
+            "en": "Noise amplitude, ± codes"
+          },
+          "unit": ""
+        }
+      ],
+      "predict": {
+        "label": {
+          "ru": "Насколько наибольший отсчёт отличается от 500?",
+          "kk": "Ең үлкен есеп 500-ден қаншаға ерекшеленеді?",
+          "en": "How far does the largest reading differ from 500?"
+        },
+        "unit": "",
+        "compare": "maxErr"
+      },
+      "checks": [
+        {
+          "type": "answer",
+          "key": "amp",
+          "truth": "noise",
+          "tol": 1
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Найди наибольшее и наименьшее число в мониторе.",
+          "kk": "Монитордан ең үлкен және ең кіші санды тап.",
+          "en": "Find the largest and smallest numbers in the monitor."
+        },
+        {
+          "ru": "Амплитуда — половина размаха: (max − min) / 2.",
+          "kk": "Амплитуда — құлаштың жартысы: (max − min) / 2.",
+          "en": "The amplitude is half the range: (max − min) / 2."
+        },
+        {
+          "ru": "Числа лежат от 494 до 506: ±6.",
+          "kk": "Сандар 494-тен 506-ға дейін: ±6.",
+          "en": "The numbers lie from 494 to 506: ±6."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int raw = analogRead(A0);\n  Serial.println(raw);\n  delay(100);\n}\n"
+        },
+        "answers": {
+          "0:amp": 6
+        },
+        "history": [
+          {
+            "program": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int raw = analogRead(A0);\n  Serial.println(raw);\n  delay(100);\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int raw = analogRead(A0);\n  Serial.println(raw);\n  delay(100);\n}\n"
+        },
+        "answers": {
+          "0:amp": 12
+        },
+        "history": [
+          {
+            "program": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int raw = analogRead(A0);\n  Serial.println(raw);\n  delay(100);\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "12 — это весь размах, а амплитуда вдвое меньше.",
+          "kk": "12 — бұл бүкіл құлаш, ал амплитуда екі есе кіші.",
+          "en": "12 is the full range; the amplitude is half of it."
+        }
+      },
+      "skill": "data"
+    },
+    {
+      "id": "noise-limit",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Уровень изменился на 3 кода. Заметит ли это одиночный отсчёт при шуме ±6?",
+        "kk": "Деңгей 3 кодқа өзгерді. ±6 шуда жалғыз есеп мұны байқай ма?",
+        "en": "The level changed by 3 codes. Will a single reading notice it with ±6 noise?"
+      },
+      "options": [
+        {
+          "ru": "Нет: изменение тонет в шуме, нужен фильтр",
+          "kk": "Жоқ: өзгеріс шуға батады, сүзгі керек",
+          "en": "No: the change drowns in noise, a filter is needed"
+        },
+        {
+          "ru": "Да, всегда",
+          "kk": "Иә, әрқашан",
+          "en": "Yes, always"
+        },
+        {
+          "ru": "Да, если печатать чаще",
+          "kk": "Иә, жиірек басса",
+          "en": "Yes, if printed more often"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Изменение меньше шума видно только после усреднения многих отсчётов.",
+        "kk": "Шудан кіші өзгеріс көп есепті орташалағаннан кейін ғана көрінеді.",
+        "en": "A change smaller than the noise shows only after averaging many readings."
+      },
+      "skill": "data"
+    }
+  ]
+}

@@ -1,0 +1,330 @@
+{
+  "id": "ai-lab-g01-08",
+  "track": "ai-lab-g01",
+  "unit": "ai-lab-g01-experiment",
+  "minutes": 14,
+  "practiceMinutes": 16,
+  "skills": [
+    "machine-learning"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Ближайшие соседи",
+    "kk": "Жақын көршілер",
+    "en": "Nearest neighbours"
+  },
+  "goal": {
+    "ru": "Для выбранного окна назвать ответ модели k ближайших соседей и расстояние до ближайшего соседа в нормированных единицах.",
+    "kk": "Таңдалған терезе үшін k жақын көрші моделінің жауабын және нормаланған бірліктердегі ең жақын көршіге дейінгі қашықтықты атау.",
+    "en": "For a chosen window, name the k-nearest-neighbours answer and the distance to the nearest neighbour in scaled units."
+  },
+  "summary": {
+    "ru": "kNN ищет k самых похожих окон обучения и голосует. Признаки сначала масштабируют по среднему и разбросу обучающей части.",
+    "kk": "kNN оқытудың ең ұқсас k терезесін тауып, дауыс береді. Белгілер алдымен оқыту бөлігінің ортасы мен шашырауы бойынша масштабталады.",
+    "en": "kNN finds the k most similar training windows and lets them vote. Features are first scaled by the mean and spread of the training part."
+  },
+  "steps": [
+    {
+      "id": "knn",
+      "type": "theory",
+      "title": {
+        "ru": "Голосование соседей",
+        "kk": "Көршілер дауысы",
+        "en": "The neighbours vote"
+      },
+      "body": {
+        "ru": "Окно — точка (обод, корпус). Чтобы шкалы были сравнимы, признак x заменяют на **z = (x − среднее) / разброс**; среднее и разброс считают **только по обучению**. Если признак в обучении не меняется (разброс 0), он не участвует в расстоянии.\n\nРасстояние: d = √((z₁ − q₁)² + (z₂ − q₂)²). Берём k ближайших окон и считаем голоса. k не может быть больше числа окон обучения.\n\n**Ничья** (например, k = 4, голоса 2 : 2): побеждает класс, чей ближайший сосед ближе.\n\nПример: соседи на 0,13; 0,15; 0,18 — «не пробуксовка», «пробуксовка», «не пробуксовка» → 2 : 1, ответ «не пробуксовка».",
+        "kk": "Терезе — нүкте (жиек, корпус). Шкалалар салыстырмалы болуы үшін x белгісін **z = (x − орта) / шашырау** деп ауыстырады; орта мен шашырау **тек оқыту бойынша** есептеледі. Егер белгі оқытуда өзгермесе (шашырау 0), ол қашықтыққа қатыспайды.\n\nҚашықтық: d = √((z₁ − q₁)² + (z₂ − q₂)²). Ең жақын k терезені алып, дауыстарды санаймыз. k оқыту терезелерінің санынан көп бола алмайды.\n\n**Тең түсу** (мысалы, k = 4, дауыстар 2 : 2): ең жақын көршісі жақынырақ класс жеңеді.\n\nМысал: 0,13; 0,15; 0,18 қашықтықтағы көршілер — «тайғанау емес», «тайғанау», «тайғанау емес» → 2 : 1, жауап «тайғанау емес».",
+        "en": "A window is a point (rim, body). To make the scales comparable, a feature x is replaced by **z = (x − mean) / spread**; the mean and spread come **from training only**. A feature that never changes in training (spread 0) takes no part in the distance.\n\nDistance: d = √((z₁ − q₁)² + (z₂ − q₂)²). Take the k nearest windows and count votes. k cannot exceed the number of training windows.\n\nA **tie** (say k = 4, votes 2 : 2): the class whose nearest member is closer wins.\n\nExample: neighbours at 0.13, 0.15, 0.18 — “not a slip”, “slip”, “not a slip” → 2 : 1, the answer is “not a slip”."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "query",
+      "title": {
+        "ru": "Ответ для одной строки",
+        "kk": "Бір жолға жауап",
+        "en": "The answer for one row"
+      },
+      "task": {
+        "ru": "Модель обучена на A, B и C, k = 3. Выбери строку 26 поездки D (пробуксовка на гладком полу) и запиши ответ модели и расстояние до ближайшего соседа.",
+        "kk": "Модель A, B және C-да үйретілген, k = 3. D жүрісінің 26-жолын таңда (тегіс едендегі тайғанау) да, модель жауабы мен ең жақын көршіге дейінгі қашықтықты жаз.",
+        "en": "The model is trained on A, B and C with k = 3. Choose row 26 of ride D (a slip on the smooth floor) and write the model’s answer and the distance to the nearest neighbour."
+      },
+      "scene": {
+        "kind": "slip",
+        "rides": [
+          "A",
+          "B",
+          "C"
+        ],
+        "test": "D"
+      },
+      "controls": [
+        {
+          "key": "row",
+          "kind": "range",
+          "label": {
+            "ru": "Строка журнала",
+            "kk": "Журнал жолы",
+            "en": "Log row"
+          },
+          "min": 0,
+          "max": 59,
+          "step": 1,
+          "unit": ""
+        },
+        {
+          "key": "k",
+          "kind": "range",
+          "label": {
+            "ru": "Число соседей k",
+            "kk": "Көршілер саны k",
+            "en": "Number of neighbours k"
+          },
+          "min": 1,
+          "max": 9,
+          "step": 2,
+          "unit": ""
+        }
+      ],
+      "start": {
+        "row": 0,
+        "k": 3
+      },
+      "answers": [
+        {
+          "key": "cls",
+          "kind": "choice",
+          "label": {
+            "ru": "Ответ модели",
+            "kk": "Модель жауабы",
+            "en": "Model answer"
+          },
+          "options": [
+            {
+              "value": "slip",
+              "label": {
+                "ru": "пробуксовка",
+                "kk": "тайғанау",
+                "en": "slip"
+              }
+            },
+            {
+              "value": "other",
+              "label": {
+                "ru": "не пробуксовка",
+                "kk": "тайғанау емес",
+                "en": "not a slip"
+              }
+            }
+          ]
+        },
+        {
+          "key": "d",
+          "kind": "number",
+          "label": {
+            "ru": "Расстояние до ближайшего",
+            "kk": "Ең жақынға дейінгі қашықтық",
+            "en": "Distance to the nearest"
+          },
+          "unit": ""
+        }
+      ],
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "rowState",
+          "eq": "slip"
+        },
+        {
+          "type": "answer",
+          "key": "cls",
+          "truth": "queryPred"
+        },
+        {
+          "type": "answer",
+          "key": "d",
+          "truth": "nearest",
+          "tol": 0.02
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Окно заканчивается на выбранной строке; соседи соединены с ним линиями.",
+          "kk": "Терезе таңдалған жолда аяқталады; көршілер онымен сызықтармен қосылған.",
+          "en": "The window ends at the chosen row; lines join it to its neighbours."
+        },
+        {
+          "ru": "Расстояния выписаны справа, по возрастанию.",
+          "kk": "Қашықтықтар оң жақта өсу ретімен жазылған.",
+          "en": "Distances are listed on the right in increasing order."
+        },
+        {
+          "ru": "Первое число в списке — ближайший сосед.",
+          "kk": "Тізімдегі бірінші сан — ең жақын көрші.",
+          "en": "The first number in the list is the nearest neighbour."
+        }
+      ],
+      "reference": {
+        "config": {
+          "row": 26,
+          "k": 3
+        },
+        "answers": {
+          "0:cls": "slip",
+          "0:d": 0.3
+        },
+        "history": [
+          {
+            "row": 26,
+            "k": 3
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "row": 26,
+          "k": 3
+        },
+        "answers": {
+          "0:cls": "slip",
+          "0:d": 0.38
+        },
+        "history": [
+          {
+            "row": 26,
+            "k": 3
+          }
+        ],
+        "why": {
+          "ru": "Записано расстояние до третьего соседа, а не до ближайшего.",
+          "kk": "Ең жақынға емес, үшінші көршіге дейінгі қашықтық жазылған.",
+          "en": "The distance to the third neighbour was written, not to the nearest."
+        }
+      },
+      "skill": "machine-learning"
+    },
+    {
+      "type": "lab",
+      "id": "scale",
+      "mode": "transfer",
+      "title": {
+        "ru": "Без масштабирования",
+        "kk": "Масштабтаусыз",
+        "en": "Without scaling"
+      },
+      "task": {
+        "ru": "Выключи масштабирование и сравни расстояние до ближайшего соседа для той же строки. Объясни, в каких единицах оно теперь.",
+        "kk": "Масштабтауды өшіріп, сол жол үшін ең жақын көршіге дейінгі қашықтықты салыстыр. Ол енді қандай бірлікте екенін түсіндір.",
+        "en": "Turn scaling off and compare the distance to the nearest neighbour for the same row. Explain what unit it has now."
+      },
+      "scene": {
+        "kind": "slip",
+        "rides": [
+          "A",
+          "B",
+          "C"
+        ],
+        "test": "D",
+        "k": 3,
+        "row": 26
+      },
+      "controls": [
+        {
+          "key": "norm",
+          "kind": "toggle",
+          "label": {
+            "ru": "Масштабировать по обучению",
+            "kk": "Оқыту бойынша масштабтау",
+            "en": "Scale by training"
+          }
+        }
+      ],
+      "start": {
+        "norm": true
+      },
+      "answers": [
+        {
+          "key": "d",
+          "kind": "number",
+          "label": {
+            "ru": "Расстояние без масштаба",
+            "kk": "Масштабсыз қашықтық",
+            "en": "Distance without scaling"
+          },
+          "unit": "mm/s"
+        }
+      ],
+      "checks": [
+        {
+          "type": "compare",
+          "key": "norm",
+          "metric": "kUsed",
+          "expect": "same"
+        },
+        {
+          "type": "answer",
+          "key": "d",
+          "truth": "nearestRaw",
+          "tol": 0.5
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Расстояние без масштаба — в тех же мм/с, что и скорости.",
+          "kk": "Масштабсыз қашықтық — жылдамдықтар сияқты мм/с-та.",
+          "en": "The unscaled distance is in the same mm/s as the speeds."
+        },
+        {
+          "ru": "Сделай два запуска: с масштабом и без.",
+          "kk": "Екі рет іске қос: масштабпен және масштабсыз.",
+          "en": "Make two runs: with and without scaling."
+        },
+        {
+          "ru": "Возьми первое расстояние из списка во втором запуске.",
+          "kk": "Екінші іске қосудағы тізімнен бірінші қашықтықты ал.",
+          "en": "Take the first distance of the list in the second run."
+        }
+      ],
+      "reference": {
+        "config": {
+          "norm": false
+        },
+        "answers": {
+          "0:d": 42.03
+        },
+        "history": [
+          {
+            "norm": true
+          },
+          {
+            "norm": false
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "norm": false
+        },
+        "answers": {
+          "0:d": 0.3
+        },
+        "history": [
+          {
+            "norm": true
+          },
+          {
+            "norm": false
+          }
+        ],
+        "why": {
+          "ru": "Записано расстояние в нормированных единицах, а не в мм/с.",
+          "kk": "мм/с емес, нормаланған бірліктегі қашықтық жазылған.",
+          "en": "The distance in scaled units was written, not in mm/s."
+        }
+      },
+      "skill": "machine-learning"
+    }
+  ]
+}

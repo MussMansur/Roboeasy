@@ -1,0 +1,185 @@
+{
+  "id": "ai-lab-g08-10",
+  "track": "ai-lab-g08",
+  "unit": "ai-lab-g08-apply",
+  "minutes": 10,
+  "practiceMinutes": 15,
+  "skills": [
+    "vibe-coding"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Повторный запуск",
+    "kk": "Қайта іске қосу",
+    "en": "Rerunning"
+  },
+  "goal": {
+    "ru": "После правки прогнать весь набор случаев и найти, что «быстрое» исправление работает только для окна 25 мс.",
+    "kk": "Түзетуден кейін жағдайлардың бүкіл жиынын өткізіп, «жылдам» түзетудің тек 25 мс терезесі үшін жұмыс істейтінін табу.",
+    "en": "After the fix run the whole set of cases and find that the “quick” fix only works for a 25 ms window."
+  },
+  "summary": {
+    "ru": "ИИ исправил дефект так: last = −25. Тесты test_zero и test_late зелёные. Но −25 — это окно, вписанное числом: при окне 50 мс событие в 0 снова подавлено. Повторный запуск всего набора, а не одного нового теста, ловит такие подгонки.",
+    "kk": "ЖИ ақауды былай түзетті: last = −25. test_zero және test_late тесттері жасыл. Бірақ −25 — санмен жазылған терезе: 50 мс терезеде 0-дегі оқиға қайтадан басылады. Бір жаңа тестті емес, бүкіл жиынды қайта іске қосу мұндай бейімдеулерді ұстайды.",
+    "en": "AI fixed the defect like this: last = −25. The tests test_zero and test_late are green. But −25 is the window written as a number: with a 50 ms window the event at 0 is suppressed again. Rerunning the whole suite, not just one new test, catches such fits."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "rerun",
+      "title": {
+        "ru": "Зелёные тесты",
+        "kk": "Жасыл тесттер",
+        "en": "Green tests"
+      },
+      "task": {
+        "ru": "Тесты проходят, но скрытый набор — нет. Найди случай, который ломается, и исправь счётчик без подгонки под число.",
+        "kk": "Тесттер өтеді, бірақ жасырын жиын өтпейді. Бұзылатын жағдайды тауып, санағышты санға бейімдемей түзет.",
+        "en": "The tests pass, but the hidden suite does not. Find the case that breaks and fix the counter without fitting a number."
+      },
+      "scene": {
+        "kind": "debug",
+        "cases": [
+          [
+            [
+              0,
+              30,
+              60
+            ],
+            50
+          ]
+        ],
+        "before": "def count(times, window=25):\n    n = 0\n    last = 0\n    for t in times:\n        if t - last >= window:\n            n += 1\n            last = t\n    return n\n"
+      },
+      "program": {
+        "lang": "python",
+        "start": "def count(times, window=25):\n    n = 0\n    last = -25\n    for t in times:\n        if t - last >= window:\n            n += 1\n            last = t\n    return n\n\ndef test_late():\n    assert count([200, 205, 330], 25) == 2\n\ndef test_zero():\n    assert count([0, 5, 130], 25) == 2\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько команд насчитает этот код на 0, 30, 60 с окном 50?",
+          "kk": "Бұл код 50 терезесімен 0, 30, 60-та неше команда санайды?",
+          "en": "How many commands will this code give on 0, 30, 60 with window 50?"
+        },
+        "unit": "",
+        "compare": "count"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "hiddenOk",
+          "eq": true,
+          "fail": {
+            "ru": "Скрытый случай с окном 50 не проходит.",
+            "kk": "50 терезесі бар жасырын жағдай өтпейді.",
+            "en": "The hidden case with window 50 fails."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "testsOk",
+          "eq": true
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Номер первого непрошедшего случая — 7: окно 50.",
+          "kk": "Бірінші өтпеген жағдай нөмірі — 7: терезе 50.",
+          "en": "The first failing case is number 7: window 50."
+        },
+        {
+          "ru": "−25 работает только при окне 25.",
+          "kk": "−25 тек 25 терезесінде жұмыс істейді.",
+          "en": "−25 works only with window 25."
+        },
+        {
+          "ru": "last = None и проверка last == None в условии.",
+          "kk": "last = None және шартта last == None тексерісі.",
+          "en": "last = None and a last == None check in the condition."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "def count(times, window=25):\n    n = 0\n    last = None\n    for t in times:\n        if last == None or t - last >= window:\n            n += 1\n            last = t\n    return n\n\ndef test_late():\n    assert count([200, 205, 330], 25) == 2\n\ndef test_zero():\n    assert count([0, 5, 130], 25) == 2\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "def count(times, window=25):\n    n = 0\n    last = None\n    for t in times:\n        if last == None or t - last >= window:\n            n += 1\n            last = t\n    return n\n\ndef test_late():\n    assert count([200, 205, 330], 25) == 2\n\ndef test_zero():\n    assert count([0, 5, 130], 25) == 2\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "def count(times, window=25):\n    n = 0\n    last = -25\n    for t in times:\n        if t - last >= window:\n            n += 1\n            last = t\n    return n\n\ndef test_late():\n    assert count([200, 205, 330], 25) == 2\n\ndef test_zero():\n    assert count([0, 5, 130], 25) == 2\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "def count(times, window=25):\n    n = 0\n    last = -25\n    for t in times:\n        if t - last >= window:\n            n += 1\n            last = t\n    return n\n\ndef test_late():\n    assert count([200, 205, 330], 25) == 2\n\ndef test_zero():\n    assert count([0, 5, 130], 25) == 2\n"
+          }
+        ],
+        "why": {
+          "ru": "Подгонка под окно 25.",
+          "kk": "25 терезесіне бейімдеу.",
+          "en": "A fit to window 25."
+        }
+      },
+      "skill": "vibe-coding"
+    },
+    {
+      "id": "rerun-why",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Зачем после правки запускать все тесты, а не только новый?",
+        "kk": "Түзетуден кейін неге тек жаңасын емес, барлық тестті іске қосу керек?",
+        "en": "Why run all tests after a fix, not just the new one?"
+      },
+      "options": [
+        {
+          "ru": "Правка могла сломать то, что работало раньше",
+          "kk": "Түзету бұрын жұмыс істегенді бұзуы мүмкін",
+          "en": "The fix could break what worked before"
+        },
+        {
+          "ru": "Так требует редактор",
+          "kk": "Мұны редактор талап етеді",
+          "en": "The editor requires it"
+        },
+        {
+          "ru": "Новый тест мог устать",
+          "kk": "Жаңа тест шаршауы мүмкін",
+          "en": "The new test might be tired"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Регрессия — поломка старого поведения новой правкой.",
+        "kk": "Регрессия — жаңа түзетумен ескі мінездің бұзылуы.",
+        "en": "A regression is old behaviour broken by a new change."
+      },
+      "skill": "vibe-coding"
+    },
+    {
+      "id": "w50",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Окно 50 мс, события 0, 30, 60. Сколько команд по правилу?",
+        "kk": "50 мс терезе, оқиғалар 0, 30, 60. Ереже бойынша неше команда?",
+        "en": "A 50 ms window, events 0, 30, 60. How many commands by the rule?"
+      },
+      "answer": 2,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "0 засчитано, 30 подавлено, 60 — через 60 мс после 0 — засчитано.",
+        "kk": "0 есептелді, 30 басылды, 60 — 0-ден 60 мс кейін — есептелді.",
+        "en": "0 counts, 30 is suppressed, 60 is 60 ms after 0 — counts."
+      },
+      "skill": "data"
+    }
+  ]
+}

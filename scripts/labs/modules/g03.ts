@@ -1,0 +1,543 @@
+/** G03 "Prediction and regression" — the brake scene (stopping distance d = 0.2·v + v²/(2a), fitted models). */
+
+import { L, type ModuleSrc, answerIs, choice, choiceAnswer, explainCheck, lab, matchTruth, metric, numAnswer, numberQuiz, range, runs, select, theory, toggle, truth } from '../lib'
+
+const brake = (extra: Record<string, unknown> = {}) => ({ kind: 'brake', ...extra })
+const vRange = range('v', L('Скорость перед торможением', 'Тежеу алдындағы жылдамдық', 'Speed before braking'), 0.5, 4, 0.25, 'm/s')
+const kRange = range('k', L('Наклон k', 'Көлбеулік k', 'Slope k'), 0, 2, 0.05, 's')
+const bRange = range('b', L('Смещение b', 'Ығысу b', 'Offset b'), -1.5, 1.5, 0.05, 'm')
+const degRange = range('deg', L('Степень многочлена', 'Көпмүше дәрежесі', 'Polynomial degree'), 1, 6, 1)
+const dropToggle = toggle('dropOutlier', L('Исключить выброс из обучения', 'Шығарындыны оқытудан алып тастау', 'Leave the outlier out of training'))
+const unitSel = select('speedUnit', L('Столбец speed записан в', 'speed бағаны жазылған', 'The speed column is in'), [
+  { value: 'ms', label: L('м/с', 'м/с', 'm/s') },
+  { value: 'cms', label: L('см/с (делим на 100)', 'см/с (100-ге бөлеміз)', 'cm/s (divide by 100)') },
+])
+const modelSel = (opts: ('mean' | 'fitline' | 'quad' | 'poly')[]) =>
+  select('model', L('Модель', 'Модель', 'Model'), opts.map((value) => ({
+    value,
+    label: {
+      mean: L('среднее', 'орташа', 'the mean'),
+      fitline: L('прямая d = k·v + b', 'түзу d = k·v + b', 'line d = k·v + b'),
+      quad: L('с квадратом: d = a + b·v + c·v²', 'квадратпен: d = a + b·v + c·v²', 'with a square: d = a + b·v + c·v²'),
+      poly: L('многочлен степени n', 'n дәрежелі көпмүше', 'a degree-n polynomial'),
+    }[value],
+  })))
+const featToggles = [
+  toggle('fV', L('признак v', 'v белгісі', 'feature v')),
+  toggle('fV2', L('признак v²', 'v² белгісі', 'feature v²')),
+  toggle('fM', L('признак m (масса)', 'm белгісі (масса)', 'feature m (mass)')),
+  toggle('fV2M', L('признак v²·m', 'v²·m белгісі', 'feature v²·m')),
+]
+const n = (key: string, label: ReturnType<typeof L>, unit = '') => numAnswer(key, label, unit)
+
+const PHYS = L(
+  '_Стенд — учебная модель: тележка реагирует через 0,2 с, затем тормозит с постоянным замедлением 2 м/с² (масса 1 кг, сухой пол). Обучающие замеры содержат погрешность в несколько сантиметров, заданную заранее._',
+  '_Стенд — оқу моделі: арба 0,2 с кейін әрекет етеді, сосын тұрақты 2 м/с² баяулаумен тежеледі (масса 1 кг, құрғақ еден). Оқыту өлшемдерінде алдын ала берілген бірнеше сантиметр қателік бар._',
+  '_The bench is a teaching model: the cart reacts after 0.2 s, then brakes with a constant deceleration of 2 m/s² (mass 1 kg, dry floor). Training measurements carry a preset error of a few centimetres._',
+)
+
+export const G03: ModuleSrc = {
+  code: 'G03',
+  family: 'general',
+  track: 'ai-lab-g03',
+  icon: 'ChartLine',
+  color: 'var(--blk-move)',
+  title: L('Прогноз и регрессия', 'Болжам және регрессия', 'Prediction and regression'),
+  description: L(
+    'Тормозной путь робота-тележки: точки на графике, среднее как прогноз, прямая с наклоном и смещением, остатки, средняя абсолютная ошибка, квадрат скорости, масса как признак, переобучение, выход за диапазон и проект «Калькулятор торможения».',
+    'Арба-роботтың тежелу жолы: графиктегі нүктелер, болжам ретінде орташа, көлбеулігі мен ығысуы бар түзу, қалдықтар, орташа абсолют қате, жылдамдық квадраты, белгі ретінде масса, қайта оқыту, ауқымнан шығу және «Тежелу калькуляторы» жобасы.',
+    'A robot cart’s stopping distance: points on a graph, the mean as a forecast, a line with slope and offset, residuals, mean absolute error, the squared speed, mass as a feature, overfitting, leaving the range and the “Braking calculator” project.',
+  ),
+  prerequisites: [],
+  after: ['ai-lab-g02'],
+  route: L('Данные и робототехника', 'Деректер және робототехника', 'Data and robotics'),
+  units: [L('Наблюдаем и строим модель', 'Бақылаймыз және модель құрамыз', 'Observe and model'), L('Собираем и программируем', 'Жинаймыз және бағдарламалаймыз', 'Build and program'), L('Испытываем и защищаем проект', 'Сынаймыз және жобаны қорғаймыз', 'Test and defend the project')],
+  sim: 'brake: учебная физика торможения d = 0,2·v + v²/(2a), a = 2/m м/с² (сухо) или 1,2 м/с² (низкое сцепление); анимация одного торможения; записи замеров (обучение и проверка, выброс, скорость в см/с, разные массы, узкий диапазон); модели: среднее, прямая вручную, МНК-прямая, с квадратом, многочлен степени 1–6, выбор признаков v, v², m, v²·m; средняя абсолютная ошибка на обучении, проверке и запросах 2 и 4 м/с, остатки, зона вне диапазона',
+  project: { pass: 'Модель с квадратом скорости: средняя ошибка ≤ 0,12 м на новых скоростях, на контрольных 2 и 4 м/с и отдельно на низком сцеплении; сравнение с прямой записано числами, зона вне диапазона показана', catch: 'Прямая ошибается на 0,5 м и больше; многочлен степени 5 угадывает обучение и уходит на новых скоростях; скорость в см/с без перевода даёт прогноз −0,7 м при 2 м/с' },
+  lessons: [
+    // 1
+    {
+      title: L('Путь до остановки', 'Тоқтағанға дейінгі жол', 'The distance to a stop'),
+      goal: L('Измерить тормозной путь тележки при 2 и 4 м/с и увидеть, что при вдвое большей скорости путь больше чем вдвое.', 'Арбаның 2 және 4 м/с кезіндегі тежелу жолын өлшеу және жылдамдық екі есе артқанда жол екі еседен көп артатынын көру.', 'Measure the cart’s stopping distance at 2 and 4 m/s and see that at twice the speed the distance is more than twice as long.'),
+      summary: L('Путь = путь реакции (0,2 с × v) + путь торможения (v² / 2a). При 2 м/с — 1,4 м, при 4 м/с — 4,8 м: в 3,4 раза больше, потому что торможение растёт как квадрат скорости.', 'Жол = реакция жолы (0,2 с × v) + тежелу жолы (v² / 2a). 2 м/с кезінде — 1,4 м, 4 м/с кезінде — 4,8 м: 3,4 есе көп, өйткені тежелу жылдамдық квадраты сияқты өседі.', 'Distance = reaction distance (0.2 s × v) + braking distance (v² / 2a). At 2 m/s — 1.4 m, at 4 m/s — 4.8 m: 3.4 times as much, because braking grows as the square of speed.'),
+      minutes: 12,
+      practice: 14,
+      skills: ['data', 'machine-learning'],
+      steps: [
+        theory('bench', L('Стенд торможения', 'Тежелу стенді', 'The braking bench'), L(
+          `Тележка едет со скоростью v и получает команду «стоп». На схеме: жёлтая полоса — **путь реакции**, пока тележка ещё едет с прежней скоростью (0,2 с); красная — **путь торможения**. Вертикальная черта — точка остановки, деления — метры.\n\n${PHYS.ru}`,
+          `Арба v жылдамдықпен жүріп, «тоқта» командасын алады. Сызбада: сары жолақ — **реакция жолы**, арба әлі бұрынғы жылдамдықпен жүріп келеді (0,2 с); қызыл — **тежелу жолы**. Тік сызық — тоқтау нүктесі, бөліктер — метрлер.\n\n${PHYS.kk}`,
+          `The cart moves at speed v and gets a “stop” command. In the picture: the yellow bar is the **reaction distance**, while the cart still moves at its speed (0.2 s); the red one is the **braking distance**. The vertical mark is the stopping point, the ticks are metres.\n\n${PHYS.en}`,
+        )),
+        lab({
+          id: 'brake-run',
+          title: L('Два торможения', 'Екі тежелу', 'Two brakings'),
+          task: L('Запусти торможение при 2 м/с и при 4 м/с и запиши оба пути.', 'Тежелуді 2 м/с және 4 м/с кезінде іске қос және екі жолды да жаз.', 'Run a braking at 2 m/s and at 4 m/s and write down both distances.'),
+          scene: brake({ mode: 'run' }),
+          controls: [vRange],
+          start: { v: 2 },
+          answers: [n('d2', L('Путь при 2 м/с', '2 м/с кезіндегі жол', 'Distance at 2 m/s'), 'm'), n('d4', L('Путь при 4 м/с', '4 м/с кезіндегі жол', 'Distance at 4 m/s'), 'm')],
+          predict: { label: L('Какой путь будет при 2 м/с, м?', '2 м/с кезінде жол қандай болады, м?', 'What distance will there be at 2 m/s, m?'), unit: 'm', compare: 'dist' },
+          checks: [runs('v', 2), answerIs('d2', 'd2', { tol: 0.05 }), answerIs('d4', 'd4', { tol: 0.05 })],
+          hints: [
+            L('Путь виден у красной черты в конце торможения.', 'Жол тежелу соңындағы қызыл сызықтың жанында көрінеді.', 'The distance shows at the red mark at the end of braking.'),
+            L('Нужны два прогона: поменяй скорость на 4 м/с и запусти снова.', 'Екі прогон керек: жылдамдықты 4 м/с-қа өзгертіп, қайта іске қос.', 'Two runs are needed: set the speed to 4 m/s and run again.'),
+            L('Проверь расчётом: 0,2 × 4 + 4² / 4 = 0,8 + 4 = 4,8 м.', 'Есеппен тексер: 0,2 × 4 + 4² / 4 = 0,8 + 4 = 4,8 м.', 'Check by calculation: 0.2 × 4 + 4² / 4 = 0.8 + 4 = 4.8 m.'),
+          ],
+          reference: { config: { v: 4 }, history: [{ v: 2 }, { v: 4 }], answers: { d2: 1.4, d4: 4.8 } },
+          wrong: { config: { v: 4 }, history: [{ v: 2 }, { v: 4 }], answers: { d2: 1.4, d4: 2.8 }, why: L('Путь не растёт пропорционально скорости: при 4 м/с он 4,8 м, а не 2 × 1,4.', 'Жол жылдамдыққа пропорционал өспейді: 4 м/с кезінде ол 2 × 1,4 емес, 4,8 м.', 'The distance does not grow in proportion to speed: at 4 m/s it is 4.8 m, not 2 × 1.4.') },
+          wrongs: [{ config: { v: 2 }, history: [{ v: 2 }], answers: { d2: 1.4, d4: 4.8 }, why: L('Второе торможение не запускали: число 4,8 не измерено.', 'Екінші тежелу іске қосылмаған: 4,8 саны өлшенбеген.', 'The second braking was never run: 4.8 was not measured.') }],
+          skill: 'data',
+        }),
+        numberQuiz('ratio', L('Во сколько раз путь торможения (без реакции) при 4 м/с больше, чем при 2 м/с?', '4 м/с кезіндегі тежелу жолы (реакциясыз) 2 м/с кезіндегіден неше есе көп?', 'How many times longer is the braking distance (without reaction) at 4 m/s than at 2 m/s?'), 4, 0, undefined, L('v² / 4: 4² / 4 = 4 м против 2² / 4 = 1 м — в 4 раза. Вдвое больше скорость — вчетверо больше торможение.', 'v² / 4: 4² / 4 = 4 м, ал 2² / 4 = 1 м — 4 есе. Жылдамдық екі есе — тежелу төрт есе.', 'v² / 4: 4² / 4 = 4 m versus 2² / 4 = 1 m — 4 times. Twice the speed — four times the braking.'), 'data'),
+      ],
+    },
+    // 2
+    {
+      title: L('Точки на графике', 'Графиктегі нүктелер', 'Points on a graph'),
+      goal: L('Прочитать график замеров «скорость — путь», найти точку, которая выбивается из общей картины, и исключить её из обучения.', '«Жылдамдық — жол» өлшемдер графигін оқу, жалпы көріністен шығып тұрған нүктені табу және оны оқытудан алып тастау.', 'Read the “speed — distance” graph of measurements, find the point that breaks the pattern and leave it out of training.'),
+      summary: L('Каждый замер — точка (v; d). Точки лежат на плавной кривой; одна точка выше всех — тележка попала на мокрое пятно. Такой выброс сбивает любую модель, его исключают и записывают причину.', 'Әр өлшем — нүкте (v; d). Нүктелер тегіс қисықта жатыр; бір нүкте бәрінен жоғары — арба дымқыл дақтың үстіне түскен. Мұндай шығарынды кез келген модельді бұзады, оны алып тастап, себебін жазады.', 'Each measurement is a point (v; d). The points lie on a smooth curve; one is above all — the cart hit a wet spot. Such an outlier throws off any model; it is left out and the reason recorded.'),
+      minutes: 11,
+      practice: 15,
+      skills: ['data', 'machine-learning'],
+      steps: [
+        theory('graph', L('Как читать график', 'Графикті қалай оқу', 'How to read the graph'), L(
+          'По горизонтали — скорость v, м/с, по вертикали — путь d, м. Закрашенные точки — **обучающие** замеры, по ним строят модель. Пустые кружки — **проверочные** (2 и 4 м/с), их модель не видит. Оранжевая линия — прогноз модели; сейчас это просто среднее всех путей.',
+          'Көлденеңінен — жылдамдық v, м/с, тігінен — жол d, м. Боялған нүктелер — **оқыту** өлшемдері, модель солар бойынша құрылады. Бос шеңберлер — **тексеру** (2 және 4 м/с), модель оларды көрмейді. Сарғылт сызық — модель болжамы; қазір бұл жай барлық жолдың орташасы.',
+          'Horizontally — speed v, m/s; vertically — distance d, m. Filled points are **training** measurements the model is built on. Hollow circles are **check** points (2 and 4 m/s) the model does not see. The orange line is the model’s forecast; for now it is just the mean of all distances.',
+        )),
+        lab({
+          id: 'outlier',
+          title: L('Выброс', 'Шығарынды', 'The outlier'),
+          task: L('Найди на графике замер, который не похож на остальные, запиши его скорость и исключи его из обучения.', 'Графиктен басқаларына ұқсамайтын өлшемді тап, оның жылдамдығын жаз және оны оқытудан алып таста.', 'Find the measurement on the graph that does not look like the others, write down its speed and leave it out of training.'),
+          scene: brake({ set: 'outlier', model: 'mean' }),
+          controls: [dropToggle],
+          start: { dropOutlier: false },
+          answers: [n('vOut', L('Скорость выброса', 'Шығарынды жылдамдығы', 'Speed of the outlier'), 'm/s')],
+          predict: { label: L('Какой путь предсказывает среднее при любой скорости, м?', 'Орташа кез келген жылдамдықта қандай жолды болжайды, м?', 'What distance does the mean forecast at any speed, m?'), unit: 'm', compare: 'pred2' },
+          checks: [metric('outlierUsed', { eq: false, fail: L('Выброс всё ещё в обучении.', 'Шығарынды әлі оқытуда.', 'The outlier is still in training.') }), answerIs('vOut', 'outlierV', { tol: 0.05 })],
+          hints: [
+            L('Соседние точки растут плавно. Какая точка «подпрыгнула» выше соседей?', 'Көрші нүктелер тегіс өседі. Қай нүкте көршілерінен жоғары «секірді»?', 'Neighbouring points grow smoothly. Which point “jumped” above its neighbours?'),
+            L('Она между 2,5 и 3 м/с, а путь у неё больше, чем у 3,5 м/с.', 'Ол 2,5 пен 3 м/с арасында, ал жолы 3,5 м/с-тікінен көп.', 'It is between 2.5 and 3 m/s, yet its distance is longer than at 3.5 m/s.'),
+            L('Выброс при 2,75 м/с — отметь «исключить выброс».', 'Шығарынды 2,75 м/с-та — «шығарындыны алып тастау» белгіле.', 'The outlier is at 2.75 m/s — tick “leave the outlier out”.'),
+          ],
+          reference: { config: { dropOutlier: true }, answers: { vOut: 2.75 } },
+          wrong: { config: { dropOutlier: false }, answers: { vOut: 2.75 }, why: L('Выброс найден, но остался в обучении и тянет модель вверх.', 'Шығарынды табылды, бірақ оқытуда қалып, модельді жоғары тартады.', 'The outlier was found but stayed in training and pulls the model up.') },
+          wrongs: [{ config: { dropOutlier: true }, answers: { vOut: 4 }, why: L('4 м/с — проверочная точка, путь у неё большой, но закономерный.', '4 м/с — тексеру нүктесі, оның жолы үлкен, бірақ заңды.', '4 m/s is a check point; its distance is large but regular.') }],
+          skill: 'data',
+        }),
+        choice('drop-why', L('Когда выброс можно исключить из обучения?', 'Шығарындыны оқытудан қашан алып тастауға болады?', 'When may an outlier be left out of training?'), [
+          L('Когда есть причина (мокрое пятно, сбой датчика) и она записана', 'Себебі (дымқыл дақ, датчик ақауы) болып, ол жазылғанда', 'When there is a reason (a wet spot, a sensor fault) and it is recorded'),
+          L('Всегда, когда точка мешает красивому графику', 'Нүкте әдемі графикке кедергі келтірген сайын', 'Whenever the point spoils a nice graph'),
+          L('Никогда', 'Ешқашан', 'Never'),
+        ], 0, L('Выброс без причины может быть настоящим поведением робота. Исключая точку, записывают, почему, — иначе это подгонка.', 'Себепсіз шығарынды роботтың нағыз мінез-құлқы болуы мүмкін. Нүктені алып тастағанда, неге екенін жазады — әйтпесе бұл жалған сәйкестендіру.', 'An outlier without a reason may be real robot behaviour. When dropping a point, record why — otherwise it is fudging.'), 'data'),
+      ],
+    },
+    // 3
+    {
+      title: L('Среднее как прогноз', 'Болжам ретінде орташа', 'The mean as a forecast'),
+      goal: L('Построить самый простой прогноз — среднее всех путей — и измерить, насколько он ошибается на 4 м/с.', 'Ең қарапайым болжамды — барлық жолдың орташасын — құру және оның 4 м/с кезінде қаншалықты қателесетінін өлшеу.', 'Build the simplest forecast — the mean of all distances — and measure how wrong it is at 4 m/s.'),
+      summary: L('Среднее — базовая линия: любая настоящая модель должна быть лучше его. Здесь среднее 1,7 м, а при 4 м/с путь 4,8 м — ошибка 3,1 м.', 'Орташа — базалық сызық: кез келген нағыз модель одан жақсы болуы керек. Мұнда орташа 1,7 м, ал 4 м/с кезінде жол 4,8 м — қате 3,1 м.', 'The mean is the baseline: any real model must beat it. Here the mean is 1.7 m, and at 4 m/s the distance is 4.8 m — an error of 3.1 m.'),
+      minutes: 11,
+      practice: 15,
+      skills: ['data', 'machine-learning'],
+      steps: [
+        lab({
+          id: 'mean',
+          title: L('Одно число на все скорости', 'Барлық жылдамдыққа бір сан', 'One number for all speeds'),
+          task: L('Модель «среднее» отвечает одним числом. Запиши, что она предсказывает и на сколько ошибается при 4 м/с. Затем выбери модель, которая ошибается на проверке меньше.', '«Орташа» моделі бір санмен жауап береді. Оның не болжайтынын және 4 м/с кезінде қаншаға қателесетінін жаз. Сосын тексеруде азырақ қателесетін модельді таңда.', 'The “mean” model answers with one number. Write down what it forecasts and how wrong it is at 4 m/s. Then choose a model that errs less on the check.'),
+          scene: brake({ set: 'base' }),
+          controls: [modelSel(['mean', 'fitline'])],
+          start: { model: 'mean' },
+          answers: [n('mean', L('Прогноз среднего', 'Орташаның болжамы', 'Forecast of the mean'), 'm'), n('err4', L('Ошибка среднего при 4 м/с', '4 м/с кезіндегі орташаның қатесі', 'Error of the mean at 4 m/s'), 'm')],
+          predict: { label: L('На сколько метров ошибётся среднее при 4 м/с?', '4 м/с кезінде орташа неше метрге қателеседі?', 'By how many metres will the mean be off at 4 m/s?'), unit: 'm', compare: 'maxTestErr' },
+          checks: [metric('testMae', { max: 0.6, fail: L('Модель на проверке не лучше среднего.', 'Модель тексеруде орташадан жақсы емес.', 'The model is no better than the mean on the check.') }), answerIs('mean', 'mean', { tol: 0.05 }), answerIs('err4', 'meanErr4', { tol: 0.05 })],
+          hints: [
+            L('Линия среднего горизонтальна: при любой скорости одно и то же.', 'Орташа сызығы көлденең: кез келген жылдамдықта бірдей.', 'The mean line is horizontal: the same at any speed.'),
+            L('Ошибка при 4 м/с = 4,8 − прогноз.', '4 м/с кезіндегі қате = 4,8 − болжам.', 'The error at 4 m/s = 4.8 − the forecast.'),
+            L('Модель «прямая» учитывает скорость — ошибка на проверке падает до 0,5 м.', '«Түзу» моделі жылдамдықты ескереді — тексерудегі қате 0,5 м-ге дейін түседі.', 'The “line” model takes speed into account — the check error drops to 0.5 m.'),
+          ],
+          reference: { config: { model: 'fitline' }, answers: { mean: 1.7, err4: 3.1 } },
+          wrong: { config: { model: 'mean' }, answers: { mean: 1.7, err4: 3.1 }, why: L('Среднее ошибается на проверке в среднем на 1,7 м.', 'Орташа тексеруде орта есеппен 1,7 м-ге қателеседі.', 'The mean errs by 1.7 m on average on the check.') },
+          skill: 'machine-learning',
+        }),
+        choice('baseline', L('Зачем считать ошибку самого простого прогноза, если он заведомо плохой?', 'Ең қарапайым болжам әдейі нашар болса, оның қатесін не үшін есептейді?', 'Why measure the error of the simplest forecast if it is obviously bad?'), [
+          L('Чтобы было с чем сравнить: модель хуже среднего не нужна', 'Салыстыратын нәрсе болу үшін: орташадан нашар модель керек емес', 'To have something to compare with: a model worse than the mean is useless'),
+          L('Среднее всегда лучшая модель', 'Орташа әрқашан ең жақсы модель', 'The mean is always the best model'),
+          L('Это требование языка программирования', 'Бұл бағдарламалау тілінің талабы', 'The programming language requires it'),
+        ], 0, L('Базовая линия показывает, сколько на самом деле даёт модель. Если сложная модель не лучше среднего, она ничему не научилась.', 'Базалық сызық модельдің шын мәнінде қанша беретінін көрсетеді. Күрделі модель орташадан жақсы болмаса, ол ештеңе үйренбеген.', 'The baseline shows what a model really adds. If a complex model is no better than the mean, it learnt nothing.'), 'machine-learning'),
+        numberQuiz('mean-q', L('Пути при 1, 2 и 3 м/с: 0,45; 1,4; 2,85 м. Чему равно их среднее, м?', '1, 2 және 3 м/с кезіндегі жолдар: 0,45; 1,4; 2,85 м. Олардың орташасы неге тең, м?', 'Distances at 1, 2 and 3 m/s: 0.45; 1.4; 2.85 m. What is their mean, m?'), 1.57, 0.01, L('м', 'м', 'm'), L('(0,45 + 1,4 + 2,85) / 3 = 4,7 / 3 ≈ 1,57 м.', '(0,45 + 1,4 + 2,85) / 3 = 4,7 / 3 ≈ 1,57 м.', '(0.45 + 1.4 + 2.85) / 3 = 4.7 / 3 ≈ 1.57 m.'), 'data'),
+      ],
+    },
+    // 4
+    {
+      title: L('Прямая и наклон', 'Түзу және көлбеулік', 'A line and its slope'),
+      goal: L('Подобрать вручную наклон прямой d = k·v через начало координат так, чтобы средняя ошибка на обучении была не больше 0,39 м.', 'Координата басы арқылы өтетін d = k·v түзуінің көлбеулігін оқытудағы орташа қате 0,39 м-ден аспайтындай қолмен таңдау.', 'Pick by hand the slope of the line d = k·v through the origin so the mean training error is at most 0.39 m.'),
+      summary: L('Наклон k — на сколько метров длиннее путь при скорости больше на 1 м/с. Единица k: м / (м/с) = секунды. Лучший k ≈ 0,93 с; меньше и больше — ошибка растёт.', 'k көлбеулігі — жылдамдық 1 м/с-қа көп болғанда жол неше метрге ұзарады. k бірлігі: м / (м/с) = секунд. Ең жақсы k ≈ 0,93 с; одан аз да, көп те — қате өседі.', 'The slope k is how many metres longer the distance is at 1 m/s more speed. The unit of k: m / (m/s) = seconds. The best k ≈ 0.93 s; smaller or larger — the error grows.'),
+      minutes: 12,
+      practice: 15,
+      skills: ['data', 'machine-learning'],
+      steps: [
+        lab({
+          id: 'slope',
+          title: L('Крутизна прямой', 'Түзудің еңістігі', 'The steepness of the line'),
+          task: L('Двигай наклон k, пока средняя ошибка на обучении не станет ≤ 0,39 м. Запиши, в каких единицах k.', 'Оқытудағы орташа қате ≤ 0,39 м болғанша k көлбеулігін жылжыт. k қандай бірлікте екенін жаз.', 'Move the slope k until the mean training error is ≤ 0.39 m. Write down the unit of k.'),
+          scene: brake({ set: 'base', residuals: true, model: 'line0' }),
+          controls: [kRange],
+          start: { k: 0.5 },
+          answers: [choiceAnswer('unit', L('Единица наклона k', 'k көлбеулігінің бірлігі', 'Unit of the slope k'), [
+            { value: 's', label: L('секунды: м / (м/с)', 'секунд: м / (м/с)', 'seconds: m / (m/s)') },
+            { value: 'm', label: L('метры', 'метрлер', 'metres') },
+            { value: 'ms', label: L('м/с', 'м/с', 'm/s') },
+          ])],
+          predict: { label: L('Какая средняя ошибка на обучении при k = 0,5, м?', 'k = 0,5 кезінде оқытудағы орташа қате қандай, м?', 'What is the mean training error at k = 0.5, m?'), unit: 'm', compare: 'trainMae' },
+          checks: [metric('trainMae', { max: 0.39, fail: L('Прямая проходит далеко от точек.', 'Түзу нүктелерден алыс өтеді.', 'The line passes far from the points.') }), answerIs('unit', 'unitK')],
+          hints: [
+            L('Красные отрезки — ошибки каждой точки. Они почти все вверх — прямая слишком пологая.', 'Қызыл кесінділер — әр нүктенің қатесі. Олардың барлығы дерлік жоғары — түзу тым жатық.', 'Red segments are each point’s error. Nearly all point up — the line is too flat.'),
+            L('Увеличивай k шагами по 0,05 и следи за ошибкой: она падает, потом снова растёт.', 'k-ны 0,05 қадаммен арттыр және қатені бақыла: ол түседі, сосын қайта өседі.', 'Increase k in 0.05 steps and watch the error: it falls, then rises again.'),
+            L('k ≈ 0,9–0,95. Единица: метры на (метры в секунду) — секунды.', 'k ≈ 0,9–0,95. Бірлігі: метр бөлу (метр секундына) — секунд.', 'k ≈ 0.9–0.95. Unit: metres per (metres per second) — seconds.'),
+          ],
+          reference: { config: { k: 0.95 }, answers: { unit: 's' } },
+          wrong: { config: { k: 1.2 }, answers: { unit: 's' }, why: L('k = 1,2 слишком крутая: ошибка снова выросла.', 'k = 1,2 тым тік: қате қайта өсті.', 'k = 1.2 is too steep: the error grew again.') },
+          wrongs: [{ config: { k: 0.95 }, answers: { unit: 'ms' }, why: L('k делит метры на м/с — получаются секунды.', 'k метрді м/с-қа бөледі — секунд шығады.', 'k divides metres by m/s — that gives seconds.') }],
+          alt: [{ config: { k: 0.9 }, answers: { unit: 's' } }],
+          skill: 'machine-learning',
+        }),
+        numberQuiz('slope-q', L('Прямая d = 0,9·v. Какой путь она предскажет при 3 м/с, м?', 'd = 0,9·v түзуі. Ол 3 м/с кезінде қандай жолды болжайды, м?', 'The line d = 0.9·v. What distance will it forecast at 3 m/s, m?'), 2.7, 0.01, L('м', 'м', 'm'), L('0,9 с × 3 м/с = 2,7 м. На стенде настоящий путь 2,85 м — прямая слегка занижает.', '0,9 с × 3 м/с = 2,7 м. Стендте нағыз жол 2,85 м — түзу сәл төмендетеді.', '0.9 s × 3 m/s = 2.7 m. On the bench the real distance is 2.85 m — the line undershoots a little.'), 'data'),
+        choice('k-meaning', L('Что значит наклон k = 0,9 с в этой задаче?', 'Бұл есепте k = 0,9 с көлбеулігі нені білдіреді?', 'What does the slope k = 0.9 s mean in this task?'), [
+          L('Каждый лишний 1 м/с добавляет около 0,9 м пути', 'Әр артық 1 м/с жолға шамамен 0,9 м қосады', 'Each extra 1 m/s adds about 0.9 m of distance'),
+          L('Тележка останавливается за 0,9 с', 'Арба 0,9 с ішінде тоқтайды', 'The cart stops within 0.9 s'),
+          L('Путь при нулевой скорости 0,9 м', 'Нөлдік жылдамдықтағы жол 0,9 м', 'The distance at zero speed is 0.9 m'),
+        ], 0, L('Наклон — это «прирост пути на единицу скорости». Время остановки здесь другое: 0,2 + v / 2 с.', 'Көлбеулік — «жылдамдық бірлігіне жол өсімі». Мұнда тоқтау уақыты басқа: 0,2 + v / 2 с.', 'The slope is “distance gained per unit of speed”. The stopping time here is different: 0.2 + v / 2 s.'), 'data'),
+      ],
+    },
+    // 5
+    {
+      title: L('Смещение прямой', 'Түзудің ығысуы', 'The offset of a line'),
+      goal: L('Добавить к прямой смещение b и подобрать k и b так, чтобы средняя ошибка на обучении стала не больше 0,25 м.', 'Түзуге b ығысуын қосу және оқытудағы орташа қате 0,25 м-ден аспайтындай k мен b таңдау.', 'Add an offset b to the line and pick k and b so the mean training error is at most 0.25 m.'),
+      summary: L('Прямая d = k·v + b точнее, чем через ноль: k ≈ 1,2 с, b ≈ −0,7 м. Но b < 0 означает «отрицательный путь при нулевой скорости» — это намёк, что зависимость не прямая.', 'd = k·v + b түзуі нөл арқылы өтетіннен дәлірек: k ≈ 1,2 с, b ≈ −0,7 м. Бірақ b < 0 «нөлдік жылдамдықта теріс жол» дегенді білдіреді — бұл тәуелділік түзу емес екенінің белгісі.', 'The line d = k·v + b fits better than one through zero: k ≈ 1.2 s, b ≈ −0.7 m. But b < 0 means a “negative distance at zero speed” — a hint the relationship is not a straight line.'),
+      minutes: 12,
+      practice: 15,
+      skills: ['data', 'machine-learning'],
+      steps: [
+        lab({
+          id: 'offset',
+          title: L('Две ручки', 'Екі тұтқа', 'Two knobs'),
+          task: L('Подбери наклон k и смещение b: средняя ошибка на обучении ≤ 0,25 м. Запиши b.', 'k көлбеулігі мен b ығысуын таңда: оқытудағы орташа қате ≤ 0,25 м. b-ны жаз.', 'Pick the slope k and the offset b: mean training error ≤ 0.25 m. Write down b.'),
+          scene: brake({ set: 'base', residuals: true, model: 'line' }),
+          controls: [kRange, bRange],
+          start: { k: 0.95, b: 0 },
+          answers: [n('b', L('Смещение b', 'b ығысуы', 'Offset b'), 'm')],
+          predict: { label: L('Какая средняя ошибка на обучении при k = 0,95 и b = 0, м?', 'k = 0,95 және b = 0 кезінде оқытудағы орташа қате қандай, м?', 'What is the mean training error at k = 0.95 and b = 0, m?'), unit: 'm', compare: 'trainMae' },
+          checks: [metric('trainMae', { max: 0.25 }), answerIs('b', 'b', { tol: 0.03, fail: L('Записанное b не совпадает с настройкой.', 'Жазылған b баптаумен сәйкес келмейді.', 'The written b does not match the setting.') })],
+          hints: [
+            L('Посмотри на остатки: у медленных точек они вниз, у быстрых — вверх.', 'Қалдықтарға қара: баяу нүктелерде олар төмен, жылдамдарда — жоғары.', 'Look at the residuals: down at slow points, up at fast ones.'),
+            L('Сделай прямую круче (k больше) и опусти её (b меньше нуля).', 'Түзуді тігірек ет (k көбірек) және оны түсір (b нөлден кіші).', 'Make the line steeper (larger k) and lower it (b below zero).'),
+            L('k = 1,2, b = −0,7.', 'k = 1,2, b = −0,7.', 'k = 1.2, b = −0.7.'),
+          ],
+          reference: { config: { k: 1.2, b: -0.7 }, answers: { b: -0.7 } },
+          wrong: { config: { k: 0.95, b: 0 }, answers: { b: 0 }, why: L('Без смещения ошибка 0,37 м.', 'Ығысусыз қате 0,37 м.', 'Without an offset the error is 0.37 m.') },
+          wrongs: [{ config: { k: 1.2, b: 0.7 }, answers: { b: 0.7 }, why: L('Знак смещения перепутан: прямая поднялась над всеми точками.', 'Ығысу таңбасы шатастырылған: түзу барлық нүктеден жоғары көтерілді.', 'The offset sign is wrong: the line rose above every point.') }],
+          alt: [{ config: { k: 1.15, b: -0.6 }, answers: { b: -0.6 } }],
+          skill: 'machine-learning',
+        }),
+        choice('b-meaning', L('Лучшая прямая имеет b ≈ −0,7 м. Что это говорит о данных?', 'Ең жақсы түзуде b ≈ −0,7 м. Бұл деректер туралы не айтады?', 'The best line has b ≈ −0.7 m. What does it say about the data?'), [
+          L('Прямая плохо описывает зависимость: при v = 0 путь не может быть отрицательным', 'Түзу тәуелділікті нашар сипаттайды: v = 0 кезінде жол теріс бола алмайды', 'A line describes the relationship poorly: at v = 0 the distance cannot be negative'),
+          L('Тележка едет назад', 'Арба артқа жүреді', 'The cart drives backwards'),
+          L('Датчик сломан', 'Датчик бұзылған', 'The sensor is broken'),
+        ], 0, L('Модель подогнала прямую к кривой: чтобы попасть в быстрые точки, ей пришлось опустить начало. Это повод проверить форму зависимости.', 'Модель түзуді қисыққа сәйкестендірді: жылдам нүктелерге жету үшін оған басын түсіруге тура келді. Бұл тәуелділік пішінін тексеруге себеп.', 'The model forced a line onto a curve: to reach the fast points it had to lower the start. A reason to check the shape of the relationship.'), 'data'),
+        numberQuiz('line-q', L('Прямая d = 1,2·v − 0,7. Какой путь она предскажет при 4 м/с, м?', 'd = 1,2·v − 0,7 түзуі. Ол 4 м/с кезінде қандай жолды болжайды, м?', 'The line d = 1.2·v − 0.7. What distance will it forecast at 4 m/s, m?'), 4.1, 0.01, L('м', 'м', 'm'), L('1,2 × 4 − 0,7 = 4,1 м; настоящий путь 4,8 м — прямая ошибается на 0,7 м за пределами обучения.', '1,2 × 4 − 0,7 = 4,1 м; нағыз жол 4,8 м — түзу оқыту шегінен тыс 0,7 м-ге қателеседі.', '1.2 × 4 − 0.7 = 4.1 m; the real distance is 4.8 m — the line errs by 0.7 m beyond training.'), 'data'),
+      ],
+    },
+    // 6
+    {
+      title: L('Остатки', 'Қалдықтар', 'Residuals'),
+      goal: L('Построить лучшую прямую методом наименьших квадратов, прочитать по остаткам, что зависимость изогнута, и найти скорость с наибольшей ошибкой на проверке.', 'Ең кіші квадраттар әдісімен ең жақсы түзуді құру, қалдықтар бойынша тәуелділік иілгенін оқу және тексеруде қатесі ең үлкен жылдамдықты табу.', 'Build the best line by least squares, read from the residuals that the relationship is curved and find the speed with the largest check error.'),
+      summary: L('Остаток = замер − прогноз. Если остатки случайно разбросаны вокруг нуля — модель подходит. Если по краям они вверх, а в середине вниз — модель упускает изгиб.', 'Қалдық = өлшем − болжам. Қалдықтар нөл маңында кездейсоқ шашыраса — модель жарайды. Шеттерде жоғары, ортасында төмен болса — модель иілуді жіберіп алады.', 'Residual = measurement − forecast. If residuals scatter randomly around zero the model fits. If they are up at the ends and down in the middle the model misses a bend.'),
+      minutes: 12,
+      practice: 15,
+      skills: ['data', 'machine-learning'],
+      steps: [
+        lab({
+          id: 'residuals',
+          title: L('Узор ошибок', 'Қателер өрнегі', 'The pattern of errors'),
+          task: L('Включи модель «прямая» (метод наименьших квадратов). Посмотри на остатки и определи их узор; запиши скорость проверочной точки с самой большой ошибкой.', '«Түзу» моделін қос (ең кіші квадраттар әдісі). Қалдықтарға қарап, олардың өрнегін анықта; қатесі ең үлкен тексеру нүктесінің жылдамдығын жаз.', 'Switch on the “line” model (least squares). Look at the residuals and name their pattern; write down the speed of the check point with the largest error.'),
+          scene: brake({ set: 'base', residuals: true }),
+          controls: [modelSel(['mean', 'fitline'])],
+          start: { model: 'mean' },
+          answers: [
+            choiceAnswer('pattern', L('Узор остатков прямой', 'Түзу қалдықтарының өрнегі', 'Pattern of the line’s residuals'), [
+              { value: 'curve', label: L('края вверх, середина вниз — изгиб', 'шеттері жоғары, ортасы төмен — иілу', 'ends up, middle down — a bend') },
+              { value: 'random', label: L('случайно вокруг нуля', 'нөл маңында кездейсоқ', 'random around zero') },
+            ]),
+            n('vWorst', L('Скорость с наибольшей ошибкой на проверке', 'Тексерудегі қатесі ең үлкен жылдамдық', 'Speed with the largest check error'), 'm/s'),
+          ],
+          predict: { label: L('Какая средняя ошибка прямой на проверке, м?', 'Тексерудегі түзудің орташа қатесі қандай, м?', 'What is the line’s mean check error, m?'), unit: 'm', compare: 'testMae' },
+          checks: [metric('model', { eq: 'fitline' }), answerIs('pattern', 'pattern'), answerIs('vWorst', 'worstV', { tol: 0.05 })],
+          hints: [
+            L('Красные отрезки идут от точки к прямой: вверх — замер выше прогноза.', 'Қызыл кесінділер нүктеден түзуге барады: жоғары — өлшем болжамнан жоғары.', 'Red segments go from a point to the line: up means the measurement is above the forecast.'),
+            L('Сравни знаки у 0,5 и 3,5 м/с с серединой.', '0,5 және 3,5 м/с таңбаларын ортасымен салыстыр.', 'Compare the signs at 0.5 and 3.5 m/s with the middle.'),
+            L('Края вверх, середина вниз — изгиб. Дальше всего от прямой проверочная точка 4 м/с.', 'Шеттері жоғары, ортасы төмен — иілу. Түзуден ең алыс — 4 м/с тексеру нүктесі.', 'Ends up, middle down — a bend. The check point farthest from the line is at 4 m/s.'),
+          ],
+          reference: { config: { model: 'fitline' }, answers: { pattern: 'curve', vWorst: 4 } },
+          wrong: { config: { model: 'fitline' }, answers: { pattern: 'random', vWorst: 4 }, why: L('Остатки не случайны: у краёв и середины разные знаки.', 'Қалдықтар кездейсоқ емес: шеттері мен ортасының таңбалары әртүрлі.', 'The residuals are not random: the ends and the middle have different signs.') },
+          wrongs: [{ config: { model: 'mean' }, answers: { pattern: 'curve', vWorst: 4 }, why: L('Нужна прямая, а не среднее.', 'Орташа емес, түзу керек.', 'The line is needed, not the mean.') }],
+          skill: 'data',
+        }),
+        numberQuiz('resid-q', L('Замер 2,85 м, прогноз 3,0 м. Чему равен остаток, м?', 'Өлшем 2,85 м, болжам 3,0 м. Қалдық неге тең, м?', 'Measurement 2.85 m, forecast 3.0 m. What is the residual, m?'), -0.15, 0.001, L('м', 'м', 'm'), L('2,85 − 3,0 = −0,15 м: замер ниже прогноза, отрезок вниз.', '2,85 − 3,0 = −0,15 м: өлшем болжамнан төмен, кесінді төмен.', '2.85 − 3.0 = −0.15 m: the measurement is below the forecast, the segment points down.'), 'data'),
+        choice('resid-next', L('Остатки показывают изгиб. Что делать дальше?', 'Қалдықтар иілуді көрсетеді. Әрі қарай не істеу керек?', 'The residuals show a bend. What next?'), [
+          L('Добавить признак, который описывает изгиб (например, v²)', 'Иілуді сипаттайтын белгі қосу (мысалы, v²)', 'Add a feature that describes the bend (e.g. v²)'),
+          L('Удалить крайние точки', 'Шеткі нүктелерді жою', 'Delete the end points'),
+          L('Ничего: прямая всегда лучше', 'Ештеңе: түзу әрқашан жақсы', 'Nothing: a line is always better'),
+        ], 0, L('Узор в остатках — это недостающий признак. Физика торможения подсказывает v².', 'Қалдықтардағы өрнек — жетіспейтін белгі. Тежелу физикасы v²-ты көрсетеді.', 'A pattern in the residuals is a missing feature. Braking physics suggests v².'), 'machine-learning'),
+      ],
+    },
+    // 7
+    {
+      title: L('Средняя абсолютная ошибка', 'Орташа абсолют қате', 'Mean absolute error'),
+      goal: L('Воспроизвести ошибку «скорость в см/с подана как м/с», найти момент расхождения по прогнозу на 2 м/с, исправить один параметр и проверить на новой записи по средней абсолютной ошибке.', '«Жылдамдық см/с-та м/с ретінде берілді» қатесін қайталау, 2 м/с болжамы бойынша сәйкессіздік сәтін табу, бір параметрді түзету және жаңа жазбада орташа абсолют қате бойынша тексеру.', 'Reproduce the “speed in cm/s given as m/s” mistake, find the divergence in the forecast at 2 m/s, fix one parameter and check on a new recording by mean absolute error.'),
+      summary: L('MAE = среднее |замер − прогноз|, в тех же единицах, что путь. Если столбец скорости в см/с читать как м/с, модель «обучается» на числах 50…350 и при запросе 2 м/с даёт −0,7 м.', 'MAE = |өлшем − болжам| орташасы, жолмен бірдей бірлікте. Жылдамдық бағанын см/с ретінде емес м/с ретінде оқыса, модель 50…350 сандарында «оқиды» және 2 м/с сұрауында −0,7 м береді.', 'MAE = the mean of |measurement − forecast|, in the same unit as distance. Read a cm/s speed column as m/s and the model “learns” on numbers 50…350 and answers −0.7 m for 2 m/s.'),
+      minutes: 13,
+      practice: 16,
+      skills: ['data', 'machine-learning'],
+      steps: [
+        theory('mae', L('Как считают MAE', 'MAE қалай есептеледі', 'How MAE is computed'), L(
+          'Проверочные запросы: 2 и 4 м/с, настоящие пути 1,4 и 4,8 м. Если прогнозы 1,7 и 4,1 м:\n\nMAE = (|1,4 − 1,7| + |4,8 − 4,1|) / 2 = (0,3 + 0,7) / 2 = **0,5 м**.\n\nМодуль нужен, чтобы ошибки «вверх» и «вниз» не гасили друг друга.',
+          'Тексеру сұраулары: 2 және 4 м/с, нағыз жолдар 1,4 және 4,8 м. Болжамдар 1,7 және 4,1 м болса:\n\nMAE = (|1,4 − 1,7| + |4,8 − 4,1|) / 2 = (0,3 + 0,7) / 2 = **0,5 м**.\n\nМодуль «жоғары» және «төмен» қателер бірін-бірі жоймауы үшін керек.',
+          'Check queries: 2 and 4 m/s, true distances 1.4 and 4.8 m. If the forecasts are 1.7 and 4.1 m:\n\nMAE = (|1.4 − 1.7| + |4.8 − 4.1|) / 2 = (0.3 + 0.7) / 2 = **0.5 m**.\n\nThe absolute value keeps “up” and “down” errors from cancelling out.',
+        )),
+        lab({
+          id: 'units',
+          mode: 'experiment',
+          title: L('Сантиметры вместо метров', 'Метрдің орнына сантиметр', 'Centimetres instead of metres'),
+          task: L('В новом журнале скорость записана в см/с. Запусти: модель отлично сходится на своих точках, но робот спрашивает путь при 2 и 4 м/с. Найди расхождение, измени один параметр и проверь на второй записи. Запиши MAE запросов.', 'Жаңа журналда жылдамдық см/с-та жазылған. Іске қос: модель өз нүктелерінде тамаша жинақталады, бірақ робот 2 және 4 м/с кезіндегі жолды сұрайды. Сәйкессіздікті тап, бір параметрді өзгерт және екінші жазбада тексер. Сұраулардың MAE-ін жаз.', 'In the new log speed is in cm/s. Run it: the model fits its own points perfectly, but the robot asks for the distance at 2 and 4 m/s. Find the divergence, change one parameter and check on the second recording. Write down the MAE of the queries.'),
+          scene: brake({ model: 'fitline' }),
+          variants: [{ set: 'cm' }, { set: 'cm2' }],
+          variantLabels: [L('Журнал 1', '1-журнал', 'Log 1'), L('Журнал 2, новые скорости', '2-журнал, жаңа жылдамдықтар', 'Log 2, new speeds')],
+          controls: [unitSel],
+          start: { speedUnit: 'ms' },
+          answers: [n('mae', L('MAE запросов 2 и 4 м/с', '2 және 4 м/с сұрауларының MAE', 'MAE of the 2 and 4 m/s queries'), 'm')],
+          predict: { label: L('Какой путь при 2 м/с даст стартовая настройка, м?', 'Бастапқы баптау 2 м/с кезінде қандай жол береді, м?', 'What distance at 2 m/s will the starting setting give, m?'), unit: 'm', compare: 'pred2' },
+          checks: [metric('askMae', { max: 0.6, fail: L('Прогнозы на запросы робота неверны на метры.', 'Робот сұрауларына болжамдар метрлерге қате.', 'Forecasts for the robot’s queries are off by metres.') }), answerIs('mae', 'askMae', { tol: 0.02 })],
+          hints: [
+            L('Смотри на подписи оси скорости: 50, 100 … 350. Это м/с?', 'Жылдамдық осінің жазуларына қара: 50, 100 … 350. Бұл м/с па?', 'Look at the speed axis labels: 50, 100 … 350. Are these m/s?'),
+            L('Модель верна для своих чисел, но запрос «2» она понимает как 2 см/с.', 'Модель өз сандары үшін дұрыс, бірақ «2» сұрауын 2 см/с деп түсінеді.', 'The model is right for its own numbers but reads the query “2” as 2 cm/s.'),
+            L('Выбери «см/с (делим на 100)» — один параметр — и проверь обе записи.', '«см/с (100-ге бөлеміз)» таңда — бір параметр — және екі жазбаны да тексер.', 'Choose “cm/s (divide by 100)” — one parameter — and check both recordings.'),
+          ],
+          reference: { config: { speedUnit: 'cms' }, answers: { mae: truth('askMae') }, answersV: { 1: { mae: truth('askMae') } } },
+          wrong: { config: { speedUnit: 'ms' }, answers: { mae: truth('askMae') }, answersV: { 1: { mae: truth('askMae') } }, why: L('Скорость в см/с прочитана как м/с: при запросе 2 м/с прогноз −0,7 м.', 'см/с-тағы жылдамдық м/с ретінде оқылды: 2 м/с сұрауында болжам −0,7 м.', 'Speed in cm/s read as m/s: the forecast for 2 m/s is −0.7 m.') },
+          wrongs: [{ config: { speedUnit: 'cms' }, answers: { mae: 0.05 }, answersV: { 1: { mae: 0.05 } }, why: L('Записана ошибка на обучении, а не на запросах робота.', 'Робот сұрауларындағы емес, оқытудағы қате жазылған.', 'The training error was written instead of the error on the robot’s queries.') }],
+          skill: 'data',
+        }),
+        numberQuiz('mae-q', L('Три проверки: ошибки +0,2; −0,4; +0,3 м. Чему равна MAE, м?', 'Үш тексеру: қателер +0,2; −0,4; +0,3 м. MAE неге тең, м?', 'Three checks: errors +0.2; −0.4; +0.3 m. What is the MAE, m?'), 0.3, 0.001, L('м', 'м', 'm'), L('(0,2 + 0,4 + 0,3) / 3 = 0,3 м. Без модуля вышло бы 0,03 — ошибки бы «сократились».', '(0,2 + 0,4 + 0,3) / 3 = 0,3 м. Модульсіз 0,03 шығар еді — қателер «қысқарар» еді.', '(0.2 + 0.4 + 0.3) / 3 = 0.3 m. Without the absolute value it would be 0.03 — the errors would “cancel”.'), 'data'),
+      ],
+    },
+    // 8
+    {
+      title: L('Квадрат скорости', 'Жылдамдық квадраты', 'The squared speed'),
+      goal: L('Добавить признак v² и воспроизвести контрольный опыт: обучившись на других скоростях, предсказать 1,4 м при 2 м/с и 4,8 м при 4 м/с с ошибкой не больше 0,15 м.', 'v² белгісін қосу және бақылау тәжірибесін қайталау: басқа жылдамдықтарда оқып, 2 м/с кезінде 1,4 м және 4 м/с кезінде 4,8 м-ді 0,15 м-ден аспайтын қатемен болжау.', 'Add the feature v² and reproduce the control experiment: trained on other speeds, forecast 1.4 m at 2 m/s and 4.8 m at 4 m/s within 0.15 m.'),
+      summary: L('Модель d = a + b·v + c·v² повторяет физику (0,2·v + v²/4): ошибка на проверке падает с 0,5 до 0,07 м. Признак подсказала физика, а не перебор.', 'd = a + b·v + c·v² моделі физиканы қайталайды (0,2·v + v²/4): тексерудегі қате 0,5-тен 0,07 м-ге дейін түседі. Белгіні сұрыптау емес, физика көрсетті.', 'The model d = a + b·v + c·v² repeats the physics (0.2·v + v²/4): the check error drops from 0.5 to 0.07 m. Physics suggested the feature, not trial and error.'),
+      minutes: 12,
+      practice: 16,
+      skills: ['data', 'machine-learning'],
+      steps: [
+        lab({
+          id: 'square',
+          title: L('Контрольный опыт', 'Бақылау тәжірибесі', 'The control experiment'),
+          task: L('Обучение — замеры при 0,5; 1; 1,5; 2,5; 3; 3,5 м/с. Проверка — 2 и 4 м/с, их модель не видит. Выбери модель, которая предсказывает 1,4 и 4,8 м с ошибкой ≤ 0,1 и ≤ 0,15 м.', 'Оқыту — 0,5; 1; 1,5; 2,5; 3; 3,5 м/с кезіндегі өлшемдер. Тексеру — 2 және 4 м/с, оларды модель көрмейді. 1,4 және 4,8 м-ді ≤ 0,1 және ≤ 0,15 м қатемен болжайтын модельді таңда.', 'Training — measurements at 0.5; 1; 1.5; 2.5; 3; 3.5 m/s. Check — 2 and 4 m/s, which the model does not see. Choose a model that forecasts 1.4 and 4.8 m within 0.1 and 0.15 m.'),
+          scene: brake({ set: 'base' }),
+          controls: [modelSel(['fitline', 'quad'])],
+          start: { model: 'fitline' },
+          predict: { label: L('Какой путь при 4 м/с предскажет прямая, м?', 'Түзу 4 м/с кезінде қандай жолды болжайды, м?', 'What distance at 4 m/s will the line forecast, m?'), unit: 'm', compare: 'pred4' },
+          checks: [matchTruth('pred2', 'd2', { tol: 0.1 }), matchTruth('pred4', 'd4', { tol: 0.15 }), metric('testMae', { max: 0.1 })],
+          hints: [
+            L('Прямая промахивается на 4 м/с на 0,7 м: остатки показывали изгиб.', 'Түзу 4 м/с-та 0,7 м-ге қателеседі: қалдықтар иілуді көрсеткен.', 'The line misses at 4 m/s by 0.7 m: the residuals showed a bend.'),
+            L('Путь торможения растёт как v²: нужна модель с этим признаком.', 'Тежелу жолы v² сияқты өседі: осы белгісі бар модель керек.', 'Braking distance grows as v²: a model with that feature is needed.'),
+            L('Выбери модель «с квадратом».', '«Квадратпен» моделін таңда.', 'Choose the “with a square” model.'),
+          ],
+          reference: { config: { model: 'quad' } },
+          wrong: { config: { model: 'fitline' }, why: L('Прямая: 1,7 м вместо 1,4 и 4,1 м вместо 4,8.', 'Түзу: 1,4 орнына 1,7 м және 4,8 орнына 4,1 м.', 'The line: 1.7 m instead of 1.4 and 4.1 m instead of 4.8.') },
+          skill: 'machine-learning',
+        }),
+        numberQuiz('quad-q', L('По формуле d = 0,2·v + v²/4: какой путь при 3 м/с, м?', 'd = 0,2·v + v²/4 формуласы бойынша: 3 м/с кезінде жол қандай, м?', 'By the formula d = 0.2·v + v²/4: what is the distance at 3 m/s, m?'), 2.85, 0.005, L('м', 'м', 'm'), L('0,2 × 3 + 9 / 4 = 0,6 + 2,25 = 2,85 м.', '0,2 × 3 + 9 / 4 = 0,6 + 2,25 = 2,85 м.', '0.2 × 3 + 9 / 4 = 0.6 + 2.25 = 2.85 m.'), 'data'),
+        choice('why-v2', L('Почему признак v², а не, например, v³?', 'Неге v³ емес, v² белгісі?', 'Why the feature v² and not, say, v³?'), [
+          L('При постоянном замедлении путь торможения равен v² / 2a — так говорит физика', 'Тұрақты баяулауда тежелу жолы v² / 2a тең — физика солай дейді', 'With constant deceleration the braking distance is v² / 2a — physics says so'),
+          L('v³ нельзя посчитать', 'v³-ты есептеуге болмайды', 'v³ cannot be computed'),
+          L('Квадрат всегда лучше', 'Квадрат әрқашан жақсы', 'A square is always better'),
+        ], 0, L('Знание об устройстве подсказывает признаки. Перебор степеней без причины ведёт к переобучению — это урок 10.', 'Құрылғы туралы білім белгілерді көрсетеді. Себепсіз дәрежелерді сұрыптау қайта оқытуға әкеледі — бұл 10-сабақ.', 'Knowledge of the device suggests features. Trying powers without a reason leads to overfitting — that is lesson 10.'), 'machine-learning'),
+      ],
+    },
+    // 9
+    {
+      title: L('Масса как признак', 'Белгі ретінде масса', 'Mass as a feature'),
+      goal: L('Предсказать путь тележек разной массы (1–3 кг) со средней ошибкой не больше 0,1 м, выбрав нужные признаки.', 'Қажетті белгілерді таңдап, әртүрлі массалы (1–3 кг) арбалардың жолын 0,1 м-ден аспайтын орташа қатемен болжау.', 'Forecast the distance for carts of different mass (1–3 kg) with mean error at most 0.1 m by choosing the right features.'),
+      summary: L('Тормозная сила постоянна, поэтому замедление a = 2 / m и путь торможения v²·m / 4. Нужен признак-произведение v²·m: просто добавить m мало — масса не «прибавляется» к пути, а умножает торможение.', 'Тежеу күші тұрақты, сондықтан баяулау a = 2 / m және тежелу жолы v²·m / 4. v²·m көбейтінді-белгісі керек: жай m қосу жеткіліксіз — масса жолға «қосылмайды», тежелуді көбейтеді.', 'The braking force is constant, so the deceleration is a = 2 / m and the braking distance v²·m / 4. A product feature v²·m is needed: just adding m is not enough — mass does not “add” to distance, it multiplies braking.'),
+      minutes: 12,
+      practice: 17,
+      skills: ['data', 'machine-learning'],
+      steps: [
+        lab({
+          id: 'mass',
+          title: L('Тяжёлая тележка', 'Ауыр арба', 'A heavy cart'),
+          task: L('В журнале тележки массой 1–3 кг. Включай и выключай признаки, пока средняя ошибка на проверке не станет ≤ 0,1 м.', 'Журналда массасы 1–3 кг арбалар. Тексерудегі орташа қате ≤ 0,1 м болғанша белгілерді қосып-өшір.', 'The log has carts of 1–3 kg. Switch features on and off until the mean check error is ≤ 0.1 m.'),
+          scene: brake({ set: 'mass', model: 'feat' }),
+          controls: featToggles,
+          start: { fV: true, fV2: true, fM: false, fV2M: false },
+          predict: { label: L('Какая ошибка на проверке без массы, м?', 'Массасыз тексерудегі қате қандай, м?', 'What is the check error without mass, m?'), unit: 'm', compare: 'testMae' },
+          checks: [metric('testMae', { max: 0.1, fail: L('Модель не учитывает массу правильно.', 'Модель массаны дұрыс ескермейді.', 'The model does not account for mass correctly.') })],
+          hints: [
+            L('Без массы ошибка больше метра: тяжёлые тележки тормозят дольше.', 'Массасыз қате бір метрден көп: ауыр арбалар ұзағырақ тежеледі.', 'Without mass the error is over a metre: heavy carts brake longer.'),
+            L('Признак m даёт сдвиг, одинаковый на любой скорости. А масса действует сильнее на большой скорости.', 'm белгісі кез келген жылдамдықта бірдей ығысу береді. Ал масса үлкен жылдамдықта күштірек әсер етеді.', 'The feature m gives a shift equal at any speed. But mass acts more at high speed.'),
+            L('Включи v²·m.', 'v²·m қос.', 'Switch on v²·m.'),
+          ],
+          reference: { config: { fV: true, fV2: true, fM: false, fV2M: true } },
+          wrong: { config: { fV: true, fV2: true, fM: true, fV2M: false }, why: L('Масса как отдельное слагаемое: ошибка 0,76 м.', 'Масса жеке қосылғыш ретінде: қате 0,76 м.', 'Mass as a separate term: an error of 0.76 m.') },
+          wrongs: [{ config: { fV: true, fV2: true, fM: false, fV2M: false }, why: L('Без массы ошибка 1,27 м.', 'Массасыз қате 1,27 м.', 'Without mass the error is 1.27 m.') }],
+          alt: [{ config: { fV: true, fV2: false, fM: false, fV2M: true } }],
+          skill: 'machine-learning',
+        }),
+        numberQuiz('mass-q', L('По формуле d = 0,2·v + v²·m/4: путь тележки 2 кг при 2 м/с, м?', 'd = 0,2·v + v²·m/4 формуласы бойынша: 2 кг арбаның 2 м/с кезіндегі жолы, м?', 'By d = 0.2·v + v²·m/4: the distance of a 2 kg cart at 2 m/s, m?'), 2.4, 0.005, L('м', 'м', 'm'), L('0,4 + 4 × 2 / 4 = 0,4 + 2 = 2,4 м. Вдвое тяжелее — вдвое длиннее торможение.', '0,4 + 4 × 2 / 4 = 0,4 + 2 = 2,4 м. Екі есе ауыр — тежелу екі есе ұзақ.', '0.4 + 4 × 2 / 4 = 0.4 + 2 = 2.4 m. Twice as heavy — twice the braking.'), 'data'),
+        choice('feat-why', L('Почему признак «v²·m» работает лучше, чем «v²» и «m» по отдельности?', 'Неге «v²·m» белгісі «v²» мен «m»-ден бөлек жақсы жұмыс істейді?', 'Why does the feature “v²·m” work better than “v²” and “m” separately?'), [
+          L('Масса умножает путь торможения, а модель складывает признаки', 'Масса тежелу жолын көбейтеді, ал модель белгілерді қосады', 'Mass multiplies the braking distance, and the model adds features'),
+          L('Признаков меньше', 'Белгілер азырақ', 'There are fewer features'),
+          L('Так быстрее считать', 'Солай тезірек есептеледі', 'It is faster to compute'),
+        ], 0, L('Линейная модель умеет только складывать с весами. Произведение надо дать ей готовым признаком.', 'Сызықтық модель тек салмақпен қосуды біледі. Көбейтіндіні оған дайын белгі ретінде беру керек.', 'A linear model can only add with weights. A product has to be given as a ready feature.'), 'machine-learning'),
+      ],
+    },
+    // 10
+    {
+      title: L('Переобучение', 'Қайта оқыту', 'Overfitting'),
+      goal: L('Сравнить многочлены степени 1–6 на шумных замерах и выбрать степень с наименьшей ошибкой на проверке, а не на обучении.', 'Шулы өлшемдерде 1–6 дәрежелі көпмүшелерді салыстыру және оқытудағы емес, тексерудегі қатесі ең аз дәрежені таңдау.', 'Compare polynomials of degree 1–6 on noisy measurements and choose the degree with the smallest check error, not training error.'),
+      summary: L('С ростом степени ошибка на обучении падает почти до нуля, а на проверке сначала падает, потом растёт: кривая начинает «запоминать» шум. Лучшая степень — 2.', 'Дәреже өскен сайын оқытудағы қате нөлге дейін түседі, ал тексерудегі қате алдымен түсіп, сосын өседі: қисық шуды «есте сақтай» бастайды. Ең жақсы дәреже — 2.', 'As the degree grows the training error drops almost to zero, while the check error first falls, then rises: the curve starts “memorising” noise. The best degree is 2.'),
+      minutes: 12,
+      practice: 17,
+      skills: ['data', 'machine-learning'],
+      steps: [
+        lab({
+          id: 'overfit',
+          mode: 'experiment',
+          title: L('Слишком гибкая кривая', 'Тым иілгіш қисық', 'A too flexible curve'),
+          task: L('Замеры с погрешностью до 15 см. Попробуй хотя бы 4 разные степени и оставь ту, при которой ошибка на проверке ≤ 0,09 м. Запиши ошибку на обучении при степени 5.', 'Өлшемдер 15 см-ге дейінгі қателікпен. Кемінде 4 түрлі дәрежені байқап көр және тексерудегі қате ≤ 0,09 м болатынын қалдыр. 5 дәрежедегі оқыту қатесін жаз.', 'Measurements with up to 15 cm error. Try at least 4 different degrees and keep the one with check error ≤ 0.09 m. Write down the training error at degree 5.'),
+          scene: brake({ set: 'deg', model: 'poly' }),
+          controls: [degRange],
+          start: { deg: 5 },
+          answers: [n('train5', L('Ошибка на обучении при степени 5', '5 дәрежедегі оқыту қатесі', 'Training error at degree 5'), 'm')],
+          predict: { label: L('Какая ошибка на обучении при степени 5, м?', '5 дәрежеде оқыту қатесі қандай, м?', 'What is the training error at degree 5, m?'), unit: 'm', compare: 'trainMae' },
+          checks: [runs('deg', 4), metric('testMae', { max: 0.09, fail: L('На проверке модель ошибается сильнее нужного.', 'Тексеруде модель қажеттіден көп қателеседі.', 'The model errs more than needed on the check.') }), answerIs('train5', 'train5', { tol: 0.002, fail: L('Нужна ошибка на обучении именно при степени 5.', 'Оқыту қатесі дәл 5 дәрежеде керек.', 'The training error at degree 5 is needed.') })],
+          hints: [
+            L('Степень 5 проходит через все 6 точек: ошибка обучения почти 0. А на проверке?', '5 дәреже барлық 6 нүкте арқылы өтеді: оқыту қатесі шамамен 0. Ал тексеруде ше?', 'Degree 5 passes through all 6 points: training error is almost 0. And on the check?'),
+            L('Сделай таблицу: степень → обучение → проверка. Лучшая — где проверка меньше всего.', 'Кесте жаса: дәреже → оқыту → тексеру. Ең жақсысы — тексеру ең аз болатын жер.', 'Make a table: degree → training → check. The best is where the check is lowest.'),
+            L('Степень 2. Ошибку обучения при степени 5 (≈ 0,005 м) запиши заранее.', '2 дәреже. 5 дәрежедегі оқыту қатесін (≈ 0,005 м) алдын ала жаз.', 'Degree 2. Write down the training error at degree 5 (≈ 0.005 m) beforehand.'),
+          ],
+          reference: { config: { deg: 2 }, history: [{ deg: 5 }, { deg: 1 }, { deg: 3 }, { deg: 2 }], answers: { train5: truth('train5') } },
+          wrong: { config: { deg: 5 }, history: [{ deg: 5 }, { deg: 1 }, { deg: 3 }, { deg: 4 }], answers: { train5: truth('train5') }, why: L('Степень 5 запомнила шум: на обучении 0,005 м, на проверке 0,14 м.', '5 дәреже шуды есте сақтады: оқытуда 0,005 м, тексеруде 0,14 м.', 'Degree 5 memorised noise: 0.005 m on training, 0.14 m on the check.') },
+          skill: 'machine-learning',
+        }),
+        numberQuiz('points-q', L('Сколько точек нужно, чтобы многочлен степени 5 прошёл через все точно?', '5 дәрежелі көпмүше барлығы арқылы дәл өтуі үшін неше нүкте керек?', 'How many points does a degree-5 polynomial pass through exactly?'), 6, 0, undefined, L('У многочлена степени n ровно n + 1 коэффициент — он может пройти через n + 1 точку. Ноль ошибки на обучении — признак запоминания, а не понимания.', 'n дәрежелі көпмүшенің дәл n + 1 коэффициенті бар — ол n + 1 нүкте арқылы өте алады. Оқытудағы нөл қате — түсінудің емес, есте сақтаудың белгісі.', 'A degree-n polynomial has exactly n + 1 coefficients — it can pass through n + 1 points. Zero training error is a sign of memorising, not understanding.'), 'machine-learning'),
+        choice('overfit-sign', L('Какой признак переобучения?', 'Қайта оқытудың белгісі қандай?', 'Which is a sign of overfitting?'), [
+          L('Ошибка на обучении маленькая, а на проверке большая', 'Оқытудағы қате кіші, ал тексерудегі үлкен', 'Training error is small, check error is large'),
+          L('Обе ошибки большие', 'Екі қате де үлкен', 'Both errors are large'),
+          L('Обе ошибки маленькие', 'Екі қате де кіші', 'Both errors are small'),
+        ], 0, L('Обе большие — недообучение (модель слишком простая). Разрыв между обучением и проверкой — переобучение.', 'Екеуі де үлкен — жеткіліксіз оқыту (модель тым қарапайым). Оқыту мен тексеру арасындағы алшақтық — қайта оқыту.', 'Both large means underfitting (too simple a model). A gap between training and check means overfitting.'), 'machine-learning'),
+      ],
+    },
+    // 11
+    {
+      title: L('Выход за диапазон', 'Ауқымнан шығу', 'Leaving the range'),
+      goal: L('Обучив модель на скоростях до 3 м/с, предсказать путь при 5 и 6 м/с с ошибкой не больше 1 м и показать, где начинается зона неопределённости.', 'Модельді 3 м/с-қа дейінгі жылдамдықтарда оқытып, 5 және 6 м/с кезіндегі жолды 1 м-ден аспайтын қатемен болжау және анықсыздық аймағы қай жерден басталатынын көрсету.', 'Having trained the model on speeds up to 3 m/s, forecast the distance at 5 and 6 m/s within 1 m and show where the zone of uncertainty begins.'),
+      summary: L('За пределами обучающих скоростей модель гадает. Прямая ошибается на 3–4 м, многочлен степени 5 — на десятки метров; модель с физическим признаком v² ошибается меньше метра. Прогноз вне диапазона помечают.', 'Оқыту жылдамдықтарынан тыс модель болжайды. Түзу 3–4 м-ге, 5 дәрежелі көпмүше — ондаған метрге қателеседі; физикалық v² белгісі бар модель бір метрден аз қателеседі. Ауқымнан тыс болжамды белгілейді.', 'Beyond the training speeds a model guesses. A line errs by 3–4 m, a degree-5 polynomial by tens of metres; a model with the physical feature v² errs by under a metre. A forecast outside the range is marked.'),
+      minutes: 12,
+      practice: 16,
+      skills: ['data', 'machine-learning'],
+      steps: [
+        lab({
+          id: 'range',
+          mode: 'transfer',
+          title: L('5 и 6 м/с', '5 және 6 м/с', '5 and 6 m/s'),
+          task: L('Обучение — до 3 м/с, а нужно знать путь при 5 и 6 м/с. Выбери модель, которая ошибается не больше чем на 1 м, и запиши границу обучающего диапазона.', 'Оқыту — 3 м/с-қа дейін, ал 5 және 6 м/с кезіндегі жолды білу керек. 1 м-ден артық қателеспейтін модельді таңда және оқыту ауқымының шекарасын жаз.', 'Training goes up to 3 m/s, but the distance at 5 and 6 m/s is needed. Choose a model that errs by at most 1 m and write down the edge of the training range.'),
+          scene: brake({ set: 'wide', band: true }),
+          controls: [modelSel(['fitline', 'quad', 'poly']), degRange],
+          start: { model: 'poly', deg: 5 },
+          answers: [n('edge', L('Граница обучающего диапазона', 'Оқыту ауқымының шекарасы', 'Edge of the training range'), 'm/s')],
+          predict: { label: L('Насколько ошибётся многочлен степени 5 при 6 м/с — больше или меньше 10 м? Введи свою оценку наибольшей ошибки, м.', '5 дәрежелі көпмүше 6 м/с кезінде қаншаға қателеседі — 10 м-ден көп пе, аз ба? Ең үлкен қатенің бағасын енгіз, м.', 'How far off will the degree-5 polynomial be at 6 m/s — more or less than 10 m? Enter your estimate of the largest error, m.'), unit: 'm', compare: 'maxTestErr' },
+          checks: [metric('maxTestErr', { max: 1, fail: L('Вне диапазона модель ошибается больше чем на метр.', 'Ауқымнан тыс модель бір метрден көп қателеседі.', 'Outside the range the model errs by more than a metre.') }), answerIs('edge', 'vTrainMax', { tol: 0.01 })],
+          hints: [
+            L('Жёлтая зона справа — скорости, которых не было в обучении.', 'Оң жақтағы сары аймақ — оқытуда болмаған жылдамдықтар.', 'The yellow zone on the right holds speeds that were not in training.'),
+            L('Гибкая модель внутри диапазона хороша, а снаружи её ничего не держит.', 'Иілгіш модель ауқым ішінде жақсы, ал сыртында оны ештеңе ұстамайды.', 'A flexible model is good inside the range, but nothing holds it outside.'),
+            L('Модель «с квадратом» держится физики. Граница обучения — 3 м/с.', '«Квадратпен» моделі физиканы ұстанады. Оқыту шекарасы — 3 м/с.', 'The “with a square” model follows physics. The training edge is 3 m/s.'),
+          ],
+          reference: { config: { model: 'quad', deg: 5 }, answers: { edge: 3 } },
+          wrong: { config: { model: 'poly', deg: 5 }, answers: { edge: 3 }, why: L('Многочлен степени 5 вне диапазона ошибается на 119 м.', '5 дәрежелі көпмүше ауқымнан тыс 119 м-ге қателеседі.', 'The degree-5 polynomial errs by 119 m outside the range.') },
+          wrongs: [{ config: { model: 'fitline', deg: 5 }, answers: { edge: 3 }, why: L('Прямая при 6 м/с ошибается на 4,3 м.', 'Түзу 6 м/с кезінде 4,3 м-ге қателеседі.', 'The line errs by 4.3 m at 6 m/s.') }],
+          alt: [{ config: { model: 'poly', deg: 2 }, answers: { edge: 3 } }],
+          skill: 'machine-learning',
+        }),
+        choice('outside', L('Робот разогнался до 7 м/с, а модель обучена до 3 м/с. Что честнее всего показать?', 'Робот 7 м/с-қа дейін үдеді, ал модель 3 м/с-қа дейін оқытылған. Ең адал не көрсету керек?', 'The robot sped up to 7 m/s, but the model was trained up to 3 m/s. What is most honest to show?'), [
+          L('Прогноз с пометкой «вне диапазона» и запасом по дистанции', '«Ауқымнан тыс» белгісі және қашықтық қоры бар болжам', 'A forecast marked “out of range” with a distance margin'),
+          L('Прогноз без пометок', 'Белгісіз болжам', 'A forecast with no marks'),
+          L('Ничего не показывать', 'Ештеңе көрсетпеу', 'Show nothing'),
+        ], 0, L('Вне диапазона ошибка неизвестна. Прогноз дают, но помечают и закладывают запас — или ограничивают скорость робота.', 'Ауқымнан тыс қате белгісіз. Болжамды береді, бірақ белгілейді және қор қалдырады — немесе робот жылдамдығын шектейді.', 'Outside the range the error is unknown. Give the forecast but mark it and leave a margin — or limit the robot’s speed.'), 'machine-learning'),
+        numberQuiz('edge-q', L('Настоящий путь при 6 м/с по формуле d = 0,2·v + v²/4, м?', 'd = 0,2·v + v²/4 формуласы бойынша 6 м/с кезіндегі нағыз жол, м?', 'The real distance at 6 m/s by d = 0.2·v + v²/4, m?'), 10.2, 0.01, L('м', 'м', 'm'), L('1,2 + 36 / 4 = 1,2 + 9 = 10,2 м — в 2,1 раза больше, чем при 4 м/с.', '1,2 + 36 / 4 = 1,2 + 9 = 10,2 м — 4 м/с кезіндегіден 2,1 есе көп.', '1.2 + 36 / 4 = 1.2 + 9 = 10.2 m — 2.1 times as much as at 4 m/s.'), 'data'),
+      ],
+    },
+    // 12
+    {
+      title: L('Проект «Калькулятор торможения»', '«Тежелу калькуляторы» жобасы', 'Project “Braking calculator”'),
+      goal: L('Собрать калькулятор тормозного пути, сравнить среднюю ошибку прямой и модели с квадратом на новых скоростях, показать зону неопределённости и отдельно проверить низкое сцепление.', 'Тежелу жолының калькуляторын құрастыру, жаңа жылдамдықтарда түзу мен квадратты модельдің орташа қатесін салыстыру, анықсыздық аймағын көрсету және төмен ілінісуді бөлек тексеру.', 'Build a stopping-distance calculator, compare the mean error of the line and the squared model on new speeds, show the zone of uncertainty and check low grip separately.'),
+      summary: L('Калькулятор прошёл три проверки: новые скорости, контрольные 2 и 4 м/с, низкое сцепление (обучение на своих замерах). Ошибка прямой и модели с квадратом записана числами; прогноз вне обучения помечен.', 'Калькулятор үш тексеруден өтті: жаңа жылдамдықтар, бақылау 2 және 4 м/с, төмен ілінісу (өз өлшемдерінде оқыту). Түзу мен квадратты модельдің қатесі сандармен жазылды; оқытудан тыс болжам белгіленді.', 'The calculator passed three checks: new speeds, the control 2 and 4 m/s, low grip (trained on its own measurements). The errors of the line and the squared model are recorded in numbers; forecasts beyond training are marked.'),
+      minutes: 15,
+      practice: 35,
+      skills: ['data', 'machine-learning'],
+      steps: [
+        theory('brief', L('Требования', 'Талаптар', 'Requirements'), L(
+          '1. Средняя ошибка на проверке ≤ **0,12 м** на каждой вкладке.\n2. Низкое сцепление — отдельная модель на своих замерах: смешивать сухой и скользкий пол нельзя.\n3. Записать MAE прямой и MAE модели с квадратом на новых скоростях.\n4. Зона вне обучающих скоростей показана на графике.\n\n**Вкладки:** новые скорости (1,25; 2,75; 3,75; 4,5 м/с), контрольный опыт (2 и 4 м/с), низкое сцепление (a = 1,2 м/с²).',
+          '1. Тексерудегі орташа қате әр қойындыда ≤ **0,12 м**.\n2. Төмен ілінісу — өз өлшемдеріндегі бөлек модель: құрғақ және тайғақ еденді араластыруға болмайды.\n3. Жаңа жылдамдықтарда түзудің MAE мен квадратты модельдің MAE-ін жазу.\n4. Оқыту жылдамдықтарынан тыс аймақ графикте көрсетілген.\n\n**Қойындылар:** жаңа жылдамдықтар (1,25; 2,75; 3,75; 4,5 м/с), бақылау тәжірибесі (2 және 4 м/с), төмен ілінісу (a = 1,2 м/с²).',
+          '1. Mean check error ≤ **0.12 m** on every tab.\n2. Low grip is a separate model on its own measurements: dry and slippery floor must not be mixed.\n3. Record the MAE of the line and of the squared model on new speeds.\n4. The zone beyond training speeds is shown on the graph.\n\n**Tabs:** new speeds (1.25; 2.75; 3.75; 4.5 m/s), the control experiment (2 and 4 m/s), low grip (a = 1.2 m/s²).',
+        )),
+        choice('plan', L('Какую модель выбрать, если на обучении у многочлена степени 5 ошибка 0,005 м, а у модели с квадратом 0,01 м?', 'Оқытуда 5 дәрежелі көпмүшенің қатесі 0,005 м, ал квадратты модельдікі 0,01 м болса, қай модельді таңдау керек?', 'Which model to choose if the degree-5 polynomial has 0.005 m training error and the squared model 0.01 m?'), [
+          L('Ту, что лучше на проверке и опирается на физику', 'Тексеруде жақсырақ және физикаға сүйенетінін', 'The one better on the check that rests on physics'),
+          L('Многочлен: у него ошибка меньше', 'Көпмүшені: оның қатесі азырақ', 'The polynomial: its error is smaller'),
+          L('Любую', 'Кез келгенін', 'Either'),
+        ], 0, L('Сравнивают на проверке. Разница 5 мм на обучении ничего не значит, если на новых скоростях многочлен ошибается на метры.', 'Тексеруде салыстырады. Оқытудағы 5 мм айырма жаңа жылдамдықтарда көпмүше метрлерге қателессе, ештеңе білдірмейді.', 'Compare on the check. A 5 mm training difference means nothing if the polynomial errs by metres on new speeds.'), 'machine-learning'),
+        lab({
+          id: 'project',
+          mode: 'project',
+          title: L('Калькулятор торможения', 'Тежелу калькуляторы', 'Braking calculator'),
+          task: L('Стартовый калькулятор — прямая. Пройди три вкладки, найди, где он не дотягивает, выбери модель, проверь снова все вкладки, запиши MAE прямой и модели с квадратом на новых скоростях и защити решение.', 'Бастапқы калькулятор — түзу. Үш қойындыдан өт, ол қай жерде жетпейтінін тап, модельді таңда, барлық қойындыны қайта тексер, жаңа жылдамдықтарда түзу мен квадратты модельдің MAE-ін жаз және шешімді қорға.', 'The starting calculator is a line. Go through the three tabs, find where it falls short, choose a model, check every tab again, write down the MAE of the line and of the squared model on new speeds and defend the solution.'),
+          scene: brake({ band: true }),
+          variants: [{ set: 'new' }, { set: 'base' }, { set: 'low' }],
+          variantLabels: [L('Новые скорости', 'Жаңа жылдамдықтар', 'New speeds'), L('Контрольный опыт', 'Бақылау тәжірибесі', 'Control experiment'), L('Низкое сцепление', 'Төмен ілінісу', 'Low grip')],
+          controls: [modelSel(['fitline', 'quad', 'poly']), degRange],
+          start: { model: 'fitline', deg: 2 },
+          answers: [n('maeLine', L('MAE прямой на новых скоростях', 'Жаңа жылдамдықтардағы түзудің MAE', 'MAE of the line on new speeds'), 'm'), n('maeQuad', L('MAE модели с квадратом на новых скоростях', 'Жаңа жылдамдықтардағы квадратты модельдің MAE', 'MAE of the squared model on new speeds'), 'm')],
+          predict: { label: L('Какая MAE у прямой на новых скоростях, м?', 'Жаңа жылдамдықтарда түзудің MAE қандай, м?', 'What is the line’s MAE on new speeds, m?'), unit: 'm', compare: 'testMae' },
+          checks: [
+            metric('testMae', { max: 0.12, fail: L('На одной из вкладок ошибка больше 0,12 м.', 'Қойындылардың бірінде қате 0,12 м-ден көп.', 'One of the tabs has an error above 0.12 m.') }),
+            answerIs('maeLine', 'maeLine', { tol: 0.02, variant: 0 }),
+            answerIs('maeQuad', 'maeQuad', { tol: 0.02, variant: 0 }),
+            explainCheck(25),
+          ],
+          explain: {
+            prompt: L('Защита: какую модель ты выбрал, какие MAE у прямой и у неё на новых скоростях, как вёл себя калькулятор на низком сцеплении и где кончается зона, которой можно доверять?', 'Қорғау: қай модельді таңдадың, жаңа жылдамдықтарда түзу мен оның MAE қандай, калькулятор төмен ілінісуде өзін қалай ұстады және сенуге болатын аймақ қай жерде аяқталады?', 'Defence: which model did you choose, what are the MAEs of the line and yours on new speeds, how did the calculator behave on low grip and where does the trustworthy zone end?'),
+            rubric: [
+              L('Названы две MAE и их сравнение', 'Екі MAE және оларды салыстыру аталды', 'Both MAEs and their comparison are named'),
+              L('Объяснено, почему выбран признак v²', 'v² белгісі неге таңдалғаны түсіндірілді', 'Why v² was chosen is explained'),
+              L('Низкое сцепление обсуждено отдельно', 'Төмен ілінісу бөлек талқыланды', 'Low grip is discussed separately'),
+              L('Названа граница доверия (до 3,5 м/с обучения)', 'Сенім шекарасы аталды (оқыту 3,5 м/с-қа дейін)', 'The trust edge is named (training up to 3.5 m/s)'),
+            ],
+          },
+          hints: [
+            L('Сравни MAE прямой на всех вкладках: на скользком полу она ещё хуже.', 'Барлық қойындыда түзудің MAE-ін салыстыр: тайғақ еденде ол одан да нашар.', 'Compare the line’s MAE on every tab: on the slippery floor it is even worse.'),
+            L('Модель с квадратом обучается на замерах своей вкладки — для низкого сцепления это и есть отдельная модель.', 'Квадратты модель өз қойындысының өлшемдерінде оқиды — төмен ілінісу үшін бұл бөлек модель.', 'The squared model learns from its own tab’s measurements — for low grip that is the separate model.'),
+            L('Выбери «с квадратом»; MAE прямой и модели с квадратом видны в результатах первой вкладки.', '«Квадратпен» таңда; түзу мен квадратты модельдің MAE бірінші қойынды нәтижелерінде көрінеді.', 'Choose “with a square”; the MAEs of the line and the squared model show in the first tab’s results.'),
+          ],
+          reference: { config: { model: 'quad', deg: 2 }, answers: { maeLine: truth('maeLine'), maeQuad: truth('maeQuad') }, explain: 'Выбрал модель с квадратом скорости: на новых скоростях MAE прямой около 0,4 м, а модели с квадратом около 0,05 м. На низком сцеплении модель обучена на своих замерах и ошибается меньше 0,12 м. Доверять можно до 3,5 м/с, дальше прогноз помечаю.' },
+          wrong: { config: { model: 'fitline', deg: 2 }, answers: { maeLine: truth('maeLine'), maeQuad: truth('maeQuad') }, explain: 'Прямая простая и понятная, её легко объяснить, ошибка у неё небольшая на обучении, поэтому оставляю прямую для всех вкладок без изменений.', why: L('Прямая ошибается на новых скоростях и на скользком полу больше чем на 0,12 м.', 'Түзу жаңа жылдамдықтарда және тайғақ еденде 0,12 м-ден көп қателеседі.', 'The line errs by more than 0.12 m on new speeds and on the slippery floor.') },
+          alt: [{ config: { model: 'poly', deg: 2 }, answers: { maeLine: truth('maeLine'), maeQuad: truth('maeQuad') }, explain: 'Многочлен степени 2 — та же модель с квадратом. MAE на новых скоростях около 0,05 м против 0,4 м у прямой. Скользкий пол обучен отдельно и тоже в пределах 0,12 м. Выше 3,5 м/с прогноз неуверенный.' }],
+          wrongs: [{ config: { model: 'poly', deg: 5 }, answers: { maeLine: truth('maeLine'), maeQuad: truth('maeQuad') }, explain: 'Многочлен степени 5 проходит через все обучающие точки почти без ошибки, значит, это самый точный калькулятор, который можно построить на этих данных.', why: L('Степень 5 запомнила шум и ошибается на новых скоростях.', '5 дәреже шуды есте сақтап, жаңа жылдамдықтарда қателеседі.', 'Degree 5 memorised the noise and errs on new speeds.') }],
+          skill: 'machine-learning',
+        }),
+      ],
+    },
+  ],
+}

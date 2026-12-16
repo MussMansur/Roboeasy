@@ -1,0 +1,230 @@
+{
+  "id": "ard-lab-a02-02",
+  "track": "ard-lab-a02",
+  "unit": "ard-lab-a02-explore",
+  "minutes": 12,
+  "practiceMinutes": 15,
+  "skills": [
+    "microcontrollers",
+    "variables"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Время с millis()",
+    "kk": "millis() арқылы уақыт",
+    "en": "Time with millis()"
+  },
+  "goal": {
+    "ru": "Задать мигание с полупериодом 250 мс без delay и подтвердить его измерением, сохранив работу кнопки.",
+    "kk": "delay-сіз жарты периоды 250 мс жыпылықтауды беру және түйменің жұмысын сақтап, өлшеммен растау.",
+    "en": "Set blinking with a 250 ms half-period without delay and confirm it by measurement while keeping the button working."
+  },
+  "summary": {
+    "ru": "Полупериод — время между двумя переключениями светодиода; период вдвое длиннее. За 6 с при полупериоде 250 мс будет 24 переключения.",
+    "kk": "Жарты период — жарықдиодтың екі ауысуы арасындағы уақыт; период екі есе ұзақ. Жарты период 250 мс болса, 6 с ішінде 24 ауысу болады.",
+    "en": "The half-period is the time between two LED switches; the period is twice as long. In 6 s at a 250 ms half-period there are 24 switches."
+  },
+  "steps": [
+    {
+      "id": "units",
+      "type": "theory",
+      "title": {
+        "ru": "Период и полупериод",
+        "kk": "Период және жарты период",
+        "en": "Period and half-period"
+      },
+      "body": {
+        "ru": "Светодиод мигает **2 раза в секунду** — это период 500 мс: 250 мс горит и 250 мс не горит. В скетче сравнивают время с **полупериодом**: каждые 250 мс состояние меняется.\n\n`millis()` возвращает миллисекунды с запуска платы как `unsigned long` (0…4294967295). Переменная момента тоже должна быть `unsigned long`.\n\nИзмерение «полупериод светодиода» — медиана промежутков между переключениями D13 в миллисекундах.",
+        "kk": "Жарықдиод **секундына 2 рет** жыпылықтайды — бұл 500 мс период: 250 мс жанады және 250 мс сөнеді. Скетчте уақытты **жарты периодпен** салыстырады: әр 250 мс сайын күй ауысады.\n\n`millis()` плата қосылғаннан бергі миллисекундтарды `unsigned long` (0…4294967295) ретінде қайтарады. Сәт айнымалысы да `unsigned long` болуы керек.\n\n«Жарықдиодтың жарты периоды» өлшемі — D13 ауысулары арасындағы аралықтардың медианасы, миллисекундпен.",
+        "en": "The LED blinks **twice a second** — a 500 ms period: 250 ms on and 250 ms off. The sketch compares time with the **half-period**: the state changes every 250 ms.\n\n`millis()` returns milliseconds since the board started as an `unsigned long` (0…4294967295). The moment variable must be `unsigned long` too.\n\nThe “LED half-period” measurement is the median gap between D13 switches in milliseconds."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "blink-250",
+      "title": {
+        "ru": "Два мигания в секунду",
+        "kk": "Секундына екі жыпылықтау",
+        "en": "Two blinks a second"
+      },
+      "task": {
+        "ru": "Сделай мигание 2 раза в секунду (полупериод 250 мс), кнопка ПУСК должна по-прежнему переключать ленту на каждое нажатие.",
+        "kk": "Секундына 2 рет жыпылықтау жаса (жарты период 250 мс), ІСКЕ ҚОСУ түймесі бұрынғыдай әр басуда таспаны ауыстыруы керек.",
+        "en": "Make the LED blink twice a second (250 ms half-period); START must still switch the belt on every press."
+      },
+      "scene": {
+        "kind": "conveyor",
+        "presses": [
+          {
+            "pin": 2,
+            "t": 0.3,
+            "dur": 0.15
+          },
+          {
+            "pin": 2,
+            "t": 1.95,
+            "dur": 0.15
+          },
+          {
+            "pin": 2,
+            "t": 3.4,
+            "dur": 0.15
+          },
+          {
+            "pin": 2,
+            "t": 4.97,
+            "dur": 0.15
+          }
+        ],
+        "duration": 6
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "const int BTN = 2;\nconst int BELT = 9;\nconst int LED = 13;\nint prev = HIGH;\nbool belt = false;\nconst unsigned long HALF = 1000;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  pinMode(BTN, INPUT_PULLUP);\n  pinMode(BELT, OUTPUT);\n  pinMode(LED, OUTPUT);\n}\n\nvoid loop() {\n  if (millis() - last >= HALF) {\n    last = millis();\n    led = !led;\n    digitalWrite(LED, led);\n  }\n\n  int b = digitalRead(BTN);\n  if (b == LOW && prev == HIGH) {\n    belt = !belt;\n    digitalWrite(BELT, belt);\n  }\n  prev = b;\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько переключений светодиода будет за 6 с после исправления?",
+          "kk": "Түзеткеннен кейін 6 с ішінде жарықдиод неше рет ауысады?",
+          "en": "How many LED switches will there be in 6 s after the fix?"
+        },
+        "compare": "ledToggles"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "ledHalfMs",
+          "min": 245,
+          "max": 255,
+          "fail": {
+            "ru": "Полупериод не 250 мс.",
+            "kk": "Жарты период 250 мс емес.",
+            "en": "The half-period is not 250 ms."
+          }
+        },
+        {
+          "type": "match",
+          "metric": "beltToggles",
+          "truth": "presses"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сейчас HALF = 1000: светодиод меняется раз в секунду.",
+          "kk": "Қазір HALF = 1000: жарықдиод секундына бір рет ауысады.",
+          "en": "Now HALF = 1000: the LED changes once a second."
+        },
+        {
+          "ru": "2 мигания в секунду — период 500 мс. В скетче сравнивают с полупериодом.",
+          "kk": "Секундына 2 жыпылықтау — период 500 мс. Скетчте жарты периодпен салыстырады.",
+          "en": "Two blinks a second is a 500 ms period. The sketch compares with the half-period."
+        },
+        {
+          "ru": "const unsigned long HALF = 250;",
+          "kk": "const unsigned long HALF = 250;",
+          "en": "const unsigned long HALF = 250;"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int BTN = 2;\nconst int BELT = 9;\nconst int LED = 13;\nint prev = HIGH;\nbool belt = false;\nconst unsigned long HALF = 250;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  pinMode(BTN, INPUT_PULLUP);\n  pinMode(BELT, OUTPUT);\n  pinMode(LED, OUTPUT);\n}\n\nvoid loop() {\n  if (millis() - last >= HALF) {\n    last = millis();\n    led = !led;\n    digitalWrite(LED, led);\n  }\n\n  int b = digitalRead(BTN);\n  if (b == LOW && prev == HIGH) {\n    belt = !belt;\n    digitalWrite(BELT, belt);\n  }\n  prev = b;\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int BTN = 2;\nconst int BELT = 9;\nconst int LED = 13;\nint prev = HIGH;\nbool belt = false;\nconst unsigned long HALF = 250;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  pinMode(BTN, INPUT_PULLUP);\n  pinMode(BELT, OUTPUT);\n  pinMode(LED, OUTPUT);\n}\n\nvoid loop() {\n  if (millis() - last >= HALF) {\n    last = millis();\n    led = !led;\n    digitalWrite(LED, led);\n  }\n\n  int b = digitalRead(BTN);\n  if (b == LOW && prev == HIGH) {\n    belt = !belt;\n    digitalWrite(BELT, belt);\n  }\n  prev = b;\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int BTN = 2;\nconst int BELT = 9;\nconst int LED = 13;\nint prev = HIGH;\nbool belt = false;\nconst unsigned long HALF = 500;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  pinMode(BTN, INPUT_PULLUP);\n  pinMode(BELT, OUTPUT);\n  pinMode(LED, OUTPUT);\n}\n\nvoid loop() {\n  if (millis() - last >= HALF) {\n    last = millis();\n    led = !led;\n    digitalWrite(LED, led);\n  }\n\n  int b = digitalRead(BTN);\n  if (b == LOW && prev == HIGH) {\n    belt = !belt;\n    digitalWrite(BELT, belt);\n  }\n  prev = b;\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int BTN = 2;\nconst int BELT = 9;\nconst int LED = 13;\nint prev = HIGH;\nbool belt = false;\nconst unsigned long HALF = 500;\nbool led = false;\nunsigned long last = 0;\n\nvoid setup() {\n  pinMode(BTN, INPUT_PULLUP);\n  pinMode(BELT, OUTPUT);\n  pinMode(LED, OUTPUT);\n}\n\nvoid loop() {\n  if (millis() - last >= HALF) {\n    last = millis();\n    led = !led;\n    digitalWrite(LED, led);\n  }\n\n  int b = digitalRead(BTN);\n  if (b == LOW && prev == HIGH) {\n    belt = !belt;\n    digitalWrite(BELT, belt);\n  }\n  prev = b;\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "500 мс — это период, а скетч сравнивает с полупериодом: мигание вдвое медленнее.",
+          "kk": "500 мс — бұл период, ал скетч жарты периодпен салыстырады: жыпылықтау екі есе баяу.",
+          "en": "500 ms is the period, but the sketch compares with the half-period: blinking is twice as slow."
+        }
+      },
+      "skill": "microcontrollers",
+      "wrongs": [
+        {
+          "config": {
+            "program": "const int BTN = 2;\nconst int BELT = 9;\nconst int LED = 13;\nint prev = HIGH;\nbool belt = false;\n\nvoid setup() {\n  pinMode(BTN, INPUT_PULLUP);\n  pinMode(BELT, OUTPUT);\n  pinMode(LED, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(LED, HIGH);\n  delay(250);\n  digitalWrite(LED, LOW);\n  delay(250);\n\n  int b = digitalRead(BTN);\n  if (b == LOW && prev == HIGH) {\n    belt = !belt;\n    digitalWrite(BELT, belt);\n  }\n  prev = b;\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "const int BTN = 2;\nconst int BELT = 9;\nconst int LED = 13;\nint prev = HIGH;\nbool belt = false;\n\nvoid setup() {\n  pinMode(BTN, INPUT_PULLUP);\n  pinMode(BELT, OUTPUT);\n  pinMode(LED, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(LED, HIGH);\n  delay(250);\n  digitalWrite(LED, LOW);\n  delay(250);\n\n  int b = digitalRead(BTN);\n  if (b == LOW && prev == HIGH) {\n    belt = !belt;\n    digitalWrite(BELT, belt);\n  }\n  prev = b;\n}\n"
+            }
+          ],
+          "why": {
+            "ru": "Мигание через delay(250) верное по времени, но кнопка теряет нажатия.",
+            "kk": "delay(250) арқылы жыпылықтау уақыт бойынша дұрыс, бірақ түйме басуларды жоғалтады.",
+            "en": "Blinking with delay(250) has the right timing, but the button loses presses."
+          }
+        }
+      ]
+    },
+    {
+      "id": "toggles",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Полупериод 125 мс. Сколько переключений светодиода за 3 с?",
+        "kk": "Жарты период 125 мс. 3 с ішінде жарықдиод неше рет ауысады?",
+        "en": "The half-period is 125 ms. How many LED switches in 3 s?"
+      },
+      "answer": 24,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "3000 мс / 125 мс = 24 переключения (12 полных миганий).",
+        "kk": "3000 мс / 125 мс = 24 ауысу (12 толық жыпылықтау).",
+        "en": "3000 ms / 125 ms = 24 switches (12 full blinks)."
+      },
+      "skill": "variables"
+    },
+    {
+      "id": "type",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Какой тип нужен переменной last, где хранится момент из millis()?",
+        "kk": "millis()-тен алынған сәт сақталатын last айнымалысына қандай тип керек?",
+        "en": "Which type does last, holding a moment from millis(), need?"
+      },
+      "options": [
+        {
+          "ru": "unsigned long",
+          "kk": "unsigned long",
+          "en": "unsigned long"
+        },
+        {
+          "ru": "int",
+          "kk": "int",
+          "en": "int"
+        },
+        {
+          "ru": "float",
+          "kk": "float",
+          "en": "float"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "На Uno int — 16 бит (до 32767 мс, это 33 с). millis() — 32-битный беззнаковый, его хранят в unsigned long.",
+        "kk": "Uno-да int — 16 бит (32767 мс-қа дейін, бұл 33 с). millis() — 32 биттік таңбасыз, оны unsigned long-та сақтайды.",
+        "en": "On Uno int is 16 bits (up to 32767 ms, that is 33 s). millis() is 32-bit unsigned and is kept in unsigned long."
+      },
+      "skill": "variables"
+    }
+  ]
+}

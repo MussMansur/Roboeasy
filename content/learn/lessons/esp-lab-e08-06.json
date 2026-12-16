@@ -1,0 +1,231 @@
+{
+  "id": "esp-lab-e08-06",
+  "track": "esp-lab-e08",
+  "unit": "esp-lab-e08-experiment",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "microcontrollers",
+    "conditions"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Пробуждение событием",
+    "kk": "Оқиға бойынша ояну",
+    "en": "Event wake-up"
+  },
+  "goal": {
+    "ru": "Ловить открытие двери, не просыпаясь каждую секунду.",
+    "kk": "Әр секунд сайын оянбай, есіктің ашылуын ұстау.",
+    "en": "Catch a door opening without waking every second."
+  },
+  "summary": {
+    "ru": "Маяк должен сообщать, когда открывают дверь. Опрос раз в секунду ловит всё, но 3600 лишних пробуждений в час стоят 1,2 мА. Опрос раз в 10 с дешевле, но пропускает короткие открытия. Пробуждение по выводу (ext0) будит маяк ровно тогда, когда геркон замкнулся: ничего не пропущено и ничего не потрачено зря.",
+    "kk": "Маяк есікті ашқанда хабарлауы керек. Секундына бір рет сұрау бәрін ұстайды, бірақ сағатына 3600 артық ояну 1,2 мА тұрады. 10 с-та бір рет сұрау арзанырақ, бірақ қысқа ашылуларды өткізіп алады. Шықпа бойынша ояну (ext0) маякты геркон тұйықталған кезде дәл оятады: ештеңе өткізілмейді және ештеңе бекер жұмсалмайды.",
+    "en": "The beacon must report when the door opens. Polling once a second catches everything, but 3600 extra wakes an hour cost 1.2 mA. Polling every 10 s is cheaper but misses short openings. A wake on a pin (ext0) wakes the beacon exactly when the reed switch closes: nothing missed and nothing wasted."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "event",
+      "title": {
+        "ru": "Дверь открыли",
+        "kk": "Есікті ашты",
+        "en": "The door opened"
+      },
+      "task": {
+        "ru": "За час дверь открывают 6 раз, иногда всего на 2 с. Выбери способ пробуждения: ни одного пропуска и средний ток не больше 5 мА.",
+        "kk": "Сағатына есікті 6 рет ашады, кейде небәрі 2 с-қа. Ояну тәсілін таңда: бір де өткізу жоқ және орташа ток 5 мА-ден аспайды.",
+        "en": "The door opens 6 times an hour, sometimes for only 2 s. Choose the wake method: no misses and a mean current of at most 5 mA."
+      },
+      "scene": {
+        "kind": "power",
+        "events": true
+      },
+      "controls": [
+        {
+          "key": "wake",
+          "kind": "select",
+          "label": {
+            "ru": "Как узнать о двери",
+            "kk": "Есік туралы қалай білуге болады",
+            "en": "How to learn about the door"
+          },
+          "options": [
+            {
+              "value": "poll1s",
+              "label": {
+                "ru": "опрос раз в 1 с",
+                "kk": "1 с-та бір рет сұрау",
+                "en": "poll every 1 s"
+              }
+            },
+            {
+              "value": "poll10s",
+              "label": {
+                "ru": "опрос раз в 10 с",
+                "kk": "10 с-та бір рет сұрау",
+                "en": "poll every 10 s"
+              }
+            },
+            {
+              "value": "ext0",
+              "label": {
+                "ru": "пробуждение по выводу ext0",
+                "kk": "ext0 шықпасы бойынша ояну",
+                "en": "wake on pin ext0"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "wake": "poll1s"
+      },
+      "predict": {
+        "label": {
+          "ru": "Средний ток, мА",
+          "kk": "Орташа ток, мА",
+          "en": "Mean current, mA"
+        },
+        "unit": "mA",
+        "compare": "avgMA"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "missedEvents",
+          "eq": 0
+        },
+        {
+          "type": "metric",
+          "metric": "avgMA",
+          "max": 5
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Опрос раз в секунду — 3600 пробуждений в час.",
+          "kk": "Секундына бір рет сұрау — сағатына 3600 ояну.",
+          "en": "Polling every second is 3600 wakes an hour."
+        },
+        {
+          "ru": "Опрос раз в 10 с пропускает короткие открытия.",
+          "kk": "10 с-та бір рет сұрау қысқа ашылуларды өткізеді.",
+          "en": "Polling every 10 s misses short openings."
+        },
+        {
+          "ru": "ext0.",
+          "kk": "ext0.",
+          "en": "ext0."
+        }
+      ],
+      "reference": {
+        "config": {
+          "wake": "ext0"
+        },
+        "answers": {},
+        "history": [
+          {
+            "wake": "ext0"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "wake": "poll1s"
+        },
+        "answers": {},
+        "history": [
+          {
+            "wake": "poll1s"
+          }
+        ],
+        "why": {
+          "ru": "Дорогой опрос.",
+          "kk": "Қымбат сұрау.",
+          "en": "Expensive polling."
+        }
+      },
+      "skill": "microcontrollers",
+      "wrongs": [
+        {
+          "config": {
+            "wake": "poll10s"
+          },
+          "answers": {},
+          "history": [
+            {
+              "wake": "poll10s"
+            }
+          ],
+          "why": {
+            "ru": "Пропуски.",
+            "kk": "Өткізулер.",
+            "en": "Misses."
+          }
+        }
+      ]
+    },
+    {
+      "id": "poll",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Опрос раз в секунду: 0,03 с при 40 мА. Сколько мА добавляет к среднему току?",
+        "kk": "Секундына бір рет сұрау: 40 мА-де 0,03 с. Орташа токқа неше мА қосады?",
+        "en": "Polling once a second: 0.03 s at 40 mA. How many mA does it add to the mean current?"
+      },
+      "answer": 1.2,
+      "tolerance": 0.01,
+      "unit": {
+        "ru": "мА",
+        "kk": "мА",
+        "en": "mA"
+      },
+      "explanation": {
+        "ru": "0,03 · 40 / 1 = 1,2 мА.",
+        "kk": "0,03 · 40 / 1 = 1,2 мА.",
+        "en": "0.03 · 40 / 1 = 1.2 mA."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "rtc",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему для ext0 подходит не каждый вывод ESP32?",
+        "kk": "Неге ext0 үшін ESP32-нің әр шықпасы жарамайды?",
+        "en": "Why does not every ESP32 pin work for ext0?"
+      },
+      "options": [
+        {
+          "ru": "Будить из сна могут только выводы RTC-домена",
+          "kk": "Ұйқыдан тек RTC доменінің шықпалары ояна алады",
+          "en": "Only RTC-domain pins can wake from sleep"
+        },
+        {
+          "ru": "Остальные выводы слишком слабые",
+          "kk": "Қалған шықпалар тым әлсіз",
+          "en": "The other pins are too weak"
+        },
+        {
+          "ru": "Это ограничение Arduino IDE",
+          "kk": "Бұл Arduino IDE шектеуі",
+          "en": "It is an Arduino IDE limit"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Во сне работает только RTC-часть чипа.",
+        "kk": "Ұйқыда чиптің тек RTC бөлігі жұмыс істейді.",
+        "en": "During sleep only the chip’s RTC part runs."
+      },
+      "skill": "microcontrollers"
+    }
+  ]
+}

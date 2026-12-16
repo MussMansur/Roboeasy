@@ -1,0 +1,308 @@
+{
+  "id": "ai-lab-g05-03",
+  "track": "ai-lab-g05",
+  "unit": "ai-lab-g05-explore",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "signals"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Окно наблюдения",
+    "kk": "Бақылау терезесі",
+    "en": "The observation window"
+  },
+  "goal": {
+    "ru": "Подобрать окно, которое различает пики и не задерживает решение больше чем на секунду.",
+    "kk": "Шыңдарды ажырататын және шешімді бір секундтан артық кешіктірмейтін терезені таңдау.",
+    "en": "Choose a window that separates the peaks and delays the decision by no more than a second."
+  },
+  "summary": {
+    "ru": "Спектр строят по куску записи — окну. Разрешение по частоте равно 1 / длина окна: окно 0,25 с различает частоты через 4 Гц, окно 1 с — через 1 Гц. Длинное окно точнее, но решение запаздывает на всю его длину.",
+    "kk": "Спектрді жазба бөлігі — терезе бойынша құрады. Жиілік бойынша ажырату 1 / терезе ұзындығына тең: 0,25 с терезе жиіліктерді 4 Гц сайын, 1 с терезе — 1 Гц сайын ажыратады. Ұзын терезе дәлірек, бірақ шешім оның бүкіл ұзындығына кешігеді.",
+    "en": "A spectrum is built from a piece of the recording — a window. The frequency resolution is 1 / window length: a 0.25 s window separates frequencies 4 Hz apart, a 1 s window 1 Hz apart. A long window is more precise, but the decision lags by its whole length."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "window",
+      "title": {
+        "ru": "Два пика",
+        "kk": "Екі шың",
+        "en": "Two peaks"
+      },
+      "task": {
+        "ru": "Контрольный опыт: 30 и 60 Гц, запись 400 Гц. Второй вариант: на стенде два мотора, 30 и 34 Гц. Подбери окно, при котором оба пика найдены на своих частотах в обоих вариантах, а задержка не больше 1 с.",
+        "kk": "Бақылау тәжірибесі: 30 және 60 Гц, жазу 400 Гц. Екінші нұсқа: стендте екі мотор, 30 және 34 Гц. Екі нұсқада да екі шың өз жиілігінде табылатын, ал кідіріс 1 с-тан аспайтын терезені таңда.",
+        "en": "Control experiment: 30 and 60 Hz, sampling at 400 Hz. The second variant: two motors on the bench, 30 and 34 Hz. Choose a window that finds both peaks at their frequencies in both variants, with a delay of at most 1 s."
+      },
+      "scene": {
+        "kind": "vibro",
+        "mode": "spectrum",
+        "noise": 0.05
+      },
+      "variants": [
+        {
+          "tones": [
+            [
+              30,
+              1
+            ],
+            [
+              60,
+              0.6
+            ]
+          ]
+        },
+        {
+          "tones": [
+            [
+              30,
+              1
+            ],
+            [
+              34,
+              0.8
+            ]
+          ]
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "30 и 60 Гц",
+          "kk": "30 және 60 Гц",
+          "en": "30 and 60 Hz"
+        },
+        {
+          "ru": "30 и 34 Гц",
+          "kk": "30 және 34 Гц",
+          "en": "30 and 34 Hz"
+        }
+      ],
+      "controls": [
+        {
+          "key": "win",
+          "kind": "select",
+          "label": {
+            "ru": "Окно наблюдения",
+            "kk": "Бақылау терезесі",
+            "en": "Observation window"
+          },
+          "options": [
+            {
+              "value": 0.1,
+              "label": {
+                "ru": "0.1 с",
+                "kk": "0.1 с",
+                "en": "0.1 s"
+              }
+            },
+            {
+              "value": 0.25,
+              "label": {
+                "ru": "0.25 с",
+                "kk": "0.25 с",
+                "en": "0.25 s"
+              }
+            },
+            {
+              "value": 0.5,
+              "label": {
+                "ru": "0.5 с",
+                "kk": "0.5 с",
+                "en": "0.5 s"
+              }
+            },
+            {
+              "value": 1,
+              "label": {
+                "ru": "1 с",
+                "kk": "1 с",
+                "en": "1 s"
+              }
+            },
+            {
+              "value": 2,
+              "label": {
+                "ru": "2 с",
+                "kk": "2 с",
+                "en": "2 s"
+              }
+            }
+          ],
+          "unit": "s"
+        }
+      ],
+      "start": {
+        "win": 0.25
+      },
+      "predict": {
+        "label": {
+          "ru": "Какое разрешение по частоте у окна 0,25 с?",
+          "kk": "0,25 с терезенің жиілік бойынша ажыратуы қандай?",
+          "en": "What is the frequency resolution of a 0.25 s window?"
+        },
+        "unit": "Hz",
+        "compare": "df"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "peaksOk",
+          "eq": true,
+          "fail": {
+            "ru": "Пики найдены не на своих частотах.",
+            "kk": "Шыңдар өз жиіліктерінде табылмады.",
+            "en": "The peaks are not at their frequencies."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "delayMs",
+          "max": 1000,
+          "fail": {
+            "ru": "Окно задерживает решение больше чем на 1 с.",
+            "kk": "Терезе шешімді 1 с-тан артық кешіктіреді.",
+            "en": "The window delays the decision by more than 1 s."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "30 и 34 Гц различаются на 4 Гц.",
+          "kk": "30 және 34 Гц 4 Гц-ке ерекшеленеді.",
+          "en": "30 and 34 Hz differ by 4 Hz."
+        },
+        {
+          "ru": "Разрешение должно быть мельче — 2 Гц или 1 Гц.",
+          "kk": "Ажырату ұсағырақ болуы керек — 2 Гц немесе 1 Гц.",
+          "en": "The resolution must be finer — 2 Hz or 1 Hz."
+        },
+        {
+          "ru": "Окно 1 с.",
+          "kk": "1 с терезе.",
+          "en": "A 1 s window."
+        }
+      ],
+      "reference": {
+        "config": {
+          "win": 1
+        },
+        "answers": {},
+        "history": [
+          {
+            "win": 1
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "win": 0.25
+        },
+        "answers": {},
+        "history": [
+          {
+            "win": 0.25
+          }
+        ],
+        "why": {
+          "ru": "Разрешение 4 Гц — пики сдвинуты.",
+          "kk": "4 Гц ажырату — шыңдар ығысқан.",
+          "en": "4 Hz resolution — the peaks are shifted."
+        }
+      },
+      "skill": "signals",
+      "alt": [
+        {
+          "config": {
+            "win": 0.5
+          },
+          "answers": {},
+          "history": [
+            {
+              "win": 0.5
+            }
+          ]
+        }
+      ],
+      "wrongs": [
+        {
+          "config": {
+            "win": 2
+          },
+          "answers": {},
+          "history": [
+            {
+              "win": 2
+            }
+          ],
+          "why": {
+            "ru": "Задержка 2 с.",
+            "kk": "Кідіріс 2 с.",
+            "en": "A 2 s delay."
+          }
+        }
+      ]
+    },
+    {
+      "id": "df",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Окно 0,5 с. Какое разрешение по частоте?",
+        "kk": "0,5 с терезе. Жиілік бойынша ажырату қандай?",
+        "en": "A 0.5 s window. What is the frequency resolution?"
+      },
+      "answer": 2,
+      "tolerance": 0.01,
+      "unit": {
+        "ru": "Гц",
+        "kk": "Гц",
+        "en": "Hz"
+      },
+      "explanation": {
+        "ru": "1 / 0,5 = 2 Гц.",
+        "kk": "1 / 0,5 = 2 Гц.",
+        "en": "1 / 0.5 = 2 Hz."
+      },
+      "skill": "signals"
+    },
+    {
+      "id": "tradeoff",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему не взять окно 10 с?",
+        "kk": "Неге 10 с терезе алмасқа?",
+        "en": "Why not take a 10 s window?"
+      },
+      "options": [
+        {
+          "ru": "Решение запоздает на 10 с, а режим за это время может смениться",
+          "kk": "Шешім 10 с кешігеді, ал режим бұл уақытта ауысуы мүмкін",
+          "en": "The decision would lag 10 s, and the mode may change meanwhile"
+        },
+        {
+          "ru": "Спектр станет неточным",
+          "kk": "Спектр дәлсіз болады",
+          "en": "The spectrum gets inaccurate"
+        },
+        {
+          "ru": "Нельзя записать 10 с",
+          "kk": "10 с жазу мүмкін емес",
+          "en": "10 s cannot be recorded"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Точность по частоте покупается временем.",
+        "kk": "Жиілік бойынша дәлдік уақытпен сатып алынады.",
+        "en": "Frequency precision is bought with time."
+      },
+      "skill": "signals"
+    }
+  ]
+}

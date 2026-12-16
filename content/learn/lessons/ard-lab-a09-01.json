@@ -1,0 +1,204 @@
+{
+  "id": "ard-lab-a09-01",
+  "track": "ard-lab-a09",
+  "unit": "ard-lab-a09-explore",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "calibration",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Колея и диаметр",
+    "kk": "Жол ені және диаметр",
+    "en": "Track and diameter"
+  },
+  "goal": {
+    "ru": "Пересчитать отсчёты энкодера в путь колеса с правильным диаметром.",
+    "kk": "Энкодер есептерін дұрыс диаметрмен дөңгелек жолына айналдыру.",
+    "en": "Convert encoder ticks into the wheel’s path with the right diameter."
+  },
+  "summary": {
+    "ru": "Один оборот колеса — это путь π·d. Энкодер даёт 360 отсчётов за оборот, значит путь = отсчёты / 360 · π · d. Ошибка в диаметре даёт ошибку пути в той же пропорции: 62 мм вместо 56 — на 11 % больше. Если ошибиться только в одном колесе, робот ещё и «повернёт» в оценке.",
+    "kk": "Дөңгелектің бір айналымы — π·d жол. Энкодер айналымға 360 есеп береді, демек жол = есептер / 360 · π · d. Диаметрдегі қате жолда сол пропорциямен қате береді: 56-ның орнына 62 мм — 11 %-ға көп. Тек бір дөңгелекте қателессе, робот бағада тағы «бұрылады».",
+    "en": "One wheel turn is a path of π·d. The encoder gives 360 ticks per turn, so path = ticks / 360 · π · d. An error in the diameter gives the same proportional error in the path: 62 mm instead of 56 is 11 % more. Get only one wheel wrong and the robot also “turns” in the estimate."
+  },
+  "steps": [
+    {
+      "id": "bench",
+      "type": "theory",
+      "title": {
+        "ru": "Робот и оценка",
+        "kk": "Робот және баға",
+        "en": "The robot and the estimate"
+      },
+      "body": {
+        "ru": "Двухколёсный робот на Uno едет по маршруту, поворачивая колёса на заданные углы. На каждом колесе энкодер: 360 отсчётов за оборот. Программа робота пересчитывает отсчёты в путь каждого колеса и обновляет оценку x, y и курса θ (положительный угол — против часовой стрелки). Чёрная линия — где робот на самом деле, пунктир — где он думает, что находится. Сетка — 100 мм. Номинальные размеры: колёса 56 мм, колея 120 мм.",
+        "kk": "Uno-дағы екі дөңгелекті робот дөңгелектерді берілген бұрыштарға бұрып, маршрут бойымен жүреді. Әр дөңгелекте энкодер: бір айналымға 360 есеп. Робот бағдарламасы есептерді әр дөңгелектің жолына айналдырып, x, y және θ бағытының бағасын жаңартады (оң бұрыш — сағат тіліне қарсы). Қара сызық — робот шын мәнінде қайда, пунктир — ол өзін қайда деп ойлайды. Тор — 100 мм. Номиналды өлшемдер: дөңгелектер 56 мм, жол ені 120 мм.",
+        "en": "A two-wheel Uno robot drives a route by turning its wheels through set angles. Each wheel has an encoder: 360 ticks per turn. The robot’s program turns ticks into each wheel’s path and updates its estimate of x, y and heading θ (a positive angle is counter-clockwise). The black line is where the robot really is, the dashed one where it thinks it is. The grid is 100 mm. Nominal sizes: 56 mm wheels, a 120 mm track."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "diam",
+      "title": {
+        "ru": "Метр по энкодерам",
+        "kk": "Энкодерлер бойынша метр",
+        "en": "A metre by encoders"
+      },
+      "task": {
+        "ru": "Робот проехал ровно 1000 мм. Подбери диаметр колёс в программе, чтобы оценка совпала.",
+        "kk": "Робот дәл 1000 мм жүрді. Баға сәйкес келетіндей бағдарламадағы дөңгелек диаметрін таңда.",
+        "en": "The robot drove exactly 1000 mm. Choose the wheel diameter in the program so the estimate matches."
+      },
+      "scene": {
+        "kind": "odom",
+        "route": "line"
+      },
+      "controls": [
+        {
+          "key": "estD",
+          "kind": "select",
+          "label": {
+            "ru": "Диаметр колёс в программе",
+            "kk": "Бағдарламадағы дөңгелек диаметрі",
+            "en": "Wheel diameter in the program"
+          },
+          "options": [
+            {
+              "value": 40,
+              "label": {
+                "ru": "40 мм",
+                "kk": "40 мм",
+                "en": "40 mm"
+              }
+            },
+            {
+              "value": 56,
+              "label": {
+                "ru": "56 мм",
+                "kk": "56 мм",
+                "en": "56 mm"
+              }
+            },
+            {
+              "value": 62,
+              "label": {
+                "ru": "62 мм",
+                "kk": "62 мм",
+                "en": "62 mm"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "estD": 40
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько мм насчитает программа?",
+          "kk": "Бағдарлама неше мм санайды?",
+          "en": "How many mm will the program count?"
+        },
+        "unit": "mm",
+        "compare": "distEst"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "distErr",
+          "max": 5
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сравни оценку пути с 1000 мм.",
+          "kk": "Жол бағасын 1000 мм-мен салыстыр.",
+          "en": "Compare the path estimate with 1000 mm."
+        },
+        {
+          "ru": "Путь пропорционален диаметру.",
+          "kk": "Жол диаметрге пропорционал.",
+          "en": "The path is proportional to the diameter."
+        },
+        {
+          "ru": "56 мм.",
+          "kk": "56 мм.",
+          "en": "56 mm."
+        }
+      ],
+      "reference": {
+        "config": {
+          "estD": 56
+        },
+        "answers": {},
+        "history": [
+          {
+            "estD": 56
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "estD": 40
+        },
+        "answers": {},
+        "history": [
+          {
+            "estD": 40
+          }
+        ],
+        "why": {
+          "ru": "Мало.",
+          "kk": "Аз.",
+          "en": "Too small."
+        }
+      },
+      "skill": "calibration",
+      "wrongs": [
+        {
+          "config": {
+            "estD": 62
+          },
+          "answers": {},
+          "history": [
+            {
+              "estD": 62
+            }
+          ],
+          "why": {
+            "ru": "Много.",
+            "kk": "Көп.",
+            "en": "Too big."
+          }
+        }
+      ]
+    },
+    {
+      "id": "turn",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Колесо 56 мм. Сколько мм проходит робот за один оборот колеса?",
+        "kk": "Дөңгелек 56 мм. Дөңгелектің бір айналымында робот неше мм жүреді?",
+        "en": "A 56 mm wheel. How many mm does the robot go per wheel turn?"
+      },
+      "answer": 175.9,
+      "tolerance": 0.3,
+      "unit": {
+        "ru": "мм",
+        "kk": "мм",
+        "en": "mm"
+      },
+      "explanation": {
+        "ru": "π · 56 ≈ 175,9 мм.",
+        "kk": "π · 56 ≈ 175,9 мм.",
+        "en": "π · 56 ≈ 175.9 mm."
+      },
+      "skill": "data"
+    }
+  ]
+}

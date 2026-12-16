@@ -1,0 +1,237 @@
+{
+  "id": "ard-lab-a06-09",
+  "track": "ard-lab-a06",
+  "unit": "ard-lab-a06-apply",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "electricity",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Потери передачи",
+    "kk": "Берілістегі шығындар",
+    "en": "Transmission losses"
+  },
+  "goal": {
+    "ru": "Выбрать число ступеней передачи, при котором груз 1,5 кг быстрее всего доходит до отметки.",
+    "kk": "1,5 кг жүк белгіге ең тез жететін беріліс сатыларының санын таңдау.",
+    "en": "Choose the number of gear stages at which a 1.5 kg load reaches the mark fastest."
+  },
+  "summary": {
+    "ru": "Каждая ступень 12:24 удваивает момент, но теряет 15 %: КПД ступеней перемножается. Одна ступень не тянет тяжёлый груз, три — тянут, но медленно. Лучшее решение — посередине.",
+    "kk": "Әр 12:24 сатысы моментті екі еселейді, бірақ 15 % жоғалтады: сатылардың ПӘК көбейтіледі. Бір саты ауыр жүкті тартпайды, үшеуі — тартады, бірақ баяу. Ең жақсы шешім — ортасында.",
+    "en": "Each 12:24 stage doubles the torque but loses 15 %: the stage efficiencies multiply. One stage cannot pull a heavy load, three can but slowly. The best choice is in the middle."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "stages",
+      "title": {
+        "ru": "Сколько ступеней",
+        "kk": "Неше саты",
+        "en": "How many stages"
+      },
+      "task": {
+        "ru": "Груз 1,5 кг, ступени 12:24 с КПД 85 % каждая. Подбери число ступеней, чтобы груз дошёл до отметки не дольше чем за 14 с.",
+        "kk": "1,5 кг жүк, әрқайсысы 85 % ПӘК 12:24 сатылары. Жүк белгіге 14 с-тан аспай жететіндей сатылар санын таңда.",
+        "en": "A 1.5 kg load, 12:24 stages with 85 % efficiency each. Choose the number of stages so the load reaches the mark within 14 s."
+      },
+      "scene": {
+        "kind": "winch",
+        "duration": 16,
+        "set": {
+          "mass": 1.5,
+          "z1": 12,
+          "z2": 24,
+          "eta": 0.85
+        }
+      },
+      "controls": [
+        {
+          "key": "stages",
+          "kind": "select",
+          "label": {
+            "ru": "Ступеней",
+            "kk": "Сатылар",
+            "en": "Stages"
+          },
+          "options": [
+            {
+              "value": 1,
+              "label": {
+                "ru": "1",
+                "kk": "1",
+                "en": "1"
+              }
+            },
+            {
+              "value": 2,
+              "label": {
+                "ru": "2",
+                "kk": "2",
+                "en": "2"
+              }
+            },
+            {
+              "value": 3,
+              "label": {
+                "ru": "3",
+                "kk": "3",
+                "en": "3"
+              }
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "start": {
+        "stages": 1
+      },
+      "predict": {
+        "label": {
+          "ru": "За сколько секунд дойдёт груз с одной ступенью?",
+          "kk": "Бір сатымен жүк неше секундта жетеді?",
+          "en": "In how many seconds will the load arrive with one stage?"
+        },
+        "unit": "s",
+        "compare": "tReach"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "tReach",
+          "max": 14,
+          "fail": {
+            "ru": "Груз доходит слишком долго.",
+            "kk": "Жүк тым ұзақ жетеді.",
+            "en": "The load takes too long."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Одна ступень: груз едва ползёт.",
+          "kk": "Бір саты: жүк әрең жылжиды.",
+          "en": "One stage: the load barely crawls."
+        },
+        {
+          "ru": "Три ступени: момента много, но выход медленный.",
+          "kk": "Үш саты: момент көп, бірақ шығыс баяу.",
+          "en": "Three stages: plenty of torque, but a slow output."
+        },
+        {
+          "ru": "Две ступени.",
+          "kk": "Екі саты.",
+          "en": "Two stages."
+        }
+      ],
+      "reference": {
+        "config": {
+          "stages": 2
+        },
+        "answers": {},
+        "history": [
+          {
+            "stages": 2
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "stages": 1
+        },
+        "answers": {},
+        "history": [
+          {
+            "stages": 1
+          }
+        ],
+        "why": {
+          "ru": "Мотор почти встал под грузом.",
+          "kk": "Мотор жүктің астында тоқтай жаздады.",
+          "en": "The motor nearly stalls under the load."
+        }
+      },
+      "skill": "electricity",
+      "wrongs": [
+        {
+          "config": {
+            "stages": 3
+          },
+          "answers": {},
+          "history": [
+            {
+              "stages": 3
+            }
+          ],
+          "why": {
+            "ru": "Слишком медленно.",
+            "kk": "Тым баяу.",
+            "en": "Too slow."
+          }
+        }
+      ]
+    },
+    {
+      "id": "eta2",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Две ступени по 85 %. Каков общий КПД, %?",
+        "kk": "Әрқайсысы 85 % екі саты. Жалпы ПӘК қандай, %?",
+        "en": "Two stages of 85 % each. What is the total efficiency, %?"
+      },
+      "answer": 72.25,
+      "tolerance": 0.3,
+      "unit": {
+        "ru": "%",
+        "kk": "%",
+        "en": "%"
+      },
+      "explanation": {
+        "ru": "0,85 · 0,85 = 0,7225.",
+        "kk": "0,85 · 0,85 = 0,7225.",
+        "en": "0.85 · 0.85 = 0.7225."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "more-st",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему не ставить сразу пять ступеней «для запаса»?",
+        "kk": "Неге «қор үшін» бірден бес саты қоймасқа?",
+        "en": "Why not put five stages right away “for margin”?"
+      },
+      "options": [
+        {
+          "ru": "Каждая ступень теряет КПД и замедляет выход",
+          "kk": "Әр саты ПӘК жоғалтып, шығысты баяулатады",
+          "en": "Each stage loses efficiency and slows the output"
+        },
+        {
+          "ru": "Пять ступеней не собрать",
+          "kk": "Бес сатыны жинау мүмкін емес",
+          "en": "Five stages cannot be built"
+        },
+        {
+          "ru": "Будет быстрее",
+          "kk": "Жылдамырақ болады",
+          "en": "It would be faster"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Запас силы оплачивается скоростью и потерями.",
+        "kk": "Күш қоры жылдамдық пен шығындар есебінен төленеді.",
+        "en": "Force margin is paid for with speed and losses."
+      },
+      "skill": "electricity"
+    }
+  ]
+}

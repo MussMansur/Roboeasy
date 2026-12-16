@@ -1,0 +1,224 @@
+{
+  "id": "ard-lab-a07-02",
+  "track": "ard-lab-a07",
+  "unit": "ard-lab-a07-explore",
+  "minutes": 10,
+  "practiceMinutes": 15,
+  "skills": [
+    "control"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Открытый контур",
+    "kk": "Ашық контур",
+    "en": "Open loop"
+  },
+  "goal": {
+    "ru": "Измерить, как скорость в открытом контуре падает после роста нагрузки.",
+    "kk": "Жүктеме өскеннен кейін ашық контурда жылдамдық қалай төмендейтінін өлшеу.",
+    "en": "Measure how the speed in open loop falls after the load grows."
+  },
+  "summary": {
+    "ru": "В открытом контуре команда задана заранее и не смотрит на скорость. Нагрузка выросла — скорость упала, и команда этого не заметила. Подобрать один ШИМ сразу для двух нагрузок нельзя.",
+    "kk": "Ашық контурда команда алдын ала беріледі және жылдамдыққа қарамайды. Жүктеме өсті — жылдамдық төмендеді, ал команда мұны байқамады. Екі жүктемеге бірден бір ШИМ таңдау мүмкін емес.",
+    "en": "In open loop the command is set in advance and does not look at the speed. The load grew — the speed fell, and the command did not notice. One PWM cannot suit two loads at once."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "open",
+      "mode": "experiment",
+      "title": {
+        "ru": "Нагрузка на третьей секунде",
+        "kk": "Үшінші секундтағы жүктеме",
+        "en": "A load at second three"
+      },
+      "task": {
+        "ru": "ШИМ 168, на 3-й секунде нагрузка растёт. Запиши скорость до роста нагрузки и в конце опыта.",
+        "kk": "ШИМ 168, 3-секундта жүктеме өседі. Жүктеме өскенге дейінгі және тәжірибе соңындағы жылдамдықты жаз.",
+        "en": "PWM 168, the load grows at second 3. Write the speed before the load grows and at the end of the run."
+      },
+      "scene": {
+        "kind": "speedctl",
+        "load": [
+          [
+            0,
+            0.01
+          ],
+          [
+            3,
+            0.04
+          ]
+        ]
+      },
+      "controls": [
+        {
+          "key": "pwm",
+          "kind": "range",
+          "label": {
+            "ru": "ШИМ",
+            "kk": "ШИМ",
+            "en": "PWM"
+          },
+          "min": 0,
+          "max": 255,
+          "step": 1,
+          "unit": ""
+        }
+      ],
+      "start": {
+        "pwm": 168
+      },
+      "answers": [
+        {
+          "key": "before",
+          "kind": "number",
+          "label": {
+            "ru": "Скорость до нагрузки",
+            "kk": "Жүктемеге дейінгі жылдамдық",
+            "en": "Speed before the load"
+          },
+          "unit": "rpm"
+        },
+        {
+          "key": "after",
+          "kind": "number",
+          "label": {
+            "ru": "Скорость в конце",
+            "kk": "Соңындағы жылдамдық",
+            "en": "Final speed"
+          },
+          "unit": "rpm"
+        }
+      ],
+      "predict": {
+        "label": {
+          "ru": "Какой станет скорость после роста нагрузки?",
+          "kk": "Жүктеме өскеннен кейін жылдамдық қандай болады?",
+          "en": "What will the speed be after the load grows?"
+        },
+        "unit": "rpm",
+        "compare": "last"
+      },
+      "checks": [
+        {
+          "type": "answer",
+          "key": "before",
+          "truth": "before",
+          "tol": 2
+        },
+        {
+          "type": "answer",
+          "key": "after",
+          "truth": "last",
+          "tol": 2
+        }
+      ],
+      "hints": [
+        {
+          "ru": "До 3-й секунды около 100.",
+          "kk": "3-секундқа дейін шамамен 100.",
+          "en": "About 100 before second 3."
+        },
+        {
+          "ru": "После — смотри график в конце.",
+          "kk": "Кейін — соңындағы графикке қара.",
+          "en": "After — look at the graph at the end."
+        },
+        {
+          "ru": "В конце около 41 об/мин.",
+          "kk": "Соңында шамамен 41 айн/мин.",
+          "en": "About 41 rpm at the end."
+        }
+      ],
+      "reference": {
+        "config": {
+          "pwm": 168
+        },
+        "answers": {
+          "0:before": 100,
+          "0:after": 41.4
+        },
+        "history": [
+          {
+            "pwm": 168
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "pwm": 168
+        },
+        "answers": {
+          "0:before": 100,
+          "0:after": 100
+        },
+        "history": [
+          {
+            "pwm": 168
+          }
+        ],
+        "why": {
+          "ru": "Открытый контур не держит скорость.",
+          "kk": "Ашық контур жылдамдықты ұстамайды.",
+          "en": "Open loop does not hold the speed."
+        }
+      },
+      "skill": "control"
+    },
+    {
+      "id": "need",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Какой ШИМ дал бы 100 об/мин при большой нагрузке 0,04 Н·м? (каждая единица ШИМ ≈ 0,92 об/мин; при 0,01 Н·м нужен 168, рост нагрузки на 0,03 Н·м требует +64)",
+        "kk": "0,04 Н·м үлкен жүктемеде қай ШИМ 100 айн/мин берер еді? (ШИМ-нің әр бірлігі ≈ 0,92 айн/мин; 0,01 Н·м-де 168 керек, жүктеменің 0,03 Н·м-ге өсуі +64 талап етеді)",
+        "en": "Which PWM would give 100 rpm with the heavy 0.04 N·m load? (each PWM unit ≈ 0.92 rpm; 168 is needed at 0.01 N·m, a 0.03 N·m rise needs +64)"
+      },
+      "answer": 232,
+      "tolerance": 2,
+      "explanation": {
+        "ru": "168 + 64 = 232 — но с ним при обычной нагрузке будет около 159 об/мин.",
+        "kk": "168 + 64 = 232 — бірақ онымен әдеттегі жүктемеде шамамен 159 айн/мин болады.",
+        "en": "168 + 64 = 232 — but with it the usual load gives about 159 rpm."
+      },
+      "skill": "control"
+    },
+    {
+      "id": "why-open",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему открытый контур не удержал скорость?",
+        "kk": "Неге ашық контур жылдамдықты ұстамады?",
+        "en": "Why did open loop not hold the speed?"
+      },
+      "options": [
+        {
+          "ru": "Команда не зависит от измеренной скорости",
+          "kk": "Команда өлшенген жылдамдыққа тәуелді емес",
+          "en": "The command does not depend on the measured speed"
+        },
+        {
+          "ru": "Энкодер сломался",
+          "kk": "Энкодер бұзылды",
+          "en": "The encoder broke"
+        },
+        {
+          "ru": "ШИМ слишком мал всегда",
+          "kk": "ШИМ әрқашан тым аз",
+          "en": "The PWM is always too small"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Нужна обратная связь: измерить и поправить.",
+        "kk": "Кері байланыс керек: өлшеу және түзету.",
+        "en": "Feedback is needed: measure and correct."
+      },
+      "skill": "control"
+    }
+  ]
+}

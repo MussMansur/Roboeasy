@@ -58,6 +58,20 @@ export interface Hardware {
   /** TM1637Display: what the four digits show (null = blank) and the colon, sent on `clk`/`dio`. */
   seg7Show?(id: number, clk: number, dio: number, digits: (number | string | null)[], colon: boolean, brightness: number): void
   random(): number
+  /**
+   * Scene libraries of the labs (a teaching model of WiFi, Preferences, a sensor bus …):
+   * global objects with methods and free functions, checked like the built-in ones before the run.
+   */
+  ext?: HardwareExt
+  /** Time one pass of loop() costs besides its statements, µs (labs: a teaching speed of the board). */
+  loopUs?: number
+}
+
+export type ExtSig = [number, number, T | 'int' | 'void']
+export interface HardwareExt {
+  objects?: Record<string, Record<string, ExtSig>>
+  functions?: Record<string, ExtSig>
+  call(object: string | null, name: string, args: (number | string)[], line: number): number | string
 }
 
 interface Var {
@@ -226,6 +240,7 @@ const STRING_METHODS: Record<string, [number, number, T | 'int']> = {
   charAt: [1, 1, 'int'],
   substring: [1, 2, 's'],
   indexOf: [1, 2, 'int'],
+  lastIndexOf: [1, 1, 'int'],
   equals: [1, 1, 'int'],
   toUpperCase: [0, 0, 'void' as 'int'],
   toLowerCase: [0, 0, 'void' as 'int'],
@@ -431,16 +446,17 @@ export class Interpreter {
             if (e.args.length !== fn.params.length) throw new CodeError('wrong_args', e.line, { name: e.name, n: fn.params.length })
             return
           }
-          const b = BUILTINS[e.name]
+          const b = BUILTINS[e.name] ?? this.hw.ext?.functions?.[e.name]
           if (!b) throw new CodeError(find(e.name) ? 'not_a_function' : 'unknown_function', e.line, { name: e.name })
           if (e.args.length < b[0] || e.args.length > b[1]) throw new CodeError('wrong_args', e.line, { name: e.name, n: b[0] === b[1] ? b[0] : `${b[0]}–${b[1]}` })
           return
         }
         case 'method': {
           e.args.forEach(expr)
-          const kind = e.object === 'Serial' ? 'serial' : find(e.object)
+          const extObj = !find(e.object) ? this.hw.ext?.objects?.[e.object] : undefined
+          const kind = e.object === 'Serial' ? 'serial' : extObj ? 'ext' : find(e.object)
           if (!kind) throw new CodeError('unknown_name', e.line, { name: e.object })
-          const table = kind === 'serial' ? SERIAL_METHODS : kind === 'str' ? STRING_METHODS : (OBJECT_METHODS[kind] ?? null)
+          const table = kind === 'serial' ? SERIAL_METHODS : kind === 'ext' ? extObj! : kind === 'str' ? STRING_METHODS : (OBJECT_METHODS[kind as Kind] ?? null)
           const m = table?.[e.method]
           if (!m) throw new CodeError('unknown_method', e.line, { name: `${e.object}.${e.method}` })
           if (e.args.length < m[0] || e.args.length > m[1]) throw new CodeError('wrong_args', e.line, { name: `${e.object}.${e.method}`, n: m[0] === m[1] ? m[0] : `${m[0]}–${m[1]}` })
@@ -637,14 +653,15 @@ export class Interpreter {
       case 'call': {
         const fn = this.program.functions.get(e.name)
         if (fn) return fn.ret === 'void' ? this.intT : this.kindT(fn.ret)
-        const r = BUILTINS[e.name]?.[2]
+        const r = (BUILTINS[e.name] ?? this.hw.ext?.functions?.[e.name])?.[2]
         if (r === 'arg') return e.args.map((a) => this.typeOf(a)).reduce((a, b) => this.common(a, b))
         if (r === 'int' || r === 'void' || !r) return this.intT
         return r
       }
       case 'method': {
         const v = e.object === 'Serial' ? null : this.findVar(e.object)
-        const table = e.object === 'Serial' ? SERIAL_METHODS : ((v && OBJECT_METHODS[v.kind]) ?? STRING_METHODS)
+        const ext = !v ? this.hw.ext?.objects?.[e.object] : undefined
+        const table = e.object === 'Serial' ? SERIAL_METHODS : ext ? ext : ((v && OBJECT_METHODS[v.kind]) ?? STRING_METHODS)
         const r = table[e.method]?.[2]
         if (r === 'int' || r === 'void' || !r) return this.intT
         return r
@@ -699,7 +716,7 @@ export class Interpreter {
     for (;;) {
       yield* this.callUser(loop, [], loop.line)
       // A loop() that does nothing still takes time on the board.
-      this.spend(1)
+      this.spend(this.hw.loopUs ?? 1)
       if (this.hw.now >= this.hw.deadline) yield
     }
   }
@@ -898,6 +915,7 @@ export class Interpreter {
         if (fn) return yield* this.callUser(fn, e.args, e.line)
         const args: Value[] = []
         for (const a of e.args) args.push(yield* this.ev(a))
+        if (!BUILTINS[e.name] && this.hw.ext?.functions?.[e.name]) return this.builtin(e.name, args, e)
         return yield* this.blockingBuiltin(e.name, args.map(Number), e.line)
       }
       case 'method': {
@@ -924,7 +942,7 @@ export class Interpreter {
       case 'un':
         return this.unary(e, yield* this.ev(e.a))
       case 'cast':
-        return this.cast(e, yield* this.ev(e.a))
+        return this.cast(e, yield* this.ev(e.a), e.arg ? yield* this.ev(e.arg) : undefined)
       case 'cond':
         return this.truthy(yield* this.ev(e.test)) ? yield* this.ev(e.a) : yield* this.ev(e.b)
       case 'index': {
@@ -975,7 +993,7 @@ export class Interpreter {
       case 'un':
         return this.unary(e, this.evs(e.a))
       case 'cast':
-        return this.cast(e, this.evs(e.a))
+        return this.cast(e, this.evs(e.a), e.arg ? this.evs(e.arg) : undefined)
       case 'cond':
         return this.truthy(this.evs(e.test)) ? this.evs(e.a) : this.evs(e.b)
       case 'index':
@@ -987,9 +1005,9 @@ export class Interpreter {
     }
   }
 
-  private cast(e: Expr & { t: 'cast' }, v: Value): Value {
+  private cast(e: Expr & { t: 'cast' }, v: Value, arg?: Value): Value {
     const from = this.typeOf(e.a)
-    if (e.kind === 'str') return typeof v === 'string' ? v : formatNumber(v, from)
+    if (e.kind === 'str') return typeof v === 'string' ? v : formatNumber(v, from, arg === undefined ? undefined : Number(arg))
     return this.store(e.kind, v, from)
   }
 
@@ -1286,6 +1304,7 @@ export class Interpreter {
       case 'lowByte':
         return a[0] & 0xff
       default:
+        if (this.hw.ext?.functions?.[name]) return this.hw.ext.call(null, name, raw, line)
         throw new CodeError('unknown_function', line, { name })
     }
   }
@@ -1349,6 +1368,10 @@ export class Interpreter {
       }
       throw new CodeError('unknown_method', line, { name: `Serial.${e.method}` })
     }
+    if (!this.findVar(e.object) && this.hw.ext?.objects?.[e.object]) {
+      this.spend(COST[e.method] ?? 20)
+      return this.hw.ext.call(e.object, e.method, raw, line)
+    }
     const v = this.lookup(e.object, line)
     if (v.kind === 'lcd' && v.obj) {
       this.spend(e.method === 'print' ? 400 : 100)
@@ -1411,6 +1434,8 @@ export class Interpreter {
           return s.substring(Number(raw[0]), raw.length > 1 ? Number(raw[1]) : undefined)
         case 'indexOf':
           return s.indexOf(typeof raw[0] === 'string' ? raw[0] : String.fromCharCode(Number(raw[0])), raw.length > 1 ? Number(raw[1]) : 0)
+        case 'lastIndexOf':
+          return s.lastIndexOf(typeof raw[0] === 'string' ? raw[0] : String.fromCharCode(Number(raw[0])))
         case 'equals':
           return s === String(raw[0]) ? 1 : 0
         case 'startsWith':

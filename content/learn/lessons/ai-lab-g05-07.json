@@ -1,0 +1,306 @@
+{
+  "id": "ai-lab-g05-07",
+  "track": "ai-lab-g05",
+  "unit": "ai-lab-g05-experiment",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "signals",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Фон помещения",
+    "kk": "Бөлме фоны",
+    "en": "Room background"
+  },
+  "goal": {
+    "ru": "Сделать уровень пика относительным к фону спектра, чтобы он работал и в тихой, и в шумной комнате.",
+    "kk": "Тыныш та, шулы бөлмеде де жұмыс істеуі үшін шың деңгейін спектр фонына салыстырмалы ету.",
+    "en": "Make the peak level relative to the spectrum floor so it works in both a quiet and a noisy room."
+  },
+  "summary": {
+    "ru": "Фиксированный уровень хорош для одной комнаты. Далёкий датчик в тихой комнате даёт слабые пики, а шумная мастерская — высокие шумовые. Уровень «k × медиана спектра» поднимается вместе с фоном и опускается вместе с ним.",
+    "kk": "Тұрақты деңгей бір бөлмеге жақсы. Тыныш бөлмедегі алыс датчик әлсіз шыңдар береді, ал шулы шеберхана — жоғары шу шыңдарын. «k × спектр медианасы» деңгейі фонмен бірге көтеріледі және төмендейді.",
+    "en": "A fixed level suits one room. A distant sensor in a quiet room gives weak peaks, a noisy workshop gives high noise peaks. A level of “k × the spectrum median” rises and falls with the background."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "floor",
+      "title": {
+        "ru": "Две комнаты",
+        "kk": "Екі бөлме",
+        "en": "Two rooms"
+      },
+      "task": {
+        "ru": "Контрольный опыт в двух комнатах: тихая с далёким датчиком и шумная мастерская. Добейся, чтобы оба пика находились без ложных в обеих.",
+        "kk": "Екі бөлмедегі бақылау тәжірибесі: алыс датчигі бар тыныш бөлме және шулы шеберхана. Екеуінде де екі шың жалғансыз табылатындай ет.",
+        "en": "The control experiment in two rooms: a quiet one with a distant sensor and a noisy workshop. Make both peaks found with no false ones in both."
+      },
+      "scene": {
+        "kind": "vibro",
+        "mode": "spectrum",
+        "tones": [
+          [
+            30,
+            1
+          ],
+          [
+            60,
+            0.6
+          ]
+        ]
+      },
+      "variants": [
+        {
+          "noise": 0.05,
+          "gain": 0.3
+        },
+        {
+          "noise": 0.8
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Тихо, датчик далеко",
+          "kk": "Тыныш, датчик алыс",
+          "en": "Quiet, distant sensor"
+        },
+        {
+          "ru": "Шумная мастерская",
+          "kk": "Шулы шеберхана",
+          "en": "Noisy workshop"
+        }
+      ],
+      "controls": [
+        {
+          "key": "thrMode",
+          "kind": "select",
+          "label": {
+            "ru": "Уровень пика",
+            "kk": "Шың деңгейі",
+            "en": "Peak level"
+          },
+          "options": [
+            {
+              "value": "fixed",
+              "label": {
+                "ru": "фиксированный",
+                "kk": "тұрақты",
+                "en": "fixed"
+              }
+            },
+            {
+              "value": "floor",
+              "label": {
+                "ru": "k × медиана спектра",
+                "kk": "k × спектр медианасы",
+                "en": "k × spectrum median"
+              }
+            }
+          ],
+          "unit": ""
+        },
+        {
+          "key": "peakMin",
+          "kind": "range",
+          "label": {
+            "ru": "Фиксированный уровень",
+            "kk": "Тұрақты деңгей",
+            "en": "Fixed level"
+          },
+          "min": 0.02,
+          "max": 1,
+          "step": 0.02,
+          "unit": ""
+        },
+        {
+          "key": "k",
+          "kind": "range",
+          "label": {
+            "ru": "k — во сколько раз выше медианы",
+            "kk": "k — медианадан неше есе жоғары",
+            "en": "k — times above the median"
+          },
+          "min": 2,
+          "max": 10,
+          "step": 1,
+          "unit": "x"
+        }
+      ],
+      "start": {
+        "thrMode": "fixed",
+        "peakMin": 0.2,
+        "k": 4
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько ложных пиков в мастерской при уровне 0,2?",
+          "kk": "Шеберханада 0,2 деңгейде неше жалған шың?",
+          "en": "How many false peaks in the workshop at level 0.2?"
+        },
+        "unit": "",
+        "compare": "falsePeaks"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "peaksOk",
+          "eq": true,
+          "fail": {
+            "ru": "В одной из комнат пики найдены неверно.",
+            "kk": "Бөлмелердің бірінде шыңдар қате табылды.",
+            "en": "In one room the peaks are wrong."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "В тихой комнате пик 60 Гц — около 0,18, в мастерской шум — до 0,25.",
+          "kk": "Тыныш бөлмеде 60 Гц шыңы — шамамен 0,18, шеберханада шу — 0,25-ке дейін.",
+          "en": "In the quiet room the 60 Hz peak is about 0.18; in the workshop noise reaches 0.25."
+        },
+        {
+          "ru": "Одного фиксированного уровня на обе комнаты нет.",
+          "kk": "Екі бөлмеге бір тұрақты деңгей жоқ.",
+          "en": "No single fixed level fits both rooms."
+        },
+        {
+          "ru": "Уровень «k × медиана», k = 4…6.",
+          "kk": "«k × медиана» деңгейі, k = 4…6.",
+          "en": "Level “k × median”, k = 4…6."
+        }
+      ],
+      "reference": {
+        "config": {
+          "thrMode": "floor",
+          "peakMin": 0.2,
+          "k": 5
+        },
+        "answers": {},
+        "history": [
+          {
+            "thrMode": "floor",
+            "peakMin": 0.2,
+            "k": 5
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "thrMode": "fixed",
+          "peakMin": 0.2,
+          "k": 4
+        },
+        "answers": {},
+        "history": [
+          {
+            "thrMode": "fixed",
+            "peakMin": 0.2,
+            "k": 4
+          }
+        ],
+        "why": {
+          "ru": "Фиксированный уровень не подходит обеим комнатам.",
+          "kk": "Тұрақты деңгей екі бөлмеге де сәйкес келмейді.",
+          "en": "A fixed level does not fit both rooms."
+        }
+      },
+      "skill": "signals",
+      "alt": [
+        {
+          "config": {
+            "thrMode": "floor",
+            "peakMin": 0.2,
+            "k": 4
+          },
+          "answers": {},
+          "history": [
+            {
+              "thrMode": "floor",
+              "peakMin": 0.2,
+              "k": 4
+            }
+          ]
+        }
+      ],
+      "wrongs": [
+        {
+          "config": {
+            "thrMode": "floor",
+            "peakMin": 0.2,
+            "k": 3
+          },
+          "answers": {},
+          "history": [
+            {
+              "thrMode": "floor",
+              "peakMin": 0.2,
+              "k": 3
+            }
+          ],
+          "why": {
+            "ru": "k мало — шум мастерской проходит.",
+            "kk": "k аз — шеберхана шуы өтеді.",
+            "en": "k is too small — workshop noise gets through."
+          }
+        }
+      ]
+    },
+    {
+      "id": "median",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему для фона берут медиану спектра, а не среднее?",
+        "kk": "Неге фон үшін спектрдің орташасы емес, медианасы алынады?",
+        "en": "Why take the spectrum median for the floor rather than the mean?"
+      },
+      "options": [
+        {
+          "ru": "Несколько сильных пиков почти не сдвигают медиану",
+          "kk": "Бірнеше күшті шың медиананы жылжыта алмайды дерлік",
+          "en": "A few strong peaks barely move the median"
+        },
+        {
+          "ru": "Медиану быстрее считать",
+          "kk": "Медиананы есептеу жылдамырақ",
+          "en": "The median is faster to compute"
+        },
+        {
+          "ru": "Это одно и то же",
+          "kk": "Бұл бір нәрсе",
+          "en": "They are the same"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Медиана описывает фон, а не тоны.",
+        "kk": "Медиана тондарды емес, фонды сипаттайды.",
+        "en": "The median describes the floor, not the tones."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "k-level",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Медиана спектра 0,06, k = 5. Какой уровень пика?",
+        "kk": "Спектр медианасы 0,06, k = 5. Шың деңгейі қандай?",
+        "en": "The spectrum median is 0.06, k = 5. What is the peak level?"
+      },
+      "answer": 0.3,
+      "tolerance": 0.005,
+      "explanation": {
+        "ru": "5 · 0,06 = 0,3.",
+        "kk": "5 · 0,06 = 0,3.",
+        "en": "5 · 0.06 = 0.3."
+      },
+      "skill": "signals"
+    }
+  ]
+}

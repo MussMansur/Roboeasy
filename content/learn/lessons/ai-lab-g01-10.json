@@ -1,0 +1,308 @@
+{
+  "id": "ai-lab-g01-10",
+  "track": "ai-lab-g01",
+  "unit": "ai-lab-g01-apply",
+  "minutes": 12,
+  "practiceMinutes": 16,
+  "skills": [
+    "machine-learning",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Ошибка на новом полу",
+    "kk": "Жаңа едендегі қате",
+    "en": "The error on a new floor"
+  },
+  "goal": {
+    "ru": "Показать, что модель ковра и плитки пропускает пробуксовки на гладком полу, и исправить это примерами с похожего пола.",
+    "kk": "Кілем мен плитка моделі тегіс еденде тайғанауды өткізетінін көрсету және мұны ұқсас еденнің мысалдарымен түзету.",
+    "en": "Show that the carpet-and-tile model misses slips on a smooth floor and fix it with examples from a similar floor."
+  },
+  "summary": {
+    "ru": "Модель знает только то, что было в обучении. Новые условия требуют новых примеров — или признака, который на них переносится.",
+    "kk": "Модель тек оқытуда болғанды біледі. Жаңа шарттар жаңа мысалдарды — немесе оларға ауысатын белгіні талап етеді.",
+    "en": "A model knows only what was in training. New conditions need new examples — or a feature that transfers to them."
+  },
+  "steps": [
+    {
+      "id": "predict",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Прогноз: модель kNN обучена на ковре и плитке. Сколько из 5 окон пробуксовки поездки D она найдёт?",
+        "kk": "Болжам: kNN моделі кілем мен плиткада үйретілген. D жүрісінің 5 тайғанау терезесінің нешеуін табады?",
+        "en": "Prediction: a kNN model trained on carpet and tiles. How many of ride D’s 5 slip windows will it find?"
+      },
+      "options": [
+        {
+          "ru": "все 5",
+          "kk": "бәрін, 5",
+          "en": "all 5"
+        },
+        {
+          "ru": "примерно половину",
+          "kk": "шамамен жартысын",
+          "en": "about half"
+        },
+        {
+          "ru": "ни одного",
+          "kk": "бірде-бірін",
+          "en": "none"
+        }
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "ru": "Пробуксовки гладкого пола лежат ближе к обычной езде ковра, чем к его пробуксовкам: все соседи голосуют «не пробуксовка».",
+        "kk": "Тегіс еден тайғанаулары кілемнің тайғанауларынан гөрі оның әдеттегі жүрісіне жақын: барлық көрші «тайғанау емес» деп дауыс береді.",
+        "en": "Smooth-floor slips lie closer to carpet driving than to carpet slips: all neighbours vote “not a slip”."
+      },
+      "skill": "machine-learning"
+    },
+    {
+      "type": "lab",
+      "id": "floor",
+      "title": {
+        "ru": "Добавь похожий пол",
+        "kk": "Ұқсас еденді қос",
+        "en": "Add a similar floor"
+      },
+      "task": {
+        "ru": "Поездка C тоже по полированному полу. Добавь её в обучение и убедись, что на скрытой поездке D пропусков нет.",
+        "kk": "C жүрісі де жылтыр еден бойымен. Оны оқытуға қосып, жасырын D жүрісінде өткізу жоқ екеніне көз жеткіз.",
+        "en": "Ride C is on a polished floor too. Add it to training and check that the hidden ride D has no misses."
+      },
+      "scene": {
+        "kind": "slip",
+        "rides": [
+          "A",
+          "B"
+        ],
+        "test": "D"
+      },
+      "controls": [
+        {
+          "key": "addC",
+          "kind": "toggle",
+          "label": {
+            "ru": "Добавить поездку C в обучение",
+            "kk": "C жүрісін оқытуға қосу",
+            "en": "Add ride C to training"
+          }
+        },
+        {
+          "key": "k",
+          "kind": "range",
+          "label": {
+            "ru": "Число соседей k",
+            "kk": "Көршілер саны k",
+            "en": "Number of neighbours k"
+          },
+          "min": 1,
+          "max": 9,
+          "step": 2,
+          "unit": ""
+        }
+      ],
+      "start": {
+        "addC": false,
+        "k": 3
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "missed",
+          "max": 0
+        },
+        {
+          "type": "compare",
+          "key": "addC",
+          "metric": "missed",
+          "expect": "differ"
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Сначала запусти без C и посчитай пропуски.",
+          "kk": "Алдымен C-сыз іске қосып, өткізулерді сана.",
+          "en": "First run without C and count the misses."
+        },
+        {
+          "ru": "Меняй только переключатель C, k оставь.",
+          "kk": "Тек C ауыстырғышын өзгерт, k-ны қалдыр.",
+          "en": "Change only the C switch, keep k."
+        },
+        {
+          "ru": "С поездкой C соседями становятся похожие пробуксовки.",
+          "kk": "C жүрісімен ұқсас тайғанаулар көршілер болады.",
+          "en": "With ride C, similar slips become the neighbours."
+        }
+      ],
+      "reference": {
+        "config": {
+          "addC": true,
+          "k": 3
+        },
+        "answers": {},
+        "history": [
+          {
+            "addC": false,
+            "k": 3
+          },
+          {
+            "addC": true,
+            "k": 3
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "addC": false,
+          "k": 1
+        },
+        "answers": {},
+        "history": [
+          {
+            "addC": false,
+            "k": 3
+          },
+          {
+            "addC": false,
+            "k": 1
+          }
+        ],
+        "why": {
+          "ru": "Смена k без новых примеров не учит модель гладкому полу.",
+          "kk": "Жаңа мысалдарсыз k-ны өзгерту модельді тегіс еденге үйретпейді.",
+          "en": "Changing k without new examples does not teach the smooth floor."
+        }
+      },
+      "skill": "machine-learning"
+    },
+    {
+      "type": "lab",
+      "id": "floor-k",
+      "mode": "transfer",
+      "title": {
+        "ru": "Пропуски против ложных тревог",
+        "kk": "Өткізу мен жалған дабыл",
+        "en": "Misses against false alarms"
+      },
+      "task": {
+        "ru": "С поездкой C пропусков нет, но может появиться ложная тревога. Подбери k, при котором нет ни пропусков, ни ложных тревог.",
+        "kk": "C жүрісімен өткізу жоқ, бірақ жалған дабыл пайда болуы мүмкін. Өткізу де, жалған дабыл да болмайтын k-ны таңда.",
+        "en": "With ride C there are no misses, but a false alarm may appear. Choose k with neither misses nor false alarms."
+      },
+      "scene": {
+        "kind": "slip",
+        "rides": [
+          "A",
+          "B"
+        ],
+        "test": "D",
+        "addC": true
+      },
+      "controls": [
+        {
+          "key": "k",
+          "kind": "range",
+          "label": {
+            "ru": "Число соседей k",
+            "kk": "Көршілер саны k",
+            "en": "Number of neighbours k"
+          },
+          "min": 1,
+          "max": 9,
+          "step": 2,
+          "unit": ""
+        }
+      ],
+      "start": {
+        "k": 1
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "missed",
+          "max": 0
+        },
+        {
+          "type": "metric",
+          "metric": "falseAlarms",
+          "max": 0
+        }
+      ],
+      "hints": [
+        {
+          "ru": "При k = 1 один случайный сосед решает всё.",
+          "kk": "k = 1 болғанда бір кездейсоқ көрші бәрін шешеді.",
+          "en": "With k = 1 one random neighbour decides everything."
+        },
+        {
+          "ru": "Большее k сглаживает голос.",
+          "kk": "Үлкенірек k дауысты тегістейді.",
+          "en": "A larger k smooths the vote."
+        },
+        {
+          "ru": "Попробуй 5 или 7.",
+          "kk": "5 немесе 7 байқап көр.",
+          "en": "Try 5 or 7."
+        }
+      ],
+      "reference": {
+        "config": {
+          "k": 5
+        },
+        "answers": {},
+        "history": [
+          {
+            "k": 5
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "k": 1
+        },
+        "answers": {},
+        "history": [
+          {
+            "k": 1
+          }
+        ],
+        "why": {
+          "ru": "При k = 1 остаётся ложная тревога.",
+          "kk": "k = 1 болғанда жалған дабыл қалады.",
+          "en": "With k = 1 a false alarm remains."
+        }
+      },
+      "skill": "machine-learning",
+      "alt": [
+        {
+          "config": {
+            "k": 7
+          },
+          "answers": {},
+          "history": [
+            {
+              "k": 7
+            }
+          ]
+        },
+        {
+          "config": {
+            "k": 9
+          },
+          "answers": {},
+          "history": [
+            {
+              "k": 9
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,381 @@
+{
+  "id": "esp-lab-e02-09",
+  "track": "esp-lab-e02",
+  "unit": "esp-lab-e02-apply",
+  "minutes": 14,
+  "practiceMinutes": 24,
+  "skills": [
+    "networks",
+    "variables"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Увеличение паузы повтора",
+    "kk": "Қайталау үзілісін ұлғайту",
+    "en": "Growing the retry pause"
+  },
+  "goal": {
+    "ru": "Воспроизвести контрольный опыт (точка доступа выключена 12 с, задержки 1, 2, 4, 8 с дают попытки в 1, 3, 7 и 15 с), а затем ограничить паузу 8 с и сбрасывать её после успеха.",
+    "kk": "Бақылау тәжірибесін қайталау (қатынау нүктесі 12 с сөндірулі, 1, 2, 4, 8 с кідірістер 1, 3, 7 және 15 с-та әрекеттер береді), содан кейін үзілісті 8 с-пен шектеу және сәттіліктен кейін тастау.",
+    "en": "Reproduce the control experiment (the access point is off for 12 s, delays of 1, 2, 4, 8 s give attempts at 1, 3, 7 and 15 s), then cap the pause at 8 s and reset it after success."
+  },
+  "summary": {
+    "ru": "Удвоение паузы после каждой неудачи бережёт эфир и батарею при долгом обрыве, а при коротком почти не задерживает возврат.",
+    "kk": "Әр сәтсіздіктен кейін үзілісті екі еселеу ұзақ үзілуде эфир мен батареяны үнемдейді, ал қысқа үзілуде оралуды іс жүзінде кешіктірмейді.",
+    "en": "Doubling the pause after each failure spares the air and the battery in a long outage and barely delays the return in a short one."
+  },
+  "steps": [
+    {
+      "id": "backoff-why",
+      "type": "theory",
+      "title": {
+        "ru": "Контрольный опыт",
+        "kk": "Бақылау тәжірибесі",
+        "en": "Control experiment"
+      },
+      "body": {
+        "ru": "Задержка перед попыткой: 1 с, после неудачи — вдвое больше: 1 → 2 → 4 → 8 с. Отсчёт идёт от предыдущей попытки:\n\n| Попытка | Задержка | Момент |\n|---|---|---|\n| 1 | 1 с | 1 с |\n| 2 | 2 с | 3 с |\n| 3 | 4 с | 7 с |\n| 4 | 8 с | 15 с |\n\nТочка доступа включается в 12 с; попытка в 15 с успешна, станция в сети в 16,5 с. С повтором каждые 2 с было бы 7 попыток вместо 4.",
+        "kk": "Әрекет алдындағы кідіріс: 1 с, сәтсіздіктен кейін — екі есе көп: 1 → 2 → 4 → 8 с. Санақ алдыңғы әрекеттен жүреді:\n\n| Әрекет | Кідіріс | Сәт |\n|---|---|---|\n| 1 | 1 с | 1 с |\n| 2 | 2 с | 3 с |\n| 3 | 4 с | 7 с |\n| 4 | 8 с | 15 с |\n\nҚатынау нүктесі 12 с-та қосылады; 15 с-тағы әрекет сәтті, станция 16,5 с-та желіде. 2 с сайын қайталағанда 4 емес, 7 әрекет болар еді.",
+        "en": "The delay before an attempt: 1 s, after a failure twice as long: 1 → 2 → 4 → 8 s. It counts from the previous attempt:\n\n| Attempt | Delay | Moment |\n|---|---|---|\n| 1 | 1 s | 1 s |\n| 2 | 2 s | 3 s |\n| 3 | 4 s | 7 s |\n| 4 | 8 s | 15 s |\n\nThe access point comes up at 12 s; the attempt at 15 s succeeds, the station is online at 16.5 s. With a retry every 2 s there would be 7 attempts instead of 4."
+      }
+    },
+    {
+      "type": "lab",
+      "id": "backoff",
+      "title": {
+        "ru": "Попытки в 1, 3, 7, 15 с",
+        "kk": "1, 3, 7, 15 с-тағы әрекеттер",
+        "en": "Attempts at 1, 3, 7, 15 s"
+      },
+      "task": {
+        "ru": "Сейчас повтор каждые 2 с. Сделай задержку, удваивающуюся после каждой попытки (старт 1 с), и получи моменты попыток 1, 3, 7, 15 с.",
+        "kk": "Қазір қайталау 2 с сайын. Әр әрекеттен кейін екі еселенетін кідіріс жаса (бастауы 1 с) және 1, 3, 7, 15 с әрекет сәттерін ал.",
+        "en": "Now the retry is every 2 s. Make a delay that doubles after each attempt (starting at 1 s) and get attempt moments 1, 3, 7, 15 s."
+      },
+      "scene": {
+        "kind": "wifi",
+        "outages": [
+          [
+            0,
+            12
+          ]
+        ],
+        "duration": 20
+      },
+      "program": {
+        "lang": "esp32",
+        "start": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nconst int LINK_LED = 2;\nunsigned long readAt = 0;\nunsigned long tryAt = 0;\nunsigned long backoff = 2000;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LINK_LED, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  bool online = WiFi.status() == WL_CONNECTED;\n  digitalWrite(LINK_LED, online);\n\n  if (online) {\n    tryAt = now;\n  } else if (now - tryAt >= backoff) {\n    WiFi.begin(SSID, PASS);\n    tryAt = now;\n  }\n\n  if (now - readAt >= 1000) {\n    readAt += 1000;\n    Serial.println(analogRead(SENSOR));\n  }\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько попыток сделает стартовый скетч с повтором каждые 2 с?",
+          "kk": "2 с сайын қайталайтын бастапқы скетч неше әрекет жасайды?",
+          "en": "How many attempts will the starting sketch with a 2 s retry make?"
+        },
+        "compare": "attempts"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "attemptTimes",
+          "eq": "1,3,7,15",
+          "fail": {
+            "ru": "Моменты попыток не 1, 3, 7, 15 с.",
+            "kk": "Әрекет сәттері 1, 3, 7, 15 с емес.",
+            "en": "The attempt moments are not 1, 3, 7, 15 s."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "connected",
+          "eq": true
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Заведи переменную backoff = 1000 и сравнивай now - tryAt с ней.",
+          "kk": "backoff = 1000 айнымалысын енгіз және now - tryAt-ты онымен салыстыр.",
+          "en": "Add a variable backoff = 1000 and compare now - tryAt with it."
+        },
+        {
+          "ru": "После каждой попытки backoff = backoff * 2.",
+          "kk": "Әр әрекеттен кейін backoff = backoff * 2.",
+          "en": "After each attempt backoff = backoff * 2."
+        },
+        {
+          "ru": "Начальное значение — 1000, а удваивать нужно после попытки, а не до неё.",
+          "kk": "Бастапқы мәні — 1000, ал екі еселеу әрекеттен бұрын емес, кейін керек.",
+          "en": "The initial value is 1000, and doubling goes after the attempt, not before it."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nconst int LINK_LED = 2;\nunsigned long readAt = 0;\nunsigned long tryAt = 0;\nunsigned long backoff = 1000;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LINK_LED, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  bool online = WiFi.status() == WL_CONNECTED;\n  digitalWrite(LINK_LED, online);\n\n  if (online) {\n    backoff = 1000;\n    tryAt = now;\n  } else if (now - tryAt >= backoff) {\n    WiFi.begin(SSID, PASS);\n    tryAt = now;\n    backoff = backoff * 2;\n    if (backoff > 8000) {\n      backoff = 8000;\n    }\n  }\n\n  if (now - readAt >= 1000) {\n    readAt += 1000;\n    Serial.println(analogRead(SENSOR));\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nconst int LINK_LED = 2;\nunsigned long readAt = 0;\nunsigned long tryAt = 0;\nunsigned long backoff = 1000;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LINK_LED, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  bool online = WiFi.status() == WL_CONNECTED;\n  digitalWrite(LINK_LED, online);\n\n  if (online) {\n    backoff = 1000;\n    tryAt = now;\n  } else if (now - tryAt >= backoff) {\n    WiFi.begin(SSID, PASS);\n    tryAt = now;\n    backoff = backoff * 2;\n    if (backoff > 8000) {\n      backoff = 8000;\n    }\n  }\n\n  if (now - readAt >= 1000) {\n    readAt += 1000;\n    Serial.println(analogRead(SENSOR));\n  }\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nconst int LINK_LED = 2;\nunsigned long readAt = 0;\nunsigned long tryAt = 0;\nunsigned long backoff = 2000;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LINK_LED, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  bool online = WiFi.status() == WL_CONNECTED;\n  digitalWrite(LINK_LED, online);\n\n  if (online) {\n    tryAt = now;\n  } else if (now - tryAt >= backoff) {\n    WiFi.begin(SSID, PASS);\n    tryAt = now;\n  }\n\n  if (now - readAt >= 1000) {\n    readAt += 1000;\n    Serial.println(analogRead(SENSOR));\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nconst int LINK_LED = 2;\nunsigned long readAt = 0;\nunsigned long tryAt = 0;\nunsigned long backoff = 2000;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LINK_LED, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  bool online = WiFi.status() == WL_CONNECTED;\n  digitalWrite(LINK_LED, online);\n\n  if (online) {\n    tryAt = now;\n  } else if (now - tryAt >= backoff) {\n    WiFi.begin(SSID, PASS);\n    tryAt = now;\n  }\n\n  if (now - readAt >= 1000) {\n    readAt += 1000;\n    Serial.println(analogRead(SENSOR));\n  }\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Постоянная пауза 2 с: попытки в 2, 4, 6 … с, их больше и моменты другие.",
+          "kk": "Тұрақты 2 с үзіліс: әрекеттер 2, 4, 6 … с-та, олар көбірек және сәттері басқа.",
+          "en": "A constant 2 s pause: attempts at 2, 4, 6 … s, more of them and at other moments."
+        }
+      },
+      "skill": "variables",
+      "alt": [
+        {
+          "config": {
+            "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nconst int LINK_LED = 2;\nunsigned long readAt = 0;\nunsigned long tryAt = 0;\nunsigned long backoff = 1000;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LINK_LED, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  bool online = WiFi.status() == WL_CONNECTED;\n  digitalWrite(LINK_LED, online);\n\n  if (online) {\n    backoff = 1000;\n    tryAt = now;\n  } else if (now - tryAt >= backoff) {\n    WiFi.begin(SSID, PASS);\n    tryAt = now;\n    backoff = backoff * 2;\n    if (backoff > 16000) {\n      backoff = 16000;\n    }\n  }\n\n  if (now - readAt >= 1000) {\n    readAt += 1000;\n    Serial.println(analogRead(SENSOR));\n  }\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nconst int LINK_LED = 2;\nunsigned long readAt = 0;\nunsigned long tryAt = 0;\nunsigned long backoff = 1000;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LINK_LED, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  bool online = WiFi.status() == WL_CONNECTED;\n  digitalWrite(LINK_LED, online);\n\n  if (online) {\n    backoff = 1000;\n    tryAt = now;\n  } else if (now - tryAt >= backoff) {\n    WiFi.begin(SSID, PASS);\n    tryAt = now;\n    backoff = backoff * 2;\n    if (backoff > 16000) {\n      backoff = 16000;\n    }\n  }\n\n  if (now - readAt >= 1000) {\n    readAt += 1000;\n    Serial.println(analogRead(SENSOR));\n  }\n}\n"
+            }
+          ]
+        }
+      ],
+      "wrongs": [
+        {
+          "config": {
+            "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nconst int LINK_LED = 2;\nunsigned long readAt = 0;\nunsigned long tryAt = 0;\nunsigned long backoff = 2000;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LINK_LED, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  bool online = WiFi.status() == WL_CONNECTED;\n  digitalWrite(LINK_LED, online);\n\n  if (online) {\n    backoff = 1000;\n    tryAt = now;\n  } else if (now - tryAt >= backoff) {\n    WiFi.begin(SSID, PASS);\n    tryAt = now;\n    backoff = backoff * 2;\n    if (backoff > 8000) {\n      backoff = 8000;\n    }\n  }\n\n  if (now - readAt >= 1000) {\n    readAt += 1000;\n    Serial.println(analogRead(SENSOR));\n  }\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nconst int LINK_LED = 2;\nunsigned long readAt = 0;\nunsigned long tryAt = 0;\nunsigned long backoff = 2000;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LINK_LED, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  bool online = WiFi.status() == WL_CONNECTED;\n  digitalWrite(LINK_LED, online);\n\n  if (online) {\n    backoff = 1000;\n    tryAt = now;\n  } else if (now - tryAt >= backoff) {\n    WiFi.begin(SSID, PASS);\n    tryAt = now;\n    backoff = backoff * 2;\n    if (backoff > 8000) {\n      backoff = 8000;\n    }\n  }\n\n  if (now - readAt >= 1000) {\n    readAt += 1000;\n    Serial.println(analogRead(SENSOR));\n  }\n}\n"
+            }
+          ],
+          "why": {
+            "ru": "Удвоение до первой попытки: задержки 2, 4, 8 с — попытки в 2, 6, 14 с.",
+            "kk": "Бірінші әрекетке дейін екі еселеу: кідірістер 2, 4, 8 с — әрекеттер 2, 6, 14 с-та.",
+            "en": "Doubling before the first attempt: delays 2, 4, 8 s — attempts at 2, 6, 14 s."
+          }
+        }
+      ]
+    },
+    {
+      "id": "fifth",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Задержки удваиваются без предела: 1, 2, 4, 8, 16 с. В какой момент будет пятая попытка, с?",
+        "kk": "Кідірістер шексіз екі еселенеді: 1, 2, 4, 8, 16 с. Бесінші әрекет қай сәтте болады, с?",
+        "en": "Delays double without a limit: 1, 2, 4, 8, 16 s. When will the fifth attempt be, s?"
+      },
+      "answer": 31,
+      "tolerance": 0,
+      "unit": {
+        "ru": "с",
+        "kk": "с",
+        "en": "s"
+      },
+      "explanation": {
+        "ru": "1 + 2 + 4 + 8 + 16 = 31 с. Без потолка паузы быстро становятся слишком длинными — дальше ограничим их потолком.",
+        "kk": "1 + 2 + 4 + 8 + 16 = 31 с. Шексіз үзілістер тез тым ұзақ болады — әрі қарай оларды шекпен шектейміз.",
+        "en": "1 + 2 + 4 + 8 + 16 = 31 s. Without a ceiling the pauses quickly grow too long — next we cap them."
+      },
+      "skill": "variables"
+    },
+    {
+      "type": "lab",
+      "id": "cap",
+      "mode": "experiment",
+      "title": {
+        "ru": "Два обрыва",
+        "kk": "Екі үзілу",
+        "en": "Two outages"
+      },
+      "task": {
+        "ru": "Обрывы 0–12 с и 22–40 с. Задержка между попытками не должна превышать 8 с, первая попытка после потери связи — через 1 с, к концу опыта (50 с) станция в сети.",
+        "kk": "Үзілулер 0–12 с және 22–40 с. Әрекеттер арасындағы кідіріс 8 с-тан аспауы керек, байланыс жоғалғаннан кейінгі бірінші әрекет — 1 с кейін, тәжірибе соңында (50 с) станция желіде.",
+        "en": "Outages 0–12 s and 22–40 s. The delay between attempts must not exceed 8 s, the first attempt after losing the link — after 1 s, and by the end (50 s) the station is online."
+      },
+      "scene": {
+        "kind": "wifi",
+        "outages": [
+          [
+            0,
+            12
+          ],
+          [
+            22,
+            40
+          ]
+        ],
+        "duration": 50
+      },
+      "program": {
+        "lang": "esp32",
+        "start": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nconst int LINK_LED = 2;\nunsigned long readAt = 0;\nunsigned long tryAt = 0;\nunsigned long backoff = 1000;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LINK_LED, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  bool online = WiFi.status() == WL_CONNECTED;\n  digitalWrite(LINK_LED, online);\n\n  if (online) {\n    tryAt = now;\n  } else if (now - tryAt >= backoff) {\n    WiFi.begin(SSID, PASS);\n    tryAt = now;\n    backoff = backoff * 2;\n  }\n\n  if (now - readAt >= 1000) {\n    readAt += 1000;\n    Serial.println(analogRead(SENSOR));\n  }\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Самая длинная пауза между попытками в стартовом скетче, с",
+          "kk": "Бастапқы скетчтегі әрекеттер арасындағы ең ұзақ үзіліс, с",
+          "en": "The longest pause between attempts in the starting sketch, s"
+        },
+        "unit": "s",
+        "compare": "maxAttemptGapS"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "maxAttemptGapS",
+          "max": 8.05,
+          "fail": {
+            "ru": "Пауза между попытками больше 8 с.",
+            "kk": "Әрекеттер арасындағы үзіліс 8 с-тан артық.",
+            "en": "A pause between attempts is longer than 8 s."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "firstRetryS",
+          "max": 1.1,
+          "fail": {
+            "ru": "После потери связи станция долго не пробует снова.",
+            "kk": "Байланыс жоғалғаннан кейін станция ұзақ уақыт қайта әрекеттенбейді.",
+            "en": "After losing the link the station waits long before trying again."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "connected",
+          "eq": true
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Распечатай моменты попыток (показаны в измерениях): после 22 с паузы 16 и 32 с.",
+          "kk": "Әрекет сәттеріне қара (өлшемдерде көрсетілген): 22 с-тан кейін үзілістер 16 және 32 с.",
+          "en": "Look at the attempt moments (shown in the measurements): after 22 s the pauses are 16 and 32 s."
+        },
+        {
+          "ru": "Потолок: после удвоения if (backoff > 8000) backoff = 8000;",
+          "kk": "Шек: екі еселегеннен кейін if (backoff > 8000) backoff = 8000;",
+          "en": "Ceiling: after doubling, if (backoff > 8000) backoff = 8000;"
+        },
+        {
+          "ru": "Сброс: пока online, держи backoff = 1000 и tryAt = now.",
+          "kk": "Сброс: online болғанша backoff = 1000 және tryAt = now ұста.",
+          "en": "Reset: while online, keep backoff = 1000 and tryAt = now."
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nconst int LINK_LED = 2;\nunsigned long readAt = 0;\nunsigned long tryAt = 0;\nunsigned long backoff = 1000;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LINK_LED, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  bool online = WiFi.status() == WL_CONNECTED;\n  digitalWrite(LINK_LED, online);\n\n  if (online) {\n    backoff = 1000;\n    tryAt = now;\n  } else if (now - tryAt >= backoff) {\n    WiFi.begin(SSID, PASS);\n    tryAt = now;\n    backoff = backoff * 2;\n    if (backoff > 8000) {\n      backoff = 8000;\n    }\n  }\n\n  if (now - readAt >= 1000) {\n    readAt += 1000;\n    Serial.println(analogRead(SENSOR));\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nconst int LINK_LED = 2;\nunsigned long readAt = 0;\nunsigned long tryAt = 0;\nunsigned long backoff = 1000;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LINK_LED, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  bool online = WiFi.status() == WL_CONNECTED;\n  digitalWrite(LINK_LED, online);\n\n  if (online) {\n    backoff = 1000;\n    tryAt = now;\n  } else if (now - tryAt >= backoff) {\n    WiFi.begin(SSID, PASS);\n    tryAt = now;\n    backoff = backoff * 2;\n    if (backoff > 8000) {\n      backoff = 8000;\n    }\n  }\n\n  if (now - readAt >= 1000) {\n    readAt += 1000;\n    Serial.println(analogRead(SENSOR));\n  }\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nconst int LINK_LED = 2;\nunsigned long readAt = 0;\nunsigned long tryAt = 0;\nunsigned long backoff = 1000;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LINK_LED, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  bool online = WiFi.status() == WL_CONNECTED;\n  digitalWrite(LINK_LED, online);\n\n  if (online) {\n    tryAt = now;\n  } else if (now - tryAt >= backoff) {\n    WiFi.begin(SSID, PASS);\n    tryAt = now;\n    backoff = backoff * 2;\n  }\n\n  if (now - readAt >= 1000) {\n    readAt += 1000;\n    Serial.println(analogRead(SENSOR));\n  }\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nconst int LINK_LED = 2;\nunsigned long readAt = 0;\nunsigned long tryAt = 0;\nunsigned long backoff = 1000;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LINK_LED, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  bool online = WiFi.status() == WL_CONNECTED;\n  digitalWrite(LINK_LED, online);\n\n  if (online) {\n    tryAt = now;\n  } else if (now - tryAt >= backoff) {\n    WiFi.begin(SSID, PASS);\n    tryAt = now;\n    backoff = backoff * 2;\n  }\n\n  if (now - readAt >= 1000) {\n    readAt += 1000;\n    Serial.println(analogRead(SENSOR));\n  }\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Нет потолка и сброса: после второго обрыва паузы 16 и 32 с, станция не возвращается.",
+          "kk": "Шек пен тастау жоқ: екінші үзілуден кейін үзілістер 16 және 32 с, станция оралмайды.",
+          "en": "No ceiling and no reset: after the second outage the pauses are 16 and 32 s, the station does not return."
+        }
+      },
+      "skill": "variables",
+      "wrongs": [
+        {
+          "config": {
+            "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nconst int LINK_LED = 2;\nunsigned long readAt = 0;\nunsigned long tryAt = 0;\nunsigned long backoff = 1000;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LINK_LED, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  bool online = WiFi.status() == WL_CONNECTED;\n  digitalWrite(LINK_LED, online);\n\n  if (online) {\n    tryAt = now;\n  } else if (now - tryAt >= backoff) {\n    WiFi.begin(SSID, PASS);\n    tryAt = now;\n    backoff = backoff * 2;\n    if (backoff > 8000) {\n      backoff = 8000;\n    }\n  }\n\n  if (now - readAt >= 1000) {\n    readAt += 1000;\n    Serial.println(analogRead(SENSOR));\n  }\n}\n"
+          },
+          "answers": {},
+          "history": [
+            {
+              "program": "#include <WiFi.h>\n\nconst char* SSID = \"RoboLab\";\nconst char* PASS = \"robot2024\";\nconst int SENSOR = 34;\nconst int LINK_LED = 2;\nunsigned long readAt = 0;\nunsigned long tryAt = 0;\nunsigned long backoff = 1000;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LINK_LED, OUTPUT);\n}\n\nvoid loop() {\n  unsigned long now = millis();\n  bool online = WiFi.status() == WL_CONNECTED;\n  digitalWrite(LINK_LED, online);\n\n  if (online) {\n    tryAt = now;\n  } else if (now - tryAt >= backoff) {\n    WiFi.begin(SSID, PASS);\n    tryAt = now;\n    backoff = backoff * 2;\n    if (backoff > 8000) {\n      backoff = 8000;\n    }\n  }\n\n  if (now - readAt >= 1000) {\n    readAt += 1000;\n    Serial.println(analogRead(SENSOR));\n  }\n}\n"
+            }
+          ],
+          "why": {
+            "ru": "Потолок есть, сброса нет: первая попытка после потери — только через 8 с.",
+            "kk": "Шек бар, тастау жоқ: жоғалғаннан кейінгі бірінші әрекет — тек 8 с кейін.",
+            "en": "A ceiling but no reset: the first attempt after the loss is only after 8 s."
+          }
+        }
+      ]
+    },
+    {
+      "id": "cap-count",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Обрыв 60 с, задержки 1, 2, 4, 8, 8, 8 … с (потолок 8). Сколько попыток за обрыв, если первая — через 1 с после потери?",
+        "kk": "60 с үзілу, кідірістер 1, 2, 4, 8, 8, 8 … с (шегі 8). Біріншісі жоғалғаннан 1 с кейін болса, үзілуге неше әрекет?",
+        "en": "A 60 s outage, delays 1, 2, 4, 8, 8, 8 … s (ceiling 8). How many attempts during the outage if the first is 1 s after the loss?"
+      },
+      "answer": 9,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "Моменты: 1, 3, 7, 15, 23, 31, 39, 47, 55 с — девять попыток до 60 с.",
+        "kk": "Сәттер: 1, 3, 7, 15, 23, 31, 39, 47, 55 с — 60 с-қа дейін тоғыз әрекет.",
+        "en": "Moments: 1, 3, 7, 15, 23, 31, 39, 47, 55 s — nine attempts before 60 s."
+      },
+      "skill": "variables"
+    },
+    {
+      "id": "reset-why",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Зачем сбрасывать задержку до 1 с после успешного подключения?",
+        "kk": "Сәтті қосылғаннан кейін кідірісті неге 1 с-қа дейін тастау керек?",
+        "en": "Why reset the delay to 1 s after a successful join?"
+      },
+      "options": [
+        {
+          "ru": "Следующий обрыв может быть коротким — первая попытка должна быть быстрой",
+          "kk": "Келесі үзілу қысқа болуы мүмкін — бірінші әрекет жылдам болуы керек",
+          "en": "The next outage may be short — the first attempt must be quick"
+        },
+        {
+          "ru": "Чтобы попыток было больше",
+          "kk": "Әрекеттер көбірек болуы үшін",
+          "en": "To make more attempts"
+        },
+        {
+          "ru": "Иначе счётчик millis() переполнится",
+          "kk": "Әйтпесе millis() санауышы толып кетеді",
+          "en": "Otherwise millis() overflows"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Задержка описывает текущую неудачу. После успеха прошлые неудачи ничего не говорят о новой.",
+        "kk": "Кідіріс ағымдағы сәтсіздікті сипаттайды. Сәттіліктен кейін бұрынғы сәтсіздіктер жаңасы туралы ештеңе айтпайды.",
+        "en": "The delay describes the current failure. After success past failures say nothing about a new one."
+      },
+      "skill": "networks"
+    }
+  ]
+}

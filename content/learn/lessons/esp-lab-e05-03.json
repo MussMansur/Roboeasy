@@ -1,0 +1,176 @@
+{
+  "id": "esp-lab-e05-03",
+  "track": "esp-lab-e05",
+  "unit": "esp-lab-e05-explore",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "networks",
+    "data"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Рекламный пакет",
+    "kk": "Жарнама пакеті",
+    "en": "The advertising packet"
+  },
+  "goal": {
+    "ru": "Уложить имя и сервис в рекламный пакет 31 байт, чтобы телефон нашёл плату по сервису.",
+    "kk": "Телефон платаны сервис бойынша табуы үшін атау мен сервисті 31 байт жарнама пакетіне сыйғызу.",
+    "en": "Fit the name and service into the 31-byte advertising packet so the phone finds the board by its service."
+  },
+  "summary": {
+    "ru": "Рекламный пакет BLE — 31 байт: флаги (3 байта), имя (2 + длина имени) и UUID сервиса (4 байта для 16-битного). Длинное имя вытесняет UUID, и телефон, который ищет платы по сервису, такую плату пропускает.",
+    "kk": "BLE жарнама пакеті — 31 байт: жалаушалар (3 байт), атау (2 + атау ұзындығы) және сервис UUID (16 биттік үшін 4 байт). Ұзын атау UUID-ті ығыстырады, және сервис бойынша іздейтін телефон мұндай платаны өткізіп жібереді.",
+    "en": "A BLE advertising packet is 31 bytes: flags (3 bytes), the name (2 + name length) and the service UUID (4 bytes for a 16-bit one). A long name pushes the UUID out, and the phone that scans by service skips such a board."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "adv",
+      "title": {
+        "ru": "Слишком длинное имя",
+        "kk": "Тым ұзын атау",
+        "en": "Too long a name"
+      },
+      "task": {
+        "ru": "Плата называется «RoboEasy-Drive-Controller-2026», и телефон её не находит. Сократи имя, чтобы пакет уложился в 31 байт.",
+        "kk": "Плата «RoboEasy-Drive-Controller-2026» деп аталады, және телефон оны таппайды. Пакет 31 байтқа сыйатындай атауды қысқарт.",
+        "en": "The board is called “RoboEasy-Drive-Controller-2026” and the phone cannot find it. Shorten the name so the packet fits 31 bytes."
+      },
+      "scene": {
+        "kind": "ble",
+        "duration": 1
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "const int LIMIT = 100;          // the command range is -LIMIT…LIMIT\nconst long DEADLINE = 300;      // ms without contact → rest\nconst int STEP = 10;             // the drive changes by at most STEP per tick\nint cmd = 0;          // the last command from the phone\nint out = 0;          // what the drive gets\nunsigned long lastSeen = 0;\nunsigned long lastNotify = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  if (!Ble.begin(\"RoboEasy-Drive-Controller-2026\")) {\n    Serial.println(\"no BLE on this chip\");\n  }\n  Ble.service(\"FFE0\");\n  Ble.characteristic(\"FFE1\", READ + WRITE + NOTIFY);\n}\n\nvoid loop() {\n  if (Ble.newSession()) {\n    cmd = 0;                  // a new session starts from rest\n  }\n  if (Ble.connected()) {\n    lastSeen = millis();\n  }\n  if (Ble.written()) {\n    int b = Ble.byteAt(0);\n    if (b > 127) {\n      b = b - 256;            // one signed byte: 200 means -56\n    }\n    cmd = constrain(b, -LIMIT, LIMIT);\n  }\n  int target = cmd;\n  if (millis() - lastSeen > DEADLINE) {\n    cmd = 0;                  // the link is lost: rest\n    target = 0;\n    out = 0;\n  }\n  if (target > out + STEP) {\n    out = out + STEP;\n  } else if (target < out - STEP) {\n    out = out - STEP;\n  } else {\n    out = target;\n  }\n  Drive.set(out);\n  Ble.setValue(out);\n  if (Ble.subscribed() && millis() - lastNotify >= 50) {\n    Ble.notify(out);\n    lastNotify = millis();\n  }\n  delay(20);\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько байт займёт пакет?",
+          "kk": "Пакет неше байт алады?",
+          "en": "How many bytes will the packet take?"
+        },
+        "unit": "",
+        "compare": "advBytes"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "advBytes",
+          "max": 31
+        },
+        {
+          "type": "metric",
+          "metric": "found",
+          "eq": true,
+          "fail": {
+            "ru": "Телефон не нашёл плату.",
+            "kk": "Телефон платаны таппады.",
+            "en": "The phone did not find the board."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "ru": "3 + 2 + длина имени + 4 ≤ 31.",
+          "kk": "3 + 2 + атау ұзындығы + 4 ≤ 31.",
+          "en": "3 + 2 + name length + 4 ≤ 31."
+        },
+        {
+          "ru": "Имя — не длиннее 22 символов.",
+          "kk": "Атау — 22 таңбадан аспауы керек.",
+          "en": "The name — at most 22 characters."
+        },
+        {
+          "ru": "Ble.begin(\"RoboEasy\");",
+          "kk": "Ble.begin(\"RoboEasy\");",
+          "en": "Ble.begin(\"RoboEasy\");"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int LIMIT = 100;          // the command range is -LIMIT…LIMIT\nconst long DEADLINE = 300;      // ms without contact → rest\nconst int STEP = 10;             // the drive changes by at most STEP per tick\nint cmd = 0;          // the last command from the phone\nint out = 0;          // what the drive gets\nunsigned long lastSeen = 0;\nunsigned long lastNotify = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  if (!Ble.begin(\"RoboEasy\")) {\n    Serial.println(\"no BLE on this chip\");\n  }\n  Ble.service(\"FFE0\");\n  Ble.characteristic(\"FFE1\", READ + WRITE + NOTIFY);\n}\n\nvoid loop() {\n  if (Ble.newSession()) {\n    cmd = 0;                  // a new session starts from rest\n  }\n  if (Ble.connected()) {\n    lastSeen = millis();\n  }\n  if (Ble.written()) {\n    int b = Ble.byteAt(0);\n    if (b > 127) {\n      b = b - 256;            // one signed byte: 200 means -56\n    }\n    cmd = constrain(b, -LIMIT, LIMIT);\n  }\n  int target = cmd;\n  if (millis() - lastSeen > DEADLINE) {\n    cmd = 0;                  // the link is lost: rest\n    target = 0;\n    out = 0;\n  }\n  if (target > out + STEP) {\n    out = out + STEP;\n  } else if (target < out - STEP) {\n    out = out - STEP;\n  } else {\n    out = target;\n  }\n  Drive.set(out);\n  Ble.setValue(out);\n  if (Ble.subscribed() && millis() - lastNotify >= 50) {\n    Ble.notify(out);\n    lastNotify = millis();\n  }\n  delay(20);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int LIMIT = 100;          // the command range is -LIMIT…LIMIT\nconst long DEADLINE = 300;      // ms without contact → rest\nconst int STEP = 10;             // the drive changes by at most STEP per tick\nint cmd = 0;          // the last command from the phone\nint out = 0;          // what the drive gets\nunsigned long lastSeen = 0;\nunsigned long lastNotify = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  if (!Ble.begin(\"RoboEasy\")) {\n    Serial.println(\"no BLE on this chip\");\n  }\n  Ble.service(\"FFE0\");\n  Ble.characteristic(\"FFE1\", READ + WRITE + NOTIFY);\n}\n\nvoid loop() {\n  if (Ble.newSession()) {\n    cmd = 0;                  // a new session starts from rest\n  }\n  if (Ble.connected()) {\n    lastSeen = millis();\n  }\n  if (Ble.written()) {\n    int b = Ble.byteAt(0);\n    if (b > 127) {\n      b = b - 256;            // one signed byte: 200 means -56\n    }\n    cmd = constrain(b, -LIMIT, LIMIT);\n  }\n  int target = cmd;\n  if (millis() - lastSeen > DEADLINE) {\n    cmd = 0;                  // the link is lost: rest\n    target = 0;\n    out = 0;\n  }\n  if (target > out + STEP) {\n    out = out + STEP;\n  } else if (target < out - STEP) {\n    out = out - STEP;\n  } else {\n    out = target;\n  }\n  Drive.set(out);\n  Ble.setValue(out);\n  if (Ble.subscribed() && millis() - lastNotify >= 50) {\n    Ble.notify(out);\n    lastNotify = millis();\n  }\n  delay(20);\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int LIMIT = 100;          // the command range is -LIMIT…LIMIT\nconst long DEADLINE = 300;      // ms without contact → rest\nconst int STEP = 10;             // the drive changes by at most STEP per tick\nint cmd = 0;          // the last command from the phone\nint out = 0;          // what the drive gets\nunsigned long lastSeen = 0;\nunsigned long lastNotify = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  if (!Ble.begin(\"RoboEasy-Drive-Controller-2026\")) {\n    Serial.println(\"no BLE on this chip\");\n  }\n  Ble.service(\"FFE0\");\n  Ble.characteristic(\"FFE1\", READ + WRITE + NOTIFY);\n}\n\nvoid loop() {\n  if (Ble.newSession()) {\n    cmd = 0;                  // a new session starts from rest\n  }\n  if (Ble.connected()) {\n    lastSeen = millis();\n  }\n  if (Ble.written()) {\n    int b = Ble.byteAt(0);\n    if (b > 127) {\n      b = b - 256;            // one signed byte: 200 means -56\n    }\n    cmd = constrain(b, -LIMIT, LIMIT);\n  }\n  int target = cmd;\n  if (millis() - lastSeen > DEADLINE) {\n    cmd = 0;                  // the link is lost: rest\n    target = 0;\n    out = 0;\n  }\n  if (target > out + STEP) {\n    out = out + STEP;\n  } else if (target < out - STEP) {\n    out = out - STEP;\n  } else {\n    out = target;\n  }\n  Drive.set(out);\n  Ble.setValue(out);\n  if (Ble.subscribed() && millis() - lastNotify >= 50) {\n    Ble.notify(out);\n    lastNotify = millis();\n  }\n  delay(20);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int LIMIT = 100;          // the command range is -LIMIT…LIMIT\nconst long DEADLINE = 300;      // ms without contact → rest\nconst int STEP = 10;             // the drive changes by at most STEP per tick\nint cmd = 0;          // the last command from the phone\nint out = 0;          // what the drive gets\nunsigned long lastSeen = 0;\nunsigned long lastNotify = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  if (!Ble.begin(\"RoboEasy-Drive-Controller-2026\")) {\n    Serial.println(\"no BLE on this chip\");\n  }\n  Ble.service(\"FFE0\");\n  Ble.characteristic(\"FFE1\", READ + WRITE + NOTIFY);\n}\n\nvoid loop() {\n  if (Ble.newSession()) {\n    cmd = 0;                  // a new session starts from rest\n  }\n  if (Ble.connected()) {\n    lastSeen = millis();\n  }\n  if (Ble.written()) {\n    int b = Ble.byteAt(0);\n    if (b > 127) {\n      b = b - 256;            // one signed byte: 200 means -56\n    }\n    cmd = constrain(b, -LIMIT, LIMIT);\n  }\n  int target = cmd;\n  if (millis() - lastSeen > DEADLINE) {\n    cmd = 0;                  // the link is lost: rest\n    target = 0;\n    out = 0;\n  }\n  if (target > out + STEP) {\n    out = out + STEP;\n  } else if (target < out - STEP) {\n    out = out - STEP;\n  } else {\n    out = target;\n  }\n  Drive.set(out);\n  Ble.setValue(out);\n  if (Ble.subscribed() && millis() - lastNotify >= 50) {\n    Ble.notify(out);\n    lastNotify = millis();\n  }\n  delay(20);\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "UUID не влез.",
+          "kk": "UUID сыймады.",
+          "en": "The UUID did not fit."
+        }
+      },
+      "skill": "networks"
+    },
+    {
+      "id": "maxname",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Какая наибольшая длина имени, если в пакете ещё флаги и 16-битный UUID?",
+        "kk": "Пакетте жалаушалар мен 16 биттік UUID болса, атаудың ең үлкен ұзындығы қандай?",
+        "en": "What is the longest name if the packet also holds the flags and a 16-bit UUID?"
+      },
+      "answer": 22,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "31 − 3 − 2 − 4 = 22 символа.",
+        "kk": "31 − 3 − 2 − 4 = 22 таңба.",
+        "en": "31 − 3 − 2 − 4 = 22 characters."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "filter",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Почему телефон ищет по сервису, а не по имени?",
+        "kk": "Неге телефон атау бойынша емес, сервис бойынша іздейді?",
+        "en": "Why does the phone scan by service, not by name?"
+      },
+      "options": [
+        {
+          "ru": "Сервис говорит, что плата умеет; имя может быть любым",
+          "kk": "Сервис плата не істей алатынын айтады; атау кез келген болуы мүмкін",
+          "en": "The service says what the board can do; the name can be anything"
+        },
+        {
+          "ru": "Имя не передаётся",
+          "kk": "Атау берілмейді",
+          "en": "The name is not sent"
+        },
+        {
+          "ru": "Так быстрее",
+          "kk": "Солай жылдамырақ",
+          "en": "It is faster"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Имя — для человека, сервис — для программы.",
+        "kk": "Атау — адам үшін, сервис — бағдарлама үшін.",
+        "en": "The name is for people, the service for programs."
+      },
+      "skill": "networks"
+    }
+  ]
+}

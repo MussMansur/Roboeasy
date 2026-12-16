@@ -1,0 +1,209 @@
+{
+  "id": "ai-lab-g09-08",
+  "track": "ai-lab-g09",
+  "unit": "ai-lab-g09-experiment",
+  "minutes": 11,
+  "practiceMinutes": 16,
+  "skills": [
+    "machine-learning",
+    "control"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Оценка уверенности",
+    "kk": "Сенімділікті бағалау",
+    "en": "Estimating confidence"
+  },
+  "goal": {
+    "ru": "Включать резервный алгоритм, когда клон не уверен.",
+    "kk": "Клон сенімсіз болғанда резервтік алгоритмді қосу.",
+    "en": "Switch on the backup algorithm when the clone is not sure."
+  },
+  "summary": {
+    "ru": "Клон может сказать, насколько ситуация похожа на примеры: чем дальше ближайший пример, тем ниже уверенность. Без примеров восстановления уверенность на сдвиге падает до 0,3. Если ниже порога — рулит простое правило по e и ψ на половине скорости, пока клон снова не узнает ситуацию.",
+    "kk": "Клон жағдайдың мысалдарға қаншалық ұқсас екенін айта алады: ең жақын мысал неғұрлым алыс болса, сенімділік соғұрлым төмен. Қалпына келтіру мысалдарынсыз ығысуда сенімділік 0,3-ке дейін түседі. Шектен төмен болса — клон жағдайды қайта танығанша, жарты жылдамдықта e мен ψ бойынша қарапайым ереже басқарады.",
+    "en": "The clone can tell how similar a situation is to the examples: the further the nearest example, the lower the confidence. Without recovery examples confidence on an offset falls to 0.3. Below the threshold a simple rule on e and ψ steers at half speed until the clone recognises the situation again."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "conf",
+      "title": {
+        "ru": "Не уверен — не рули",
+        "kk": "Сенімсіз — басқарма",
+        "en": "Unsure — hand over"
+      },
+      "task": {
+        "ru": "Клон без примеров восстановления, старт со сдвигом 25 мм. Подбери порог уверенности, ниже которого рулит резервное правило.",
+        "kk": "Қалпына келтіру мысалдарынсыз клон, 25 мм ығысумен старт. Одан төменде резервтік ереже басқаратын сенімділік шегін таңда.",
+        "en": "A clone without recovery examples, a start 25 mm off. Choose the confidence threshold below which the backup rule steers."
+      },
+      "scene": {
+        "kind": "clone",
+        "offset": 25,
+        "data": "soft"
+      },
+      "controls": [
+        {
+          "key": "confMin",
+          "kind": "range",
+          "label": {
+            "ru": "Порог уверенности для резервного алгоритма",
+            "kk": "Резервтік алгоритмге арналған сенімділік шегі",
+            "en": "Confidence threshold for the backup"
+          },
+          "min": 0,
+          "max": 0.6,
+          "step": 0.1,
+          "unit": ""
+        }
+      ],
+      "start": {
+        "confMin": 0
+      },
+      "predict": {
+        "label": {
+          "ru": "Наименьшая уверенность клона",
+          "kk": "Клонның ең төмен сенімділігі",
+          "en": "The clone’s lowest confidence"
+        },
+        "unit": "",
+        "compare": "minConf"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "completed",
+          "eq": true,
+          "fail": {
+            "ru": "Робот не доехал до конца трассы.",
+            "kk": "Робот трассаның соңына жетпеді.",
+            "en": "The robot did not reach the end of the track."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "recoverT",
+          "max": 2
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Порог 0 — резерв никогда не включается.",
+          "kk": "0 шегі — резерв ешқашан қосылмайды.",
+          "en": "Threshold 0 — the backup never switches on."
+        },
+        {
+          "ru": "Уверенность на сдвиге около 0,3.",
+          "kk": "Ығысуда сенімділік шамамен 0,3.",
+          "en": "Confidence on the offset is about 0.3."
+        },
+        {
+          "ru": "Порог 0,5.",
+          "kk": "0,5 шегі.",
+          "en": "Threshold 0.5."
+        }
+      ],
+      "reference": {
+        "config": {
+          "confMin": 0.5
+        },
+        "answers": {},
+        "history": [
+          {
+            "confMin": 0.5
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "confMin": 0
+        },
+        "answers": {},
+        "history": [
+          {
+            "confMin": 0
+          }
+        ],
+        "why": {
+          "ru": "Резерв не включается.",
+          "kk": "Резерв қосылмайды.",
+          "en": "The backup never switches on."
+        }
+      },
+      "skill": "machine-learning",
+      "wrongs": [
+        {
+          "config": {
+            "confMin": 0.3
+          },
+          "answers": {},
+          "history": [
+            {
+              "confMin": 0.3
+            }
+          ],
+          "why": {
+            "ru": "Порог слишком низкий.",
+            "kk": "Шек тым төмен.",
+            "en": "The threshold is too low."
+          }
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Уверенность = 1 / (1 + d / 0,5). До ближайшего примера d = 1. Какая уверенность?",
+        "kk": "Сенімділік = 1 / (1 + d / 0,5). Ең жақын мысалға дейін d = 1. Сенімділік қандай?",
+        "en": "Confidence = 1 / (1 + d / 0.5). The nearest example is at d = 1. What is the confidence?"
+      },
+      "answer": 0.33,
+      "tolerance": 0.01,
+      "explanation": {
+        "ru": "1 / (1 + 2) ≈ 0,33.",
+        "kk": "1 / (1 + 2) ≈ 0,33.",
+        "en": "1 / (1 + 2) ≈ 0.33."
+      },
+      "skill": "data"
+    },
+    {
+      "id": "high",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Чем плох слишком высокий порог, например 0,9?",
+        "kk": "Тым жоғары шектің, мысалы 0,9, несі жаман?",
+        "en": "What is bad about too high a threshold, say 0.9?"
+      },
+      "options": [
+        {
+          "ru": "Клон почти всегда передаёт руль резерву, и обучение теряет смысл",
+          "kk": "Клон рульді әрдайым дерлік резервке береді, және оқытудың мәні жоғалады",
+          "en": "The clone almost always hands over to the backup, and learning loses its point"
+        },
+        {
+          "ru": "Робот поедет быстрее",
+          "kk": "Робот жылдамырақ жүреді",
+          "en": "The robot goes faster"
+        },
+        {
+          "ru": "Ничем",
+          "kk": "Ештеңе",
+          "en": "Nothing"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Порог — компромисс между осторожностью и пользой.",
+        "kk": "Шек — сақтық пен пайда арасындағы ымыра.",
+        "en": "The threshold is a compromise between caution and use."
+      },
+      "skill": "machine-learning"
+    }
+  ]
+}

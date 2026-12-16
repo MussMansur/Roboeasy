@@ -1,0 +1,209 @@
+{
+  "id": "esp-lab-e05-07",
+  "track": "esp-lab-e05",
+  "unit": "esp-lab-e05-experiment",
+  "minutes": 10,
+  "practiceMinutes": 16,
+  "skills": [
+    "networks"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Подписка на уведомления",
+    "kk": "Хабарламаларға жазылу",
+    "en": "Subscribing to notifications"
+  },
+  "goal": {
+    "ru": "Посылать телефону уведомления о скорости, пока он подписан.",
+    "kk": "Телефон жазылып тұрғанда оған жылдамдық туралы хабарламалар жіберу.",
+    "en": "Send the phone speed notifications while it is subscribed."
+  },
+  "summary": {
+    "ru": "Подписка — телефон говорит «сообщай мне изменения». Дальше плата сама шлёт Ble.notify(), и телефону не нужно спрашивать. Без notify() экран телефона стоит на месте.",
+    "kk": "Жазылу — телефон «өзгерістерді маған хабарла» дейді. Содан кейін плата өзі Ble.notify() жібереді, және телефонға сұраудың қажеті жоқ. notify() болмаса, телефон экраны орнында тұрады.",
+    "en": "A subscription is the phone saying “tell me the changes”. Then the board sends Ble.notify() itself and the phone need not ask. Without notify() the phone screen stands still."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "notify",
+      "title": {
+        "ru": "Немой экран",
+        "kk": "Үнсіз экран",
+        "en": "A silent screen"
+      },
+      "task": {
+        "ru": "Телефон подписался, но скорость на экране не меняется. Добавь уведомления раз в 50 мс, пока телефон подписан.",
+        "kk": "Телефон жазылды, бірақ экрандағы жылдамдық өзгермейді. Телефон жазылып тұрғанда 50 мс сайын хабарламалар қос.",
+        "en": "The phone subscribed, but the speed on screen does not change. Add notifications every 50 ms while the phone is subscribed."
+      },
+      "scene": {
+        "kind": "ble",
+        "events": [
+          [
+            0.6,
+            "write",
+            60
+          ],
+          [
+            1.2,
+            "write",
+            -50
+          ],
+          [
+            1.8,
+            "read"
+          ],
+          [
+            2.2,
+            "write",
+            40
+          ],
+          [
+            2.6,
+            "drop"
+          ],
+          [
+            3.2,
+            "reconnect"
+          ],
+          [
+            3.7,
+            "write",
+            20
+          ]
+        ],
+        "duration": 2.5
+      },
+      "program": {
+        "lang": "arduino",
+        "start": "const int LIMIT = 100;          // the command range is -LIMIT…LIMIT\nconst long DEADLINE = 300;      // ms without contact → rest\nconst int STEP = 10;             // the drive changes by at most STEP per tick\nint cmd = 0;          // the last command from the phone\nint out = 0;          // what the drive gets\nunsigned long lastSeen = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  if (!Ble.begin(\"RoboEasy\")) {\n    Serial.println(\"no BLE on this chip\");\n  }\n  Ble.service(\"FFE0\");\n  Ble.characteristic(\"FFE1\", READ + WRITE + NOTIFY);\n}\n\nvoid loop() {\n  if (Ble.newSession()) {\n    cmd = 0;                  // a new session starts from rest\n  }\n  if (Ble.connected()) {\n    lastSeen = millis();\n  }\n  if (Ble.written()) {\n    int b = Ble.byteAt(0);\n    if (b > 127) {\n      b = b - 256;            // one signed byte: 200 means -56\n    }\n    cmd = constrain(b, -LIMIT, LIMIT);\n  }\n  int target = cmd;\n  if (millis() - lastSeen > DEADLINE) {\n    cmd = 0;                  // the link is lost: rest\n    target = 0;\n    out = 0;\n  }\n  if (target > out + STEP) {\n    out = out + STEP;\n  } else if (target < out - STEP) {\n    out = out - STEP;\n  } else {\n    out = target;\n  }\n  Drive.set(out);\n  Ble.setValue(out);\n  delay(20);\n}\n"
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько уведомлений получит телефон?",
+          "kk": "Телефон неше хабарлама алады?",
+          "en": "How many notifications will the phone get?"
+        },
+        "unit": "",
+        "compare": "notified"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "notified",
+          "min": 20,
+          "fail": {
+            "ru": "Уведомлений почти нет.",
+            "kk": "Хабарламалар жоққа тән.",
+            "en": "Hardly any notifications."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "dropped",
+          "eq": 0
+        }
+      ],
+      "hints": [
+        {
+          "ru": "Ble.subscribed() — телефон слушает.",
+          "kk": "Ble.subscribed() — телефон тыңдап тұр.",
+          "en": "Ble.subscribed() — the phone listens."
+        },
+        {
+          "ru": "Раз в 50 мс: сравни millis() с lastNotify.",
+          "kk": "50 мс сайын: millis()-ті lastNotify-пен салыстыр.",
+          "en": "Every 50 ms: compare millis() with lastNotify."
+        },
+        {
+          "ru": "if (Ble.subscribed() && millis() - lastNotify >= 50) { Ble.notify(out); lastNotify = millis(); }",
+          "kk": "if (Ble.subscribed() && millis() - lastNotify >= 50) { Ble.notify(out); lastNotify = millis(); }",
+          "en": "if (Ble.subscribed() && millis() - lastNotify >= 50) { Ble.notify(out); lastNotify = millis(); }"
+        }
+      ],
+      "reference": {
+        "config": {
+          "program": "const int LIMIT = 100;          // the command range is -LIMIT…LIMIT\nconst long DEADLINE = 300;      // ms without contact → rest\nconst int STEP = 10;             // the drive changes by at most STEP per tick\nint cmd = 0;          // the last command from the phone\nint out = 0;          // what the drive gets\nunsigned long lastSeen = 0;\nunsigned long lastNotify = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  if (!Ble.begin(\"RoboEasy\")) {\n    Serial.println(\"no BLE on this chip\");\n  }\n  Ble.service(\"FFE0\");\n  Ble.characteristic(\"FFE1\", READ + WRITE + NOTIFY);\n}\n\nvoid loop() {\n  if (Ble.newSession()) {\n    cmd = 0;                  // a new session starts from rest\n  }\n  if (Ble.connected()) {\n    lastSeen = millis();\n  }\n  if (Ble.written()) {\n    int b = Ble.byteAt(0);\n    if (b > 127) {\n      b = b - 256;            // one signed byte: 200 means -56\n    }\n    cmd = constrain(b, -LIMIT, LIMIT);\n  }\n  int target = cmd;\n  if (millis() - lastSeen > DEADLINE) {\n    cmd = 0;                  // the link is lost: rest\n    target = 0;\n    out = 0;\n  }\n  if (target > out + STEP) {\n    out = out + STEP;\n  } else if (target < out - STEP) {\n    out = out - STEP;\n  } else {\n    out = target;\n  }\n  Drive.set(out);\n  Ble.setValue(out);\n  if (Ble.subscribed() && millis() - lastNotify >= 50) {\n    Ble.notify(out);\n    lastNotify = millis();\n  }\n  delay(20);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int LIMIT = 100;          // the command range is -LIMIT…LIMIT\nconst long DEADLINE = 300;      // ms without contact → rest\nconst int STEP = 10;             // the drive changes by at most STEP per tick\nint cmd = 0;          // the last command from the phone\nint out = 0;          // what the drive gets\nunsigned long lastSeen = 0;\nunsigned long lastNotify = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  if (!Ble.begin(\"RoboEasy\")) {\n    Serial.println(\"no BLE on this chip\");\n  }\n  Ble.service(\"FFE0\");\n  Ble.characteristic(\"FFE1\", READ + WRITE + NOTIFY);\n}\n\nvoid loop() {\n  if (Ble.newSession()) {\n    cmd = 0;                  // a new session starts from rest\n  }\n  if (Ble.connected()) {\n    lastSeen = millis();\n  }\n  if (Ble.written()) {\n    int b = Ble.byteAt(0);\n    if (b > 127) {\n      b = b - 256;            // one signed byte: 200 means -56\n    }\n    cmd = constrain(b, -LIMIT, LIMIT);\n  }\n  int target = cmd;\n  if (millis() - lastSeen > DEADLINE) {\n    cmd = 0;                  // the link is lost: rest\n    target = 0;\n    out = 0;\n  }\n  if (target > out + STEP) {\n    out = out + STEP;\n  } else if (target < out - STEP) {\n    out = out - STEP;\n  } else {\n    out = target;\n  }\n  Drive.set(out);\n  Ble.setValue(out);\n  if (Ble.subscribed() && millis() - lastNotify >= 50) {\n    Ble.notify(out);\n    lastNotify = millis();\n  }\n  delay(20);\n}\n"
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "program": "const int LIMIT = 100;          // the command range is -LIMIT…LIMIT\nconst long DEADLINE = 300;      // ms without contact → rest\nconst int STEP = 10;             // the drive changes by at most STEP per tick\nint cmd = 0;          // the last command from the phone\nint out = 0;          // what the drive gets\nunsigned long lastSeen = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  if (!Ble.begin(\"RoboEasy\")) {\n    Serial.println(\"no BLE on this chip\");\n  }\n  Ble.service(\"FFE0\");\n  Ble.characteristic(\"FFE1\", READ + WRITE + NOTIFY);\n}\n\nvoid loop() {\n  if (Ble.newSession()) {\n    cmd = 0;                  // a new session starts from rest\n  }\n  if (Ble.connected()) {\n    lastSeen = millis();\n  }\n  if (Ble.written()) {\n    int b = Ble.byteAt(0);\n    if (b > 127) {\n      b = b - 256;            // one signed byte: 200 means -56\n    }\n    cmd = constrain(b, -LIMIT, LIMIT);\n  }\n  int target = cmd;\n  if (millis() - lastSeen > DEADLINE) {\n    cmd = 0;                  // the link is lost: rest\n    target = 0;\n    out = 0;\n  }\n  if (target > out + STEP) {\n    out = out + STEP;\n  } else if (target < out - STEP) {\n    out = out - STEP;\n  } else {\n    out = target;\n  }\n  Drive.set(out);\n  Ble.setValue(out);\n  delay(20);\n}\n"
+        },
+        "answers": {},
+        "history": [
+          {
+            "program": "const int LIMIT = 100;          // the command range is -LIMIT…LIMIT\nconst long DEADLINE = 300;      // ms without contact → rest\nconst int STEP = 10;             // the drive changes by at most STEP per tick\nint cmd = 0;          // the last command from the phone\nint out = 0;          // what the drive gets\nunsigned long lastSeen = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  if (!Ble.begin(\"RoboEasy\")) {\n    Serial.println(\"no BLE on this chip\");\n  }\n  Ble.service(\"FFE0\");\n  Ble.characteristic(\"FFE1\", READ + WRITE + NOTIFY);\n}\n\nvoid loop() {\n  if (Ble.newSession()) {\n    cmd = 0;                  // a new session starts from rest\n  }\n  if (Ble.connected()) {\n    lastSeen = millis();\n  }\n  if (Ble.written()) {\n    int b = Ble.byteAt(0);\n    if (b > 127) {\n      b = b - 256;            // one signed byte: 200 means -56\n    }\n    cmd = constrain(b, -LIMIT, LIMIT);\n  }\n  int target = cmd;\n  if (millis() - lastSeen > DEADLINE) {\n    cmd = 0;                  // the link is lost: rest\n    target = 0;\n    out = 0;\n  }\n  if (target > out + STEP) {\n    out = out + STEP;\n  } else if (target < out - STEP) {\n    out = out - STEP;\n  } else {\n    out = target;\n  }\n  Drive.set(out);\n  Ble.setValue(out);\n  delay(20);\n}\n"
+          }
+        ],
+        "why": {
+          "ru": "Уведомлений нет.",
+          "kk": "Хабарламалар жоқ.",
+          "en": "No notifications."
+        }
+      },
+      "skill": "networks"
+    },
+    {
+      "id": "nosub",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Что будет с notify(), пока телефон не подписан?",
+        "kk": "Телефон жазылмаған кезде notify()-ге не болады?",
+        "en": "What happens to notify() while the phone is not subscribed?"
+      },
+      "options": [
+        {
+          "ru": "Вернёт 0, уведомление никуда не уйдёт",
+          "kk": "0 қайтарады, хабарлама ешқайда кетпейді",
+          "en": "It returns 0, the notification goes nowhere"
+        },
+        {
+          "ru": "Сохранится до подписки",
+          "kk": "Жазылғанға дейін сақталады",
+          "en": "It is kept until a subscription"
+        },
+        {
+          "ru": "Плата перезагрузится",
+          "kk": "Плата қайта жүктеледі",
+          "en": "The board reboots"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Подписка — разрешение слать.",
+        "kk": "Жазылу — жіберуге рұқсат.",
+        "en": "A subscription is a permission to send."
+      },
+      "skill": "networks"
+    },
+    {
+      "id": "rate",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Уведомление раз в 50 мс. Сколько их в секунду?",
+        "kk": "Хабарлама 50 мс сайын. Секундына нешеу?",
+        "en": "A notification every 50 ms. How many per second?"
+      },
+      "answer": 20,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "1000 / 50 = 20.",
+        "kk": "1000 / 50 = 20.",
+        "en": "1000 / 50 = 20."
+      },
+      "skill": "networks"
+    }
+  ]
+}

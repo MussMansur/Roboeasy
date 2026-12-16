@@ -1,0 +1,250 @@
+{
+  "id": "esp-lab-e01-11",
+  "track": "esp-lab-e01",
+  "unit": "esp-lab-e01-apply",
+  "minutes": 11,
+  "practiceMinutes": 15,
+  "skills": [
+    "microcontrollers",
+    "networks"
+  ],
+  "kit": false,
+  "title": {
+    "ru": "Конфликт ресурсов",
+    "kk": "Ресурстар қақтығысы",
+    "en": "A resource conflict"
+  },
+  "goal": {
+    "ru": "Перенести датчик с АЦП2 на АЦП1, когда устройство включает Wi-Fi.",
+    "kk": "Құрылғы Wi-Fi қосқанда датчикті АЦП2-ден АЦП1-ге көшіру.",
+    "en": "Move the sensor from ADC2 to ADC1 when the device turns on Wi-Fi."
+  },
+  "summary": {
+    "ru": "Радиомодуль ESP32 использует АЦП2: пока работает Wi-Fi, analogRead на GPIO 0, 2, 4, 12–15, 25–27 возвращает ошибку. Датчики устройства с сетью ставят на АЦП1.",
+    "kk": "ESP32 радиомодулі АЦП2-ні пайдаланады: Wi-Fi жұмыс істеп тұрғанда GPIO 0, 2, 4, 12–15, 25–27-дегі analogRead қате қайтарады. Желісі бар құрылғының датчиктерін АЦП1-ге қояды.",
+    "en": "The ESP32 radio uses ADC2: while Wi-Fi runs, analogRead on GPIO 0, 2, 4, 12–15, 25–27 returns an error. Sensors of a networked device go on ADC1."
+  },
+  "steps": [
+    {
+      "type": "lab",
+      "id": "adc2",
+      "mode": "experiment",
+      "title": {
+        "ru": "Датчик пропал с Wi-Fi",
+        "kk": "Датчик Wi-Fi-мен жоғалды",
+        "en": "The sensor vanished with Wi-Fi"
+      },
+      "task": {
+        "ru": "Без сети датчик на GPIO 25 работал. Когда устройство включило Wi-Fi, показания пропали. Перенеси датчик на вывод, который работает в обоих режимах.",
+        "kk": "Желісіз GPIO 25-тегі датчик жұмыс істеді. Құрылғы Wi-Fi қосқанда көрсеткіштер жоғалды. Датчикті екі режимде де жұмыс істейтін шықпаға көшір.",
+        "en": "Without the network the sensor on GPIO 25 worked. When the device turned on Wi-Fi, the readings vanished. Move the sensor to a pin that works in both modes."
+      },
+      "scene": {
+        "kind": "pinmap",
+        "need": [
+          "sensor"
+        ],
+        "defaults": {
+          "board": "devkit",
+          "core": "3",
+          "atten": "11",
+          "method": "mv"
+        }
+      },
+      "variants": [
+        {
+          "wifi": false
+        },
+        {
+          "wifi": true
+        }
+      ],
+      "variantLabels": [
+        {
+          "ru": "Без Wi-Fi",
+          "kk": "Wi-Fi-сыз",
+          "en": "Without Wi-Fi"
+        },
+        {
+          "ru": "С Wi-Fi",
+          "kk": "Wi-Fi-мен",
+          "en": "With Wi-Fi"
+        }
+      ],
+      "controls": [
+        {
+          "key": "sensor",
+          "kind": "range",
+          "label": {
+            "ru": "Датчик, GPIO",
+            "kk": "Датчик, GPIO",
+            "en": "Sensor, GPIO"
+          },
+          "min": 0,
+          "max": 39,
+          "step": 1,
+          "unit": ""
+        }
+      ],
+      "start": {
+        "sensor": 25
+      },
+      "predict": {
+        "label": {
+          "ru": "Сколько проблем покажет проверка с Wi-Fi?",
+          "kk": "Wi-Fi-мен тексеру неше мәселе көрсетеді?",
+          "en": "How many problems will the check show with Wi-Fi?"
+        },
+        "unit": "",
+        "compare": "issues"
+      },
+      "checks": [
+        {
+          "type": "metric",
+          "metric": "sensorOk",
+          "eq": true,
+          "fail": {
+            "ru": "Датчик не читается в одном из режимов.",
+            "kk": "Датчик режимдердің бірінде оқылмайды.",
+            "en": "The sensor cannot be read in one of the modes."
+          }
+        },
+        {
+          "type": "metric",
+          "metric": "adc2Wifi",
+          "eq": false
+        }
+      ],
+      "hints": [
+        {
+          "ru": "GPIO 25 — в строке АЦП2.",
+          "kk": "GPIO 25 — АЦП2 жолында.",
+          "en": "GPIO 25 is in the ADC2 row."
+        },
+        {
+          "ru": "АЦП2 занят радио, пока работает Wi-Fi.",
+          "kk": "Wi-Fi жұмыс істеп тұрғанда АЦП2 радиомен бос емес.",
+          "en": "ADC2 is taken by the radio while Wi-Fi runs."
+        },
+        {
+          "ru": "АЦП1: 32…39, например 33.",
+          "kk": "АЦП1: 32…39, мысалы 33.",
+          "en": "ADC1: 32…39, for example 33."
+        }
+      ],
+      "reference": {
+        "config": {
+          "sensor": 33
+        },
+        "answers": {},
+        "history": [
+          {
+            "sensor": 33
+          }
+        ]
+      },
+      "wrong": {
+        "config": {
+          "sensor": 25
+        },
+        "answers": {},
+        "history": [
+          {
+            "sensor": 25
+          }
+        ],
+        "why": {
+          "ru": "GPIO 25 — АЦП2: с Wi-Fi не читается.",
+          "kk": "GPIO 25 — АЦП2: Wi-Fi-мен оқылмайды.",
+          "en": "GPIO 25 is ADC2: unreadable with Wi-Fi."
+        }
+      },
+      "skill": "networks",
+      "alt": [
+        {
+          "config": {
+            "sensor": 36
+          },
+          "answers": {},
+          "history": [
+            {
+              "sensor": 36
+            }
+          ]
+        }
+      ],
+      "wrongs": [
+        {
+          "config": {
+            "sensor": 4
+          },
+          "answers": {},
+          "history": [
+            {
+              "sensor": 4
+            }
+          ],
+          "why": {
+            "ru": "GPIO 4 — тоже АЦП2.",
+            "kk": "GPIO 4 — бұл да АЦП2.",
+            "en": "GPIO 4 is ADC2 too."
+          }
+        }
+      ]
+    },
+    {
+      "id": "shared",
+      "type": "quiz",
+      "kind": "choice",
+      "question": {
+        "ru": "Какой ещё ресурс часто делят несколько узлов?",
+        "kk": "Тағы қандай ресурсты бірнеше түйін жиі бөліседі?",
+        "en": "Which other resource do several parts often share?"
+      },
+      "options": [
+        {
+          "ru": "Таймеры и каналы LEDC",
+          "kk": "Таймерлер және LEDC арналары",
+          "en": "Timers and LEDC channels"
+        },
+        {
+          "ru": "Цвет платы",
+          "kk": "Плата түсі",
+          "en": "The board colour"
+        },
+        {
+          "ru": "Длина проводов",
+          "kk": "Сымдар ұзындығы",
+          "en": "Wire length"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "ru": "Два ШИМ с разными частотами на одном таймере мешают друг другу — та же проблема, что с АЦП2.",
+        "kk": "Бір таймердегі әр түрлі жиіліктегі екі ШИМ бір-біріне кедергі жасайды — АЦП2-дегідей мәселе.",
+        "en": "Two PWMs with different frequencies on one timer interfere — the same problem as with ADC2."
+      },
+      "skill": "microcontrollers"
+    },
+    {
+      "id": "adc2-n",
+      "type": "quiz",
+      "kind": "number",
+      "question": {
+        "ru": "Сколько выводов АЦП2 у DevKitC (0, 2, 4, 12, 13, 14, 15, 25, 26, 27)?",
+        "kk": "DevKitC-те неше АЦП2 шықпасы бар (0, 2, 4, 12, 13, 14, 15, 25, 26, 27)?",
+        "en": "How many ADC2 pins does the DevKitC have (0, 2, 4, 12, 13, 14, 15, 25, 26, 27)?"
+      },
+      "answer": 10,
+      "tolerance": 0,
+      "explanation": {
+        "ru": "Десять — и все недоступны для analogRead при включённом Wi-Fi.",
+        "kk": "Он — және Wi-Fi қосулы кезде бәрі analogRead үшін қолжетімсіз.",
+        "en": "Ten — and all are unavailable to analogRead while Wi-Fi is on."
+      },
+      "skill": "networks"
+    }
+  ]
+}
